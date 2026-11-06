@@ -3,6 +3,8 @@
 // (word filter in 8 languages + Llama Guard safety model + a toxicity check) and drops bad ones.
 // Admin actions need the secret ADMIN_KEY (Cloudflare → Worker → Settings → Variables and Secrets).
 
+import { notify, bump } from './notify.js';
+
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
 });
@@ -139,10 +141,12 @@ export const wall = async (request, env, pathname) => {
     if (!post) return json({ error: 'Not found' }, 404);
     if (await limited(request, 'comment', 30)) return json({ error: 'slow' }, 429);
     const verdict = await moderate(env, `${name}: ${text}`);
-    if (!verdict.ok) return json({ error: 'rejected', why: verdict.why }, 422);
+    if (!verdict.ok) { await bump(env, 'blocked'); return json({ error: 'rejected', why: verdict.why }, 422); }
     const comment = { id: id(), name, text, date: new Date().toISOString() };
     post.comments = [...(post.comments ?? []), comment].slice(-MAX_COMMENTS);
     await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
+    await bump(env, 'comments');
+    await notify(env, 'New fan comment', 'A fan commented on the fan wall. Mr. D.O.M. checked it and let it through. Tap to see it.', { priority: 2, tags: 'speech_balloon' });
     return json({ ok: true, comment });
   }
 

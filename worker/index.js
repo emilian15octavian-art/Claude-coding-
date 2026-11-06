@@ -128,6 +128,6 @@ export default {
   },
   // Weekly self-check (wrangler.jsonc → triggers.crons). Report: admin page.
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runChecks(env));
+    ctx.waitUntil(runChecks(env, undefined, { weekly: true }));
   },
 };
