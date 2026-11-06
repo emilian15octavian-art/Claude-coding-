@@ -43,6 +43,7 @@ can be run **by hand, now and then** (`node scripts/bots/<name>.mjs`), but they 
 | 1 | **Build** | The site builds with zero errors **and zero warnings**; types are correct | `npm run check:build` |
 | 2 | **Content** | Every content file matches its rules (required fields, valid dates, prices, `https://` links, photos that exist). Lists placeholders and missing details | `npm run check:content` |
 | 3 | **Translations** | Every text key exists in all 8 languages, nothing is empty, nothing is accidentally left in English, `{placeholders}` are kept. Lists content that falls back to English | `npm run check:i18n` |
+| 3c | **Duplicate photos** | No two gallery photos are the same frame (a picture fingerprint that ignores colour grading, sharpening and small crops) | `npm run check:photos` |
 | 4 | **HTML** | Every page is valid HTML | `npm run check:html` |
 | 5 | **Links** | No broken internal link, anchor or image in any language | `npm run check:links` |
 | 6 | **Structured data** | Every JSON-LD block parses, uses real Schema.org types and has the fields Google needs for the band, events and products; the band is one entity in all languages | `npm run check:jsonld` |

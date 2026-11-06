@@ -16,6 +16,7 @@ const steps = [
   ['content', 'Content files'],
   ['i18n', 'Translations'],
   ['spelling', 'Spelling'],
+  ['photos', 'Duplicate photos'],
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],
