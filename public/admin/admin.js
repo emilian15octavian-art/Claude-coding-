@@ -35,12 +35,39 @@
     }
   };
 
+  // Site health: report from the weekly self-check (Mondays), or run one now.
+  const showReport = (r, history = []) => {
+    const box = $('health');
+    box.replaceChildren();
+    if (!r) { box.append(el('p', 'No check has run yet. Tap "Run check now".', 'muted')); return; }
+    const icon = { ok: '✅ All good', warnings: '🟡 Small things to look at', problems: '🔴 Something needs fixing' }[r.status] || r.status;
+    box.append(el('p', icon), el('small', `Checked ${new Date(r.date).toLocaleString()}`, 'muted'));
+    const ul = el('ul');
+    [['Pages', r.pages], ['Profile links', r.links], ['Fan wall', r.wall], ['Mr. D.O.M.', r.dom], ['Photos', r.photos],
+      ['Last build', r.builtAt ? new Date(r.builtAt).toLocaleString() : 'unknown']].forEach(([k, v]) => ul.append(el('li', `${k}: ${v ?? '—'}`)));
+    box.append(ul);
+    for (const p of r.problems || []) box.append(el('p', `🔴 ${p}`));
+    for (const w of r.warnings || []) box.append(el('p', `🟡 ${w}`, 'muted'));
+    if (history.length > 1) box.append(el('small', `Last weeks: ${history.map((h) => ({ ok: '✅', warnings: '🟡', problems: '🔴' }[h.status] || '?')).join(' ')}`, 'muted'));
+  };
+  const loadReport = async () => {
+    const r = await api('/api/wall/admin/report', { method: 'POST', body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    showReport(d.report, d.history);
+  };
+  $('run-check').addEventListener('click', async () => {
+    $('check-msg').textContent = 'Checking… (about 20 seconds)';
+    const r = await api('/api/wall/admin/report', { method: 'POST', body: JSON.stringify({ run: true }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); } else $('check-msg').textContent = d.error || 'Could not run the check.';
+  });
+
   const enter = async () => {
     const r = await api('/api/wall/admin/check', { method: 'POST', body: '{}' });
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load();
+      load(); loadReport();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

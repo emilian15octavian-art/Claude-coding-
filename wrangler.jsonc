@@ -10,6 +10,8 @@
   "previews": {},
   // Mr. D.O.M. 🐒 uses Cloudflare Workers AI (free daily allowance; on the free plan it never bills).
   "ai": { "binding": "AI" },
+  // Weekly self-check, Mondays 06:17 UTC (worker/health.js). The ONLY scheduled job: keep it that way.
+  "triggers": { "crons": ["17 6 * * 1"] },
   // Fan wall storage (free KV namespace "claude-coding-wall").
   "kv_namespaces": [{ "binding": "WALL", "id": "528a3e0e43a34f1a83fdc088ec742002" }],
   "assets": {

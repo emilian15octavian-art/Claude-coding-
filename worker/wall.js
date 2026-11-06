@@ -151,6 +151,15 @@ export const wall = async (request, env, pathname) => {
     if (!env.ADMIN_KEY) return json({ error: 'ADMIN_KEY is not set yet' }, 503);
     if (!isAdmin(request, env)) return json({ error: 'Wrong admin key' }, 401);
     if (pathname === '/api/wall/admin/check') return json({ ok: true });
+    // Site health report (written by the weekly self-check in health.js)
+    if (pathname === '/api/wall/admin/report' && method === 'POST') {
+      if (body.run) {
+        if (await limited(request, 'health-run', 600)) return json({ error: 'Wait 10 minutes between manual checks' }, 429);
+        const { runChecks } = await import('./health.js');
+        return json({ report: await runChecks(env, new URL(request.url).origin) });
+      }
+      return json({ report: await env.WALL.get('report', 'json'), history: (await env.WALL.get('report-history', 'json')) ?? [] });
+    }
     if (pathname === '/api/wall/admin/post' && method === 'POST') {
       const text = String(body.text ?? '').trim().slice(0, 2000);
       if (!text && !body.image) return json({ error: 'empty' }, 400);

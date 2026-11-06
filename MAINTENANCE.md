@@ -13,6 +13,19 @@
 2. Push to the code host. Cloudflare Workers Builds builds and deploys it automatically, or deploy by hand with `npx wrangler deploy`.
 3. If you want an uptime alert, use **UptimeRobot** (free, outside the code host; see below), never a scheduled workflow.
 
+## The one scheduled job: weekly self-check 🐒
+
+Every **Monday 06:17 UTC** Cloudflare runs `worker/health.js` (a free Cron Trigger, inside Cloudflare, not on the code host).
+It loads 13 pages, opens each band profile link once, tests the fan wall storage and Mr. D.O.M.'s AI, and checks the admin key is set.
+The result is shown at the top of the **admin page** (`/admin/` → *Site health*), with a ✅/🟡/🔴 history of the last weeks.
+You can also tap **Run check now** (at most once every 10 minutes).
+
+**Rules that keep the accounts safe:** at most one scheduled job, at most once a week; no automatic commits; no bots that
+search or crawl other websites on a timer; no CI pipelines on GitLab (there is no `.gitlab-ci.yml` on purpose).
+
+**Updates (libraries, dates, copyright year):** done by hand about once a month: update, run `npm run check`, push. Cloudflare
+rebuilds the site on every push, which also moves past shows to the archive.
+
 The old helper scripts (`scripts/bots/`: profile hunter, Mr. D.O.M. exam, newsletter draft, link check) still exist and
 can be run **by hand, now and then** (`node scripts/bots/<name>.mjs`), but they are no longer scheduled.
 

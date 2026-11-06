@@ -1,0 +1,68 @@
+// Weekly self-check 🐒 (Cloudflare Cron Trigger, free plan): runs inside Cloudflare, once a week.
+// It replaces the old GitHub Actions bots, which were far too frequent. Keep it light:
+// a few internal page loads, one AI test, one storage test and one request per band profile link.
+// The report is saved in KV and shown on the admin page (/admin/).
+
+const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/contact/', '/admin/'];
+const UA = 'Mozilla/5.0 (compatible; BleedingDebts316-SiteCheck/1.0; weekly link check)';
+
+export const runChecks = async (env, origin = 'https://claude-coding.bleedingdebts316.workers.dev') => {
+  const started = Date.now();
+  const problems = [];
+  const warnings = [];
+  const asset = (path) => env.ASSETS.fetch(new Request(new URL(path, origin)));
+
+  // 1) Pages (served from Cloudflare's own storage, no outside traffic)
+  let pagesOk = 0;
+  for (const p of PAGES) {
+    try { const r = await asset(p); if (r.ok) pagesOk++; else problems.push(`Page ${p} answers ${r.status}`); }
+    catch (e) { problems.push(`Page ${p} failed: ${String(e).slice(0, 80)}`); }
+  }
+
+  // 2) Build info + profile links
+  let health = {};
+  try { health = await (await asset('/health.json')).json(); } catch { warnings.push('health.json missing (it comes back with the next build)'); }
+  const links = Array.isArray(health.links) ? health.links.slice(0, 20) : [];
+  let linksOk = 0;
+  for (const url of links) {
+    try {
+      const r = await fetch(url, { method: 'GET', redirect: 'follow', headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+      if (r.ok) linksOk++;
+      else if (r.status === 404 || r.status === 410) problems.push(`Profile link looks gone (${r.status}): ${url}`);
+      else { linksOk++; if (r.status >= 500) warnings.push(`Profile link temporarily failing (${r.status}): ${url}`); } // 403/429: the site blocks bots, not a broken link
+    } catch { warnings.push(`Profile link did not answer: ${url}`); }
+  }
+
+  // 3) Fan wall storage
+  let wall = 'not set up';
+  if (env.WALL) {
+    try { const idx = (await env.WALL.get('index', 'json')) ?? []; wall = `ok (${idx.length} posts)`; }
+    catch { problems.push('Fan wall storage (KV) is not readable'); wall = 'error'; }
+  }
+
+  // 4) Mr. D.O.M. (Workers AI)
+  let dom = 'no AI binding';
+  if (env.AI) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'user', content: 'Reply with the single word: banana' }], max_tokens: 5 });
+      dom = /banana/i.test(String(out?.response ?? '')) ? 'ok' : 'answered oddly';
+      if (dom !== 'ok') warnings.push('Mr. D.O.M. AI answered oddly (the FAQ fallback still works)');
+    } catch (e) { dom = 'AI unavailable'; warnings.push(`Mr. D.O.M. AI unavailable (FAQ fallback in use): ${String(e?.message || e).slice(0, 80)}`); }
+  }
+
+  // 5) Admin key reminder
+  if (!env.ADMIN_KEY) warnings.push('ADMIN_KEY is not set: you cannot post on the fan wall yet');
+
+  const report = {
+    date: new Date().toISOString(), ms: Date.now() - started,
+    status: problems.length ? 'problems' : warnings.length ? 'warnings' : 'ok',
+    builtAt: health.builtAt ?? null, commit: health.commit ?? null, photos: health.content?.photos ?? null,
+    pages: `${pagesOk}/${PAGES.length}`, links: `${linksOk}/${links.length}`, wall, dom, problems, warnings,
+  };
+  if (env.WALL) {
+    await env.WALL.put('report', JSON.stringify(report));
+    const hist = (await env.WALL.get('report-history', 'json')) ?? [];
+    await env.WALL.put('report-history', JSON.stringify([{ date: report.date, status: report.status }, ...hist].slice(0, 12)));
+  }
+  return report;
+};
