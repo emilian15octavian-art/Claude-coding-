@@ -71,8 +71,18 @@
       "description": "Toate linkurile oficiale Bleeding Debts 316 într-un singur loc: muzică, videoclipuri, rețele sociale, concerte și merch.",
       "heading": "Bleeding Debts 316"
     },
-    "faq": {"nav": "Întrebări frecvente", "title": "Întrebări frecvente | Bleeding Debts 316", "description": "Răspunsuri la întrebările puse cel mai des de fani, organizatori și presă: unde asculți, concerte, rezervări, merch, newsletter și Mr. D.O.M.", "heading": "Întrebări frecvente"},
-    "accessibility": {"nav": "Accesibilitate", "title": "Declarație de accesibilitate | Bleeding Debts 316", "description": "Cum este construit site-ul Bleeding Debts 316 ca să poată fi folosit de oricine (WCAG 2.2 AA), limitele cunoscute și cum raportezi o problemă.", "heading": "Declarație de accesibilitate"},
+    "faq": {
+      "nav": "Întrebări frecvente",
+      "title": "Întrebări frecvente | Bleeding Debts 316",
+      "description": "Răspunsuri la întrebările puse cel mai des de fani, organizatori și presă: unde asculți, concerte, rezervări, merch, newsletter și Mr. D.O.M.",
+      "heading": "Întrebări frecvente"
+    },
+    "accessibility": {
+      "nav": "Accesibilitate",
+      "title": "Declarație de accesibilitate | Bleeding Debts 316",
+      "description": "Cum este construit site-ul Bleeding Debts 316 ca să poată fi folosit de oricine (WCAG 2.2 AA), limitele cunoscute și cum raportezi o problemă.",
+      "heading": "Declarație de accesibilitate"
+    },
     "privacy": {
       "nav": "Politica de confidențialitate",
       "title": "Politica de confidențialitate | Bleeding Debts 316",
@@ -220,7 +230,15 @@
     "next": "Fotografia următoare",
     "photoBy": "Foto: {name}",
     "counter": "{n} din {total}",
-    "noPhotos": "Fotografiile vin în curând."
+    "noPhotos": "Fotografiile vin în curând.",
+    "sessions": "Sesiuni foto",
+    "count": "{n} fotografii",
+    "set": {
+      "artisfree": "Strada la apus",
+      "wall": "Zidul de piatră",
+      "night": "Noaptea",
+      "rooftop": "Pe acoperiș"
+    }
   },
   "press": {
     "qrCode": "Cod QR al site-ului (pentru afișe și merch)",
@@ -291,9 +309,36 @@
     "text": "Pagina pe care o cauți nu există sau a fost mutată.",
     "home": "Înapoi la pagina principală"
   },
-  "carousel": {"prev": "Înapoi", "next": "Înainte", "pause": "Oprește derularea", "play": "Pornește derularea"},
-  "wall": {"title": "De la trupă", "intro": "Noutăți, fotografii și gânduri de la noi. Reacționează, comentează, salută-ne.", "empty": "Încă nu am postat nimic. Revino curând.", "comments": "comentarii", "write": "Scrie un comentariu", "name": "Numele tău", "comment": "Comentariul tău", "send": "Postează", "rules": "Fii de treabă. Mr. D.O.M. 🐒 șterge automat insultele, ura și spamul.", "rejected": "Mr. D.O.M. nu a lăsat mesajul să treacă. Păstrează respectul, te rog 🐒", "slow": "Ușurel: așteaptă câteva secunde înainte să postezi din nou.", "error": "Ceva n-a mers. Încearcă din nou peste puțin timp.", "thanks": "Mulțumim! Comentariul tău a apărut.", "react": "Reacționează cu", "loading": "Se încarcă…"},
-  "support": {"title": "Ține focul aprins", "text": "Fără casă de discuri, fără buget mare: doar doi oameni care fac metal sincer. Dacă piesele noastre te-au ajutat să treci peste ceva, 5 € ne ajută să plătim studioul, mixajul și următorul videoclip.", "button": "Susține-ne cu 5 €", "note": "Fiecare susținător primește un mulțumesc personal de la noi. 🖤", "secure": "Plată sigură prin Ko-fi · PayPal sau card · orice sumă"},
+  "carousel": {
+    "prev": "Înapoi",
+    "next": "Înainte",
+    "pause": "Oprește derularea",
+    "play": "Pornește derularea"
+  },
+  "wall": {
+    "title": "De la trupă",
+    "intro": "Noutăți, fotografii și gânduri de la noi. Reacționează, comentează, salută-ne.",
+    "empty": "Încă nu am postat nimic. Revino curând.",
+    "comments": "comentarii",
+    "write": "Scrie un comentariu",
+    "name": "Numele tău",
+    "comment": "Comentariul tău",
+    "send": "Postează",
+    "rules": "Fii de treabă. Mr. D.O.M. 🐒 șterge automat insultele, ura și spamul.",
+    "rejected": "Mr. D.O.M. nu a lăsat mesajul să treacă. Păstrează respectul, te rog 🐒",
+    "slow": "Ușurel: așteaptă câteva secunde înainte să postezi din nou.",
+    "error": "Ceva n-a mers. Încearcă din nou peste puțin timp.",
+    "thanks": "Mulțumim! Comentariul tău a apărut.",
+    "react": "Reacționează cu",
+    "loading": "Se încarcă…"
+  },
+  "support": {
+    "title": "Ține focul aprins",
+    "text": "Fără casă de discuri, fără buget mare: doar doi oameni care fac metal sincer. Dacă piesele noastre te-au ajutat să treci peste ceva, 5 € ne ajută să plătim studioul, mixajul și următorul videoclip.",
+    "button": "Susține-ne cu 5 €",
+    "note": "Fiecare susținător primește un mulțumesc personal de la noi. 🖤",
+    "secure": "Plată sigură prin Ko-fi · PayPal sau card · orice sumă"
+  },
   "dom": {
     "chip1": "Unde pot asculta?",
     "chip2": "Următorul concert?",

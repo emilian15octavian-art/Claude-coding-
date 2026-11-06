@@ -28,7 +28,10 @@ const slideImg = async (src: ImageMetadata, ratio: number) => {
   return { src: img.src, srcset: img.srcSet.attribute, width: 560, height: Math.round(560 * ratio) };
 };
 const coverImgs = await Promise.all(releases.map((r) => slideImg(r.data.cover, 1)));
-const photoImgs = await Promise.all(gallery.slice(0, 6).map((g) => slideImg(g.data.image, 1.25)));
+// Home slider: the first (best) photo of every session first, then the next ones, up to 6.
+const firsts = gallery.filter((g, i) => !g.data.set || gallery.findIndex((x) => x.data.set === g.data.set) === i);
+const homePhotos = [...firsts, ...gallery.filter((g) => !firsts.includes(g))].slice(0, 6);
+const photoImgs = await Promise.all(homePhotos.map((g) => slideImg(g.data.image, 1.25)));
 const socials = socialOrder.filter((k) => band.profiles[k]).map((k) => ({ key: k, href: band.profiles[k]!, name: socialNames[k] }));
 // News: newest releases, videos and upcoming shows in one sliding row
 const news = [
@@ -108,7 +111,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
         <a class="btn btn-small" href={path('gallery', lang)}>{t(lang, 'home.seeAll')} <Icon name="arrow" size={18} /></a>
       </div>
       <Carousel lang={lang} label={t(lang, 'pages.gallery.heading')} interval={4000}>
-        {gallery.slice(0, 6).map((g, i) => (
+        {homePhotos.map((g, i) => (
           <li class="slide">
             <a class="card-link" href={path('gallery', lang)}>
               <img src={PIXEL} data-src={photoImgs[i].src} data-srcset={photoImgs[i].srcset} sizes="17rem" width={photoImgs[i].width} height={photoImgs[i].height} alt={pick(lang, g.data.alt)} decoding="async" class="slide-img photo" />

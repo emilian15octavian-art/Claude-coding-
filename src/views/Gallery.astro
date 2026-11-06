@@ -14,6 +14,15 @@ const items = await Promise.all(photos.map(async (p) => {
   const full = await getImage({ src: p.data.image, width: 1800, format: 'webp' });
   return { ...p, full: full.src, alt: pick(lang, p.data.alt) };
 }));
+// Group photos by session (same shoot: place and outfit), keeping the order of the content files.
+const groups: { set: string; title: string | null; photos: (typeof items)[number][] }[] = [];
+items.forEach((p) => {
+  const key = p.data.set ?? 'other';
+  let g = groups.find((x) => x.set === key);
+  if (!g) { g = { set: key, title: p.data.set ? t(lang, `gallery.set.${p.data.set}`) : null, photos: [] }; groups.push(g); }
+  g.photos.push(p);
+});
+const indexOf = new Map(items.map((p, i) => [p.id, i]));
 const schema = items.map((p) => ({
   '@type': 'ImageObject', contentUrl: `${site}${p.full}`, caption: p.alt,
   creator: p.data.photographer === 'Bleeding Debts 316' ? { '@id': `${site}/#band` } : { '@type': 'Person', name: p.data.photographer }, creditText: p.data.photographer, copyrightNotice: p.data.photographer,
@@ -23,21 +32,35 @@ const schema = items.map((p) => ({
   <PageHead lang={lang} pageKey="gallery" />
   <section class="container">
     {items.length ? (
-      <ul class="gallery" role="list" data-gallery>
-        {items.map((p, i) => (
-          <li>
-            <figure>
-              <a href={p.full} data-index={i} data-full={p.full} data-alt={p.alt} data-credit={p.data.photographer === 'Bleeding Debts 316' ? '' : t(lang, 'gallery.photoBy', { name: p.data.photographer })}>
-                <span class="visually-hidden">{t(lang, 'gallery.open', { alt: '' })}</span>
-                <Picture src={p.data.image} alt={p.alt} formats={['avif', 'webp']} widths={[320, 480, 720, 960]} sizes="(min-width: 72rem) 23rem, (min-width: 40rem) 45vw, 100vw" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-              </a>
-              {p.data.photographer !== 'Bleeding Debts 316' && <figcaption class="muted">
-                {p.data.photographerUrl ? <a href={p.data.photographerUrl} rel="noopener noreferrer">{t(lang, 'gallery.photoBy', { name: p.data.photographer })}</a> : t(lang, 'gallery.photoBy', { name: p.data.photographer })}
-              </figcaption>}
-            </figure>
-          </li>
+      <>
+        {groups.length > 1 && (
+          <nav class="sessions" aria-label={t(lang, 'gallery.sessions')}>
+            <ul role="list">
+              {groups.map((g) => g.title && <li><a class="chip" href={`#set-${g.set}`}>{g.title} <span class="muted ltr">{g.photos.length}</span></a></li>)}
+            </ul>
+          </nav>
+        )}
+        {groups.map((g) => (
+          <section class="session" id={`set-${g.set}`} aria-labelledby={g.title ? `h-${g.set}` : undefined}>
+            {g.title && <h2 id={`h-${g.set}`}>{g.title} <span class="muted count">{t(lang, 'gallery.count', { n: g.photos.length })}</span></h2>}
+            <ul class="gallery" role="list" data-gallery>
+              {g.photos.map((p) => { const i = indexOf.get(p.id)!; return (
+                <li>
+                  <figure>
+                    <a href={p.full} data-index={i} data-full={p.full} data-alt={p.alt} data-credit={p.data.photographer === 'Bleeding Debts 316' ? '' : t(lang, 'gallery.photoBy', { name: p.data.photographer })}>
+                      <span class="visually-hidden">{t(lang, 'gallery.open', { alt: '' })}</span>
+                      <Picture src={p.data.image} alt={p.alt} formats={['avif', 'webp']} widths={[320, 480, 720, 960]} sizes="(min-width: 72rem) 23rem, (min-width: 40rem) 45vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+                    </a>
+                    {p.data.photographer !== 'Bleeding Debts 316' && <figcaption class="muted">
+                      {p.data.photographerUrl ? <a href={p.data.photographerUrl} rel="noopener noreferrer">{t(lang, 'gallery.photoBy', { name: p.data.photographer })}</a> : t(lang, 'gallery.photoBy', { name: p.data.photographer })}
+                    </figcaption>}
+                  </figure>
+                </li>
+              ); })}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </>
     ) : <p class="empty">{t(lang, 'gallery.noPhotos')}</p>}
   </section>
 
@@ -61,9 +84,15 @@ const schema = items.map((p) => ({
 
 <style>
   .gallery { list-style: none; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .sessions ul { list-style: none; padding: 0; margin: 0 0 var(--space-l); display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .chip { display: inline-flex; align-items: center; gap: 0.4em; min-block-size: 44px; padding: 0 1em; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; }
+  .chip:hover { background: rgb(128 128 128 / 0.15); }
+  .session { scroll-margin-block-start: 5rem; margin-block-end: var(--space-xl); }
+  .session h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; margin-block-end: var(--space-s); }
+  .count { font-size: var(--step--1); font-weight: normal; }
   figure { display: grid; gap: var(--space-xs); }
   .gallery a { display: block; border-radius: var(--radius); overflow: hidden; }
-  .gallery :global(img) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: scale 0.4s var(--ease); }
+  .gallery :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 30%; transition: scale 0.4s var(--ease); }
   .gallery a:hover :global(img) { scale: 1.03; }
   figcaption { font-size: var(--step--1); }
   .lightbox { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / 0.94); color: #fff; }
@@ -93,6 +122,7 @@ const schema = items.map((p) => ({
       const a = links[idx];
       img.src = a.dataset.full!; img.alt = a.dataset.alt!;
       cap.textContent = a.dataset.alt!; credit.textContent = a.dataset.credit!;
+      [idx + 1, idx - 1].forEach((j) => { const n = links[(j + links.length) % links.length]; if (n) new Image().src = n.dataset.full!; });
       count.textContent = dlg.dataset.counter!.replace('{n}', String(idx + 1)).replace('{total}', String(links.length));
     };
     links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); opener = a; show(i); dlg.showModal(); }));
@@ -101,6 +131,14 @@ const schema = items.map((p) => ({
     dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
     dlg.addEventListener('close', () => opener?.focus());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    // Swipe left/right on phones
+    let x0: number | null = null;
+    dlg.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(idx + ((dx < 0) !== rtl ? 1 : -1));
+    }, { passive: true });
     dlg.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') show(idx + (rtl ? -1 : 1));
       if (e.key === 'ArrowLeft') show(idx + (rtl ? 1 : -1));

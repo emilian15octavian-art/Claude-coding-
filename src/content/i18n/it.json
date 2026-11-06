@@ -71,8 +71,18 @@
       "description": "Tutti i link ufficiali dei Bleeding Debts 316 in un unico posto: musica, video, social, concerti e merch.",
       "heading": "Bleeding Debts 316"
     },
-    "faq": {"nav": "FAQ", "title": "FAQ | Bleeding Debts 316", "description": "Le risposte alle domande più frequenti di fan, promoter e stampa: dove ascoltare, concerti, ingaggi, merch, newsletter e Mr. D.O.M.", "heading": "Domande frequenti"},
-    "accessibility": {"nav": "Accessibilità", "title": "Dichiarazione di accessibilità | Bleeding Debts 316", "description": "Come il sito dei Bleeding Debts 316 è costruito per essere usato da tutti (WCAG 2.2 AA), i limiti noti e come segnalare un problema.", "heading": "Dichiarazione di accessibilità"},
+    "faq": {
+      "nav": "FAQ",
+      "title": "FAQ | Bleeding Debts 316",
+      "description": "Le risposte alle domande più frequenti di fan, promoter e stampa: dove ascoltare, concerti, ingaggi, merch, newsletter e Mr. D.O.M.",
+      "heading": "Domande frequenti"
+    },
+    "accessibility": {
+      "nav": "Accessibilità",
+      "title": "Dichiarazione di accessibilità | Bleeding Debts 316",
+      "description": "Come il sito dei Bleeding Debts 316 è costruito per essere usato da tutti (WCAG 2.2 AA), i limiti noti e come segnalare un problema.",
+      "heading": "Dichiarazione di accessibilità"
+    },
     "privacy": {
       "nav": "Informativa sulla privacy",
       "title": "Informativa sulla privacy | Bleeding Debts 316",
@@ -220,7 +230,15 @@
     "next": "Foto successiva",
     "photoBy": "Foto: {name}",
     "counter": "{n} di {total}",
-    "noPhotos": "Le foto arriveranno presto."
+    "noPhotos": "Le foto arriveranno presto.",
+    "sessions": "Servizi fotografici",
+    "count": "{n} foto",
+    "set": {
+      "artisfree": "Strada al tramonto",
+      "wall": "Muro di pietra",
+      "night": "Di notte",
+      "rooftop": "Sul tetto"
+    }
   },
   "press": {
     "qrCode": "Codice QR del sito (per poster e merch)",
@@ -291,9 +309,36 @@
     "text": "La pagina che cerchi non esiste o è stata spostata.",
     "home": "Torna alla home"
   },
-  "carousel": {"prev": "Precedente", "next": "Successivo", "pause": "Metti in pausa lo scorrimento", "play": "Avvia lo scorrimento"},
-  "wall": {"title": "Dalla band", "intro": "Notizie, foto e parole da parte nostra. Reagisci, commenta, saluta.", "empty": "Ancora nessun post. Torna presto.", "comments": "commenti", "write": "Scrivi un commento", "name": "Il tuo nome", "comment": "Il tuo commento", "send": "Pubblica", "rules": "Sii gentile. Mr. D.O.M. 🐒 rimuove automaticamente insulti, odio e spam.", "rejected": "Mr. D.O.M. non ha fatto passare il messaggio. Rispetto, per favore 🐒", "slow": "Piano: aspetta qualche secondo prima di pubblicare di nuovo.", "error": "Qualcosa è andato storto. Riprova tra poco.", "thanks": "Grazie! Il tuo commento è online.", "react": "Reagisci con", "loading": "Caricamento…"},
-  "support": {"title": "Tieni acceso il fuoco", "text": "Niente etichetta, niente grandi budget: solo due ragazzi che fanno metal sincero. Se i nostri brani ti hanno aiutato a superare qualcosa, 5 € aiutano a pagare studio, mix e il prossimo video.", "button": "Sostienici con 5 €", "note": "Ogni sostenitore riceve un grazie personale da noi. 🖤", "secure": "Pagamento sicuro con Ko-fi · PayPal o carta · qualsiasi importo"},
+  "carousel": {
+    "prev": "Precedente",
+    "next": "Successivo",
+    "pause": "Metti in pausa lo scorrimento",
+    "play": "Avvia lo scorrimento"
+  },
+  "wall": {
+    "title": "Dalla band",
+    "intro": "Notizie, foto e parole da parte nostra. Reagisci, commenta, saluta.",
+    "empty": "Ancora nessun post. Torna presto.",
+    "comments": "commenti",
+    "write": "Scrivi un commento",
+    "name": "Il tuo nome",
+    "comment": "Il tuo commento",
+    "send": "Pubblica",
+    "rules": "Sii gentile. Mr. D.O.M. 🐒 rimuove automaticamente insulti, odio e spam.",
+    "rejected": "Mr. D.O.M. non ha fatto passare il messaggio. Rispetto, per favore 🐒",
+    "slow": "Piano: aspetta qualche secondo prima di pubblicare di nuovo.",
+    "error": "Qualcosa è andato storto. Riprova tra poco.",
+    "thanks": "Grazie! Il tuo commento è online.",
+    "react": "Reagisci con",
+    "loading": "Caricamento…"
+  },
+  "support": {
+    "title": "Tieni acceso il fuoco",
+    "text": "Niente etichetta, niente grandi budget: solo due ragazzi che fanno metal sincero. Se i nostri brani ti hanno aiutato a superare qualcosa, 5 € aiutano a pagare studio, mix e il prossimo video.",
+    "button": "Sostienici con 5 €",
+    "note": "Ogni sostenitore riceve un grazie personale da noi. 🖤",
+    "secure": "Pagamento sicuro con Ko-fi · PayPal o carta · qualsiasi importo"
+  },
   "dom": {
     "chip1": "Dove ascoltare?",
     "chip2": "Prossimo concerto?",

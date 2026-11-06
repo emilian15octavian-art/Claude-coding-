@@ -215,6 +215,8 @@ const gallery = defineCollection({
     photographerUrl: url.optional(),
     date: isoDate.optional(),
     order: z.number().int().default(0),
+    // Photo session: photos from the same shoot (same place and outfit) are shown together.
+    set: z.enum(['artisfree', 'wall', 'night', 'rooftop']).optional(),
   }),
 });
 

@@ -71,8 +71,18 @@
       "description": "Every official Bleeding Debts 316 link in one place: music, videos, socials, shows and merch.",
       "heading": "Bleeding Debts 316"
     },
-    "faq": {"nav": "FAQ", "title": "FAQ | Bleeding Debts 316", "description": "Answers to the questions fans, promoters and press ask most: where to listen, shows, booking, merch, the newsletter and Mr. D.O.M.", "heading": "Frequently asked questions"},
-    "accessibility": {"nav": "Accessibility", "title": "Accessibility statement | Bleeding Debts 316", "description": "How the Bleeding Debts 316 website is built to be usable by everyone (WCAG 2.2 AA), known limits and how to report a problem.", "heading": "Accessibility statement"},
+    "faq": {
+      "nav": "FAQ",
+      "title": "FAQ | Bleeding Debts 316",
+      "description": "Answers to the questions fans, promoters and press ask most: where to listen, shows, booking, merch, the newsletter and Mr. D.O.M.",
+      "heading": "Frequently asked questions"
+    },
+    "accessibility": {
+      "nav": "Accessibility",
+      "title": "Accessibility statement | Bleeding Debts 316",
+      "description": "How the Bleeding Debts 316 website is built to be usable by everyone (WCAG 2.2 AA), known limits and how to report a problem.",
+      "heading": "Accessibility statement"
+    },
     "privacy": {
       "nav": "Privacy policy",
       "title": "Privacy policy | Bleeding Debts 316",
@@ -220,7 +230,15 @@
     "next": "Next photo",
     "photoBy": "Photo: {name}",
     "counter": "{n} of {total}",
-    "noPhotos": "Photos are coming soon."
+    "noPhotos": "Photos are coming soon.",
+    "sessions": "Photo sessions",
+    "count": "{n} photos",
+    "set": {
+      "artisfree": "Street at dusk",
+      "wall": "Stone wall",
+      "night": "At night",
+      "rooftop": "Rooftop"
+    }
   },
   "press": {
     "qrCode": "Website QR code (for posters and merch)",
@@ -291,9 +309,36 @@
     "text": "The page you are looking for does not exist or has moved.",
     "home": "Back to the home page"
   },
-  "carousel": {"prev": "Previous", "next": "Next", "pause": "Pause slideshow", "play": "Play slideshow"},
-  "wall": {"title": "From the band", "intro": "News, photos and words from us. React, comment, say hi.", "empty": "Nothing posted yet. Check back soon.", "comments": "comments", "write": "Write a comment", "name": "Your name", "comment": "Your comment", "send": "Post", "rules": "Be kind. Mr. D.O.M. 🐒 removes insults, hate and spam automatically.", "rejected": "Mr. D.O.M. didn't let that through. Keep it respectful, please 🐒", "slow": "Easy, tiger: wait a few seconds before posting again.", "error": "Something went wrong. Try again in a moment.", "thanks": "Thanks! Your comment is up.", "react": "React with", "loading": "Loading…"},
-  "support": {"title": "Keep the fire burning", "text": "No label, no big budget: just two guys making honest metal. If our songs got you through something, €5 helps pay for studio time, mixing and the next video.", "button": "Support us with €5", "note": "Every supporter gets a personal thank-you from us. 🖤", "secure": "Secure via Ko-fi · PayPal or card · any amount"},
+  "carousel": {
+    "prev": "Previous",
+    "next": "Next",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow"
+  },
+  "wall": {
+    "title": "From the band",
+    "intro": "News, photos and words from us. React, comment, say hi.",
+    "empty": "Nothing posted yet. Check back soon.",
+    "comments": "comments",
+    "write": "Write a comment",
+    "name": "Your name",
+    "comment": "Your comment",
+    "send": "Post",
+    "rules": "Be kind. Mr. D.O.M. 🐒 removes insults, hate and spam automatically.",
+    "rejected": "Mr. D.O.M. didn't let that through. Keep it respectful, please 🐒",
+    "slow": "Easy, tiger: wait a few seconds before posting again.",
+    "error": "Something went wrong. Try again in a moment.",
+    "thanks": "Thanks! Your comment is up.",
+    "react": "React with",
+    "loading": "Loading…"
+  },
+  "support": {
+    "title": "Keep the fire burning",
+    "text": "No label, no big budget: just two guys making honest metal. If our songs got you through something, €5 helps pay for studio time, mixing and the next video.",
+    "button": "Support us with €5",
+    "note": "Every supporter gets a personal thank-you from us. 🖤",
+    "secure": "Secure via Ko-fi · PayPal or card · any amount"
+  },
   "dom": {
     "chip1": "Where can I listen?",
     "chip2": "Next show?",
