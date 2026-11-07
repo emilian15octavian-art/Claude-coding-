@@ -302,7 +302,9 @@ export const fans = async (request, env, pathname) => {
     if (pathname === '/api/fans/admin/meta') {
       const { metaInfo } = await import('./meta.js');
       const { bskyConnected, bskyInfo } = await import('./bluesky.js');
-      const out = { meta: { connected: false }, bluesky: { connected: false } };
+      const { threadsConnected, threadsInfo } = await import('./threads.js');
+      const out = { meta: { connected: false }, bluesky: { connected: false }, threads: { connected: false } };
+      if (threadsConnected(env)) { try { out.threads = { connected: true, ...(await threadsInfo(env)) }; } catch (e) { out.threads = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.threads.error = 'not connected yet';
       if (env.META_PAGE_TOKEN) { try { out.meta = { connected: true, ...(await metaInfo(env)) }; } catch (e) { out.meta = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.meta.error = 'not connected yet';
       if (bskyConnected(env)) { try { out.bluesky = { connected: true, ...(await bskyInfo(env)) }; } catch (e) { out.bluesky = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.bluesky.error = 'not connected yet';
       return json(out);
@@ -328,14 +330,14 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.add) {
         const a = body.add;
-        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky'].includes(p));
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads'].includes(p));
         const text = String(a.text || '').trim().slice(0, 2200);
         const when = Date.parse(a.when);
         let media = null;
         try { if (a.media?.url) { const u = new URL(a.media.url); if (u.protocol === 'https:') media = { url: u.toString(), type: a.media.type === 'video' ? 'video' : 'image' }; } } catch { media = null; }
         if (!platforms.length || !text || !when) return json({ error: 'Choose at least one platform, write the text and pick a time' }, 400);
         if (platforms.includes('instagram') && !media) return json({ error: 'Instagram needs a photo or a video' }, 400);
-        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
+        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
         // Facebook: schedule natively right away when the time is at least 12 minutes ahead (exact time on Facebook)
         if (platforms.includes('facebook') && env.META_PAGE_TOKEN && when - Date.now() > 720000) {
           try {

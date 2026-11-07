@@ -547,7 +547,7 @@ const showrunner = async (env, health, origin) => {
   }
   const when = bestSlot(1);
   if (list.some((x) => x.status !== 'failed' && x.when.slice(0, 10) === when.slice(0, 10))) return { ok: true, summary: 'Tomorrow already has a Studio post (series or manual): no extra post' };
-  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
+  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.THREADS_TOKEN ? ['threads'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
   if (auto && env.META_PAGE_TOKEN) {
     try {
       const { publishFacebook } = await import('./meta.js');

@@ -265,6 +265,14 @@ await t('studio', async () => {
       if (u.endsWith('createRecord')) return Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
       return Response.json({ blob: { ref: 'b' } });
     }
+    if (u.includes('graph.threads.net')) {
+      calls.push(u.split('?')[0]);
+      if (u.includes('refresh_access_token')) return Response.json({ access_token: 'fresh-threads-token' });
+      if (u.includes('/v1.0/me?')) return Response.json({ id: 'TH1', username: 'd.i.p.8one.official' });
+      if (u.endsWith('/me/threads')) return Response.json({ id: 'THC1' });
+      if (u.endsWith('/me/threads_publish')) return Response.json({ id: 'THPOST1' });
+      return Response.json({ status: 'FINISHED' });
+    }
     return graphFetch(u, o);
     return Response.json({ id: 'X' });
   };
@@ -289,6 +297,14 @@ await t('studio', async () => {
     await courier(e);
     const bs = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'bluesky');
     ok(bs?.results?.bluesky?.id?.startsWith('at://'), 'The Courier does not publish to Bluesky');
+    // Threads: photo post through the Courier, token kept fresh in KV
+    e.THREADS_TOKEN = 'threads-token';
+    ok((await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json()).threads?.username === 'd.i.p.8one.official', 'The Threads connection check is broken');
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Countdown to 10 December', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['threads'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await courier(e);
+    const th = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'threads');
+    ok(th?.results?.threads?.id === 'THPOST1', `The Courier does not publish to Threads (${JSON.stringify(th?.results)})`);
+    ok((await e.WALL.get('threads-token', 'json'))?.token === 'fresh-threads-token', 'The Threads token is not refreshed');
     // Showrunner: a proposal when autopilot is off
     const e2 = env(); e2.META_PAGE_TOKEN = 'page-key';
     await e2.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'showrunner').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));

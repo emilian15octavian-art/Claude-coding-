@@ -212,10 +212,11 @@
   $('st-check').addEventListener('click', async () => {
     $('st-conn').textContent = 'Checking…';
     const d = await (await api('/api/fans/admin/meta', { method: 'POST', body: '{}' })).json().catch(() => ({}));
-    const m = d.meta || {}, b = d.bluesky || {};
+    const m = d.meta || {}, b = d.bluesky || {}, th = d.threads || {};
     $('st-conn').textContent = [
       m.connected ? `✅ Facebook “${m.pageName}”${m.igUser ? ` + Instagram @${m.igUser}` : ' (⚠️ no Instagram linked to the Page)'}` : `⚪ Facebook/Instagram: ${m.error || 'not connected'}`,
       b.connected ? `✅ Bluesky @${b.handle}` : `⚪ Bluesky: ${b.error || 'not connected'}`,
+      th.connected ? `✅ Threads @${th.username}` : `⚪ Threads: ${th.error || 'not connected'}`,
     ].join('  ·  ');
   });
   const fillMedia = (posts) => {
@@ -237,7 +238,7 @@
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
-      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
+      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'proposed') {
@@ -275,7 +276,7 @@
     let media = null;
     if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) || ($('st-file').files[0]?.type === 'video/mp4' && $('st-url').value.includes('/api/studio-media/')) ? 'video' : 'image' };
     else if ($('st-media').value) media = JSON.parse($('st-media').value);
-    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky'].filter(Boolean);
+    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
     $('st-msg').textContent = 'Scheduling…';
     const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });
