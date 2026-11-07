@@ -421,15 +421,40 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps),
   };
+  // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
+  // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
+  // Problems go first, then the most overdue. Circuit breaker: 3 crashes in a row pause a bot for 7 days (red banner).
   const now = Date.now();
-  for (const [name, cooldown, cost] of TEAM) {
-    const last = results[name]?.date ? Date.parse(results[name].date) : 0;
-    const due = force || now - last >= (cooldown - 0.5) * 36e5; // half an hour of slack so 8-hour bots never skip a shift
-    if (!due) continue;
+  const restHours = (name, base, ext) => {
+    const r = results[name];
+    if (!r) return base;
+    if (r.ok === false && !ext) return Math.max(8, Math.round(base / 3));
+    if ((r.calm ?? 0) >= 3) return Math.min(base * 2, base + 168);
+    return base;
+  };
+  const queue = TEAM.map(([name, base, cost, ext]) => {
+    const r = results[name];
+    const last = r?.date ? Date.parse(r.date) : 0;
+    const rest = restHours(name, base, ext);
+    const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
+    const due = !paused && (force || now - last >= (rest - 0.5) * 36e5); // half an hour of slack so 8-hour bots never skip
+    return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
+  }).filter((q) => q.due).sort((x, y) => (y.urgent - x.urgent) || (y.overdue - x.overdue));
+  for (const { name, cost, rest } of queue) {
     if (spent + cost > BUDGET) continue; // over budget: this bot waits for the next shift
     spent += cost;
-    try { results[name] = { date: new Date().toISOString(), ...(await jobs[name]()) }; }
-    catch (e) { results[name] = { date: new Date().toISOString(), ok: false, summary: `Error: ${String(e?.message || e).slice(0, 100)}` }; }
+    const prev = results[name] ?? {};
+    try {
+      const res = await jobs[name]();
+      results[name] = { date: new Date().toISOString(), ...res, crashes: 0, calm: res.ok ? (prev.calm ?? 0) + 1 : 0, rest };
+    } catch (e) {
+      const crashes = (prev.crashes ?? 0) + 1;
+      results[name] = {
+        date: new Date().toISOString(), ok: false, crashes, calm: 0, rest,
+        summary: crashes >= 3 ? `Paused for 7 days after 3 errors in a row (${String(e?.message || e).slice(0, 80)}): tell Claude "fix what the bots found"` : `Error: ${String(e?.message || e).slice(0, 100)}`,
+        ...(crashes >= 3 ? { pausedUntil: new Date(now + 7 * 864e5).toISOString() } : {}),
+      };
+    }
   }
   const out = { date: new Date().toISOString(), spent, results };
   await env.WALL.put('bots', JSON.stringify(out));

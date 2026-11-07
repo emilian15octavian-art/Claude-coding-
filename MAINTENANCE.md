@@ -47,6 +47,12 @@ them immediately, at most every 10 minutes).
 | 🏛️ Consul | reads every report and writes the top 3 next steps | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
+**Adaptive shifts (so nothing goes bonkers):** a bot that found a problem comes back sooner to check the fix (a third
+of its usual rest, never under 8 hours, never for bots that visit other websites); a bot that was calm 3 times in a row
+rests up to twice as long; problems run first in each shift, then the most overdue. **Circuit breaker:** a bot that
+crashes 3 times in a row pauses itself for 7 days and shows in the red banner. The 40-request budget per shift and the
+rules guard never change.
+
 **What the bots never do:** change the code, post on social networks, or contact anyone. They report; you (or Claude,
 when you say "apply the bots' suggestions") decide. That is what keeps every account safe.
 

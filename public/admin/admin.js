@@ -116,7 +116,8 @@
           row.append(copy);
         }
         for (const f of r.found || []) { const a = el('a', `${f.platform}: ${f.url}`); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
-        row.append(el('small', new Date(r.date).toLocaleString(), 'muted'));
+        const next = new Date(Date.parse(r.date) + (r.rest || 24) * 36e5);
+        row.append(el('small', `${new Date(r.date).toLocaleString()} · next turn about ${next.toLocaleString()}${r.pausedUntil ? ' · ⏸️ paused' : ''}${(r.calm ?? 0) >= 3 ? ' · 😴 calm, resting longer' : ''}${r.ok === false && !r.pausedUntil ? ' · 🔁 re-checking sooner' : ''}`, 'muted'));
       }
       box.append(row);
     }
