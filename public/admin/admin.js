@@ -187,6 +187,15 @@
       box.append(row);
     }
   };
+  // 📊 Accountant export: a plain CSV (opens in Excel / Google Sheets)
+  $('f-export').addEventListener('click', async () => {
+    const d = await (await api('/api/fans/admin/founders', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    const rows = [['date', 'amount', 'currency', 'type', 'ko-fi transaction', 'name (public supporters only)']]
+      .concat((d.founders || []).map((f) => [f.date.slice(0, 10), f.amount, f.currency, f.type, f.txn, f.public ? f.name : '']));
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `bleedingdebts316-donations-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  });
   $('f-add').addEventListener('click', async () => {
     $('f-out').textContent = 'Adding… (the bot is writing the thank-you)';
     const r = await api('/api/fans/admin/founders/add', { method: 'POST', body: JSON.stringify({ name: $('f-name').value, message: $('f-msg').value, public: $('f-public').checked }) });
