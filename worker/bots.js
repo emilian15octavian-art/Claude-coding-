@@ -108,6 +108,22 @@ const examiner = async (domChat, origin) => {
   return { ok: !fails.length, summary: fails.length ? `Needs a lesson: ${fails.join('; ')}` : `Passed (${picks.map((p) => p.lang).join(', ')})` };
 };
 
+// Site features the Planner promotes, one per week in rotation. Add new features here when they ship.
+export const FEATURES = [
+  'Install the app (Install button in the footer; on iPhone: Share → Add to Home Screen)',
+  'The fan wall on the home page: react and comment on band posts (Mr. D.O.M. keeps it kind)',
+  'Mr. D.O.M., the band\'s monkey assistant: ask him anything about the band, in 8 languages',
+  'Mr. D.O.M.\'s doom forecast: your local weather with an end-of-the-world joke',
+  'Faith & freedom: a daily Bible verse and a daily thought from great thinkers',
+  'The News page: the real journey of two guys, with shareable posts',
+  'The Debt Collectors community and its milestones: everyone collects a reward',
+  'The Hall of Founders: support with €5 on Ko-fi, get a personal thank-you and your name on the wall',
+  'The launch countdown with Add to calendar',
+  'The Collaborate page: artists, partners and charities can write to the band',
+  'The QR code on the Press page: share it, print it, it opens all the band\'s links',
+  'The gallery: 51 photos in 4 sessions, swipe through them on the phone',
+];
+
 // 📈 Planner (weekly, 1 AI request): a 7-day social media and SEO plan built from the site's real content, using
 // current organic-growth practice (short vertical video first, a hook in the first 2 seconds, consistent posting,
 // 3-5 focused hashtags, cross-posting the same clip to Reels/TikTok/Shorts, replying to comments in the first hour).
@@ -125,6 +141,7 @@ const planner = async (env, health, ids) => {
     `Next launch: ${await (async () => { const l = await env.WALL.get('launch', 'json'); if (!l) return 'none set'; const days = Math.ceil((Date.parse(l.date) - Date.now()) / 864e5); return days >= 0 ? `${l.title} in ${days} day(s) (${l.date.slice(0, 10)}): build the whole week toward it (teasers, behind the scenes, countdown, ask people to install the app / join the newsletter)` : `${l.title} is out: push it`; })()}`,
     `Founders so far: ${((await env.WALL.get('founders', 'json')) ?? []).length}`,
     `Direction from the band (follow it): ${(await env.WALL.get('council-note')) || 'none'}`,
+    `FEATURE SPOTLIGHT this week (make one post and one newsletter line inviting fans to try it): ${FEATURES[Math.floor(Date.now() / 6048e5) % FEATURES.length]}`,
   ].join('\n');
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
