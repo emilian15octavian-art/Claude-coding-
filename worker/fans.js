@@ -15,7 +15,9 @@ Structure: hook in the first line, then one short story beat, then exactly one c
 Value first: give something (free song, behind the scenes, a laugh, a verse) before asking for anything.
 Faith: hope and grace, never preachy, never political, every person welcome.
 Names: fans who support on Ko-fi are "founders"; the community is "The Debt Collectors".
-Length: short. If a sentence does not earn its place, cut it.`;
+Length: short. If a sentence does not earn its place, cut it.
+Hooks: one idea in plain words that anyone understands in under 2 seconds, even with the sound off; about 10 words max;
+no jargon or inside jokes; the rest of the post must logically deliver what the hook promises (no bait).`;
 export const playbook = async (env) => {
   try { return (await env.WALL?.get('playbook')) || DEFAULT_PLAYBOOK; } catch { return DEFAULT_PLAYBOOK; }
 };

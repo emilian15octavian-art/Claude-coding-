@@ -539,6 +539,12 @@ const showrunner = async (env, health, origin) => {
   });
   const text = String(out?.response ?? '').trim().replace(/^["“]|["”]$/g, '');
   if (text.length < 30) return { ok: true, summary: 'The AI gave no usable caption today' };
+  // Hook check: the first line must be short and plain (one idea, ~10 words, no hashtags or links)
+  const hook = text.split('\n')[0].trim();
+  const words = hook.split(/\s+/).filter(Boolean);
+  if (words.length > 14 || /#|https?:/.test(hook) || words.some((w) => w.replace(/[^\p{L}]/gu, '').length > 16)) {
+    return { ok: true, summary: `Today\'s draft was skipped: its hook was not clear enough (“${hook.slice(0, 60)}…”). A new one comes tomorrow.` };
+  }
   const when = bestSlot(1);
   if (list.some((x) => x.status !== 'failed' && x.when.slice(0, 10) === when.slice(0, 10))) return { ok: true, summary: 'Tomorrow already has a Studio post (series or manual): no extra post' };
   const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };

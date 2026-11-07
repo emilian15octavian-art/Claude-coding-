@@ -49,6 +49,10 @@ def main():
     p.add_argument('--start', type=float, default=0); p.add_argument('--seconds', type=float, default=10); p.add_argument('--days', type=int, default=0)
     o = p.parse_args()
     n = int(o.seconds * FPS)
+    # Hook check: one idea, plain words, readable in under 2 seconds
+    hw = clean(o.hook).split()
+    if len(hw) > 11 or any(len(re.sub(r'[^\w]', '', w)) > 15 for w in hw):
+        print(f'⚠️  Hook may be too long or complex ({len(hw)} words): "{o.hook}". Aim for ~10 plain words.')
 
     # Audio: envelope per frame, onsets (hard hits) and a small spectrum per frame
     raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(o.start), '-t', str(o.seconds), '-i', o.audio, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout

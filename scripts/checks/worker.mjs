@@ -49,7 +49,7 @@ const ASSETS = { fetch: async (req) => {
   const f = path.join(dist, p.endsWith('/') ? `${p}index.html` : p);
   return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-security-policy': 'x', 'strict-transport-security': 'x', 'x-content-type-options': 'nosniff', 'referrer-policy': 'x' } }) : new Response('', { status: 404 });
 } };
-const AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'banana. Hey friend, thank you so much for supporting us. — Mr. D.I.P. & RUSH' }) };
+const AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'Banana time for the band.\nHey friend, thank you so much for supporting us. — Mr. D.I.P. & RUSH' }) };
 const outside = [];
 globalThis.fetch = async (u, o = {}) => {
   u = String(u); outside.push(u.split('?')[0]);
