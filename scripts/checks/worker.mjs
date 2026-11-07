@@ -265,6 +265,8 @@ await t('studio', async () => {
       if (u.endsWith('createRecord')) return Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
       return Response.json({ blob: { ref: 'b' } });
     }
+    if (u.includes('api.telegram.org')) { calls.push(u.replace(/bot[^/]+/, 'bot***')); return Response.json({ ok: true, result: u.endsWith('getMe') ? { username: 'bd316bot' } : u.endsWith('getChat') ? { title: 'Bleeding Debts 316' } : { message_id: 77 } }); }
+    if (u.includes('discord.com/api/webhooks')) { calls.push(u.split('?')[0]); return Response.json({ id: 'DC1', name: 'Cross 316' }); }
     if (u.includes('graph.threads.net')) {
       calls.push(u.split('?')[0]);
       if (u.includes('refresh_access_token')) return Response.json({ access_token: 'fresh-threads-token' });
@@ -305,6 +307,14 @@ await t('studio', async () => {
     const th = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'threads');
     ok(th?.results?.threads?.id === 'THPOST1', `The Courier does not publish to Threads (${JSON.stringify(th?.results)})`);
     ok((await e.WALL.get('threads-token', 'json'))?.token === 'fresh-threads-token', 'The Threads token is not refreshed');
+    // Telegram + Discord
+    e.TELEGRAM_BOT_TOKEN = '123:abc'; e.TELEGRAM_CHAT = '@bleedingdebts316'; e.DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/1/x';
+    const conn = await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json();
+    ok(conn.telegram?.connected && conn.discord?.connected, 'The Telegram/Discord connection check is broken');
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Hello hive', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['telegram', 'discord'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await courier(e);
+    const td = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'telegram');
+    ok(td?.results?.telegram?.id === '77' && td?.results?.discord?.id === 'DC1', `The Courier does not publish to Telegram/Discord (${JSON.stringify(td?.results)})`);
     // Showrunner: a proposal when autopilot is off
     const e2 = env(); e2.META_PAGE_TOKEN = 'page-key';
     await e2.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'showrunner').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));

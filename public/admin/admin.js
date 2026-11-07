@@ -84,7 +84,7 @@
     ['🔧 Workers', [['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
-    ['🎯 Opportunity division', [['playlistScout', '🎧 Playlist scout', 'listener playlists in our genres on Deezer (weekly)'], ['djScout', '🎚️ DJ scout', 'DJs and radio shows on Mixcloud (weekly)'], ['socialScout', '📡 Social scout', 'open calls for submissions on Bluesky (weekly)'], ['oppDesk', '🎯 Opportunity desk', 'up to 3 ready mails a day + one follow-up after 10 days (daily)'], ['contactFinder', '📇 Contact finder', 'published submission e-mails from outlets\' own pages (weekly)']]],
+    ['🎧 Listeners & 🎯 opportunities', [['playlistScout', '🎧 Playlist scout', 'listener playlists in our genres on Deezer (weekly)'], ['djScout', '🎚️ DJ scout', 'DJs and radio shows on Mixcloud (weekly)'], ['socialScout', '📡 Social scout', 'open calls for submissions on Bluesky (weekly)'], ['oppDesk', '🎯 Opportunity desk', 'up to 3 ready mails a day + one follow-up after 10 days (daily)'], ['contactFinder', '📇 Contact finder', 'published submission e-mails from outlets\' own pages (weekly)']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
   ];
   const BOTS = HIVE.flatMap(([, bots]) => bots);
@@ -212,11 +212,13 @@
   $('st-check').addEventListener('click', async () => {
     $('st-conn').textContent = 'Checking…';
     const d = await (await api('/api/fans/admin/meta', { method: 'POST', body: '{}' })).json().catch(() => ({}));
-    const m = d.meta || {}, b = d.bluesky || {}, th = d.threads || {};
+    const m = d.meta || {}, b = d.bluesky || {}, th = d.threads || {}, tgm = d.telegram || {}, dc = d.discord || {};
     $('st-conn').textContent = [
       m.connected ? `✅ Facebook “${m.pageName}”${m.igUser ? ` + Instagram @${m.igUser}` : ' (⚠️ no Instagram linked to the Page)'}` : `⚪ Facebook/Instagram: ${m.error || 'not connected'}`,
       b.connected ? `✅ Bluesky @${b.handle}` : `⚪ Bluesky: ${b.error || 'not connected'}`,
       th.connected ? `✅ Threads @${th.username}` : `⚪ Threads: ${th.error || 'not connected'}`,
+      tgm.connected ? `✅ Telegram “${tgm.channel}”` : `⚪ Telegram: ${tgm.error || 'not connected'}`,
+      dc.connected ? `✅ Discord (${dc.name})` : `⚪ Discord: ${dc.error || 'not connected'}`,
     ].join('  ·  ');
   });
   const fillMedia = (posts) => {
@@ -238,7 +240,7 @@
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
-      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
+      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'proposed') {
@@ -276,7 +278,7 @@
     let media = null;
     if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) || ($('st-file').files[0]?.type === 'video/mp4' && $('st-url').value.includes('/api/studio-media/')) ? 'video' : 'image' };
     else if ($('st-media').value) media = JSON.parse($('st-media').value);
-    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads'].filter(Boolean);
+    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads', $('st-tg').checked && 'telegram', $('st-dc').checked && 'discord'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
     $('st-msg').textContent = 'Scheduling…';
     const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });

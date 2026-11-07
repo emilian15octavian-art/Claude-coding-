@@ -303,7 +303,11 @@ export const fans = async (request, env, pathname) => {
       const { metaInfo } = await import('./meta.js');
       const { bskyConnected, bskyInfo } = await import('./bluesky.js');
       const { threadsConnected, threadsInfo } = await import('./threads.js');
-      const out = { meta: { connected: false }, bluesky: { connected: false }, threads: { connected: false } };
+      const ch = await import('./channels.js');
+      const out = { meta: { connected: false }, bluesky: { connected: false }, threads: { connected: false }, telegram: { connected: false }, discord: { connected: false } };
+      for (const [k, on, info] of [['telegram', ch.telegramConnected, ch.telegramInfo], ['discord', ch.discordConnected, ch.discordInfo]]) {
+        if (on(env)) { try { out[k] = { connected: true, ...(await info(env)) }; } catch (e) { out[k] = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out[k].error = 'not connected yet';
+      }
       if (threadsConnected(env)) { try { out.threads = { connected: true, ...(await threadsInfo(env)) }; } catch (e) { out.threads = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.threads.error = 'not connected yet';
       if (env.META_PAGE_TOKEN) { try { out.meta = { connected: true, ...(await metaInfo(env)) }; } catch (e) { out.meta = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.meta.error = 'not connected yet';
       if (bskyConnected(env)) { try { out.bluesky = { connected: true, ...(await bskyInfo(env)) }; } catch (e) { out.bluesky = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.bluesky.error = 'not connected yet';
@@ -330,7 +334,7 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.add) {
         const a = body.add;
-        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads'].includes(p));
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord'].includes(p));
         const text = String(a.text || '').trim().slice(0, 2200);
         const when = Date.parse(a.when);
         let media = null;

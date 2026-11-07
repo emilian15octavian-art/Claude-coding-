@@ -508,6 +508,20 @@ const handoff = async (env, results) => {
 // Marketing team's posting times (Bucharest): 12:17 = lunchtime peak, 20:17 = evening peak; both match a hive shift,
 // so Instagram goes out on time. Until 18 Nov 2026 the evening belongs to the PostZen Reels, so we use 12:17.
 // After that: evenings on Tue/Thu/Sat/Sun, lunchtime the other days. (Times are UTC: 10:00 and 18:00 in winter.)
+// 🪝 Hook library: proven formats from products/research/hooks.md. The Showrunner gets 3 fresh ones each day to adapt
+// (filled with TRUE details only, then checked against the Absolute Hook Rule).
+export const HOOK_LIBRARY = [
+  'Two guys, day jobs, no label. This is [song].', 'Metalheads who pray, this one\'s for you.', 'Ever screamed a prayer? We wrote one.',
+  'If church felt too quiet, listen to this.', 'We wrote this riff at [time] after work.', 'Demo vs final: [song] in 10 seconds.',
+  'The lyric everyone misses at [moment].', 'Christian metal sounds like this now.', 'You think Christian music is soft. Wait.',
+  'POV: your pastor hears your band\'s new single.', 'POV: practising at 5am before work.', 'How it started: [year]. How it\'s going:',
+  '[Number] days until our app goes live.', 'Stitch this with your heaviest worship cover.', 'We wrote this song about [real struggle].',
+  'Romania, two guys, one riff. Listen.', 'The verse that almost didn\'t make it.', 'Why there\'s a Bible verse in this breakdown.',
+  'This riff sounds evil. The lyric doesn\'t.', 'Listen for the [instrument] at the end.', 'Unpopular opinion: worship can be this heavy.',
+  'One lyric, one riff, one reason we play.', 'If you\'ve doubted, this song is honest.', 'Mute your speakers. Okay, now unmute.',
+  'Rating our own old demos. Brutal.', 'The story behind the name \'316\'.', 'Still unfinished: help us pick the ending.',
+  'Watch till the end for the last line.', 'Office by day, this by night.', 'We built our own app. Here\'s why.',
+];
 export const bestSlot = (daysAhead = 1) => {
   const d = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + daysAhead));
   const evening = d >= new Date('2026-11-19T00:00:00Z') && [0, 2, 4, 6].includes(d.getUTCDay());
@@ -533,7 +547,7 @@ const showrunner = async (env, health, origin) => {
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
       { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou write ONE Instagram/Facebook post for Bleeding Debts 316 (independent Christian metal from Romania, two guys, no label). First line: a scroll-stopping hook. Then 1-2 honest lines. Then ONE call to action. Then a blank line and 5 hashtags (always #bleedingdebts316). Max 70 words before the hashtags. English. No markdown, no quotes around the text, never invent facts.` },
-      { role: 'user', content: `Photo: ${photo.alt}. Genre bridge this week: ${GENRES[week % GENRES.length]}. Feature to mention softly: ${FEATURES[week % FEATURES.length]}. ${launch && days >= 0 ? `Countdown: ${launch.title} in ${days} day(s) (${launch.date.slice(0, 10)}).` : ''} Website: claude-coding.bleedingdebts316.workers.dev (on Instagram say "link in bio").` },
+      { role: 'user', content: `Photo: ${photo.alt}. Genre bridge this week: ${GENRES[week % GENRES.length]}. Feature to mention softly: ${FEATURES[week % FEATURES.length]}. Hook formats to adapt (pick one, fill it only with true details, or write a better one): ${[0, 1, 2].map((i) => HOOK_LIBRARY[(Math.floor(Date.now() / 864e5) * 3 + i) % HOOK_LIBRARY.length]).join(' | ')}. ${launch && days >= 0 ? `Countdown: ${launch.title} in ${days} day(s) (${launch.date.slice(0, 10)}).` : ''} Website: claude-coding.bleedingdebts316.workers.dev (on Instagram say "link in bio").` },
     ],
     max_tokens: 220, temperature: 0.8,
   });
@@ -547,7 +561,7 @@ const showrunner = async (env, health, origin) => {
   }
   const when = bestSlot(1);
   if (list.some((x) => x.status !== 'failed' && x.when.slice(0, 10) === when.slice(0, 10))) return { ok: true, summary: 'Tomorrow already has a Studio post (series or manual): no extra post' };
-  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.THREADS_TOKEN ? ['threads'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
+  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.THREADS_TOKEN ? ['threads'] : []), ...(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT ? ['telegram'] : []), ...(env.DISCORD_WEBHOOK ? ['discord'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
   if (auto && env.META_PAGE_TOKEN) {
     try {
       const { publishFacebook } = await import('./meta.js');

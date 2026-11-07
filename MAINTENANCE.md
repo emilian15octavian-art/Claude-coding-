@@ -79,6 +79,13 @@ pitches, thank-yous, e-mails, the Council). Edit it freely; the Prompt coach pro
 gothic, Romanian rock, industrial, emo) and a **feature spotlight** each week. The admin **Profile kit** has copy-paste
 bios and a checklist of free platforms to join by hand.
 
+**🎧 Listeners & 🎯 Opportunities** (admin page → 🎯 Opportunities): every week the Playlist scout (Deezer), DJ scout
+(Mixcloud) and Social scout (Bluesky open calls) collect leads through free public APIs, never Spotify. The Contact finder
+reads only an outlet's own contact page for an address it published for submissions, and respects robots.txt. Every day
+the Opportunity desk writes up to 3 ready mails, remote funding first, plus one polite follow-up 10 days after you pitch.
+You send each with one tap on 📧. There are 8 mail templates and a 🤝 Closer kit (a CLOSER call/DM script) for any lead.
+Cold mail always comes from a human: EU anti-spam law. No AI voice calls and no tricks to get past spam or AI filters.
+
 **What the bots never do:** change the code, post on social networks, contact anyone, create accounts, or pretend to be fans (fake fans and
 automatic sign-ups break every platform's rules and EU consumer law). They report; you (or Claude,
 when you say "apply the bots' suggestions") decide. That is what keeps every account safe.
@@ -99,6 +106,12 @@ the Cloudflare secret `META_PAGE_TOKEN`. Write the post (or ✍️ captions), pi
 link, choose Facebook and/or Instagram and a time. Facebook is scheduled natively at the exact time; Instagram goes out
 with the Courier at the first hive shift after the time. Only posts the band queued are published (rules guard: only
 `worker/meta.js` may call Meta). If the Page key stops working, create a new one (Graph API Explorer → me/accounts).
+
+More channels, each switched on by its Cloudflare secrets (the Courier publishes at the next shift):
+- **Bluesky**: `BSKY_HANDLE` + `BSKY_APP_PASSWORD` (an app password).
+- **Threads**: `THREADS_TOKEN` (from the Threads use case in the Meta app). It refreshes itself every 30 days.
+- **Telegram**: `TELEGRAM_BOT_TOKEN` (from @BotFather; the bot must be a channel admin) + `TELEGRAM_CHAT` (@channel).
+- **Discord**: `DISCORD_WEBHOOK` (channel → Integrations → Webhooks).
 
 ## Capacity (many visitors at once)
 
