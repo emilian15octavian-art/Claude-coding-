@@ -18,9 +18,36 @@ const url = (await getSettings()).services.kofiUrl;
     <p><a class="btn btn-primary support-btn" href={url} target="_blank" rel="noopener noreferrer">☕ {t(lang, 'support.button')}</a></p>
     <p class="support-note">{t(lang, 'support.note')}</p>
     {!compact && <p class="support-secure muted">🔒 {t(lang, 'support.secure')}</p>}
+    {!compact && (
+      <div class="founders" data-founders hidden>
+        <h3 class="founders-title">🏛️ {t(lang, 'support.wall')}</h3>
+        <p class="muted founders-thanks">{t(lang, 'support.wallThanks')}</p>
+        <ul class="founders-list" role="list" data-founders-list></ul>
+      </div>
+    )}
   </aside></div>
 )}
+<script>
+  // Hall of Founders: Ko-fi supporters who chose to be public (worker/fans.js). Hidden while empty.
+  document.querySelectorAll<HTMLElement>('[data-founders]').forEach((box) => {
+    fetch('/api/founders').then((r) => (r.ok ? r.json() : {})).then(({ founders }: { founders?: { name: string; message: string }[] }) => {
+      if (!founders?.length) return;
+      box.querySelector('[data-founders-list]')!.replaceChildren(...founders.map((f) => {
+        const li = document.createElement('li');
+        li.textContent = f.name;
+        if (f.message) li.title = f.message;
+        return li;
+      }));
+      box.hidden = false;
+    }).catch(() => { /* offline */ });
+  });
+</script>
 <style>
+  .founders { display: grid; gap: var(--space-2xs); margin-block-start: var(--space-s); padding-block-start: var(--space-s); border-block-start: 1px solid var(--border); }
+  .founders-title { font-size: var(--step-0); }
+  .founders-thanks { font-size: var(--step--1); }
+  .founders-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .founders-list li { padding: 0.2rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; font-weight: 700; font-size: var(--step--1); }
   .support { display: grid; gap: var(--space-s); padding: var(--space-l); border: 1px solid var(--border); border-inline-start: 4px solid var(--primary); border-radius: calc(var(--radius) * 2); background: var(--surface); }
   .support.compact { padding: var(--space-m); border-inline-start-width: 3px; }
   .support-title { font-size: var(--step-1); }

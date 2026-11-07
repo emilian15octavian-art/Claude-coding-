@@ -1,0 +1,37 @@
+---
+/**
+ * "Install the app": uses the browser's own install prompt where it exists (Android, Chrome, Edge, Samsung
+ * Internet); on iPhone/iPad it shows the two taps for "Add to Home Screen". Hidden once installed.
+ */
+import { type Locale } from '../i18n/locales';
+import { t } from '../i18n/t';
+import Icon from './Icon.astro';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+---
+<div class="install" data-install hidden>
+  <button type="button" class="btn btn-small" data-install-btn><Icon name="install" size={18} />{t(lang, 'app.install')}</button>
+  <p class="muted install-hint" data-install-ios hidden>{t(lang, 'app.ios')}</p>
+  <p class="muted install-hint" data-install-done hidden>{t(lang, 'app.done')}</p>
+</div>
+<script>
+  type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+  const box = document.querySelector<HTMLElement>('[data-install]');
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+  if (box && !standalone) {
+    const btn = box.querySelector<HTMLButtonElement>('[data-install-btn]')!;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    let deferred: BIP | null = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as BIP; box.hidden = false; });
+    if (ios) box.hidden = false;
+    btn.addEventListener('click', async () => {
+      if (deferred) { await deferred.prompt(); const c = await deferred.userChoice; if (c.outcome === 'accepted') { btn.hidden = true; box.querySelector<HTMLElement>('[data-install-done]')!.hidden = false; } deferred = null; return; }
+      if (ios) box.querySelector<HTMLElement>('[data-install-ios]')!.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => { btn.hidden = true; box.querySelector<HTMLElement>('[data-install-done]')!.hidden = false; });
+  }
+</script>
+<style>
+  .install { display: grid; gap: var(--space-2xs); justify-items: start; }
+  .install-hint { font-size: var(--step--1); max-inline-size: 30ch; }
+</style>

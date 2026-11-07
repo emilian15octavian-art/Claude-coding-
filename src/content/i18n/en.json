@@ -112,6 +112,12 @@
       "title": "Page not found | Bleeding Debts 316",
       "description": "This page does not exist.",
       "heading": "This page bled out"
+    },
+    "news": {
+      "nav": "News",
+      "title": "News | Bleeding Debts 316",
+      "description": "News from Bleeding Debts 316: new music, videos, shows and the story of an independent band from Romania, made by two guys every day.",
+      "heading": "News"
     }
   },
   "ui": {
@@ -349,10 +355,12 @@
   },
   "support": {
     "title": "Keep the fire burning",
-    "text": "No label, no big budget: just two guys making honest metal. If our songs got you through something, €5 helps pay for studio time, mixing and the next video.",
+    "text": "No label, no big budget: two guys making honest metal after their day jobs. €5 is one coffee for us and one more hour in the studio. You get a personal thank-you and your name in the Hall of Founders.",
     "button": "Support us with €5",
-    "note": "Every supporter gets a personal thank-you from us. 🖤",
-    "secure": "Secure via Ko-fi · PayPal or card · any amount"
+    "note": "Every supporter gets a personal thank-you and a place in the Hall of Founders. We owe you one. 🖤",
+    "secure": "Secure via Ko-fi · PayPal or card · any amount",
+    "wall": "Hall of Founders",
+    "wallThanks": "We owe these people a debt we will never stop paying back. They keep Bleeding Debts 316 alive:"
   },
   "dom": {
     "chip1": "Where can I listen?",
@@ -368,5 +376,68 @@
     "close": "Close",
     "note": "Mr. D.O.M. is a monkey with a computer: an AI helper that can make mistakes. Don't share personal data. For booking, use the contact form.",
     "error": "My banana phone dropped the call. Try again, or use the contact form."
+  },
+  "news": {
+    "lead": "The rise of an independent band from Romania: two guys, no label, no budget, every single day. You hear it here first.",
+    "empty": "No news yet. The first post is coming soon.",
+    "share": "Share",
+    "copied": "Link copied"
+  },
+  "story": {
+    "title": "Two guys. One mission.",
+    "p1": "Honest heavy music about faith, doubt and grace.",
+    "p2": "Made after our day jobs, with no label and no big budget.",
+    "p3": "Free to hear for everyone: no paywall, no algorithm deciding what you get.",
+    "listen": "Listen now",
+    "write": "Write to the band"
+  },
+  "faith": {
+    "title": "Faith & freedom",
+    "text": "We are Christians who make metal. Our songs carry hope, grace and the right to doubt out loud. Every voice is welcome here; we speak through the music, not politics.",
+    "link": "Our story",
+    "verse": "Verse of the day",
+    "thought": "Thought of the day"
+  },
+  "launch": {
+    "soon": "Coming soon",
+    "out": "Out now",
+    "notify": "Notify me",
+    "open": "Listen / watch now",
+    "days": "d",
+    "hours": "h",
+    "minutes": "min",
+    "calendar": "Add to calendar"
+  },
+  "app": {
+    "install": "Install the app",
+    "ios": "On iPhone: tap Share, then “Add to Home Screen”.",
+    "done": "App installed ✓"
+  },
+  "weather": {
+    "title": "Mr. D.O.M.'s doom forecast",
+    "cond": {
+      "clear": "Clear sky",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Thunderstorm"
+    },
+    "joke": {
+      "clear": "Sunshine detected. The end of the world has been postponed until further notice.",
+      "cloudy": "Grey skies, grey moods. Perfect conditions for writing a breakdown riff.",
+      "fog": "Visibility low, mystery high. Doom is out there somewhere, probably lost in the fog.",
+      "rain": "Rain all day. The apocalypse is staying in to drink tea.",
+      "snow": "Snow falling. Even the end of days needs a warm scarf.",
+      "storm": "Thunder and lightning: nature is soundchecking. Stay inside and turn it up."
+    }
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "The first band community that takes you along for the real band journey. We hit milestones together, and everyone collects a reward.",
+    "join": "Join the community",
+    "milestones": "Milestones we hit together",
+    "reward": "Reward for everyone",
+    "unlocked": "Unlocked"
   }
 }

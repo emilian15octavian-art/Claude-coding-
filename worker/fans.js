@@ -1,0 +1,173 @@
+// Fans 🤘: Hall of Founders (Ko-fi supporters), the next-launch countdown and share pages for news posts.
+//  - POST /api/kofi                Ko-fi webhook (Ko-fi → Settings → API → Webhook URL); checked with the KOFI_TOKEN secret
+//  - GET  /api/founders            public Hall of Founders (only supporters who chose "public" on Ko-fi)
+//  - GET  /api/launch              next release / video / merch drop (set on the admin page)
+//  - GET  /n/<post id>             share page for a news post: preview for WhatsApp/Facebook/X, then opens the News page
+//  - POST /api/fans/admin/...      admin: founders list + thank-you drafts, add a founder by hand, set the launch
+// Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
+import { isAdmin, wordFilter, publicPost } from './wall.js';
+
+const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
+  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
+});
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = (s, n) => { const t = String(s ?? '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, n); return t && !wordFilter(t) ? t : ''; };
+const NEWS_SLUG = { en: 'news', fr: 'actualites', ro: 'noutati', it: 'news', es: 'noticias', ar: 'akhbar', ru: 'novosti', el: 'nea' };
+export { NEWS_SLUG };
+
+// ✍️ The thank-you: written by the AI in the band's own voice, as human as possible, for the band to send.
+export const thankYou = async (env, { name, message, amount, currency }) => {
+  const who = name || 'friend';
+  const fallback = `Hey ${who},\n\nwe just saw your support and honestly, it made our day. Two guys, no label, a lot of late nights: you just bought us another hour in the studio. We owe you one, and we don't forget our debts.\n\nYour name is in the Hall of Founders now. Thank you for believing in this.\n\nMr. D.I.P. & RUSH\nBleeding Debts 316`;
+  if (!env.AI) return fallback;
+  try {
+    const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+      messages: [
+        { role: 'system', content: 'You are Mr. D.I.P. (vocals) and RUSH (production) of Bleeding Debts 316, a two-man independent Christian metal band from Romania with no label. Write a short personal thank-you message (60-110 words) to a fan who just supported you on Ko-fi. Sound like a real person writing by hand: warm, a bit raw, specific, no corporate phrases, no hashtags, at most one emoji. If they left a message, respond to it naturally. Mention, lightly, that they are now one of the band\'s founders in the Hall of Founders and that you owe them (a gentle "debt" wordplay is welcome, not forced). Never invent facts, songs or promises. Sign off as: Mr. D.I.P. & RUSH. Write in the language of the fan\'s message if there is one, otherwise English.' },
+        { role: 'user', content: `Fan name: ${who}. Amount: ${amount || '?'} ${currency || ''}. Their message: ${message || '(no message)'}` },
+      ],
+      max_tokens: 220, temperature: 0.8,
+    });
+    const text = String(out?.response ?? '').trim();
+    return text.length > 40 ? text : fallback;
+  } catch { return fallback; }
+};
+
+const weatherCache = new Map();
+const founders = async (env) => (await env.WALL.get('founders', 'json')) ?? [];
+const saveFounders = (env, list) => env.WALL.put('founders', JSON.stringify(list.slice(0, 500)));
+export const publicFounders = (list) => list.filter((f) => f.public && f.name).slice(0, 100).map((f) => ({ name: f.name, message: f.message, date: f.date }));
+
+export const fans = async (request, env, pathname) => {
+  if (!env.WALL) return json({ error: 'not set up' }, 503);
+  const method = request.method;
+
+  // Ko-fi webhook
+  if (pathname === '/api/kofi' && method === 'POST') {
+    if (!env.KOFI_TOKEN) return json({ error: 'KOFI_TOKEN is not set' }, 503);
+    let d;
+    try { d = JSON.parse((await request.formData()).get('data')); } catch { return json({ error: 'bad data' }, 400); }
+    if (!d || d.verification_token !== env.KOFI_TOKEN) return json({ error: 'wrong token' }, 401);
+    const list = await founders(env);
+    const txn = String(d.kofi_transaction_id || d.message_id || '');
+    if (txn && list.some((f) => f.txn === txn)) return json({ ok: true, duplicate: true });
+    const pub = d.is_public !== false;
+    const entry = {
+      id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, txn, date: new Date().toISOString(),
+      name: pub ? clean(d.from_name, 40) || 'A founder' : '', message: pub ? clean(d.message, 200) : '',
+      public: pub, amount: String(d.amount || ''), currency: String(d.currency || ''), type: String(d.type || 'Donation'), sent: false,
+    };
+    entry.thanks = await thankYou(env, { name: clean(d.from_name, 40), message: clean(d.message, 200), amount: entry.amount, currency: entry.currency });
+    await saveFounders(env, [entry, ...list]);
+    return json({ ok: true });
+  }
+
+  if (pathname === '/api/founders' && method === 'GET') {
+    return json({ founders: publicFounders(await founders(env)) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+
+  // 🌦️ Mr. D.O.M.'s doom forecast: approximate city from Cloudflare (no location prompt, nothing stored), weather from
+  // Open-Meteo (free, no key). Only rounded coordinates leave Cloudflare; results are cached for 30 minutes per area.
+  if (pathname === '/api/weather' && method === 'GET') {
+    const cf = request.cf || {};
+    const lat = Math.round(Number(cf.latitude) * 10) / 10, lon = Math.round(Number(cf.longitude) * 10) / 10;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) return json({ weather: null }, 200, { 'Cache-Control': 'private, max-age=600' });
+    const key = `${lat},${lon}`;
+    const hit = weatherCache.get(key);
+    let w = hit && Date.now() - hit.t < 18e5 ? hit.w : null;
+    if (!w) {
+      try {
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`, { signal: AbortSignal.timeout(6000) });
+        const d = await r.json();
+        const code = Number(d.current?.weather_code ?? -1);
+        const kind = code <= 1 ? 'clear' : code <= 3 ? 'cloudy' : code <= 48 ? 'fog' : code <= 67 || (code >= 80 && code <= 82) ? 'rain' : code <= 77 || code === 85 || code === 86 ? 'snow' : 'storm';
+        w = { temp: Math.round(Number(d.current?.temperature_2m)), kind };
+        if (!Number.isFinite(w.temp)) w = null;
+        else { weatherCache.set(key, { t: Date.now(), w }); if (weatherCache.size > 500) weatherCache.clear(); }
+      } catch { w = null; }
+    }
+    return json({ weather: w && { ...w, city: String(cf.city || '').slice(0, 40) } }, 200, { 'Cache-Control': 'private, max-age=900' });
+  }
+
+  // 🏆 Community milestones (set on the admin page): progress the whole community reaches together, each with a reward
+  if (pathname === '/api/milestones' && method === 'GET') {
+    return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+
+  if (pathname === '/api/launch' && method === 'GET') {
+    const l = await env.WALL.get('launch', 'json');
+    const live = l && Date.now() < Date.parse(l.date) + 14 * 864e5; // shown until 2 weeks after the launch
+    return json({ launch: live ? l : null }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+
+  // Share page for a news post (link previews), then straight to the News page in the visitor's language
+  const share = pathname.match(/^\/n\/([a-z0-9]{6,30})\/?$/);
+  if (share && method === 'GET') {
+    const post = await env.WALL.get(`post:${share[1]}`, 'json');
+    const url = new URL(request.url);
+    const want = url.searchParams.get('l') || (request.headers.get('Accept-Language') || 'en').slice(0, 2).toLowerCase();
+    const lang = NEWS_SLUG[want] ? want : 'en';
+    const target = `/${lang}/${NEWS_SLUG[lang]}/#post-${share[1]}`;
+    if (!post) return Response.redirect(new URL(`/${lang}/${NEWS_SLUG[lang]}/`, url).toString(), 302);
+    const p = publicPost(post);
+    const title = p.title || (p.text ? p.text.split('\n')[0].slice(0, 90) : 'News from Bleeding Debts 316');
+    const desc = (p.text || 'The rise of an independent band from Romania, made by two guys every day.').slice(0, 180);
+    const img = p.image ? new URL(p.image, url).toString() : new URL('/og/en/home.png', url).toString();
+    const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} | Bleeding Debts 316</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Bleeding Debts 316"><meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(img)}"><meta property="og:url" content="${esc(url.origin + url.pathname)}">
+<meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="${esc(new URL(target, url).toString())}">
+<meta http-equiv="refresh" content="0;url=${esc(target)}"></head><body style="background:#000;color:#fff;font:16px system-ui;padding:2rem">
+<p><a href="${esc(target)}" style="color:#fff">${esc(title)}: Bleeding Debts 316</a></p></body></html>`;
+    return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" } });
+  }
+
+  // Admin
+  if (pathname.startsWith('/api/fans/admin/')) {
+    if (!isAdmin(request, env)) return json({ error: 'Wrong admin key' }, 401);
+    let body = {};
+    if (method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
+    if (pathname === '/api/fans/admin/founders') return json({ founders: await founders(env), kofiReady: !!env.KOFI_TOKEN });
+    if (pathname === '/api/fans/admin/founders/sent') {
+      const list = await founders(env);
+      const f = list.find((x) => x.id === body.id);
+      if (f) { f.sent = !!body.sent; await saveFounders(env, list); }
+      return json({ ok: true });
+    }
+    if (pathname === '/api/fans/admin/founders/add') {
+      const name = clean(body.name, 40);
+      if (!name) return json({ error: 'Write a name (no links or bad words)' }, 400);
+      const entry = { id: `${Date.now().toString(36)}m`, txn: '', date: new Date().toISOString(), name, message: clean(body.message, 200), public: body.public !== false, amount: '', currency: '', type: 'Manual', sent: false };
+      entry.thanks = await thankYou(env, { name, message: entry.message });
+      await saveFounders(env, [entry, ...(await founders(env))]);
+      return json({ ok: true, founder: entry });
+    }
+    if (pathname === '/api/fans/admin/founders/remove') {
+      await saveFounders(env, (await founders(env)).filter((x) => x.id !== body.id));
+      return json({ ok: true });
+    }
+    if (pathname === '/api/fans/admin/milestones') {
+      if (Array.isArray(body.milestones)) {
+        const list = body.milestones.slice(0, 8).map((m) => ({
+          title: clean(m.title, 80), current: Math.max(0, Math.floor(Number(m.current) || 0)), goal: Math.max(1, Math.floor(Number(m.goal) || 1)), reward: clean(m.reward, 120),
+        })).filter((m) => m.title);
+        await env.WALL.put('milestones', JSON.stringify(list));
+      }
+      return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] });
+    }
+    if (pathname === '/api/fans/admin/launch') {
+      if (body.clear) { await env.WALL.delete('launch'); return json({ ok: true, launch: null }); }
+      const title = clean(body.title, 80);
+      const date = Date.parse(body.date);
+      let link = '';
+      try { const u = new URL(String(body.url || '')); if (u.protocol === 'https:') link = u.toString(); } catch { link = ''; }
+      if (!title || !date) return json({ error: 'Give the launch a title and a date' }, 400);
+      const launch = { title, date: new Date(date).toISOString(), url: link, kind: ['single', 'video', 'album', 'merch', 'show'].includes(body.kind) ? body.kind : 'single' };
+      await env.WALL.put('launch', JSON.stringify(launch));
+      return json({ ok: true, launch });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+  return json({ error: 'Not found' }, 404);
+};

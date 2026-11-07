@@ -1,0 +1,66 @@
+---
+/**
+ * Next launch (single, video, album, merch drop or show), set on the admin page. Hidden until there is one;
+ * counts down, then says "Out now" for two weeks. Data: /api/launch (worker/fans.js).
+ */
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const msgs = { cal: t(lang, 'launch.calendar'), soon: t(lang, 'launch.soon'), out: t(lang, 'launch.out'), notify: t(lang, 'launch.notify'), open: t(lang, 'launch.open'), d: t(lang, 'launch.days'), h: t(lang, 'launch.hours'), m: t(lang, 'launch.minutes') };
+---
+<section class="container launch-wrap" data-launch data-lang={lang} data-msgs={JSON.stringify(msgs)} data-notify={path('newsletter', lang)} hidden aria-live="polite">
+  <div class="launch">
+    <p class="launch-kicker" data-l-kicker></p>
+    <h2 class="launch-title" data-l-title translate="no">{msgs.soon}</h2>
+    <p class="launch-count ltr" data-l-count></p>
+    <p class="launch-cta"><a class="btn btn-primary" data-l-btn href="#"></a> <a class="btn launch-cal" data-l-cal href="#" download="bleedingdebts316-launch.ics" hidden>📅 <span data-l-cal-label></span></a></p>
+  </div>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-launch]');
+  if (box) {
+    const m = JSON.parse(box.dataset.msgs!) as Record<string, string>;
+    fetch('/api/launch').then((r) => (r.ok ? r.json() : {})).then(({ launch }: { launch?: { title: string; date: string; url: string } }) => {
+      if (!launch) return;
+      const when = Date.parse(launch.date);
+      const kicker = box.querySelector('[data-l-kicker]')!, count = box.querySelector('[data-l-count]')!, btn = box.querySelector<HTMLAnchorElement>('[data-l-btn]')!;
+      box.querySelector('[data-l-title]')!.textContent = launch.title;
+      // 📅 Add to calendar: a one-hour event with a reminder the day before
+      if (when > Date.now()) {
+        const z = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Bleeding Debts 316//Launch//EN', 'BEGIN:VEVENT', `UID:launch-${when}@bleedingdebts316`, `DTSTAMP:${z(new Date())}`,
+          `DTSTART:${z(new Date(when))}`, `DTEND:${z(new Date(when + 36e5))}`, `SUMMARY:Bleeding Debts 316: ${launch.title.replace(/[,;\\]/g, ' ')}`, `URL:${launch.url || location.origin}`,
+          'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Bleeding Debts 316 tomorrow', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        const cal = box.querySelector<HTMLAnchorElement>('[data-l-cal]')!;
+        cal.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+        box.querySelector('[data-l-cal-label]')!.textContent = m.cal;
+        cal.hidden = false;
+      }
+      const tick = () => {
+        const left = when - Date.now();
+        if (left <= 0) {
+          kicker.textContent = `🔥 ${m.out}`; count.textContent = '';
+          btn.textContent = m.open; btn.href = launch.url || box.dataset.notify!;
+          return;
+        }
+        const d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), mi = Math.floor((left % 36e5) / 6e4);
+        kicker.textContent = `⏳ ${m.soon}`;
+        count.textContent = `${d}${m.d} ${h}${m.h} ${mi}${m.m}`;
+        btn.textContent = `🔔 ${m.notify}`; btn.href = box.dataset.notify!;
+        setTimeout(tick, 30000);
+      };
+      tick();
+      box.hidden = false;
+    }).catch(() => { /* no launch */ });
+  }
+</script>
+<style>
+  .launch-wrap { margin-block: var(--space-l); }
+  .launch { display: grid; gap: var(--space-2xs); justify-items: start; padding: var(--space-l); border-radius: calc(var(--radius) * 2); background: linear-gradient(135deg, #1a0405, #3b0f12 60%, #6b1215); color: #fff; }
+  .launch-kicker { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--step--1); color: #ffb3b5; }
+  .launch-title { font-size: var(--step-3); line-height: 1.05; }
+  .launch-cal { margin-inline-start: var(--space-2xs); }
+  .launch-count { font-size: var(--step-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+</style>

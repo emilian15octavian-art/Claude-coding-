@@ -22,6 +22,7 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
   .wall { display: grid; gap: var(--space-l); margin-block-start: var(--space-m); }
   .wall :global(.post) { display: grid; gap: var(--space-s); padding: var(--space-m); border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); background: var(--surface); }
   .wall :global(.post-date) { font-size: var(--step--1); color: var(--text-muted); }
+  .wall :global(.post-title) { font-size: var(--step-1); }
   .wall :global(.post-text) { white-space: pre-wrap; overflow-wrap: anywhere; }
   .wall :global(.post-img) { inline-size: 100%; block-size: auto; max-block-size: 32rem; object-fit: cover; border-radius: var(--radius); background: var(--surface-2); }
   .wall :global(.reacts) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -60,6 +61,7 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
       root.replaceChildren(...posts.map((post) => {
         const art = el('article', { class: 'post', 'aria-label': `${m.title} · ${fmt(post.date)}` });
         art.append(el('time', { class: 'post-date', datetime: post.date }, fmt(post.date)));
+        if ((post as Post & { title?: string }).title) art.append(el('h3', { class: 'post-title' }, (post as Post & { title?: string }).title!));
         if (post.text) art.append(el('p', { class: 'post-text' }, post.text));
         if (post.image) art.append(el('img', { class: 'post-img', src: post.image, alt: m.title, loading: 'lazy', decoding: 'async', width: '1280', height: '960' }));
         const media = mediaEl(post, m as unknown as MediaMsgs);

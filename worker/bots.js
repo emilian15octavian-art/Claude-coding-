@@ -122,10 +122,13 @@ const planner = async (env, health, ids) => {
     `Photos on the site: ${health.content?.photos ?? '?'}; upcoming shows: ${health.content?.upcomingShows ?? 0}`,
     `Recent fan wall posts: ${recent.join(' | ') || 'none'}`,
     `What fans engaged with: ${(await env.WALL.get('bots', 'json'))?.results?.analyst?.summary ?? 'no data yet'}`,
+    `Next launch: ${await (async () => { const l = await env.WALL.get('launch', 'json'); if (!l) return 'none set'; const days = Math.ceil((Date.parse(l.date) - Date.now()) / 864e5); return days >= 0 ? `${l.title} in ${days} day(s) (${l.date.slice(0, 10)}): build the whole week toward it (teasers, behind the scenes, countdown, ask people to install the app / join the newsletter)` : `${l.title} is out: push it`; })()}`,
+    `Founders so far: ${((await env.WALL.get('founders', 'json')) ?? []).length}`,
+    `Direction from the band (follow it): ${(await env.WALL.get('council-note')) || 'none'}`,
   ].join('\n');
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: 'You are the social media and SEO strategist of Bleeding Debts 316, an original metal band from Romania (Rush The Flow: production; Mr. D.I.P.: vocals). They are NOT on Spotify (SoundCloud, YouTube, Bandcamp instead). Write a practical plan for the next 7 days using only the FACTS; never invent shows, dates, prices or releases. Format, plain text, no markdown:\nMON..SUN: one line each = platform(s) + content idea + a 2-second hook line. At least 3 days must be short vertical videos cross-posted to Instagram Reels, TikTok and YouTube Shorts.\nCAPTION: one ready caption (English) for the strongest idea.\nHASHTAGS: 5 focused hashtags.\nBEST TIMES: posting times for Romania (EET).\nSEO: one concrete action for the website or YouTube (title, description or link-building idea).\nENGAGE: one community action (reply, collab, duet, fan feature).' },
+      { role: 'system', content: 'You are the growth strategist of Bleeding Debts 316: an independent Christian metal band from Romania run by just two guys (Rush The Flow: production; Mr. D.I.P.: vocals), no label, no budget, making music after their day jobs. They are NOT on Spotify (SoundCloud, YouTube, Bandcamp instead). Fans who support them on Ko-fi are called founders (Hall of Founders). Use the Hormozi playbook honestly: lead with a hook, tell the real struggle story, give value first (free music, behind the scenes), then one clear call to action; show real proof; never fake scarcity, numbers or urgency; never political. Write every caption like a real person talking, not a brand. Use only the FACTS; never invent shows, dates, prices or releases. Plain text, no markdown, format:\nMON..SUN: one line each = platform(s) + idea + the 2-second hook line. At least 3 days are short vertical videos cross-posted to Instagram Reels, TikTok and YouTube Shorts.\nCAPTION: one ready caption (English) for the strongest idea (hook, story, call to action).\nHASHTAGS: 5 focused hashtags.\nBEST TIMES: posting times for Romania (EET).\nSEO: one concrete action for the website or YouTube.\nENGAGE: one community action (reply, collab, duet, shout-out a founder).' },
       { role: 'user', content: `FACTS:\n${facts}` },
     ],
     max_tokens: 520, temperature: 0.7,
@@ -295,19 +298,28 @@ const sentinel = async (asset) => {
   return { ok: !bad.size, summary: bad.size ? `Unexpected third-party code: ${[...bad].slice(0, 6).join(', ')}: tell Claude` : `Scanned ${pages.length} pages: no unknown third-party scripts, frames or forms` };
 };
 
-// 🏛️ Consul (weekly, 1 AI request): reads every bot's latest report and writes the top improvements for the band.
-const consul = async (env, results) => {
+// 🏛️ The Council (weekly, 1 AI request): a board of five that reads every bot's report plus the band's own direction
+// note (set on the admin page) and decides the top 3 moves for the week. The band has the final word.
+export const COUNCIL = [
+  ['📣 Marketer', 'organic growth: hooks, short vertical video, consistency, SEO, collaborations'],
+  ['🤝 Closer', 'turning fans into founders with honest offers (Ko-fi €5 = personal thank-you + Hall of Founders), one clear call to action'],
+  ['🎬 Showrunner', 'entertainment: story, characters (Mr. D.O.M.), series, behind the scenes, launch hype'],
+  ['✝️ Shepherd', 'heart and faith: hope, grace, honesty, kindness to the community, never preachy, never political'],
+  ['🛡️ Guardian', 'safety and rules: no fake urgency or numbers, platform rules, privacy, the band\'s wellbeing (two guys with day jobs)'],
+];
+const council = async (env, results) => {
   if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
-  const lines = Object.entries(results).filter(([k]) => k !== 'consul').map(([k, v]) => `${k}: ${v.ok ? 'ok' : 'ATTENTION'}: ${String(v.summary).slice(0, 220)}`).join('\n');
+  const lines = Object.entries(results).filter(([k]) => k !== 'consul').map(([k, v]) => `${k}: ${v.ok ? 'ok' : 'ATTENTION'}: ${String(v.summary).slice(0, 200)}`).join('\n');
+  const direction = (await env.WALL.get('council-note')) || 'none';
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: 'You are the chief of staff of a metal band website run by a team of bots. From their reports, write the 3 most valuable next steps for the band this week (fixes first, then growth). Plain text, numbered, one line each, max 25 words per line, concrete, no invented facts.' },
-      { role: 'user', content: lines },
+      { role: 'system', content: `You chair the board of Bleeding Debts 316, an independent Christian metal band from Romania run by two guys with day jobs. Board members: ${COUNCIL.map(([n, r]) => `${n} (${r})`).join('; ')}. Read the bot reports and the band's direction, then decide the 3 most valuable moves for this week (fix problems first, then growth). For each move write one line: the move, who on the board owns it, and why, in plain human words (max 30 words). Then one line "BOARD NOTE:" with a short encouraging word for the two guys. No markdown, no invented facts.` },
+      { role: 'user', content: `DIRECTION FROM THE BAND: ${direction}\n\nBOT REPORTS:\n${lines}` },
     ],
-    max_tokens: 220, temperature: 0.4,
+    max_tokens: 280, temperature: 0.5,
   });
   const plan = String(out?.response ?? '').trim();
-  return { ok: true, summary: plan ? 'Top 3 next steps ready (when you are back, tell Claude: "apply the bots\' suggestions")' : 'No summary this week', plan };
+  return { ok: true, summary: plan ? 'The Council decided this week\'s 3 moves (tell Claude: "apply the bots\' suggestions")' : 'No decision this week', plan };
 };
 
 // ---------- the shift scheduler ----------
@@ -338,7 +350,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => consul(env, results),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results),
   };
   const now = Date.now();
   for (const [name, cooldown, cost] of TEAM) {
@@ -360,8 +372,8 @@ export const writeCaption = async (env, text, kind) => {
   if (!env.AI) return null;
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: 'You write social media captions for Bleeding Debts 316, an original metal band from Romania (members: Rush The Flow and Mr. D.I.P.). Write ONE Instagram/TikTok caption in English, then the same caption in Romanian, then one line of 8 to 12 relevant hashtags (always include #bleedingdebts316 #metal #romania). Energetic, short (max 40 words per language), 1-3 emojis, no invented facts, dates or prices. Format exactly:\nEN: ...\nRO: ...\n#tags' },
-      { role: 'user', content: `Post type: ${kind}. Post text: ${String(text || '(no text: a new clip from the band)').slice(0, 600)}` },
+      { role: 'system', content: 'You write social media captions for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Rush The Flow and Mr. D.I.P.), no label, making music after their day jobs. Write like a real person, not a brand: first line is a scroll-stopping hook, then one or two honest lines of story, then ONE clear call to action (listen, comment, share, install the app, or become a founder on Ko-fi). Hormozi style, honest: no fake urgency, no invented facts, dates or prices, never political. Write the caption in English, then the same in Romanian, then one line of 8 to 12 hashtags (always #bleedingdebts316 #metal #romania). Max 45 words per language, 1-3 emojis. Format exactly:\nEN: ...\nRO: ...\n#tags' },
+      { role: 'user', content: `Direction from the band: ${(await env.WALL?.get('council-note')) || 'none'}. Post type: ${kind}. Post text: ${String(text || '(no text: a new clip from the band)').slice(0, 600)}` },
     ],
     max_tokens: 260, temperature: 0.8,
   });

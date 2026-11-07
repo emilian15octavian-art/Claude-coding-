@@ -1,0 +1,79 @@
+---
+/**
+ * News: every post from the admin page (/admin/) as an article, newest first. Each one has its own share link
+ * (/n/<id>, with a link preview) and an anchor (#post-<id>). Data: /api/wall/news (worker/wall.js).
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SupportBox from '../components/SupportBox.astro';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const msgs = {
+  empty: t(lang, 'news.empty'), share: t(lang, 'news.share'), copied: t(lang, 'news.copied'),
+  play: t(lang, 'wall.play'), openOn: t(lang, 'wall.openOn'), video: t(lang, 'wall.video'), loadNote: t(lang, 'ui.loadExternal'),
+  comment: t(lang, 'wall.write'), loading: t(lang, 'wall.loading'),
+};
+---
+<Base lang={lang} pageKey="news" pageType="CollectionPage">
+  <PageHead lang={lang} pageKey="news" lead={t(lang, 'news.lead')} />
+  <section class="container news" data-news data-lang={lang} data-msgs={JSON.stringify(msgs)} data-wall-href={`${path('home', lang)}#wall-title`}>
+    <p class="muted" data-news-status>{t(lang, 'wall.loading')}</p>
+  </section>
+  <SupportBox lang={lang} wrap />
+</Base>
+
+<script>
+  import { mediaEl, type MediaPost, type MediaMsgs } from '../scripts/wall-media';
+  type Post = MediaPost & { date: string; title: string };
+  const root = document.querySelector<HTMLElement>('[data-news]');
+  if (root) {
+    const m = JSON.parse(root.dataset.msgs!) as Record<string, string>;
+    const lang = root.dataset.lang!;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, string> = {}, text?: string) => {
+      const e = document.createElement(tag);
+      for (const [a, v] of Object.entries(props)) e.setAttribute(a, v);
+      if (text != null) e.textContent = text;
+      return e;
+    };
+    const fmt = (d: string) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    const status = (s: string) => root.replaceChildren(el('p', { class: 'muted' }, s));
+    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then((d: { posts?: Post[] }) => {
+      const posts = d.posts ?? [];
+      if (!posts.length) return status(m.empty);
+      root.replaceChildren(...posts.map((p) => {
+        const art = el('article', { class: 'story', id: `post-${p.id}` });
+        art.append(el('time', { class: 'story-date', datetime: p.date }, fmt(p.date)));
+        if (p.title) art.append(el('h2', { class: 'story-title' }, p.title));
+        if (p.image) art.append(el('img', { class: 'story-img', src: p.image, alt: p.title || '', loading: 'lazy', decoding: 'async', width: '1280', height: '960' }));
+        const media = mediaEl(p, m as unknown as MediaMsgs);
+        if (media) art.append(media);
+        if (p.text) art.append(el('p', { class: 'story-text' }, p.text));
+        const row = el('div', { class: 'story-actions' });
+        const share = el('button', { type: 'button', class: 'btn btn-small' }, `↗ ${m.share}`);
+        share.addEventListener('click', async () => {
+          const url = `${location.origin}/n/${p.id}?l=${lang}`;
+          try {
+            if (navigator.share) await navigator.share({ title: p.title || 'Bleeding Debts 316', url });
+            else { await navigator.clipboard.writeText(url); share.textContent = `✓ ${m.copied}`; }
+          } catch { /* closed */ }
+        });
+        row.append(share, el('a', { class: 'btn btn-small', href: root.dataset.wallHref! }, `💬 ${m.comment}`));
+        art.append(row);
+        return art;
+      }));
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+    }).catch(() => status(m.empty));
+  }
+</script>
+<style>
+  .news { display: grid; gap: var(--space-l); max-inline-size: 46rem; }
+  .news :global(.story) { display: grid; gap: var(--space-s); padding-block-end: var(--space-l); border-block-end: 1px solid var(--border); scroll-margin-block-start: 5rem; }
+  .news :global(.story-date) { font-size: var(--step--1); color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .news :global(.story-title) { font-size: var(--step-2); line-height: 1.15; }
+  .news :global(.story-img) { inline-size: 100%; block-size: auto; border-radius: var(--radius); }
+  .news :global(.story-text) { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step-0); }
+  .news :global(.story-actions) { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+</style>

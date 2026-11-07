@@ -112,6 +112,12 @@
       "title": "Page introuvable | Bleeding Debts 316",
       "description": "Cette page n'existe pas.",
       "heading": "Cette page s'est vidée de son sang"
+    },
+    "news": {
+      "nav": "Actus",
+      "title": "Actualités | Bleeding Debts 316",
+      "description": "Les actualités de Bleeding Debts 316 : nouvelle musique, vidéos, concerts et l’histoire d’un groupe indépendant de Roumanie, porté par deux gars chaque jour.",
+      "heading": "Actualités"
     }
   },
   "ui": {
@@ -349,10 +355,12 @@
   },
   "support": {
     "title": "Entretenez la flamme",
-    "text": "Pas de label, pas de gros budget : juste deux gars qui font du metal sincère. Si nos morceaux vous ont aidé à traverser quelque chose, 5 € aident à payer le studio, le mixage et la prochaine vidéo.",
+    "text": "Sans label, sans gros budget : deux gars qui font du metal sincère après le travail. 5 € = un café pour nous = une heure de plus en studio. Vous recevez un merci personnel et votre nom sur le Mur des Fondateurs.",
     "button": "Nous soutenir avec 5 €",
-    "note": "Chaque soutien reçoit un merci personnel de notre part. 🖤",
-    "secure": "Paiement sécurisé via Ko-fi · PayPal ou carte · le montant de votre choix"
+    "note": "Chaque soutien reçoit un merci personnel et une place sur le Mur des Fondateurs. On vous doit une fière chandelle. 🖤",
+    "secure": "Paiement sécurisé via Ko-fi · PayPal ou carte · le montant de votre choix",
+    "wall": "Le Mur des Fondateurs",
+    "wallThanks": "Nous avons envers eux une dette que nous ne finirons jamais de rembourser. Ils font vivre Bleeding Debts 316 :"
   },
   "dom": {
     "chip1": "Où écouter ?",
@@ -368,5 +376,68 @@
     "close": "Fermer",
     "note": "Mr. D.O.M. est un singe avec un ordinateur : une IA qui peut se tromper. Ne partage pas de données personnelles. Pour le booking, utilise le formulaire de contact.",
     "error": "Mon téléphone banane a raccroché. Réessaie ou utilise le formulaire de contact."
+  },
+  "news": {
+    "lead": "L’ascension d’un groupe indépendant de Roumanie : deux gars, sans label, sans budget, chaque jour. Vous l’apprenez ici en premier.",
+    "empty": "Pas encore d’actualités. Le premier message arrive bientôt.",
+    "share": "Partager",
+    "copied": "Lien copié"
+  },
+  "story": {
+    "title": "Deux gars. Une mission.",
+    "p1": "Une musique lourde et sincère sur la foi, le doute et la grâce.",
+    "p2": "Faite après nos journées de travail, sans label ni gros budget.",
+    "p3": "Gratuite pour tous : pas de paywall, pas d’algorithme qui décide pour vous.",
+    "listen": "Écouter",
+    "write": "Écrire au groupe"
+  },
+  "faith": {
+    "title": "Foi et liberté",
+    "text": "Nous sommes des chrétiens qui font du metal. Nos chansons portent l’espoir, la grâce et le droit de douter à voix haute. Toutes les voix sont les bienvenues ; nous parlons par la musique, pas par la politique.",
+    "link": "Notre histoire",
+    "verse": "Verset du jour",
+    "thought": "Pensée du jour"
+  },
+  "launch": {
+    "soon": "Bientôt",
+    "out": "Disponible",
+    "notify": "Me prévenir",
+    "open": "Écouter / regarder",
+    "days": "j",
+    "hours": "h",
+    "minutes": "min",
+    "calendar": "Ajouter au calendrier"
+  },
+  "app": {
+    "install": "Installer l’app",
+    "ios": "Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
+    "done": "App installée ✓"
+  },
+  "weather": {
+    "title": "La météo apocalyptique de Mr. D.O.M.",
+    "cond": {
+      "clear": "Ciel dégagé",
+      "cloudy": "Nuageux",
+      "fog": "Brouillard",
+      "rain": "Pluie",
+      "snow": "Neige",
+      "storm": "Orage"
+    },
+    "joke": {
+      "clear": "Soleil détecté. La fin du monde est reportée jusqu’à nouvel ordre.",
+      "cloudy": "Ciel gris, humeur grise. Conditions idéales pour écrire un riff bien lourd.",
+      "fog": "Visibilité faible, mystère élevé. L’apocalypse est quelque part, sûrement perdue dans le brouillard.",
+      "rain": "Pluie toute la journée. L’apocalypse reste à la maison pour boire un thé.",
+      "snow": "Il neige. Même la fin des temps a besoin d’une écharpe.",
+      "storm": "Tonnerre et éclairs : la nature fait sa balance. Restez au chaud et montez le son."
+    }
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "La première communauté de groupe qui vous embarque dans le vrai parcours d’un groupe. On atteint les étapes ensemble, et chacun récolte une récompense.",
+    "join": "Rejoindre la communauté",
+    "milestones": "Les étapes qu’on franchit ensemble",
+    "reward": "Récompense pour tous",
+    "unlocked": "Débloqué"
   }
 }

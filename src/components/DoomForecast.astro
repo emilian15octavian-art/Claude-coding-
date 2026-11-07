@@ -1,0 +1,46 @@
+---
+/**
+ * Mr. D.O.M.'s doom forecast: a calm little weather corner with a gentle end-of-the-world joke, like a late-night
+ * news anchor. Quiet: no sound, no motion beyond a slow fade-in; hidden if the weather is unavailable.
+ * Data: /api/weather (worker/fans.js).
+ */
+import { type Locale } from '../i18n/locales';
+import { t } from '../i18n/t';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const kinds = ['clear', 'cloudy', 'fog', 'rain', 'snow', 'storm'];
+const msgs = Object.fromEntries(kinds.map((k) => [k, { c: t(lang, `weather.cond.${k}`), j: t(lang, `weather.joke.${k}`) }]));
+const icons = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
+---
+<aside class="container doom" data-doom data-msgs={JSON.stringify(msgs)} data-icons={JSON.stringify(icons)} hidden aria-label={t(lang, 'weather.title')}>
+  <div class="doom-card">
+    <p class="doom-kicker">📺 🐒 {t(lang, 'weather.title')}</p>
+    <p class="doom-now"><span data-doom-icon aria-hidden="true"></span> <b data-doom-temp class="ltr"></b> <span data-doom-cond></span> <span class="muted" data-doom-city></span></p>
+    <p class="doom-joke" data-doom-joke></p>
+  </div>
+</aside>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-doom]');
+  if (box) {
+    const m = JSON.parse(box.dataset.msgs!) as Record<string, { c: string; j: string }>;
+    const icons = JSON.parse(box.dataset.icons!) as Record<string, string>;
+    fetch('/api/weather').then((r) => (r.ok ? r.json() : {})).then(({ weather }: { weather?: { temp: number; kind: string; city: string } }) => {
+      if (!weather || !m[weather.kind]) return;
+      box.querySelector('[data-doom-icon]')!.textContent = icons[weather.kind];
+      box.querySelector('[data-doom-temp]')!.textContent = `${weather.temp}°C`;
+      box.querySelector('[data-doom-cond]')!.textContent = m[weather.kind].c;
+      box.querySelector('[data-doom-city]')!.textContent = weather.city ? `· ${weather.city}` : '';
+      box.querySelector('[data-doom-joke]')!.textContent = `“${m[weather.kind].j}”`;
+      box.hidden = false;
+    }).catch(() => { /* no forecast today */ });
+  }
+</script>
+<style>
+  .doom { margin-block: var(--space-l); }
+  .doom-card { display: grid; gap: var(--space-2xs); padding: var(--space-m) var(--space-l); border-radius: calc(var(--radius) * 2); background: linear-gradient(160deg, var(--surface), var(--surface-2)); border: 1px solid var(--border); animation: doom-in 1.2s ease-out both; }
+  .doom-kicker { font-size: var(--step--1); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+  .doom-now { font-size: var(--step-1); }
+  .doom-joke { font-style: italic; max-inline-size: 60ch; }
+  @keyframes doom-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .doom-card { animation: none; } }
+</style>

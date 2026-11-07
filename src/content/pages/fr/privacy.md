@@ -24,6 +24,8 @@ Le responsable du traitement est l'entité juridique indiquée dans l'encadré c
 
 **Vidéos et lecteurs audio.** Les lecteurs YouTube, SoundCloud, Instagram, TikTok et Facebook ne se chargent **qu'après votre clic**. Avant cela, aucune donnée n'est envoyée à ces services. Après le clic, leurs propres politiques de confidentialité s'appliquent.
 
+**Mur des Fondateurs et météo.** Si vous nous soutenez sur Ko-fi en choisissant d’être public, nous affichons votre nom (et votre message, si vous en avez écrit un) sur le Mur des Fondateurs ; les soutiens privés ne sont jamais nommés et nous ne conservons jamais les adresses e-mail venant de Ko-fi. Le coin météo de Mr. D.O.M. utilise la ville approximative que Cloudflare déduit de votre connexion ; seules des coordonnées arrondies sont envoyées à Open-Meteo pour la prévision, rien n’est conservé et votre navigateur ne vous demande jamais votre position.
+
 
 **Mur des fans.** Si vous commentez une publication sur la page d'accueil, le nom choisi et votre commentaire y sont publiés et conservés chez Cloudflare (Workers KV) jusqu'à leur suppression. Avant publication, le commentaire est vérifié automatiquement (insultes, haine, spam) par un filtre de mots et Cloudflare Workers AI. Votre adresse IP n'est pas conservée ; un marqueur anonyme de courte durée (supprimé en moins d'un jour) empêche les envois répétés. Pour faire retirer un commentaire, utilisez le formulaire de contact. Base légale : votre consentement lors de la publication (art. 6, par. 1, a)) et notre intérêt légitime à une communauté sûre (art. 6, par. 1, f)).
 

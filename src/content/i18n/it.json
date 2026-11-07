@@ -112,6 +112,12 @@
       "title": "Pagina non trovata | Bleeding Debts 316",
       "description": "Questa pagina non esiste.",
       "heading": "Questa pagina è dissanguata"
+    },
+    "news": {
+      "nav": "News",
+      "title": "News | Bleeding Debts 316",
+      "description": "Le news dei Bleeding Debts 316: nuova musica, video, concerti e la storia di una band indipendente dalla Romania, portata avanti da due ragazzi ogni giorno.",
+      "heading": "News"
     }
   },
   "ui": {
@@ -349,10 +355,12 @@
   },
   "support": {
     "title": "Tieni acceso il fuoco",
-    "text": "Niente etichetta, niente grandi budget: solo due ragazzi che fanno metal sincero. Se i nostri brani ti hanno aiutato a superare qualcosa, 5 € aiutano a pagare studio, mix e il prossimo video.",
+    "text": "Niente etichetta, niente grandi budget: due ragazzi che fanno metal sincero dopo il lavoro. 5 € sono un caffè per noi e un’ora in più in studio. Ricevi un grazie personale e il tuo nome sul Muro dei Fondatori.",
     "button": "Sostienici con 5 €",
-    "note": "Ogni sostenitore riceve un grazie personale da noi. 🖤",
-    "secure": "Pagamento sicuro con Ko-fi · PayPal o carta · qualsiasi importo"
+    "note": "Ogni sostenitore riceve un grazie personale e un posto sul Muro dei Fondatori. Ti siamo debitori. 🖤",
+    "secure": "Pagamento sicuro con Ko-fi · PayPal o carta · qualsiasi importo",
+    "wall": "Muro dei Fondatori",
+    "wallThanks": "Abbiamo con loro un debito che non finiremo mai di ripagare. Tengono in vita i Bleeding Debts 316:"
   },
   "dom": {
     "chip1": "Dove ascoltare?",
@@ -368,5 +376,68 @@
     "close": "Chiudi",
     "note": "Mr. D.O.M. è una scimmia con un computer: un assistente IA che può sbagliare. Non condividere dati personali. Per il booking usa il modulo di contatto.",
     "error": "Il mio telefono-banana ha perso la linea. Riprova o usa il modulo di contatto."
+  },
+  "news": {
+    "lead": "L’ascesa di una band indipendente dalla Romania: due ragazzi, niente etichetta, niente budget, ogni singolo giorno. Lo sai qui per primo.",
+    "empty": "Ancora nessuna news. Il primo post arriva presto.",
+    "share": "Condividi",
+    "copied": "Link copiato"
+  },
+  "story": {
+    "title": "Due ragazzi. Una missione.",
+    "p1": "Musica pesante e sincera su fede, dubbio e grazia.",
+    "p2": "Fatta dopo il lavoro, senza etichetta e senza grandi budget.",
+    "p3": "Gratis per tutti: niente paywall, nessun algoritmo che decide per te.",
+    "listen": "Ascolta ora",
+    "write": "Scrivi alla band"
+  },
+  "faith": {
+    "title": "Fede e libertà",
+    "text": "Siamo cristiani che fanno metal. Le nostre canzoni portano speranza, grazia e il diritto di dubitare ad alta voce. Ogni voce è benvenuta; parliamo con la musica, non con la politica.",
+    "link": "La nostra storia",
+    "verse": "Versetto del giorno",
+    "thought": "Pensiero del giorno"
+  },
+  "launch": {
+    "soon": "In arrivo",
+    "out": "Disponibile ora",
+    "notify": "Avvisami",
+    "open": "Ascolta / guarda ora",
+    "days": "g",
+    "hours": "h",
+    "minutes": "min",
+    "calendar": "Aggiungi al calendario"
+  },
+  "app": {
+    "install": "Installa l’app",
+    "ios": "Su iPhone: tocca Condividi, poi “Aggiungi alla schermata Home”.",
+    "done": "App installata ✓"
+  },
+  "weather": {
+    "title": "Il meteo apocalittico di Mr. D.O.M.",
+    "cond": {
+      "clear": "Sereno",
+      "cloudy": "Nuvoloso",
+      "fog": "Nebbia",
+      "rain": "Pioggia",
+      "snow": "Neve",
+      "storm": "Temporale"
+    },
+    "joke": {
+      "clear": "Rilevato il sole. La fine del mondo è rinviata fino a nuovo avviso.",
+      "cloudy": "Cielo grigio, umore grigio. Condizioni perfette per un riff pesante.",
+      "fog": "Visibilità bassa, mistero alto. L’apocalisse è là fuori, probabilmente persa nella nebbia.",
+      "rain": "Pioggia tutto il giorno. L’apocalisse resta a casa a bere un tè.",
+      "snow": "Nevica. Anche la fine dei tempi ha bisogno di una sciarpa.",
+      "storm": "Tuoni e fulmini: la natura fa il soundcheck. Resta dentro e alza il volume."
+    }
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "La prima community di una band che ti porta con sé nel vero viaggio di una band. Raggiungiamo i traguardi insieme e ognuno riceve una ricompensa.",
+    "join": "Entra nella community",
+    "milestones": "Traguardi che raggiungiamo insieme",
+    "reward": "Ricompensa per tutti",
+    "unlocked": "Sbloccato"
   }
 }

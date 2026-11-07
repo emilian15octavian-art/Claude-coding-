@@ -24,6 +24,8 @@ Operatorul de date este entitatea juridică indicată în caseta de mai sus (den
 
 **Videoclipuri și playere audio.** Playerele YouTube, SoundCloud, Instagram, TikTok și Facebook se încarcă **doar după ce dai clic** pe ele. Până atunci nu se trimit date către aceste servicii. După clic, se aplică politicile lor de confidențialitate.
 
+**Zidul Fondatorilor și vremea.** Dacă ne susții pe Ko-fi și alegi să fii public acolo, îți afișăm numele (și mesajul, dacă ai scris unul) pe Zidul Fondatorilor; susținătorii privați nu sunt niciodată numiți și nu păstrăm niciodată adresele de e-mail venite de la Ko-fi. Colțul meteo al lui Mr. D.O.M. folosește orașul aproximativ pe care Cloudflare îl deduce din conexiunea ta; doar coordonate rotunjite sunt trimise la Open-Meteo pentru prognoză, nu se păstrează nimic și browserul nu îți cere niciodată locația.
+
 
 **Peretele fanilor.** Dacă scrii un comentariu la o postare de pe pagina principală, numele ales și comentariul sunt publicate acolo și stocate la Cloudflare (Workers KV) până când le ștergem. Înainte de publicare, comentariul este verificat automat pentru insulte, ură și spam (filtru de cuvinte și Cloudflare Workers AI). Adresa ta IP nu este stocată; un marcaj anonim de scurtă durată (șters în mai puțin de o zi) previne postările repetate. Pentru ștergerea unui comentariu, folosește formularul de contact. Temei legal: consimțământul tău la postare (art. 6 alin. (1) lit. a)) și interesul nostru legitim pentru o comunitate sigură (art. 6 alin. (1) lit. f)).
 

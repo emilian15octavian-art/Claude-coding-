@@ -24,6 +24,8 @@ Il titolare del trattamento è il soggetto giuridico indicato nel riquadro qui s
 
 **Video e lettori musicali.** I lettori YouTube, SoundCloud, Instagram, TikTok e Facebook si caricano **solo dopo il tuo clic**. Prima di allora nessun dato viene inviato a questi servizi. Dopo il clic si applicano le loro informative.
 
+**Muro dei Fondatori e meteo.** Se ci sostieni su Ko-fi scegliendo di essere pubblico, mostriamo il tuo nome (e il tuo messaggio, se ne hai scritto uno) sul Muro dei Fondatori; i sostenitori privati non vengono mai nominati e non conserviamo mai gli indirizzi e-mail provenienti da Ko-fi. L’angolo meteo di Mr. D.O.M. usa la città approssimativa che Cloudflare ricava dalla tua connessione; a Open-Meteo vengono inviate solo coordinate arrotondate per la previsione, non viene conservato nulla e il browser non ti chiede mai la posizione.
+
 
 **Bacheca dei fan.** Se commenti un post nella home page, il nome scelto e il commento vengono pubblicati lì e conservati presso Cloudflare (Workers KV) finché non li eliminiamo. Prima della pubblicazione, il commento viene controllato automaticamente per insulti, odio e spam (filtro di parole e Cloudflare Workers AI). Il tuo indirizzo IP non viene conservato; un indicatore anonimo di breve durata (eliminato entro un giorno) impedisce i messaggi ripetuti. Per far rimuovere un commento, usa il modulo di contatto. Base giuridica: il tuo consenso quando pubblichi (art. 6, par. 1, lett. a)) e il nostro legittimo interesse a una comunità sicura (art. 6, par. 1, lett. f)).
 

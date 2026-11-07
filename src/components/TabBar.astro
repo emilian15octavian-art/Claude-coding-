@@ -1,0 +1,27 @@
+---
+/** App-style tab bar on phones (hidden on wide screens, where the header shows the full menu). */
+import { type Locale } from '../i18n/locales';
+import { path, type PageKey } from '../i18n/routes';
+import { t } from '../i18n/t';
+import Icon from './Icon.astro';
+interface Props { lang: Locale; pageKey: PageKey }
+const { lang, pageKey } = Astro.props;
+const tabs: [PageKey, string][] = [['home', 'home'], ['music', 'note'], ['videos', 'video'], ['news', 'news'], ['about', 'users']];
+---
+<nav class="tabbar" aria-label={t(lang, 'ui.mainNav')}>
+  <ul role="list">
+    {tabs.map(([k, icon]) => (
+      <li><a href={path(k, lang)} aria-current={k === pageKey ? 'page' : undefined}><Icon name={icon} size={22} /><span>{t(lang, `pages.${k}.nav`)}</span></a></li>
+    ))}
+  </ul>
+</nav>
+<style>
+  .tabbar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 45; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px); border-block-start: 1px solid var(--border); padding-block-end: env(safe-area-inset-bottom); }
+  .tabbar ul { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0; padding: 0; }
+  .tabbar a { display: grid; justify-items: center; gap: 2px; min-block-size: 56px; padding: 6px 2px; color: var(--text-muted); text-decoration: none; font-size: 0.7rem; font-weight: 700; }
+  .tabbar a span { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabbar a[aria-current='page'] { color: var(--primary); }
+  .tabbar a:focus-visible { outline-offset: -3px; }
+  @media (min-width: 64rem) { .tabbar { display: none; } }
+  @media print { .tabbar { display: none; } }
+</style>

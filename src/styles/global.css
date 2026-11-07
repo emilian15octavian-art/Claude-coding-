@@ -198,3 +198,6 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 .media-note { font-size: var(--step--1); color: #d9d9d9; }
 .media-wrap { display: grid; gap: 0.4rem; }
 .media-link { font-size: var(--step--1); justify-self: start; }
+
+/* Phone tab bar (TabBar.astro): keep the end of every page above it */
+@media (max-width: 63.99rem) { body { padding-block-end: calc(56px + env(safe-area-inset-bottom)); } }

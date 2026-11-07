@@ -112,6 +112,12 @@
       "title": "Pagină negăsită | Bleeding Debts 316",
       "description": "Această pagină nu există.",
       "heading": "Pagina asta a sângerat de tot"
+    },
+    "news": {
+      "nav": "Noutăți",
+      "title": "Noutăți | Bleeding Debts 316",
+      "description": "Noutăți de la Bleeding Debts 316: muzică nouă, videoclipuri, concerte și povestea unei trupe independente din România, făcută de doi băieți în fiecare zi.",
+      "heading": "Noutăți"
     }
   },
   "ui": {
@@ -349,10 +355,12 @@
   },
   "support": {
     "title": "Ține focul aprins",
-    "text": "Fără casă de discuri, fără buget mare: doar doi oameni care fac metal sincer. Dacă piesele noastre te-au ajutat să treci peste ceva, 5 € ne ajută să plătim studioul, mixajul și următorul videoclip.",
+    "text": "Fără casă de discuri, fără buget mare: doi băieți care fac metal sincer după muncă. 5 € înseamnă o cafea pentru noi și încă o oră în studio. Primești un mulțumesc personal și numele tău pe Zidul Fondatorilor.",
     "button": "Susține-ne cu 5 €",
-    "note": "Fiecare susținător primește un mulțumesc personal de la noi. 🖤",
-    "secure": "Plată sigură prin Ko-fi · PayPal sau card · orice sumă"
+    "note": "Fiecare susținător primește un mulțumesc personal și un loc pe Zidul Fondatorilor. Îți rămânem datori. 🖤",
+    "secure": "Plată sigură prin Ko-fi · PayPal sau card · orice sumă",
+    "wall": "Zidul Fondatorilor",
+    "wallThanks": "Le datorăm ceva ce nu vom termina niciodată de plătit. Ei țin Bleeding Debts 316 în viață:"
   },
   "dom": {
     "chip1": "Unde pot asculta?",
@@ -368,5 +376,68 @@
     "close": "Închide",
     "note": "Mr. D.O.M. e o maimuță cu calculator: un asistent AI care poate greși. Nu trimite date personale. Pentru booking, folosește formularul de contact.",
     "error": "Telefonul meu-banană a închis. Mai încearcă sau folosește formularul de contact."
+  },
+  "news": {
+    "lead": "Ascensiunea unei trupe independente din România: doi băieți, fără casă de discuri, fără buget, în fiecare zi. Afli totul aici, primul.",
+    "empty": "Încă nu sunt noutăți. Prima postare vine curând.",
+    "share": "Distribuie",
+    "copied": "Link copiat"
+  },
+  "story": {
+    "title": "Doi băieți. O misiune.",
+    "p1": "Muzică grea și sinceră despre credință, îndoială și har.",
+    "p2": "Făcută după programul de muncă, fără casă de discuri și fără buget mare.",
+    "p3": "Gratuită pentru toți: fără abonament, fără algoritm care alege în locul tău.",
+    "listen": "Ascultă acum",
+    "write": "Scrie-ne"
+  },
+  "faith": {
+    "title": "Credință și libertate",
+    "text": "Suntem creștini care fac metal. Piesele noastre poartă speranță, har și dreptul de a te îndoi cu voce tare. Orice voce e binevenită aici; vorbim prin muzică, nu prin politică.",
+    "link": "Povestea noastră",
+    "verse": "Versetul zilei",
+    "thought": "Gândul zilei"
+  },
+  "launch": {
+    "soon": "În curând",
+    "out": "A apărut",
+    "notify": "Anunță-mă",
+    "open": "Ascultă / vezi acum",
+    "days": "z",
+    "hours": "h",
+    "minutes": "min",
+    "calendar": "Adaugă în calendar"
+  },
+  "app": {
+    "install": "Instalează aplicația",
+    "ios": "Pe iPhone: apasă Distribuie, apoi „Adaugă pe ecranul principal”.",
+    "done": "Aplicație instalată ✓"
+  },
+  "weather": {
+    "title": "Prognoza apocaliptică a lui Mr. D.O.M.",
+    "cond": {
+      "clear": "Cer senin",
+      "cloudy": "Înnorat",
+      "fog": "Ceață",
+      "rain": "Ploaie",
+      "snow": "Ninsoare",
+      "storm": "Furtună"
+    },
+    "joke": {
+      "clear": "Soare detectat. Sfârșitul lumii se amână până la noi ordine.",
+      "cloudy": "Cer gri, stare gri. Condiții perfecte pentru un riff greu.",
+      "fog": "Vizibilitate redusă, mister ridicat. Apocalipsa e pe undeva, probabil pierdută în ceață.",
+      "rain": "Plouă toată ziua. Apocalipsa stă în casă la un ceai.",
+      "snow": "Ninge. Până și sfârșitul lumii are nevoie de un fular.",
+      "storm": "Tunete și fulgere: natura își face proba de sunet. Stai în casă și dă mai tare."
+    }
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "Prima comunitate de trupă care te ia cu ea în adevăratul drum al unei trupe. Atingem obiectivele împreună și fiecare își primește răsplata.",
+    "join": "Intră în comunitate",
+    "milestones": "Obiective atinse împreună",
+    "reward": "Răsplată pentru toți",
+    "unlocked": "Deblocat"
   }
 }

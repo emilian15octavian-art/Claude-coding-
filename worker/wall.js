@@ -156,7 +156,7 @@ const allPosts = async (env) => {
 };
 const dropCache = () => { listCache = { t: 0, posts: null }; };
 
-const isAdmin = (request, env) => {
+export const isAdmin = (request, env) => {
   const key = env.ADMIN_KEY;
   const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!key || got.length !== key.length) return false;
@@ -164,9 +164,9 @@ const isAdmin = (request, env) => {
   for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ got.charCodeAt(i);
   return diff === 0;
 };
-const readIndex = async (env) => (await env.WALL.get('index', 'json')) ?? [];
-const publicPost = (p) => ({
-  id: p.id, date: p.date, text: p.text, image: p.image ? `/api/wall/img/${p.id}` : null,
+export const readIndex = async (env) => (await env.WALL.get('index', 'json')) ?? [];
+export const publicPost = (p) => ({
+  id: p.id, date: p.date, title: p.title || '', text: p.text, image: p.image ? `/api/wall/img/${p.id}` : null,
   video: p.video ? { src: `/api/wall/vid/${p.id}`, type: p.videoType, vertical: !!p.videoVertical } : null,
   embed: p.embed ?? null, onVideos: !!p.onVideos, onWall: p.onWall !== false,
   reactions: p.reactions, comments: (p.comments ?? []).map(({ id: cid, name, text, date }) => ({ id: cid, name, text, date })),
@@ -177,11 +177,11 @@ export const wall = async (request, env, pathname, deps = {}) => {
   if (!env.WALL) return json({ posts: [], disabled: true });
   const method = request.method;
 
-  if ((pathname === '/api/wall' || pathname === '/api/wall/videos') && method === 'GET') {
+  if ((pathname === '/api/wall' || pathname === '/api/wall/videos' || pathname === '/api/wall/news') && method === 'GET') {
     const [all, counts] = await Promise.all([allPosts(env), d1Reactions(env)]);
-    const posts = pathname === '/api/wall'
-      ? all.filter((p) => p.onWall !== false).slice(0, 10)
-      : all.filter((p) => p.onVideos && (p.video || p.embed)).slice(0, 12);
+    const posts = pathname === '/api/wall' ? all.filter((p) => p.onWall !== false).slice(0, 10)
+      : pathname === '/api/wall/news' ? all.slice(0, 30) // News page: every post, newest first
+        : all.filter((p) => p.onVideos && (p.video || p.embed)).slice(0, 12);
     return new Response(JSON.stringify({ posts: posts.map((p) => publicPost(withReactions(p, counts[p.id]))) }), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=15', 'X-Content-Type-Options': 'nosniff' },
     });
@@ -308,6 +308,11 @@ export const wall = async (request, env, pathname, deps = {}) => {
       }
       return json({ report: await env.WALL.get('report', 'json'), history: (await env.WALL.get('report-history', 'json')) ?? [], stats: (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 }, bots: await env.WALL.get('bots', 'json') });
     }
+    // 🏛️ The band's direction note for the Council, Planner and Copywriter bots
+    if (pathname === '/api/wall/admin/council' && method === 'POST') {
+      if (typeof body.note === 'string') await env.WALL.put('council-note', body.note.trim().slice(0, 600));
+      return json({ note: (await env.WALL.get('council-note')) || '' });
+    }
     // 💾 Latest fan wall backup (made weekly by the Backup keeper bot)
     if (pathname === '/api/wall/admin/backup' && method === 'POST') {
       const keys = (await env.WALL.list({ prefix: 'backup:' })).keys.map((k) => k.name).sort().reverse();
@@ -324,9 +329,9 @@ export const wall = async (request, env, pathname, deps = {}) => {
       const text = String(body.text ?? '').trim().slice(0, 2000);
       let embed = null;
       if (body.link) { embed = parseEmbed(body.link); if (!embed) return json({ error: 'That link is not a video from Instagram, TikTok, YouTube or Facebook' }, 400); }
-      if (!text && !body.image && !embed && !body.hasVideo) return json({ error: 'empty' }, 400);
+      if (!text && !body.title && !body.image && !embed && !body.hasVideo) return json({ error: 'empty' }, 400);
       const post = {
-        id: id(), date: new Date().toISOString(), text, image: false, embed, video: false,
+        id: id(), date: new Date().toISOString(), title: String(body.title ?? '').trim().slice(0, 120), text, image: false, embed, video: false,
         videoVertical: !!body.vertical, onVideos: !!body.onVideos, onWall: body.onWall !== false,
         caption: String(body.caption ?? '').slice(0, 1200), // social caption (admin only, used by "Share to socials")
         reactions: Object.fromEntries(REACTIONS.map((r) => [r, 0])), comments: [],

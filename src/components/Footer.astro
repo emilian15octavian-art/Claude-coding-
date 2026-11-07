@@ -6,6 +6,7 @@ import { getBand, socialNames, socialOrder } from '../lib/data';
 import Icon from './Icon.astro';
 import LangSwitcher from './LangSwitcher.astro';
 import AnpcBadges from './AnpcBadges.astro';
+import InstallApp from './InstallApp.astro';
 
 interface Props { lang: Locale; alternates: Record<Locale, string> }
 const { lang, alternates } = Astro.props;
@@ -22,6 +23,7 @@ const year = new Date().getFullYear();
         <svg class="ltr" viewBox="0 0 1224 616" width="140" height="70" aria-hidden="true" focusable="false"><use href="/logo.svg#logo" /></svg>
       </a>
       <p class="muted tagline">{t(lang, 'home.tagline')}</p>
+      <InstallApp lang={lang} />
       {socials.length > 0 && (
         <ul class="socials" role="list" aria-label={t(lang, 'footer.follow')}>
           {socials.map((s) => (

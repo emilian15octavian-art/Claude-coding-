@@ -25,16 +25,62 @@
       <label class="row"><input id="todo-kofi" type="checkbox"> <span><b>Ko-fi setup</b>: connect PayPal or Stripe, currency EUR, 1 coffee = €5, add your thank-you message.
         <a href="https://ko-fi.com/settings" target="_blank" rel="noopener">Open Ko-fi settings</a></span></label>
       <p class="muted small">Tick it when it is done. Until then the weekly check reminds you here.</p>
+      <p class="small"><b>Hall of Founders (connect once):</b> Ko-fi → Settings → <a href="https://ko-fi.com/manage/webhooks" target="_blank" rel="noopener">API / Webhooks</a> → Webhook URL:
+        <code>https://claude-coding.bleedingdebts316.workers.dev/api/kofi</code>. Copy Ko-fi's <i>Verification Token</i>, then in Cloudflare → Worker → Settings → Variables and Secrets add a <b>Secret</b> named <code>KOFI_TOKEN</code> with that token.</p>
     </div>
+
+    <h2>Next launch (countdown on the home page)</h2>
+    <div class="post">
+      <div class="grid2">
+        <div class="field"><label for="l-title">Title</label><input id="l-title" type="text" maxlength="80" placeholder="New single: …"></div>
+        <div class="field"><label for="l-date">Date and time</label><input id="l-date" type="datetime-local"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="l-kind">Type</label><select id="l-kind"><option value="single">Single</option><option value="video">Video</option><option value="album">Album / EP</option><option value="merch">Merch drop</option><option value="show">Show / event</option></select></div>
+        <div class="field"><label for="l-url">Link when it is out (optional)</label><input id="l-url" type="url" placeholder="https://…"></div>
+      </div>
+      <div class="row"><button id="l-save" type="button">Save launch</button><button id="l-clear" type="button" class="ghost">Remove</button></div>
+      <p id="l-msg" role="status"></p>
+    </div>
+
+    <h2>🏆 Community milestones</h2>
+    <div class="post">
+      <p class="small muted">One per line: <code>Title | now | goal | reward for everyone</code>. Update “now” as you grow. Shown on the home page.</p>
+      <textarea id="ms-text" rows="4" placeholder="First 10 founders | 0 | 10 | Every founder's name in the credits of the next single"></textarea>
+      <button id="ms-save" type="button" class="ghost">Save milestones</button>
+      <p id="ms-msg" role="status"></p>
+    </div>
+
+    <h2>🏛️ Hall of Founders</h2>
+    <div id="founders" class="post"><p class="muted">Loading…</p></div>
+    <details class="post">
+      <summary>Add a founder by hand (cash, bank transfer…)</summary>
+      <label for="f-name">Name</label><input id="f-name" type="text" maxlength="40">
+      <label for="f-msg">Their message (optional)</label><input id="f-msg" type="text" maxlength="200">
+      <label class="row"><input id="f-public" type="checkbox" checked> Show the name in the Hall of Founders</label>
+      <button id="f-add" type="button">Add founder</button>
+      <p id="f-out" role="status"></p>
+    </details>
 
     <h2>Site health</h2>
     <div id="health" class="post"><p class="muted">Loading…</p></div>
+    <h2>🏛️ The Council</h2>
+    <div class="post">
+      <p class="small muted">Marketer · Closer · Showrunner · Shepherd · Guardian, and you. Tell the board what matters to you right now; the Council, Planner and Copywriter follow it.</p>
+      <label for="council-note">Direction from the band</label>
+      <textarea id="council-note" maxlength="600" rows="3" placeholder="E.g. Everything points to the 10 December launch. Push the app install and the newsletter. Keep it humble."></textarea>
+      <button id="council-save" type="button" class="ghost">Save direction</button>
+      <p id="council-msg" role="status"></p>
+    </div>
+
     <h2>Bot team</h2>
     <div id="bots" class="post"><p class="muted">The bots report here after their weekly run (Mondays).</p></div>
     <button id="run-check" type="button" class="ghost">Run check and bots now</button>
     <p id="check-msg" role="status"></p>
 
     <h2>New post</h2>
+    <label for="title">Headline (shown on the News page)</label>
+    <input id="title" type="text" maxlength="120" placeholder="We just finished recording…">
     <label for="text">Message</label>
     <textarea id="text" maxlength="2000" rows="4" placeholder="News, a thank-you, a behind-the-scenes story…"></textarea>
 

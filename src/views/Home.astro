@@ -17,6 +17,10 @@ import FanWall from '../components/FanWall.astro';
 import SupportBox from '../components/SupportBox.astro';
 import { formatDate } from '../lib/format';
 import Embed from '../components/Embed.astro';
+import LaunchCard from '../components/LaunchCard.astro';
+import Community from '../components/Community.astro';
+import DoomForecast from '../components/DoomForecast.astro';
+import { verses, thoughts } from '../data/daily';
 
 interface Props { lang: Locale; isRoot?: boolean }
 const { lang, isRoot = false } = Astro.props;
@@ -57,6 +61,24 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
         <a class="btn btn-primary" href={path('music', lang)}><Icon name="shows" size={18} />{t(lang, 'pages.music.nav')}</a>
         <a class="btn" href={path('shows', lang)}><Icon name="ticket" size={18} />{t(lang, 'pages.shows.nav')}</a>
       </div>
+    </div>
+  </section>
+
+  <Community lang={lang} />
+  <LaunchCard lang={lang} />
+
+  <!-- Our story: why care (honest value), real numbers as proof, one clear next step -->
+  <section class="section container story" aria-labelledby="story-title">
+    <h2 id="story-title">{t(lang, 'story.title')}</h2>
+    <ul class="story-points" role="list">
+      <li>🎸 {t(lang, 'story.p1')}</li>
+      <li>🌙 {t(lang, 'story.p2')}</li>
+      <li>🔓 {t(lang, 'story.p3')}</li>
+    </ul>
+    <p class="story-proof muted ltr">{releases.length} ♪ · {videos.length} ▶ · {gallery.length} 📷 · 8 🌍</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href={path('music', lang)}>{t(lang, 'story.listen')}</a>
+      <a class="btn" href={path('contact', lang)}>✉️ {t(lang, 'story.write')}</a>
     </div>
   </section>
 
@@ -162,6 +184,25 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 
   <FanWall lang={lang} />
 
+  <section class="section container faith" aria-labelledby="faith-title">
+    <h2 id="faith-title">✝️ {t(lang, 'faith.title')}</h2>
+    <p>{t(lang, 'faith.text')}</p>
+    <div class="daily" data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)}>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
+        <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-verse-ref>{verses[0][0]}</p>
+      </figure>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
+        <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
+      </figure>
+    </div>
+    <p><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
+  </section>
+  <DoomForecast lang={lang} />
+
   <SupportBox lang={lang} wrap />
 
   <section class="section container" aria-labelledby="nl-title">
@@ -174,6 +215,15 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 </Base>
 
 <style>
+  .story { display: grid; gap: var(--space-s); }
+  .story-points { list-style: none; padding: 0; display: grid; gap: var(--space-2xs); font-size: var(--step-1); font-weight: 700; }
+  .story-proof { font-size: var(--step--1); letter-spacing: 0.05em; }
+  .daily { display: grid; gap: var(--space-s); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .daily-card { display: grid; gap: var(--space-2xs); padding: var(--space-m); border-radius: var(--radius); background: var(--surface); margin: 0; }
+  .daily-label { font-size: var(--step--1); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .daily-card blockquote { margin: 0; font-size: var(--step-1); font-style: italic; line-height: 1.4; }
+  .daily-ref { font-size: var(--step--1); }
+  .faith { display: grid; gap: var(--space-xs); max-inline-size: 46rem; padding-block: var(--space-l); border-block: 1px solid var(--border); }
   .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4rem, 12vw, 9rem) clamp(3rem, 8vw, 6rem); background: #000; color: #fff; }
   .hero-bg, .hero-bg :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -1; }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.75)); }
@@ -196,3 +246,14 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .social-card { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 56px; padding: 0.6rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; &:hover { border-color: var(--primary); } }
   .nl-box { padding: var(--space-xl) var(--space-l); background: var(--surface); border-radius: calc(var(--radius) * 2); display: grid; gap: var(--space-m); }
 </style>
+
+<script>
+  // Daily verse and thought: same for everyone on a given day, changes at midnight
+  document.querySelectorAll<HTMLElement>('[data-daily]').forEach((box) => {
+    const v = JSON.parse(box.dataset.verses!) as [string, string][], th = JSON.parse(box.dataset.thoughts!) as [string, string][];
+    const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+    const [vr, vt] = v[day % v.length], [ta, tt] = th[(day * 7 + 3) % th.length];
+    box.querySelector('[data-verse-text]')!.textContent = vt; box.querySelector('[data-verse-ref]')!.textContent = vr;
+    box.querySelector('[data-thought-text]')!.textContent = tt; box.querySelector('[data-thought-ref]')!.textContent = ta;
+  });
+</script>

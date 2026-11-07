@@ -112,6 +112,12 @@
       "title": "Página no encontrada | Bleeding Debts 316",
       "description": "Esta página no existe.",
       "heading": "Esta página se ha desangrado"
+    },
+    "news": {
+      "nav": "Noticias",
+      "title": "Noticias | Bleeding Debts 316",
+      "description": "Noticias de Bleeding Debts 316: nueva música, vídeos, conciertos y la historia de una banda independiente de Rumanía, hecha por dos chicos cada día.",
+      "heading": "Noticias"
     }
   },
   "ui": {
@@ -349,10 +355,12 @@
   },
   "support": {
     "title": "Mantén vivo el fuego",
-    "text": "Sin discográfica ni gran presupuesto: solo dos tipos haciendo metal honesto. Si nuestras canciones te ayudaron a superar algo, 5 € ayudan a pagar el estudio, la mezcla y el próximo vídeo.",
+    "text": "Sin sello, sin gran presupuesto: dos chicos haciendo metal sincero después del trabajo. 5 € son un café para nosotros y una hora más en el estudio. Recibes un agradecimiento personal y tu nombre en el Muro de los Fundadores.",
     "button": "Apóyanos con 5 €",
-    "note": "Cada persona que nos apoya recibe un agradecimiento personal. 🖤",
-    "secure": "Pago seguro con Ko-fi · PayPal o tarjeta · cualquier cantidad"
+    "note": "Cada persona que nos apoya recibe un agradecimiento personal y un sitio en el Muro de los Fundadores. Te debemos una. 🖤",
+    "secure": "Pago seguro con Ko-fi · PayPal o tarjeta · cualquier cantidad",
+    "wall": "Muro de los Fundadores",
+    "wallThanks": "Tenemos con ellos una deuda que nunca dejaremos de pagar. Mantienen vivo a Bleeding Debts 316:"
   },
   "dom": {
     "chip1": "¿Dónde escuchar?",
@@ -368,5 +376,68 @@
     "close": "Cerrar",
     "note": "Mr. D.O.M. es un mono con ordenador: un asistente de IA que puede equivocarse. No compartas datos personales. Para booking, usa el formulario de contacto.",
     "error": "Mi teléfono-plátano ha colgado. Inténtalo de nuevo o usa el formulario de contacto."
+  },
+  "news": {
+    "lead": "El ascenso de una banda independiente de Rumanía: dos chicos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",
+    "empty": "Todavía no hay noticias. La primera publicación llega pronto.",
+    "share": "Compartir",
+    "copied": "Enlace copiado"
+  },
+  "story": {
+    "title": "Dos chicos. Una misión.",
+    "p1": "Música pesada y sincera sobre la fe, la duda y la gracia.",
+    "p2": "Hecha después del trabajo, sin sello y sin gran presupuesto.",
+    "p3": "Gratis para todos: sin muro de pago, sin un algoritmo que decida por ti.",
+    "listen": "Escuchar ahora",
+    "write": "Escribir a la banda"
+  },
+  "faith": {
+    "title": "Fe y libertad",
+    "text": "Somos cristianos que hacen metal. Nuestras canciones llevan esperanza, gracia y el derecho a dudar en voz alta. Todas las voces son bienvenidas; hablamos con la música, no con la política.",
+    "link": "Nuestra historia",
+    "verse": "Versículo del día",
+    "thought": "Pensamiento del día"
+  },
+  "launch": {
+    "soon": "Muy pronto",
+    "out": "Ya disponible",
+    "notify": "Avisarme",
+    "open": "Escuchar / ver ahora",
+    "days": "d",
+    "hours": "h",
+    "minutes": "min",
+    "calendar": "Añadir al calendario"
+  },
+  "app": {
+    "install": "Instalar la app",
+    "ios": "En iPhone: toca Compartir y luego “Añadir a pantalla de inicio”.",
+    "done": "App instalada ✓"
+  },
+  "weather": {
+    "title": "El pronóstico apocalíptico de Mr. D.O.M.",
+    "cond": {
+      "clear": "Despejado",
+      "cloudy": "Nublado",
+      "fog": "Niebla",
+      "rain": "Lluvia",
+      "snow": "Nieve",
+      "storm": "Tormenta"
+    },
+    "joke": {
+      "clear": "Sol detectado. El fin del mundo queda aplazado hasta nuevo aviso.",
+      "cloudy": "Cielo gris, ánimo gris. Condiciones perfectas para un riff pesado.",
+      "fog": "Poca visibilidad, mucho misterio. El apocalipsis anda por ahí, seguramente perdido en la niebla.",
+      "rain": "Lluvia todo el día. El apocalipsis se queda en casa tomando té.",
+      "snow": "Nieva. Hasta el fin de los tiempos necesita una bufanda.",
+      "storm": "Truenos y relámpagos: la naturaleza está probando sonido. Quédate dentro y sube el volumen."
+    }
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "La primera comunidad de una banda que te lleva con ella en el viaje real de una banda. Alcanzamos metas juntos y todos reciben una recompensa.",
+    "join": "Únete a la comunidad",
+    "milestones": "Metas que alcanzamos juntos",
+    "reward": "Recompensa para todos",
+    "unlocked": "Desbloqueado"
   }
 }

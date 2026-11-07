@@ -86,7 +86,7 @@
     ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['sentry', '🔐 Sentry', 'security headers'],
     ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'],
     ['updater', '🆙 Updater', 'new versions + known security holes (weekly)'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'],
-    ['consul', '🏛️ Consul', 'reads all reports, writes the top 3 next steps (weekly)'],
+    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'],
   ];
   const showBots = (b) => {
     const box = $('bots');
@@ -148,13 +148,81 @@
   };
   $('todo-kofi').addEventListener('change', () => api('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: 'kofi', done: $('todo-kofi').checked }) }));
 
+  // ---------- next launch ----------
+  const loadLaunch = async () => {
+    const { launch } = await (await fetch('/api/launch')).json().catch(() => ({}));
+    if (!launch) return;
+    $('l-title').value = launch.title; $('l-kind').value = launch.kind; $('l-url').value = launch.url || '';
+    const d = new Date(launch.date); $('l-date').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  };
+  $('l-save').addEventListener('click', async () => {
+    const date = $('l-date').value ? new Date($('l-date').value).toISOString() : '';
+    const r = await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ title: $('l-title').value, date, kind: $('l-kind').value, url: $('l-url').value }) });
+    const d = await r.json().catch(() => ({}));
+    $('l-msg').textContent = r.ok ? 'Saved ✅ The countdown is on the home page.' : d.error || 'Could not save.';
+  });
+  $('l-clear').addEventListener('click', async () => { await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ clear: true }) }); $('l-msg').textContent = 'Removed.'; });
+
+  // ---------- Hall of Founders: every supporter + the thank-you the bot wrote for you to send ----------
+  const loadFounders = async () => {
+    const d = await (await api('/api/fans/admin/founders', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    const box = $('founders');
+    box.replaceChildren();
+    if (!d.kofiReady) box.append(el('p', 'Ko-fi is not connected yet: see the To do box.', 'muted'));
+    if (!d.founders?.length) { box.append(el('p', 'No founders yet. When someone supports you on Ko-fi, they appear here with a thank-you ready to send.', 'muted')); return; }
+    for (const f of d.founders) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `${f.sent ? '✅' : '✉️'} ${f.name || '(private supporter)'} ${f.amount ? `· ${f.amount} ${f.currency}` : ''}`), el('small', `${new Date(f.date).toLocaleString()} · ${f.public ? 'in the Hall of Founders' : 'private'}`, 'muted'));
+      if (f.message) row.append(el('span', `“${f.message}”`));
+      const pre = el('pre', f.thanks || '', 'caption'); row.append(pre);
+      const actions = el('div', null, 'row');
+      const copy = el('button', '📋 Copy thank-you', 'ghost'); copy.type = 'button';
+      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(f.thanks || ''); copy.textContent = '✓ Copied: send it on Ko-fi'; } catch { /* no clipboard */ } });
+      const sent = el('button', f.sent ? 'Mark as not sent' : 'Mark as sent', 'ghost'); sent.type = 'button';
+      sent.addEventListener('click', async () => { await api('/api/fans/admin/founders/sent', { method: 'POST', body: JSON.stringify({ id: f.id, sent: !f.sent }) }); loadFounders(); });
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button';
+      del.addEventListener('click', async () => { if (confirm('Remove this founder?')) { await api('/api/fans/admin/founders/remove', { method: 'POST', body: JSON.stringify({ id: f.id }) }); loadFounders(); } });
+      actions.append(copy, sent, del); row.append(actions);
+      box.append(row);
+    }
+  };
+  $('f-add').addEventListener('click', async () => {
+    $('f-out').textContent = 'Adding… (the bot is writing the thank-you)';
+    const r = await api('/api/fans/admin/founders/add', { method: 'POST', body: JSON.stringify({ name: $('f-name').value, message: $('f-msg').value, public: $('f-public').checked }) });
+    const d = await r.json().catch(() => ({}));
+    $('f-out').textContent = r.ok ? 'Added ✅' : d.error || 'Could not add.';
+    if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
+  });
+
+  // ---------- 🏆 milestones ----------
+  const loadMilestones = async () => {
+    const d = await (await api('/api/fans/admin/milestones', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    $('ms-text').value = (d.milestones || []).map((m) => [m.title, m.current, m.goal, m.reward].join(' | ')).join('\n');
+  };
+  $('ms-save').addEventListener('click', async () => {
+    const milestones = $('ms-text').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0]).map(([title, current, goal, reward]) => ({ title, current, goal, reward }));
+    const r = await api('/api/fans/admin/milestones', { method: 'POST', body: JSON.stringify({ milestones }) });
+    $('ms-msg').textContent = r.ok ? 'Saved ✅' : 'Could not save.';
+    if (r.ok) loadMilestones();
+  });
+
+  // ---------- 🏛️ Council direction ----------
+  const loadCouncil = async () => {
+    const d = await (await api('/api/wall/admin/council', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    $('council-note').value = d.note || '';
+  };
+  $('council-save').addEventListener('click', async () => {
+    const r = await api('/api/wall/admin/council', { method: 'POST', body: JSON.stringify({ note: $('council-note').value }) });
+    $('council-msg').textContent = r.ok ? 'Saved ✅ The board will follow it from the next shift.' : 'Could not save.';
+  });
+
   // ---------- login ----------
   const enter = async () => {
     const r = await api('/api/wall/admin/check', { method: 'POST', body: '{}' });
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';
@@ -345,7 +413,7 @@
   const msg = (t) => { $('post-msg').textContent = t; };
   $('post').addEventListener('click', async () => {
     const text = $('text').value.trim();
-    const body = { text, onWall: $('on-wall').checked, onVideos: $('on-videos').checked, caption: $('caption-out').hidden ? '' : $('caption-out').textContent };
+    const body = { title: $('title').value.trim(), text, onWall: $('on-wall').checked, onVideos: $('on-videos').checked, caption: $('caption-out').hidden ? '' : $('caption-out').textContent };
     let video = null;
     if (tab === 'photo') { if (!photo) return msg('Choose a photo first.'); body.image = photo; }
     if (tab === 'link') { const l = $('link').value.trim(); if (!l) return msg('Paste the link to the reel or video first.'); body.link = l; }
@@ -358,7 +426,7 @@
       body.hasVideo = true;
       body.vertical = edited ? editedVertical : vsrc.videoHeight > vsrc.videoWidth;
     }
-    if (!text && tab === 'none') return msg('Write something first.');
+    if (!text && !body.title && tab === 'none') return msg('Write something first.');
     if (!body.onWall && !body.onVideos) return msg('Choose where to show it (fan wall and/or Videos page).');
     if (body.onVideos && !body.link && !video) body.onVideos = false; // the Videos page only lists videos and reels
     $('post').disabled = true; msg('Posting…');
@@ -385,7 +453,7 @@
           : photo ? await fileFrom(photo, 'bleedingdebts316.jpg') : null,
       };
       $('share-new').hidden = false;
-      $('text').value = ''; $('photo').value = ''; photo = null; $('preview').hidden = true; $('link').value = '';
+      $('text').value = ''; $('title').value = ''; $('photo').value = ''; photo = null; $('preview').hidden = true; $('link').value = '';
       $('vfile').value = ''; vfile = null; edited = null; $('editor').hidden = true;
       load();
     } catch (e) { msg(String(e.message || e)); }

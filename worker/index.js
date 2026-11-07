@@ -7,6 +7,7 @@
 import { wall, limited } from './wall.js';
 import { runChecks } from './health.js';
 import { runBots, logUnknown } from './bots.js';
+import { fans, publicFounders } from './fans.js';
 
 const VERIFY = {
   '/google853763245a87759b.html': 'google-site-verification: google853763245a87759b.html',
@@ -83,6 +84,11 @@ export const domChat = async (request, env) => {
       if (r.ok) { facts = (await r.text()).slice(0, 14000); break; }
     } catch { /* try the next file */ }
   }
+  // The Hall of Founders: Mr. D.O.M. knows the supporters by name and always calls them founders
+  try {
+    const names = publicFounders((await env.WALL?.get('founders', 'json')) ?? []).slice(0, 40).map((f) => f.name);
+    if (names.length) facts += `\n\nHALL OF FOUNDERS (fans who supported the band on Ko-fi; always call them "founders", thank them warmly if one of them writes, never share anything else about them): ${names.join(', ')}`;
+  } catch { /* no founders yet */ }
   const system = [
     'You are Mr. D.O.M., the funny, warm monkey assistant of the Romanian metal band Bleeding Debts 316. You help every kind of visitor: fans, promoters, journalists, venues, curious people.',
     'You are the band\'s assistant, NOT a band member: always talk about the members (Rush The Flow and Mr. D.I.P.) in the third person and never pretend to be one of them.',
@@ -97,6 +103,8 @@ export const domChat = async (request, env) => {
     'The band is NOT on Spotify on purpose; if asked, joke about it (you searched every banana crate) and point to SoundCloud and YouTube.',
     'Never give personal opinions on religion or politics; the band speaks for itself in its songs.',
     'Never ask for or repeat personal data. Song titles and the band name are never translated.',
+    'Supporters are called founders: they are in the Hall of Founders. If someone asks how to support the band, point to the Ko-fi button (€5 = a personal thank-you and a place in the Hall of Founders).',
+    'Write like a real human friend would: natural, warm, no corporate phrases.',
     'FACTS:', facts,
   ].join('\n');
   const errors = [];
@@ -144,6 +152,7 @@ export default {
     }
     if (pathname === '/qr' || pathname === '/qr/') return qrRedirect(request);
     if (pathname === '/api/dom') return domChat(request, env);
+    if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env) });
     return env.ASSETS.fetch(request);
   },

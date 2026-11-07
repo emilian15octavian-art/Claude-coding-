@@ -3,7 +3,7 @@ import { locales, type Locale } from './locales';
 // Every page of the site, with its translated URL slug per language.
 // Slugs use Latin letters only so links stay readable when shared.
 export const pageKeys = [
-  'home', 'music', 'videos', 'shows', 'shop', 'about', 'gallery', 'press', 'newsletter', 'contact', 'links',
+  'home', 'music', 'videos', 'news', 'shows', 'shop', 'about', 'gallery', 'press', 'newsletter', 'contact', 'links',
   'faq', 'accessibility', 'privacy', 'cookies', 'terms', 'shipping', 'notFound',
 ] as const;
 export type PageKey = (typeof pageKeys)[number];
@@ -12,6 +12,7 @@ export const slugs: Record<PageKey, Record<Locale, string>> = {
   home: { en: '', fr: '', ro: '', it: '', es: '', ar: '', ru: '', el: '' },
   music: { en: 'music', fr: 'musique', ro: 'muzica', it: 'musica', es: 'musica', ar: 'musiqa', ru: 'muzyka', el: 'mousiki' },
   videos: { en: 'videos', fr: 'videos', ro: 'videoclipuri', it: 'video', es: 'videos', ar: 'fidyu', ru: 'video', el: 'vinteo' },
+  news: { en: 'news', fr: 'actualites', ro: 'noutati', it: 'news', es: 'noticias', ar: 'akhbar', ru: 'novosti', el: 'nea' },
   shows: { en: 'shows', fr: 'concerts', ro: 'concerte', it: 'concerti', es: 'conciertos', ar: 'hafalat', ru: 'kontserty', el: 'synavlies' },
   shop: { en: 'shop', fr: 'boutique', ro: 'magazin', it: 'negozio', es: 'tienda', ar: 'matjar', ru: 'magazin', el: 'katastima' },
   about: { en: 'about', fr: 'a-propos', ro: 'despre', it: 'chi-siamo', es: 'sobre-nosotros', ar: 'man-nahnu', ru: 'o-nas', el: 'schetika' },

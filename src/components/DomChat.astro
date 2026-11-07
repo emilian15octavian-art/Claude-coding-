@@ -39,8 +39,9 @@ const { lang } = Astro.props;
 </div>
 
 <style>
+  @media (min-width: 64rem) { .dom-open { inset-block-end: 1rem !important; } }
   .dom-open {
-    position: fixed; inset-block-end: 1rem; inset-inline-end: 1rem; z-index: 40;
+    position: fixed; inset-block-end: calc(1rem + 56px + env(safe-area-inset-bottom)); inset-inline-end: 1rem; z-index: 40; /* above the phone tab bar */
     display: inline-flex; align-items: center; gap: 0.5rem; min-block-size: 48px; padding: 0.4rem 1rem 0.4rem 0.5rem;
     border: 2px solid var(--primary); border-radius: 999px; background: var(--bg); color: var(--text);
     font-weight: 800; cursor: pointer; box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);

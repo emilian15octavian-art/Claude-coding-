@@ -8,7 +8,7 @@ import ThemeToggle from './ThemeToggle.astro';
 
 interface Props { lang: Locale; pageKey: PageKey; alternates: Record<Locale, string> }
 const { lang, pageKey, alternates } = Astro.props;
-const nav: PageKey[] = ['music', 'videos', 'shows', 'shop', 'about', 'gallery', 'press', 'contact'];
+const nav: PageKey[] = ['music', 'videos', 'news', 'shows', 'shop', 'about', 'gallery', 'press', 'contact'];
 const items = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pages.${k}.nav`) }));
 ---
 <header class="site-header" data-site-header>
