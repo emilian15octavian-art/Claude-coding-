@@ -124,6 +124,14 @@ export const fans = async (request, env, pathname) => {
     return json({ weather: w && { ...w, city, exact } }, 200, { 'Cache-Control': 'private, max-age=900' });
   }
 
+  // Studio media uploaded from the band's phone (public, so Facebook/Instagram/Bluesky can fetch it)
+  const sm = pathname.match(/^\/api\/studio-media\/([a-z0-9]{6,30})$/);
+  if (sm && (method === 'GET' || method === 'HEAD')) {
+    const { value, metadata } = await env.WALL.getWithMetadata(`smedia:${sm[1]}`, 'arrayBuffer');
+    if (!value) return new Response('Not found', { status: 404 });
+    return new Response(method === 'HEAD' ? null : value, { headers: { 'Content-Type': metadata?.type || 'application/octet-stream', 'Content-Length': String(value.byteLength), 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' } });
+  }
+
   // 🤝 Collaborate form (artists, partners/investors, charities) → private inbox on the admin page
   if (pathname === '/api/collab' && method === 'POST') {
     let b = {};
@@ -180,6 +188,19 @@ export const fans = async (request, env, pathname) => {
   // Admin
   if (pathname.startsWith('/api/fans/admin/')) {
     { const gate = await adminGate(request, env); if (gate) return gate; }
+    // Upload a photo (JPEG) or video (MP4) from the phone for a Studio post (raw bytes, checked by signature)
+    if (pathname === '/api/fans/admin/studio-media' && method === 'PUT') {
+      const type = (request.headers.get('Content-Type') || '').split(';')[0];
+      const bin = await request.arrayBuffer();
+      const h = new Uint8Array(bin.slice(0, 12));
+      const jpeg = h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff;
+      const mp4 = h[4] === 0x66 && h[5] === 0x74 && h[6] === 0x79 && h[7] === 0x70;
+      if (!(type === 'image/jpeg' && jpeg) && !(type === 'video/mp4' && mp4)) return json({ error: 'Use a photo (it is converted to JPEG) or an MP4 video' }, 415);
+      if (bin.byteLength > 24 * 1024 * 1024) return json({ error: 'File too large (max 24 MB)' }, 413);
+      const mid = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      await env.WALL.put(`smedia:${mid}`, bin, { metadata: { type, size: bin.byteLength } });
+      return json({ ok: true, url: new URL(`/api/studio-media/${mid}`, request.url).toString(), type: type === 'video/mp4' ? 'video' : 'image' });
+    }
     let body = {};
     if (method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
     if (pathname === '/api/fans/admin/founders') return json({ founders: await founders(env), kofiReady: !!env.KOFI_TOKEN });

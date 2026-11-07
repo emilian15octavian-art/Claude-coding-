@@ -250,10 +250,29 @@
     return d;
   };
   $('st-auto').addEventListener('change', async () => { await loadStudio({ autopilot: $('st-auto').checked }); $('st-msg').textContent = $('st-auto').checked ? '🎬 Autopilot ON: the hive schedules 1 post a day.' : 'Autopilot OFF: daily posts wait for your approval.'; });
+  // 📤 Upload from the phone: photos become a 1440 px JPEG (Instagram-ready), MP4 videos go as they are (max 24 MB)
+  $('st-file').addEventListener('change', async () => {
+    const f = $('st-file').files[0];
+    if (!f) return;
+    let blob = f, type = f.type;
+    if (f.type.startsWith('image/')) {
+      $('st-up').textContent = 'Preparing the photo…';
+      const bmp = await createImageBitmap(f);
+      const s = Math.min(1, 1440 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88)); type = 'image/jpeg';
+    } else if (f.type !== 'video/mp4') { $('st-up').textContent = 'Use a photo or an MP4 video (tip: the video editor below saves MP4).'; return; }
+    if (blob.size > 24 * 1024 * 1024) { $('st-up').textContent = 'Too large (max 24 MB).'; return; }
+    $('st-up').textContent = `Uploading ${(blob.size / 1048576).toFixed(1)} MB…`;
+    const r = await fetch('/api/fans/admin/studio-media', { method: 'PUT', headers: { Authorization: `Bearer ${key}`, 'Content-Type': type }, body: blob });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { $('st-url').value = d.url; $('st-up').textContent = `✅ Uploaded (${d.type}). It will be used for this post.`; } else $('st-up').textContent = d.error || 'Upload failed.';
+  });
   $('st-cap').addEventListener('click', () => caption($('st-text').value.trim(), 'video / reel', $('caption-out'), $('st-cap')));
   $('st-add').addEventListener('click', async () => {
     let media = null;
-    if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) ? 'video' : 'image' };
+    if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) || ($('st-file').files[0]?.type === 'video/mp4' && $('st-url').value.includes('/api/studio-media/')) ? 'video' : 'image' };
     else if ($('st-media').value) media = JSON.parse($('st-media').value);
     const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
@@ -261,7 +280,7 @@
     const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });
     const d = await r.json().catch(() => ({}));
     $('st-msg').textContent = r.ok ? 'Scheduled ✅' : d.error || 'Could not schedule.';
-    if (r.ok) { $('st-text').value = ''; $('st-url').value = ''; loadStudio(); }
+    if (r.ok) { $('st-text').value = ''; $('st-url').value = ''; $('st-file').value = ''; $('st-up').textContent = ''; loadStudio(); }
   });
 
   // ---------- 📣 press desk + 🧰 profile kit ----------

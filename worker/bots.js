@@ -76,6 +76,12 @@ const janitor = async (env, ids) => {
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
   const mb = Math.round(bytes / 1048576);
+  const studio = (await env.WALL.get('studio', 'json')) ?? [];
+  const usedMedia = new Set(studio.filter((x) => x.status !== 'published' || Date.now() - Date.parse(x.when) < 30 * 864e5).map((x) => (x.media?.url || '').split('/api/studio-media/')[1]).filter(Boolean));
+  for (const k of (await env.WALL.list({ prefix: 'smedia:' })).keys) {
+    const mid = k.name.slice(7);
+    if (!usedMedia.has(mid) && Date.now() - parseInt(mid.slice(0, 8), 36) > 7 * 864e5) { await env.WALL.delete(k.name); deleted++; }
+  }
   const unknown = (await env.WALL.get('dom-unknown', 'json')) ?? [];
   const fresh = unknown.filter((x) => Date.now() - Date.parse(x.date) < 60 * 864e5);
   if (fresh.length !== unknown.length) await env.WALL.put('dom-unknown', JSON.stringify(fresh));
@@ -499,6 +505,16 @@ const handoff = async (env, results) => {
   return report;
 };
 
+// Marketing team's posting times (Bucharest): 12:17 = lunchtime peak, 20:17 = evening peak; both match a hive shift,
+// so Instagram goes out on time. Until 18 Nov 2026 the evening belongs to the PostZen Reels, so we use 12:17.
+// After that: evenings on Tue/Thu/Sat/Sun, lunchtime the other days. (Times are UTC: 10:00 and 18:00 in winter.)
+export const bestSlot = (daysAhead = 1) => {
+  const d = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + daysAhead));
+  const evening = d >= new Date('2026-11-19T00:00:00Z') && [0, 2, 4, 6].includes(d.getUTCDay());
+  d.setUTCHours(evening ? 18 : 10, 0, 0, 0);
+  return d.toISOString();
+};
+
 // 🎬 Showrunner (daily, 1 AI request): creates one ready-to-publish Studio post (photo from the site + caption in the
 // Playbook voice, aimed at this week's genre bridge, feature spotlight and the next launch). Autopilot OFF (default):
 // it waits as a proposal for the band's one-tap approval. Autopilot ON: it is queued directly, max 1 a day.
@@ -523,8 +539,8 @@ const showrunner = async (env, health, origin) => {
   });
   const text = String(out?.response ?? '').trim().replace(/^["“]|["”]$/g, '');
   if (text.length < 30) return { ok: true, summary: 'The AI gave no usable caption today' };
-  // Tomorrow 19:17 Bucharest (17:17 UTC in winter): Facebook exact; Instagram with the 18:17 UTC shift
-  const when = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1, 17, 17)).toISOString();
+  const when = bestSlot(1);
+  if (list.some((x) => x.status !== 'failed' && x.when.slice(0, 10) === when.slice(0, 10))) return { ok: true, summary: 'Tomorrow already has a Studio post (series or manual): no extra post' };
   const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
   if (auto && env.META_PAGE_TOKEN) {
     try {
