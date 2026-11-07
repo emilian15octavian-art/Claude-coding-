@@ -37,7 +37,8 @@ export const publishBluesky = async (env, item) => {
   }
   if (facets.length) record.facets = facets;
   // Bluesky gets a photo: the post's photo, or the Reel's poster photo for video posts
-  const photoUrl = item.media?.type === 'image' ? item.media.url : item.poster;
+  const raw = item.media?.type === 'image' ? item.media.url : item.poster;
+  const photoUrl = raw ? new URL(raw, 'https://claude-coding.bleedingdebts316.workers.dev').toString() : raw; // relative links work too
   if (photoUrl) {
     const img = await fetch(photoUrl, { signal: AbortSignal.timeout(20000) });
     const bytes = new Uint8Array(await img.arrayBuffer());

@@ -148,7 +148,7 @@ export const qrRedirect = (request) => {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith('/api/fans/admin/')) env = await withKeys(env); // keys saved in the admin 🔑 box
+    if (pathname.startsWith('/api/fans/admin/') || pathname.startsWith('/api/wall/admin/')) env = await withKeys(env); // keys saved in the admin 🔑 box
     if (VERIFY[pathname]) {
       return new Response(VERIFY[pathname], { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
