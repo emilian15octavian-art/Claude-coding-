@@ -1,0 +1,50 @@
+// Platform rules guard 🛡️: the GitHub account was suspended in November 2026, most likely for too much
+// automation. This check makes sure the project can never drift back there. It runs in `npm run check` AND in
+// Cloudflare's deploy gate (`npm run check:deploy`), so a change that breaks a rule is never deployed.
+import fs from 'node:fs';
+import path from 'node:path';
+import { result, root } from './lib.mjs';
+
+const r = result('rules', 'Platform rules: light automation only');
+const read = (f) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : '');
+
+// 1) One scheduled job (the bot team's shifts), at most every 8 hours, at fixed times
+const wr = read('wrangler.jsonc');
+const crons = JSON.parse((wr.match(/"crons"\s*:\s*(\[[^\]]*\])/) || [])[1] || '[]');
+if (crons.length > 1) r.error(`wrangler.jsonc has ${crons.length} scheduled jobs`, 'Keep ONE schedule; add new bot work to worker/bots.js (TEAM) instead.');
+for (const c of crons) {
+  const [min, hour, dom, mon, dow] = c.trim().split(/\s+/);
+  const fixed = (v) => /^\d+$/.test(v ?? '');
+  const hours = (hour ?? '').split(',');
+  const ok = fixed(min) && hours.every(fixed) && hours.length <= 3 && dom === '*' && mon === '*' && (dow === '*' || fixed(dow));
+  if (!ok) r.error(`Schedule "${c}" runs more often than every 8 hours`, 'Use fixed minutes and at most 3 fixed hours a day (e.g. "17 2,10,18 * * *").');
+}
+
+// 1b) Bot team: request budget per shift, and bots that touch other websites rest at least a week
+const botsSrc = read('worker/bots.js');
+const BUDGET = Number((botsSrc.match(/export const BUDGET = (\d+)/) || [])[1] || 999);
+if (BUDGET > 45) r.error(`worker/bots.js BUDGET is ${BUDGET} requests per shift (limit 45; the free plan allows 50)`, 'Lower BUDGET.');
+const team = [...botsSrc.matchAll(/\['(\w+)', (\d+), (\d+), (true|false)\]/g)].map(([, name, cd, cost, ext]) => ({ name, cd: +cd, cost: +cost, ext: ext === 'true' }));
+for (const b of team) {
+  if (b.cd < 8) r.error(`Bot ${b.name} has a ${b.cd}-hour cooldown`, 'Cooldowns are at least 8 hours.');
+  if (b.ext && b.cd < 168 && b.name !== 'herald') r.error(`Bot ${b.name} visits other websites every ${b.cd} hours`, 'Bots that touch other websites rest at least 168 hours (a week).');
+  if (b.cost > BUDGET) r.error(`Bot ${b.name} costs more than a whole shift`, 'Lower its requests.');
+}
+
+// 2) No CI pipelines or bots on any code host
+for (const f of ['.gitlab-ci.yml', '.github/workflows', '.github/dependabot.yml', '.gitea/workflows', '.forgejo/workflows', '.woodpecker.yml', 'bitbucket-pipelines.yml']) {
+  if (fs.existsSync(path.join(root, f))) r.error(`${f} exists: code-host automation is not allowed`, 'Delete it. Checks run in Cloudflare\'s build (npm run check:deploy) and the weekly job in worker/bots.js.');
+}
+
+// 3) Worker code: no timers, no automatic posting to social networks, bots identify themselves
+const worker = fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js')).map((f) => [f, read(`worker/${f}`)]);
+for (const [f, src] of worker) {
+  if (/\bsetInterval\s*\(/.test(src)) r.error(`worker/${f} uses setInterval`, 'No timers: work runs on requests or in the one weekly job.');
+  const posting = src.match(/graph\.(facebook|instagram)\.com|api\.(twitter|x)\.com|open\.tiktokapis\.com|business-api\.tiktok\.com|api\.linkedin\.com/);
+  if (posting) r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
+}
+const bots = botsSrc;
+if (!/User-Agent': UA/.test(bots) || !/const UA = '[^']*https?:\/\//.test(bots)) r.error('worker/bots.js: bots must send a User-Agent with the site address', 'Keep `const UA = \'…(+https://…)\'` and send it on every request.');
+
+r.note(`Schedule: ${crons.join(', ') || 'none'}. Bot team: ${team.length} bots, max ${BUDGET} requests per shift; ${team.filter((b) => b.ext).length} touch other websites (weekly or rarer, except the IndexNow herald).`);
+r.finish();

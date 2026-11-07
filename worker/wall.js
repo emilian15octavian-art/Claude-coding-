@@ -101,20 +101,61 @@ export const moderate = async (env, text) => {
 };
 
 // ---------- helpers ----------
+// Visitor key for rate limits: a daily-salted hash of the IP (the IP itself is never stored).
 const ipKey = async (request, scope) => {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   const day = new Date().toISOString().slice(0, 10);
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${ip}|${day}|bd316`));
-  return `https://ratelimit.invalid/${scope}/${[...new Uint8Array(hash)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+  return `${scope}:${[...new Uint8Array(hash)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 };
-// Rate limits live in the free Cache API (no KV writes, nothing stored about the visitor beyond a day).
-const limited = async (request, scope, seconds) => {
-  const key = await ipKey(request, scope);
-  const cache = caches.default;
-  if (await cache.match(key)) return true;
-  await cache.put(key, new Response('1', { headers: { 'Cache-Control': `max-age=${seconds}` } }));
-  return false;
+// Rate limits live in the free D1 database (100,000 writes a day; the Cache API does nothing on workers.dev).
+// One atomic statement: it only "wins" when there is no unexpired entry. Without D1 nothing is limited.
+// Creates the D1 tables the first time (once per Cloudflare server), so a fresh database sets itself up.
+let schemaReady = false;
+const ensureSchema = async (env) => {
+  if (schemaReady || !env.DB) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, until INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS reactions (post TEXT NOT NULL, emoji TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (post, emoji))'),
+  ]);
+  schemaReady = true;
 };
+export const limited = async (env, request, scope, seconds) => {
+  if (!env.DB) return false;
+  try {
+    await ensureSchema(env);
+    const now = Math.floor(Date.now() / 1000);
+    const r = await env.DB.prepare('INSERT INTO hits (k, until) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET until = excluded.until WHERE hits.until <= ?3')
+      .bind(await ipKey(request, scope), now + seconds, now).run();
+    return (r.meta?.changes ?? 1) === 0;
+  } catch { return false; } // database busy: let the request through rather than block fans
+};
+
+// Reactions are counters in D1 (cheap writes); older counts saved inside the post (KV) are added on top.
+const d1Reactions = async (env, postId = null) => {
+  if (!env.DB) return {};
+  try {
+    await ensureSchema(env);
+    const q = postId ? env.DB.prepare('SELECT post, emoji, n FROM reactions WHERE post = ?1').bind(postId) : env.DB.prepare('SELECT post, emoji, n FROM reactions');
+    const out = {};
+    for (const row of (await q.all()).results ?? []) (out[row.post] ??= {})[row.emoji] = row.n;
+    return out;
+  } catch { return {}; }
+};
+const withReactions = (p, extra = {}) => ({ ...p, reactions: Object.fromEntries(REACTIONS.map((e) => [e, (p.reactions?.[e] ?? 0) + (extra[e] ?? 0)])) });
+
+// In-memory cache of the post list (per Cloudflare server, 20 s): with many visitors the fan wall costs a few
+// storage reads per server instead of ~30 per visit. Every write on this server clears it.
+let listCache = { t: 0, posts: null };
+const allPosts = async (env) => {
+  if (listCache.posts && Date.now() - listCache.t < 20000) return listCache.posts;
+  const ids = (await readIndex(env)).slice(0, 30);
+  const posts = (await Promise.all(ids.map((i) => env.WALL.get(`post:${i}`, 'json')))).filter(Boolean);
+  listCache = { t: Date.now(), posts };
+  return posts;
+};
+const dropCache = () => { listCache = { t: 0, posts: null }; };
+
 const isAdmin = (request, env) => {
   const key = env.ADMIN_KEY;
   const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -132,17 +173,18 @@ const publicPost = (p) => ({
 });
 
 // ---------- routes ----------
-export const wall = async (request, env, pathname) => {
+export const wall = async (request, env, pathname, deps = {}) => {
   if (!env.WALL) return json({ posts: [], disabled: true });
   const method = request.method;
 
   if ((pathname === '/api/wall' || pathname === '/api/wall/videos') && method === 'GET') {
-    const ids = (await readIndex(env)).slice(0, 30);
-    const all = (await Promise.all(ids.map((i) => env.WALL.get(`post:${i}`, 'json')))).filter(Boolean);
+    const [all, counts] = await Promise.all([allPosts(env), d1Reactions(env)]);
     const posts = pathname === '/api/wall'
       ? all.filter((p) => p.onWall !== false).slice(0, 10)
       : all.filter((p) => p.onVideos && (p.video || p.embed)).slice(0, 12);
-    return json({ posts: posts.map(publicPost) });
+    return new Response(JSON.stringify({ posts: posts.map((p) => publicPost(withReactions(p, counts[p.id]))) }), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=15', 'X-Content-Type-Options': 'nosniff' },
+    });
   }
 
   // Uploaded videos, streamed with HTTP ranges (iPhones only play videos served this way).
@@ -180,10 +222,16 @@ export const wall = async (request, env, pathname) => {
     const post = await env.WALL.get(`post:${media[1]}`, 'json');
     if (!post) return json({ error: 'Not found' }, 404);
     const bin = await request.arrayBuffer();
+    // Content scan: the bytes must really be an MP4/MOV ("ftyp") or WebM (EBML) video, whatever the label says
+    const head = new Uint8Array(bin.slice(0, 12));
+    const isMp4 = head[4] === 0x66 && head[5] === 0x74 && head[6] === 0x79 && head[7] === 0x70;
+    const isWebm = head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3;
+    if (!isMp4 && !isWebm) return json({ error: 'That file is not a real video (MP4, MOV or WebM)' }, 415);
     if (bin.byteLength > MAX_VIDEO) return json({ error: 'Video too large (max 24 MB): make it shorter or choose a lower quality' }, 413);
-    await env.WALL.put(`vid:${post.id}`, bin, { metadata: { type } });
+    await env.WALL.put(`vid:${post.id}`, bin, { metadata: { type, size: bin.byteLength } });
     post.video = true; post.videoType = type;
     await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
+    dropCache();
     return json({ ok: true, post: publicPost(post) });
   }
 
@@ -197,10 +245,16 @@ export const wall = async (request, env, pathname) => {
     if (!REACTIONS.includes(body.emoji)) return json({ error: 'Unknown reaction' }, 400);
     const post = await env.WALL.get(`post:${body.postId}`, 'json');
     if (!post) return json({ error: 'Not found' }, 404);
-    if (await limited(request, `react-${post.id}-${REACTIONS.indexOf(body.emoji)}`, 86400)) return json({ ok: true, reactions: post.reactions, already: true });
-    post.reactions[body.emoji] = (post.reactions[body.emoji] ?? 0) + 1;
-    await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
-    return json({ ok: true, reactions: post.reactions });
+    if (await limited(env, request, `react-${post.id}-${REACTIONS.indexOf(body.emoji)}`, 86400)) return json({ ok: true, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions, already: true });
+    if (env.DB) {
+      try { await ensureSchema(env); await env.DB.prepare('INSERT INTO reactions (post, emoji, n) VALUES (?1, ?2, 1) ON CONFLICT(post, emoji) DO UPDATE SET n = n + 1').bind(post.id, body.emoji).run(); }
+      catch { return json({ error: 'busy' }, 503); }
+    } else {
+      post.reactions[body.emoji] = (post.reactions[body.emoji] ?? 0) + 1;
+      try { await env.WALL.put(`post:${post.id}`, JSON.stringify(post)); } catch { return json({ error: 'busy' }, 503); }
+      dropCache();
+    }
+    return json({ ok: true, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions });
   }
 
   // Fans: comment (checked by Mr. D.O.M. before it is saved)
@@ -212,13 +266,14 @@ export const wall = async (request, env, pathname) => {
     const post = await env.WALL.get(`post:${body.postId}`, 'json');
     if (!post) return json({ error: 'Not found' }, 404);
     if (post.onWall === false) return json({ error: 'Not found' }, 404);
-    if (await limited(request, 'comment', 30)) return json({ error: 'slow' }, 429);
+    if (await limited(env, request, 'comment', 30)) return json({ error: 'slow' }, 429);
     const verdict = await moderate(env, `${name}: ${text}`);
-    if (!verdict.ok) { await bump(env, 'blocked'); return json({ error: 'rejected', why: verdict.why }, 422); }
+    if (!verdict.ok) { try { await bump(env, 'blocked'); } catch { /* best effort */ } return json({ error: 'rejected', why: verdict.why }, 422); }
     const comment = { id: id(), name, text, date: new Date().toISOString() };
     post.comments = [...(post.comments ?? []), comment].slice(-MAX_COMMENTS);
-    await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
-    await bump(env, 'comments');
+    try { await env.WALL.put(`post:${post.id}`, JSON.stringify(post)); } catch { return json({ error: 'busy' }, 503); } // daily free write quota used up
+    dropCache();
+    try { await bump(env, 'comments'); } catch { /* counters are best effort */ }
     return json({ ok: true, comment });
   }
 
@@ -230,7 +285,8 @@ export const wall = async (request, env, pathname) => {
     if (pathname === '/api/wall/admin/list') {
       const ids = await readIndex(env);
       const posts = (await Promise.all(ids.map((i) => env.WALL.get(`post:${i}`, 'json')))).filter(Boolean);
-      return json({ posts: posts.map(publicPost) });
+      const counts = await d1Reactions(env);
+      return json({ posts: posts.map((p) => ({ ...publicPost(withReactions(p, counts[p.id])), caption: p.caption || '' })) });
     }
     // Admin to-do list (e.g. Ko-fi setup reminder), ticked off on the admin page
     if (pathname === '/api/wall/admin/todo' && method === 'POST') {
@@ -241,11 +297,28 @@ export const wall = async (request, env, pathname) => {
     // Site health report (written by the weekly self-check in health.js)
     if (pathname === '/api/wall/admin/report' && method === 'POST') {
       if (body.run) {
-        if (await limited(request, 'health-run', 600)) return json({ error: 'Wait 10 minutes between manual checks' }, 429);
+        if (await limited(env, request, 'health-run', 600)) return json({ error: 'Wait 10 minutes between manual checks' }, 429);
+        const origin = new URL(request.url).origin;
         const { runChecks } = await import('./health.js');
-        return json({ report: await runChecks(env, new URL(request.url).origin) });
+        const { runBots } = await import('./bots.js');
+        let health = {};
+        try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }
+        const bots = await runBots(env, origin, { domChat: deps.domChat, health, runChecks, force: true });
+        return json({ report: await env.WALL.get('report', 'json'), bots });
       }
-      return json({ report: await env.WALL.get('report', 'json'), history: (await env.WALL.get('report-history', 'json')) ?? [], stats: (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 } });
+      return json({ report: await env.WALL.get('report', 'json'), history: (await env.WALL.get('report-history', 'json')) ?? [], stats: (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 }, bots: await env.WALL.get('bots', 'json') });
+    }
+    // 💾 Latest fan wall backup (made weekly by the Backup keeper bot)
+    if (pathname === '/api/wall/admin/backup' && method === 'POST') {
+      const keys = (await env.WALL.list({ prefix: 'backup:' })).keys.map((k) => k.name).sort().reverse();
+      return json({ backup: keys.length ? await env.WALL.get(keys[0], 'json') : null, copies: keys });
+    }
+    // ✍️ Copywriter bot: social captions for a post (on demand)
+    if (pathname === '/api/wall/admin/caption' && method === 'POST') {
+      if (await limited(env, request, 'caption', 8)) return json({ error: 'One caption every few seconds' }, 429);
+      const { writeCaption } = await import('./bots.js');
+      try { return json({ caption: await writeCaption(env, body.text, String(body.kind || 'post').slice(0, 20)) }); }
+      catch { return json({ error: 'The AI is busy right now. Try again in a minute.' }, 503); }
     }
     if (pathname === '/api/wall/admin/post' && method === 'POST') {
       const text = String(body.text ?? '').trim().slice(0, 2000);
@@ -255,24 +328,29 @@ export const wall = async (request, env, pathname) => {
       const post = {
         id: id(), date: new Date().toISOString(), text, image: false, embed, video: false,
         videoVertical: !!body.vertical, onVideos: !!body.onVideos, onWall: body.onWall !== false,
+        caption: String(body.caption ?? '').slice(0, 1200), // social caption (admin only, used by "Share to socials")
         reactions: Object.fromEntries(REACTIONS.map((r) => [r, 0])), comments: [],
       };
       if (typeof body.image === 'string' && body.image.startsWith('data:image/jpeg;base64,')) {
         const bin = Uint8Array.from(atob(body.image.split(',')[1]), (c) => c.charCodeAt(0));
+        if (!(bin[0] === 0xff && bin[1] === 0xd8 && bin[2] === 0xff)) return json({ error: 'That file is not a real JPEG photo' }, 415);
         if (bin.length > 3_000_000) return json({ error: 'Photo too large' }, 413);
-        await env.WALL.put(`img:${post.id}`, bin);
+        await env.WALL.put(`img:${post.id}`, bin, { metadata: { size: bin.length } });
         post.image = true;
       }
       await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
       const ids = [post.id, ...(await readIndex(env))];
       for (const old of ids.slice(MAX_POSTS)) { await env.WALL.delete(`post:${old}`); await env.WALL.delete(`img:${old}`); await env.WALL.delete(`vid:${old}`); }
       await env.WALL.put('index', JSON.stringify(ids.slice(0, MAX_POSTS)));
+      dropCache();
       return json({ ok: true, post: publicPost(post) });
     }
     const delPost = pathname.match(/^\/api\/wall\/admin\/post\/([a-z0-9]+)$/);
     if (delPost && method === 'DELETE') {
       await env.WALL.delete(`post:${delPost[1]}`); await env.WALL.delete(`img:${delPost[1]}`); await env.WALL.delete(`vid:${delPost[1]}`);
       await env.WALL.put('index', JSON.stringify((await readIndex(env)).filter((i) => i !== delPost[1])));
+      if (env.DB) { try { await env.DB.prepare('DELETE FROM reactions WHERE post = ?1').bind(delPost[1]).run(); } catch { /* janitor tidies later */ } }
+      dropCache();
       return json({ ok: true });
     }
     const delComment = pathname.match(/^\/api\/wall\/admin\/comment\/([a-z0-9]+)\/([a-z0-9]+)$/);
@@ -281,6 +359,7 @@ export const wall = async (request, env, pathname) => {
       if (!post) return json({ error: 'Not found' }, 404);
       post.comments = (post.comments ?? []).filter((c) => c.id !== delComment[2]);
       await env.WALL.put(`post:${post.id}`, JSON.stringify(post));
+      dropCache();
       return json({ ok: true });
     }
   }

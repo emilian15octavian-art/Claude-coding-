@@ -7,7 +7,7 @@
   "pages": {
     "home": {
       "nav": "Accueil",
-      "title": "Bleeding Debts 316 | Site officiel : musique lourde sur la foi, le doute et la grâce",
+      "title": "Bleeding Debts 316 | Musique lourde : foi, doute et grâce",
       "description": "Site officiel de Bleeding Debts 316, metal original de Roumanie. Écoutez la dernière sortie, découvrez les prochains concerts, la boutique et la newsletter.",
       "heading": "Bleeding Debts 316"
     },
@@ -271,7 +271,8 @@
     "qrPdf": "Planche à imprimer (PDF) : affiche + 12 autocollants",
     "qrShare": "Partager le code QR",
     "qrTip": "Conseils d’impression : au moins 2 × 2 cm ; pour une affiche, environ 1 cm de code pour 10 cm de distance de lecture. Gardez-le noir sur blanc, avec sa marge blanche.",
-    "qrAlt": "Code QR du site de Bleeding Debts 316"
+    "qrAlt": "Code QR du site de Bleeding Debts 316",
+    "qrBrand": "QR avec le logo du groupe"
   },
   "newsletter": {
     "emailLabel": "Adresse e-mail",

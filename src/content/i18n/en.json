@@ -7,7 +7,7 @@
   "pages": {
     "home": {
       "nav": "Home",
-      "title": "Bleeding Debts 316 | Official site: heavy music about faith, doubt and grace",
+      "title": "Bleeding Debts 316 | Heavy music of faith, doubt and grace",
       "description": "Official website of Bleeding Debts 316, original metal from Romania. Listen to the latest release, see upcoming shows, shop merch and join the newsletter.",
       "heading": "Bleeding Debts 316"
     },
@@ -271,7 +271,8 @@
     "qrPdf": "Print sheet (PDF): poster + 12 stickers",
     "qrShare": "Share the QR code",
     "qrTip": "Printing tips: at least 2 × 2 cm; for posters about 1 cm of code per 10 cm of scanning distance. Keep it black on white with the white border around it.",
-    "qrAlt": "QR code of the Bleeding Debts 316 website"
+    "qrAlt": "QR code of the Bleeding Debts 316 website",
+    "qrBrand": "Branded QR with logo"
   },
   "newsletter": {
     "emailLabel": "Email address",

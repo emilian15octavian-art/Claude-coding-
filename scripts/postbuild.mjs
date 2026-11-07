@@ -74,4 +74,13 @@ for (const f of htmlFiles) {
 }
 fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, null, 0));
 
+// 4. Offline cache version = this build: visitors' phones drop old cached pages after every update
+{
+  const sw = path.join(dist, 'sw.js');
+  if (fs.existsSync(sw)) {
+    const v = crypto.createHash('sha256').update(JSON.stringify(hashes)).digest('hex').slice(0, 10);
+    fs.writeFileSync(sw, fs.readFileSync(sw, 'utf8').replace("const VERSION = 'bd316-v1';", `const VERSION = 'bd316-${v}';`));
+  }
+}
+
 console.log(`postbuild: ${htmlFiles.length} HTML files, ${scriptHashes.size} inline script(s), ${styleHashes.size} inline style(s), CSP ${csp.length} chars`);

@@ -30,6 +30,7 @@ const docs: [string, string][] = [];
 // QR code (scripts/tools/make-qr.mjs): encodes <site>/qr, which opens the Links page in the scanning phone's language.
 const qrShort = `${Astro.site!.host}/qr`;
 const qrFiles = [
+  ['qrBrand', '/press/bleeding-debts-316-qr-brand.png', 'PNG'],
   ['qrPng', '/press/bleeding-debts-316-qr.png', 'PNG'],
   ['qrLogo', '/press/bleeding-debts-316-qr-logo.png', 'PNG'],
   ['qrSvg', '/press/bleeding-debts-316-website-qr.svg', 'SVG'],
@@ -74,11 +75,11 @@ const qrFiles = [
       <h2 id="qr">{t(lang, 'press.qrTitle')}</h2>
       <p>{t(lang, 'press.qrIntro')}</p>
       <figure class="qr-figure">
-        <img src="/press/bleeding-debts-316-website-qr.svg" alt={t(lang, 'press.qrAlt')} width="280" height="280" loading="lazy" decoding="async" />
+        <img src="/press/bleeding-debts-316-qr-brand.svg" alt={t(lang, 'press.qrAlt')} width="280" height="280" loading="lazy" decoding="async" />
         <figcaption class="ltr" translate="no">{qrShort}</figcaption>
       </figure>
       <ul class="dl" role="list">
-        <li><button type="button" class="btn btn-small btn-primary" data-qr-share data-file="/press/bleeding-debts-316-qr-logo.png" data-title="Bleeding Debts 316" data-url={`https://${qrShort}`}><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>{t(lang, 'press.qrShare')}</button></li>
+        <li><button type="button" class="btn btn-small btn-primary" data-qr-share data-file="/press/bleeding-debts-316-qr-brand.png" data-title="Bleeding Debts 316" data-url={`https://${qrShort}`}><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>{t(lang, 'press.qrShare')}</button></li>
         {qrFiles.map(([k, href, type]) => <li><a class="btn btn-small" href={href} download><Icon name="download" size={18} />{t(lang, `press.${k}`)} <span class="muted">({type})</span></a></li>)}
       </ul>
       <p class="muted small">{t(lang, 'press.qrTip')}</p>
@@ -129,7 +130,7 @@ const qrFiles = [
 
 <style>
   .qr-figure { display: grid; justify-items: center; gap: var(--space-xs); margin: var(--space-s) 0; padding: var(--space-m); background: #fff; border-radius: var(--radius); inline-size: fit-content; max-inline-size: 100%; }
-  .qr-figure img { inline-size: min(280px, 70vw); block-size: auto; image-rendering: pixelated; }
+  .qr-figure img { inline-size: min(280px, 70vw); block-size: auto; }
   .qr-figure figcaption { color: #000; font-size: var(--step--1); font-weight: 700; }
   .small { font-size: var(--step--1); }
   .press { max-inline-size: 56rem; }

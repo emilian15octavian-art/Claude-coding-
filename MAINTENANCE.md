@@ -17,38 +17,52 @@
 2. Push to the code host. Cloudflare Workers Builds builds and deploys it automatically, or deploy by hand with `npx wrangler deploy`.
 3. If you want an uptime alert, use **UptimeRobot** (free, outside the code host; see below), never a scheduled workflow.
 
-## The one scheduled job: weekly self-check 🐒
+## The bot team 🐒 (19 bots + the on-demand copywriter)
 
-Every **Monday 06:17 UTC** Cloudflare runs `worker/health.js` (a free Cron Trigger, inside Cloudflare, not on the code host).
-It loads 13 pages, opens each band profile link once, tests the fan wall storage and Mr. D.O.M.'s AI, and checks the admin key is set.
-The result is shown at the top of the **admin page** (`/admin/` → *Site health*), with a ✅/🟡/🔴 history of the last weeks.
-You can also tap **Run check now** (at most once every 10 minutes).
+Cloudflare wakes the team **every 8 hours** (02:17, 10:17, 18:17 UTC; the only scheduled job). Each bot has a
+**cooldown** and rests until it is due again; every shift has a **budget of 40 requests** (the free plan allows 50) and
+bots that do not fit wait for the next shift. Results: admin page → **Bot team** (tap *Run check and bots now* to run
+them immediately, at most every 10 minutes).
 
-**Logs:** Cloudflare dashboard → Workers → claude-coding → **Logs** (free) shows errors if something misbehaves.
+| Bot | Job | Rests |
+|---|---|---|
+| 🩺 Doctor | pages, storage, Mr. D.O.M., admin key, Ko-fi reminder | 24 h |
+| 🔗 Link keeper | band profile links | 1 week |
+| 🔎 Scout | new profiles with the band's name (Apple Music, Deezer, MusicBrainz, Bluesky) | 30 days |
+| 📣 Herald | tells search engines (IndexNow) about changed pages | 8 h |
+| 🛡️ Guard | re-checks comments with the word filter | 8 h |
+| 🕵️ Sweeper | AI safety second opinion on new comments | 8 h |
+| 🧹 Janitor | deletes leftover files, old rate-limit rows and old logs; watches the free 1 GB | 24 h |
+| 🎓 Examiner | tests Mr. D.O.M. in 3 languages | 1 week |
+| 📈 Planner | 7-day social media + SEO plan, adapted to what fans engaged with | 1 week |
+| 📊 Analyst | fan wall engagement and weekly comment counts | 24 h |
+| 🎟️ Show watcher | reminds you to promote shows in the next 14 days | 24 h |
+| 🎂 Anniversary | release birthdays = post ideas | 24 h |
+| 🧠 Trainer | questions Mr. D.O.M. could not answer (anonymised) → add to the FAQ | 1 week |
+| 🔐 Sentry | live security headers, admin page hidden from search engines | 24 h |
+| 🗺️ SEO auditor | sitemap, robots.txt, title ≤ 60 characters, description, social image, hreflang, structured data | 24 h |
+| 💾 Backup keeper | weekly copy of the fan wall texts (last 4 kept; download on the admin page) | 1 week |
+| 🆙 Updater | newer versions of the main tools + known vulnerabilities in every dependency (OSV) | 1 week |
+| 🧿 Sentinel | scans live pages for unknown third-party scripts, frames or forms | 24 h |
+| 🏛️ Consul | reads every report and writes the top 3 next steps | 1 week |
+| ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
-**No phone alerts** (turned off on purpose): everything is shown on the admin page instead.
-**Ko-fi reminder:** the admin page has a *To do* box; the weekly check reminds you until Ko-fi is ticked off.
+**What the bots never do:** change the code, post on social networks, or contact anyone. They report; you (or Claude,
+when you say "apply the bots' suggestions") decide. That is what keeps every account safe.
 
-## QR code (Press page → QR code)
+## Capacity (many visitors at once)
 
-The code encodes `<site>/qr` (short = big dots = fast scans); the Worker sends each visitor to the Links page in their
-phone's language. Files in `public/press/`: PNG, PNG with logo, SVG (print) and an A4 PDF (poster + 12 stickers of 5 cm),
-all black on white with the standard 4-module border. Already printed codes never need to change. If the website address
-ever changes, run `node scripts/tools/make-qr.mjs` (it regenerates and the old /qr keeps working while the old address exists).
+- Pages, photos, fonts and the offline app are static files on Cloudflare's network: **free, unlimited bandwidth and
+  visits**, unaffected by traffic spikes.
+- Fan wall: the post list is cached in memory for 20 s per Cloudflare server and in browsers for 15 s, so many visitors
+  cost a handful of storage reads (tested: 50 visits → 2 reads). Reactions and rate limits use the free **D1 database**
+  (100,000 writes/day); if a daily free quota is ever used up, fans see a friendly "busy" message and pages keep working.
+- Mr. D.O.M.: one question every 3 seconds per visitor; when the free AI allowance is used up he answers from the FAQ.
+- Note: the Cache API does nothing on `workers.dev` addresses; with a custom domain the site could also cache at the edge.
 
-## Posting videos and reels (admin page)
-
-- **🔗 Reel link:** in Instagram/TikTok/YouTube/Facebook tap *Share → Copy link*, paste it, post. Fans see a tap-to-play
-  card; nothing loads from that platform until they tap (privacy). Instagram reels and posts, TikTok videos, YouTube
-  (also Shorts) and Facebook videos/reels are accepted; any other link is refused.
-- **🎬 Video (upload & edit):** choose a video from the phone, then trim (start/end), pick a format (Reel 9:16, square,
-  feed 4:5, wide 16:9, original) and crop position, add a caption and the band logo, mute, choose quality and tap
-  *Apply edits*. *Download* saves the edited clip (MP4 on iPhone and recent Chrome) to post on Instagram/TikTok yourself.
-  Max 24 MB per video (about 1 minute at "Standard"); videos are stored free in Cloudflare KV and stream on iPhones.
-- **Show it on:** fan wall (home), Videos page (*Latest clips and reels*), or both. The newest 30 posts are kept.
-
-**Rules that keep the accounts safe:** at most one scheduled job, at most once a week; no automatic commits; no bots that
-search or crawl other websites on a timer; no CI pipelines on GitLab (there is no `.gitlab-ci.yml` on purpose).
+**Rules that keep the accounts safe** (enforced by `npm run check:rules`, which also runs in Cloudflare's deploy gate):
+one schedule, at most every 8 hours; at most 40 requests per shift; bots that visit other websites rest at least a week
+(except the IndexNow herald); no automatic commits or social posting; no CI pipelines on any code host.
 
 **Updates (libraries, dates, copyright year):** done by hand about once a month: update, run `npm run check`, push. Cloudflare
 rebuilds the site on every push, which also moves past shows to the archive.

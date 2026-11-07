@@ -7,7 +7,7 @@
   "pages": {
     "home": {
       "nav": "Home",
-      "title": "Bleeding Debts 316 | Sito ufficiale: musica pesante su fede, dubbio e grazia",
+      "title": "Bleeding Debts 316 | Musica pesante: fede, dubbio, grazia",
       "description": "Sito ufficiale dei Bleeding Debts 316, metal originale dalla Romania. Ascolta l'ultima uscita, scopri i prossimi concerti, il merch e la newsletter.",
       "heading": "Bleeding Debts 316"
     },
@@ -271,7 +271,8 @@
     "qrPdf": "Foglio da stampare (PDF): poster + 12 adesivi",
     "qrShare": "Condividi il codice QR",
     "qrTip": "Consigli di stampa: almeno 2 × 2 cm; per i poster circa 1 cm di codice ogni 10 cm di distanza di lettura. Lascialo nero su bianco, con il bordo bianco intorno.",
-    "qrAlt": "Codice QR del sito dei Bleeding Debts 316"
+    "qrAlt": "Codice QR del sito dei Bleeding Debts 316",
+    "qrBrand": "QR con il logo della band"
   },
   "newsletter": {
     "emailLabel": "Indirizzo email",

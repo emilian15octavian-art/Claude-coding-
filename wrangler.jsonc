@@ -12,9 +12,12 @@
   "ai": { "binding": "AI" },
   // Free logs (Cloudflare dashboard → Worker → Logs) to see errors when something goes wrong.
   "observability": { "enabled": true },
-  // Weekly self-check, Mondays 06:17 UTC (worker/health.js). The ONLY scheduled job: keep it that way.
-  "triggers": { "crons": ["17 6 * * 1"] },
+  // The bot team's shifts: every 8 hours (02:17, 10:17, 18:17 UTC). The ONLY scheduled job; each bot has its own
+  // cooldown and every shift has a request budget (worker/bots.js). scripts/checks/rules.mjs enforces the limits.
+  "triggers": { "crons": ["17 2,10,18 * * *"] },
   // Fan wall storage (free KV namespace "claude-coding-wall").
+  // Free D1 database: rate limits and reaction counters (100,000 writes/day, 5 million reads/day).
+  "d1_databases": [{ "binding": "DB", "database_name": "claude-coding-db", "database_id": "6de37381-7a44-4dc9-b0a9-202f4f86c9e0" }],
   "kv_namespaces": [{ "binding": "WALL", "id": "528a3e0e43a34f1a83fdc088ec742002" }],
   "assets": {
     "directory": "./dist",

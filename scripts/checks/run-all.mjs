@@ -21,6 +21,7 @@ const steps = [
   ['i18n', 'Translations'],
   ['spelling', 'Spelling'],
   ['photos', 'Duplicate photos'],
+  ['rules', 'Platform rules'],
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],

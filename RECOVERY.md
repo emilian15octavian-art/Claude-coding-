@@ -10,6 +10,7 @@ Nothing here depends on GitHub (the original GitHub account was suspended in Nov
 | **Code (mirror)** | Codeberg: `https://codeberg.org/<account>/bleedingdebts316-website` | Updated automatically by GitLab (Settings → Repository → Mirroring repositories) |
 | **Live site** | Cloudflare Workers, project `claude-coding` → `https://claude-coding.bleedingdebts316.workers.dev` | Account of emilian15octavian@gmail.com |
 | **Fan wall data, videos, reports** | Cloudflare KV namespace `claude-coding-wall` (id in `wrangler.jsonc`) | Not in git; survives every deploy |
+| **Reactions, rate limits** | Cloudflare D1 database `claude-coding-db` (id in `wrangler.jsonc`) | Tables `hits` and `reactions` are created by the worker if missing |
 | **Admin password** | Cloudflare → Worker → Settings → Variables and Secrets → `ADMIN_KEY` (type Secret) | Never in git |
 | **Full offline backup** | `git bundle` file kept by the band | `git clone bleedingdebts316-full-history.bundle site` restores everything |
 
@@ -51,6 +52,6 @@ A Claude Code cloud session needs a **GitLab token** saved for `gitlab.com` (fin
 
 ## Rules (why the GitHub account was lost, and how not to lose another)
 
-- At most **one** scheduled job, at most **once a week**, and it runs in Cloudflare (`worker/health.js`).
+- **One** schedule (the bot team, every 8 hours) in Cloudflare, with a request budget per shift (`worker/bots.js`).
 - **No CI pipelines** on the code host (no `.gitlab-ci.yml`), no automatic commits, no bots that crawl other sites.
 - One account per person on each platform; never create extra accounts to get around a block.

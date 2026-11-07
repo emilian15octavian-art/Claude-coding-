@@ -1,0 +1,369 @@
+// The bot team 🐒: small helpers that share the ONE weekly Cloudflare slot (Mondays, see wrangler.jsonc)
+// with the site check in health.js. Rules that keep the accounts safe: no new schedules, a handful of
+// requests per run (well under the free plan's 50 per run), nothing on the code host, nothing posted anywhere
+// automatically. Results are saved in KV ("bots") and shown on the admin page.
+import { wordFilter } from './wall.js';
+
+const NAME = 'Bleeding Debts 316';
+const HANDLE = 'bleedingdebts316';
+const UA = 'BleedingDebts316-site-bot/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/)';
+const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const same = (s) => norm(s) === norm(NAME) || norm(s) === HANDLE;
+const getJson = async (url) => {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  return r.ok ? r.json() : null;
+};
+
+// 🔎 Scout (first Monday of the month): new profiles with the band's exact name, via official public search APIs.
+// Never adds anything by itself: a fan or fake account must not be linked to the band.
+const scout = async (health) => {
+  const known = (health.profiles ?? []).concat(health.links ?? []).map((u) => u.toLowerCase().replace(/\/+$/, '').replace('://www.', '://'));
+  const found = [];
+  const add = (platform, url) => {
+    const k = url.toLowerCase().replace(/\/+$/, '').replace('://www.', '://');
+    if (!known.some((x) => k.startsWith(x) || x.startsWith(k))) found.push({ platform, url });
+  };
+  const notes = [];
+  const jobs = {
+    'Apple Music': async () => { for (const a of (await getJson(`https://itunes.apple.com/search?term=${encodeURIComponent(NAME)}&entity=musicArtist&limit=10`))?.results ?? []) if (same(a.artistName)) add('Apple Music', a.artistLinkUrl.split('?')[0]); },
+    Deezer: async () => { for (const a of (await getJson(`https://api.deezer.com/search/artist?q=${encodeURIComponent(NAME)}`))?.data ?? []) if (same(a.name)) add('Deezer', a.link); },
+    MusicBrainz: async () => { for (const a of (await getJson(`https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent(`artist:"${NAME}"`)}&fmt=json`))?.artists ?? []) if (same(a.name)) add('MusicBrainz', `https://musicbrainz.org/artist/${a.id}`); },
+    Bluesky: async () => { const b = await getJson(`https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=${HANDLE}.bsky.social`); if (b?.handle) add('Bluesky', `https://bsky.app/profile/${b.handle}`); },
+  };
+  for (const [p, fn] of Object.entries(jobs)) { try { await fn(); } catch { notes.push(`${p} did not answer`); } }
+  return { ok: true, summary: found.length ? `${found.length} possible new profile(s): confirm they are yours, then ask Claude to add them` : 'No new profiles', found, notes };
+};
+
+// 📣 Herald: after each update, tells search engines (Bing, Yandex, Seznam, Naver… via IndexNow) which pages changed.
+const herald = async (env, asset, health, origin) => {
+  if (!health.indexNowKey) return { ok: true, summary: 'No IndexNow key: skipped' };
+  let next;
+  try { next = await (await asset('/page-hashes.json')).json(); } catch { return { ok: false, summary: 'page-hashes.json missing' }; }
+  const prev = (await env.WALL.get('bots-page-hashes', 'json')) ?? {};
+  const changed = Object.keys(next).filter((u) => prev[u] !== next[u]).map((u) => origin + u);
+  if (!changed.length) return { ok: true, summary: 'No page changed since last time' };
+  const body = { host: new URL(origin).host, key: health.indexNowKey, keyLocation: `${origin}/${health.indexNowKey}.txt`, urlList: changed.slice(0, 10000) };
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8', 'User-Agent': UA }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
+  if (r.status < 400 || r.status === 429) await env.WALL.put('bots-page-hashes', JSON.stringify(next));
+  return { ok: r.status < 400 || r.status === 429, summary: `Told search engines about ${changed.length} changed page(s) (answer ${r.status})` };
+};
+
+// 🛡️ Guard: re-checks every saved comment with the current word filter (fast, no AI), removes what fails.
+const guard = async (env, ids) => {
+  let removed = 0;
+  for (const id of ids) {
+    const post = await env.WALL.get(`post:${id}`, 'json');
+    if (!post?.comments?.length) continue;
+    const keep = post.comments.filter((c) => !wordFilter(`${c.name}: ${c.text}`));
+    if (keep.length !== post.comments.length) { removed += post.comments.length - keep.length; post.comments = keep; await env.WALL.put(`post:${id}`, JSON.stringify(post)); }
+  }
+  return { ok: true, summary: removed ? `Removed ${removed} old comment(s) that break the rules` : 'All comments are clean' };
+};
+
+// 🧹 Janitor: deletes photos/videos whose post is gone and estimates the free storage used (KV: 1 GB free).
+const janitor = async (env, ids) => {
+  const live = new Set(ids);
+  let deleted = 0, bytes = 0, cursor;
+  do {
+    const page = await env.WALL.list({ cursor, limit: 1000 });
+    for (const k of page.keys) {
+      const m = k.name.match(/^(img|vid):([a-z0-9]+)$/);
+      if (!m) continue;
+      if (!live.has(m[2])) { await env.WALL.delete(k.name); deleted++; continue; }
+      bytes += Number(k.metadata?.size ?? (m[1] === 'img' ? 400000 : 8000000));
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  const mb = Math.round(bytes / 1048576);
+  const unknown = (await env.WALL.get('dom-unknown', 'json')) ?? [];
+  const fresh = unknown.filter((x) => Date.now() - Date.parse(x.date) < 60 * 864e5);
+  if (fresh.length !== unknown.length) await env.WALL.put('dom-unknown', JSON.stringify(fresh));
+  if (env.DB) { try { await env.DB.prepare('DELETE FROM hits WHERE until < ?1').bind(Math.floor(Date.now() / 1000)).run(); } catch { /* next time */ } }
+  return { ok: mb < 800, summary: `${deleted ? `Deleted ${deleted} leftover file(s). ` : ''}Storage used: about ${mb} MB of 1024 MB free${mb >= 800 ? ': delete some old video posts' : ''}` };
+};
+
+// 🎓 Examiner: three real-visitor questions to Mr. D.O.M. in three languages; checks he answers, stays short,
+// gives no Spotify link and no markdown.
+const QUESTIONS = [
+  { lang: 'en', q: 'Where can I listen to your music?' }, { lang: 'ro', q: 'Când aveți următorul concert?' },
+  { lang: 'fr', q: 'Comment réserver le groupe pour un festival ?' }, { lang: 'es', q: '¿Quiénes son los miembros?' },
+  { lang: 'it', q: 'Avete del merch?' }, { lang: 'ru', q: 'Где посмотреть ваши клипы?' },
+];
+const examiner = async (domChat, origin) => {
+  if (!domChat) return { ok: true, summary: 'Skipped' };
+  const week = Math.floor(Date.now() / 6048e5);
+  const picks = [0, 1, 2].map((i) => QUESTIONS[(week * 3 + i) % QUESTIONS.length]);
+  const fails = [];
+  for (const { lang, q } of picks) {
+    try {
+      const r = await domChat(new Request(`${origin}/api/dom`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }) }));
+      const d = await r.json();
+      const reply = String(d.reply ?? '');
+      if (!reply) fails.push(`${lang}: no answer`);
+      else if (/open\.spotify\.com/i.test(reply)) fails.push(`${lang}: gave a Spotify link`);
+      else if (/\]\(|\*\*/.test(reply)) fails.push(`${lang}: used markdown`);
+      else if (reply.split(/\s+/).length > 120) fails.push(`${lang}: answer too long`);
+    } catch { fails.push(`${lang}: error`); }
+  }
+  return { ok: !fails.length, summary: fails.length ? `Needs a lesson: ${fails.join('; ')}` : `Passed (${picks.map((p) => p.lang).join(', ')})` };
+};
+
+// 📈 Planner (weekly, 1 AI request): a 7-day social media and SEO plan built from the site's real content, using
+// current organic-growth practice (short vertical video first, a hook in the first 2 seconds, consistent posting,
+// 3-5 focused hashtags, cross-posting the same clip to Reels/TikTok/Shorts, replying to comments in the first hour).
+// It only SUGGESTS: the band posts by hand (automatic posting breaks platform rules).
+const planner = async (env, health, ids) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const recent = [];
+  for (const id of ids.slice(0, 5)) { const p = await env.WALL.get(`post:${id}`, 'json'); if (p?.text) recent.push(p.text.slice(0, 120)); }
+  const facts = [
+    `Songs: ${(health.latest?.releases ?? []).join(', ') || 'unknown'}`,
+    `Videos: ${(health.latest?.videos ?? []).join(', ') || 'unknown'}`,
+    `Photos on the site: ${health.content?.photos ?? '?'}; upcoming shows: ${health.content?.upcomingShows ?? 0}`,
+    `Recent fan wall posts: ${recent.join(' | ') || 'none'}`,
+    `What fans engaged with: ${(await env.WALL.get('bots', 'json'))?.results?.analyst?.summary ?? 'no data yet'}`,
+  ].join('\n');
+  const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: 'You are the social media and SEO strategist of Bleeding Debts 316, an original metal band from Romania (Rush The Flow: production; Mr. D.I.P.: vocals). They are NOT on Spotify (SoundCloud, YouTube, Bandcamp instead). Write a practical plan for the next 7 days using only the FACTS; never invent shows, dates, prices or releases. Format, plain text, no markdown:\nMON..SUN: one line each = platform(s) + content idea + a 2-second hook line. At least 3 days must be short vertical videos cross-posted to Instagram Reels, TikTok and YouTube Shorts.\nCAPTION: one ready caption (English) for the strongest idea.\nHASHTAGS: 5 focused hashtags.\nBEST TIMES: posting times for Romania (EET).\nSEO: one concrete action for the website or YouTube (title, description or link-building idea).\nENGAGE: one community action (reply, collab, duet, fan feature).' },
+      { role: 'user', content: `FACTS:\n${facts}` },
+    ],
+    max_tokens: 520, temperature: 0.7,
+  });
+  const plan = String(out?.response ?? '').trim();
+  return { ok: !!plan, summary: plan ? 'New 7-day plan ready' : 'The AI gave no plan this week', plan };
+};
+
+// 🕵️ Sweeper: second opinion from the AI safety model on comments that arrived since its last run (max 5 per shift).
+const sweeper = async (env, ids, since) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  let checked = 0, removed = 0;
+  for (const id of ids) {
+    if (checked >= 5) break;
+    const post = await env.WALL.get(`post:${id}`, 'json');
+    const fresh = (post?.comments ?? []).filter((c) => c.date > since);
+    if (!fresh.length) continue;
+    const bad = new Set();
+    for (const c of fresh) {
+      if (checked >= 5) break;
+      checked++;
+      try {
+        const g = await env.AI.run('@cf/meta/llama-guard-3-8b', { messages: [{ role: 'user', content: `${c.name}: ${c.text}` }] });
+        if (String(g?.response ?? '').toLowerCase().includes('unsafe')) bad.add(c.id);
+      } catch { /* model busy: next shift */ }
+    }
+    if (bad.size) { post.comments = post.comments.filter((c) => !bad.has(c.id)); removed += bad.size; await env.WALL.put(`post:${id}`, JSON.stringify(post)); }
+  }
+  return { ok: true, summary: checked ? `Re-checked ${checked} new comment(s)${removed ? `, removed ${removed}` : ', all fine'}` : 'No new comments' };
+};
+
+// 📊 Analyst: fan wall engagement (reactions, comments, best post) and the weekly comment counters.
+const analyst = async (env, ids) => {
+  let reactions = 0, comments = 0, best = null;
+  const d1 = {};
+  if (env.DB) { try { for (const row of (await env.DB.prepare('SELECT post, SUM(n) AS n FROM reactions GROUP BY post').all()).results ?? []) d1[row.post] = row.n; } catch { /* skip */ } }
+  for (const id of ids) {
+    const p = await env.WALL.get(`post:${id}`, 'json');
+    if (!p) continue;
+    const r = Object.values(p.reactions ?? {}).reduce((a, b) => a + b, 0) + (d1[id] ?? 0), c = (p.comments ?? []).length;
+    reactions += r; comments += c;
+    if (!best || r + c * 2 > best.score) best = { score: r + c * 2, text: (p.text || (p.video ? 'video' : p.embed ? `${p.embed.service} reel` : 'photo')).slice(0, 60) };
+  }
+  // Weekly counters: roll over every 7 days
+  const stats = (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 };
+  let last = (await env.WALL.get('stats-last-week', 'json')) ?? null;
+  if (!stats.since) { stats.since = new Date().toISOString(); await env.WALL.put('stats', JSON.stringify(stats)); }
+  else if (Date.now() - Date.parse(stats.since) > 7 * 864e5) {
+    last = { comments: stats.comments, blocked: stats.blocked };
+    await env.WALL.put('stats-last-week', JSON.stringify(last));
+    await env.WALL.put('stats', JSON.stringify({ comments: 0, blocked: 0, since: new Date().toISOString() }));
+  }
+  return { ok: true, summary: `${ids.length} posts · ${reactions} reactions · ${comments} comments${best ? ` · best: “${best.text}”` : ''}${last ? ` · last week: ${last.comments} comments, ${last.blocked} blocked` : ''}` };
+};
+
+// 🎟️ Show watcher: reminds you to promote shows coming up in the next 14 days.
+const showWatcher = async (health) => {
+  const soon = (health.upcoming ?? []).filter((s) => s.status === 'scheduled' || s.status === 'soldout')
+    .map((s) => ({ ...s, days: Math.ceil((Date.parse(s.start) - Date.now()) / 864e5) })).filter((s) => s.days >= 0 && s.days <= 14);
+  return { ok: true, summary: soon.length ? soon.map((s) => `${s.name} (${s.city}) in ${s.days} day(s): post a reminder${s.days <= 2 ? ' + a story today' : ''}`).join(' · ') : 'No show in the next 14 days' };
+};
+
+// 🎂 Anniversary bot: release birthdays in the next 7 days are a free reason to post.
+const anniversary = async (health) => {
+  const now = new Date();
+  const hits = [];
+  for (const r of health.releaseDates ?? []) {
+    const d = new Date(`${r.date}T00:00:00Z`);
+    const years = now.getUTCFullYear() - d.getUTCFullYear();
+    const next = new Date(Date.UTC(now.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+    const days = Math.round((next - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / 864e5);
+    const months = (now.getUTCFullYear() - d.getUTCFullYear()) * 12 + now.getUTCMonth() - d.getUTCMonth();
+    if (years >= 1 && days >= 0 && days <= 7) hits.push(`${r.title}: ${years} year(s) in ${days} day(s)`);
+    else if (years < 1 && [3, 6, 9].includes(months) && now.getUTCDate() === d.getUTCDate()) hits.push(`${r.title}: ${months} months today`);
+  }
+  return { ok: true, summary: hits.length ? `Post idea: ${hits.join(' · ')}` : 'No release anniversary this week' };
+};
+
+// 🧠 Trainer: questions Mr. D.O.M. could not answer (logged anonymously by logUnknown) → add them to the FAQ.
+export const logUnknown = async (env, question, lang) => {
+  if (!env.WALL) return;
+  const clean = String(question).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{6,}\d/g, '[number]').slice(0, 140);
+  const list = (await env.WALL.get('dom-unknown', 'json')) ?? [];
+  list.unshift({ q: clean, lang, date: new Date().toISOString().slice(0, 10) });
+  await env.WALL.put('dom-unknown', JSON.stringify(list.slice(0, 30)));
+};
+const trainer = async (env) => {
+  const list = (await env.WALL.get('dom-unknown', 'json')) ?? [];
+  return { ok: true, summary: list.length ? `Fans asked ${list.length} thing(s) Mr. D.O.M. did not know. Add answers to the FAQ (or tell Claude): ${list.slice(0, 8).map((x) => `“${x.q}” (${x.lang})`).join(' · ')}` : 'Mr. D.O.M. knew every answer' };
+};
+
+// 🔐 Sentry: the live security headers are in place and the admin page stays out of search engines.
+const sentry = async (asset) => {
+  const fails = [];
+  const home = await asset('/en/');
+  for (const h of ['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'referrer-policy']) if (!home.headers.get(h)) fails.push(`missing ${h}`);
+  const admin = await (await asset('/admin/')).text();
+  if (!/noindex/.test(admin)) fails.push('admin page is not noindex');
+  return { ok: !fails.length, summary: fails.length ? `Security: ${fails.join(', ')}` : 'Security headers OK, admin hidden from search engines' };
+};
+
+// 🗺️ SEO auditor: sitemap, robots.txt and the home page's search/social tags.
+const seoAuditor = async (asset, health) => {
+  const fails = [];
+  const sm = await (await asset('/sitemap.xml')).text();
+  const urls = (sm.match(/<loc>/g) || []).length;
+  if (urls < 50) fails.push(`sitemap has only ${urls} pages`);
+  const robots = await (await asset('/robots.txt')).text();
+  if (!/Sitemap:/i.test(robots)) fails.push('robots.txt has no Sitemap line');
+  const home = await (await asset('/en/')).text();
+  for (const [name, re] of [['title', /<title>[^<]{10,70}<\/title>/], ['description', /name="description" content="[^"]{50,170}"/], ['og:image', /property="og:image"/], ['canonical', /rel="canonical"/], ['hreflang', /hreflang="x-default"/], ['JSON-LD', /application\/ld\+json/]]) if (!re.test(home)) fails.push(`home page ${name}`);
+  return { ok: !fails.length, summary: fails.length ? `SEO: check ${fails.join(', ')}` : `SEO OK: ${urls} pages in the sitemap, titles, descriptions, social images, hreflang, structured data` };
+};
+
+// 💾 Backup keeper: weekly copy of the fan wall texts (not photos/videos) inside KV; the last 4 are kept.
+const backup = async (env, ids) => {
+  const posts = (await Promise.all(ids.map((i) => env.WALL.get(`post:${i}`, 'json')))).filter(Boolean);
+  const key = `backup:${new Date().toISOString().slice(0, 10)}`;
+  await env.WALL.put(key, JSON.stringify({ date: new Date().toISOString(), posts }));
+  const all = (await env.WALL.list({ prefix: 'backup:' })).keys.map((k) => k.name).sort().reverse();
+  for (const old of all.slice(4)) await env.WALL.delete(old);
+  return { ok: true, summary: `Saved ${posts.length} post(s) (${Math.min(all.length, 4)} weekly copies kept). Download from the admin page.` };
+};
+
+// 🆙 Updater (weekly): newer versions of the site's main tools (npm) and known security holes in ANY dependency
+// (OSV, Google's free open-source vulnerability database: one request for all of them). Code changes stay human:
+// the report tells you (or Claude) what to update; nothing is changed automatically.
+const updater = async (health) => {
+  const deps = health.deps ?? {};
+  const names = Object.keys(deps);
+  if (!names.length) return { ok: true, summary: 'No dependency list: skipped' };
+  const notes = [];
+  let vulns = [];
+  try {
+    const r = await fetch('https://api.osv.dev/v1/querybatch', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA }, body: JSON.stringify({ queries: names.map((n) => ({ package: { name: n, ecosystem: 'npm' }, version: deps[n] })) }), signal: AbortSignal.timeout(15000) });
+    const d = await r.json();
+    vulns = (d.results ?? []).map((x, i) => (x.vulns?.length ? `${names[i]}@${deps[names[i]]} (${x.vulns.length})` : null)).filter(Boolean);
+  } catch { notes.push('OSV did not answer'); }
+  const outdated = [];
+  for (const n of ['astro', 'wrangler', 'sharp'].filter((x) => deps[x])) {
+    try {
+      const latest = (await getJson(`https://registry.npmjs.org/${n}/latest`))?.version;
+      const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+      if (latest && /^\d+\.\d+\.\d+$/.test(latest) && newer(latest, deps[n])) outdated.push(`${n} ${deps[n]} → ${latest}`);
+    } catch { notes.push(`${n}: npm did not answer`); }
+  }
+  return {
+    ok: !vulns.length,
+    summary: [vulns.length ? `Security advisories: ${vulns.join(', ')}` : 'No known vulnerabilities',
+      outdated.length ? `Updates available: ${outdated.join(', ')} (ask Claude for the monthly update)` : 'Main tools up to date', ...notes].join(' · '),
+  };
+};
+
+// 🧿 Sentinel (daily): scans key live pages for scripts, iframes or forms pointing anywhere not on the allowlist
+// (a sign of injected or third-party code). Uses the site's own files only.
+const ALLOWED = ['challenges.cloudflare.com', 'static.cloudflareinsights.com', 'www.youtube-nocookie.com', 'w.soundcloud.com', 'bandcamp.com', 'www.instagram.com', 'www.tiktok.com', 'www.facebook.com', 'api.web3forms.com', 'sibforms.com'];
+const sentinel = async (asset) => {
+  const pages = ['/en/', '/ro/', '/en/music/', '/en/videos/', '/en/contact/', '/en/newsletter/', '/en/press/', '/admin/'];
+  const bad = new Set();
+  for (const p of pages) {
+    const html = await (await asset(p)).text();
+    for (const m of html.matchAll(/<(script|iframe|form|embed|object)\b[^>]*?\s(?:src|action|data)="(https?:)?\/\/([^/"]+)/gi)) {
+      const host = m[3].toLowerCase();
+      if (!ALLOWED.some((a) => host === a || host.endsWith(`.${a}`))) bad.add(`${m[1]} → ${host} (${p})`);
+    }
+  }
+  return { ok: !bad.size, summary: bad.size ? `Unexpected third-party code: ${[...bad].slice(0, 6).join(', ')}: tell Claude` : `Scanned ${pages.length} pages: no unknown third-party scripts, frames or forms` };
+};
+
+// 🏛️ Consul (weekly, 1 AI request): reads every bot's latest report and writes the top improvements for the band.
+const consul = async (env, results) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const lines = Object.entries(results).filter(([k]) => k !== 'consul').map(([k, v]) => `${k}: ${v.ok ? 'ok' : 'ATTENTION'}: ${String(v.summary).slice(0, 220)}`).join('\n');
+  const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: 'You are the chief of staff of a metal band website run by a team of bots. From their reports, write the 3 most valuable next steps for the band this week (fixes first, then growth). Plain text, numbered, one line each, max 25 words per line, concrete, no invented facts.' },
+      { role: 'user', content: lines },
+    ],
+    max_tokens: 220, temperature: 0.4,
+  });
+  const plan = String(out?.response ?? '').trim();
+  return { ok: true, summary: plan ? 'Top 3 next steps ready (when you are back, tell Claude: "apply the bots\' suggestions")' : 'No summary this week', plan };
+};
+
+// ---------- the shift scheduler ----------
+// Cloudflare wakes the team every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
+// again) and a request cost; a shift never spends more than BUDGET requests (the free plan allows 50 per run).
+// Bots that touch other websites have long cooldowns; bots that only look at the site itself can run every shift.
+export const BUDGET = 40;
+export const TEAM = [
+  // name, cooldown (hours), cost (requests), touches other websites?
+  ['doctor', 24, 15, false], ['linkKeeper', 168, 15, true], ['scout', 720, 4, true], ['herald', 8, 2, true],
+  ['guard', 8, 0, false], ['sweeper', 8, 5, false], ['janitor', 24, 0, false], ['examiner', 168, 3, false],
+  ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
+  ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
+  ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false],
+];
+
+export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks } = {}) => {
+  if (!env.WALL) return null;
+  const asset = (p) => env.ASSETS.fetch(new Request(new URL(p, origin)));
+  const ids = (await env.WALL.get('index', 'json')) ?? [];
+  const prev = (await env.WALL.get('bots', 'json')) ?? { results: {} };
+  const results = { ...prev.results };
+  const jobs = {
+    doctor: () => (runChecks ? runChecks(env, origin, { links: false }).then((r) => ({ ok: r.status !== 'problems', summary: `Site check: ${r.status} (pages ${r.pages}, Mr. D.O.M. ${r.dom})` })) : { ok: true, summary: 'Skipped' }),
+    linkKeeper: () => (runChecks ? runChecks(env, origin, { links: true }).then((r) => ({ ok: r.status !== 'problems', summary: `Profile links: ${r.links} working` })) : { ok: true, summary: 'Skipped' }),
+    scout: () => scout(health), herald: () => herald(env, asset, health, origin), guard: () => guard(env, ids),
+    sweeper: () => sweeper(env, ids, results.sweeper?.date ?? '1970'), janitor: () => janitor(env, ids),
+    examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
+    showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
+    sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => consul(env, results),
+  };
+  const now = Date.now();
+  for (const [name, cooldown, cost] of TEAM) {
+    const last = results[name]?.date ? Date.parse(results[name].date) : 0;
+    const due = force || now - last >= (cooldown - 0.5) * 36e5; // half an hour of slack so 8-hour bots never skip a shift
+    if (!due) continue;
+    if (spent + cost > BUDGET) continue; // over budget: this bot waits for the next shift
+    spent += cost;
+    try { results[name] = { date: new Date().toISOString(), ...(await jobs[name]()) }; }
+    catch (e) { results[name] = { date: new Date().toISOString(), ok: false, summary: `Error: ${String(e?.message || e).slice(0, 100)}` }; }
+  }
+  const out = { date: new Date().toISOString(), spent, results };
+  await env.WALL.put('bots', JSON.stringify(out));
+  return out;
+};
+
+// ✍️ Copywriter (on demand from the admin page): social captions for a post, EN + RO, with hashtags.
+export const writeCaption = async (env, text, kind) => {
+  if (!env.AI) return null;
+  const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: 'You write social media captions for Bleeding Debts 316, an original metal band from Romania (members: Rush The Flow and Mr. D.I.P.). Write ONE Instagram/TikTok caption in English, then the same caption in Romanian, then one line of 8 to 12 relevant hashtags (always include #bleedingdebts316 #metal #romania). Energetic, short (max 40 words per language), 1-3 emojis, no invented facts, dates or prices. Format exactly:\nEN: ...\nRO: ...\n#tags' },
+      { role: 'user', content: `Post type: ${kind}. Post text: ${String(text || '(no text: a new clip from the band)').slice(0, 600)}` },
+    ],
+    max_tokens: 260, temperature: 0.8,
+  });
+  return String(out?.response ?? '').trim();
+};

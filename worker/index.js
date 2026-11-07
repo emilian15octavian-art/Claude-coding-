@@ -4,8 +4,9 @@
 //  - /api/dom     : Mr. D.O.M. 🐒, the band's monkey assistant (Cloudflare Workers AI, free daily allowance)
 //  - /qr          : the printed QR code's address: opens the Links page in the visitor's language
 //  - /api/wall…   : fan wall (band posts, fan reactions and moderated comments; see wall.js)
-import { wall } from './wall.js';
+import { wall, limited } from './wall.js';
 import { runChecks } from './health.js';
+import { runBots, logUnknown } from './bots.js';
 
 const VERIFY = {
   '/google853763245a87759b.html': 'google-site-verification: google853763245a87759b.html',
@@ -59,7 +60,7 @@ export const fallback = (text, lang) => {
 };
 
 const unknownDefault = (r) => DEFAULTS.includes(r);
-const domChat = async (request, env) => {
+export const domChat = async (request, env) => {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
   if ((request.headers.get('Content-Type') || '').indexOf('application/json') !== 0) return json({ error: 'JSON only' }, 415);
   let body;
@@ -71,8 +72,10 @@ const domChat = async (request, env) => {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
   const last = history.filter((m) => m.role === 'user').pop();
   if (!last) return json({ error: 'No question' }, 400);
+  // One question every 3 seconds per visitor keeps the free AI allowance for everyone
+  if (await limited(env, request, 'dom', 3)) return json({ reply: '🐒 Easy, tiger! Give the monkey 3 seconds to peel his banana, then ask again.', source: 'faq', unknown: false }, 429);
 
-  if (!env.AI) { const reply = fallback(last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(reply), aiError: 'no AI binding' }); }
+  if (!env.AI) { const reply = fallback(last.content, lang); if (unknownDefault(reply)) await logUnknown(env, last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(reply), aiError: 'no AI binding' }); }
   let facts = '';
   for (const file of [`/dom/${lang}.txt`, '/llms.txt']) {
     try {
@@ -106,7 +109,7 @@ const domChat = async (request, env) => {
       reply = reply.replace(/\[\?\]\s*/g, '').replace(/\*\*/g, '')
         .replace(/\[([^\]\n]{1,60})\]\s*\(?\s*(\/[a-z]{2}\/[^\s)]*)\)?/g, '$1: $2')
         .replace(/\[([^\]\n]{1,60})\]/g, '$1').trim();
-      if (reply) return json({ reply, source: 'ai', model, unknown });
+      if (reply) { if (unknown) await logUnknown(env, last.content, lang); return json({ reply, source: 'ai', model, unknown }); }
       errors.push(`${model}: empty answer`);
     } catch (e) {
       errors.push(`${model}: ${String(e?.message || e).slice(0, 160)}`);
@@ -141,11 +144,18 @@ export default {
     }
     if (pathname === '/qr' || pathname === '/qr/') return qrRedirect(request);
     if (pathname === '/api/dom') return domChat(request, env);
-    if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname);
+    if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env) });
     return env.ASSETS.fetch(request);
   },
   // Weekly self-check (wrangler.jsonc → triggers.crons). Report: admin page.
+  // The bot team (bots.js): Cloudflare wakes it every 8 hours; each bot runs only when its cooldown is over,
+  // within a fixed request budget per shift.
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runChecks(env, undefined, { weekly: true }));
+    const origin = 'https://claude-coding.bleedingdebts316.workers.dev';
+    ctx.waitUntil((async () => {
+      let health = {};
+      try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }
+      await runBots(env, origin, { domChat: (req) => domChat(req, env), health, runChecks });
+    })());
   },
 };

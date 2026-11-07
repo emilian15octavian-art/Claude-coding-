@@ -6,7 +6,7 @@
 const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/contact/', '/admin/'];
 const UA = 'Mozilla/5.0 (compatible; BleedingDebts316-SiteCheck/1.0; weekly link check)';
 
-export const runChecks = async (env, origin = 'https://claude-coding.bleedingdebts316.workers.dev', { weekly = false } = {}) => {
+export const runChecks = async (env, origin = 'https://claude-coding.bleedingdebts316.workers.dev', { weekly = false, links: checkLinks = true } = {}) => {
   const started = Date.now();
   const problems = [];
   const warnings = [];
@@ -22,7 +22,7 @@ export const runChecks = async (env, origin = 'https://claude-coding.bleedingdeb
   // 2) Build info + profile links
   let health = {};
   try { health = await (await asset('/health.json')).json(); } catch { warnings.push('health.json missing (it comes back with the next build)'); }
-  const links = Array.isArray(health.links) ? health.links.slice(0, 20) : [];
+  const links = Array.isArray(health.links) && checkLinks ? health.links.slice(0, 15) : [];
   let linksOk = 0;
   for (const url of links) {
     try {
@@ -69,6 +69,15 @@ export const runChecks = async (env, origin = 'https://claude-coding.bleedingdeb
     builtAt: health.builtAt ?? null, commit: health.commit ?? null, photos: health.content?.photos ?? null,
     pages: `${pagesOk}/${PAGES.length}`, links: `${linksOk}/${links.length}`, wall, dom, problems, warnings,
   };
+  // Profile links are checked by the Link keeper bot on its own (weekly) cooldown: reuse its last result
+  if (env.WALL) {
+    if (checkLinks) await env.WALL.put('links-last', JSON.stringify({ links: report.links, problems: problems.filter((p) => p.startsWith('Profile')), warnings: warnings.filter((w) => w.startsWith('Profile')) }));
+    else {
+      const last = await env.WALL.get('links-last', 'json');
+      if (last) { report.links = last.links; report.problems.push(...last.problems); report.warnings.push(...last.warnings); }
+      report.status = report.problems.length ? 'problems' : report.warnings.length ? 'warnings' : 'ok';
+    }
+  }
   if (env.WALL) {
     await env.WALL.put('report', JSON.stringify(report));
     const hist = (await env.WALL.get('report-history', 'json')) ?? [];

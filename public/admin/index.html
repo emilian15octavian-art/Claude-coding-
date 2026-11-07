@@ -19,6 +19,7 @@
     <p id="login-msg" role="status"></p>
   </section>
   <section id="panel" hidden>
+    <div id="alerts" class="alerts" role="alert" hidden></div>
     <h2>To do</h2>
     <div id="todo" class="post">
       <label class="row"><input id="todo-kofi" type="checkbox"> <span><b>Ko-fi setup</b>: connect PayPal or Stripe, currency EUR, 1 coffee = €5, add your thank-you message.
@@ -28,7 +29,9 @@
 
     <h2>Site health</h2>
     <div id="health" class="post"><p class="muted">Loading…</p></div>
-    <button id="run-check" type="button" class="ghost">Run check now</button>
+    <h2>Bot team</h2>
+    <div id="bots" class="post"><p class="muted">The bots report here after their weekly run (Mondays).</p></div>
+    <button id="run-check" type="button" class="ghost">Run check and bots now</button>
     <p id="check-msg" role="status"></p>
 
     <h2>New post</h2>
@@ -103,9 +106,15 @@
       <label class="row"><input id="on-wall" type="checkbox" checked> Fan wall (home page)</label>
       <label class="row"><input id="on-videos" type="checkbox"> Videos page (“Latest clips and reels”)</label>
     </fieldset>
+    <button id="caption" type="button" class="ghost">✍️ Write captions for Instagram / TikTok</button>
+    <pre id="caption-out" class="caption" hidden></pre>
     <button id="post" type="button">Post</button>
     <progress id="post-progress" max="1" value="0" hidden></progress>
     <p id="post-msg" role="status"></p>
+    <div id="share-new" hidden>
+      <button id="share-new-btn" type="button">📤 Share to socials (Instagram, Facebook, TikTok, YouTube)</button>
+      <p class="muted small">Copies the caption, then opens your phone's share menu with the video or photo. Pick the app, paste the caption, post. Free and unlimited.</p>
+    </div>
 
     <h2>Posts</h2>
     <div id="posts"></div>

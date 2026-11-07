@@ -40,6 +40,16 @@
         row.append(del);
         card.append(row);
       }
+      const capBtn = el('button', '✍️ Captions', 'ghost'); capBtn.type = 'button';
+      const capOut = el('pre', null, 'caption'); capOut.hidden = true;
+      capBtn.addEventListener('click', () => caption(p.text, p.video || p.embed ? 'video / reel' : p.image ? 'photo' : 'text post', capOut, capBtn));
+      const shareBtn = el('button', '📤 Share to socials', 'ghost'); shareBtn.type = 'button';
+      shareBtn.addEventListener('click', async () => {
+        const file = p.video ? await fileFrom(p.video.src, `bleedingdebts316.${p.video.type.includes('webm') ? 'webm' : 'mp4'}`)
+          : p.image ? await fileFrom(p.image, 'bleedingdebts316.jpg') : null;
+        shareSocial({ text: p.text, caption: capOut.hidden ? p.caption : capOut.textContent, file, link: p.embed?.url }, shareBtn);
+      });
+      card.append(capBtn, capOut, shareBtn);
       const delPost = el('button', 'Delete post', 'ghost');
       delPost.type = 'button';
       delPost.addEventListener('click', async () => { if (confirm('Delete this post and its comments?')) { await api(`/api/wall/admin/post/${p.id}`, { method: 'DELETE' }); load(); } });
@@ -65,15 +75,70 @@
     for (const w of r.warnings || []) box.append(el('p', `🟡 ${w}`, 'muted'));
     if (history.length > 1) box.append(el('small', `Last weeks: ${history.map((h) => ({ ok: '✅', warnings: '🟡', problems: '🔴' }[h.status] || '?')).join(' ')}`, 'muted'));
   };
+  // Bot team (worker/bots.js): one line per bot with its last result
+  const BOTS = [
+    ['doctor', '🩺 Doctor', 'site pages, storage and AI (daily)'], ['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'],
+    ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['herald', '📣 Herald', 'tells search engines about changed pages'],
+    ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'],
+    ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'],
+    ['planner', '📈 Planner', 'your 7-day social media and SEO plan (weekly)'], ['analyst', '📊 Analyst', 'fan wall engagement'],
+    ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas'],
+    ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['sentry', '🔐 Sentry', 'security headers'],
+    ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'],
+    ['updater', '🆙 Updater', 'new versions + known security holes (weekly)'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'],
+    ['consul', '🏛️ Consul', 'reads all reports, writes the top 3 next steps (weekly)'],
+  ];
+  const showBots = (b) => {
+    const box = $('bots');
+    box.replaceChildren();
+    if (!b?.results) { box.append(el('p', 'No bot run yet. Tap "Run check and bots now".', 'muted')); return; }
+    box.append(el('small', `Last shift: ${new Date(b.date).toLocaleString()} · ${b.spent ?? 0} requests used. Shifts every 8 hours; each bot rests until its next turn. ✍️ Copywriter works when you tap "Captions".`, 'muted'));
+    // Anything a bot flagged goes to the red banner at the top of the page
+    const flagged = BOTS.filter(([k]) => b.results[k] && !b.results[k].ok);
+    const alerts = $('alerts');
+    alerts.replaceChildren();
+    alerts.hidden = !flagged.length;
+    if (flagged.length) {
+      alerts.append(el('b', `⚠️ ${flagged.length} thing(s) need attention`));
+      for (const [k, name] of flagged) alerts.append(el('span', `${name}: ${b.results[k].summary}`));
+      alerts.append(el('small', 'Fix it yourself, or tell Claude: "fix what the bots found".', 'muted'));
+    }
+    for (const [k, name, what] of BOTS) {
+      const r = b.results[k];
+      const row = el('div', null, 'bot');
+      row.append(el('b', `${name} ${r ? (r.ok ? '✅' : '🟡') : '…'}`), el('small', what, 'muted'));
+      if (r) {
+        row.append(el('span', r.summary));
+        if (r.plan) {
+          const pre = el('pre', r.plan, 'caption'); row.append(pre);
+          const copy = el('button', '📋 Copy plan', 'ghost'); copy.type = 'button';
+          copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(r.plan); copy.textContent = '✓ Copied'; } catch { /* no clipboard */ } });
+          row.append(copy);
+        }
+        for (const f of r.found || []) { const a = el('a', `${f.platform}: ${f.url}`); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; row.append(a); }
+        row.append(el('small', new Date(r.date).toLocaleString(), 'muted'));
+      }
+      box.append(row);
+    }
+  };
+  const backupBtn = el('button', '💾 Download fan wall backup', 'ghost'); backupBtn.type = 'button';
+  backupBtn.addEventListener('click', async () => {
+    const d = await (await api('/api/wall/admin/backup', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    if (!d.backup) { alert('No backup yet: the Backup keeper makes one each week.'); return; }
+    const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d.backup, null, 2)], { type: 'application/json' }));
+    a.download = `bleedingdebts316-fanwall-${d.backup.date.slice(0, 10)}.json`; a.click();
+  });
+  $('bots').after(backupBtn);
   const loadReport = async () => {
     const d = await (await api('/api/wall/admin/report', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     showReport(d.report, d.history, d.stats);
+    showBots(d.bots);
   };
   $('run-check').addEventListener('click', async () => {
-    $('check-msg').textContent = 'Checking… (about 20 seconds)';
+    $('check-msg').textContent = 'Checking and running the bots… (up to a minute)';
     const r = await api('/api/wall/admin/report', { method: 'POST', body: JSON.stringify({ run: true }) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); } else $('check-msg').textContent = d.error || 'Could not run the check.';
+    if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); showBots(d.bots); } else $('check-msg').textContent = d.error || 'Could not run the check.';
   });
 
   // ---------- to-do ----------
@@ -240,11 +305,47 @@
     $('v-msg').textContent = `Done: ${mb(edited.size)}${edited.size > MAX_VIDEO ? ' · still over 24 MB: make it shorter or pick "Small file"' : ' · ready to post'}${edited.type === 'video/webm' ? ' · WebM: for Instagram, Safari on iPhone saves MP4' : ''}`;
   });
 
+  // ---------- ✍️ captions (copywriter bot) ----------
+  const caption = async (text, kind, outEl, btn) => {
+    btn.disabled = true; outEl.hidden = false; outEl.textContent = 'Writing…';
+    const r = await api('/api/wall/admin/caption', { method: 'POST', body: JSON.stringify({ text, kind }) });
+    const d = await r.json().catch(() => ({}));
+    outEl.textContent = d.caption || d.error || 'Could not write a caption.';
+    if (d.caption) {
+      const copy = el('button', '📋 Copy', 'ghost'); copy.type = 'button';
+      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d.caption); copy.textContent = '✓ Copied'; } catch { /* no clipboard */ } });
+      outEl.after(copy);
+    }
+    btn.disabled = false;
+  };
+  $('caption').addEventListener('click', () => caption($('text').value.trim(), tab === 'video' || tab === 'link' ? 'video / reel' : tab === 'photo' ? 'photo' : 'text post', $('caption-out'), $('caption')));
+
+  // ---------- 📤 share to socials (phone share menu: the band posts by hand, so no platform rule is broken) ----------
+  const TAGS = '#bleedingdebts316 #metal #romania #newmusic #metalband';
+  const shareSocial = async ({ text, caption, file, link }, btn) => {
+    const body = (caption || [text, link, TAGS].filter(Boolean).join('\n\n')).trim();
+    try { await navigator.clipboard.writeText(body); } catch { /* clipboard blocked: the text is also passed to the share menu */ }
+    const old = btn.textContent;
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: body });
+      else if (navigator.share) await navigator.share({ text: body, url: link || location.origin });
+      else { alert('Caption copied. Open Instagram / TikTok / YouTube and paste it with your video.'); return; }
+      btn.textContent = '✓ Shared: paste the caption if the app did not fill it';
+    } catch { btn.textContent = '✓ Caption copied'; }
+    setTimeout(() => { btn.textContent = old; }, 4000);
+  };
+  const fileFrom = async (url, name) => {
+    const b = await (await fetch(url)).blob();
+    return new File([b], name, { type: b.type });
+  };
+  let lastShare = null;
+  $('share-new-btn').addEventListener('click', () => lastShare && shareSocial(lastShare, $('share-new-btn')));
+
   // ---------- post ----------
   const msg = (t) => { $('post-msg').textContent = t; };
   $('post').addEventListener('click', async () => {
     const text = $('text').value.trim();
-    const body = { text, onWall: $('on-wall').checked, onVideos: $('on-videos').checked };
+    const body = { text, onWall: $('on-wall').checked, onVideos: $('on-videos').checked, caption: $('caption-out').hidden ? '' : $('caption-out').textContent };
     let video = null;
     if (tab === 'photo') { if (!photo) return msg('Choose a photo first.'); body.image = photo; }
     if (tab === 'link') { const l = $('link').value.trim(); if (!l) return msg('Paste the link to the reel or video first.'); body.link = l; }
@@ -277,6 +378,13 @@
         }
       }
       msg('Posted ✅');
+      const ext = video ? ((video.type || '').includes('webm') ? 'webm' : 'mp4') : 'jpg';
+      lastShare = {
+        text, caption: body.caption, link: body.link,
+        file: video ? new File([video], `bleedingdebts316.${ext}`, { type: (video.type || 'video/mp4').split(';')[0] })
+          : photo ? await fileFrom(photo, 'bleedingdebts316.jpg') : null,
+      };
+      $('share-new').hidden = false;
       $('text').value = ''; $('photo').value = ''; photo = null; $('preview').hidden = true; $('link').value = '';
       $('vfile').value = ''; vfile = null; edited = null; $('editor').hidden = true;
       load();

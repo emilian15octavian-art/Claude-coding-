@@ -7,7 +7,7 @@
   "pages": {
     "home": {
       "nav": "Acasă",
-      "title": "Bleeding Debts 316 | Site oficial: muzică grea despre credință, îndoială și har",
+      "title": "Bleeding Debts 316 | Muzică grea: credință, îndoială, har",
       "description": "Site-ul oficial Bleeding Debts 316, metal original din România. Ascultă cea mai nouă lansare, vezi concertele, magazinul și abonează-te la newsletter.",
       "heading": "Bleeding Debts 316"
     },
@@ -271,7 +271,8 @@
     "qrPdf": "Coală de tipărit (PDF): afiș + 12 autocolante",
     "qrShare": "Distribuie codul QR",
     "qrTip": "Sfaturi de tipar: minimum 2 × 2 cm; pentru afișe, cam 1 cm de cod la 10 cm distanță de scanare. Păstrează-l negru pe alb, cu marginea albă din jur.",
-    "qrAlt": "Codul QR al site-ului Bleeding Debts 316"
+    "qrAlt": "Codul QR al site-ului Bleeding Debts 316",
+    "qrBrand": "QR cu logoul trupei"
   },
   "newsletter": {
     "emailLabel": "Adresă de e-mail",
