@@ -1,6 +1,6 @@
 # Recovery: rebuild or move the Bleeding Debts 316 website from scratch
 
-Nothing here depends on GitHub (the original GitHub account was suspended in November 2026).
+Nothing here depends on the old code host (that account was suspended in November 2026 and is no longer used).
 
 ## Where everything lives
 
@@ -30,7 +30,7 @@ A Claude Code cloud session needs a **GitLab token** saved for `gitlab.com` (fin
 2. Create a new code home (new GitLab account/group, or keep Codeberg as main).
 3. Cloudflare → Workers → `claude-coding` → Settings → Build → Disconnect → Connect the new GitLab repo, branch `main`,
    **build command `npm run check:deploy`** (the golden rule: a failed check blocks the deploy), deploy command
-   `npx wrangler deploy`. (Cloudflare can build automatically only from GitHub or GitLab.)
+   `npx wrangler deploy`. (Cloudflare builds automatically from GitLab; for any other host, deploy by hand.)
 4. If Codeberg is the only home: deploy by hand from a computer with `npx wrangler login && npx wrangler deploy`.
 
 ## C) Start a new Cloudflare account (worst case)
@@ -50,7 +50,7 @@ A Claude Code cloud session needs a **GitLab token** saved for `gitlab.com` (fin
 - **Fan wall without storage:** if KV is unavailable the section simply says nothing is posted yet; pages still work.
 - **Pinned versions:** Node 22 (`.nvmrc`, `.node-version`), exact `wrangler` version and `package-lock.json`.
 
-## Rules (why the GitHub account was lost, and how not to lose another)
+## Rules (why the old account was lost, and how not to lose another)
 
 - **One** schedule (the bot team, every 8 hours) in Cloudflare, with a request budget per shift (`worker/bots.js`).
 - **No CI pipelines** on the code host (no `.gitlab-ci.yml`), no automatic commits, no bots that crawl other sites.
