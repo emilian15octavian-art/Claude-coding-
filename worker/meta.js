@@ -1,3 +1,4 @@
+import { cleanToken } from './threads.js';
 // Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
 // Meta's official Graph API with the Page key in the META_PAGE_TOKEN secret (never in code or chat).
 // Rules: only posts the band created or approved in the Studio (admin page) are published, only to the band's own
@@ -6,7 +7,7 @@
 const GRAPH = 'https://graph.facebook.com/v21.0';
 
 const call = async (env, path, params = {}, method = 'GET') => {
-  const body = new URLSearchParams({ ...params, access_token: env.META_PAGE_TOKEN });
+  const body = new URLSearchParams({ ...params, access_token: cleanToken(env.META_PAGE_TOKEN) });
   const url = method === 'GET' ? `${GRAPH}/${path}?${body}` : `${GRAPH}/${path}`;
   const r = await fetch(url, { method, body: method === 'GET' ? undefined : body, signal: AbortSignal.timeout(20000) });
   const d = await r.json().catch(() => ({}));
@@ -59,6 +60,8 @@ export const publishInstagram = async (env, item) => {
 
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
+export const AUTH_ERROR = /access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook/i;
+const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
   const { threadsConnected, publishThreads, refreshThreads } = await import('./threads.js');
@@ -66,22 +69,28 @@ export const courier = async (env) => {
   const ch = await import('./channels.js');
   if (!env.META_PAGE_TOKEN && !bskyConnected(env) && !threadsConnected(env) && !ch.telegramConnected(env) && !ch.discordConnected(env)) return { ok: true, summary: 'No social account connected: skipped' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
-  const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok)).slice(0, 1);
+  const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
+    .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
   if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };
   let fails = 0;
   for (const item of due) {
     item.results ??= {};
     for (const p of item.platforms) {
-      if (item.results[p]?.ok) continue;
+      if (item.results[p]?.ok || item.results[p]?.skipped) continue;
       try {
         const r = p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
       } catch (e) {
         fails++;
-        item.results[p] = { ok: false, error: String(e?.message || e).slice(0, 160), at: new Date().toISOString(), tries: (item.results[p]?.tries ?? 0) + 1 };
+        const error = String(e?.message || e).slice(0, 160);
+        // A disconnected account (expired/invalid key) is not the post's fault: wait for the fix without using up tries,
+        // but never post a countdown more than a day late (then that platform is skipped for this item).
+        const auth = AUTH_ERROR.test(error);
+        const late = Date.now() - Date.parse(item.when) > 24 * 36e5;
+        item.results[p] = { ok: false, error, at: new Date().toISOString(), tries: (item.results[p]?.tries ?? 0) + (auth ? 0 : 1), ...(auth ? { auth: true } : {}), ...(auth && late ? { skipped: true } : {}) };
       }
     }
-    const allDone = item.platforms.every((p) => item.results[p]?.ok);
+    const allDone = item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped);
     const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
     item.status = allDone ? 'published' : gaveUp ? 'failed' : 'queued';
   }

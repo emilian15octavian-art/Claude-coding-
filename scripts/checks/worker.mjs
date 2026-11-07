@@ -242,6 +242,40 @@ await t('opportunity division', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+await t('connection doctor', async () => {
+  const e = env(); e.META_PAGE_TOKEN = 'expired-key'; e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const realFetch = globalThis.fetch;
+  let fixed = false;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (u.includes('graph.facebook.com')) {
+      if (!fixed) return Response.json({ error: { message: 'Error validating access token: Session has expired' } }, { status: 400 });
+      if (u.includes('/me?')) return Response.json({ id: 'PAGE1', name: 'Bleeding debts 316', instagram_business_account: { id: 'IG1', username: 'd.i.p.8one.official' } });
+      return Response.json({ id: 'FBPOST1' });
+    }
+    if (u.includes('bsky.social')) return u.endsWith('createSession') ? Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'bleedingdebts316.bsky.social' }) : Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/9' });
+    return realFetch(u, o);
+  };
+  try {
+    const when = new Date(Date.now() - 6e4).toISOString();
+    await e.WALL.put('studio', JSON.stringify([{ id: 'x1', text: 'Countdown', media: null, platforms: ['facebook', 'bluesky'], when, status: 'queued', results: {} }]));
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    for (let i = 0; i < 4; i++) await courier(e); // an expired key must not burn the post
+    let it = (await e.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'queued' && it.results.facebook?.auth && it.results.facebook.tries === 0 && it.results.bluesky?.ok, `An expired key made the post fail instead of wait (${JSON.stringify(it.results)})`);
+    await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'connector').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const out = await runBots(e, 'https://x', {});
+    ok(out.results.connector?.ok === false && /META_PAGE_TOKEN/.test(out.results.connector.summary), `The Connection doctor did not flag the expired key (${out.results.connector?.summary})`);
+    fixed = true; await courier(e);
+    it = (await e.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'published' && it.results.facebook?.ok, 'The waiting post did not go out after the key was fixed');
+    // More than a day late: skip that platform instead of posting an old countdown
+    await e.WALL.put('studio', JSON.stringify([{ id: 'x2', text: 'Old', media: null, platforms: ['facebook'], when: new Date(Date.now() - 30 * 36e5).toISOString(), status: 'queued', results: {} }]));
+    fixed = false; await courier(e);
+    ok((await e.WALL.get('studio', 'json'))[0].results.facebook?.skipped, 'A post more than a day late was not skipped');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 await t('studio', async () => {
   const e = env(); e.META_PAGE_TOKEN = 'page-key';
   const calls = [];

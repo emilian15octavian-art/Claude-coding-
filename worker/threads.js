@@ -4,8 +4,10 @@
 // Posts only Studio items the band queued or approved. Text up to 500 characters, one photo or video.
 const API = 'https://graph.threads.net';
 
+// Pasted keys often carry spaces, quotes, line breaks or an 'access_token=' prefix: keep only the key itself
+export const cleanToken = (t) => String(t || '').trim().replace(/^["']|["']$/g, '').replace(/^.*access_token=/, '').replace(/[&\s].*$/s, '');
 export const threadsConnected = (env) => !!env.THREADS_TOKEN;
-const token = async (env) => (await env.WALL?.get('threads-token', 'json'))?.token || env.THREADS_TOKEN;
+const token = async (env) => cleanToken((await env.WALL?.get('threads-token', 'json'))?.token || env.THREADS_TOKEN);
 
 const call = async (path, params = {}, method = 'GET', tk) => {
   const q = new URLSearchParams({ ...params, access_token: tk });
@@ -19,7 +21,7 @@ const call = async (path, params = {}, method = 'GET', tk) => {
 export const refreshThreads = async (env) => {
   const saved = await env.WALL.get('threads-token', 'json');
   if (saved && Date.now() - Date.parse(saved.at) < 30 * 864e5) return false;
-  const d = await call('/refresh_access_token', { grant_type: 'th_refresh_token' }, 'GET', saved?.token || env.THREADS_TOKEN);
+  const d = await call('/refresh_access_token', { grant_type: 'th_refresh_token' }, 'GET', cleanToken(saved?.token || env.THREADS_TOKEN));
   if (d.access_token) await env.WALL.put('threads-token', JSON.stringify({ token: d.access_token, at: new Date().toISOString() }));
   return true;
 };

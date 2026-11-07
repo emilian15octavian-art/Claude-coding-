@@ -27,7 +27,7 @@ if (BUDGET > 45) r.error(`worker/bots.js BUDGET is ${BUDGET} requests per shift 
 const team = [...botsSrc.matchAll(/\['(\w+)', (\d+), (\d+), (true|false)\]/g)].map(([, name, cd, cost, ext]) => ({ name, cd: +cd, cost: +cost, ext: ext === 'true' }));
 for (const b of team) {
   if (b.cd < 8) r.error(`Bot ${b.name} has a ${b.cd}-hour cooldown`, 'Cooldowns are at least 8 hours.');
-  if (b.ext && b.cd < 168 && !['herald', 'courier'].includes(b.name)) r.error(`Bot ${b.name} visits other websites every ${b.cd} hours`, 'Bots that touch other websites rest at least 168 hours (a week).');
+  if (b.ext && b.cd < 168 && !['herald', 'courier', 'connector'].includes(b.name)) r.error(`Bot ${b.name} visits other websites every ${b.cd} hours`, 'Bots that touch other websites rest at least 168 hours (a week). Exceptions: herald (IndexNow), courier (publishes the band\'s own posts), connector (checks the band\'s own accounts once a day).');
   if (b.cost > BUDGET) r.error(`Bot ${b.name} costs more than a whole shift`, 'Lower its requests.');
 }
 
