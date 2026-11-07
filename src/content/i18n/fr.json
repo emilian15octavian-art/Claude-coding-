@@ -436,7 +436,8 @@
       "rain": "Pluie toute la journée. L’apocalypse reste à la maison pour boire un thé.",
       "snow": "Il neige. Même la fin des temps a besoin d’une écharpe.",
       "storm": "Tonnerre et éclairs : la nature fait sa balance. Restez au chaud et montez le son."
-    }
+    },
+    "locate": "Utiliser ma position"
   },
   "community": {
     "name": "The Debt Collectors",

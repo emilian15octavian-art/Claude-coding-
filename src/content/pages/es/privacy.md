@@ -24,7 +24,7 @@ El responsable del tratamiento es la entidad jurídica que aparece en el recuadr
 
 **Vídeos y reproductores de música.** Los reproductores de YouTube, SoundCloud, Instagram, TikTok y Facebook se cargan **solo después de que hagas clic**. Hasta entonces no se envía ningún dato a esos servicios. Después del clic se aplican sus propias políticas.
 
-**Muro de los Fundadores y tiempo.** Si nos apoyas en Ko-fi y eliges ser público allí, mostramos tu nombre (y tu mensaje, si escribiste uno) en el Muro de los Fundadores; quienes apoyan en privado nunca aparecen con nombre y nunca guardamos las direcciones de correo de Ko-fi. El rincón del tiempo de Mr. D.O.M. usa la ciudad aproximada que Cloudflare deduce de tu conexión; a Open-Meteo solo se envían coordenadas redondeadas para el pronóstico, no se guarda nada y tu navegador nunca te pide la ubicación.
+**Muro de los Fundadores y tiempo.** Si nos apoyas en Ko-fi y eliges ser público allí, mostramos tu nombre (y tu mensaje, si escribiste uno) en el Muro de los Fundadores; quienes apoyan en privado nunca aparecen con nombre y nunca guardamos las direcciones de correo de Ko-fi. El rincón del tiempo de Mr. D.O.M. usa la ciudad aproximada que Cloudflare deduce de tu conexión; a Open-Meteo solo se envían coordenadas redondeadas para el pronóstico, no se guarda nada. Tu navegador solo pide tu ubicación si tocas “Usar mi ubicación”; se redondea a unos 10 km, se usa una vez para el pronóstico y se recuerda solo en tu dispositivo.
 
 **Formulario Colabora.** Si nos escribes desde la página Colabora, guardamos tu nombre, correo, enlace y mensaje en nuestra bandeja privada solo para responderte, y los borramos cuando termina la conversación (o antes si lo pides).
 

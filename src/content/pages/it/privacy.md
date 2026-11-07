@@ -24,7 +24,7 @@ Il titolare del trattamento è il soggetto giuridico indicato nel riquadro qui s
 
 **Video e lettori musicali.** I lettori YouTube, SoundCloud, Instagram, TikTok e Facebook si caricano **solo dopo il tuo clic**. Prima di allora nessun dato viene inviato a questi servizi. Dopo il clic si applicano le loro informative.
 
-**Muro dei Fondatori e meteo.** Se ci sostieni su Ko-fi scegliendo di essere pubblico, mostriamo il tuo nome (e il tuo messaggio, se ne hai scritto uno) sul Muro dei Fondatori; i sostenitori privati non vengono mai nominati e non conserviamo mai gli indirizzi e-mail provenienti da Ko-fi. L’angolo meteo di Mr. D.O.M. usa la città approssimativa che Cloudflare ricava dalla tua connessione; a Open-Meteo vengono inviate solo coordinate arrotondate per la previsione, non viene conservato nulla e il browser non ti chiede mai la posizione.
+**Muro dei Fondatori e meteo.** Se ci sostieni su Ko-fi scegliendo di essere pubblico, mostriamo il tuo nome (e il tuo messaggio, se ne hai scritto uno) sul Muro dei Fondatori; i sostenitori privati non vengono mai nominati e non conserviamo mai gli indirizzi e-mail provenienti da Ko-fi. L’angolo meteo di Mr. D.O.M. usa la città approssimativa che Cloudflare ricava dalla tua connessione; a Open-Meteo vengono inviate solo coordinate arrotondate per la previsione, non viene conservato nulla. Il browser chiede la tua posizione solo se tocchi “Usa la mia posizione”; viene arrotondata a circa 10 km, usata una volta per la previsione e ricordata solo sul tuo dispositivo.
 
 **Modulo Collabora.** Se ci scrivi dalla pagina Collabora, conserviamo nome, e-mail, link e messaggio nella nostra casella privata solo per risponderti e li cancelliamo quando la conversazione è finita (o prima, se lo chiedi).
 

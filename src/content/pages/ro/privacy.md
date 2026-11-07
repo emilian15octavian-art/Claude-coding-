@@ -24,7 +24,7 @@ Operatorul de date este entitatea juridică indicată în caseta de mai sus (den
 
 **Videoclipuri și playere audio.** Playerele YouTube, SoundCloud, Instagram, TikTok și Facebook se încarcă **doar după ce dai clic** pe ele. Până atunci nu se trimit date către aceste servicii. După clic, se aplică politicile lor de confidențialitate.
 
-**Zidul Fondatorilor și vremea.** Dacă ne susții pe Ko-fi și alegi să fii public acolo, îți afișăm numele (și mesajul, dacă ai scris unul) pe Zidul Fondatorilor; susținătorii privați nu sunt niciodată numiți și nu păstrăm niciodată adresele de e-mail venite de la Ko-fi. Colțul meteo al lui Mr. D.O.M. folosește orașul aproximativ pe care Cloudflare îl deduce din conexiunea ta; doar coordonate rotunjite sunt trimise la Open-Meteo pentru prognoză, nu se păstrează nimic și browserul nu îți cere niciodată locația.
+**Zidul Fondatorilor și vremea.** Dacă ne susții pe Ko-fi și alegi să fii public acolo, îți afișăm numele (și mesajul, dacă ai scris unul) pe Zidul Fondatorilor; susținătorii privați nu sunt niciodată numiți și nu păstrăm niciodată adresele de e-mail venite de la Ko-fi. Colțul meteo al lui Mr. D.O.M. folosește orașul aproximativ pe care Cloudflare îl deduce din conexiunea ta; doar coordonate rotunjite sunt trimise la Open-Meteo pentru prognoză, nu se păstrează nimic. Browserul îți cere poziția doar dacă apeși „Folosește locația mea”; ea este rotunjită la aproximativ 10 km, folosită o dată pentru prognoză și memorată doar pe dispozitivul tău.
 
 **Formularul Colaborează.** Dacă ne scrii pe pagina Colaborează, păstrăm numele, e-mailul, linkul și mesajul tău în inboxul nostru privat doar ca să-ți răspundem și le ștergem când conversația s-a încheiat (sau mai devreme, dacă ne ceri).
 

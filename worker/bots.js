@@ -344,6 +344,35 @@ const allies = async (env, health) => {
   return { ok: true, summary: found.length ? `${found.length} like-minded artist(s) to check out. Use ✍️ Outreach on the admin page to write to the ones you like.` : 'No new names this week', found };
 };
 
+// 🧪 Tester (daily): exercises the site's own live features end to end, without any outside request: the fan wall
+// feeds, news, videos, launch, founders, milestones, share pages, the QR redirect and the admin lock. Anything that
+// stops answering correctly shows up in the red banner on the admin page.
+const tester = async (env, origin, deps) => {
+  const { wall, fans, qrRedirect } = deps;
+  if (!wall || !fans) return { ok: true, summary: 'Skipped' };
+  const fails = [];
+  const get = async (fn, path) => fn(new Request(`${origin}${path}`), env, path);
+  const expect = async (name, fn, path, check) => {
+    try {
+      const r = await get(fn, path);
+      const ok = await check(r);
+      if (!ok) fails.push(`${name} (${r.status})`);
+    } catch (e) { fails.push(`${name}: ${String(e?.message || e).slice(0, 60)}`); }
+  };
+  const isJson = (key) => async (r) => r.ok && key in (await r.clone().json());
+  await expect('fan wall', wall, '/api/wall', isJson('posts'));
+  await expect('news feed', wall, '/api/wall/news', isJson('posts'));
+  await expect('videos feed', wall, '/api/wall/videos', isJson('posts'));
+  await expect('launch', fans, '/api/launch', isJson('launch'));
+  await expect('founders', fans, '/api/founders', isJson('founders'));
+  await expect('milestones', fans, '/api/milestones', isJson('milestones'));
+  await expect('admin lock', wall, '/api/wall/admin/check', async (r) => r.status === 401 || r.status === 405 || r.status === 503);
+  const ids = (await env.WALL.get('index', 'json')) ?? [];
+  if (ids[0]) await expect('news share page', fans, `/n/${ids[0]}`, async (r) => r.ok && (await r.clone().text()).includes('og:title'));
+  if (qrRedirect) { const r = qrRedirect(new Request(`${origin}/qr`, { headers: { 'Accept-Language': 'ro' } })); if (!(r.status === 302 && r.headers.get('Location')?.includes('/ro/'))) fails.push('QR redirect'); }
+  return { ok: !fails.length, summary: fails.length ? `Not working: ${fails.join(', ')}: tell Claude "fix what the bots found"` : 'All live features answered correctly (fan wall, news, videos, launch, founders, milestones, share pages, QR, admin lock)' };
+};
+
 // ---------- the shift scheduler ----------
 // Cloudflare wakes the team every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
 // again) and a request cost; a shift never spends more than BUDGET requests (the free plan allows 50 per run).
@@ -356,9 +385,10 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
+  ['tester', 24, 0, false],
 ];
 
-export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks } = {}) => {
+export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
   if (!env.WALL) return null;
   const asset = (p) => env.ASSETS.fetch(new Request(new URL(p, origin)));
   const ids = (await env.WALL.get('index', 'json')) ?? [];
@@ -372,7 +402,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps),
   };
   const now = Date.now();
   for (const [name, cooldown, cost] of TEAM) {

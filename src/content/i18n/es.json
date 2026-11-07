@@ -436,7 +436,8 @@
       "rain": "Lluvia todo el día. El apocalipsis se queda en casa tomando té.",
       "snow": "Nieva. Hasta el fin de los tiempos necesita una bufanda.",
       "storm": "Truenos y relámpagos: la naturaleza está probando sonido. Quédate dentro y sube el volumen."
-    }
+    },
+    "locate": "Usar mi ubicación"
   },
   "community": {
     "name": "The Debt Collectors",

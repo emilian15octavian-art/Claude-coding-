@@ -10,6 +10,7 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;
 const kinds = ['clear', 'cloudy', 'fog', 'rain', 'snow', 'storm'];
 const msgs = Object.fromEntries(kinds.map((k) => [k, { c: t(lang, `weather.cond.${k}`), j: t(lang, `weather.joke.${k}`) }]));
+const locate = t(lang, 'weather.locate');
 const icons = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
 ---
 <aside class="container doom" data-doom data-msgs={JSON.stringify(msgs)} data-icons={JSON.stringify(icons)} hidden aria-label={t(lang, 'weather.title')}>
@@ -17,6 +18,7 @@ const icons = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧�
     <p class="doom-kicker">📺 🐒 {t(lang, 'weather.title')}</p>
     <p class="doom-now"><span data-doom-icon aria-hidden="true"></span> <b data-doom-temp class="ltr"></b> <span data-doom-cond></span> <span class="muted" data-doom-city></span></p>
     <p class="doom-joke" data-doom-joke></p>
+    <p><button type="button" class="btn btn-small doom-locate" data-doom-locate>📍 {locate}</button></p>
   </div>
 </aside>
 <script>
@@ -24,15 +26,27 @@ const icons = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧�
   if (box) {
     const m = JSON.parse(box.dataset.msgs!) as Record<string, { c: string; j: string }>;
     const icons = JSON.parse(box.dataset.icons!) as Record<string, string>;
-    fetch('/api/weather').then((r) => (r.ok ? r.json() : {})).then(({ weather }: { weather?: { temp: number; kind: string; city: string } }) => {
+    const show = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : {})).then(({ weather }: { weather?: { temp: number; kind: string; city: string; exact?: boolean } }) => {
       if (!weather || !m[weather.kind]) return;
+      if (weather.exact) box.querySelector<HTMLElement>('[data-doom-locate]')!.hidden = true;
       box.querySelector('[data-doom-icon]')!.textContent = icons[weather.kind];
       box.querySelector('[data-doom-temp]')!.textContent = `${weather.temp}°C`;
       box.querySelector('[data-doom-cond]')!.textContent = m[weather.kind].c;
-      box.querySelector('[data-doom-city]')!.textContent = weather.city ? `· ${weather.city}` : '';
+      box.querySelector('[data-doom-city]')!.textContent = weather.exact ? '· 📍' : weather.city ? `· ${weather.city}` : '';
       box.querySelector('[data-doom-joke]')!.textContent = `“${m[weather.kind].j}”`;
       box.hidden = false;
     }).catch(() => { /* no forecast today */ });
+    // Remember the choice on this device only, so returning visitors get their own weather without asking again
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('bd316-weather-loc'); } catch { saved = null; }
+    show(saved ? `/api/weather?${saved}` : '/api/weather');
+    box.querySelector('[data-doom-locate]')!.addEventListener('click', () => {
+      navigator.geolocation?.getCurrentPosition((p) => {
+        const qs = `lat=${p.coords.latitude.toFixed(1)}&lon=${p.coords.longitude.toFixed(1)}`;
+        try { localStorage.setItem('bd316-weather-loc', qs); } catch { /* private mode */ }
+        show(`/api/weather?${qs}`);
+      }, () => { /* refused: keep the approximate city */ }, { maximumAge: 36e5, timeout: 10000 });
+    });
   }
 </script>
 <style>

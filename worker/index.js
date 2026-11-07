@@ -153,7 +153,7 @@ export default {
     if (pathname === '/qr' || pathname === '/qr/') return qrRedirect(request);
     if (pathname === '/api/dom') return domChat(request, env);
     if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
-    if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env) });
+    if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
     return env.ASSETS.fetch(request);
   },
   // Weekly self-check (wrangler.jsonc → triggers.crons). Report: admin page.
@@ -164,7 +164,7 @@ export default {
     ctx.waitUntil((async () => {
       let health = {};
       try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }
-      await runBots(env, origin, { domChat: (req) => domChat(req, env), health, runChecks });
+      await runBots(env, origin, { domChat: (req) => domChat(req, env), health, runChecks, deps: { wall, fans, qrRedirect } });
     })());
   },
 };

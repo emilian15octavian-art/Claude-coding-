@@ -436,7 +436,8 @@
       "rain": "Plouă toată ziua. Apocalipsa stă în casă la un ceai.",
       "snow": "Ninge. Până și sfârșitul lumii are nevoie de un fular.",
       "storm": "Tunete și fulgere: natura își face proba de sunet. Stai în casă și dă mai tare."
-    }
+    },
+    "locate": "Folosește locația mea"
   },
   "community": {
     "name": "The Debt Collectors",

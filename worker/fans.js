@@ -87,7 +87,11 @@ export const fans = async (request, env, pathname) => {
   // Open-Meteo (free, no key). Only rounded coordinates leave Cloudflare; results are cached for 30 minutes per area.
   if (pathname === '/api/weather' && method === 'GET') {
     const cf = request.cf || {};
-    const lat = Math.round(Number(cf.latitude) * 10) / 10, lon = Math.round(Number(cf.longitude) * 10) / 10;
+    // Exact weather when the visitor taps "Use my location" (coordinates rounded to about 10 km, never stored);
+    // otherwise the approximate city Cloudflare derives from the connection.
+    const q = new URL(request.url).searchParams;
+    const exact = q.has('lat') && q.has('lon') && Math.abs(Number(q.get('lat'))) <= 90 && Math.abs(Number(q.get('lon'))) <= 180;
+    const lat = Math.round(Number(exact ? q.get('lat') : cf.latitude) * 10) / 10, lon = Math.round(Number(exact ? q.get('lon') : cf.longitude) * 10) / 10;
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || (lat === 0 && lon === 0)) return json({ weather: null }, 200, { 'Cache-Control': 'private, max-age=600' });
     const key = `${lat},${lon}`;
     const hit = weatherCache.get(key);
@@ -103,7 +107,8 @@ export const fans = async (request, env, pathname) => {
         else { weatherCache.set(key, { t: Date.now(), w }); if (weatherCache.size > 500) weatherCache.clear(); }
       } catch { w = null; }
     }
-    return json({ weather: w && { ...w, city: String(cf.city || '').slice(0, 40) } }, 200, { 'Cache-Control': 'private, max-age=900' });
+    const city = exact ? '' : String(cf.city || '').slice(0, 40); // exact location: shown as 📍, no lookup needed
+    return json({ weather: w && { ...w, city, exact } }, 200, { 'Cache-Control': 'private, max-age=900' });
   }
 
   // 🤝 Collaborate form (artists, partners/investors, charities) → private inbox on the admin page

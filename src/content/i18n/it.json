@@ -436,7 +436,8 @@
       "rain": "Pioggia tutto il giorno. L’apocalisse resta a casa a bere un tè.",
       "snow": "Nevica. Anche la fine dei tempi ha bisogno di una sciarpa.",
       "storm": "Tuoni e fulmini: la natura fa il soundcheck. Resta dentro e alza il volume."
-    }
+    },
+    "locate": "Usa la mia posizione"
   },
   "community": {
     "name": "The Debt Collectors",

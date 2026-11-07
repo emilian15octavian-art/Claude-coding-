@@ -24,7 +24,7 @@ The data controller is the legal entity shown in the box above (name, registrati
 
 **Videos and music players.** YouTube, SoundCloud, Instagram, TikTok and Facebook players load **only after you click** on them. Until then no data is sent to those services. After you click, their own privacy policies apply.
 
-**Hall of Founders and weather.** If you support us on Ko-fi and choose to be public there, we show your name (and your message, if you wrote one) in the Hall of Founders; private supporters are never named, and we never store e-mail addresses from Ko-fi. Mr. D.O.M.'s weather corner uses the approximate city that Cloudflare derives from your connection; only rounded coordinates are sent to Open-Meteo to get the forecast, nothing is stored and your browser never asks for your location.
+**Hall of Founders and weather.** If you support us on Ko-fi and choose to be public there, we show your name (and your message, if you wrote one) in the Hall of Founders; private supporters are never named, and we never store e-mail addresses from Ko-fi. Mr. D.O.M.'s weather corner uses the approximate city that Cloudflare derives from your connection; only rounded coordinates are sent to Open-Meteo to get the forecast, nothing is stored. Only if you tap “Use my location” does your browser ask for your position; it is rounded to about 10 km, used once for the forecast and remembered only on your own device.
 
 **Collaborate form.** If you write to us on the Collaborate page, we keep your name, e-mail, link and message in our private inbox only to reply to you, and delete them when the conversation is over (or earlier if you ask).
 

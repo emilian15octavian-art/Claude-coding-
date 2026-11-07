@@ -86,7 +86,7 @@
     ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['sentry', '🔐 Sentry', 'security headers'],
     ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'],
     ['updater', '🆙 Updater', 'new versions + known security holes (weekly)'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'],
-    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)'],
+    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'],
   ];
   const showBots = (b) => {
     const box = $('bots');

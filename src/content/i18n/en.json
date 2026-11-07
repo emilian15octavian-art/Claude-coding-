@@ -436,7 +436,8 @@
       "rain": "Rain all day. The apocalypse is staying in to drink tea.",
       "snow": "Snow falling. Even the end of days needs a warm scarf.",
       "storm": "Thunder and lightning: nature is soundchecking. Stay inside and turn it up."
-    }
+    },
+    "locate": "Use my location"
   },
   "community": {
     "name": "The Debt Collectors",

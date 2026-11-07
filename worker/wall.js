@@ -303,7 +303,7 @@ export const wall = async (request, env, pathname, deps = {}) => {
         const { runBots } = await import('./bots.js');
         let health = {};
         try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }
-        const bots = await runBots(env, origin, { domChat: deps.domChat, health, runChecks, force: true });
+        const bots = await runBots(env, origin, { domChat: deps.domChat, health, runChecks, force: true, deps: { wall, fans: deps.fans, qrRedirect: deps.qrRedirect } });
         return json({ report: await env.WALL.get('report', 'json'), bots });
       }
       return json({ report: await env.WALL.get('report', 'json'), history: (await env.WALL.get('report-history', 'json')) ?? [], stats: (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 }, bots: await env.WALL.get('bots', 'json') });
