@@ -17,7 +17,9 @@
 2. Push to the code host. Cloudflare Workers Builds builds and deploys it automatically, or deploy by hand with `npx wrangler deploy`.
 3. If you want an uptime alert, use **UptimeRobot** (free, outside the code host; see below), never a scheduled workflow.
 
-## The bot team 🐒 (19 bots + the on-demand copywriter)
+## The bot team 🐝 (22 bots + the on-demand copywriter), organised like a beehive
+
+👑 Council and the band set direction · 🛡️ Guards defend · 🔧 Workers maintain · 🔎 Scouts look outside (rarely) · 🌸 Nurses care for the community.
 
 Cloudflare wakes the team **every 8 hours** (02:17, 10:17, 18:17 UTC; the only scheduled job). Each bot has a
 **cooldown** and rests until it is due again; every shift has a **budget of 40 requests** (the free plan allows 50) and
@@ -44,7 +46,10 @@ them immediately, at most every 10 minutes).
 | 💾 Backup keeper | weekly copy of the fan wall texts (last 4 kept; download on the admin page) | 1 week |
 | 🆙 Updater | newer versions of the main tools + known vulnerabilities in every dependency (OSV) | 1 week |
 | 🧿 Sentinel | scans live pages for unknown third-party scripts, frames or forms | 24 h |
-| 🏛️ Consul | reads every report and writes the top 3 next steps | 1 week |
+| 🏛️ Council | the board (Marketer, Closer, Showrunner, Shepherd, Guardian) + your direction note: the week's 3 moves | 1 week |
+| 🤝 Allies scout | like-minded artists (MusicBrainz) for collabs | 1 week |
+| 🧪 Tester | every live feature end to end, no outside requests | 24 h |
+| 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
 **Adaptive shifts (so nothing goes bonkers):** a bot that found a problem comes back sooner to check the fix (a third

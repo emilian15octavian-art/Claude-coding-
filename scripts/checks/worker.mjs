@@ -182,5 +182,18 @@ await t('bot team', async () => {
   r.note(`Bot shift: ${Object.keys(out.results).length}/${TEAM.length} bots ran, ${out.spent}/${BUDGET} requests.`);
 });
 
+await t('purifier', async () => {
+  const e = env();
+  const old = new Date(Date.now() - 40 * 864e5).toISOString(), fresh = new Date().toISOString();
+  await e.WALL.put('inbox', JSON.stringify([{ id: 'a', status: 'replied', date: old }, { id: 'b', status: 'new', date: old }, { id: 'c', status: 'replied', date: fresh }]));
+  await e.WALL.put('founders', JSON.stringify([{ id: 'f', name: 'Maria', public: true }]));
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.map(([n]) => [n, { date: fresh, ok: true, summary: 'x' }])) }));
+  const res = JSON.parse(await e.WALL.get('bots')); delete res.results.purifier; await e.WALL.put('bots', JSON.stringify(res));
+  await runBots(e, 'https://x', {});
+  const left = (await e.WALL.get('inbox', 'json')).map((m) => m.id).join('');
+  ok(left === 'bc', `The Purifier deleted the wrong messages (left: ${left})`);
+  ok((await e.WALL.get('founders', 'json')).length === 1, 'The Purifier touched the founders');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

@@ -390,8 +390,33 @@ const tester = async (env, origin, deps) => {
   return { ok: !fails.length, summary: fails.length ? `Not working: ${fails.join(', ')}: tell Claude "fix what the bots found"` : 'All live features answered correctly (fan wall, news, videos, launch, founders, milestones, share pages, QR, admin lock)' };
 };
 
-// ---------- the shift scheduler ----------
-// Cloudflare wakes the team every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
+// 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
+// Collaborate messages marked replied over 30 days ago (privacy promise), a launch that ended over 30 days ago,
+// reaction counters of deleted posts, old bot-report history. Never touches posts, founders or photos.
+const purifier = async (env, ids) => {
+  const done = [];
+  const inbox = (await env.WALL.get('inbox', 'json')) ?? [];
+  const keep = inbox.filter((m) => !(m.status === 'replied' && Date.now() - Date.parse(m.date) > 30 * 864e5));
+  if (keep.length !== inbox.length) { await env.WALL.put('inbox', JSON.stringify(keep)); done.push(`${inbox.length - keep.length} old replied message(s) deleted`); }
+  const launch = await env.WALL.get('launch', 'json');
+  if (launch && Date.now() - Date.parse(launch.date) > 30 * 864e5) { await env.WALL.delete('launch'); done.push('ended launch removed'); }
+  if (env.DB) {
+    try {
+      const live = new Set(ids);
+      const rows = (await env.DB.prepare('SELECT DISTINCT post FROM reactions').all()).results ?? [];
+      const gone = rows.map((r) => r.post).filter((p) => !live.has(p));
+      for (const p of gone) await env.DB.prepare('DELETE FROM reactions WHERE post = ?1').bind(p).run();
+      if (gone.length) done.push(`reactions of ${gone.length} deleted post(s) cleared`);
+    } catch { /* next week */ }
+  }
+  const hist = (await env.WALL.get('report-history', 'json')) ?? [];
+  if (hist.length > 12) { await env.WALL.put('report-history', JSON.stringify(hist.slice(0, 12))); done.push('old report history trimmed'); }
+  return { ok: true, summary: done.length ? `Cleansed: ${done.join(', ')}` : 'Nothing to clean: the hive is tidy' };
+};
+
+// ---------- the shift scheduler: the hive ----------
+// Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
+// outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
 // again) and a request cost; a shift never spends more than BUDGET requests (the free plan allows 50 per run).
 // Bots that touch other websites have long cooldowns; bots that only look at the site itself can run every shift.
 export const BUDGET = 40;
@@ -402,7 +427,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['tester', 24, 0, false],
+  ['tester', 24, 0, false], ['purifier', 168, 0, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -419,7 +444,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.

@@ -76,18 +76,16 @@
     if (history.length > 1) box.append(el('small', `Last weeks: ${history.map((h) => ({ ok: '✅', warnings: '🟡', problems: '🔴' }[h.status] || '?')).join(' ')}`, 'muted'));
   };
   // Bot team (worker/bots.js): one line per bot with its last result
-  const BOTS = [
-    ['doctor', '🩺 Doctor', 'site pages, storage and AI (daily)'], ['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'],
-    ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['herald', '📣 Herald', 'tells search engines about changed pages'],
-    ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'],
-    ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'],
-    ['planner', '📈 Planner', 'your 7-day social media and SEO plan (weekly)'], ['analyst', '📊 Analyst', 'fan wall engagement'],
-    ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas'],
-    ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['sentry', '🔐 Sentry', 'security headers'],
-    ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'],
-    ['updater', '🆙 Updater', 'new versions + known security holes (weekly)'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'],
-    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'],
+  // The hive: castes, then bots (key, name, job)
+  const HIVE = [
+    ['👑 Council', [['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
+    ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
+    ['🔧 Workers', [['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
+    ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
   ];
+  const BOTS = HIVE.flatMap(([, bots]) => bots);
+
   const showBots = (b) => {
     const box = $('bots');
     box.replaceChildren();
@@ -103,7 +101,9 @@
       for (const [k, name] of flagged) alerts.append(el('span', `${name}: ${b.results[k].summary}`));
       alerts.append(el('small', 'Fix it yourself, or tell Claude: "fix what the bots found".', 'muted'));
     }
-    for (const [k, name, what] of BOTS) {
+    for (const [caste, bots] of HIVE) {
+      box.append(el('h3', caste, 'caste'));
+      for (const [k, name, what] of bots) {
       const r = b.results[k];
       const row = el('div', null, 'bot');
       row.append(el('b', `${name} ${r ? (r.ok ? '✅' : '🟡') : '…'}`), el('small', what, 'muted'));
@@ -120,6 +120,7 @@
         row.append(el('small', `${new Date(r.date).toLocaleString()} · next turn about ${next.toLocaleString()}${r.pausedUntil ? ' · ⏸️ paused' : ''}${(r.calm ?? 0) >= 3 ? ' · 😴 calm, resting longer' : ''}${r.ok === false && !r.pausedUntil ? ' · 🔁 re-checking sooner' : ''}`, 'muted'));
       }
       box.append(row);
+      }
     }
   };
   const backupBtn = el('button', '💾 Download fan wall backup', 'ghost'); backupBtn.type = 'button';
