@@ -79,7 +79,7 @@
   // Bot team (worker/bots.js): one line per bot with its last result
   // The hive: castes, then bots (key, name, job)
   const HIVE = [
-    ['👑 Council', [['hookLab', '🪝 Hook Lab', 'scores hooks and updates the Absolute Hook Rule (weekly)'], ['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
+    ['👑 Council', [['foreman', '🧑‍✈️ Foreman', 'makes sure every admin task is covered (daily)'], ['hookLab', '🪝 Hook Lab', 'scores hooks and updates the Absolute Hook Rule (weekly)'], ['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
     ['🔧 Workers', [['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
@@ -393,7 +393,7 @@
       row.append(el('b', `${m.status === 'replied' ? '✅' : '🆕'} ${icon[m.type] || ''} ${m.name} · ${m.email}`), el('small', `${new Date(m.date).toLocaleString()} · ${m.type} · ${m.lang}`, 'muted'));
       if (m.link) { const a = el('a', m.link); a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.append(a); }
       row.append(el('p', m.message));
-      const draft = el('pre', null, 'caption'); draft.hidden = true;
+      const draft = el('pre', m.draft || null, 'caption'); draft.hidden = !m.draft;
       const actions = el('div', null, 'row');
       const write = el('button', '✍️ Draft reply', 'ghost'); write.type = 'button';
       write.addEventListener('click', async () => {

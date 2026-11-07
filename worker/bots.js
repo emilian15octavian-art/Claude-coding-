@@ -598,6 +598,48 @@ const hookLab = async (env) => {
   return { ok: true, summary: `Scored ${scores.length} hook(s), average ${avg ?? '?'}/10. ${applied ? 'Autopilot: the Absolute Hook Rule was updated (revert anytime on the admin page).' : safe ? 'Suggested a better Hook Rule (turn Autopilot on to apply automatically).' : 'Kept the current Hook Rule.'}`, plan: lines.join('\n'), tip: safe && !applied ? next : null };
 };
 
+// 🧑‍✈️ Foreman (daily, up to 2 AI requests for reply drafts): makes sure every admin-page task has an owner.
+// Refills the hive job queue with the weekly standing jobs, drafts replies to new Collaborate messages, flags unsent
+// founder thank-yous and gaps in the next 7 days of the Studio. Nothing is sent: drafts and reminders only.
+const STANDING_JOBS = [
+  'Write this week\'s newsletter: a subject line and a short e-mail (max 150 words) with the latest news, one song to listen to, and the countdown to the next launch.',
+  'Write 5 short captions for this week (Instagram/TikTok), each with a different hook following the Absolute Hook Rule and one call to action.',
+  'Write 3 questions to ask fans in comments or stories this week that start real conversations about the band\'s songs and story.',
+];
+const foreman = async (env) => {
+  const notes = [];
+  const week = Math.floor(Date.now() / 6048e5);
+  // 1) Weekly standing jobs for the Worker bee
+  const tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+  if (!tasks.some((x) => x.week === week && x.by === 'foreman')) {
+    for (const prompt of STANDING_JOBS) tasks.push({ id: `${Date.now().toString(36)}f${STANDING_JOBS.indexOf(prompt)}`, prompt, lang: 'en', status: 'pending', date: new Date().toISOString(), by: 'foreman', week });
+    await env.WALL.put('hive-tasks', JSON.stringify(tasks.slice(-60)));
+    notes.push(`queued ${STANDING_JOBS.length} weekly jobs for the Worker bee`);
+  }
+  // 2) Reply drafts for new Collaborate messages (max 2 per day)
+  const inbox = (await env.WALL.get('inbox', 'json')) ?? [];
+  const fresh = inbox.filter((m) => m.status === 'new' && !m.draft).slice(0, 2);
+  if (fresh.length) {
+    const { outreach } = await import('./fans.js');
+    for (const m of fresh) { try { m.draft = await outreach(env, { kind: `reply to a ${m.type} who wrote to us`, target: m.name, notes: `Their message: ${m.message}`, lang: m.lang }); } catch { /* next day */ } }
+    await env.WALL.put('inbox', JSON.stringify(inbox));
+    notes.push(`drafted ${fresh.filter((m) => m.draft).length} inbox repl(ies)`);
+  }
+  const waiting = inbox.filter((m) => m.status === 'new').length;
+  // 3) Founders without a sent thank-you
+  const unsent = ((await env.WALL.get('founders', 'json')) ?? []).filter((f) => !f.sent).length;
+  // 4) Studio coverage for the next 7 days
+  const studio = (await env.WALL.get('studio', 'json')) ?? [];
+  const covered = new Set(studio.filter((x) => x.status !== 'failed').map((x) => x.when.slice(0, 10)));
+  const gaps = [...Array(7)].map((_, i) => new Date(Date.now() + (i + 1) * 864e5).toISOString().slice(0, 10)).filter((d) => !covered.has(d));
+  const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
+  const todo = [];
+  if (waiting) todo.push(`${waiting} Collaborate message(s) to answer (drafts ready)`);
+  if (unsent) todo.push(`${unsent} founder thank-you(s) to send`);
+  if (gaps.length && !auto) todo.push(`${gaps.length} day(s) without a post in the next week (turn Autopilot on or schedule)`);
+  return { ok: !todo.length, summary: [notes.join('; '), todo.length ? `For you: ${todo.join(' · ')}` : 'Every task is covered', gaps.length && auto ? `Showrunner will fill ${gaps.length} open day(s)` : ''].filter(Boolean).join(' · ') };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -612,7 +654,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
-  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false],
+  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -629,7 +671,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
