@@ -49,6 +49,7 @@ them immediately, at most every 10 minutes).
 | 🏛️ Council | the board (Marketer, Closer, Showrunner, Shepherd, Guardian) + your direction note: the week's 3 moves | 1 week |
 | 🤝 Allies scout | like-minded artists (MusicBrainz) for collabs | 1 week |
 | 🧪 Tester | every live feature end to end, no outside requests | 24 h |
+| 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
@@ -58,7 +59,12 @@ rests up to twice as long; problems run first in each shift, then the most overd
 crashes 3 times in a row pauses itself for 7 days and shows in the red banner. The 40-request budget per shift and the
 rules guard never change.
 
-**What the bots never do:** change the code, post on social networks, or contact anyone. They report; you (or Claude,
+**Growth, the honest way:** the Planner rotates a **genre bridge** (Christian rock, metalcore, alt-metal, worship rock,
+gothic, Romanian rock, industrial, emo) and a **feature spotlight** each week. The admin **Profile kit** has copy-paste
+bios and a checklist of free platforms to join by hand.
+
+**What the bots never do:** change the code, post on social networks, contact anyone, create accounts, or pretend to be fans (fake fans and
+automatic sign-ups break every platform's rules and EU consumer law). They report; you (or Claude,
 when you say "apply the bots' suggestions") decide. That is what keeps every account safe.
 
 ## Security layers

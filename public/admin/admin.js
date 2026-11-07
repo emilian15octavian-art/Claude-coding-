@@ -82,6 +82,7 @@
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
     ['🔧 Workers', [['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
+    ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
   ];
   const BOTS = HIVE.flatMap(([, bots]) => bots);
@@ -134,13 +135,13 @@
   const loadReport = async () => {
     const d = await (await api('/api/wall/admin/report', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     showReport(d.report, d.history, d.stats);
-    showBots(d.bots);
+    showBots(d.bots); showPress(d.bots);
   };
   $('run-check').addEventListener('click', async () => {
     $('check-msg').textContent = 'Checking and running the bots… (up to a minute)';
     const r = await api('/api/wall/admin/report', { method: 'POST', body: JSON.stringify({ run: true }) });
     const d = await r.json().catch(() => ({}));
-    if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); showBots(d.bots); } else $('check-msg').textContent = d.error || 'Could not run the check.';
+    if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); showBots(d.bots); showPress(d.bots); } else $('check-msg').textContent = d.error || 'Could not run the check.';
   });
 
   // ---------- to-do ----------
@@ -204,6 +205,39 @@
     $('f-out').textContent = r.ok ? 'Added ✅' : d.error || 'Could not add.';
     if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
   });
+
+  // ---------- 📣 press desk + 🧰 profile kit ----------
+  const showPress = (b) => {
+    const r = b?.results?.pressDesk;
+    const box = $('press');
+    if (!r?.pitches) return;
+    box.replaceChildren(el('small', `Written ${new Date(r.date).toLocaleString()}`, 'muted'));
+    for (const [k, label] of [['radio', '📻 Radio'], ['media', '📰 Media / blogs / podcasts'], ['business', '💼 Businesses that use music']]) {
+      if (!r.pitches[k]) continue;
+      const pre = el('pre', r.pitches[k], 'caption');
+      box.append(el('b', label), pre, copyBtn(() => r.pitches[k], '📋 Copy pitch'));
+    }
+  };
+  const PLATFORMS = [
+    ['bluesky', 'Bluesky', 'https://bsky.app'], ['reddit', 'Reddit (join r/ChristianMetal, r/MetalMemes: give before you post)', 'https://www.reddit.com/register/'],
+    ['lastfm', 'Last.fm', 'https://www.last.fm/join'], ['musicbrainz', 'MusicBrainz (band data used by many apps)', 'https://musicbrainz.org/register'],
+    ['discogs', 'Discogs', 'https://www.discogs.com/users/create'], ['bandsintown', 'Bandsintown for Artists', 'https://artists.bandsintown.com'],
+    ['songkick', 'Songkick Tourbox', 'https://tourbox.songkick.com'], ['audiomack', 'Audiomack', 'https://audiomack.com'],
+    ['genius', 'Genius (lyrics, when you publish them)', 'https://genius.com'], ['youtubemusic', 'YouTube Music (official artist channel)', 'https://artists.youtube.com'],
+    ['twitch', 'Twitch (studio streams)', 'https://www.twitch.tv/signup'], ['wikidata', 'Wikidata (after press coverage)', 'https://www.wikidata.org'],
+  ];
+  const loadKit = async () => {
+    const d = await (await api('/api/wall/admin/todo', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    const done = d.todo || {};
+    $('kit-list').replaceChildren(...PLATFORMS.map(([k, name, url]) => {
+      const li = el('li'); const lab = el('label', null, 'row'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!done[`p${k}`];
+      cb.addEventListener('change', () => api('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: `p${k}`, done: cb.checked }) }));
+      const a = el('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      lab.append(cb, a); li.append(lab); return li;
+    }));
+  };
+  $('kit-copy-short').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-short').textContent); $('kit-copy-short').textContent = '✓ Copied'; } catch { /* */ } });
+  $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
 
   // ---------- 🤝 inbox ----------
   const copyBtn = (text, label = '📋 Copy') => { const b = el('button', label, 'ghost'); b.type = 'button'; b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); b.textContent = '✓ Copied'; } catch { /* no clipboard */ } }); return b; };
@@ -269,7 +303,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

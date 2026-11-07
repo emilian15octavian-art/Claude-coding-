@@ -108,6 +108,9 @@ const examiner = async (domChat, origin) => {
   return { ok: !fails.length, summary: fails.length ? `Needs a lesson: ${fails.join('; ')}` : `Passed (${picks.map((p) => p.lang).join(', ')})` };
 };
 
+// Compatible genres whose fans may love the band's sound and message (the Planner rotates one per week).
+export const GENRES = ['Christian rock and Christian metal', 'metalcore and post-hardcore', 'alternative metal and nu-metal', 'worship rock', 'gothic rock and darkwave', 'Romanian rock and metal', 'industrial and groove metal', 'emo and alternative rock'];
+
 // Site features the Planner promotes, one per week in rotation. Add new features here when they ship.
 export const FEATURES = [
   'Install the app (Install button in the footer; on iPhone: Share → Add to Home Screen)',
@@ -141,6 +144,7 @@ const planner = async (env, health, ids) => {
     `Next launch: ${await (async () => { const l = await env.WALL.get('launch', 'json'); if (!l) return 'none set'; const days = Math.ceil((Date.parse(l.date) - Date.now()) / 864e5); return days >= 0 ? `${l.title} in ${days} day(s) (${l.date.slice(0, 10)}): build the whole week toward it (teasers, behind the scenes, countdown, ask people to install the app / join the newsletter)` : `${l.title} is out: push it`; })()}`,
     `Founders so far: ${((await env.WALL.get('founders', 'json')) ?? []).length}`,
     `Direction from the band (follow it): ${(await env.WALL.get('council-note')) || 'none'}`,
+    `GENRE BRIDGE (win fans of compatible genres honestly, with content, hashtags and collabs aimed at them; one genre per week): ${GENRES[Math.floor(Date.now() / 6048e5) % GENRES.length]}`,
     `FEATURE SPOTLIGHT this week (make one post and one newsletter line inviting fans to try it): ${FEATURES[Math.floor(Date.now() / 6048e5) % FEATURES.length]}`,
   ].join('\n');
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
@@ -414,6 +418,25 @@ const purifier = async (env, ids) => {
   return { ok: true, summary: done.length ? `Cleansed: ${done.join(', ')}` : 'Nothing to clean: the hive is tidy' };
 };
 
+// 📣 Press desk (weekly, 3 AI requests): three ready-to-send pitches (radio, media/blogs, businesses that license
+// music) from the site's real news, signed honestly by the band. Drafts only: the band sends them personally
+// (automatic cold e-mails break anti-spam rules; bots never pretend to be fans).
+const pressDesk = async (env, health) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const { outreach } = await import('./fans.js');
+  const launch = await env.WALL.get('launch', 'json');
+  const latest = (health.latest?.releases ?? []).slice(0, 2).join(', ');
+  const notes = `Latest songs: ${latest || 'see the website'}. ${launch ? `Next: ${launch.title} on ${launch.date.slice(0, 10)}.` : ''} Website with free music, videos, press kit and QR: https://claude-coding.bleedingdebts316.workers.dev/en/press/ . Offer value first (free exclusive interview, acoustic session, ready press kit, free licensing talk), one clear ask.`;
+  const targets = [
+    ['radio', 'a rock/metal or Christian radio station or show (pitch a song for airplay and offer a short interview)'],
+    ['media', 'a music blog, magazine or podcast (pitch the story: two guys, day jobs, no label, a community called The Debt Collectors)'],
+    ['business', 'a business that uses music: video creators, game studios, podcasts, ad agencies, sports or fitness brands (offer our songs for sync licensing on fair terms)'],
+  ];
+  const pitches = {};
+  for (const [k, kind] of targets) pitches[k] = await outreach(env, { kind, target: 'there', notes, lang: 'en' });
+  return { ok: true, summary: '3 fresh pitches ready (radio, media, business): copy, personalise the name, send', pitches };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -427,7 +450,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['tester', 24, 0, false], ['purifier', 168, 0, false],
+  ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -444,7 +467,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.

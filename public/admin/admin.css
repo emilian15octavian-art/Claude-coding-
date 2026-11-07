@@ -39,3 +39,5 @@ progress { inline-size: 100%; block-size: 0.8rem; accent-color: #e5383b; }
 .alerts b { color: #ff8a8c; }
 .ghost-link { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0.4rem 0.9rem; border: 1px solid #555; border-radius: 999px; color: #f2f2f2; text-decoration: none; font-weight: 800; }
 .caste { font-size: 1rem; margin: 0.8rem 0 0.2rem; color: #ffb3b5; }
+.kit-list { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
+.kit-list a { color: #f2f2f2; }
