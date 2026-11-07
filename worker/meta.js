@@ -60,7 +60,8 @@ export const publishInstagram = async (env, item) => {
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
 export const courier = async (env) => {
-  if (!env.META_PAGE_TOKEN) return { ok: true, summary: 'Meta is not connected: skipped' };
+  const { bskyConnected, publishBluesky } = await import('./bluesky.js');
+  if (!env.META_PAGE_TOKEN && !bskyConnected(env)) return { ok: true, summary: 'No social account connected: skipped' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok)).slice(0, 1);
   if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };
@@ -70,7 +71,7 @@ export const courier = async (env) => {
     for (const p of item.platforms) {
       if (item.results[p]?.ok) continue;
       try {
-        const r = p === 'instagram' ? await publishInstagram(env, item) : await publishFacebook(env, item);
+        const r = p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
       } catch (e) {
         fails++;

@@ -525,7 +525,7 @@ const showrunner = async (env, health, origin) => {
   if (text.length < 30) return { ok: true, summary: 'The AI gave no usable caption today' };
   // Tomorrow 19:17 Bucharest (17:17 UTC in winter): Facebook exact; Instagram with the 18:17 UTC shift
   const when = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1, 17, 17)).toISOString();
-  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram'], when, status: auto ? 'queued' : 'proposed', results: {} };
+  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram', ...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : [])], when, status: auto ? 'queued' : 'proposed', results: {} };
   if (auto && env.META_PAGE_TOKEN) {
     try {
       const { publishFacebook } = await import('./meta.js');

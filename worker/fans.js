@@ -231,8 +231,11 @@ export const fans = async (request, env, pathname) => {
     // ✝️ Cross 316 Studio: Meta connection check and the publishing queue
     if (pathname === '/api/fans/admin/meta') {
       const { metaInfo } = await import('./meta.js');
-      if (!env.META_PAGE_TOKEN) return json({ connected: false, error: 'META_PAGE_TOKEN is not set' });
-      try { return json({ connected: true, ...(await metaInfo(env)) }); } catch (e) { return json({ connected: false, error: String(e?.message || e).slice(0, 200) }); }
+      const { bskyConnected, bskyInfo } = await import('./bluesky.js');
+      const out = { meta: { connected: false }, bluesky: { connected: false } };
+      if (env.META_PAGE_TOKEN) { try { out.meta = { connected: true, ...(await metaInfo(env)) }; } catch (e) { out.meta = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.meta.error = 'not connected yet';
+      if (bskyConnected(env)) { try { out.bluesky = { connected: true, ...(await bskyInfo(env)) }; } catch (e) { out.bluesky = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.bluesky.error = 'not connected yet';
+      return json(out);
     }
     if (pathname === '/api/fans/admin/studio') {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
@@ -255,7 +258,7 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.add) {
         const a = body.add;
-        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram'].includes(p));
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky'].includes(p));
         const text = String(a.text || '').trim().slice(0, 2200);
         const when = Date.parse(a.when);
         let media = null;

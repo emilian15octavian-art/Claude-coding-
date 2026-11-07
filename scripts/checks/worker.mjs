@@ -220,10 +220,22 @@ await t('studio', async () => {
     if (u.endsWith('/PAGE1/videos')) return Response.json({ id: 'FBVID1' });
     return Response.json({ id: 'X' });
   };
+  const graphFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (u.includes('bsky.social')) {
+      calls.push(u);
+      if (u.endsWith('createSession')) return Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'bleedingdebts316.bsky.social' });
+      if (u.endsWith('createRecord')) return Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
+      return Response.json({ blob: { ref: 'b' } });
+    }
+    return graphFetch(u, o);
+    return Response.json({ id: 'X' });
+  };
   try {
     let res = await F(e, '/api/fans/admin/meta', 'POST', '{}', admin);
     const info = await res.json();
-    ok(info.connected && info.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
+    ok(info.meta?.connected && info.meta.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
     const soon = new Date(Date.now() + 864e5).toISOString();
     res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
     const item = (await res.json()).item;
@@ -231,10 +243,16 @@ await t('studio', async () => {
     res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'No media', platforms: ['instagram'], when: soon } }), admin);
     ok(res.status === 400, 'An Instagram post without media is accepted');
     const list = await e.WALL.get('studio', 'json'); list[0].when = new Date(Date.now() - 6e4).toISOString(); await e.WALL.put('studio', JSON.stringify(list));
+    // Bluesky text post through the Courier
+    e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'New song out now, link in bio', platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     const { courier } = await import(path.join(root, 'worker/meta.js'));
     const c = await courier(e);
     const after = (await e.WALL.get('studio', 'json'))[0];
     ok(c.ok && after.status === 'published' && after.results.instagram?.id === 'IGPOST1', `The Courier does not publish due Instagram posts (${c.summary})`);
+    await courier(e);
+    const bs = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'bluesky');
+    ok(bs?.results?.bluesky?.id?.startsWith('at://'), 'The Courier does not publish to Bluesky');
     // Showrunner: a proposal when autopilot is off
     const e2 = env(); e2.META_PAGE_TOKEN = 'page-key';
     await e2.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'showrunner').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));

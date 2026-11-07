@@ -1,0 +1,48 @@
+// Cross ✝️ 316: Bluesky publisher (open AT Protocol, free, no review). Uses the band's handle and an *app password*
+// (Bluesky → Settings → Privacy and security → App passwords) stored as Cloudflare secrets BSKY_HANDLE and
+// BSKY_APP_PASSWORD. Posts only Studio items the band queued or approved. Text up to 300 characters, one photo.
+const PDS = 'https://bsky.social/xrpc';
+
+const xrpc = async (method, body, jwt, raw) => {
+  const r = await fetch(`${PDS}/${method}`, {
+    method: 'POST',
+    headers: { ...(raw ? { 'Content-Type': raw.type } : { 'Content-Type': 'application/json' }), ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}) },
+    body: raw ? raw.bytes : JSON.stringify(body), signal: AbortSignal.timeout(20000),
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || d.error || `Bluesky answered ${r.status}`);
+  return d;
+};
+
+export const bskyConnected = (env) => !!(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD);
+
+export const bskyInfo = async (env) => {
+  const s = await xrpc('com.atproto.server.createSession', { identifier: env.BSKY_HANDLE, password: env.BSKY_APP_PASSWORD });
+  return { handle: s.handle, did: s.did };
+};
+
+// Bluesky counts graphemes; keep it safe by trimming characters and adding the link facet when the site URL fits.
+const shorten = (t, n = 300) => { const a = [...t]; return a.length <= n ? t : `${a.slice(0, n - 1).join('').trimEnd()}…`; };
+
+export const publishBluesky = async (env, item) => {
+  const s = await xrpc('com.atproto.server.createSession', { identifier: env.BSKY_HANDLE, password: env.BSKY_APP_PASSWORD });
+  const text = shorten((item.captions?.bluesky || item.text).replace(/link in bio/gi, 'claude-coding.bleedingdebts316.workers.dev'));
+  const record = { $type: 'app.bsky.feed.post', text, createdAt: new Date().toISOString(), langs: ['en'] };
+  // Clickable links (facets use UTF-8 byte offsets)
+  const enc = new TextEncoder();
+  const facets = [];
+  for (const m of text.matchAll(/(https?:\/\/)?claude-coding\.bleedingdebts316\.workers\.dev[^\s]*/g)) {
+    const start = enc.encode(text.slice(0, m.index)).length;
+    facets.push({ index: { byteStart: start, byteEnd: start + enc.encode(m[0]).length }, features: [{ $type: 'app.bsky.richtext.facet#link', uri: m[0].startsWith('http') ? m[0] : `https://${m[0]}` }] });
+  }
+  if (facets.length) record.facets = facets;
+  if (item.media?.url && item.media.type === 'image') {
+    const img = await fetch(item.media.url, { signal: AbortSignal.timeout(20000) });
+    const bytes = new Uint8Array(await img.arrayBuffer());
+    if (bytes.length > 950000) throw new Error('Photo too large for Bluesky (max ~1 MB)');
+    const up = await xrpc('com.atproto.repo.uploadBlob', null, s.accessJwt, { bytes, type: img.headers.get('Content-Type') || 'image/jpeg' });
+    record.embed = { $type: 'app.bsky.embed.images', images: [{ image: up.blob, alt: item.alt || 'Bleeding Debts 316' }] };
+  }
+  const res = await xrpc('com.atproto.repo.createRecord', { repo: s.did, collection: 'app.bsky.feed.post', record }, s.accessJwt);
+  return { id: res.uri };
+};
