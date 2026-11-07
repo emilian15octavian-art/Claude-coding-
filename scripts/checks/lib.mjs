@@ -23,7 +23,7 @@ export const fileFor = (urlPath) => {
 
 /**
  * A check result. `errors` fail the build; `notes` are shown in the report but do not fail.
- * Each problem has a plain-language `fix` so the GitHub issue explains what to do.
+ * Each problem has a plain-language `fix` so the report explains what to do.
  */
 export const result = (name, title) => {
   const r = { name, title, errors: [], notes: [] };

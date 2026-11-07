@@ -1,5 +1,5 @@
 // Weekly self-check 🐒 (Cloudflare Cron Trigger, free plan): runs inside Cloudflare, once a week.
-// It replaces the old GitHub Actions bots, which were far too frequent. Keep it light:
+// It replaces the old code-host bots, which were far too frequent. Keep it light:
 // a few internal page loads, one AI test, one storage test and one request per band profile link.
 // The report is saved in KV and shown on the admin page (/admin/).
 

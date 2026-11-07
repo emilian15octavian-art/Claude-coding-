@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
     status: 'ok',
     builtAt: new Date().toISOString(),
     version: pkg.version,
-    commit: process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA ?? process.env.CF_PAGES_COMMIT_SHA ?? 'local',
+    commit: process.env.WORKERS_CI_COMMIT_SHA ?? process.env.CF_PAGES_COMMIT_SHA ?? 'local',
     languages: locales.length,
     pages: indexablePages.length * locales.length + 1,
     // External profile links the weekly self-check opens (a handful of requests once a week).

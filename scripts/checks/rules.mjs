@@ -1,4 +1,4 @@
-// Platform rules guard 🛡️: the GitHub account was suspended in November 2026, most likely for too much
+// Platform rules guard 🛡️: the original code-host account was suspended in November 2026, most likely for too much
 // automation. This check makes sure the project can never drift back there. It runs in `npm run check` AND in
 // Cloudflare's deploy gate (`npm run check:deploy`), so a change that breaks a rule is never deployed.
 import fs from 'node:fs';

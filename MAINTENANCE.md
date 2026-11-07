@@ -1,6 +1,6 @@
 # Maintenance: how the site is checked and published
 
-> **Calm mode (since November 2026).** The previous GitHub account was suspended, most likely because of too much
+> **Calm mode (since November 2026).** The previous code-host account was suspended, most likely because of too much
 > scheduled automation (an uptime check every 10 minutes, nightly commits, bots visiting other websites).
 > So there are **no scheduled bots any more**. Nothing runs by itself: the site is checked and published only when a
 > change is made. Do not add frequent scheduled jobs to any code host again.
@@ -88,7 +88,7 @@ can be run **by hand, now and then** (`node scripts/bots/<name>.mjs`), but they 
 | 9 | **Lighthouse** | Mobile scores ≥ 95 in Performance, Accessibility, Best Practices and SEO; LCP < 2.5 s, CLS < 0.1; budgets: JS ≤ 30 KB, CSS ≤ 40 KB, fonts ≤ 185 KB, images ≤ 400 KB, page ≤ 700 KB, zero third-party requests | `npm run check:lighthouse` |
 | 10 | **Security** | No high/critical vulnerable dependencies, the `_headers` file has HSTS, CSP, nosniff, Referrer-Policy, Permissions-Policy and frame protection, security.txt is valid, no secret keys in the files | `npm run check:security` |
 
-Reports are written to the `reports/` folder (and attached to each GitHub run as **check-reports**).
+Reports are written to the `reports/` folder.
 
 ## Common alerts and how to fix them
 
@@ -127,9 +127,6 @@ A streaming or social link no longer works. Update the address in `band.json` �
 2. Check <https://www.cloudflarestatus.com>.
 3. Cloudflare dashboard → **Workers & Pages** → **claude-coding** → **Deployments**. If the latest deploy is broken, choose the previous one → **Rollback**.
 
-**"Cloudflare secrets are not set yet, so nothing was deployed"** (a warning, not a failure)
-Finish step 3 of LAUNCH-CHECKLIST.md.
-
 **SSL certificate expires soon**
 Cloudflare renews `pages.dev` certificates automatically. If this appears for more than a week, contact Cloudflare support (free plan has community support).
 
@@ -140,7 +137,6 @@ Cloudflare renews `pages.dev` certificates automatically. If this appears for mo
 
 ## Optional: status page and faster uptime alerts
 
-- **Upptime** (free, 5-minute checks, public status page): see `upptime/.upptimerc.yml` for the 3 setup steps.
 - **UptimeRobot** (free plan, 5-minute checks, e-mail alerts): <https://uptimerobot.com> → Add New Monitor → HTTP(s) → `https://claude-coding.bleedingdebts316.workers.dev/health.json` → keyword monitor for `"status": "ok"` → add your e-mail as alert contact.
 
 ## Run the checks on your computer

@@ -1,4 +1,4 @@
-// Monthly Lighthouse run against the LIVE site, every language. Used by .github/workflows/monthly-lighthouse.yml
+// Lighthouse run against the LIVE site, every language. Run it by hand now and then: npx lhci autorun --config=./lighthouserc.live.cjs
 const base = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
 const slugs = {
   en: ['', 'music/', 'shows/', 'shop/', 'about/'], fr: ['', 'musique/', 'concerts/', 'boutique/', 'a-propos/'],

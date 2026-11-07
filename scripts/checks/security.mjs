@@ -46,6 +46,6 @@ for (const f of walk(dist).filter((x) => x.endsWith('.html'))) {
 const secretRx = /(sk_live_[0-9a-zA-Z]{10,}|rk_live_[0-9a-zA-Z]{10,}|xkeysib-[0-9a-f]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|0x4AAAAAA[A-Za-z0-9_-]{10,}(?=.*secret))/;
 for (const f of walk(path.join(root, 'src')).concat(walk(path.join(root, 'public')), walk(path.join(root, 'functions')))) {
   if (!/\.(json|md|ts|astro|mjs|js|txt|yml|yaml|toml)$/.test(f)) continue;
-  if (secretRx.test(fs.readFileSync(f, 'utf8'))) r.error(`${path.relative(root, f)} seems to contain a secret key`, 'Remove it, rotate the key in that service, and store it as a Cloudflare or GitHub secret instead.');
+  if (secretRx.test(fs.readFileSync(f, 'utf8'))) r.error(`${path.relative(root, f)} seems to contain a secret key`, 'Remove it, rotate the key in that service, and store it as a Cloudflare secret instead.');
 }
 r.finish();

@@ -1,44 +1,44 @@
 # Bleeding Debts 316: official website
 
 The official website of **Bleeding Debts 316** in 8 languages (English, Français, Română, Italiano, Español, العربية, Русский, Ελληνικά).
-It is free to run: the code lives on GitLab (`gitlab.com/bleedingdebts316-group/bleedingdebts316-website`), it is hosted on Cloudflare (Workers, free plan) at `https://claude-coding.bleedingdebts316.workers.dev`, and Cloudflare builds and deploys every push to `main`. A light weekly self-check runs inside Cloudflare (see MAINTENANCE.md). To rebuild or move the site, see RECOVERY.md.
+It is free to run: the code lives on **GitLab** (`gitlab.com/bleedingdebts316-group/bleedingdebts316-website`), it is hosted on **Cloudflare** (Workers, free plan) at `https://claude-coding.bleedingdebts316.workers.dev`, and Cloudflare checks, builds and deploys every push to `main`. A bot team runs inside Cloudflare every 8 hours and reports on the admin page.
 
-- First time? Follow **[LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)** step by step.
-- Got an e-mail about a failed check? Read **[MAINTENANCE.md](MAINTENANCE.md)**.
-- Scores and audit results: **[REPORT.md](REPORT.md)**.
+- Setup status and optional services: **[LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)**.
+- Bots, checks and what to do when something fails: **[MAINTENANCE.md](MAINTENANCE.md)**.
+- Rebuild or move the site: **[RECOVERY.md](RECOVERY.md)**.
 
 ---
 
 ## How it works in one minute
 
 1. You change a text file in `src/content/` (for example add a show).
-2. You save it to GitHub (commit + push to the `main` branch).
-3. GitHub Actions builds the site and runs every check (content, translations, links, accessibility, speed, security…).
-4. If everything passes, the new version goes live on Cloudflare in about 5 minutes. If something fails, **nothing changes on the live site** and you get a GitHub issue (by e-mail) that says what to fix.
+2. You save it to GitLab (commit + push to the `main` branch).
+3. Cloudflare builds the site and runs every check (content, translations, links, security, platform rules…).
+4. If everything passes, the new version goes live in about 5 minutes. If something fails, **nothing changes on the live site** (the golden rule); the build log in Cloudflare says what to fix.
 
 You never have to touch the code to update content.
 
 ## Editing without installing anything
 
-You can do everything on github.com:
+You can do everything on gitlab.com (or just ask Claude):
 
-1. Open the repository on GitHub and click the file you want to change (for example `src/content/shows/`).
-2. Click the pencil icon ✏️ to edit, or **Add file → Create new file** to add one.
-3. Click **Commit changes** and choose *Commit directly to the main branch*.
-4. Watch the **Actions** tab: green ✅ means it is live, red ❌ means an issue was opened with the fix.
+1. Open the repository on GitLab and click the file you want to change (for example `src/content/shows/`).
+2. Click **Edit → Edit single file**, or **+ → New file** to add one.
+3. Click **Commit changes** on the `main` branch.
+4. Cloudflare → Workers & Pages → `claude-coding` → **Deployments** shows ✅ when it is live (or the check that failed).
 
 ## Editing on your computer (optional, recommended for photos)
 
 1. Install **Node.js 22** (LTS) from <https://nodejs.org> and **Git** from <https://git-scm.com>.
 2. In a terminal:
    ```bash
-   git clone https://github.com/YOUR-NAME/YOUR-REPO.git
-   cd YOUR-REPO
+   git clone https://gitlab.com/bleedingdebts316-group/bleedingdebts316-website.git
+   cd bleedingdebts316-website
    npm install
    npm run dev            # opens the site at http://localhost:4321
    npm run dev:examples   # same, with example shows/products/releases so you can see every feature
    ```
-3. Before you push, run **`npm run check`**. It runs the same tests as GitHub (about 3 minutes).
+3. Before you push, run **`npm run check`**. It runs the same tests as Cloudflare's deploy gate, plus the browser checks (about 3 minutes).
 4. `git add -A && git commit -m "Add Cluj show" && git push`
 
 ---
@@ -158,7 +158,7 @@ Open `src/content/band/band.json` → `profiles` and replace `null` with the ful
 
 ## Redeploy
 
-Any push to `main` redeploys. To redeploy without changing anything: GitHub → **Actions** → **Check and deploy** → **Run workflow**.
+Any push to `main` redeploys. To redeploy without changing anything: Cloudflare → Workers & Pages → `claude-coding` → **Deployments** → **Retry build** (or ask Claude).
 
 To roll back to an earlier version: Cloudflare dashboard → **Workers & Pages** → **claude-coding** → **Deployments** → choose an earlier one → **Rollback**.
 
@@ -171,7 +171,7 @@ To roll back to an earlier version: Cloudflare dashboard → **Workers & Pages**
 | `npm run dev` | Local preview with live reload |
 | `npm run dev:examples` | Same, including the example content |
 | `npm run build` | Build the site into `dist/` |
-| `npm run check` | All checks (same as GitHub, without Lighthouse) |
+| `npm run check` | All checks (the deploy gate plus the browser checks, without Lighthouse) |
 | `npm run check:all` | All checks including Lighthouse (needs Chrome) |
 | `npm run check:examples` | All checks on the example content (tests shows, shop and schema) |
 | `npm run check:i18n` / `check:links` / `check:a11y` … | One check at a time |

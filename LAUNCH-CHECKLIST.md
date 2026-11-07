@@ -14,51 +14,29 @@ Tick the boxes as you go. Estimated time: one afternoon for steps 1 to 8, the re
 - [ ] Replace the placeholder photos: `src/assets/images/hero.jpg` and `press/press-photo-1.jpg`, plus `public/press/*.pdf` (your real tech rider and stage plot).
 - [ ] Run `npm run check:content`: it lists every placeholder that is left.
 
-## 1. Free GitHub account and repository (10 min)
+## 1. Code home: GitLab (done)
 
-1. Go to <https://github.com/signup> and create an account (free plan).
-2. Create a repository: **+** → **New repository** → name it `bleedingdebts316-site` → **Public** → **Create**. (Public is free with unlimited Actions minutes, and there are no secrets in the code.)
-3. Upload this project. On your computer, in the project folder:
-   ```bash
-   git init && git add -A && git commit -m "First version"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-NAME/bleedingdebts316-site.git
-   git push -u origin main
-   ```
-   (Without a terminal: on the empty repository page click **uploading an existing file** and drag the project folder's contents in, but **not** the `node_modules` and `dist` folders.)
-4. **Settings → Actions → General**: under *Workflow permissions* choose **Read and write permissions** and tick **Allow GitHub Actions to create and approve pull requests**. Save.
-5. **Settings → General → Pull Requests**: tick **Allow auto-merge** (for automatic Dependabot updates).
-6. **Settings → Branches → Add branch ruleset** (or *Add rule*) for `main`: tick **Require status checks to pass** and add the check **checks** (from *Pull request checks*). This makes sure updates only merge when every test passes.
-7. **Settings → Code security**: turn on **Dependabot alerts** and **Dependabot security updates**.
-8. Make sure GitHub e-mails you: your profile picture → **Settings → Notifications** → *Watching* → e-mail on. On the repository page click **Watch → All activity**.
+The code lives on **GitLab** (free): <https://gitlab.com/bleedingdebts316-group/bleedingdebts316-website>, branch `main`.
+Optional second copy: **Codeberg** (free, non-profit) through GitLab → Settings → Repository → Mirroring repositories
+(steps in RECOVERY.md). **No CI pipelines** on any code host: checks run inside Cloudflare's build.
 
-## 2. Free Cloudflare account and Pages project (10 min)
+## 2. Hosting: Cloudflare Workers (done)
 
-1. Sign up at <https://dash.cloudflare.com/sign-up> (free plan; no domain needed).
-2. Nothing to install: the first deploy from GitHub creates the Pages project and the free address **https://claude-coding.bleedingdebts316.workers.dev** automatically.
-   If the name is taken (the deploy log says so), choose another (for example `bleedingdebts316-band`). Then in GitHub → **Settings → Secrets and variables → Actions → Variables** add `CF_PAGES_PROJECT` = your project name and `SITE_URL` = `https://your-name.pages.dev`.
-3. **Do not connect the Git repository in Cloudflare.** Deploys come from GitHub Actions so that a failing check can block them.
+- [x] Cloudflare → Workers & Pages → `claude-coding` → Settings → Build: connected to the GitLab repository, branch `main`,
+  build command **`npm run check:deploy`** (the golden rule: a failed check blocks the deploy), deploy command `npx wrangler deploy`.
+- [x] Free address: <https://claude-coding.bleedingdebts316.workers.dev/>.
+- [x] Fan wall storage (KV `claude-coding-wall`) and database (D1 `claude-coding-db`) are connected.
 
-## 3. Connect GitHub to Cloudflare (5 min)
+## 3. Admin password (done once)
 
-1. Cloudflare dashboard → your profile icon → **My Profile → API Tokens → Create Token → Create Custom Token**.
-   - Name: `GitHub deploy`
-   - Permissions: **Account** → **Cloudflare Pages** → **Edit**
-   - Create, then copy the token (it is shown once).
-2. Copy your **Account ID**: Cloudflare dashboard → **Workers & Pages** → right-hand side *Account details*.
-3. GitHub repository → **Settings → Secrets and variables → Actions → New repository secret**:
-   - `CLOUDFLARE_API_TOKEN` = the token
-   - `CLOUDFLARE_ACCOUNT_ID` = the account ID
-   - (On a phone, the shorter names `CFTOKEN` and `CFACCOUNT` work too.)
-4. GitHub → **Actions** → **Check and deploy** → **Run workflow**. After about 10 minutes it should be green and the site live.
-   - [ ] Open <https://claude-coding.bleedingdebts316.workers.dev/> and <https://claude-coding.bleedingdebts316.workers.dev/health.json>.
+- [x] Cloudflare → Worker → Settings → Variables and Secrets → `ADMIN_KEY` (type **Secret**). Then open `/admin/`.
 
-## 4. Turn on the automatic jobs and monitoring (10 min)
+## 4. Monitoring (built in)
 
-- [ ] GitHub → **Actions**: if you see *"Workflows aren't being run on this repository"*, click **I understand my workflows, go ahead and enable them**.
-- [ ] Run **Daily show check**, **Weekly link and SSL check** and **Uptime** once by hand (**Run workflow**) to make sure they work.
-- [ ] Optional status page: follow the three steps at the top of `upptime/.upptimerc.yml`, **or** create a free UptimeRobot monitor (see MAINTENANCE.md).
-- [ ] Cloudflare → **Analytics & Logs → Web Analytics → Add a site** → choose the Pages project → **Enable** (cookieless, free, no banner needed). Cloudflare adds the script automatically. Alternatively paste the token into `site.json` → `services.cloudflareAnalyticsToken`.
+- [x] The bot team runs inside Cloudflare every 8 hours and reports on the admin page (see MAINTENANCE.md).
+- [ ] Optional outside uptime alert by e-mail: a free UptimeRobot monitor (see MAINTENANCE.md).
+- [ ] Cloudflare → **Analytics & Logs → Web Analytics → Add a site** (cookieless, free, no banner needed), then paste the
+  token into `site.json` → `services.cloudflareAnalyticsToken`.
 
 ## 5. Contact form: Turnstile + Web3Forms (10 min)
 

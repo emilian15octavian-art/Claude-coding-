@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 const NAME = 'Bleeding Debts 316';
 const HANDLE = 'bleedingdebts316';
-const UA = 'BleedingDebts316-site-bot/1.0 (+https://github.com/emilian15octavian-art/Claude-coding-)';
+const UA = 'BleedingDebts316-site-bot/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/)';
 const band = JSON.parse(fs.readFileSync('src/content/band/band.json', 'utf8'));
 const known = new Set(Object.values(band.profiles).filter(Boolean).map((u) => u.toLowerCase().replace(/\/+$/, '').replace('://www.', '://')));
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
