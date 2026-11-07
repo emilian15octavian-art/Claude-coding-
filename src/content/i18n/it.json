@@ -175,7 +175,9 @@
   },
   "videos": {
     "play": "Riproduci il video: {title}",
-    "noVideos": "I video arriveranno presto."
+    "noVideos": "I video arriveranno presto.",
+    "latest": "Ultime clip e reel",
+    "latestIntro": "I video più recenti della band e dei nostri social."
   },
   "shows": {
     "upcoming": "Prossimi concerti",
@@ -330,7 +332,10 @@
     "error": "Qualcosa è andato storto. Riprova tra poco.",
     "thanks": "Grazie! Il tuo commento è online.",
     "react": "Reagisci con",
-    "loading": "Caricamento…"
+    "loading": "Caricamento…",
+    "play": "Guarda il video su {service}",
+    "openOn": "Apri su {service}",
+    "video": "Video della band"
   },
   "support": {
     "title": "Tieni acceso il fuoco",

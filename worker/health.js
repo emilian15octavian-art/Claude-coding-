@@ -1,10 +1,7 @@
 // Weekly self-check 🐒 (Cloudflare Cron Trigger, free plan): runs inside Cloudflare, once a week.
 // It replaces the old GitHub Actions bots, which were far too frequent. Keep it light:
 // a few internal page loads, one AI test, one storage test and one request per band profile link.
-// Sends a phone notification (ntfy) with the weekly summary, louder when something is wrong.
 // The report is saved in KV and shown on the admin page (/admin/).
-
-import { notify } from './notify.js';
 
 const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/contact/', '/admin/'];
 const UA = 'Mozilla/5.0 (compatible; BleedingDebts316-SiteCheck/1.0; weekly link check)';
@@ -57,7 +54,13 @@ export const runChecks = async (env, origin = 'https://claude-coding.bleedingdeb
   const age = health.builtAt ? (Date.now() - Date.parse(health.builtAt)) / 864e5 : 0;
   if (age > 45) warnings.push(`Last update was ${Math.round(age)} days ago: ask Claude for the monthly update (libraries, dates, copyright year)`);
 
-  // 6) Admin key reminder
+  // 6) Ko-fi setup reminder (ticked off on the admin page)
+  if (env.WALL) {
+    const todo = (await env.WALL.get('todo', 'json')) ?? {};
+    if (!todo.kofi) warnings.push('Ko-fi: finish the setup (payments, €5 per coffee, thank-you message), then tick it off in the to-do box');
+  }
+
+  // 7) Admin key reminder
   if (!env.ADMIN_KEY) warnings.push('ADMIN_KEY is not set: you cannot post on the fan wall yet');
 
   const report = {
@@ -71,13 +74,11 @@ export const runChecks = async (env, origin = 'https://claude-coding.bleedingdeb
     const hist = (await env.WALL.get('report-history', 'json')) ?? [];
     await env.WALL.put('report-history', JSON.stringify([{ date: report.date, status: report.status }, ...hist].slice(0, 12)));
   }
-  if (weekly) {
-    let stats = { comments: 0, blocked: 0 };
-    if (env.WALL) { stats = (await env.WALL.get('stats', 'json')) ?? stats; await env.WALL.put('stats', JSON.stringify({ comments: 0, blocked: 0 })); }
-    const head = { ok: 'All good', warnings: 'Small things to look at', problems: 'Something needs fixing' }[report.status];
-    const lines = [`Pages ${report.pages}, profile links ${report.links}, Mr. D.O.M. ${report.dom}.`,
-      `Fan wall this week: ${stats.comments} comments, ${stats.blocked} blocked by Mr. D.O.M.`, ...problems, ...warnings];
-    await notify(env, `Weekly site check: ${head}`, lines.join('\n'), { priority: report.status === 'problems' ? 5 : report.status === 'warnings' ? 3 : 2, tags: report.status === 'ok' ? 'white_check_mark' : 'warning' });
+  if (weekly && env.WALL) {
+    // Keep last week's fan wall numbers with the report, then start counting again
+    report.lastWeek = (await env.WALL.get('stats', 'json')) ?? { comments: 0, blocked: 0 };
+    await env.WALL.put('report', JSON.stringify(report));
+    await env.WALL.put('stats', JSON.stringify({ comments: 0, blocked: 0 }));
   }
   return report;
 };

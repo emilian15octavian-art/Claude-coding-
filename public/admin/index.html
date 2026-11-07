@@ -19,18 +19,94 @@
     <p id="login-msg" role="status"></p>
   </section>
   <section id="panel" hidden>
+    <h2>To do</h2>
+    <div id="todo" class="post">
+      <label class="row"><input id="todo-kofi" type="checkbox"> <span><b>Ko-fi setup</b>: connect PayPal or Stripe, currency EUR, 1 coffee = €5, add your thank-you message.
+        <a href="https://ko-fi.com/settings" target="_blank" rel="noopener">Open Ko-fi settings</a></span></label>
+      <p class="muted small">Tick it when it is done. Until then the weekly check reminds you here.</p>
+    </div>
+
     <h2>Site health</h2>
     <div id="health" class="post"><p class="muted">Loading…</p></div>
     <button id="run-check" type="button" class="ghost">Run check now</button>
     <p id="check-msg" role="status"></p>
+
     <h2>New post</h2>
     <label for="text">Message</label>
-    <textarea id="text" maxlength="2000" rows="5"></textarea>
-    <label for="photo">Photo (optional)</label>
-    <input id="photo" type="file" accept="image/*">
-    <img id="preview" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden>
-    <button id="post" type="button">Post to the wall</button>
+    <textarea id="text" maxlength="2000" rows="4" placeholder="News, a thank-you, a behind-the-scenes story…"></textarea>
+
+    <div class="tabs" role="group" aria-label="Add to the post">
+      <button type="button" class="tab" data-tab="none" aria-pressed="true">Text only</button>
+      <button type="button" class="tab" data-tab="photo" aria-pressed="false">📷 Photo</button>
+      <button type="button" class="tab" data-tab="video" aria-pressed="false">🎬 Video (upload &amp; edit)</button>
+      <button type="button" class="tab" data-tab="link" aria-pressed="false">🔗 Reel link</button>
+    </div>
+
+    <div data-pane="photo" hidden>
+      <label for="photo">Photo</label>
+      <input id="photo" type="file" accept="image/*">
+      <img id="preview" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" hidden>
+    </div>
+
+    <div data-pane="link" hidden>
+      <label for="link">Link to a reel or video</label>
+      <input id="link" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/…">
+      <p class="muted small">Instagram reels and posts, TikTok, YouTube (also Shorts) and Facebook videos. Tip: in the app tap Share → Copy link, then paste it here.</p>
+    </div>
+
+    <div data-pane="video" hidden>
+      <label for="vfile">Video from your phone</label>
+      <input id="vfile" type="file" accept="video/*">
+      <div id="editor" class="editor" hidden>
+        <video id="vsrc" playsinline controls preload="metadata"></video>
+        <canvas id="vcanvas" hidden></canvas>
+        <div class="grid2">
+          <div class="field"><label for="v-start">Start</label> <output id="o-start" for="v-start">0.0 s</output><input id="v-start" type="range" min="0" max="0" step="0.1" value="0"></div>
+          <div class="field"><label for="v-end">End</label> <output id="o-end" for="v-end">0.0 s</output><input id="v-end" type="range" min="0" max="0" step="0.1" value="0"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="v-format">Format</label>
+            <select id="v-format">
+              <option value="original">Original</option>
+              <option value="9:16">Reel / Story 9:16</option>
+              <option value="1:1">Square 1:1</option>
+              <option value="4:5">Feed 4:5</option>
+              <option value="16:9">Wide 16:9</option>
+            </select></div>
+          <div class="field"><label for="v-pos">Crop position</label> <output id="o-pos" for="v-pos">centre</output><input id="v-pos" type="range" min="0" max="100" step="1" value="50"></div>
+        </div>
+        <label for="v-caption">Caption on the video (optional)</label>
+        <input id="v-caption" type="text" maxlength="80" placeholder="New single out now 🤘">
+        <div class="grid2">
+          <label class="row"><input id="v-logo" type="checkbox" checked> Band logo</label>
+          <label class="row"><input id="v-mute" type="checkbox"> Mute sound</label>
+        </div>
+        <label for="v-quality">Quality</label>
+          <select id="v-quality">
+            <option value="2500000">Standard (good for phones)</option>
+            <option value="5000000">High</option>
+            <option value="1200000">Small file</option>
+          </select>
+        <button id="v-render" type="button">Apply edits</button>
+        <progress id="v-progress" max="1" value="0" hidden></progress>
+        <p id="v-msg" role="status"></p>
+        <div id="v-result" hidden>
+          <video id="vout" playsinline controls></video>
+          <a id="v-download" class="btn-link" href="#" download>⬇️ Download the edited video (for Instagram / TikTok)</a>
+        </div>
+        <p class="muted small">Edits play the clip once in real time, so a 30-second clip takes about 30 seconds. Max 24 MB per video.</p>
+      </div>
+    </div>
+
+    <fieldset class="where">
+      <legend>Show it on</legend>
+      <label class="row"><input id="on-wall" type="checkbox" checked> Fan wall (home page)</label>
+      <label class="row"><input id="on-videos" type="checkbox"> Videos page (“Latest clips and reels”)</label>
+    </fieldset>
+    <button id="post" type="button">Post</button>
+    <progress id="post-progress" max="1" value="0" hidden></progress>
     <p id="post-msg" role="status"></p>
+
     <h2>Posts</h2>
     <div id="posts"></div>
   </section>

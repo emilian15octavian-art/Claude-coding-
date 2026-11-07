@@ -175,7 +175,9 @@
   },
   "videos": {
     "play": "Redă videoclipul: {title}",
-    "noVideos": "Videoclipurile vin în curând."
+    "noVideos": "Videoclipurile vin în curând.",
+    "latest": "Cele mai noi clipuri și reels",
+    "latestIntro": "Videoclipuri proaspete de la trupă și de pe rețelele noastre."
   },
   "shows": {
     "upcoming": "Concerte viitoare",
@@ -330,7 +332,10 @@
     "error": "Ceva n-a mers. Încearcă din nou peste puțin timp.",
     "thanks": "Mulțumim! Comentariul tău a apărut.",
     "react": "Reacționează cu",
-    "loading": "Se încarcă…"
+    "loading": "Se încarcă…",
+    "play": "Pornește videoclipul de pe {service}",
+    "openOn": "Deschide pe {service}",
+    "video": "Videoclip de la trupă"
   },
   "support": {
     "title": "Ține focul aprins",

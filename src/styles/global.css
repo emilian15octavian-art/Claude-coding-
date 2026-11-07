@@ -182,3 +182,19 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 @media print { .site-header, .site-footer, .lang-notice { display: none !important; } body { background: #fff; color: #000; } }
+
+/* Fan wall and Videos page: uploaded videos and click-to-load reels (src/scripts/wall-media.ts) */
+.media { position: relative; inline-size: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: #000; }
+.media.vertical { aspect-ratio: 9 / 16; max-inline-size: 22rem; margin-inline: auto; }
+.media video, .media iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; object-fit: contain; background: #000; }
+.media.facade { background: linear-gradient(135deg, #1a1a1a, #2a0b0c); }
+.media.facade[data-service='instagram'] { background: linear-gradient(135deg, #3b1d5a, #a3245b 55%, #e5383b); }
+.media.facade[data-service='tiktok'] { background: linear-gradient(135deg, #0b0b0b, #12343b 60%, #3b0f1c); }
+.media-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-s); padding: var(--space-m); border: 0; cursor: pointer; text-align: start; color: #fff; background: rgb(0 0 0 / 0.35); font: inherit; }
+.media-icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; flex: none; border-radius: 999px; background: #fff; color: #000; font-size: 1.3rem; padding-inline-start: 4px; transition: scale 0.2s var(--ease); }
+.media-play:hover .media-icon, .media-play:focus-visible .media-icon { scale: 1.08; box-shadow: 0 0 0 3px #e5383b; }
+.media-text { display: grid; gap: 0.15rem; }
+.media-label { font-weight: 800; }
+.media-note { font-size: var(--step--1); color: #d9d9d9; }
+.media-wrap { display: grid; gap: 0.4rem; }
+.media-link { font-size: var(--step--1); justify-self: start; }

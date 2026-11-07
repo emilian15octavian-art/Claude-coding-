@@ -12,8 +12,6 @@
   "ai": { "binding": "AI" },
   // Free logs (Cloudflare dashboard → Worker → Logs) to see errors when something goes wrong.
   "observability": { "enabled": true },
-  // Phone notifications (ntfy app → subscribe to this topic). Not secret-critical: it only receives alerts.
-  "vars": { "NTFY_TOPIC": "bd316-f9b2d3dcc2595d77" },
   // Weekly self-check, Mondays 06:17 UTC (worker/health.js). The ONLY scheduled job: keep it that way.
   "triggers": { "crons": ["17 6 * * 1"] },
   // Fan wall storage (free KV namespace "claude-coding-wall").

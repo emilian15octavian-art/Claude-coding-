@@ -175,7 +175,9 @@
   },
   "videos": {
     "play": "Reproducir vídeo: {title}",
-    "noVideos": "Los vídeos llegarán pronto."
+    "noVideos": "Los vídeos llegarán pronto.",
+    "latest": "Últimos clips y reels",
+    "latestIntro": "Los vídeos más recientes de la banda y de nuestras redes."
   },
   "shows": {
     "upcoming": "Próximos conciertos",
@@ -330,7 +332,10 @@
     "error": "Algo salió mal. Inténtalo de nuevo en un momento.",
     "thanks": "¡Gracias! Tu comentario ya está publicado.",
     "react": "Reaccionar con",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "play": "Reproducir el vídeo de {service}",
+    "openOn": "Abrir en {service}",
+    "video": "Vídeo de la banda"
   },
   "support": {
     "title": "Mantén vivo el fuego",

@@ -8,7 +8,7 @@ import { t } from '../i18n/t';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const k = ['empty', 'comments', 'write', 'name', 'comment', 'send', 'rules', 'rejected', 'slow', 'error', 'thanks', 'react', 'title'] as const;
-const msgs = Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)]));
+const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), play: t(lang, 'wall.play'), openOn: t(lang, 'wall.openOn'), video: t(lang, 'wall.video'), loadNote: t(lang, 'ui.loadExternal') };
 ---
 <section class="section container" aria-labelledby="wall-title">
   <h2 id="wall-title">{t(lang, 'wall.title')}</h2>
@@ -38,8 +38,9 @@ const msgs = Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)]));
 </style>
 
 <script>
+  import { mediaEl, type MediaPost, type MediaMsgs } from '../scripts/wall-media';
   type Comment = { id: string; name: string; text: string; date: string };
-  type Post = { id: string; date: string; text: string; image: string | null; reactions: Record<string, number>; comments: Comment[] };
+  type Post = MediaPost & { date: string; reactions: Record<string, number>; comments: Comment[] };
   const root = document.querySelector<HTMLElement>('[data-wall]');
   if (root) {
     const m = JSON.parse(root.dataset.msgs!) as Record<string, string>;
@@ -61,6 +62,8 @@ const msgs = Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)]));
         art.append(el('time', { class: 'post-date', datetime: post.date }, fmt(post.date)));
         if (post.text) art.append(el('p', { class: 'post-text' }, post.text));
         if (post.image) art.append(el('img', { class: 'post-img', src: post.image, alt: m.title, loading: 'lazy', decoding: 'async', width: '1280', height: '960' }));
+        const media = mediaEl(post, m as unknown as MediaMsgs);
+        if (media) art.append(media);
         const reacts = el('div', { class: 'reacts' });
         for (const [emoji, n] of Object.entries(post.reactions)) {
           const b = el('button', { type: 'button', class: 'react', 'aria-pressed': 'false', 'aria-label': `${m.react} ${emoji}` });

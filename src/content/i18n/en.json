@@ -175,7 +175,9 @@
   },
   "videos": {
     "play": "Play video: {title}",
-    "noVideos": "Videos are coming soon."
+    "noVideos": "Videos are coming soon.",
+    "latest": "Latest clips and reels",
+    "latestIntro": "Fresh videos from the band and our socials."
   },
   "shows": {
     "upcoming": "Upcoming shows",
@@ -330,7 +332,10 @@
     "error": "Something went wrong. Try again in a moment.",
     "thanks": "Thanks! Your comment is up.",
     "react": "React with",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "play": "Play the {service} video",
+    "openOn": "Open on {service}",
+    "video": "Video from the band"
   },
   "support": {
     "title": "Keep the fire burning",

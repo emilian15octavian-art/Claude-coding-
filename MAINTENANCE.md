@@ -20,12 +20,21 @@ It loads 13 pages, opens each band profile link once, tests the fan wall storage
 The result is shown at the top of the **admin page** (`/admin/` → *Site health*), with a ✅/🟡/🔴 history of the last weeks.
 You can also tap **Run check now** (at most once every 10 minutes).
 
-**Phone notifications (free, ntfy):** install the **ntfy** app (Android/iPhone) → **+** → subscribe to the topic `bd316-f9b2d3dcc2595d77`
-(server `ntfy.sh`). You get: the weekly check summary every Monday (loud if something is broken, with the fan wall
-stats: comments and comments blocked by Mr. D.O.M.), and a quiet ping when a fan comments. Notifications never contain
-fans' names or comment text. If the site has not been updated for 45 days, the weekly check reminds you.
-
 **Logs:** Cloudflare dashboard → Workers → claude-coding → **Logs** (free) shows errors if something misbehaves.
+
+**No phone alerts** (turned off on purpose): everything is shown on the admin page instead.
+**Ko-fi reminder:** the admin page has a *To do* box; the weekly check reminds you until Ko-fi is ticked off.
+
+## Posting videos and reels (admin page)
+
+- **🔗 Reel link:** in Instagram/TikTok/YouTube/Facebook tap *Share → Copy link*, paste it, post. Fans see a tap-to-play
+  card; nothing loads from that platform until they tap (privacy). Instagram reels and posts, TikTok videos, YouTube
+  (also Shorts) and Facebook videos/reels are accepted; any other link is refused.
+- **🎬 Video (upload & edit):** choose a video from the phone, then trim (start/end), pick a format (Reel 9:16, square,
+  feed 4:5, wide 16:9, original) and crop position, add a caption and the band logo, mute, choose quality and tap
+  *Apply edits*. *Download* saves the edited clip (MP4 on iPhone and recent Chrome) to post on Instagram/TikTok yourself.
+  Max 24 MB per video (about 1 minute at "Standard"); videos are stored free in Cloudflare KV and stream on iPhones.
+- **Show it on:** fan wall (home), Videos page (*Latest clips and reels*), or both. The newest 30 posts are kept.
 
 **Rules that keep the accounts safe:** at most one scheduled job, at most once a week; no automatic commits; no bots that
 search or crawl other websites on a timer; no CI pipelines on GitLab (there is no `.gitlab-ci.yml` on purpose).

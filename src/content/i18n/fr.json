@@ -175,7 +175,9 @@
   },
   "videos": {
     "play": "Lire la vidéo : {title}",
-    "noVideos": "Les vidéos arrivent bientôt."
+    "noVideos": "Les vidéos arrivent bientôt.",
+    "latest": "Derniers clips et reels",
+    "latestIntro": "Les vidéos les plus récentes du groupe et de nos réseaux."
   },
   "shows": {
     "upcoming": "Prochains concerts",
@@ -330,7 +332,10 @@
     "error": "Un problème est survenu. Réessayez dans un instant.",
     "thanks": "Merci ! Votre commentaire est en ligne.",
     "react": "Réagir avec",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "play": "Lire la vidéo {service}",
+    "openOn": "Ouvrir sur {service}",
+    "video": "Vidéo du groupe"
   },
   "support": {
     "title": "Entretenez la flamme",

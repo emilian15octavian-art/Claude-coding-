@@ -44,12 +44,12 @@ const CSP = {
   'script-src': ["'self'", ...scriptHashes, 'https://challenges.cloudflare.com', 'https://static.cloudflareinsights.com'],
   'style-src': ["'self'", ...styleHashes],
   'style-src-attr': ["'unsafe-inline'"], // Cloudflare Turnstile sets inline style attributes on its widget
-  'img-src': ["'self'", 'data:'],
+  'img-src': ["'self'", 'data:', 'blob:'], // blob: = previews in the admin video editor
   'font-src': ["'self'"],
   'connect-src': ["'self'", 'https://cloudflareinsights.com', 'https://challenges.cloudflare.com', 'https://api.web3forms.com'],
-  'frame-src': ['https://www.youtube-nocookie.com', 'https://open.spotify.com', 'https://bandcamp.com', 'https://w.soundcloud.com', 'https://challenges.cloudflare.com'],
+  'frame-src': ['https://www.youtube-nocookie.com', 'https://bandcamp.com', 'https://w.soundcloud.com', 'https://challenges.cloudflare.com', 'https://www.instagram.com', 'https://www.tiktok.com', 'https://www.facebook.com'],
   'form-action': ["'self'", 'https://*.sibforms.com', 'https://api.web3forms.com'],
-  'media-src': ["'self'"],
+  'media-src': ["'self'", 'blob:'],
   'manifest-src': ["'self'"],
   'worker-src': ["'self'"],
   'object-src': ["'none'"],
