@@ -43,6 +43,29 @@
       <p id="l-msg" role="status"></p>
     </div>
 
+    <h2>✝️ Cross 316 Studio (Facebook + Instagram)</h2>
+    <div class="post">
+      <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check Meta connection</button></div>
+      <p id="st-conn" class="small" role="status"></p>
+      <label for="st-text">Post text</label>
+      <textarea id="st-text" rows="4" maxlength="2200" placeholder="What do you want to say? (or tap ✍️ for captions)"></textarea>
+      <div class="row"><button id="st-cap" type="button" class="ghost">✍️ Write captions</button></div>
+      <label for="st-media">Photo or video</label>
+      <select id="st-media"><option value="">No media (Facebook text post)</option></select>
+      <input id="st-url" type="url" placeholder="…or paste a https link to a photo/video (MP4)">
+      <div class="grid2">
+        <div class="field"><label for="st-when">When</label><input id="st-when" type="datetime-local"></div>
+        <fieldset class="where"><legend>Where</legend>
+          <label class="row"><input id="st-fb" type="checkbox" checked> Facebook (exact time)</label>
+          <label class="row"><input id="st-ig" type="checkbox" checked> Instagram (next hive shift after the time)</label>
+        </fieldset>
+      </div>
+      <button id="st-add" type="button">📅 Schedule</button>
+      <p id="st-msg" role="status"></p>
+      <div id="st-list"></div>
+      <p class="small muted">Hive shifts in Bucharest time: about 04:17, 12:17 and 20:17. Instagram videos must be MP4.</p>
+    </div>
+
     <h2>📣 Press desk</h2>
     <div id="press" class="post"><p class="muted">The Press desk bot writes 3 pitches every week (radio, media, businesses). They appear here.</p></div>
 

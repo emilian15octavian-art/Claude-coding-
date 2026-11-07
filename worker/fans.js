@@ -228,6 +228,40 @@ export const fans = async (request, env, pathname) => {
       if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
       return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
     }
+    // ✝️ Cross 316 Studio: Meta connection check and the publishing queue
+    if (pathname === '/api/fans/admin/meta') {
+      const { metaInfo } = await import('./meta.js');
+      if (!env.META_PAGE_TOKEN) return json({ connected: false, error: 'META_PAGE_TOKEN is not set' });
+      try { return json({ connected: true, ...(await metaInfo(env)) }); } catch (e) { return json({ connected: false, error: String(e?.message || e).slice(0, 200) }); }
+    }
+    if (pathname === '/api/fans/admin/studio') {
+      let list = (await env.WALL.get('studio', 'json')) ?? [];
+      if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
+      if (body.add) {
+        const a = body.add;
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram'].includes(p));
+        const text = String(a.text || '').trim().slice(0, 2200);
+        const when = Date.parse(a.when);
+        let media = null;
+        try { if (a.media?.url) { const u = new URL(a.media.url); if (u.protocol === 'https:') media = { url: u.toString(), type: a.media.type === 'video' ? 'video' : 'image' }; } } catch { media = null; }
+        if (!platforms.length || !text || !when) return json({ error: 'Choose at least one platform, write the text and pick a time' }, 400);
+        if (platforms.includes('instagram') && !media) return json({ error: 'Instagram needs a photo or a video' }, 400);
+        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
+        // Facebook: schedule natively right away when the time is at least 12 minutes ahead (exact time on Facebook)
+        if (platforms.includes('facebook') && env.META_PAGE_TOKEN && when - Date.now() > 720000) {
+          try {
+            const { publishFacebook } = await import('./meta.js');
+            const r = await publishFacebook(env, item);
+            item.results.facebook = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), scheduled: true };
+          } catch (e) { item.results.facebook = { ok: false, error: String(e?.message || e).slice(0, 160), tries: 1 }; }
+        }
+        if (platforms.every((p) => item.results[p]?.ok)) item.status = 'published';
+        list.push(item);
+        await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+        return json({ ok: true, item, list });
+      }
+      return json({ list, connected: !!env.META_PAGE_TOKEN });
+    }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {
         const pb = body.playbook.trim().slice(0, 3000);

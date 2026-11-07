@@ -15,6 +15,7 @@
     const d = await (await api('/api/wall/admin/list', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     const box = $('posts');
     box.replaceChildren();
+    fillMedia(d.posts);
     if (!d.posts?.length) { box.append(el('p', 'No posts yet.', 'muted')); return; }
     for (const p of d.posts) {
       const card = el('article', null, 'post');
@@ -80,7 +81,7 @@
   const HIVE = [
     ['👑 Council', [['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
-    ['🔧 Workers', [['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔧 Workers', [['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
@@ -204,6 +205,51 @@
     const d = await r.json().catch(() => ({}));
     $('f-out').textContent = r.ok ? 'Added ✅' : d.error || 'Could not add.';
     if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
+  });
+
+  // ---------- ✝️ Cross 316 Studio ----------
+  $('st-check').addEventListener('click', async () => {
+    $('st-conn').textContent = 'Checking…';
+    const d = await (await api('/api/fans/admin/meta', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    $('st-conn').textContent = d.connected ? `✅ Connected: Facebook Page “${d.pageName}”${d.igUser ? ` + Instagram @${d.igUser}` : ' (⚠️ no Instagram account linked to the Page)'}` : `❌ Not connected: ${d.error || 'unknown error'}`;
+  });
+  const fillMedia = (posts) => {
+    const sel = $('st-media');
+    const keep = sel.value;
+    sel.replaceChildren(el('option', 'No media (Facebook text post)'));
+    sel.firstChild.value = '';
+    for (const p of posts || []) {
+      const m = p.video ? { url: location.origin + p.video.src, type: 'video' } : p.image ? { url: location.origin + p.image, type: 'image' } : null;
+      if (!m) continue;
+      const o = el('option', `${m.type === 'video' ? '🎬' : '📷'} ${(p.title || p.text || 'post').slice(0, 50)}`); o.value = JSON.stringify(m); sel.append(o);
+    }
+    sel.value = keep;
+  };
+  const loadStudio = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const box = $('st-list');
+    box.replaceChildren();
+    for (const it of (d.list || []).slice().reverse()) {
+      const row = el('div', null, 'bot');
+      const st = it.platforms.map((p) => `${p === 'facebook' ? 'FB' : 'IG'} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
+      row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
+      const del = el('button', 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
+      row.append(del); box.append(row);
+    }
+    return d;
+  };
+  $('st-cap').addEventListener('click', () => caption($('st-text').value.trim(), 'video / reel', $('caption-out'), $('st-cap')));
+  $('st-add').addEventListener('click', async () => {
+    let media = null;
+    if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) ? 'video' : 'image' };
+    else if ($('st-media').value) media = JSON.parse($('st-media').value);
+    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram'].filter(Boolean);
+    const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
+    $('st-msg').textContent = 'Scheduling…';
+    const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });
+    const d = await r.json().catch(() => ({}));
+    $('st-msg').textContent = r.ok ? 'Scheduled ✅' : d.error || 'Could not schedule.';
+    if (r.ok) { $('st-text').value = ''; $('st-url').value = ''; loadStudio(); }
   });
 
   // ---------- 📣 press desk + 🧰 profile kit ----------
@@ -340,7 +386,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

@@ -52,6 +52,7 @@ them immediately, at most every 10 minutes).
 | 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
 | 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
 | 🐝 Worker bee | does up to 2 writing jobs from the hive queue per shift (left by Claude or the band on the admin page) | 8 h |
+| 📮 Courier | publishes due Cross 316 Studio posts (Instagram, and Facebook posts too close to schedule natively), 1 per shift | 8 h |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
@@ -84,6 +85,14 @@ reactions, the Collaborate form and Mr. D.O.M. · word filter + AI safety model 
 MP4/MOV/WebM/JPEG · reel links built server-side from an allowlist · Ko-fi webhook verified by token · no e-mails from
 Ko-fi stored · weekly dependency vulnerability check (Updater) · daily scan for injected third-party code (Sentinel) ·
 daily end-to-end feature test (Tester) · every deploy blocked unless all checks and simulations pass.
+
+## ✝️ Cross 316 Studio (admin page)
+
+The band's own publisher for its Facebook Page and Instagram, through Meta's official Graph API with the Page key in
+the Cloudflare secret `META_PAGE_TOKEN`. Write the post (or ✍️ captions), pick a photo/video from the site or a https
+link, choose Facebook and/or Instagram and a time. Facebook is scheduled natively at the exact time; Instagram goes out
+with the Courier at the first hive shift after the time. Only posts the band queued are published (rules guard: only
+`worker/meta.js` may call Meta). If the Page key stops working, create a new one (Graph API Explorer → me/accounts).
 
 ## Capacity (many visitors at once)
 

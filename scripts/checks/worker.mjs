@@ -205,5 +205,38 @@ await t('hive jobs', async () => {
   ok((await e.WALL.get('handoff', 'json'))?.finishedJobs?.length === 1, 'The handoff report is missing finished jobs');
 });
 
+await t('studio', async () => {
+  const e = env(); e.META_PAGE_TOKEN = 'page-key';
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (!u.includes('graph.facebook.com')) return realFetch(u, o);
+    calls.push(u.replace(/access_token=[^&]+/, 'access_token=***').split('?')[0]);
+    if (u.includes('/me?')) return Response.json({ id: 'PAGE1', name: 'Bleeding debts 316', instagram_business_account: { id: 'IG1', username: 'd.i.p.8one.official' } });
+    if (u.endsWith('/IG1/media')) return Response.json({ id: 'CONT1' });
+    if (u.includes('/CONT1?')) return Response.json({ status_code: 'FINISHED' });
+    if (u.endsWith('/media_publish')) return Response.json({ id: 'IGPOST1' });
+    if (u.endsWith('/PAGE1/videos')) return Response.json({ id: 'FBVID1' });
+    return Response.json({ id: 'X' });
+  };
+  try {
+    let res = await F(e, '/api/fans/admin/meta', 'POST', '{}', admin);
+    const info = await res.json();
+    ok(info.connected && info.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
+    const soon = new Date(Date.now() + 864e5).toISOString();
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
+    const item = (await res.json()).item;
+    ok(item?.results?.facebook?.scheduled === true, 'Facebook is not scheduled natively at the exact time');
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'No media', platforms: ['instagram'], when: soon } }), admin);
+    ok(res.status === 400, 'An Instagram post without media is accepted');
+    const list = await e.WALL.get('studio', 'json'); list[0].when = new Date(Date.now() - 6e4).toISOString(); await e.WALL.put('studio', JSON.stringify(list));
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const c = await courier(e);
+    const after = (await e.WALL.get('studio', 'json'))[0];
+    ok(c.ok && after.status === 'published' && after.results.instagram?.id === 'IGPOST1', `The Courier does not publish due Instagram posts (${c.summary})`);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

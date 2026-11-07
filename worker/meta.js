@@ -1,0 +1,86 @@
+// Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
+// Meta's official Graph API with the Page key in the META_PAGE_TOKEN secret (never in code or chat).
+// Rules: only posts the band created or approved in the Studio (admin page) are published, only to the band's own
+// accounts. Facebook is scheduled natively at the exact time; Instagram is published by the Courier bot at the first
+// shift after the chosen time. Media must be public URLs (photos/videos hosted on this site, or https links).
+const GRAPH = 'https://graph.facebook.com/v21.0';
+
+const call = async (env, path, params = {}, method = 'GET') => {
+  const body = new URLSearchParams({ ...params, access_token: env.META_PAGE_TOKEN });
+  const url = method === 'GET' ? `${GRAPH}/${path}?${body}` : `${GRAPH}/${path}`;
+  const r = await fetch(url, { method, body: method === 'GET' ? undefined : body, signal: AbortSignal.timeout(20000) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error?.message || `Meta answered ${r.status}`);
+  return d;
+};
+
+// Who the key belongs to: the Page and its linked Instagram account (cached per server for an hour).
+let infoCache = { t: 0, info: null };
+export const metaInfo = async (env) => {
+  if (!env.META_PAGE_TOKEN) return null;
+  if (infoCache.info && Date.now() - infoCache.t < 36e5) return infoCache.info;
+  const d = await call(env, 'me', { fields: 'id,name,instagram_business_account{id,username}' });
+  const info = { pageId: d.id, pageName: d.name, igId: d.instagram_business_account?.id || null, igUser: d.instagram_business_account?.username || null };
+  infoCache = { t: Date.now(), info };
+  return info;
+};
+
+const isVideo = (m) => m?.type === 'video';
+
+// Facebook Page: text (+ link), photo or video; scheduled natively when the time is at least 12 minutes away.
+export const publishFacebook = async (env, item) => {
+  const info = await metaInfo(env);
+  const text = item.captions?.facebook || item.text;
+  const when = Math.floor(Date.parse(item.when) / 1000);
+  const sched = when - Date.now() / 1000 > 720 ? { published: 'false', scheduled_publish_time: String(when) } : {};
+  if (isVideo(item.media)) return call(env, `${info.pageId}/videos`, { file_url: item.media.url, description: text, ...sched }, 'POST');
+  if (item.media?.url) return call(env, `${info.pageId}/photos`, { url: item.media.url, caption: text, ...sched }, 'POST');
+  return call(env, `${info.pageId}/feed`, { message: text, ...(item.link ? { link: item.link } : {}), ...sched }, 'POST');
+};
+
+// Instagram: photo post or Reel (video). Instagram has no native scheduling in the API, so this runs when due.
+export const publishInstagram = async (env, item) => {
+  const info = await metaInfo(env);
+  if (!info.igId) throw new Error('No Instagram professional account is linked to the Facebook Page');
+  if (!item.media?.url) throw new Error('Instagram needs a photo or a video');
+  const caption = item.captions?.instagram || item.text;
+  const media = await call(env, `${info.igId}/media`, isVideo(item.media)
+    ? { media_type: 'REELS', video_url: item.media.url, caption, share_to_feed: 'true' }
+    : { image_url: item.media.url, caption }, 'POST');
+  // Videos are processed by Instagram first: wait until ready (up to about 2 minutes)
+  for (let i = 0; i < 12 && isVideo(item.media); i++) {
+    const s = await call(env, media.id, { fields: 'status_code' });
+    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'ERROR') throw new Error('Instagram could not process the video');
+    await new Promise((res) => setTimeout(res, 10000));
+  }
+  return call(env, `${info.igId}/media_publish`, { creation_id: media.id }, 'POST');
+};
+
+// 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
+// too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
+export const courier = async (env) => {
+  if (!env.META_PAGE_TOKEN) return { ok: true, summary: 'Meta is not connected: skipped' };
+  const list = (await env.WALL.get('studio', 'json')) ?? [];
+  const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok)).slice(0, 1);
+  if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };
+  let fails = 0;
+  for (const item of due) {
+    item.results ??= {};
+    for (const p of item.platforms) {
+      if (item.results[p]?.ok) continue;
+      try {
+        const r = p === 'instagram' ? await publishInstagram(env, item) : await publishFacebook(env, item);
+        item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
+      } catch (e) {
+        fails++;
+        item.results[p] = { ok: false, error: String(e?.message || e).slice(0, 160), at: new Date().toISOString(), tries: (item.results[p]?.tries ?? 0) + 1 };
+      }
+    }
+    const allDone = item.platforms.every((p) => item.results[p]?.ok);
+    const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
+    item.status = allDone ? 'published' : gaveUp ? 'failed' : 'queued';
+  }
+  await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+  return { ok: !fails, summary: fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.length} Studio post(s)` };
+};

@@ -27,7 +27,7 @@ if (BUDGET > 45) r.error(`worker/bots.js BUDGET is ${BUDGET} requests per shift 
 const team = [...botsSrc.matchAll(/\['(\w+)', (\d+), (\d+), (true|false)\]/g)].map(([, name, cd, cost, ext]) => ({ name, cd: +cd, cost: +cost, ext: ext === 'true' }));
 for (const b of team) {
   if (b.cd < 8) r.error(`Bot ${b.name} has a ${b.cd}-hour cooldown`, 'Cooldowns are at least 8 hours.');
-  if (b.ext && b.cd < 168 && b.name !== 'herald') r.error(`Bot ${b.name} visits other websites every ${b.cd} hours`, 'Bots that touch other websites rest at least 168 hours (a week).');
+  if (b.ext && b.cd < 168 && !['herald', 'courier'].includes(b.name)) r.error(`Bot ${b.name} visits other websites every ${b.cd} hours`, 'Bots that touch other websites rest at least 168 hours (a week).');
   if (b.cost > BUDGET) r.error(`Bot ${b.name} costs more than a whole shift`, 'Lower its requests.');
 }
 
@@ -41,10 +41,12 @@ const worker = fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWit
 for (const [f, src] of worker) {
   if (/\bsetInterval\s*\(/.test(src)) r.error(`worker/${f} uses setInterval`, 'No timers: work runs on requests or in the one weekly job.');
   const posting = src.match(/graph\.(facebook|instagram)\.com|api\.(twitter|x)\.com|open\.tiktokapis\.com|business-api\.tiktok\.com|api\.linkedin\.com/);
-  if (posting) r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
+  // The one exception: worker/meta.js, the Studio publisher, which only publishes posts the band approved in the Studio
+  if (posting && f !== 'meta.js') r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
 }
 const bots = botsSrc;
 if (!/User-Agent': UA/.test(bots) || !/const UA = '[^']*https?:\/\//.test(bots)) r.error('worker/bots.js: bots must send a User-Agent with the site address', 'Keep `const UA = \'…(+https://…)\'` and send it on every request.');
 
+if (/fetch\([^)]*graph\.facebook\.com/.test(read('worker/bots.js'))) r.error('Bots call Meta directly', 'Only worker/meta.js (Studio items approved by the band) may publish.');
 r.note(`Schedule: ${crons.join(', ') || 'none'}. Bot team: ${team.length} bots, max ${BUDGET} requests per shift; ${team.filter((b) => b.ext).length} touch other websites (weekly or rarer, except the IndexNow herald).`);
 r.finish();
