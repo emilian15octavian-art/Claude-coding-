@@ -6,13 +6,13 @@ ready for Instagram Reels, TikTok, YouTube Shorts and the Cross 316 Studio.
 Formats (the text appears in beats, like the popular templates):
   pov        "POV: <text>"                         countdown  "<N> DAYS" + text
   nobody     "Nobody:" / "Me: <text>"               tellme     "Tell me you're <x> without telling me"
-  lyric      a quote card with a lyric line          rate       "Rate this riff 1-10 👇"
+  lyric      a quote card with a lyric line          rate       "Rate this riff 1-10 👇"          drop       hook text, then a second line exactly on the drop (--at)
 Usage:
   python3 scripts/tools/make-reel.py --photo IMG --format pov --text "..." [--text2 "..."] [--audio SONG --start 45]
          [--seconds 9] --out reel.mp4
 The photo slowly zooms (Ken Burns), the logo sits at the bottom, a dark gradient keeps text readable.
 """
-import argparse, subprocess, tempfile, os, textwrap
+import argparse, subprocess, tempfile, os, textwrap, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 W, H = 1080, 1920
@@ -24,6 +24,8 @@ def card(lines, size=86, font=BOLD, box=True, y=None):
     """A transparent 1080x1920 layer with centred text lines (white, black box behind each line, like Reels captions)."""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); f = ImageFont.truetype(font, size)
     wrapped = []
+    # The caption font has no emoji: drop them on screen (they stay in the post caption)
+    lines = [re.sub(r'[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F\u200D]', '', ln).strip() for ln in lines]
     for ln in lines:
         wrapped += textwrap.wrap(ln, width=max(8, int(1500 / size))) or ['']
     lh = int(size * 1.25); total = lh * len(wrapped); y0 = y if y is not None else int(H * 0.30 - total / 2)
@@ -33,6 +35,8 @@ def card(lines, size=86, font=BOLD, box=True, y=None):
         d.text((x, yy), ln, font=f, fill=(255, 255, 255, 255))
     return im
 
+AT = 3.0  # when the second line appears in the 'drop' format (set with --at, e.g. the song's drop)
+
 def beats(fmt, text, text2):
     if fmt == 'pov': return [(0, ['POV:']), (0.6, ['POV:', text])]
     if fmt == 'nobody': return [(0, ['Nobody:']), (1.2, ['Nobody:', '', f'Me: {text}'])]
@@ -40,6 +44,7 @@ def beats(fmt, text, text2):
     if fmt == 'tellme': return [(0, [f"Tell me you're {text}"]), (1.4, [f"Tell me you're {text}", 'without telling me'])]
     if fmt == 'lyric': return [(0.3, [f'“{text}”']), (2.5, [f'“{text}”', '', f'— {text2}' if text2 else ''])]
     if fmt == 'rate': return [(0, [text]), (2.0, [text, '', 'Rate it 1-10 👇'])]
+    if fmt == 'drop': return [(0, [text]), (AT, [text2])]
     return [(0, [text])]
 
 def main():
@@ -47,11 +52,14 @@ def main():
     a.add_argument('--photo', required=True); a.add_argument('--format', default='pov'); a.add_argument('--text', default='')
     a.add_argument('--text2', default=''); a.add_argument('--audio'); a.add_argument('--start', type=float, default=0)
     a.add_argument('--seconds', type=float, default=9); a.add_argument('--out', required=True)
+    a.add_argument('--at', type=float, default=3.0)
     o = a.parse_args()
+    global AT; AT = o.at
     tmp = tempfile.mkdtemp()
     # Background: photo cover-cropped to 9:16 with a soft blurred fill, dark gradient at top and bottom
     src = Image.open(o.photo).convert('RGB'); sw, sh = src.size
-    s = max(W * 1.15 / sw, H * 1.15 / sh)  # 15% margin for the slow zoom; bg = src.resize((int(sw * s), int(sh * s)), Image.LANCZOS)
+    # 15% margin for the slow zoom
+    s = max(W * 1.15 / sw, H * 1.15 / sh); bg = src.resize((int(sw * s), int(sh * s)), Image.LANCZOS)
     bx, by = (bg.width - int(W * 1.15)) // 2, int((bg.height - int(H * 1.15)) * 0.3)
     bg = bg.crop((bx, by, bx + int(W * 1.15), by + int(H * 1.15)))
     grad = Image.new('L', (1, bg.height)); gp = grad.load()

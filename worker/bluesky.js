@@ -36,8 +36,10 @@ export const publishBluesky = async (env, item) => {
     facets.push({ index: { byteStart: start, byteEnd: start + enc.encode(m[0]).length }, features: [{ $type: 'app.bsky.richtext.facet#link', uri: m[0].startsWith('http') ? m[0] : `https://${m[0]}` }] });
   }
   if (facets.length) record.facets = facets;
-  if (item.media?.url && item.media.type === 'image') {
-    const img = await fetch(item.media.url, { signal: AbortSignal.timeout(20000) });
+  // Bluesky gets a photo: the post's photo, or the Reel's poster photo for video posts
+  const photoUrl = item.media?.type === 'image' ? item.media.url : item.poster;
+  if (photoUrl) {
+    const img = await fetch(photoUrl, { signal: AbortSignal.timeout(20000) });
     const bytes = new Uint8Array(await img.arrayBuffer());
     if (bytes.length > 950000) throw new Error('Photo too large for Bluesky (max ~1 MB)');
     const up = await xrpc('com.atproto.repo.uploadBlob', null, s.accessJwt, { bytes, type: img.headers.get('Content-Type') || 'image/jpeg' });
