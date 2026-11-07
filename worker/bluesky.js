@@ -40,7 +40,15 @@ export const publishBluesky = async (env, item) => {
   const raw = item.media?.type === 'image' ? item.media.url : item.poster;
   const photoUrl = raw ? new URL(raw, 'https://claude-coding.bleedingdebts316.workers.dev').toString() : raw; // relative links work too
   if (photoUrl) {
-    const img = await fetch(photoUrl, { signal: AbortSignal.timeout(20000) });
+    // A Worker cannot fetch its own workers.dev address: read our own files straight from the assets/KV instead
+    const u = new URL(photoUrl);
+    let img;
+    if (u.hostname === 'claude-coding.bleedingdebts316.workers.dev') {
+      const mid = u.pathname.match(/^\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
+      if (mid) { const { value, metadata } = await env.WALL.getWithMetadata(`smedia:${mid}`, 'arrayBuffer'); img = new Response(value, { status: value ? 200 : 404, headers: { 'Content-Type': metadata?.type || 'image/jpeg' } }); }
+      else img = await env.ASSETS.fetch(new Request(photoUrl));
+    } else img = await fetch(photoUrl, { signal: AbortSignal.timeout(20000) });
+    if (!img.ok || !/^image\//.test(img.headers.get('Content-Type') || '')) throw new Error(`The photo could not be loaded (${img.status} ${img.headers.get('Content-Type') || ''})`);
     const bytes = new Uint8Array(await img.arrayBuffer());
     if (bytes.length > 950000) throw new Error('Photo too large for Bluesky (max ~1 MB)');
     const up = await xrpc('com.atproto.repo.uploadBlob', null, s.accessJwt, { bytes, type: img.headers.get('Content-Type') || 'image/jpeg' });
