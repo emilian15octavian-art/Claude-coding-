@@ -864,7 +864,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
     const due = !paused && (force || now - last >= (rest - 0.5) * 36e5); // half an hour of slack so 8-hour bots never skip
     return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
-  }).filter((q) => q.due).sort((x, y) => (y.urgent - x.urgent) || (y.overdue - x.overdue));
+  }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
   for (const { name, cost, rest } of queue) {
     if (spent + cost > BUDGET) continue; // over budget: this bot waits for the next shift
     spent += cost;

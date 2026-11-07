@@ -176,6 +176,7 @@ await t('bot team', async () => {
   try { health = JSON.parse(fs.readFileSync(path.join(dist, 'health.json'), 'utf8')); } catch { /* not built */ }
   const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e), health, runChecks, force: true, deps: { wall, fans, qrRedirect: index.qrRedirect } });
   ok(out.spent <= BUDGET, `A bot shift spent ${out.spent} requests (budget ${BUDGET})`);
+  ok(out.results.courier, 'The Courier (publishing) was skipped in a full shift');
   const crashed = Object.entries(out.results).filter(([, v]) => /^Error|Paused/.test(v.summary)).map(([k]) => k);
   ok(!crashed.length, `Bots crashed: ${crashed.join(', ')}`);
   ok(out.results.tester?.ok !== false, `The Tester bot found broken features: ${out.results.tester?.summary}`);
