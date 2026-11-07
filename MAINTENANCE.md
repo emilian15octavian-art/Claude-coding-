@@ -51,6 +51,7 @@ them immediately, at most every 10 minutes).
 | 🧪 Tester | every live feature end to end, no outside requests | 24 h |
 | 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
 | 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
+| 🐝 Worker bee | does up to 2 writing jobs from the hive queue per shift (left by Claude or the band on the admin page) | 8 h |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
@@ -59,6 +60,10 @@ of its usual rest, never under 8 hours, never for bots that visit other websites
 rests up to twice as long; problems run first in each shift, then the most overdue. **Circuit breaker:** a bot that
 crashes 3 times in a row pauses itself for 7 days and shows in the red banner. The 40-request budget per shift and the
 rules guard never change.
+
+**Hive jobs and the handoff:** Claude (before resting) or the band leaves writing jobs in the hive queue; the Worker
+bee completes them shift by shift. After every shift the hive writes a **handoff report** (what needs attention, the
+Council's moves, finished jobs) that Claude reads at the start of the next session (Cloudflare KV key `handoff`).
 
 **The Playbook** (admin page): one living set of writing rules that every writer bot follows (captions, plans,
 pitches, thank-yous, e-mails, the Council). Edit it freely; the Prompt coach proposes one improvement a week.

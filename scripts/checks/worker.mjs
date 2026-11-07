@@ -195,5 +195,15 @@ await t('purifier', async () => {
   ok((await e.WALL.get('founders', 'json')).length === 1, 'The Purifier touched the founders');
 });
 
+await t('hive jobs', async () => {
+  const e = env();
+  await F(e, '/api/fans/admin/hive', 'POST', JSON.stringify({ add: 'Write one caption for the launch', lang: 'en' }), admin);
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'workerBee').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+  await runBots(e, 'https://x', {});
+  const tasks = await e.WALL.get('hive-tasks', 'json');
+  ok(tasks[0]?.status === 'done' && tasks[0].result, 'The Worker bee does not complete hive jobs');
+  ok((await e.WALL.get('handoff', 'json'))?.finishedJobs?.length === 1, 'The handoff report is missing finished jobs');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

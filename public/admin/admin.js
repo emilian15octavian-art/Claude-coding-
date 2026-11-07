@@ -80,7 +80,7 @@
   const HIVE = [
     ['👑 Council', [['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
-    ['🔧 Workers', [['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔧 Workers', [['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
@@ -239,6 +239,22 @@
   $('kit-copy-short').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-short').textContent); $('kit-copy-short').textContent = '✓ Copied'; } catch { /* */ } });
   $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
 
+  // ---------- 🐝 hive jobs ----------
+  const loadHive = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/hive', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const box = $('hj-list');
+    box.replaceChildren();
+    for (const job of (d.tasks || []).slice().reverse()) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `${job.status === 'done' ? '✅' : '⏳'} ${job.prompt}`), el('small', `${job.by === 'band' ? 'you' : 'Claude'} · ${new Date(job.date).toLocaleString()}${job.done ? ` · done ${new Date(job.done).toLocaleString()}` : ' · waiting for the next shift'}`, 'muted'));
+      if (job.result) { row.append(el('pre', job.result, 'caption'), copyBtn(() => job.result)); }
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadHive({ remove: job.id }));
+      row.append(del);
+      box.append(row);
+    }
+  };
+  $('hj-add').addEventListener('click', async () => { await loadHive({ add: $('hj-text').value, lang: $('hj-lang').value }); $('hj-text').value = ''; });
+
   // ---------- 📘 Playbook ----------
   const loadPlaybook = async (body = {}) => {
     const d = await (await api('/api/fans/admin/playbook', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
@@ -324,7 +340,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

@@ -218,6 +218,16 @@ export const fans = async (request, env, pathname) => {
       const target = clean(body.target, 80) || 'there';
       return json({ draft: await outreach(env, { kind: String(body.kind || 'artist').slice(0, 40), target, notes: String(body.notes || '').slice(0, 600), lang: String(body.lang || 'en').slice(0, 2) }) });
     }
+    // 🐝 Hive task queue: add writing jobs for the Worker bee, read results and the handoff report
+    if (pathname === '/api/fans/admin/hive') {
+      let tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+      if (typeof body.add === 'string' && body.add.trim().length > 5) {
+        tasks.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, prompt: body.add.trim().slice(0, 800), lang: String(body.lang || 'en').slice(0, 2), status: 'pending', date: new Date().toISOString(), by: 'band' });
+        await env.WALL.put('hive-tasks', JSON.stringify(tasks.slice(-60)));
+      }
+      if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
+      return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
+    }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {
         const pb = body.playbook.trim().slice(0, 3000);

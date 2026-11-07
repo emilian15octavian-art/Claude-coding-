@@ -456,6 +456,49 @@ const promptCoach = async (env, results) => {
   return { ok: true, summary: tip ? 'One Playbook improvement suggested (apply it on the admin page)' : 'No suggestion this week', tip };
 };
 
+// 🐝 Worker bee (every shift, up to 2 AI requests): completes writing jobs left in the hive's task queue by Claude or
+// the band (captions, newsletter drafts, pitches, post ideas), following the Playbook. Drafts only, never sent.
+const workerBee = async (env) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+  const todo = tasks.filter((x) => x.status === 'pending').slice(0, 2);
+  if (!todo.length) return { ok: true, summary: `Queue empty (${tasks.filter((x) => x.status === 'done').length} job(s) done so far)` };
+  const pb = await playbook(env);
+  for (const job of todo) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+        messages: [
+          { role: 'system', content: `PLAYBOOK (always follow):\n${pb}\n\nYou are the writing team of Bleeding Debts 316, an independent Christian metal band from Romania (two guys, no label). Complete the job exactly as asked. Plain text, no markdown. Never invent facts, dates, numbers or prices beyond what the job gives you.` },
+          { role: 'user', content: `Language: ${job.lang || 'en'}. JOB: ${job.prompt}` },
+        ],
+        max_tokens: 600, temperature: 0.7,
+      });
+      job.result = String(out?.response ?? '').trim().slice(0, 4000);
+      job.status = job.result ? 'done' : 'pending';
+      job.done = new Date().toISOString();
+    } catch { /* stays pending for the next shift */ }
+  }
+  await env.WALL.put('hive-tasks', JSON.stringify(tasks.slice(-60)));
+  return { ok: true, summary: `Finished ${todo.filter((x) => x.status === 'done').length} job(s); ${tasks.filter((x) => x.status === 'pending').length} still waiting` };
+};
+
+// 📨 Handoff (end of every shift, no requests): one short report for Claude and the band: what needs attention, the
+// Council's moves and finished jobs. Claude reads it at the start of a session and acts on it.
+const handoff = async (env, results) => {
+  const attention = Object.entries(results).filter(([, v]) => v.ok === false).map(([k, v]) => `${k}: ${String(v.summary).slice(0, 160)}`);
+  const tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+  const report = {
+    date: new Date().toISOString(),
+    attention,
+    council: results.consul?.plan || null,
+    coachTip: results.promptCoach?.tip || null,
+    finishedJobs: tasks.filter((x) => x.status === 'done').slice(-10).map((x) => ({ id: x.id, prompt: x.prompt.slice(0, 80), done: x.done })),
+    waitingJobs: tasks.filter((x) => x.status === 'pending').length,
+  };
+  await env.WALL.put('handoff', JSON.stringify(report));
+  return report;
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -470,7 +513,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
-  ['promptCoach', 168, 1, false],
+  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -487,7 +530,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
@@ -524,6 +567,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
       };
     }
   }
+  await handoff(env, results);
   const out = { date: new Date().toISOString(), spent, results };
   await env.WALL.put('bots', JSON.stringify(out));
   return out;

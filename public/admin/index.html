@@ -106,6 +106,15 @@
       <p id="council-msg" role="status"></p>
     </div>
 
+    <h2>🐝 Hive jobs</h2>
+    <div class="post">
+      <p class="small muted">Leave writing jobs for the hive (captions, newsletter drafts, pitches, post ideas). The Worker bee does up to 2 per shift, every 8 hours, following the Playbook. Claude leaves jobs here too.</p>
+      <label for="hj-text">New job</label>
+      <textarea id="hj-text" rows="3" maxlength="800" placeholder="Write 3 Instagram captions for the launch week, each with a different hook."></textarea>
+      <div class="row"><select id="hj-lang"><option value="en">English</option><option value="ro">Română</option></select><button id="hj-add" type="button" class="ghost">Add job</button></div>
+      <div id="hj-list"></div>
+    </div>
+
     <h2>📘 Playbook (how every writer bot writes)</h2>
     <div class="post">
       <p class="small muted">The rules all writer bots follow: captions, plans, pitches, thank-yous, e-mails and the Council. Edit freely; the Prompt coach suggests one improvement each week.</p>
