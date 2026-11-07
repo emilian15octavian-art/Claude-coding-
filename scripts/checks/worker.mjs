@@ -66,7 +66,7 @@ const admin = { Authorization: 'Bearer secret-key-123' };
 const { wall } = await import(path.join(root, 'worker/wall.js'));
 const { fans } = await import(path.join(root, 'worker/fans.js'));
 const index = await import(path.join(root, 'worker/index.js'));
-const { runBots, TEAM, BUDGET } = await import(path.join(root, 'worker/bots.js'));
+const { runBots, TEAM, BUDGET, pickEmail } = await import(path.join(root, 'worker/bots.js'));
 const { runChecks } = await import(path.join(root, 'worker/health.js'));
 const W = (e, url, method, body, h) => wall(req(url, method, body, h), e, new URL(`https://x${url}`).pathname, { domChat: (rq) => index.domChat(rq, e), fans, qrRedirect: index.qrRedirect });
 const F = (e, url, method, body, h) => fans(req(url, method, body, h), e, new URL(`https://x${url}`).pathname);
@@ -203,6 +203,42 @@ await t('hive jobs', async () => {
   const tasks = await e.WALL.get('hive-tasks', 'json');
   ok(tasks[0]?.status === 'done' && tasks[0].result, 'The Worker bee does not complete hive jobs');
   ok((await e.WALL.get('handoff', 'json'))?.finishedJobs?.length === 1, 'The handoff report is missing finished jobs');
+});
+
+await t('opportunity division', async () => {
+  const e = env();
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o) => {
+    u = String(u);
+    if (u.includes('api.deezer.com/search/playlist')) return Response.json({ data: [{ title: 'Heavy Worship', link: 'https://www.deezer.com/playlist/1', nb_tracks: 40, user: { id: 9, name: 'Ana' } }, { title: 'Tiny', link: 'https://www.deezer.com/playlist/2', nb_tracks: 3, user: { id: 8, name: 'X' } }, { title: 'Bad', link: 'https://open.spotify.com/playlist/3', nb_tracks: 50, user: { id: 7, name: 'Y' } }] });
+    if (u.includes('api.mixcloud.com')) return Response.json({ data: [{ name: 'Metal Hour', url: 'https://www.mixcloud.com/dj/metal-hour/', user: { name: 'DJ Iron', url: 'https://www.mixcloud.com/dj/' } }] });
+    if (u.endsWith('/robots.txt')) return new Response(u.includes('ever-metal') ? 'User-agent: *\nDisallow: /' : 'User-agent: *\nAllow: /');
+    if (u.includes('archaicmetallurgy')) return new Response('<p>Promos: reviews [at] archaicmetallurgy.com or logo@x.png</p>');
+    if (u.includes('searchPosts')) return Response.json({ posts: [{ uri: 'at://did:plc:z/app.bsky.feed.post/abc', author: { handle: 'zine.bsky.social', displayName: 'Zine' }, record: { text: 'Submissions open for metal bands!' } }] });
+    return realFetch(u, o);
+  };
+  try {
+    await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => !['playlistScout', 'djScout', 'socialScout', 'oppDesk', 'contactFinder'].includes(n)).map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const out = await runBots(e, 'https://x', {});
+    const opps = await e.WALL.get('opps', 'json');
+    ok(opps.some((o) => o.kind === 'playlist' && o.who === 'Ana'), 'The Playlist scout found nothing');
+    ok(!opps.some((o) => /spotify/.test(o.url)) && !opps.some((o) => o.title === 'Tiny'), 'Spotify links or tiny playlists got into Opportunities');
+    ok(opps.some((o) => o.kind === 'dj') && opps.some((o) => o.kind === 'open call'), 'The DJ or Social scout found nothing');
+    ok(opps.some((o) => o.kind === 'funding') && !opps.some((o) => o.kind === 'contest'), 'Funding seeds missing (or live contests seeded)');
+    ok(opps.filter((o) => o.draft).length === 3, `The Opportunity desk should draft 3 pitches (${out.results.oppDesk?.summary})`);
+    ok(opps.find((o) => o.title === 'Archaic Metallurgy')?.email === 'reviews@archaicmetallurgy.com' || opps.filter((o) => o.contactTried).length === 3, 'The Contact finder does not read published submission addresses');
+    ok(pickEmail('<a>logo@2x.png</a> info@site.ro, submissions (at) site.ro', 'www.site.ro') === 'submissions@site.ro', 'pickEmail does not prefer submission addresses');
+    ok(!opps.find((o) => o.title === 'Ever Metal')?.email, 'The Contact finder ignored robots.txt');
+    ok(opps.find((o) => o.title === 'DOC Radio')?.email === 'hello@docradio.org', 'Research e-mails missing');
+    const id = opps.find((o) => o.kind === 'dj').id;
+    const res = await F(e, '/api/fans/admin/opps', 'POST', JSON.stringify({ id, status: 'pitched' }), admin);
+    ok((await res.json()).opps.find((o) => o.id === id)?.status === 'pitched', 'Marking a lead as pitched does not work');
+    const ck = await (await F(e, '/api/fans/admin/opps', 'POST', JSON.stringify({ id, closer: true }), admin)).json();
+    ok(ck.opps.find((o) => o.id === id)?.closer?.length > 20, 'The Closer kit is not written');
+    ok((await F(e, '/api/fans/admin/opps', 'POST', '{}', {})).status === 401, 'Opportunities are not behind the admin key');
+    const n = opps.length; await runBots(e, 'https://x', { force: true });
+    ok((await e.WALL.get('opps', 'json')).length === n, 'Scouts add duplicate leads');
+  } finally { globalThis.fetch = realFetch; }
 });
 
 await t('studio', async () => {

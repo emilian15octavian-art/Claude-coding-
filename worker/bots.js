@@ -636,8 +636,165 @@ const foreman = async (env) => {
   const todo = [];
   if (waiting) todo.push(`${waiting} Collaborate message(s) to answer (drafts ready)`);
   if (unsent) todo.push(`${unsent} founder thank-you(s) to send`);
+  const mails = ((await env.WALL.get('opps', 'json')) ?? []).filter((o) => (o.status === 'new' && o.draft) || (o.status === 'pitched' && o.followDraft)).length;
+  if (mails) notes.push(`${mails} pitch mail(s) ready in 🎯 Opportunities (tap 📧 to send)`);
   if (gaps.length && !auto) todo.push(`${gaps.length} day(s) without a post in the next week (turn Autopilot on or schedule)`);
   return { ok: !todo.length, summary: [notes.join('; '), todo.length ? `For you: ${todo.join(' · ')}` : 'Every task is covered', gaps.length && auto ? `Showrunner will fill ${gaps.length} open day(s)` : ''].filter(Boolean).join(' · ') };
+};
+
+// ---------- 🎯 Opportunity division: playlists, DJs, radio shows, curators, open calls ----------
+// Scouts look outside once a week through free, official public APIs (no logins, no scraping, no Spotify, as the
+// band asked). They only COLLECT leads into KV "opps"; the Opportunity desk drafts a human pitch and a person sends it.
+// Never automatic messages, never paid streams or fake plays (those break every platform's rules).
+const oppKey = (url) => String(url).toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+export const addOpps = async (env, items) => {
+  const list = (await env.WALL.get('opps', 'json')) ?? [];
+  const have = new Set(list.map((o) => oppKey(o.url)));
+  let added = 0;
+  for (const it of items) {
+    if (!it?.url || /spotify/i.test(it.url) || have.has(oppKey(it.url))) continue;
+    have.add(oppKey(it.url)); added++;
+    list.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, status: 'new', found: new Date().toISOString(), ...it, title: String(it.title || '').slice(0, 140), why: String(it.why || '').slice(0, 300) });
+  }
+  // Keep the pipeline small: everything you worked on, plus the newest leads
+  const keep = list.filter((o) => o.status !== 'new').concat(list.filter((o) => o.status === 'new').slice(-200));
+  await env.WALL.put('opps', JSON.stringify(keep.slice(-400)));
+  return added;
+};
+export const OPP_QUERIES = ['christian metal', 'christian rock', 'metalcore', 'nu metal', 'alternative metal', 'worship rock', 'romanian rock', 'post hardcore', 'christian hardcore', 'gothic rock'];
+const weekQueries = (n) => { const w = Math.floor(Date.now() / 6048e5); return [...Array(n)].map((_, i) => OPP_QUERIES[(w * n + i) % OPP_QUERIES.length]); };
+// 🎧 Playlist scout: public Deezer playlists in our genres, made by real listeners/curators (Deezer's public API, no key)
+const playlistScout = async (env) => {
+  const items = [];
+  for (const q of weekQueries(3)) {
+    try {
+      for (const p of (await getJson(`https://api.deezer.com/search/playlist?q=${encodeURIComponent(q)}&limit=25`))?.data ?? []) {
+        if ((p.nb_tracks ?? 0) < 15 || /deezer/i.test(p.user?.name ?? '')) continue; // active, independent curators only
+        items.push({ kind: 'playlist', platform: 'Deezer', title: p.title, url: p.link, who: p.user?.name, contact: p.user?.id ? `https://www.deezer.com/profile/${p.user.id}` : '', why: `${p.nb_tracks} tracks, "${q}"` });
+        if (items.length >= 12) break;
+      }
+    } catch { /* next week */ }
+  }
+  const added = await addOpps(env, items);
+  return { ok: true, summary: added ? `${added} new playlist(s) in our genres: see 🎯 Opportunities` : 'No new playlists this week' };
+};
+// 🎚️ DJ scout: radio shows and DJ mixes on Mixcloud that play our genres (Mixcloud's public API, no key)
+const djScout = async (env) => {
+  const items = []; const seenDj = new Set();
+  for (const q of weekQueries(3)) {
+    try {
+      for (const c of (await getJson(`https://api.mixcloud.com/search/?q=${encodeURIComponent(q)}&type=cloudcast&limit=20`))?.data ?? []) {
+        const dj = c.user?.url; if (!dj || seenDj.has(dj)) continue; seenDj.add(dj);
+        items.push({ kind: 'dj', platform: 'Mixcloud', title: `${c.user.name}: ${c.name}`, url: dj, who: c.user.name, why: `Plays "${q}" shows/mixes` });
+        if (items.length >= 10) break;
+      }
+    } catch { /* next week */ }
+  }
+  const added = await addOpps(env, items);
+  return { ok: true, summary: added ? `${added} new DJ/radio show(s) to pitch: see 🎯 Opportunities` : 'No new DJs this week' };
+};
+// 📡 Social scout: public Bluesky posts where curators, zines and radio hosts announce open submissions
+const socialScout = async (env) => {
+  const items = [];
+  const qs = ['"submissions open" metal', '"playlist submissions" rock', '"send me your music" metal', '"christian metal" playlist'];
+  const w = Math.floor(Date.now() / 6048e5);
+  for (const q of [0, 1, 2].map((i) => qs[(w + i) % qs.length])) {
+    try {
+      for (const p of (await getJson(`https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&limit=15&sort=latest`))?.posts ?? []) {
+        const h = p.author?.handle; const rkey = String(p.uri || '').split('/').pop();
+        if (!h || same(h.split('.')[0]) || !rkey) continue;
+        const text = String(p.record?.text || '').replace(/\s+/g, ' ');
+        items.push({ kind: 'open call', platform: 'Bluesky', title: `${p.author.displayName || h}: ${text.slice(0, 90)}`, url: `https://bsky.app/profile/${h}/post/${rkey}`, who: h, why: `Post matching ${q}` });
+        if (items.length >= 10) break;
+      }
+    } catch { /* Bluesky search may need a login some weeks: fine */ }
+  }
+  const added = await addOpps(env, items);
+  return { ok: true, summary: added ? `${added} open call(s) for submissions: see 🎯 Opportunities` : 'No new open calls this week' };
+};
+// 📇 Contact finder (weekly): for leads with a website, reads ONLY the page the outlet itself published (contact or
+// submission page) and keeps a published e-mail address meant for music submissions, with its source. Respects
+// robots.txt, never social profiles, never bought or scraped lists, never personal addresses guessed.
+const pageText = async (url) => {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(12000), redirect: 'follow' });
+  return r.ok ? (await r.text()).slice(0, 300000) : '';
+};
+export const pickEmail = (html, host) => {
+  const found = [...new Set((String(html).replace(/&#64;|\s*\[at\]\s*|\s*\(at\)\s*/gi, '@').match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi) ?? []).map((x) => x.toLowerCase()))]
+    .filter((x) => !/\.(png|jpe?g|gif|webp|svg)$/.test(x) && !/noreply|no-reply|example\.|sentry|wixpress|privacy|gdpr|abuse|webmaster/.test(x));
+  const score = (x) => (/(submi|music|airplay|promo|radio|press|demo|review|playlist|booking)/.test(x) ? 3 : 0) + (host && x.endsWith(host.replace(/^www\./, '')) ? 2 : 0) + (/^(info|contact|hello|editor)/.test(x) ? 1 : 0);
+  return found.sort((a, b) => score(b) - score(a))[0] || '';
+};
+const contactFinder = async (env) => {
+  const list = (await env.WALL.get('opps', 'json')) ?? [];
+  const todo = list.filter((o) => !o.email && !o.contactTried && o.status !== 'no' && /^https:\/\//.test(o.url) && !/deezer|mixcloud|bsky\.app|bandcamp\.com|submithub|groover|songtradr|pond5|ko-fi|youtube|google|workers\.dev/.test(o.url)).slice(0, 3);
+  let got = 0;
+  for (const o of todo) {
+    o.contactTried = new Date().toISOString();
+    try {
+      const u = new URL(o.url);
+      const robots = await pageText(`${u.origin}/robots.txt`).catch(() => '');
+      const star = robots.split(/user-agent:\s*\*/i)[1]?.split(/user-agent:/i)[0] ?? '';
+      if (/disallow:\s*\/\s*$/im.test(star)) continue; // the site asks bots to stay out: respect it
+      const email = pickEmail(await pageText(o.url), u.hostname);
+      if (email) { o.email = email; o.emailSource = o.url; got++; }
+    } catch { /* site down: try another lead next week */ }
+  }
+  if (todo.length) await env.WALL.put('opps', JSON.stringify(list));
+  return { ok: true, summary: todo.length ? `Checked ${todo.length} outlet page(s), found ${got} published submission address(es)` : 'No leads to check this week' };
+};
+// Evergreen leads from the research (products/research/growth-resources.md): added once, worked through over time
+export const OPP_SEEDS = [
+  ['radio', 'TheBlast.FM (Christian rock/metal radio)', 'https://www.theblast.fm/home/criteria-for-adding-music-to-theblast-fm/', 'Email airplay@theblast.fm with a link to one song, no attachments', 'airplay@theblast.fm'],
+  ['radio', 'DOC Radio', 'https://www.docradio.org/christian-bands-and-artists-links.html', 'Email songs + bio (+ ISRC) to hello@docradio.org', 'hello@docradio.org'],
+  ['radio', 'Dead To Self Radio', 'https://deadtoselfradio.com/about_d2s.php', '24/7 Christian rock and metal, supports independents'],
+  ['radio', 'Solid Rock Radio', 'https://solidrockradio.org/about-us', 'Plays emerging independent artists'],
+  ['radio', 'ChristianHardRock.Net', 'https://christianhardrock.net/about.php', 'Christian hard rock and metal channel'],
+  ['radio', 'Pariah Rocks indie airplay', 'https://pariahrocks.com/indie', 'Indie airplay form'],
+  ['radio', 'Radio Barikada (Romania)', 'mailto:contact@radiobarikada.ro', 'Romanian online rock radio', 'contact@radiobarikada.ro'],
+  ['media', 'Metal Insider "Amplified"', 'https://metalinsider.net/columns/metal-insider-wants-your-band-to-get-amplified', 'Bio, photo, links to tips@metalinsider.com', 'tips@metalinsider.com'],
+  ['media', 'Heaven\'s Metal Magazine compilation', 'https://heavensmetalmagazine.com/?p=17966', 'Open call for heavy Christian tracks'],
+  ['media', 'Archaic Metallurgy', 'https://www.archaicmetallurgy.com/contact.php', 'Reviews every release received'],
+  ['media', 'Ever Metal', 'https://www.ever-metal.com/contact-me/', 'Email submissions'],
+  ['playlist', 'Bandcamp editorial pitch', 'https://get.bandcamp.help/en/articles/15263205-how-can-i-be-featured-on-bandcamp', 'Pitch a private pre-release about 2 months ahead (needs Bandcamp)'],
+  ['playlist', 'SubmitHub (free standard credits)', 'https://www.submithub.com', 'Blogs, YouTube channels, playlists; SoundCloud/YouTube links'],
+  ['playlist', 'Groover metal curators', 'https://groover.co/en/influencer/list/tags/metal/4/', 'About €2 per curator, reply guaranteed in 7 days'],
+  // Funding the band can do from home with what already exists (no travel, no live contests for now)
+  ['funding', 'Songtradr (sync licensing, free, non-exclusive)', 'https://www.songtradr.com', 'Upload existing songs + instrumentals; earns when used in videos, ads, games'],
+  ['funding', 'Pond5 music contributor (free, non-exclusive)', 'https://www.pond5.com', 'Sell existing tracks as stock music'],
+  ['funding', 'Bandcamp artist account', 'https://bandcamp.com/artists', 'Sell songs, the wallpaper pack and later The Debt Book; Bandcamp Fridays'],
+  ['funding', 'Ko-fi shop + memberships', 'https://ko-fi.com/manage/shop', 'Sell the wallpaper pack and monthly founder memberships (PayPal works)'],
+  ['funding', 'YouTube Partner Program', 'https://support.google.com/youtube/answer/72851', 'Shorts + videos toward monetisation, fan funding (Super Thanks)'],
+  ['funding', 'AFCN music projects (online project)', 'https://www.afcn-proiecte.ro', 'Fund an online project (album, app, videos); needs an asociație partner'],
+  ['funding', 'Sponsors: Christian and music brands', 'https://claude-coding.bleedingdebts316.workers.dev/en/collaborate/', 'Pitch small sponsors for the 10 Dec launch (gear, strings, faith brands)'],
+];
+// 🎯 Opportunity desk (weekly, AI): drafts 2 human pitches for the best new leads, flags deadlines. You send them.
+const oppDesk = async (env) => {
+  if (!(await env.WALL.get('opps-seeded'))) {
+    await addOpps(env, OPP_SEEDS.map(([kind, title, url, why, email]) => ({ kind, platform: 'research', title, url, why, ...(email ? { email } : {}) })));
+    await env.WALL.put('opps-seeded', '1');
+  }
+  const list = (await env.WALL.get('opps', 'json')) ?? [];
+  const order = ['funding', 'grant', 'radio', 'open call', 'playlist', 'dj', 'media'];
+  const next = list.filter((o) => o.status === 'new' && !o.draft).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)).slice(0, 3);
+  if (next.length && env.AI) {
+    const { outreach } = await import('./fans.js');
+    for (const o of next) {
+      const ask = { playlist: 'ask them to consider one song for their playlist (offer the private link, thank them either way)', dj: 'ask the DJ/host to consider one song for a show and offer a short station ID or interview', radio: 'ask for airplay consideration of one song and offer a short interview', 'open call': 'answer their open call for submissions with one song', media: 'pitch the story for a feature or review', funding: 'a short, honest sponsor or partnership ask with value first (reach on Facebook/Instagram/Bluesky, the 10 December launch, our own app); if it is a platform sign-up, write the 2-line artist bio to use there instead', grant: 'ask a short question about eligibility for a duo' }[o.kind] || 'one clear ask';
+      try { o.draft = await outreach(env, { kind: `${o.kind} pitch on ${o.platform}`, target: o.who || o.title, notes: `${ask}. Context: ${o.title}. ${o.why}. Use YouTube, Bandcamp, SoundCloud or website links only, never Spotify. Launch of our own app and site: 10 December 2026.`, lang: 'en' }); } catch { /* next week */ }
+    }
+  }
+  // One polite follow-up 10 days after you pitched (never more than one: no nagging)
+  const due = list.filter((o) => o.status === 'pitched' && o.followUp && !o.followDraft && Date.parse(o.followUp) <= Date.now()).slice(0, 2);
+  if (due.length && env.AI) {
+    const { outreach } = await import('./fans.js');
+    for (const o of due) { try { o.followDraft = await outreach(env, { kind: `one short, friendly follow-up to an earlier ${o.kind} pitch (they did not answer yet; no pressure, thank them for their time, it is fine if it is not a fit)`, target: o.who || o.title, notes: o.title, lang: 'en' }); } catch { /* tomorrow */ } }
+  }
+  if (next.length || due.length) await env.WALL.put('opps', JSON.stringify(list));
+  const fresh = list.filter((o) => o.status === 'new').length;
+  const pitched = list.filter((o) => o.status === 'pitched').length;
+  const won = list.filter((o) => o.status === 'won').length;
+  return { ok: true, summary: `📬 ${list.filter((o) => o.draft && o.status === 'new').length + list.filter((o) => o.followDraft && o.status === 'pitched').length} mail(s) ready to send (one tap each) · ${fresh} lead(s) waiting · ${pitched} pitched · ${won} won 🎉` };
 };
 
 // ---------- the shift scheduler: the hive ----------
@@ -655,6 +812,7 @@ export const TEAM = [
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
+  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -672,6 +830,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.

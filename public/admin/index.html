@@ -134,6 +134,25 @@
       <p id="council-msg" role="status"></p>
     </div>
 
+    <h2>🎯 Opportunities (playlists, DJs, radio, funding)</h2>
+    <div class="post">
+      <p class="small muted">The 🎯 Opportunity division finds leads every week: listener playlists (Deezer), DJs and radio shows (Mixcloud), open calls for submissions (Bluesky), plus Christian radio, media and funding you can do from home. Every day the desk writes up to 3 ready mails (address, subject, text, links) and one polite follow-up after 10 days; the 📇 Contact finder adds addresses outlets publish for submissions. You send each with one tap on 📧 (no automatic messages, never Spotify, never paid plays). Mark what happened so the team learns.</p>
+      <div class="row"><select id="op-filter"><option value="new">To do</option><option value="pitched">Pitched</option><option value="won">Won 🎉</option><option value="no">Not a fit</option><option value="">All</option></select>
+      <select id="op-kind"><option value="">Every kind</option><option value="funding">💶 Funding</option><option value="playlist">🎧 Playlists</option><option value="dj">🎚️ DJs</option><option value="radio">📻 Radio</option><option value="open call">📡 Open calls</option><option value="media">📰 Media</option></select></div>
+      <div id="op-list"></div>
+      <details><summary>📬 Mail templates (8)</summary>
+        <label for="op-tpl">Template</label><select id="op-tpl"></select>
+        <label for="op-tpl-text">Fill the [brackets], keep every claim true</label><textarea id="op-tpl-text" rows="12"></textarea>
+        <div class="row"><button id="op-tpl-copy" type="button" class="ghost">📋 Copy</button><button id="op-tpl-mail" type="button" class="ghost">📧 Open in my mail app</button></div>
+      </details>
+      <details><summary>Add a lead yourself</summary>
+        <label for="op-title">Name</label><input id="op-title" type="text" maxlength="140">
+        <label for="op-url">Link</label><input id="op-url" type="url" placeholder="https://">
+        <label for="op-email">E-mail (if they publish one)</label><input id="op-email" type="email">
+        <button id="op-add" type="button" class="ghost">Add</button>
+      </details>
+    </div>
+
     <h2>🐝 Hive jobs</h2>
     <div class="post">
       <p class="small muted">Leave writing jobs for the hive (captions, newsletter drafts, pitches, post ideas). The Worker bee does up to 2 per shift, every 8 hours, following the Playbook. Claude leaves jobs here too.</p>

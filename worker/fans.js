@@ -66,6 +66,24 @@ export const thankYou = async (env, { name, message, amount, currency }) => {
 
 const weatherCache = new Map();
 // ✍️ Outreach / reply writer (on demand). Drafts only: the band reads, edits and sends from their own e-mail.
+// 🤝 Closer kit: a call/DM script for a HUMAN to use (Hormozi's CLOSER framework + honest objection answers).
+// It is a coaching sheet, not a robot caller: AI voices on calls, pretending to be human, or dodging spam/AI
+// filters is illegal or banned in most places (EU AI Act transparency, US FCC robocall rules) and burns the band's name.
+export const closerKit = async (env, o) => {
+  const fallback = `CLOSER for ${o.who || o.title}\nC – Clarify why we're talking: "[their goal: great songs for their listeners / sponsors that fit]"\nL – Label the problem: "Sounds like you get lots of generic submissions…"\nO – Overview their past: "What worked for you before?"\nS – Sell the outcome: a fresh, clean, heavy song their audience can't find elsewhere + our community sharing it\nE – Explain concerns: listen for "not a fit", "no time", "no budget"\nR – Reinforce: thank them, confirm the next step and date\n\nObjections:\n• "Not our style" → "Totally fair. Is there a show or list of yours where heavier songs fit?"\n• "No time" → "One song, 3 minutes, link below. No reply needed if it's a no."\n• "No budget" (sponsors) → "We can start with product only, and send you the numbers after launch."`;
+  if (!env.AI) return fallback;
+  try {
+    const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+      messages: [
+        { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou coach Mr. D.I.P. (Bleeding Debts 316, Christian metal duo from Romania, no label, day jobs; own free app and site launching 10 December 2026) for a short phone call, voice note or DM that HE does himself. Use Alex Hormozi's CLOSER framework (Clarify, Label, Overview, Sell the vacation, Explain away concerns, Reinforce), plus Chris Voss style labels and calibrated "how/what" questions. Value first, one ask, honest: no pressure tactics, no fake scarcity, no invented numbers. Output: 1) a 3-line opener, 2) CLOSER steps with one line each, 3) the 3 most likely objections with an honest answer each, 4) the exact next step to agree. Max 220 words.` },
+        { role: 'user', content: `Lead: ${o.title}. Type: ${o.kind} on ${o.platform}. Who: ${o.who || 'unknown'}. Notes: ${o.why || ''}` },
+      ],
+      max_tokens: 420, temperature: 0.6,
+    });
+    const t = String(out?.response ?? '').trim();
+    return t.length > 80 ? t : fallback;
+  } catch { return fallback; }
+};
 export const outreach = async (env, { kind, target, notes, lang }) => {
   const fallback = `Hi ${target},\n\nwe're Bleeding Debts 316, two guys from Romania making honest Christian metal after our day jobs, no label. We came across your work and felt we're on the same road.\n\nWould you be open to a short chat about doing something together? No pressure, just two projects helping each other grow.\n\nThanks for reading,\nMr. D.I.P. & RUSH\nhttps://claude-coding.bleedingdebts316.workers.dev`;
   if (!env.AI) return fallback;
@@ -266,6 +284,19 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
       return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
+    }
+    // 🎯 Opportunities: leads from the playlist/DJ/social scouts and the research; you pitch, then mark the result
+    if (pathname === '/api/fans/admin/opps') {
+      const { addOpps } = await import('./bots.js');
+      if (body.add?.url) await addOpps(env, [{ kind: String(body.add.kind || 'playlist').slice(0, 20), platform: 'you', title: clean(body.add.title, 140) || body.add.url, url: String(body.add.url).slice(0, 400), why: clean(body.add.why, 300), ...(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(body.add.email || '') ? { email: String(body.add.email).slice(0, 120) } : {}) }]);
+      let list = (await env.WALL.get('opps', 'json')) ?? [];
+      const o = list.find((x) => x.id === body.id);
+      if (o && ['new', 'pitched', 'won', 'no'].includes(body.status)) { o.status = body.status; o.updated = new Date().toISOString(); if (body.status === 'pitched') o.followUp = new Date(Date.now() + 10 * 864e5).toISOString(); }
+      if (o && body.pitch) { const { outreach: write } = await import('./fans.js'); o.draft = await write(env, { kind: `${o.kind} pitch on ${o.platform}`, target: o.who || o.title, notes: `${o.title}. ${o.why}. One clear ask. Never Spotify links. Our own app and site launch on 10 December 2026.`, lang: String(body.lang || 'en').slice(0, 2) }); }
+      if (o && body.closer) o.closer = await closerKit(env, o);
+      if (body.remove) list = list.filter((x) => x.id !== body.remove);
+      if (o || body.remove) await env.WALL.put('opps', JSON.stringify(list));
+      return json({ opps: list.slice().reverse() });
     }
     // ✝️ Cross 316 Studio: Meta connection check and the publishing queue
     if (pathname === '/api/fans/admin/meta') {

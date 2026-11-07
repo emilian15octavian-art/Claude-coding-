@@ -84,6 +84,7 @@
     ['🔧 Workers', [['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
+    ['🎯 Opportunity division', [['playlistScout', '🎧 Playlist scout', 'listener playlists in our genres on Deezer (weekly)'], ['djScout', '🎚️ DJ scout', 'DJs and radio shows on Mixcloud (weekly)'], ['socialScout', '📡 Social scout', 'open calls for submissions on Bluesky (weekly)'], ['oppDesk', '🎯 Opportunity desk', 'up to 3 ready mails a day + one follow-up after 10 days (daily)'], ['contactFinder', '📇 Contact finder', 'published submission e-mails from outlets\' own pages (weekly)']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
   ];
   const BOTS = HIVE.flatMap(([, bots]) => bots);
@@ -316,6 +317,66 @@
   $('kit-copy-short').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-short').textContent); $('kit-copy-short').textContent = '✓ Copied'; } catch { /* */ } });
   $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
 
+  // ---------- 🎯 opportunities ----------
+  const OP_ICON = { funding: '💶', playlist: '🎧', dj: '🎚️', radio: '📻', 'open call': '📡', media: '📰', grant: '🏛️', contest: '🏆' };
+  let opCache = [];
+  const showOpps = () => {
+    const box = $('op-list'); box.replaceChildren();
+    const st = $('op-filter').value, kind = $('op-kind').value;
+    const rows = opCache.filter((o) => (!st || o.status === st) && (!kind || o.kind === kind)).slice(0, 40);
+    if (!rows.length) { box.append(el('p', 'Nothing here yet: the scouts report every week.', 'muted')); return; }
+    for (const o of rows) {
+      const row = el('div', null, 'bot');
+      const a = el('a', `${OP_ICON[o.kind] || '•'} ${o.title}`); a.href = o.url; a.target = '_blank'; a.rel = 'noopener';
+      row.append(a, el('small', `${o.platform}${o.who ? ` · ${o.who}` : ''} · ${o.why || ''}`, 'muted'));
+      if (o.email) row.append(el('small', `📇 ${o.email}${o.emailSource ? ' (published on their site)' : ''}`));
+      const mailBtn = (text) => {
+        const m = String(text).match(/^\s*Subject:\s*(.+)\n+([\s\S]*)$/i);
+        const a2 = el('a', `📧 Send${o.email ? ` to ${o.email}` : ''}`, 'button');
+        a2.href = `mailto:${o.email || ''}?subject=${encodeURIComponent(m ? m[1].trim() : 'Bleeding Debts 316')}&body=${encodeURIComponent(m ? m[2].trim() : text)}`;
+        a2.addEventListener('click', () => { if (o.status === 'new') setTimeout(() => loadOpps({ id: o.id, status: 'pitched' }), 1500); });
+        return a2;
+      };
+      if (o.draft && o.status === 'new') row.append(el('pre', o.draft, 'caption'), copyBtn(() => o.draft), mailBtn(o.draft));
+      if (o.followDraft && o.status === 'pitched') row.append(el('b', '↩︎ Follow-up ready (10 days, sent once):'), el('pre', o.followDraft, 'caption'), copyBtn(() => o.followDraft), mailBtn(o.followDraft));
+      const btns = el('div', null, 'row');
+      const b = (label, body) => { const x = el('button', label, 'ghost'); x.type = 'button'; x.addEventListener('click', async () => { x.disabled = true; await loadOpps({ id: o.id, ...body }); }); btns.append(x); };
+      if (o.closer) row.append(el('b', '🤝 Closer kit (for your call, voice note or DM):'), el('pre', o.closer, 'caption'), copyBtn(() => o.closer));
+      b(o.draft ? '✍️ New draft' : '✍️ Draft pitch', { pitch: true });
+      b('🤝 Closer kit', { closer: true });
+      if (o.status !== 'pitched') b('📨 Pitched', { status: 'pitched' });
+      if (o.status !== 'won') b('🎉 Won', { status: 'won' });
+      if (o.status !== 'no') b('✖ Not a fit', { status: 'no' });
+      row.append(btns); box.append(row);
+    }
+  };
+  const loadOpps = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/opps', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    opCache = d.opps || []; showOpps();
+  };
+  // 📬 Mail templates: fill the [brackets], keep it true, one song link, never attachments
+  const SITE = 'https://claude-coding.bleedingdebts316.workers.dev';
+  const SIGN = `Mr. D.I.P. & RUSH\nBleeding Debts 316 (Romania)\n${SITE}/en/\nPress kit: ${SITE}/en/press/`;
+  const TEMPLATES = {
+    'Playlist curator': `Subject: [Song] for [playlist name]?\n\nHi [name],\n\nI'm Mr. D.I.P. from Bleeding Debts 316, two guys from Romania making Christian metal after our day jobs, no label. I've been listening to [playlist name] and [a song on it] is why I'm writing: I think [song] could sit well next to it.\n\nListen (private link): [YouTube/Bandcamp/SoundCloud link]\n\nIf it's not a fit, no worries at all, and thanks for curating.\n\n${SIGN}`,
+    'Radio airplay': `Subject: Airplay submission: Bleeding Debts 316 – [Song]\n\nHi [name / team],\n\nWe're Bleeding Debts 316, an independent Christian metal duo from Romania. We'd love [station/show] to consider [song] for airplay.\n\nSong: [link]  ·  Length: [m:ss]  ·  Clean lyrics: yes  ·  ISRC: [code]\nWhat it's about: [one honest line]\n\nHappy to record a short station ID or do an interview in English or Romanian.\n\nThank you for supporting independent artists,\n${SIGN}`,
+    'DJ / show host': `Subject: A heavy one for [show name]\n\nHi [name],\n\nCaught your [show/mix] "[title]" and loved [specific moment]. We're Bleeding Debts 316 from Romania; [song] is [genre] with a hopeful heart.\n\nDownload/stream: [link]\n\nIf you play it, we'll share your show with our community (The Debt Collectors). Either way, thanks for the music.\n\n${SIGN}`,
+    'Blog / magazine / podcast': `Subject: Story pitch: two guys, day jobs, no label, our own app\n\nHi [name],\n\nI read your piece on [article] and thought our story might fit [outlet]. Bleeding Debts 316 is two guys from Romania writing Christian metal after work, no label, and on 10 December we launch our own free app and site in 8 languages, with a fan community called The Debt Collectors.\n\nNew song: [link]\nPress kit, photos, bio: ${SITE}/en/press/\n\nWe can offer an exclusive interview or an acoustic clip. Thanks for reading!\n\n${SIGN}`,
+    'Sponsor / brand (remote)': `Subject: Small partnership idea for our 10 December launch\n\nHi [name],\n\nWe're Bleeding Debts 316, a Christian metal duo from Romania. On 10 December we launch our own free app and site in 8 languages. We already love [their product] and wondered if a small partnership could work: we'd feature you in our launch posts (Facebook, Instagram, Bluesky), on the site's Collaborate page and in a Reel, in exchange for [gear/product/a small sponsorship].\n\nNo pressure: if the timing isn't right, thanks for reading.\n\n${SIGN}`,
+    'Sync / licensing': `Subject: Licensing: heavy, hopeful tracks with instrumentals\n\nHi [name],\n\nWe're Bleeding Debts 316 (Romania). We own 100% of our masters and publishing and have [number] tracks with instrumental versions, suited to [trailers/games/sports/fitness].\n\nListen: [link]\n\nWe're flexible on fair terms and can deliver stems quickly.\n\n${SIGN}`,
+    'Follow-up (once, after 10 days)': `Subject: Re: [original subject]\n\nHi [name],\n\njust a gentle nudge in case my note about [song] got buried. Totally fine if it's not a fit, thank you for your time either way.\n\n${SIGN}`,
+    'Thank you (they said yes)': `Subject: Thank you!\n\nHi [name],\n\nthank you so much for [adding/playing/featuring] [song]. It means a lot to two guys doing this after work. We've shared it with our community. If there's ever anything we can do for you, just say.\n\n${SIGN}`,
+  };
+  const tsel = $('op-tpl');
+  Object.keys(TEMPLATES).forEach((k) => { const opt = el('option', k); opt.value = k; tsel.append(opt); });
+  const showTpl = () => { $('op-tpl-text').value = TEMPLATES[tsel.value] || ''; };
+  tsel.addEventListener('change', showTpl); showTpl();
+  $('op-tpl-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('op-tpl-text').value); $('op-tpl-copy').textContent = '✓ Copied'; } catch { /* */ } });
+  $('op-tpl-mail').addEventListener('click', () => { const m = $('op-tpl-text').value.match(/^\s*Subject:\s*(.+)\n+([\s\S]*)$/i); location.href = `mailto:?subject=${encodeURIComponent(m ? m[1] : '')}&body=${encodeURIComponent(m ? m[2] : $('op-tpl-text').value)}`; });
+  $('op-filter').addEventListener('change', showOpps);
+  $('op-kind').addEventListener('change', showOpps);
+  $('op-add').addEventListener('click', async () => { await loadOpps({ add: { title: $('op-title').value, url: $('op-url').value, email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = ''; });
+
   // ---------- 🐝 hive jobs ----------
   const loadHive = async (body = {}) => {
     const d = await (await api('/api/fans/admin/hive', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
@@ -444,7 +505,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio(); loadHookRule(); loadKb();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio(); loadHookRule(); loadKb(); loadOpps();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';
