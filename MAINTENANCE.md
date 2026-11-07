@@ -29,6 +29,13 @@ You can also tap **Run check now** (at most once every 10 minutes).
 **No phone alerts** (turned off on purpose): everything is shown on the admin page instead.
 **Ko-fi reminder:** the admin page has a *To do* box; the weekly check reminds you until Ko-fi is ticked off.
 
+## QR code (Press page → QR code)
+
+The code encodes `<site>/qr` (short = big dots = fast scans); the Worker sends each visitor to the Links page in their
+phone's language. Files in `public/press/`: PNG, PNG with logo, SVG (print) and an A4 PDF (poster + 12 stickers of 5 cm),
+all black on white with the standard 4-module border. Already printed codes never need to change. If the website address
+ever changes, run `node scripts/tools/make-qr.mjs` (it regenerates and the old /qr keeps working while the old address exists).
+
 ## Posting videos and reels (admin page)
 
 - **🔗 Reel link:** in Instagram/TikTok/YouTube/Facebook tap *Share → Copy link*, paste it, post. Fans see a tap-to-play

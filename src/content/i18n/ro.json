@@ -262,7 +262,16 @@
     "stagePlot": "Stage plot (PDF)",
     "quotes": "Citate din presă",
     "contact": "Contact presă și booking",
-    "facts": "Fișă informativă"
+    "facts": "Fișă informativă",
+    "qrTitle": "Cod QR",
+    "qrIntro": "Scanează-l, distribuie-l, tipărește-l. Deschide toate linkurile noastre, în limba telefonului care îl scanează.",
+    "qrPng": "PNG pentru telefon și rețele",
+    "qrLogo": "PNG cu logo",
+    "qrSvg": "SVG pentru tipar (orice mărime)",
+    "qrPdf": "Coală de tipărit (PDF): afiș + 12 autocolante",
+    "qrShare": "Distribuie codul QR",
+    "qrTip": "Sfaturi de tipar: minimum 2 × 2 cm; pentru afișe, cam 1 cm de cod la 10 cm distanță de scanare. Păstrează-l negru pe alb, cu marginea albă din jur.",
+    "qrAlt": "Codul QR al site-ului Bleeding Debts 316"
   },
   "newsletter": {
     "emailLabel": "Adresă de e-mail",

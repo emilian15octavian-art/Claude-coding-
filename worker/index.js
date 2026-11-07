@@ -2,6 +2,7 @@
 // wrangler.jsonc → assets.run_worker_first; everything else is served straight from dist/.
 //  - /google…html : Google's verification file (Cloudflare would otherwise redirect "/file.html" → "/file")
 //  - /api/dom     : Mr. D.O.M. 🐒, the band's monkey assistant (Cloudflare Workers AI, free daily allowance)
+//  - /qr          : the printed QR code's address: opens the Links page in the visitor's language
 //  - /api/wall…   : fan wall (band posts, fan reactions and moderated comments; see wall.js)
 import { wall } from './wall.js';
 import { runChecks } from './health.js';
@@ -116,12 +117,29 @@ const domChat = async (request, env) => {
   return json({ reply, source: 'faq', unknown: unknownDefault(reply), aiError: errors.join(' | ') });
 };
 
+// Links page address in each language (must match src/i18n/routes.ts; checked by scripts/checks/links.mjs).
+export const LINKS_SLUG = { en: 'links', fr: 'liens', ro: 'linkuri', it: 'link', es: 'enlaces', ar: 'rawabit', ru: 'ssylki', el: 'syndesmoi' };
+
+// Short address printed in the QR code (short = fewer dots = scans faster, even on small stickers).
+// Sends the visitor to the Links page in their phone's language; the address on paper never has to change.
+export const qrRedirect = (request) => {
+  const accepted = (request.headers.get('Accept-Language') || '').toLowerCase().split(',')
+    .map((part) => { const [tag, q] = part.trim().split(';q='); return { lang: tag.slice(0, 2), q: q ? Number(q) : 1 }; })
+    .sort((a, b) => b.q - a.q);
+  const lang = (accepted.find((a) => LANGS[a.lang]) || { lang: 'en' }).lang;
+  const target = new URL(`/${lang}/${LINKS_SLUG[lang]}/`, request.url);
+  target.searchParams.set('utm_source', 'qr');
+  target.searchParams.set('utm_medium', 'print');
+  return new Response(null, { status: 302, headers: { Location: target.toString(), 'Cache-Control': 'private, max-age=300', Vary: 'Accept-Language' } });
+};
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (VERIFY[pathname]) {
       return new Response(VERIFY[pathname], { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
+    if (pathname === '/qr' || pathname === '/qr/') return qrRedirect(request);
     if (pathname === '/api/dom') return domChat(request, env);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname);
     return env.ASSETS.fetch(request);

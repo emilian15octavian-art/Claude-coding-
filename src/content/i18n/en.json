@@ -262,7 +262,16 @@
     "stagePlot": "Stage plot (PDF)",
     "quotes": "Press quotes",
     "contact": "Press and booking contact",
-    "facts": "Fact sheet"
+    "facts": "Fact sheet",
+    "qrTitle": "QR code",
+    "qrIntro": "Scan it, share it, print it. It opens all our links, in the language of the phone that scans it.",
+    "qrPng": "PNG for phones and socials",
+    "qrLogo": "PNG with logo",
+    "qrSvg": "SVG for print (any size)",
+    "qrPdf": "Print sheet (PDF): poster + 12 stickers",
+    "qrShare": "Share the QR code",
+    "qrTip": "Printing tips: at least 2 × 2 cm; for posters about 1 cm of code per 10 cm of scanning distance. Keep it black on white with the white border around it.",
+    "qrAlt": "QR code of the Bleeding Debts 316 website"
   },
   "newsletter": {
     "emailLabel": "Email address",

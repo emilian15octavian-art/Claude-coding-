@@ -262,7 +262,16 @@
     "stagePlot": "Stage plot (PDF)",
     "quotes": "Citas de prensa",
     "contact": "Contacto de prensa y booking",
-    "facts": "Ficha informativa"
+    "facts": "Ficha informativa",
+    "qrTitle": "Código QR",
+    "qrIntro": "Escanéalo, compártelo, imprímelo. Abre todos nuestros enlaces, en el idioma del móvil que lo escanea.",
+    "qrPng": "PNG para móviles y redes",
+    "qrLogo": "PNG con logo",
+    "qrSvg": "SVG para imprimir (cualquier tamaño)",
+    "qrPdf": "Hoja para imprimir (PDF): póster + 12 pegatinas",
+    "qrShare": "Compartir el código QR",
+    "qrTip": "Consejos de impresión: mínimo 2 × 2 cm; para pósters, unos 1 cm de código por cada 10 cm de distancia de lectura. Mantenlo negro sobre blanco, con su margen blanco.",
+    "qrAlt": "Código QR de la web de Bleeding Debts 316"
   },
   "newsletter": {
     "emailLabel": "Correo electrónico",
