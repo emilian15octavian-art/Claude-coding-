@@ -1,0 +1,46 @@
+# Recovery: rebuild or move the Bleeding Debts 316 website from scratch
+
+Nothing here depends on GitHub (the original GitHub account was suspended in November 2026).
+
+## Where everything lives
+
+| What | Where | Notes |
+|---|---|---|
+| **Code (main copy)** | GitLab: `https://gitlab.com/bleedingdebts316-group/bleedingdebts316-website` (branch `main`) | Cloudflare builds and deploys every push to `main` |
+| **Code (mirror)** | Codeberg: `https://codeberg.org/<account>/bleedingdebts316-website` | Updated automatically by GitLab (Settings → Repository → Mirroring repositories) |
+| **Live site** | Cloudflare Workers, project `claude-coding` → `https://claude-coding.bleedingdebts316.workers.dev` | Account of emilian15octavian@gmail.com |
+| **Fan wall data, videos, reports** | Cloudflare KV namespace `claude-coding-wall` (id in `wrangler.jsonc`) | Not in git; survives every deploy |
+| **Admin password** | Cloudflare → Worker → Settings → Variables and Secrets → `ADMIN_KEY` (type Secret) | Never in git |
+| **Full offline backup** | `git bundle` file kept by the band | `git clone bleedingdebts316-full-history.bundle site` restores everything |
+
+## A) Normal change (any computer or any Claude session)
+
+1. `git clone https://gitlab.com/bleedingdebts316-group/bleedingdebts316-website.git site && cd site && npm ci`
+2. Edit, then `npm run check` (all checks must pass).
+3. `git push origin main` → Cloudflare builds and deploys in about 4 minutes.
+
+A Claude Code cloud session needs a **GitLab token** saved for `gitlab.com` (fine-grained, project
+`bleedingdebts316-website`, permission **Code: Push**; username `oauth2`) and, for deploy checks, a
+**Cloudflare token** for `api.cloudflare.com` ("Edit Cloudflare Workers" template).
+
+## B) GitLab is gone too → use the Codeberg mirror
+
+1. Clone from Codeberg (or from the bundle file).
+2. Create a new code home (new GitLab account/group, or keep Codeberg as main).
+3. Cloudflare → Workers → `claude-coding` → Settings → Build → Disconnect → Connect the new GitLab repo, branch `main`,
+   deploy command `npx wrangler deploy`. (Cloudflare can build automatically only from GitHub or GitLab.)
+4. If Codeberg is the only home: deploy by hand from a computer with `npx wrangler login && npx wrangler deploy`.
+
+## C) Start a new Cloudflare account (worst case)
+
+1. `npx wrangler login`, then `npx wrangler deploy` (creates the Worker; the KV namespace is created automatically
+   if you remove the `id` line under `kv_namespaces` first).
+2. Set the `ADMIN_KEY` secret again (`npx wrangler secret put ADMIN_KEY`).
+3. The address becomes `claude-coding.<new-subdomain>.workers.dev`: update `site` in `astro.config.mjs` and
+   `src/content/settings/site.json`, then deploy again. Old fan wall posts stay in the old account.
+
+## Rules (why the GitHub account was lost, and how not to lose another)
+
+- At most **one** scheduled job, at most **once a week**, and it runs in Cloudflare (`worker/health.js`).
+- **No CI pipelines** on the code host (no `.gitlab-ci.yml`), no automatic commits, no bots that crawl other sites.
+- One account per person on each platform; never create extra accounts to get around a block.
