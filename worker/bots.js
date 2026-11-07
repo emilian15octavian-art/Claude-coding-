@@ -499,6 +499,45 @@ const handoff = async (env, results) => {
   return report;
 };
 
+// 🎬 Showrunner (daily, 1 AI request): creates one ready-to-publish Studio post (photo from the site + caption in the
+// Playbook voice, aimed at this week's genre bridge, feature spotlight and the next launch). Autopilot OFF (default):
+// it waits as a proposal for the band's one-tap approval. Autopilot ON: it is queued directly, max 1 a day.
+const showrunner = async (env, health, origin) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const photos = health.studioPhotos ?? [];
+  if (!photos.length) return { ok: true, summary: 'No photos available' };
+  const list = (await env.WALL.get('studio', 'json')) ?? [];
+  const day = Math.floor(Date.now() / 864e5);
+  if (list.some((x) => x.by === 'showrunner' && Math.floor(Date.parse(x.created) / 864e5) === day)) return { ok: true, summary: 'Today\'s post is already prepared' };
+  const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
+  const photo = photos[(day * 7) % photos.length];
+  const week = Math.floor(Date.now() / 6048e5);
+  const launch = await env.WALL.get('launch', 'json');
+  const days = launch ? Math.ceil((Date.parse(launch.date) - Date.now()) / 864e5) : null;
+  const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou write ONE Instagram/Facebook post for Bleeding Debts 316 (independent Christian metal from Romania, two guys, no label). First line: a scroll-stopping hook. Then 1-2 honest lines. Then ONE call to action. Then a blank line and 5 hashtags (always #bleedingdebts316). Max 70 words before the hashtags. English. No markdown, no quotes around the text, never invent facts.` },
+      { role: 'user', content: `Photo: ${photo.alt}. Genre bridge this week: ${GENRES[week % GENRES.length]}. Feature to mention softly: ${FEATURES[week % FEATURES.length]}. ${launch && days >= 0 ? `Countdown: ${launch.title} in ${days} day(s) (${launch.date.slice(0, 10)}).` : ''} Website: claude-coding.bleedingdebts316.workers.dev (on Instagram say "link in bio").` },
+    ],
+    max_tokens: 220, temperature: 0.8,
+  });
+  const text = String(out?.response ?? '').trim().replace(/^["“]|["”]$/g, '');
+  if (text.length < 30) return { ok: true, summary: 'The AI gave no usable caption today' };
+  // Tomorrow 19:17 Bucharest (17:17 UTC in winter): Facebook exact; Instagram with the 18:17 UTC shift
+  const when = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1, 17, 17)).toISOString();
+  const item = { id: `${Date.now().toString(36)}s`, created: new Date().toISOString(), by: 'showrunner', text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms: ['facebook', 'instagram'], when, status: auto ? 'queued' : 'proposed', results: {} };
+  if (auto && env.META_PAGE_TOKEN) {
+    try {
+      const { publishFacebook } = await import('./meta.js');
+      const r = await publishFacebook(env, item);
+      item.results.facebook = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), scheduled: true };
+    } catch (e) { item.results.facebook = { ok: false, error: String(e?.message || e).slice(0, 160), tries: 1 }; }
+  }
+  list.push(item);
+  await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+  return { ok: true, summary: auto ? 'Autopilot: tomorrow\'s post is scheduled (Facebook 19:17, Instagram ~20:17)' : 'Tomorrow\'s post is ready: approve it in the Studio' };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -513,7 +552,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
-  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true],
+  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -530,7 +569,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.

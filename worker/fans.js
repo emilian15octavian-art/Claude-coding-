@@ -237,6 +237,22 @@ export const fans = async (request, env, pathname) => {
     if (pathname === '/api/fans/admin/studio') {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
+      if (typeof body.autopilot === 'boolean') await env.WALL.put('autopilot', JSON.stringify({ on: body.autopilot, at: new Date().toISOString() }));
+      if (body.approve) {
+        const item = list.find((x) => x.id === body.approve && x.status === 'proposed');
+        if (item) {
+          if (typeof body.text === 'string' && body.text.trim()) item.text = body.text.trim().slice(0, 2200);
+          item.status = 'queued';
+          if (item.platforms.includes('facebook') && env.META_PAGE_TOKEN && Date.parse(item.when) - Date.now() > 720000) {
+            try {
+              const { publishFacebook } = await import('./meta.js');
+              const r = await publishFacebook(env, item);
+              item.results.facebook = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), scheduled: true };
+            } catch (e) { item.results.facebook = { ok: false, error: String(e?.message || e).slice(0, 160), tries: 1 }; }
+          }
+          await env.WALL.put('studio', JSON.stringify(list));
+        }
+      }
       if (body.add) {
         const a = body.add;
         const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram'].includes(p));
@@ -260,7 +276,7 @@ export const fans = async (request, env, pathname) => {
         await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
         return json({ ok: true, item, list });
       }
-      return json({ list, connected: !!env.META_PAGE_TOKEN });
+      return json({ list, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });
     }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {

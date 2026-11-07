@@ -52,6 +52,7 @@ them immediately, at most every 10 minutes).
 | 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
 | 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
 | 🐝 Worker bee | does up to 2 writing jobs from the hive queue per shift (left by Claude or the band on the admin page) | 8 h |
+| 🎬 Showrunner | prepares tomorrow's Studio post (one of the 51 photos + a Playbook caption with genre bridge, feature spotlight and countdown); Autopilot off = proposal to approve, on = scheduled (max 1/day) | 24 h |
 | 📮 Courier | publishes due Cross 316 Studio posts (Instagram, and Facebook posts too close to schedule natively), 1 per shift | 8 h |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |

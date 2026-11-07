@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { getImage } from 'astro:assets';
 import pkg from '../../package.json';
 import { locales } from '../i18n/locales';
 import { indexablePages } from '../i18n/routes';
@@ -8,6 +9,8 @@ import { getBand, getGallery, getLinks, getMerch, getReleases, getShows, getVide
 /** /health.json: read by the weekly self-check (worker/health.js) and by an outside uptime monitor. */
 export const GET: APIRoute = async () => {
   const [releases, shows, merch, videos, gallery, links, band] = await Promise.all([getReleases(), getShows(), getMerch(), getVideos(), getGallery(), getLinks(), getBand()]);
+  // Instagram-ready JPEG versions of the gallery photos (4:5, 1080 px), for the Showrunner bot's Studio posts
+  const studioPhotos = await Promise.all(gallery.map(async (g) => ({ url: (await getImage({ src: g.data.image, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src, set: g.data.set ?? null, alt: g.data.alt.en })));
   const indexNowKey = fs.readdirSync('public').find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace('.txt', '') ?? null;
   const body = {
     status: 'ok',
@@ -21,6 +24,7 @@ export const GET: APIRoute = async () => {
     // Profiles already on the site (the scout bot only reports new ones) and the public IndexNow key (herald bot).
     profiles: Object.values(band.profiles ?? {}).filter((u): u is string => typeof u === 'string' && u.startsWith('https://')),
     indexNowKey,
+    studioPhotos,
     // Latest titles for the weekly marketing planner bot (worker/bots.js)
     latest: { releases: releases.slice(0, 4).map((x) => x.data.title), videos: videos.slice(0, 3).map((x) => x.data.title) },
     // For the show-reminder and anniversary bots

@@ -81,7 +81,7 @@
   const HIVE = [
     ['👑 Council', [['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
-    ['🔧 Workers', [['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔧 Workers', [['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🌸 Nurses', [['analyst', '📊 Analyst', 'fan wall engagement'], ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['examiner', '🎓 Examiner', 'tests Mr. D.O.M. in 3 languages (weekly)'], ['showWatcher', '🎟️ Show watcher', 'reminds you to promote upcoming shows'], ['anniversary', '🎂 Anniversary', 'release birthdays = post ideas']]],
@@ -227,17 +227,25 @@
   };
   const loadStudio = async (body = {}) => {
     const d = await (await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    $('st-auto').checked = !!d.autopilot;
     const box = $('st-list');
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
       const st = it.platforms.map((p) => `${p === 'facebook' ? 'FB' : 'IG'} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
-      row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
-      const del = el('button', 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
+      row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
+      if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
+      if (it.status === 'proposed') {
+        const ta = el('textarea'); ta.value = it.text; ta.rows = 5; row.append(ta);
+        const ok = el('button', '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));
+        row.append(ok);
+      }
+      const del = el('button', it.status === 'proposed' ? 'Delete proposal' : 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
       row.append(del); box.append(row);
     }
     return d;
   };
+  $('st-auto').addEventListener('change', async () => { await loadStudio({ autopilot: $('st-auto').checked }); $('st-msg').textContent = $('st-auto').checked ? '🎬 Autopilot ON: the hive schedules 1 post a day.' : 'Autopilot OFF: daily posts wait for your approval.'; });
   $('st-cap').addEventListener('click', () => caption($('st-text').value.trim(), 'video / reel', $('caption-out'), $('st-cap')));
   $('st-add').addEventListener('click', async () => {
     let media = null;

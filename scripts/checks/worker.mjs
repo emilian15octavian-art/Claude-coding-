@@ -235,6 +235,14 @@ await t('studio', async () => {
     const c = await courier(e);
     const after = (await e.WALL.get('studio', 'json'))[0];
     ok(c.ok && after.status === 'published' && after.results.instagram?.id === 'IGPOST1', `The Courier does not publish due Instagram posts (${c.summary})`);
+    // Showrunner: a proposal when autopilot is off
+    const e2 = env(); e2.META_PAGE_TOKEN = 'page-key';
+    await e2.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'showrunner').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'singer' }] } });
+    const prop = (await e2.WALL.get('studio', 'json'))?.[0];
+    ok(prop?.status === 'proposed' && prop.media.url.startsWith('https://'), 'The Showrunner does not prepare a proposal');
+    res = await F(e2, '/api/fans/admin/studio', 'POST', JSON.stringify({ approve: prop.id }), admin);
+    ok((await res.json()).list[0].status === 'queued', 'Approving a hive proposal does not queue it');
   } finally { globalThis.fetch = realFetch; }
 });
 
