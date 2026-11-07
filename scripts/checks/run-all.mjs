@@ -22,6 +22,7 @@ const steps = [
   ['spelling', 'Spelling'],
   ['photos', 'Duplicate photos'],
   ['rules', 'Platform rules'],
+  ['worker', 'Live features (simulated)'],
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],

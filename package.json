@@ -31,7 +31,8 @@
     "check:interactive": "node scripts/checks/interactive.mjs",
     "check:spelling": "node scripts/checks/spelling.mjs",
     "check:photos": "node scripts/checks/photos.mjs",
-    "check:rules": "node scripts/checks/rules.mjs"
+    "check:rules": "node scripts/checks/rules.mjs",
+    "check:worker": "node --no-warnings scripts/checks/worker.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",

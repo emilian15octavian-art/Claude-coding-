@@ -56,6 +56,15 @@ rules guard never change.
 **What the bots never do:** change the code, post on social networks, or contact anyone. They report; you (or Claude,
 when you say "apply the bots' suggestions") decide. That is what keeps every account safe.
 
+## Security layers
+
+Static pages behind Cloudflare's network (free DDoS protection) · strict Content-Security-Policy and security headers ·
+admin key checked in constant time, **10 wrong keys in an hour lock that visitor out** · rate limits on comments,
+reactions, the Collaborate form and Mr. D.O.M. · word filter + AI safety model on comments · uploads must really be
+MP4/MOV/WebM/JPEG · reel links built server-side from an allowlist · Ko-fi webhook verified by token · no e-mails from
+Ko-fi stored · weekly dependency vulnerability check (Updater) · daily scan for injected third-party code (Sentinel) ·
+daily end-to-end feature test (Tester) · every deploy blocked unless all checks and simulations pass.
+
 ## Capacity (many visitors at once)
 
 - Pages, photos, fonts and the offline app are static files on Cloudflare's network: **free, unlimited bandwidth and
@@ -84,6 +93,8 @@ can be run **by hand, now and then** (`node scripts/bots/<name>.mjs`), but they 
 | 2 | **Content** | Every content file matches its rules (required fields, valid dates, prices, `https://` links, photos that exist). Lists placeholders and missing details | `npm run check:content` |
 | 3 | **Translations** | Every text key exists in all 8 languages, nothing is empty, nothing is accidentally left in English, `{placeholders}` are kept. Lists content that falls back to English | `npm run check:i18n` |
 | 3c | **Duplicate photos** | No two gallery photos are the same frame (a picture fingerprint that ignores colour grading, sharpening and small crops) | `npm run check:photos` |
+| 3d | **Live features (simulated)** | Every worker feature end to end against simulated Cloudflare: fan wall, reels, video upload and streaming, Ko-fi founders, launch, milestones, Collaborate, share pages, weather, QR, Mr. D.O.M., a full bot shift; plus attacks (spam, fake files, wrong Ko-fi token, password guessing). Also runs in the deploy gate | `npm run check:worker` |
+| 3e | **Platform rules** | One schedule, request budget, bot limits, no CI or auto-posting | `npm run check:rules` |
 | 4 | **HTML** | Every page is valid HTML | `npm run check:html` |
 | 5 | **Links** | No broken internal link, anchor or image in any language | `npm run check:links` |
 | 6 | **Structured data** | Every JSON-LD block parses, uses real Schema.org types and has the fields Google needs for the band, events and products; the band is one entity in all languages | `npm run check:jsonld` |

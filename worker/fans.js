@@ -5,7 +5,7 @@
 //  - GET  /n/<post id>             share page for a news post: preview for WhatsApp/Facebook/X, then opens the News page
 //  - POST /api/fans/admin/...      admin: founders list + thank-you drafts, add a founder by hand, set the launch
 // Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
-import { isAdmin, wordFilter, publicPost, limited } from './wall.js';
+import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
@@ -166,7 +166,7 @@ export const fans = async (request, env, pathname) => {
 
   // Admin
   if (pathname.startsWith('/api/fans/admin/')) {
-    if (!isAdmin(request, env)) return json({ error: 'Wrong admin key' }, 401);
+    { const gate = await adminGate(request, env); if (gate) return gate; }
     let body = {};
     if (method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
     if (pathname === '/api/fans/admin/founders') return json({ founders: await founders(env), kofiReady: !!env.KOFI_TOKEN });

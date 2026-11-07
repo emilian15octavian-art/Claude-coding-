@@ -1,0 +1,186 @@
+// Worker simulation tests: every live feature of worker/ is exercised end to end against simulated Cloudflare
+// services (KV storage, a real SQLite database standing in for D1, Workers AI and outside websites), including
+// abuse cases (spam, fake files, password guessing). Runs in `npm run check` and in Cloudflare's deploy gate, so a
+// change that breaks a feature is never deployed. Add a test here whenever a feature is added.
+import fs from 'node:fs';
+import path from 'node:path';
+import { result, root } from './lib.mjs';
+
+const r = result('worker', 'Worker: every live feature, simulated end to end');
+const ok = (cond, msg, fix = 'Run `npm run check:worker` and fix the feature named here.') => { if (!cond) r.error(msg, fix); return cond; };
+let passed = 0;
+const t = async (name, fn) => {
+  try { await fn(); passed++; } catch (e) { r.error(`${name}: crashed (${String(e?.message || e).slice(0, 120)})`, 'Fix the worker code named here.'); }
+};
+
+// ---------- simulated Cloudflare ----------
+let sqlite = null;
+try { sqlite = await import('node:sqlite'); } catch { /* older Node: database tests are skipped */ }
+const makeDB = () => {
+  if (!sqlite) return undefined;
+  const db = new sqlite.DatabaseSync(':memory:');
+  const prep = (sql) => {
+    const st = db.prepare(sql);
+    let args = [];
+    const o = {
+      bind: (...a) => { args = a; return o; },
+      run: async () => ({ meta: { changes: Number(st.run(...args).changes) } }),
+      all: async () => ({ results: st.all(...args) }),
+      first: async () => st.get(...args) ?? null,
+    };
+    return o;
+  };
+  return { prepare: prep, batch: async (list) => { for (const s of list) await s.run(); return []; } };
+};
+const makeKV = () => {
+  const m = new Map(), meta = new Map();
+  return {
+    m,
+    get: async (k, t2) => { const v = m.get(k); return v == null ? null : (t2 === 'json' ? JSON.parse(v) : t2 === 'arrayBuffer' ? v : v); },
+    put: async (k, v, o) => { m.set(k, v); if (o?.metadata) meta.set(k, o.metadata); },
+    delete: async (k) => { m.delete(k); },
+    getWithMetadata: async (k) => ({ value: m.get(k) ?? null, metadata: meta.get(k) }),
+    list: async (o = {}) => ({ keys: [...m.keys()].filter((n) => !o.prefix || n.startsWith(o.prefix)).map((name) => ({ name, metadata: meta.get(name) })), list_complete: true }),
+  };
+};
+const dist = path.join(root, process.env.OUT_DIR || 'dist');
+const ASSETS = { fetch: async (req) => {
+  const p = new URL(req.url).pathname;
+  const f = path.join(dist, p.endsWith('/') ? `${p}index.html` : p);
+  return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-security-policy': 'x', 'strict-transport-security': 'x', 'x-content-type-options': 'nosniff', 'referrer-policy': 'x' } }) : new Response('', { status: 404 });
+} };
+const AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'banana. Hey friend, thank you so much for supporting us. — Mr. D.I.P. & RUSH' }) };
+const outside = [];
+globalThis.fetch = async (u, o = {}) => {
+  u = String(u); outside.push(u.split('?')[0]);
+  if (u.includes('open-meteo')) return Response.json({ current: { temperature_2m: 6.4, weather_code: 61 } });
+  if (u.includes('indexnow')) return new Response('', { status: 202 });
+  if (u.includes('osv.dev')) return Response.json({ results: JSON.parse(o.body).queries.map(() => ({})) });
+  return Response.json({});
+};
+const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token' });
+const ip = (n) => ({ 'CF-Connecting-IP': `10.0.0.${n}` });
+const req = (url, method = 'GET', body, headers = {}) => new Request(`https://claude-coding.bleedingdebts316.workers.dev${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
+const admin = { Authorization: 'Bearer secret-key-123' };
+
+const { wall } = await import(path.join(root, 'worker/wall.js'));
+const { fans } = await import(path.join(root, 'worker/fans.js'));
+const index = await import(path.join(root, 'worker/index.js'));
+const { runBots, TEAM, BUDGET } = await import(path.join(root, 'worker/bots.js'));
+const { runChecks } = await import(path.join(root, 'worker/health.js'));
+const W = (e, url, method, body, h) => wall(req(url, method, body, h), e, new URL(`https://x${url}`).pathname, { domChat: (rq) => index.domChat(rq, e), fans, qrRedirect: index.qrRedirect });
+const F = (e, url, method, body, h) => fans(req(url, method, body, h), e, new URL(`https://x${url}`).pathname);
+
+// ---------- fan wall ----------
+await t('fan wall', async () => {
+  const e = env();
+  let res = await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Hello', text: 'First news' }), admin);
+  ok(res.status === 200, 'Admin cannot post on the fan wall');
+  const pid = (await res.json()).post.id;
+  res = await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ text: 'x' }), { Authorization: 'Bearer wrong' });
+  ok(res.status === 401, 'A wrong admin key is not refused');
+  res = await W(e, '/api/wall/comment', 'POST', JSON.stringify({ postId: pid, name: 'Ana', text: 'great song' }), ip(1));
+  ok(res.status === 200, 'A kind comment is refused');
+  res = await W(e, '/api/wall/comment', 'POST', JSON.stringify({ postId: pid, name: 'Troll', text: 'you are a f*cking joke' }), ip(2));
+  ok(res.status === 422, 'An insulting comment is not blocked');
+  res = await W(e, '/api/wall/comment', 'POST', JSON.stringify({ postId: pid, name: 'Spam', text: 'visit www.spam.top now' }), ip(3));
+  ok(res.status === 422, 'A spam link in a comment is not blocked');
+  if (e.DB) {
+    res = await W(e, '/api/wall/comment', 'POST', JSON.stringify({ postId: pid, name: 'Ana', text: 'again quickly' }), ip(1));
+    ok(res.status === 429, 'Comment rate limit does not work');
+    await W(e, '/api/wall/react', 'POST', JSON.stringify({ postId: pid, emoji: '🤘' }), ip(1));
+    res = await W(e, '/api/wall/react', 'POST', JSON.stringify({ postId: pid, emoji: '🤘' }), ip(1));
+    ok((await res.json()).reactions['🤘'] === 1, 'A visitor can react twice with the same emoji');
+  }
+  res = await W(e, '/api/wall');
+  const d = await res.json();
+  ok(d.posts.length === 1 && d.posts[0].title === 'Hello' && d.posts[0].comments.length === 1, 'The fan wall feed is wrong');
+  ok((await (await W(e, '/api/wall/news')).json()).posts.length === 1, 'The News feed is wrong');
+});
+
+// ---------- videos, uploads, streaming ----------
+await t('videos', async () => {
+  const e = env();
+  const pid = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ text: 'clip', hasVideo: true, onVideos: true }), admin)).json()).post.id;
+  const fake = new TextEncoder().encode('<html>not a video</html>');
+  let res = await wall(new Request(`https://x/api/wall/admin/media/${pid}`, { method: 'PUT', body: fake, headers: { 'Content-Type': 'video/mp4', ...admin } }), e, `/api/wall/admin/media/${pid}`);
+  ok(res.status === 415, 'A fake video file is accepted');
+  const mp4 = new Uint8Array(2000); mp4.set([0, 0, 0, 32, 0x66, 0x74, 0x79, 0x70]);
+  res = await wall(new Request(`https://x/api/wall/admin/media/${pid}`, { method: 'PUT', body: mp4, headers: { 'Content-Type': 'video/mp4', ...admin } }), e, `/api/wall/admin/media/${pid}`);
+  ok(res.status === 200, 'A real MP4 upload is refused');
+  res = await W(e, `/api/wall/vid/${pid}`, 'GET', undefined, { Range: 'bytes=100-199' });
+  ok(res.status === 206 && res.headers.get('Content-Range') === 'bytes 100-199/2000', 'Video streaming (HTTP ranges, needed by iPhones) is broken');
+  ok((await (await W(e, '/api/wall/videos')).json()).posts.length === 1, 'The Videos page feed is wrong');
+  res = await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ link: 'https://www.instagram.com/reel/C7abcDEF123/' }), admin);
+  ok((await res.json()).post.embed?.src === 'https://www.instagram.com/reel/C7abcDEF123/embed/', 'Instagram reel links do not work');
+  res = await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ link: 'https://evil.example/reel/x' }), admin);
+  ok(res.status === 400, 'An unknown link is accepted as a reel');
+});
+
+// ---------- admin lock ----------
+await t('admin lock', async () => {
+  if (!sqlite) return r.note('Admin lock test skipped (no SQLite in this Node version).');
+  const e = env();
+  for (let i = 0; i < 10; i++) await W(e, '/api/wall/admin/check', 'POST', '{}', { Authorization: `Bearer guess${i}`, ...ip(66) });
+  let res = await W(e, '/api/wall/admin/check', 'POST', '{}', { ...admin, ...ip(66) });
+  ok(res.status === 429, 'Password guessing is not locked out after 10 wrong keys');
+  res = await W(e, '/api/wall/admin/check', 'POST', '{}', { ...admin, ...ip(67) });
+  ok(res.status === 200, 'The band is locked out by someone else\'s wrong guesses');
+});
+
+// ---------- Ko-fi, founders, launch, milestones, collaborate, share pages, weather ----------
+await t('fans', async () => {
+  const e = env();
+  const kofi = (data) => fans(new Request('https://x/api/kofi', { method: 'POST', body: new URLSearchParams({ data: JSON.stringify(data) }) }), e, '/api/kofi');
+  let res = await kofi({ verification_token: 'wrong', from_name: 'Bad' });
+  ok(res.status === 401, 'Ko-fi webhook accepts a wrong token');
+  res = await kofi({ verification_token: 'kofi-token', kofi_transaction_id: 't1', is_public: true, from_name: 'Maria', message: 'Love Killer Maze!', amount: '5.00', currency: 'EUR', email: 'maria@example.com' });
+  ok(res.status === 200, 'A valid Ko-fi donation is refused');
+  await kofi({ verification_token: 'kofi-token', kofi_transaction_id: 't1', is_public: true, from_name: 'Maria' });
+  await kofi({ verification_token: 'kofi-token', kofi_transaction_id: 't2', is_public: false, from_name: 'Secret Person', amount: '10' });
+  const stored = await e.WALL.get('founders', 'json');
+  ok(stored.length === 2, 'Ko-fi duplicates are not ignored');
+  ok(!JSON.stringify(stored).includes('maria@example.com'), 'Ko-fi e-mail addresses are stored (privacy)');
+  ok(stored.every((f) => f.thanks && f.thanks.length > 20), 'Thank-you drafts are missing');
+  const pub = (await (await F(e, '/api/founders')).json()).founders;
+  ok(pub.length === 1 && pub[0].name === 'Maria', 'Private supporters appear in the Hall of Founders');
+  res = await F(e, '/api/fans/admin/launch', 'POST', JSON.stringify({ title: 'Launch', date: new Date(Date.now() + 864e5).toISOString(), kind: 'single' }), admin);
+  ok(res.status === 200 && (await (await F(e, '/api/launch')).json()).launch?.title === 'Launch', 'The launch countdown cannot be set');
+  await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'First 10 founders', current: 2, goal: 10, reward: 'Credits' }] }), admin);
+  ok((await (await F(e, '/api/milestones')).json()).milestones[0]?.goal === 10, 'Milestones cannot be saved');
+  res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Ion', email: 'ion@example.ro', message: 'We play Christian rock in Cluj, let us collaborate!' }), ip(5));
+  ok(res.status === 200, 'The Collaborate form refuses a real message');
+  res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Spam', email: 'x@y.zz', message: 'cheap stuff at https://spam.example now' }), ip(6));
+  ok(res.status === 422, 'The Collaborate form accepts links in the message');
+  const pid = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Big news <script>', text: 'Hello' }), admin)).json()).post.id;
+  const html = await (await F(e, `/n/${pid}?l=ro`)).text();
+  ok(html.includes('og:title') && html.includes('/ro/noutati/#post-') && !html.includes('<script>'), 'News share pages are broken or unsafe');
+  const wres = await fans(new Request('https://x/api/weather?lat=44.43&lon=26.10'), e, '/api/weather');
+  const wd = (await wres.json()).weather;
+  ok(wd?.temp === 6 && wd.kind === 'rain' && wd.exact === true, 'The weather corner is broken');
+});
+
+// ---------- QR redirect, Mr. D.O.M. ----------
+await t('qr and chat', async () => {
+  const q = index.qrRedirect(new Request('https://x/qr', { headers: { 'Accept-Language': 'el-GR,el;q=0.9' } }));
+  ok(q.status === 302 && q.headers.get('Location').includes('/el/syndesmoi/'), 'The QR code redirect is broken');
+  const e = env();
+  const res = await index.default.fetch(req('/api/dom', 'POST', JSON.stringify({ lang: 'en', messages: [{ role: 'user', content: 'Where can I listen?' }] }), ip(8)), e);
+  ok(res.status === 200 && (await res.json()).reply, 'Mr. D.O.M. does not answer');
+});
+
+// ---------- bot team ----------
+await t('bot team', async () => {
+  const e = env();
+  let health = {};
+  try { health = JSON.parse(fs.readFileSync(path.join(dist, 'health.json'), 'utf8')); } catch { /* not built */ }
+  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e), health, runChecks, force: true, deps: { wall, fans, qrRedirect: index.qrRedirect } });
+  ok(out.spent <= BUDGET, `A bot shift spent ${out.spent} requests (budget ${BUDGET})`);
+  const crashed = Object.entries(out.results).filter(([, v]) => /^Error|Paused/.test(v.summary)).map(([k]) => k);
+  ok(!crashed.length, `Bots crashed: ${crashed.join(', ')}`);
+  ok(out.results.tester?.ok !== false, `The Tester bot found broken features: ${out.results.tester?.summary}`);
+  r.note(`Bot shift: ${Object.keys(out.results).length}/${TEAM.length} bots ran, ${out.spent}/${BUDGET} requests.`);
+});
+
+r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
+r.finish();

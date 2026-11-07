@@ -111,14 +111,15 @@ const ipKey = async (request, scope) => {
 // Rate limits live in the free D1 database (100,000 writes a day; the Cache API does nothing on workers.dev).
 // One atomic statement: it only "wins" when there is no unexpired entry. Without D1 nothing is limited.
 // Creates the D1 tables the first time (once per Cloudflare server), so a fresh database sets itself up.
-let schemaReady = false;
+const schemaReady = new WeakSet(); // per database binding, so a new or replaced database is always set up
 const ensureSchema = async (env) => {
-  if (schemaReady || !env.DB) return;
+  if (!env.DB || schemaReady.has(env.DB)) return;
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, until INTEGER NOT NULL)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS reactions (post TEXT NOT NULL, emoji TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (post, emoji))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)'),
   ]);
-  schemaReady = true;
+  schemaReady.add(env.DB);
 };
 export const limited = async (env, request, scope, seconds) => {
   if (!env.DB) return false;
@@ -164,6 +165,31 @@ export const isAdmin = (request, env) => {
   for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ got.charCodeAt(i);
   return diff === 0;
 };
+// Admin lock against password guessing: 10 wrong keys in an hour from one visitor locks them out for the rest of that
+// hour (D1; without D1 the constant-time check still applies). Returns a Response to send back, or null when allowed.
+export const adminGate = async (request, env) => {
+  const deny = (msg, status) => new Response(JSON.stringify({ error: msg }), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+  if (!env.ADMIN_KEY) return deny('ADMIN_KEY is not set yet', 503);
+  let k = null;
+  const now = Math.floor(Date.now() / 1000);
+  if (env.DB) {
+    try {
+      await ensureSchema(env);
+      k = await ipKey(request, 'adminfail');
+      const row = await env.DB.prepare('SELECT n, until FROM fails WHERE k = ?1').bind(k).first();
+      if (row && row.until > now && row.n >= 10) return deny('Too many wrong keys. Try again in an hour.', 429);
+    } catch { k = null; }
+  }
+  if (isAdmin(request, env)) return null;
+  if (k) {
+    try {
+      await env.DB.prepare('INSERT INTO fails (k, n, until) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = CASE WHEN fails.until <= ?3 THEN 1 ELSE fails.n + 1 END, until = CASE WHEN fails.until <= ?3 THEN ?2 ELSE fails.until END')
+        .bind(k, now + 3600, now).run();
+    } catch { /* best effort */ }
+  }
+  return deny('Wrong admin key', 401);
+};
+
 export const readIndex = async (env) => (await env.WALL.get('index', 'json')) ?? [];
 export const publicPost = (p) => ({
   id: p.id, date: p.date, title: p.title || '', text: p.text, image: p.image ? `/api/wall/img/${p.id}` : null,
@@ -216,7 +242,7 @@ export const wall = async (request, env, pathname, deps = {}) => {
   // Admin: upload the video of a post as raw bytes (no base64: keeps the Worker within its free CPU time)
   const media = pathname.match(/^\/api\/wall\/admin\/media\/([a-z0-9]+)$/);
   if (media && method === 'PUT') {
-    if (!isAdmin(request, env)) return json({ error: 'Wrong admin key' }, 401);
+    { const gate = await adminGate(request, env); if (gate) return gate; }
     const type = (request.headers.get('Content-Type') || '').split(';')[0];
     if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(type)) return json({ error: 'MP4 or WebM video only' }, 415);
     const post = await env.WALL.get(`post:${media[1]}`, 'json');
@@ -279,8 +305,7 @@ export const wall = async (request, env, pathname, deps = {}) => {
 
   // Admin
   if (pathname.startsWith('/api/wall/admin/')) {
-    if (!env.ADMIN_KEY) return json({ error: 'ADMIN_KEY is not set yet' }, 503);
-    if (!isAdmin(request, env)) return json({ error: 'Wrong admin key' }, 401);
+    { const gate = await adminGate(request, env); if (gate) return gate; }
     if (pathname === '/api/wall/admin/check') return json({ ok: true });
     if (pathname === '/api/wall/admin/list') {
       const ids = await readIndex(env);

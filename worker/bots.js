@@ -78,7 +78,7 @@ const janitor = async (env, ids) => {
   const unknown = (await env.WALL.get('dom-unknown', 'json')) ?? [];
   const fresh = unknown.filter((x) => Date.now() - Date.parse(x.date) < 60 * 864e5);
   if (fresh.length !== unknown.length) await env.WALL.put('dom-unknown', JSON.stringify(fresh));
-  if (env.DB) { try { await env.DB.prepare('DELETE FROM hits WHERE until < ?1').bind(Math.floor(Date.now() / 1000)).run(); } catch { /* next time */ } }
+  if (env.DB) { try { const t = Math.floor(Date.now() / 1000); await env.DB.prepare('DELETE FROM hits WHERE until < ?1').bind(t).run(); await env.DB.prepare('DELETE FROM fails WHERE until < ?1').bind(t).run(); } catch { /* next time */ } }
   return { ok: mb < 800, summary: `${deleted ? `Deleted ${deleted} leftover file(s). ` : ''}Storage used: about ${mb} MB of 1024 MB free${mb >= 800 ? ': delete some old video posts' : ''}` };
 };
 
