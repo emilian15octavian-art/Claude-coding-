@@ -264,5 +264,18 @@ await t('studio', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+await t('hook rule and knowledge', async () => {
+  const e = env();
+  let res = await F(e, '/api/fans/admin/knowledge', 'POST', JSON.stringify({ title: 'Hooks talk', text: 'x'.repeat(300) }), admin);
+  ok((await res.json()).kb?.length === 1, 'The knowledge base does not store transcripts');
+  res = await F(e, '/api/fans/admin/hookrule', 'POST', JSON.stringify({ rule: '1. One plain idea. 2. Never political, no fake urgency. 3. Close the loop you open.' }), admin);
+  const hr = await res.json();
+  ok(hr.version === 2 && hr.history.length === 1, 'Hook rule versions are not kept');
+  res = await F(e, '/api/fans/admin/hookrule', 'POST', JSON.stringify({ revert: true }), admin);
+  ok((await res.json()).rule.startsWith('1. One idea, plain everyday words'), 'Hook rule revert does not restore the previous version');
+  const { playbook } = await import(path.join(root, 'worker/fans.js'));
+  ok((await playbook(e)).includes('ABSOLUTE HOOK RULE'), 'Writer bots do not receive the Absolute Hook Rule');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

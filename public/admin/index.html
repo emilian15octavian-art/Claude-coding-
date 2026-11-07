@@ -143,6 +143,26 @@
       <div id="hj-list"></div>
     </div>
 
+    <h2>🪝 Absolute Hook Rule</h2>
+    <div class="post">
+      <p class="small muted">Every hook, caption, on-screen text and description follows this rule. The Hook Lab scores your hooks weekly and, on Autopilot, publishes an improved version. Older versions are kept.</p>
+      <p id="hr-meta" class="small"></p>
+      <textarea id="hr-text" rows="8"></textarea>
+      <div class="row"><button id="hr-save" type="button" class="ghost">Save as a new version</button><button id="hr-revert" type="button" class="ghost">↩︎ Back to the previous version</button></div>
+      <p id="hr-msg" role="status"></p>
+    </div>
+
+    <h2>🧠 Knowledge (transcripts the hive learns from)</h2>
+    <div class="post">
+      <p class="small muted">Get a YouTube transcript for free at <a href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">tactiq.io/tools/youtube-transcript</a> (paste the link, copy the text), or on YouTube: description → Show transcript. Paste it here: the hive extracts the techniques and uses them in everything it writes.</p>
+      <label for="kb-title">Title</label><input id="kb-title" type="text" maxlength="120" placeholder="e.g. Hormozi: how to write hooks">
+      <label for="kb-src">Link (optional)</label><input id="kb-src" type="url" placeholder="https://www.youtube.com/watch?v=…">
+      <label for="kb-text">Transcript</label><textarea id="kb-text" rows="6" placeholder="Paste the whole transcript here (even very long ones)"></textarea>
+      <button id="kb-add" type="button" class="ghost">🧠 Learn from this</button>
+      <p id="kb-msg" role="status"></p>
+      <div id="kb-list"></div>
+    </div>
+
     <h2>📘 Playbook (how every writer bot writes)</h2>
     <div class="post">
       <p class="small muted">The rules all writer bots follow: captions, plans, pitches, thank-yous, e-mails and the Council. Edit freely; the Prompt coach suggests one improvement each week.</p>

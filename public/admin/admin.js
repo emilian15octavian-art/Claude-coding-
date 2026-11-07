@@ -79,7 +79,7 @@
   // Bot team (worker/bots.js): one line per bot with its last result
   // The hive: castes, then bots (key, name, job)
   const HIVE = [
-    ['👑 Council', [['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
+    ['👑 Council', [['hookLab', '🪝 Hook Lab', 'scores hooks and updates the Absolute Hook Rule (weekly)'], ['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
     ['🔧 Workers', [['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
@@ -332,6 +332,33 @@
   };
   $('hj-add').addEventListener('click', async () => { await loadHive({ add: $('hj-text').value, lang: $('hj-lang').value }); $('hj-text').value = ''; });
 
+  // ---------- 🪝 hook rule + 🧠 knowledge ----------
+  const loadHookRule = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/hookrule', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    if (d.rule) { $('hr-text').value = d.rule; $('hr-meta').textContent = `Version ${d.version || 1}${d.by ? ` · by ${d.by}` : ''}${d.at ? ` · ${new Date(d.at).toLocaleString()}` : ''} · ${d.history?.length || 0} older version(s) kept`; }
+    return d;
+  };
+  $('hr-save').addEventListener('click', async () => { await loadHookRule({ rule: $('hr-text').value }); $('hr-msg').textContent = 'Saved as a new version ✅'; });
+  $('hr-revert').addEventListener('click', async () => { if (confirm('Go back to the previous version of the Hook Rule?')) { await loadHookRule({ revert: true }); $('hr-msg').textContent = 'Reverted ✅'; } });
+  const loadKb = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/knowledge', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const box = $('kb-list');
+    box.replaceChildren();
+    if (d.insights?.length) { box.append(el('b', '✨ What the hive learned (used in every post):')); const ul = el('ul'); d.insights.slice(0, 10).forEach((x) => ul.append(el('li', x))); box.append(ul); }
+    for (const k of d.kb || []) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `📄 ${k.title}`), el('small', `${new Date(k.date).toLocaleString()} · ${Math.round(k.chars / 1000)}k characters${k.source ? ` · ${k.source}` : ''}`, 'muted'));
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadKb({ remove: k.id }));
+      row.append(del); box.append(row);
+    }
+  };
+  $('kb-add').addEventListener('click', async () => {
+    $('kb-msg').textContent = 'Reading and learning… (up to a minute)';
+    await loadKb({ title: $('kb-title').value, source: $('kb-src').value, text: $('kb-text').value });
+    $('kb-msg').textContent = 'Learned ✅ The insights now guide every post.';
+    $('kb-text').value = ''; $('kb-title').value = ''; $('kb-src').value = '';
+  });
+
   // ---------- 📘 Playbook ----------
   const loadPlaybook = async (body = {}) => {
     const d = await (await api('/api/fans/admin/playbook', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
@@ -417,7 +444,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio(); loadHookRule(); loadKb();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

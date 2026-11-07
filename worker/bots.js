@@ -3,7 +3,7 @@
 // requests per run (well under the free plan's 50 per run), nothing on the code host, nothing posted anywhere
 // automatically. Results are saved in KV ("bots") and shown on the admin page.
 import { wordFilter } from './wall.js';
-import { playbook } from './fans.js';
+import { playbook, hookRule, DEFAULT_HOOK_RULE } from './fans.js';
 
 const NAME = 'Bleeding Debts 316';
 const HANDLE = 'bleedingdebts316';
@@ -560,6 +560,44 @@ const showrunner = async (env, health, origin) => {
   return { ok: true, summary: auto ? 'Autopilot: tomorrow\'s post is scheduled (Facebook 19:17, Instagram ~20:17)' : 'Tomorrow\'s post is ready: approve it in the Studio' };
 };
 
+// 🪝 Hook Lab (weekly, 2 AI requests): scores this week's hooks (Studio posts, proposals) for clarity, curiosity and
+// logic, then writes an improved Absolute Hook Rule from the scores and the knowledge base. On autopilot it is applied
+// directly (previous versions kept, revert on the admin page); otherwise it waits as a suggestion.
+const hookLab = async (env) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const studio = (await env.WALL.get('studio', 'json')) ?? [];
+  const hooks = [...new Set(studio.filter((x) => Date.now() - Date.parse(x.created || x.when) < 14 * 864e5).map((x) => x.text.split('\n')[0].trim()).filter(Boolean))].slice(0, 12);
+  if (!hooks.length) return { ok: true, summary: 'No new hooks to score this week' };
+  const rule = await hookRule(env);
+  const scored = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: `You are a short-form video hook analyst. Score each hook 1-10 for: clarity (understood in 2 seconds), curiosity (makes you stay), logic (sound, no bait). Then give ONE better rewrite per hook following the rule. Rule:\n${rule}\nReply as lines: score | hook | rewrite` },
+      { role: 'user', content: hooks.join('\n') },
+    ], max_tokens: 700, temperature: 0.3,
+  });
+  const lines = String(scored?.response ?? '').split('\n').filter((l) => l.includes('|')).slice(0, 12);
+  const scores = lines.map((l) => parseFloat(l.split('|')[0])).filter((n) => n > 0 && n <= 10);
+  const avg = scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null;
+  let insights = '';
+  try { insights = ((await env.WALL.get('kb-insights', 'json')) ?? []).slice(0, 10).join('\n'); } catch { insights = ''; }
+  const upd = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: 'Improve this hook rulebook for an independent Christian metal band\'s short videos. Keep it 5-7 numbered lines, plain words, keep every safety line (never political, no fake urgency or numbers, no bait). Use the scored examples and the learned techniques. Reply with the numbered rules only.' },
+      { role: 'user', content: `CURRENT RULE:\n${rule}\n\nSCORED HOOKS:\n${lines.join('\n')}\n\nLEARNED:\n${insights || 'none'}` },
+    ], max_tokens: 400, temperature: 0.4,
+  });
+  const next = String(upd?.response ?? '').trim();
+  const safe = next.length > 120 && next.length < 2500 && /political/i.test(next) && /urgency|fake/i.test(next);
+  const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
+  let applied = false;
+  if (safe && auto) {
+    const cur = (await env.WALL.get('hook-rule', 'json')) ?? { rule: DEFAULT_HOOK_RULE, version: 1, history: [] };
+    await env.WALL.put('hook-rule', JSON.stringify({ rule: next, version: (cur.version || 1) + 1, by: 'Hook Lab', at: new Date().toISOString(), history: [{ rule: cur.rule, version: cur.version || 1 }, ...(cur.history || [])].slice(0, 10) }));
+    applied = true;
+  }
+  return { ok: true, summary: `Scored ${scores.length} hook(s), average ${avg ?? '?'}/10. ${applied ? 'Autopilot: the Absolute Hook Rule was updated (revert anytime on the admin page).' : safe ? 'Suggested a better Hook Rule (turn Autopilot on to apply automatically).' : 'Kept the current Hook Rule.'}`, plan: lines.join('\n'), tip: safe && !applied ? next : null };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -574,7 +612,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
-  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false],
+  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -591,7 +629,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.

@@ -50,6 +50,7 @@ them immediately, at most every 10 minutes).
 | 🤝 Allies scout | like-minded artists (MusicBrainz) for collabs | 1 week |
 | 🧪 Tester | every live feature end to end, no outside requests | 24 h |
 | 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
+| 🪝 Hook Lab | scores the week's hooks (clarity, curiosity, logic) and writes an improved Absolute Hook Rule; on Autopilot it is applied automatically (10 older versions kept, revert on the admin page) | 1 week |
 | 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
 | 🐝 Worker bee | does up to 2 writing jobs from the hive queue per shift (left by Claude or the band on the admin page) | 8 h |
 | 🎬 Showrunner | prepares tomorrow's Studio post (one of the 51 photos + a Playbook caption with genre bridge, feature spotlight and countdown); Autopilot off = proposal to approve, on = scheduled (max 1/day) | 24 h |
@@ -66,6 +67,10 @@ rules guard never change.
 **Hive jobs and the handoff:** Claude (before resting) or the band leaves writing jobs in the hive queue; the Worker
 bee completes them shift by shift. After every shift the hive writes a **handoff report** (what needs attention, the
 Council's moves, finished jobs) that Claude reads at the start of the next session (Cloudflare KV key `handoff`).
+
+**The Absolute Hook Rule and Knowledge** (admin page): every hook, caption, on-screen text and description follows the
+versioned Hook Rule. Paste video transcripts (free: tactiq.io/tools/youtube-transcript or YouTube → Show transcript)
+into Knowledge; the AI extracts techniques that travel with the Playbook to every writer bot.
 
 **The Playbook** (admin page): one living set of writing rules that every writer bot follows (captions, plans,
 pitches, thank-yous, e-mails, the Council). Edit it freely; the Prompt coach proposes one improvement a week.

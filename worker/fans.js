@@ -18,8 +18,24 @@ Names: fans who support on Ko-fi are "founders"; the community is "The Debt Coll
 Length: short. If a sentence does not earn its place, cut it.
 Hooks: one idea in plain words that anyone understands in under 2 seconds, even with the sound off; about 10 words max;
 no jargon or inside jokes; the rest of the post must logically deliver what the hook promises (no bait).`;
+// 🪝 The Absolute Hook Rule: versioned, applied to every hook, caption, text transition and description the hive writes.
+// The Hook Lab bot scores recent hooks every week and (on autopilot) publishes an improved version; history is kept.
+export const DEFAULT_HOOK_RULE = `1. One idea, plain everyday words; a 12-year-old scrolling with the sound off gets it in under 2 seconds.
+2. About 10 words or fewer. Front-load the most surprising word.
+3. Open a loop: a question, a bold claim, a "wait for it", or a relatable pain the viewer feels.
+4. The video must close the loop it opened (no bait), and the last line should lead back to the first (re-loop).
+5. Specific beats generic: real numbers, real places, real moments from the band.
+6. Never political, never hateful, never fake urgency or fake numbers.`;
+export const hookRule = async (env) => {
+  try { return (await env.WALL?.get('hook-rule', 'json'))?.rule || DEFAULT_HOOK_RULE; } catch { return DEFAULT_HOOK_RULE; }
+};
 export const playbook = async (env) => {
-  try { return (await env.WALL?.get('playbook')) || DEFAULT_PLAYBOOK; } catch { return DEFAULT_PLAYBOOK; }
+  let pb = DEFAULT_PLAYBOOK;
+  try { pb = (await env.WALL?.get('playbook')) || DEFAULT_PLAYBOOK; } catch { /* default */ }
+  // The Absolute Hook Rule and the top knowledge insights travel with the Playbook to every writer bot
+  let insights = '';
+  try { insights = ((await env.WALL?.get('kb-insights', 'json')) ?? []).slice(0, 8).map((x) => `- ${x}`).join('\n'); } catch { insights = ''; }
+  return `${pb}\n\nABSOLUTE HOOK RULE (applies to every hook, caption, on-screen text and description):\n${await hookRule(env)}${insights ? `\n\nWHAT WE LEARNED (from studied videos):\n${insights}` : ''}`;
 };
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
@@ -303,6 +319,49 @@ export const fans = async (request, env, pathname) => {
         return json({ ok: true, item, list });
       }
       return json({ list, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });
+    }
+    // 🪝 Hook rule: view, edit (new version), revert
+    if (pathname === '/api/fans/admin/hookrule') {
+      const cur = (await env.WALL.get('hook-rule', 'json')) ?? { rule: DEFAULT_HOOK_RULE, version: 1, history: [] };
+      if (typeof body.rule === 'string' && body.rule.trim().length > 40) {
+        const next = { rule: body.rule.trim().slice(0, 2500), version: (cur.version || 1) + 1, by: 'band', at: new Date().toISOString(), history: [{ rule: cur.rule, version: cur.version || 1 }, ...(cur.history || [])].slice(0, 10) };
+        await env.WALL.put('hook-rule', JSON.stringify(next)); return json(next);
+      }
+      if (body.revert && cur.history?.length) {
+        const [prev, ...rest] = cur.history;
+        const next = { rule: prev.rule, version: (cur.version || 1) + 1, by: 'band (revert)', at: new Date().toISOString(), history: [{ rule: cur.rule, version: cur.version }, ...rest].slice(0, 10) };
+        await env.WALL.put('hook-rule', JSON.stringify(next)); return json(next);
+      }
+      return json(cur);
+    }
+    // 🧠 Knowledge base: paste a transcript (from tactiq.io, YouTube "Show transcript", your own videos); the AI extracts
+    // hook techniques and insights that every writer bot then uses
+    if (pathname === '/api/fans/admin/knowledge') {
+      let kb = (await env.WALL.get('kb', 'json')) ?? [];
+      if (body.remove) { kb = kb.filter((x) => x.id !== body.remove); await env.WALL.delete(`kbtext:${body.remove}`); }
+      if (typeof body.text === 'string' && body.text.trim().length > 200) {
+        const kid = `${Date.now().toString(36)}k`;
+        const text = body.text.trim().slice(0, 200000);
+        await env.WALL.put(`kbtext:${kid}`, text);
+        let insights = [];
+        if (env.AI) {
+          try {
+            const sample = text.length > 12000 ? `${text.slice(0, 6000)}\n…\n${text.slice(-6000)}` : text;
+            const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+              messages: [
+                { role: 'system', content: 'From this video transcript, extract the 5 most useful, concrete techniques for writing hooks, captions or short-form video that grows an audience (for an independent metal band). One per line, max 25 words each, no numbering, no fluff, no invented facts.' },
+                { role: 'user', content: sample },
+              ], max_tokens: 400, temperature: 0.3,
+            });
+            insights = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter((l) => l.length > 15).slice(0, 5);
+          } catch { insights = []; }
+        }
+        kb.unshift({ id: kid, title: String(body.title || 'Transcript').slice(0, 120), source: String(body.source || '').slice(0, 300), chars: text.length, date: new Date().toISOString(), insights });
+        const all = [...new Set(kb.flatMap((x) => x.insights || []))].slice(0, 30);
+        await env.WALL.put('kb-insights', JSON.stringify(all));
+      }
+      await env.WALL.put('kb', JSON.stringify(kb.slice(0, 100)));
+      return json({ kb, insights: (await env.WALL.get('kb-insights', 'json')) ?? [] });
     }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {
