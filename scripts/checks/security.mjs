@@ -6,11 +6,14 @@ import { dist, requireDist, result, root, walk } from './lib.mjs';
 
 const r = result('security', 'Security: dependencies, security headers, no secrets');
 requireDist(r);
+// In the deploy gate (npm run check:deploy) the audit is informational: a new advisory in a build tool must not block
+// an urgent content update. It is still a hard error in `npm run check` (run before every push).
+const auditBlocks = process.env.DEPLOY_GATE !== '1';
 const audit = spawnSync('npm', ['audit', '--audit-level=high', '--json'], { encoding: 'utf8', shell: process.platform === 'win32' });
 try {
   const j = JSON.parse(audit.stdout || '{}');
   const v = j.metadata?.vulnerabilities ?? {};
-  if ((v.high ?? 0) + (v.critical ?? 0) > 0) r.error(`npm audit: ${v.high ?? 0} high and ${v.critical ?? 0} critical vulnerabilities in dependencies`, 'Run `npm audit fix`. If that cannot fix it, wait for the Dependabot pull request or update the package named in `npm audit`.');
+  if ((v.high ?? 0) + (v.critical ?? 0) > 0) (auditBlocks ? r.error : r.note)(`npm audit: ${v.high ?? 0} high and ${v.critical ?? 0} critical vulnerabilities in dependencies`, 'Run `npm audit fix`. If that cannot fix it, wait for the Dependabot pull request or update the package named in `npm audit`.');
   if ((v.moderate ?? 0) + (v.low ?? 0) > 0) r.note(`npm audit: ${v.moderate ?? 0} moderate / ${v.low ?? 0} low (build-time only tools; not shipped to visitors).`);
 } catch { r.note('npm audit could not run (offline?).'); }
 

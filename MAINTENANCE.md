@@ -5,7 +5,11 @@
 > So there are **no scheduled bots any more**. Nothing runs by itself: the site is checked and published only when a
 > change is made. Do not add frequent scheduled jobs to any code host again.
 
-> **The golden rule:** run `npm run check` before publishing. If a check fails, fix it first; the live site keeps the last working version.
+> **The golden rule:** a failed check never breaks the live site. Cloudflare's build command is `npm run check:deploy`:
+> it builds the site and runs every check; if one fails, **nothing is deployed** and visitors keep the last working
+> version until it is fixed. (The two browser checks, accessibility and interactive parts, run with `npm run check`
+> before every push, because Cloudflare's build machine has no browser.) Node 22 and Wrangler are pinned, so a change
+> on Cloudflare's side cannot silently break a deploy.
 
 ## How a change goes live
 

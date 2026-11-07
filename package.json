@@ -14,6 +14,7 @@
     "preview": "astro preview",
     "check": "node scripts/checks/run-all.mjs",
     "check:all": "node scripts/checks/run-all.mjs --lighthouse",
+    "check:deploy": "node scripts/checks/run-all.mjs --deploy",
     "check:build": "node scripts/checks/build.mjs",
     "check:content": "node scripts/checks/content.mjs",
     "check:i18n": "node scripts/checks/i18n.mjs",
@@ -62,7 +63,8 @@
     "qrcode": "^1.5.4",
     "subset-font": "^2.4.0",
     "typescript": "^6.0.3",
-    "ultrahtml": "^1.7.0"
+    "ultrahtml": "^1.7.0",
+    "wrangler": "4.158.0"
   },
   "overrides": {
     "basic-ftp": "^6.2.6",
