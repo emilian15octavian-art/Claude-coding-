@@ -7,7 +7,7 @@ Nothing here depends on the old code host (that account was suspended in Novembe
 | What | Where | Notes |
 |---|---|---|
 | **Code (main copy)** | GitLab: `https://gitlab.com/bleedingdebts316-group/bleedingdebts316-website` (branch `main`) | Cloudflare builds and deploys every push to `main` |
-| **Code (mirror)** | Codeberg: `https://codeberg.org/<account>/bleedingdebts316-website` | Updated automatically by GitLab (Settings → Repository → Mirroring repositories) |
+| **Code (mirror)** | Codeberg: `https://codeberg.org/d8one096/bleedingdebts316-website` (private) | Updated automatically by GitLab (Settings → Repository → Mirroring repositories) |
 | **Live site** | Cloudflare Workers, project `claude-coding` → `https://claude-coding.bleedingdebts316.workers.dev` | Account of emilian15octavian@gmail.com |
 | **Fan wall data, videos, reports** | Cloudflare KV namespace `claude-coding-wall` (id in `wrangler.jsonc`) | Not in git; survives every deploy |
 | **Reactions, rate limits** | Cloudflare D1 database `claude-coding-db` (id in `wrangler.jsonc`) | Tables `hits` and `reactions` are created by the worker if missing |
