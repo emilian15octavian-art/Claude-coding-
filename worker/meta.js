@@ -97,3 +97,36 @@ export const courier = async (env) => {
   await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
   return { ok: !fails, summary: fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.length} Studio post(s)` };
 };
+
+// 🔑 Keys box helper (worker/keys.js): only this file talks to Meta
+const graph = async (path, params) => {
+  const r = await fetch(`${GRAPH}/${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(20000) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.error) throw new Error(d.error?.message || `Meta answered ${r.status}`);
+  return d;
+};
+
+// Any Meta key (user or Page, short or long) → the band Page's key, permanent when the app ID/secret are set
+export const upgradeMeta = async (env, raw) => {
+  let token = cleanToken(raw);
+  const notes = [];
+  if (env.META_APP_ID && env.META_APP_SECRET) {
+    try {
+      const x = await graph('oauth/access_token', { grant_type: 'fb_exchange_token', client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, fb_exchange_token: token });
+      if (x.access_token) { token = x.access_token; notes.push('upgraded to a long-lived key'); }
+    } catch (e) { notes.push(`upgrade skipped (${String(e.message).slice(0, 60)})`); }
+  }
+  // A user key lists the Pages it manages: take the band's Page key from there (permanent if the user key is long-lived)
+  try {
+    const pages = (await graph('me/accounts', { fields: 'name,access_token,instagram_business_account{username}', access_token: token })).data ?? [];
+    const page = pages.find((p) => /bleeding/i.test(p.name)) || pages[0];
+    if (page?.access_token) { token = page.access_token; notes.push(`Page key for “${page.name}”`); }
+  } catch { /* it already is a Page key */ }
+  const me = await graph('me', { fields: 'id,name,instagram_business_account{username}', access_token: token });
+  let expires = 'unknown';
+  if (env.META_APP_ID && env.META_APP_SECRET) {
+    try { const d = (await graph('debug_token', { input_token: token, access_token: `${env.META_APP_ID}|${env.META_APP_SECRET}` })).data; expires = d?.expires_at === 0 ? 'never' : d?.expires_at ? new Date(d.expires_at * 1000).toISOString() : 'unknown'; } catch { /* fine */ }
+  }
+  return { token, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes };
+};
+

@@ -814,9 +814,9 @@ const oppDesk = async (env) => {
 // 🔌 Connection doctor (daily): tests every social account the Studio posts to, repairs what it can by itself (Threads
 // key renewal) and, when only the band can fix something, flags it ONLY if a post is at risk, with one clear step.
 export const FIXES = {
-  facebook: 'Facebook/Instagram key expired or invalid: make a permanent Page key (Graph API Explorer → Get Page Access Token → ⓘ → Open in Access Token Tool → Extend), then paste it into Cloudflare secret META_PAGE_TOKEN. https://developers.facebook.com/tools/explorer',
-  bluesky: 'Bluesky login failed: make a new app password (Bluesky → Settings → Privacy and security → App passwords) and save it as Cloudflare secret BSKY_APP_PASSWORD. https://bsky.app/settings/app-passwords',
-  threads: 'Threads key invalid: Meta app → Use cases → Access the Threads API → Customize → Settings → User Token Generator → Generate → Copy (starts with TH), then Cloudflare secret THREADS_TOKEN. https://developers.facebook.com/apps',
+  facebook: 'Facebook/Instagram key expired or invalid: open Graph API Explorer, tap Generate Access Token, copy it and paste it in the admin page → Studio → 🔑 Paste a new key (the hive makes it permanent; META_PAGE_TOKEN). https://developers.facebook.com/tools/explorer',
+  bluesky: 'Bluesky login failed: make a new app password (Bluesky → Settings → Privacy and security → App passwords) and paste it in admin → Studio → 🔑 Paste a new key. https://bsky.app/settings/app-passwords',
+  threads: 'Threads key invalid: Meta app → Use cases → Access the Threads API → Customize → Settings → User Token Generator → Generate → Copy (starts with TH), then paste it in admin → Studio → 🔑 Paste a new key. https://developers.facebook.com/apps',
   telegram: 'Telegram failed: check the bot is still an admin of the channel with "Post messages", and the secrets TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT.',
   discord: 'Discord failed: the webhook was deleted; make a new one (channel → Edit → Integrations → Webhooks) and save it as DISCORD_WEBHOOK.',
 };
@@ -848,6 +848,53 @@ const connector = async (env) => {
   return { ok: true, summary: `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
 };
 
+// 🛟 Support desk (every shift, no outside requests): gathers every situation where the band would otherwise have to
+// step in, repairs what it can by itself, and turns the rest into short step-by-step cards (admin page, top).
+// Prevention list: broken accounts, failed or stuck posts, missing media, an empty queue, paused bots, storage,
+// expiring keys, the launch date. Claude reads the same cards ("fix what support found").
+const supportDesk = async (env, results) => {
+  const cards = []; const fixed = [];
+  const add = (level, title, steps, link) => cards.push({ level, title, steps, ...(link ? { link } : {}) });
+  const now = Date.now();
+  // 1) Accounts (from the Connection doctor)
+  const conn = (await env.WALL.get('connections', 'json'))?.report ?? {};
+  for (const [p, r] of Object.entries(conn)) if (!r.ok) add('now', `${p} is disconnected`, [FIXES[p] || 'Reconnect the account', `Error: ${r.error}`], 'admin:keys-box');
+  // 2) Posts: re-queue failed ones once the account works again (within a day), flag stuck or media-less ones
+  const studio = (await env.WALL.get('studio', 'json')) ?? [];
+  let touched = false;
+  for (const it of studio) {
+    if (it.status === 'failed' && now - Date.parse(it.when) < 24 * 36e5) {
+      const bad = it.platforms.filter((p) => !it.results?.[p]?.ok && !it.results?.[p]?.skipped);
+      if (bad.every((p) => conn[p === 'instagram' ? 'facebook' : p]?.ok)) { for (const p of bad) delete it.results[p]; it.status = 'queued'; touched = true; fixed.push(`re-queued “${it.text.split('\n')[0].slice(0, 40)}”`); }
+      else add('now', 'A post failed', [`“${it.text.split('\n')[0].slice(0, 60)}”: ${bad.map((p) => `${p}: ${it.results?.[p]?.error || 'error'}`).join(' · ')}`, 'Fix the account (card above) and the Support desk re-queues it automatically.']);
+    }
+    const id = String(it.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
+    if (it.status === 'queued' && id && Date.parse(it.when) - now < 72 * 36e5 && !(await env.WALL.getWithMetadata(`smedia:${id}`)).metadata) {
+      add('now', 'A scheduled post lost its video/photo', [`“${it.text.split('\n')[0].slice(0, 60)}” on ${it.when.slice(0, 10)}`, 'Open the Studio, remove it and add it again with the media (or tell Claude).']);
+    }
+  }
+  if (touched) await env.WALL.put('studio', JSON.stringify(studio));
+  // 3) Runway: days ahead with a post
+  const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
+  const ahead = new Set(studio.filter((x) => x.status === 'queued').map((x) => x.when.slice(0, 10)));
+  const days = [...Array(3)].map((_, i) => new Date(now + (i + 1) * 864e5).toISOString().slice(0, 10)).filter((d) => !ahead.has(d)).length;
+  if (days && !auto) add('soon', `${days} of the next 3 days have no post`, ['Turn on 🎬 Autopilot in the Studio, or schedule posts.']);
+  // 4) Paused or failing bots (circuit breaker)
+  for (const [k, r] of Object.entries(results)) if (r?.pausedUntil && Date.parse(r.pausedUntil) > now) add('soon', `Bot ${k} is paused after repeated errors`, [String(r.summary).slice(0, 160), 'Tell Claude: "fix what support found".']);
+  // 5) Keys that expire: the Threads key renews itself; warn if renewal has not happened for 50 days
+  const th = await env.WALL.get('threads-token', 'json');
+  if (env.THREADS_TOKEN && th?.at && now - Date.parse(th.at) > 50 * 864e5) add('soon', 'The Threads key has not renewed for 50 days', ['Paste a fresh Threads key in 🔑 Paste a new key before day 60.']);
+  // 6) Storage (free plan: 1 GB)
+  const used = Number(String(results.janitor?.summary || '').match(/about (\d+) MB/)?.[1] || 0);
+  if (used > 800) add('soon', `Storage is ${used} MB of 1024 MB`, ['Remove old videos in the Studio/posts, or tell Claude to clean up published Reel files.']);
+  // 7) Launch readiness
+  const launch = await env.WALL.get('launch', 'json');
+  if (launch?.date) { const left = Math.ceil((Date.parse(launch.date) - now) / 864e5); if (left >= 0 && left <= 3) add('info', `Launch in ${left} day(s): ${launch.title}`, ['Check the site on your phone, pin the launch post, reply to every comment that day.']); }
+  await env.WALL.put('support', JSON.stringify({ date: new Date().toISOString(), cards, fixed }));
+  const urgent = cards.filter((c) => c.level === 'now').length;
+  return { ok: !urgent, summary: `${urgent ? `🛟 ${urgent} thing(s) need you now` : '🛟 Nothing needs you'}${cards.length - urgent ? ` · ${cards.length - urgent} for later` : ''}${fixed.length ? ` · fixed by itself: ${fixed.join(', ')}` : ''}`, cards };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -863,7 +910,7 @@ export const TEAM = [
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
-  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true],
+  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -881,7 +928,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
-    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env),
+    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
@@ -901,7 +948,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
     const due = !paused && (force || now - last >= (rest - 0.5) * 36e5); // half an hour of slack so 8-hour bots never skip
     return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
-  }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || ((y.name === 'connector') - (x.name === 'connector')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
+  }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || ((y.name === 'connector') - (x.name === 'connector')) || ((y.name === 'supportDesk') - (x.name === 'supportDesk')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
   for (const { name, cost, rest } of queue) {
     if (spent + cost > BUDGET) continue; // over budget: this bot waits for the next shift
     spent += cost;

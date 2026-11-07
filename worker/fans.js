@@ -285,6 +285,15 @@ export const fans = async (request, env, pathname) => {
       if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
       return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
     }
+    // 🔑 Keys box: paste a new social key; it is tested (and a Meta key made permanent) before it is saved
+    if (pathname === '/api/fans/admin/keys') {
+      const { saveKey, KEY_ENV } = await import('./keys.js');
+      let status = null, error = null;
+      if (body.platform) { try { status = await saveKey(env, String(body.platform), body.value, String(body.extra || '')); } catch (e) { error = String(e?.message || e).slice(0, 200); } }
+      const saved = (await env.WALL.get('keys', 'json')) ?? {};
+      const have = Object.fromEntries(Object.entries(KEY_ENV).map(([k, n]) => [k, saved[k] ? 'saved here' : env[n] ? 'Cloudflare secret' : 'missing']));
+      return json({ status, error, have, permanentMeta: !!(env.META_APP_ID && env.META_APP_SECRET) }, error ? 400 : 200);
+    }
     // 🎯 Opportunities: leads from the playlist/DJ/social scouts and the research; you pitch, then mark the result
     if (pathname === '/api/fans/admin/opps') {
       const { addOpps } = await import('./bots.js');

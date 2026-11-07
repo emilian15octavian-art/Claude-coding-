@@ -81,7 +81,7 @@
   const HIVE = [
     ['👑 Council', [['foreman', '🧑‍✈️ Foreman', 'makes sure every admin task is covered (daily)'], ['hookLab', '🪝 Hook Lab', 'scores hooks and updates the Absolute Hook Rule (weekly)'], ['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
-    ['🔧 Workers', [['connector', '🔌 Connection doctor', 'tests every social account daily, renews keys, warns only if a post is at risk'], ['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔧 Workers', [['supportDesk', '🛟 Support desk', 'everything that needs you, as step-by-step cards; fixes what it can (every shift)'], ['connector', '🔌 Connection doctor', 'tests every social account daily, renews keys, warns only if a post is at risk'], ['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🎧 Listeners & 🎯 opportunities', [['playlistScout', '🎧 Playlist scout', 'listener playlists in our genres on Deezer (weekly)'], ['djScout', '🎚️ DJ scout', 'DJs and radio shows on Mixcloud (weekly)'], ['socialScout', '📡 Social scout', 'open calls for submissions on Bluesky (weekly)'], ['oppDesk', '🎯 Opportunity desk', 'up to 3 ready mails a day + one follow-up after 10 days (daily)'], ['contactFinder', '📇 Contact finder', 'published submission e-mails from outlets\' own pages (weekly)']]],
@@ -99,7 +99,24 @@
     const alerts = $('alerts');
     alerts.replaceChildren();
     alerts.hidden = !flagged.length;
-    if (flagged.length) {
+    const cards = b.results.supportDesk?.cards || [];
+    if (cards.length) {
+      // 🛟 Support desk: one card per situation, with the exact steps (links open in a new tab)
+      alerts.hidden = false;
+      alerts.append(el('b', `🛟 Support desk: ${cards.filter((c) => c.level === 'now').length} now · ${cards.filter((c) => c.level !== 'now').length} later`));
+      for (const c of cards) {
+        const card = el('div', null, 'bot');
+        card.append(el('b', `${{ now: '🔴', soon: '🟡', info: '🔵' }[c.level] || '•'} ${c.title}`));
+        for (const st of c.steps) {
+          const line = el('span'); const parts = String(st).split(/(https:\/\/\S+)/);
+          for (const part of parts) { if (/^https:\/\//.test(part)) { const a = el('a', part); a.href = part; a.target = '_blank'; a.rel = 'noopener'; line.append(a); } else line.append(document.createTextNode(part)); }
+          card.append(line);
+        }
+        if (c.link === 'admin:keys-box') { const go = el('button', '🔑 Open the key box', 'ghost'); go.type = 'button'; go.addEventListener('click', () => { const k = document.getElementById('keys-box'); k.open = true; k.scrollIntoView({ behavior: 'smooth' }); }); card.append(go); }
+        alerts.append(card);
+      }
+      alerts.append(el('small', 'Or tell Claude: "fix what support found".', 'muted'));
+    } else if (flagged.length) {
       alerts.append(el('b', `⚠️ ${flagged.length} thing(s) need attention`));
       for (const [k, name] of flagged) alerts.append(el('span', `${name}: ${b.results[k].summary}`));
       alerts.append(el('small', 'Fix it yourself, or tell Claude: "fix what the bots found".', 'muted'));
@@ -319,6 +336,22 @@
   };
   $('kit-copy-short').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-short').textContent); $('kit-copy-short').textContent = '✓ Copied'; } catch { /* */ } });
   $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
+
+  // ---------- 🔑 keys box ----------
+  const KEY_EXTRA = { bsky: 'Bluesky handle (only if it changed), e.g. bleedingdebts316.bsky.social', telegram: 'Channel, e.g. @bleedingdebts316' };
+  const keysShow = (d) => {
+    const names = { meta: 'Facebook/Instagram', threads: 'Threads', bsky: 'Bluesky', telegram: 'Telegram', discord: 'Discord' };
+    $('key-have').textContent = Object.entries(d.have || {}).filter(([k]) => names[k]).map(([k, v]) => `${names[k]}: ${v}`).join(' · ') + (d.permanentMeta ? '' : ' · Tip: add META_APP_ID + META_APP_SECRET in Cloudflare once and every Meta key becomes permanent.');
+  };
+  const keysCall = async (body = {}) => { const r = await api('/api/fans/admin/keys', { method: 'POST', body: JSON.stringify(body) }); return r.json().catch(() => ({})); };
+  $('key-plat').addEventListener('change', () => { const x = KEY_EXTRA[$('key-plat').value]; $('key-extra').hidden = $('key-extra-l').hidden = !x; $('key-extra-l').textContent = x || ''; });
+  $('key-save').addEventListener('click', async () => {
+    $('key-msg').textContent = 'Testing…'; $('key-save').disabled = true;
+    const d = await keysCall({ platform: $('key-plat').value, value: $('key-val').value, extra: $('key-extra').value });
+    $('key-save').disabled = false; $('key-val').value = '';
+    $('key-msg').textContent = d.status || `❌ ${d.error || 'Could not save'}`; keysShow(d);
+  });
+  document.getElementById('keys-box').addEventListener('toggle', async (ev) => { if (ev.target.open) keysShow(await keysCall()); });
 
   // ---------- 🎯 opportunities ----------
   const OP_ICON = { funding: '💶', playlist: '🎧', dj: '🎚️', radio: '📻', 'open call': '📡', media: '📰', grant: '🏛️', contest: '🏆' };

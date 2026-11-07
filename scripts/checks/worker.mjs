@@ -263,10 +263,29 @@ await t('connection doctor', async () => {
     for (let i = 0; i < 4; i++) await courier(e); // an expired key must not burn the post
     let it = (await e.WALL.get('studio', 'json'))[0];
     ok(it.status === 'queued' && it.results.facebook?.auth && it.results.facebook.tries === 0 && it.results.bluesky?.ok, `An expired key made the post fail instead of wait (${JSON.stringify(it.results)})`);
-    await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'connector').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => !['connector', 'supportDesk'].includes(n)).map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
     const out = await runBots(e, 'https://x', {});
+    ok(out.results.supportDesk?.cards?.some((c) => c.level === 'now' && /facebook/.test(c.title)), `The Support desk has no card for the broken account (${out.results.supportDesk?.summary})`);
     ok(out.results.connector?.ok === false && /META_PAGE_TOKEN/.test(out.results.connector.summary), `The Connection doctor did not flag the expired key (${out.results.connector?.summary})`);
-    fixed = true; await courier(e);
+    // The 🔑 Keys box: a pasted user key becomes the band Page's permanent key and is used from then on
+    fixed = true;
+    e.META_APP_ID = '1'; e.META_APP_SECRET = 's';
+    const realFetch2 = globalThis.fetch;
+    globalThis.fetch = async (u, o = {}) => {
+      u = String(u);
+      if (u.includes('oauth/access_token')) return Response.json({ access_token: 'long-user' });
+      if (u.includes('me/accounts')) return Response.json({ data: [{ name: 'Bleeding debts 316', access_token: 'permanent-page' }] });
+      if (u.includes('debug_token')) return Response.json({ data: { expires_at: 0 } });
+      return realFetch2(u, o);
+    };
+    const kr = await (await F(e, '/api/fans/admin/keys', 'POST', JSON.stringify({ platform: 'meta', value: ' "short-user-key" ' }), admin)).json();
+    ok(/expires: never/.test(kr.status || '') && (await e.WALL.get('keys', 'json'))?.meta === 'permanent-page', `The Keys box does not make a permanent Page key (${JSON.stringify(kr)})`);
+    ok(!JSON.stringify(kr).includes('permanent-page'), 'The Keys box sends a key back to the browser');
+    ok((await F(e, '/api/fans/admin/keys', 'POST', '{}', {})).status === 401, 'The Keys box is not behind the admin key');
+    const { withKeys } = await import(path.join(root, 'worker/keys.js'));
+    ok((await withKeys(e)).META_PAGE_TOKEN === 'permanent-page', 'Saved keys are not used');
+    globalThis.fetch = realFetch2;
+    await courier(e);
     it = (await e.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.facebook?.ok, 'The waiting post did not go out after the key was fixed');
     // More than a day late: skip that platform instead of posting an old countdown

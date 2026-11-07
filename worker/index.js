@@ -1,3 +1,4 @@
+import { withKeys } from './keys.js';
 // Cloudflare Worker in front of the static site. It only runs for the paths listed in
 // wrangler.jsonc → assets.run_worker_first; everything else is served straight from dist/.
 //  - /google…html : Google's verification file (Cloudflare would otherwise redirect "/file.html" → "/file")
@@ -147,6 +148,7 @@ export const qrRedirect = (request) => {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/api/fans/admin/')) env = await withKeys(env); // keys saved in the admin 🔑 box
     if (VERIFY[pathname]) {
       return new Response(VERIFY[pathname], { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
@@ -160,6 +162,7 @@ export default {
   // The bot team (bots.js): Cloudflare wakes it every 8 hours; each bot runs only when its cooldown is over,
   // within a fixed request budget per shift.
   async scheduled(_event, env, ctx) {
+    env = await withKeys(env);
     const origin = 'https://claude-coding.bleedingdebts316.workers.dev';
     ctx.waitUntil((async () => {
       let health = {};
