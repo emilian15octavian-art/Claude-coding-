@@ -7,6 +7,19 @@
 // Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
 import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 
+// 📘 The Playbook: one living set of writing rules every writer bot follows (captions, plans, pitches, thank-yous,
+// e-mails, the Council). The band edits it on the admin page; the Prompt coach bot suggests one improvement a week.
+export const DEFAULT_PLAYBOOK = `Voice: two real guys from Romania talking, warm, honest, a bit raw. Never corporate, never hype words.
+Truth: only facts from the website and the band; never invent shows, numbers, quotes, prices or promises. No fake urgency.
+Structure: hook in the first line, then one short story beat, then exactly one clear call to action.
+Value first: give something (free song, behind the scenes, a laugh, a verse) before asking for anything.
+Faith: hope and grace, never preachy, never political, every person welcome.
+Names: fans who support on Ko-fi are "founders"; the community is "The Debt Collectors".
+Length: short. If a sentence does not earn its place, cut it.`;
+export const playbook = async (env) => {
+  try { return (await env.WALL?.get('playbook')) || DEFAULT_PLAYBOOK; } catch { return DEFAULT_PLAYBOOK; }
+};
+
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
 });
@@ -23,7 +36,7 @@ export const thankYou = async (env, { name, message, amount, currency }) => {
   try {
     const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
       messages: [
-        { role: 'system', content: 'You are Mr. D.I.P. (vocals) and RUSH (production) of Bleeding Debts 316, a two-man independent Christian metal band from Romania with no label. Write a short personal thank-you message (60-110 words) to a fan who just supported you on Ko-fi. Sound like a real person writing by hand: warm, a bit raw, specific, no corporate phrases, no hashtags, at most one emoji. If they left a message, respond to it naturally. Mention, lightly, that they are now one of the band\'s founders in the Hall of Founders and that you owe them (a gentle "debt" wordplay is welcome, not forced). Never invent facts, songs or promises. Sign off as: Mr. D.I.P. & RUSH. Write in the language of the fan\'s message if there is one, otherwise English.' },
+        { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n` + 'You are Mr. D.I.P. (vocals) and RUSH (production) of Bleeding Debts 316, a two-man independent Christian metal band from Romania with no label. Write a short personal thank-you message (60-110 words) to a fan who just supported you on Ko-fi. Sound like a real person writing by hand: warm, a bit raw, specific, no corporate phrases, no hashtags, at most one emoji. If they left a message, respond to it naturally. Mention, lightly, that they are now one of the band\'s founders in the Hall of Founders and that you owe them (a gentle "debt" wordplay is welcome, not forced). Never invent facts, songs or promises. Sign off as: Mr. D.I.P. & RUSH. Write in the language of the fan\'s message if there is one, otherwise English.' },
         { role: 'user', content: `Fan name: ${who}. Amount: ${amount || '?'} ${currency || ''}. Their message: ${message || '(no message)'}` },
       ],
       max_tokens: 220, temperature: 0.8,
@@ -41,7 +54,7 @@ export const outreach = async (env, { kind, target, notes, lang }) => {
   try {
     const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
       messages: [
-        { role: 'system', content: 'You write e-mails for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Mr. D.I.P., vocals; RUSH, production), no label, making music after their day jobs, building a community called The Debt Collectors and planning charity (children, mothers, people with disabilities) through a registered partner once they grow. Write like a real person: short (90-150 words), warm, specific to the recipient, one clear and easy ask, no hype, no flattery overload, no corporate words, no invented facts, numbers or promises, never political. Give value first (what is in it for them). Start with a subject line "Subject: ...". Sign: Mr. D.I.P. & RUSH, Bleeding Debts 316, https://claude-coding.bleedingdebts316.workers.dev. Write in the language code given.' },
+        { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n` + 'You write e-mails for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Mr. D.I.P., vocals; RUSH, production), no label, making music after their day jobs, building a community called The Debt Collectors and planning charity (children, mothers, people with disabilities) through a registered partner once they grow. Write like a real person: short (90-150 words), warm, specific to the recipient, one clear and easy ask, no hype, no flattery overload, no corporate words, no invented facts, numbers or promises, never political. Give value first (what is in it for them). Start with a subject line "Subject: ...". Sign: Mr. D.I.P. & RUSH, Bleeding Debts 316, https://claude-coding.bleedingdebts316.workers.dev. Write in the language code given.' },
         { role: 'user', content: `Language: ${lang}. Type: ${kind}. Recipient: ${target}. Notes: ${notes || 'none'}` },
       ],
       max_tokens: 320, temperature: 0.7,
@@ -204,6 +217,13 @@ export const fans = async (request, env, pathname) => {
     if (pathname === '/api/fans/admin/outreach') {
       const target = clean(body.target, 80) || 'there';
       return json({ draft: await outreach(env, { kind: String(body.kind || 'artist').slice(0, 40), target, notes: String(body.notes || '').slice(0, 600), lang: String(body.lang || 'en').slice(0, 2) }) });
+    }
+    if (pathname === '/api/fans/admin/playbook') {
+      if (typeof body.playbook === 'string') {
+        const pb = body.playbook.trim().slice(0, 3000);
+        if (pb) await env.WALL.put('playbook', pb); else await env.WALL.delete('playbook');
+      }
+      return json({ playbook: await playbook(env), isDefault: !(await env.WALL.get('playbook')) });
     }
     if (pathname === '/api/fans/admin/milestones') {
       if (Array.isArray(body.milestones)) {

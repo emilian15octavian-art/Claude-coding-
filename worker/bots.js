@@ -3,6 +3,7 @@
 // requests per run (well under the free plan's 50 per run), nothing on the code host, nothing posted anywhere
 // automatically. Results are saved in KV ("bots") and shown on the admin page.
 import { wordFilter } from './wall.js';
+import { playbook } from './fans.js';
 
 const NAME = 'Bleeding Debts 316';
 const HANDLE = 'bleedingdebts316';
@@ -149,7 +150,7 @@ const planner = async (env, health, ids) => {
   ].join('\n');
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: 'You are the growth strategist of Bleeding Debts 316: an independent Christian metal band from Romania run by just two guys (Rush The Flow: production; Mr. D.I.P.: vocals), no label, no budget, making music after their day jobs. They are NOT on Spotify (SoundCloud, YouTube, Bandcamp instead). Fans who support them on Ko-fi are called founders (Hall of Founders). Use the Hormozi playbook honestly: lead with a hook, tell the real struggle story, give value first (free music, behind the scenes), then one clear call to action; show real proof; never fake scarcity, numbers or urgency; never political. Write every caption like a real person talking, not a brand. Use only the FACTS; never invent shows, dates, prices or releases. Plain text, no markdown, format:\nMON..SUN: one line each = platform(s) + idea + the 2-second hook line. At least 3 days are short vertical videos cross-posted to Instagram Reels, TikTok and YouTube Shorts.\nCAPTION: one ready caption (English) for the strongest idea (hook, story, call to action).\nHASHTAGS: 5 focused hashtags.\nBEST TIMES: posting times for Romania (EET).\nSEO: one concrete action for the website or YouTube.\nENGAGE: one community action (reply, collab, duet, shout-out a founder).' },
+      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n` + 'You are the growth strategist of Bleeding Debts 316: an independent Christian metal band from Romania run by just two guys (Rush The Flow: production; Mr. D.I.P.: vocals), no label, no budget, making music after their day jobs. They are NOT on Spotify (SoundCloud, YouTube, Bandcamp instead). Fans who support them on Ko-fi are called founders (Hall of Founders). Use the Hormozi playbook honestly: lead with a hook, tell the real struggle story, give value first (free music, behind the scenes), then one clear call to action; show real proof; never fake scarcity, numbers or urgency; never political. Write every caption like a real person talking, not a brand. Use only the FACTS; never invent shows, dates, prices or releases. Plain text, no markdown, format:\nMON..SUN: one line each = platform(s) + idea + the 2-second hook line. At least 3 days are short vertical videos cross-posted to Instagram Reels, TikTok and YouTube Shorts.\nCAPTION: one ready caption (English) for the strongest idea (hook, story, call to action).\nHASHTAGS: 5 focused hashtags.\nBEST TIMES: posting times for Romania (EET).\nSEO: one concrete action for the website or YouTube.\nENGAGE: one community action (reply, collab, duet, shout-out a founder).' },
       { role: 'user', content: `FACTS:\n${facts}` },
     ],
     max_tokens: 520, temperature: 0.7,
@@ -334,7 +335,7 @@ const council = async (env, results) => {
   const direction = (await env.WALL.get('council-note')) || 'none';
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: `You chair the board of Bleeding Debts 316, an independent Christian metal band from Romania run by two guys with day jobs. Board members: ${COUNCIL.map(([n, r]) => `${n} (${r})`).join('; ')}. Read the bot reports and the band's direction, then decide the 3 most valuable moves for this week (fix problems first, then growth). For each move write one line: the move, who on the board owns it, and why, in plain human words (max 30 words). Then one line "BOARD NOTE:" with a short encouraging word for the two guys. No markdown, no invented facts.` },
+      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou chair the board of Bleeding Debts 316, an independent Christian metal band from Romania run by two guys with day jobs. Board members: ${COUNCIL.map(([n, r]) => `${n} (${r})`).join('; ')}. Read the bot reports and the band's direction, then decide the 3 most valuable moves for this week (fix problems first, then growth). For each move write one line: the move, who on the board owns it, and why, in plain human words (max 30 words). Then one line "BOARD NOTE:" with a short encouraging word for the two guys. No markdown, no invented facts.` },
       { role: 'user', content: `DIRECTION FROM THE BAND: ${direction}\n\nBOT REPORTS:\n${lines}` },
     ],
     max_tokens: 280, temperature: 0.5,
@@ -437,6 +438,24 @@ const pressDesk = async (env, health) => {
   return { ok: true, summary: '3 fresh pitches ready (radio, media, business): copy, personalise the name, send', pitches };
 };
 
+// 🧠 Prompt coach (weekly, 1 AI request): reads the Playbook and this week's drafts, and proposes ONE concrete
+// improvement to the Playbook (current prompt-writing practice: clear role, audience, goal, constraints, an example).
+// It only suggests: the band applies it with one tap on the admin page.
+const promptCoach = async (env, results) => {
+  if (!env.AI) return { ok: true, summary: 'No AI: skipped' };
+  const pb = await playbook(env);
+  const samples = [results.planner?.plan, results.pressDesk?.pitches?.media, results.consul?.plan].filter(Boolean).map((x) => String(x).slice(0, 500)).join('\n---\n');
+  const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+    messages: [
+      { role: 'system', content: 'You are an expert in writing instructions for AI writing assistants. Given a band\'s writing PLAYBOOK and sample drafts it produced, propose exactly ONE new or rewritten playbook line that would most improve future drafts (more human, more specific, clearer call to action, or fewer clichés). Keep the band\'s values: honest, no fake urgency, never political. Reply with the line only, starting with a short label and a colon, max 30 words.' },
+      { role: 'user', content: `PLAYBOOK:\n${pb}\n\nDRAFTS:\n${samples || '(no drafts yet)'}` },
+    ],
+    max_tokens: 80, temperature: 0.6,
+  });
+  const tip = String(out?.response ?? '').trim().split('\n')[0].slice(0, 220);
+  return { ok: true, summary: tip ? 'One Playbook improvement suggested (apply it on the admin page)' : 'No suggestion this week', tip };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -451,6 +470,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['promptCoach', 168, 1, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -467,7 +487,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
@@ -514,7 +534,7 @@ export const writeCaption = async (env, text, kind) => {
   if (!env.AI) return null;
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: 'You write social media captions for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Rush The Flow and Mr. D.I.P.), no label, making music after their day jobs. Write like a real person, not a brand: first line is a scroll-stopping hook, then one or two honest lines of story, then ONE clear call to action (listen, comment, share, install the app, or become a founder on Ko-fi). Hormozi style, honest: no fake urgency, no invented facts, dates or prices, never political. Write the caption in English, then the same in Romanian, then one line of 8 to 12 hashtags (always #bleedingdebts316 #metal #romania). Max 45 words per language, 1-3 emojis. Format exactly:\nEN: ...\nRO: ...\n#tags' },
+      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n` + 'You write social media captions for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Rush The Flow and Mr. D.I.P.), no label, making music after their day jobs. Write like a real person, not a brand: first line is a scroll-stopping hook, then one or two honest lines of story, then ONE clear call to action (listen, comment, share, install the app, or become a founder on Ko-fi). Hormozi style, honest: no fake urgency, no invented facts, dates or prices, never political. Write the caption in English, then the same in Romanian, then one line of 8 to 12 hashtags (always #bleedingdebts316 #metal #romania). Max 45 words per language, 1-3 emojis. Format exactly:\nEN: ...\nRO: ...\n#tags' },
       { role: 'user', content: `Direction from the band: ${(await env.WALL?.get('council-note')) || 'none'}. Post type: ${kind}. Post text: ${String(text || '(no text: a new clip from the band)').slice(0, 600)}` },
     ],
     max_tokens: 260, temperature: 0.8,

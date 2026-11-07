@@ -50,6 +50,7 @@ them immediately, at most every 10 minutes).
 | 🤝 Allies scout | like-minded artists (MusicBrainz) for collabs | 1 week |
 | 🧪 Tester | every live feature end to end, no outside requests | 24 h |
 | 📣 Press desk | 3 ready pitches a week (radio, media/blogs/podcasts, businesses that license music), signed by the band; you send them | 1 week |
+| 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
@@ -58,6 +59,9 @@ of its usual rest, never under 8 hours, never for bots that visit other websites
 rests up to twice as long; problems run first in each shift, then the most overdue. **Circuit breaker:** a bot that
 crashes 3 times in a row pauses itself for 7 days and shows in the red banner. The 40-request budget per shift and the
 rules guard never change.
+
+**The Playbook** (admin page): one living set of writing rules that every writer bot follows (captions, plans,
+pitches, thank-yous, e-mails, the Council). Edit it freely; the Prompt coach proposes one improvement a week.
 
 **Growth, the honest way:** the Planner rotates a **genre bridge** (Christian rock, metalcore, alt-metal, worship rock,
 gothic, Romanian rock, industrial, emo) and a **feature spotlight** each week. The admin **Profile kit** has copy-paste

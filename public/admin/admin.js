@@ -78,7 +78,7 @@
   // Bot team (worker/bots.js): one line per bot with its last result
   // The hive: castes, then bots (key, name, job)
   const HIVE = [
-    ['👑 Council', [['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
+    ['👑 Council', [['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guards', [['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
     ['🔧 Workers', [['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
@@ -135,7 +135,7 @@
   const loadReport = async () => {
     const d = await (await api('/api/wall/admin/report', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     showReport(d.report, d.history, d.stats);
-    showBots(d.bots); showPress(d.bots);
+    showBots(d.bots); showPress(d.bots); showTip(d.bots);
   };
   $('run-check').addEventListener('click', async () => {
     $('check-msg').textContent = 'Checking and running the bots… (up to a minute)';
@@ -239,6 +239,27 @@
   $('kit-copy-short').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-short').textContent); $('kit-copy-short').textContent = '✓ Copied'; } catch { /* */ } });
   $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
 
+  // ---------- 📘 Playbook ----------
+  const loadPlaybook = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/playbook', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    if (d.playbook) $('pb-text').value = d.playbook;
+    return d;
+  };
+  $('pb-save').addEventListener('click', async () => { await loadPlaybook({ playbook: $('pb-text').value }); $('pb-msg').textContent = 'Saved ✅ Every writer bot uses it from now on.'; });
+  $('pb-reset').addEventListener('click', async () => { if (confirm('Go back to the default Playbook?')) { await loadPlaybook({ playbook: '' }); $('pb-msg').textContent = 'Back to the default ✅'; } });
+  const showTip = (b) => {
+    const tip = b?.results?.promptCoach?.tip;
+    if (!tip) return;
+    $('pb-tip-text').textContent = tip; $('pb-tip').hidden = false;
+  };
+  $('pb-apply').addEventListener('click', async () => {
+    const tip = $('pb-tip-text').textContent;
+    if (!tip || $('pb-text').value.includes(tip)) return;
+    $('pb-text').value = `${$('pb-text').value.trim()}\n${tip}`;
+    await loadPlaybook({ playbook: $('pb-text').value });
+    $('pb-msg').textContent = 'Added and saved ✅';
+  });
+
   // ---------- 🤝 inbox ----------
   const copyBtn = (text, label = '📋 Copy') => { const b = el('button', label, 'ghost'); b.type = 'button'; b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); b.textContent = '✓ Copied'; } catch { /* no clipboard */ } }); return b; };
   const loadInbox = async (body = {}) => {
@@ -303,7 +324,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';
