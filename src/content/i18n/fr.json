@@ -118,6 +118,12 @@
       "title": "Actualités | Bleeding Debts 316",
       "description": "Les actualités de Bleeding Debts 316 : nouvelle musique, vidéos, concerts et l’histoire d’un groupe indépendant de Roumanie, porté par deux gars chaque jour.",
       "heading": "Actualités"
+    },
+    "collab": {
+      "nav": "Collaborer",
+      "title": "Collaborer avec Bleeding Debts 316",
+      "description": "Artistes, partenaires et soutiens qui croient en une musique vraie, faite par des humains : collaborez, faites de la promotion croisée et grandissez avec Bleeding Debts 316.",
+      "heading": "Collaborer"
     }
   },
   "ui": {
@@ -439,5 +445,28 @@
     "milestones": "Les étapes qu’on franchit ensemble",
     "reward": "Récompense pour tous",
     "unlocked": "Débloqué"
+  },
+  "collab": {
+    "lead": "Un art vrai, brut, fait par des humains, pour un monde qui en a soif. Nous le construisons ensemble : artistes, partenaires et fans. Tout le monde grandit.",
+    "aT": "Artistes et créateurs",
+    "aX": "Vous faites de la musique, du cinéma, de l’art ou de l’écriture sincères, avec le même cœur ? Faisons équipe : featurings, remix, concerts partagés, promotion croisée. On partage nos publics, pas seulement la scène.",
+    "pT": "Partenaires et soutiens",
+    "pX": "Labels, salles, festivals, médias, marques ou investisseurs qui veulent un avenir pour la musique faite par des humains : aidez-nous à promouvoir, produire ou tourner. Les valeurs d’abord : foi, honnêteté, pas de politique.",
+    "cT": "Une musique qui rend",
+    "cX": "Quand la communauté grandira, une partie de ce qui entre ira aux enfants et aux mères en difficulté et aux personnes handicapées, via une association partenaire déclarée, avec des comptes ouverts pour chaque euro. Associations : écrivez-nous.",
+    "fT": "Commencer la conversation",
+    "type": "Je suis…",
+    "tA": "Un artiste ou créateur",
+    "tP": "Un partenaire ou soutien",
+    "tC": "Une association",
+    "name": "Votre nom",
+    "email": "Votre e-mail (seulement pour répondre)",
+    "link": "Un lien vers votre travail (facultatif)",
+    "msg": "Votre message",
+    "send": "Envoyer",
+    "sent": "Merci ! Nous lisons chaque message et répondons personnellement.",
+    "error": "Une erreur s’est produite. Réessayez dans un instant.",
+    "rejected": "Restez respectueux et ne mettez pas de liens dans le message (utilisez le champ prévu).",
+    "note": "Nous utilisons vos coordonnées uniquement pour vous répondre et les supprimons à la fin de l’échange."
   }
 }

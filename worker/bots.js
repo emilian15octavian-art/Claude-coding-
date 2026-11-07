@@ -322,6 +322,28 @@ const council = async (env, results) => {
   return { ok: true, summary: plan ? 'The Council decided this week\'s 3 moves (tell Claude: "apply the bots\' suggestions")' : 'No decision this week', plan };
 };
 
+// 🤝 Allies scout (weekly, 2 requests): like-minded artists from MusicBrainz's public database (Christian metal and
+// Romanian metal), a few new names each week, for collaborations and cross-promotion. You decide whom to contact.
+const allies = async (env, health) => {
+  const week = Math.floor(Date.now() / 6048e5);
+  const queries = [`tag:"christian metal"`, `tag:metal AND country:RO`];
+  const seen = new Set(((await env.WALL.get('allies-seen', 'json')) ?? []));
+  const found = [];
+  for (const q of queries) {
+    try {
+      const d = await getJson(`https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent(q)}&fmt=json&limit=25&offset=${(week * 5) % 100}`);
+      for (const a of d?.artists ?? []) {
+        if (same(a.name) || seen.has(a.id)) continue;
+        seen.add(a.id);
+        found.push({ platform: `${a.name}${a.country ? ` (${a.country})` : ''}`, url: `https://musicbrainz.org/artist/${a.id}` });
+        if (found.length >= 8) break;
+      }
+    } catch { /* next week */ }
+  }
+  await env.WALL.put('allies-seen', JSON.stringify([...seen].slice(-1000)));
+  return { ok: true, summary: found.length ? `${found.length} like-minded artist(s) to check out. Use ✍️ Outreach on the admin page to write to the ones you like.` : 'No new names this week', found };
+};
+
 // ---------- the shift scheduler ----------
 // Cloudflare wakes the team every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
 // again) and a request cost; a shift never spends more than BUDGET requests (the free plan allows 50 per run).
@@ -333,7 +355,7 @@ export const TEAM = [
   ['guard', 8, 0, false], ['sweeper', 8, 5, false], ['janitor', 24, 0, false], ['examiner', 168, 3, false],
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
-  ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false],
+  ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks } = {}) => {
@@ -350,7 +372,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health),
   };
   const now = Date.now();
   for (const [name, cooldown, cost] of TEAM) {

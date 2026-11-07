@@ -5,7 +5,7 @@
 //  - GET  /n/<post id>             share page for a news post: preview for WhatsApp/Facebook/X, then opens the News page
 //  - POST /api/fans/admin/...      admin: founders list + thank-you drafts, add a founder by hand, set the launch
 // Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
-import { isAdmin, wordFilter, publicPost } from './wall.js';
+import { isAdmin, wordFilter, publicPost, limited } from './wall.js';
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
@@ -34,6 +34,23 @@ export const thankYou = async (env, { name, message, amount, currency }) => {
 };
 
 const weatherCache = new Map();
+// ✍️ Outreach / reply writer (on demand). Drafts only: the band reads, edits and sends from their own e-mail.
+export const outreach = async (env, { kind, target, notes, lang }) => {
+  const fallback = `Hi ${target},\n\nwe're Bleeding Debts 316, two guys from Romania making honest Christian metal after our day jobs, no label. We came across your work and felt we're on the same road.\n\nWould you be open to a short chat about doing something together? No pressure, just two projects helping each other grow.\n\nThanks for reading,\nMr. D.I.P. & RUSH\nhttps://claude-coding.bleedingdebts316.workers.dev`;
+  if (!env.AI) return fallback;
+  try {
+    const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+      messages: [
+        { role: 'system', content: 'You write e-mails for Bleeding Debts 316: an independent Christian metal band from Romania, just two guys (Mr. D.I.P., vocals; RUSH, production), no label, making music after their day jobs, building a community called The Debt Collectors and planning charity (children, mothers, people with disabilities) through a registered partner once they grow. Write like a real person: short (90-150 words), warm, specific to the recipient, one clear and easy ask, no hype, no flattery overload, no corporate words, no invented facts, numbers or promises, never political. Give value first (what is in it for them). Start with a subject line "Subject: ...". Sign: Mr. D.I.P. & RUSH, Bleeding Debts 316, https://claude-coding.bleedingdebts316.workers.dev. Write in the language code given.' },
+        { role: 'user', content: `Language: ${lang}. Type: ${kind}. Recipient: ${target}. Notes: ${notes || 'none'}` },
+      ],
+      max_tokens: 320, temperature: 0.7,
+    });
+    const t = String(out?.response ?? '').trim();
+    return t.length > 60 ? t : fallback;
+  } catch { return fallback; }
+};
+
 const founders = async (env) => (await env.WALL.get('founders', 'json')) ?? [];
 const saveFounders = (env, list) => env.WALL.put('founders', JSON.stringify(list.slice(0, 500)));
 export const publicFounders = (list) => list.filter((f) => f.public && f.name).slice(0, 100).map((f) => ({ name: f.name, message: f.message, date: f.date }));
@@ -87,6 +104,25 @@ export const fans = async (request, env, pathname) => {
       } catch { w = null; }
     }
     return json({ weather: w && { ...w, city: String(cf.city || '').slice(0, 40) } }, 200, { 'Cache-Control': 'private, max-age=900' });
+  }
+
+  // 🤝 Collaborate form (artists, partners/investors, charities) → private inbox on the admin page
+  if (pathname === '/api/collab' && method === 'POST') {
+    let b = {};
+    try { b = await request.json(); } catch { return json({ error: 'bad' }, 400); }
+    if (b.website) return json({ ok: true }); // honeypot
+    const type = ['artist', 'partner', 'charity'].includes(b.type) ? b.type : 'artist';
+    const name = String(b.name ?? '').trim().slice(0, 60), message = String(b.message ?? '').trim().slice(0, 1500);
+    const email = String(b.email ?? '').trim().slice(0, 120);
+    let link = '';
+    try { const u = new URL(String(b.link || '')); if (u.protocol === 'https:') link = u.toString().slice(0, 200); } catch { link = ''; }
+    if (name.length < 2 || message.length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'empty' }, 400);
+    if (/https?:\/\/|www\./i.test(message) || wordFilter(`${name} ${message}`)) return json({ error: 'rejected' }, 422);
+    if (await limited(env, request, 'collab', 120)) return json({ error: 'slow' }, 429);
+    const inbox = (await env.WALL.get('inbox', 'json')) ?? [];
+    inbox.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: new Date().toISOString(), type, name, email, link, message, lang: String(b.lang || 'en').slice(0, 2), status: 'new' });
+    try { await env.WALL.put('inbox', JSON.stringify(inbox.slice(0, 200))); } catch { return json({ error: 'busy' }, 503); }
+    return json({ ok: true });
   }
 
   // 🏆 Community milestones (set on the admin page): progress the whole community reaches together, each with a reward
@@ -146,6 +182,23 @@ export const fans = async (request, env, pathname) => {
     if (pathname === '/api/fans/admin/founders/remove') {
       await saveFounders(env, (await founders(env)).filter((x) => x.id !== body.id));
       return json({ ok: true });
+    }
+    // 🤝 Inbox: collaboration / partner / charity messages
+    if (pathname === '/api/fans/admin/inbox') {
+      let inbox = (await env.WALL.get('inbox', 'json')) ?? [];
+      if (body.delete) { inbox = inbox.filter((m) => m.id !== body.delete); await env.WALL.put('inbox', JSON.stringify(inbox)); }
+      if (body.done) { const m = inbox.find((x) => x.id === body.done); if (m) { m.status = 'replied'; await env.WALL.put('inbox', JSON.stringify(inbox)); } }
+      if (body.reply) {
+        const m = inbox.find((x) => x.id === body.reply);
+        if (!m) return json({ error: 'Not found' }, 404);
+        return json({ draft: await outreach(env, { kind: `reply to a ${m.type} who wrote to us`, target: m.name, notes: `Their message: ${m.message}${m.link ? ` (their work: ${m.link})` : ''}`, lang: m.lang }) });
+      }
+      return json({ inbox });
+    }
+    // ✍️ Outreach writer: a human first e-mail to an artist, partner, investor, charity, venue or media (you send it)
+    if (pathname === '/api/fans/admin/outreach') {
+      const target = clean(body.target, 80) || 'there';
+      return json({ draft: await outreach(env, { kind: String(body.kind || 'artist').slice(0, 40), target, notes: String(body.notes || '').slice(0, 600), lang: String(body.lang || 'en').slice(0, 2) }) });
     }
     if (pathname === '/api/fans/admin/milestones') {
       if (Array.isArray(body.milestones)) {

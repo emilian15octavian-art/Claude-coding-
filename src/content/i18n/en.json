@@ -118,6 +118,12 @@
       "title": "News | Bleeding Debts 316",
       "description": "News from Bleeding Debts 316: new music, videos, shows and the story of an independent band from Romania, made by two guys every day.",
       "heading": "News"
+    },
+    "collab": {
+      "nav": "Collaborate",
+      "title": "Collaborate with Bleeding Debts 316",
+      "description": "Artists, partners and supporters who believe in real, human-made music: collaborate, cross-promote and grow together with Bleeding Debts 316.",
+      "heading": "Collaborate"
     }
   },
   "ui": {
@@ -439,5 +445,28 @@
     "milestones": "Milestones we hit together",
     "reward": "Reward for everyone",
     "unlocked": "Unlocked"
+  },
+  "collab": {
+    "lead": "Real, raw, human-made art for a world that is longing for it. We build it together: artists, partners and fans. Everyone grows.",
+    "aT": "Artists & creators",
+    "aX": "Making honest music, film, art or writing with a similar heart? Let’s team up: features, remixes, shared shows, cross-promotion. We share audiences, not just stages.",
+    "pT": "Partners & supporters",
+    "pX": "Labels, venues, festivals, media, brands or investors who want human-made music to have a future: help us promote, produce or tour. Values first: faith, honesty, no politics.",
+    "cT": "Music that gives back",
+    "cX": "As the community grows, part of what comes in will go to children and mothers in need and to people with disabilities, through a registered charity partner, with open reports for every euro. Charities: we would love to hear from you.",
+    "fT": "Start a conversation",
+    "type": "I am…",
+    "tA": "An artist or creator",
+    "tP": "A partner or supporter",
+    "tC": "A charity",
+    "name": "Your name",
+    "email": "Your e-mail (only to reply)",
+    "link": "A link to your work (optional)",
+    "msg": "Your message",
+    "send": "Send",
+    "sent": "Thank you! We read every message and reply personally.",
+    "error": "Something went wrong. Try again in a moment.",
+    "rejected": "Please keep it respectful and leave links out of the message (use the link field).",
+    "note": "We use your details only to reply to you and delete them when the conversation is over."
   }
 }

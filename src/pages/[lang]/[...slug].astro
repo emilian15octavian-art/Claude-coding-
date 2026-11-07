@@ -9,6 +9,7 @@ import Home from '../../views/Home.astro';
 import Music from '../../views/Music.astro';
 import Videos from '../../views/Videos.astro';
 import News from '../../views/News.astro';
+import Collab from '../../views/Collab.astro';
 import Shows from '../../views/Shows.astro';
 import Shop from '../../views/Shop.astro';
 import About from '../../views/About.astro';
@@ -26,7 +27,7 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Locale;
 const { key } = Astro.props as { key: PageKey };
-const views = { home: Home, music: Music, videos: Videos, news: News, shows: Shows, shop: Shop, about: About, gallery: Gallery, press: Press, newsletter: Newsletter, contact: Contact, links: Links, notFound: NotFound } as const;
+const views = { home: Home, music: Music, videos: Videos, news: News, shows: Shows, shop: Shop, about: About, gallery: Gallery, press: Press, newsletter: Newsletter, contact: Contact, collab: Collab, links: Links, notFound: NotFound } as const;
 const isLegal = key === 'privacy' || key === 'cookies' || key === 'terms' || key === 'shipping';
 const View = isLegal ? null : views[key as keyof typeof views];
 ---

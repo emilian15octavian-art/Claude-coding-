@@ -26,6 +26,8 @@ The data controller is the legal entity shown in the box above (name, registrati
 
 **Hall of Founders and weather.** If you support us on Ko-fi and choose to be public there, we show your name (and your message, if you wrote one) in the Hall of Founders; private supporters are never named, and we never store e-mail addresses from Ko-fi. Mr. D.O.M.'s weather corner uses the approximate city that Cloudflare derives from your connection; only rounded coordinates are sent to Open-Meteo to get the forecast, nothing is stored and your browser never asks for your location.
 
+**Collaborate form.** If you write to us on the Collaborate page, we keep your name, e-mail, link and message in our private inbox only to reply to you, and delete them when the conversation is over (or earlier if you ask).
+
 
 **Fan wall.** If you comment on a post on the home page, your chosen name and comment are published there and stored with Cloudflare (Workers KV) until we delete them. Before publishing, the comment is checked automatically for insults, hate and spam (word filter and Cloudflare Workers AI). Your IP address is not stored; a short-lived anonymous marker (deleted within a day) stops repeated posting. To have a comment removed, use the contact form. Legal basis: your consent when you post (Art. 6(1)(a)) and our legitimate interest in a safe community (Art. 6(1)(f)).
 

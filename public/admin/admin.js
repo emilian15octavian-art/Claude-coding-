@@ -86,7 +86,7 @@
     ['trainer', '🧠 Trainer', 'questions Mr. D.O.M. could not answer (weekly)'], ['sentry', '🔐 Sentry', 'security headers'],
     ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'],
     ['updater', '🆙 Updater', 'new versions + known security holes (weekly)'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'],
-    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'],
+    ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)'],
   ];
   const showBots = (b) => {
     const box = $('bots');
@@ -194,6 +194,42 @@
     if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
   });
 
+  // ---------- 🤝 inbox ----------
+  const copyBtn = (text, label = '📋 Copy') => { const b = el('button', label, 'ghost'); b.type = 'button'; b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(text()); b.textContent = '✓ Copied'; } catch { /* no clipboard */ } }); return b; };
+  const loadInbox = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/inbox', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const box = $('inbox');
+    box.replaceChildren();
+    if (!d.inbox?.length) { box.append(el('p', 'No messages yet. Artists, partners and charities write to you from the Collaborate page.', 'muted')); return; }
+    const icon = { artist: '🎸', partner: '🤝', charity: '❤️' };
+    for (const m of d.inbox) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `${m.status === 'replied' ? '✅' : '🆕'} ${icon[m.type] || ''} ${m.name} · ${m.email}`), el('small', `${new Date(m.date).toLocaleString()} · ${m.type} · ${m.lang}`, 'muted'));
+      if (m.link) { const a = el('a', m.link); a.href = m.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.append(a); }
+      row.append(el('p', m.message));
+      const draft = el('pre', null, 'caption'); draft.hidden = true;
+      const actions = el('div', null, 'row');
+      const write = el('button', '✍️ Draft reply', 'ghost'); write.type = 'button';
+      write.addEventListener('click', async () => {
+        draft.hidden = false; draft.textContent = 'Writing…';
+        const r = await (await api('/api/fans/admin/inbox', { method: 'POST', body: JSON.stringify({ reply: m.id }) })).json().catch(() => ({}));
+        draft.textContent = r.draft || r.error || 'Could not write a draft.';
+      });
+      const mail = el('a', '📧 Open e-mail'); mail.className = 'ghost-link'; mail.href = `mailto:${m.email}?subject=${encodeURIComponent('Bleeding Debts 316')}`;
+      const done = el('button', 'Mark replied', 'ghost'); done.type = 'button'; done.addEventListener('click', () => loadInbox({ done: m.id }));
+      const del = el('button', 'Delete (removes their data)', 'ghost'); del.type = 'button'; del.addEventListener('click', () => { if (confirm('Delete this message and the sender\'s details?')) loadInbox({ delete: m.id }); });
+      actions.append(write, copyBtn(() => draft.textContent), mail, done, del);
+      row.append(draft, actions);
+      box.append(row);
+    }
+  };
+  $('o-write').addEventListener('click', async () => {
+    $('o-out').hidden = false; $('o-out').textContent = 'Writing…';
+    const r = await (await api('/api/fans/admin/outreach', { method: 'POST', body: JSON.stringify({ target: $('o-target').value, kind: $('o-kind').value, lang: $('o-lang').value, notes: $('o-notes').value }) })).json().catch(() => ({}));
+    $('o-out').textContent = r.draft || r.error || 'Could not write a draft.';
+    if (r.draft && !$('o-out').nextElementSibling?.matches('.copy-o')) { const b = copyBtn(() => $('o-out').textContent, '📋 Copy e-mail'); b.classList.add('copy-o'); $('o-out').after(b); }
+  });
+
   // ---------- 🏆 milestones ----------
   const loadMilestones = async () => {
     const d = await (await api('/api/fans/admin/milestones', { method: 'POST', body: '{}' })).json().catch(() => ({}));
@@ -222,7 +258,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

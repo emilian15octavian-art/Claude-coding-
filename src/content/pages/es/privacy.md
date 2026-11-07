@@ -26,6 +26,8 @@ El responsable del tratamiento es la entidad jurídica que aparece en el recuadr
 
 **Muro de los Fundadores y tiempo.** Si nos apoyas en Ko-fi y eliges ser público allí, mostramos tu nombre (y tu mensaje, si escribiste uno) en el Muro de los Fundadores; quienes apoyan en privado nunca aparecen con nombre y nunca guardamos las direcciones de correo de Ko-fi. El rincón del tiempo de Mr. D.O.M. usa la ciudad aproximada que Cloudflare deduce de tu conexión; a Open-Meteo solo se envían coordenadas redondeadas para el pronóstico, no se guarda nada y tu navegador nunca te pide la ubicación.
 
+**Formulario Colabora.** Si nos escribes desde la página Colabora, guardamos tu nombre, correo, enlace y mensaje en nuestra bandeja privada solo para responderte, y los borramos cuando termina la conversación (o antes si lo pides).
+
 
 **Muro de fans.** Si comentas una publicación en la página de inicio, el nombre que elijas y tu comentario se publican allí y se guardan en Cloudflare (Workers KV) hasta que los borremos. Antes de publicarse, el comentario se revisa automáticamente en busca de insultos, odio y spam (filtro de palabras y Cloudflare Workers AI). No se guarda tu dirección IP; un marcador anónimo de corta duración (borrado en menos de un día) evita publicaciones repetidas. Para que se elimine un comentario, usa el formulario de contacto. Base jurídica: tu consentimiento al publicar (art. 6.1.a) y nuestro interés legítimo en una comunidad segura (art. 6.1.f).
 

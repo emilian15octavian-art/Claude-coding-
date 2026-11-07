@@ -118,6 +118,12 @@
       "title": "Noticias | Bleeding Debts 316",
       "description": "Noticias de Bleeding Debts 316: nueva música, vídeos, conciertos y la historia de una banda independiente de Rumanía, hecha por dos chicos cada día.",
       "heading": "Noticias"
+    },
+    "collab": {
+      "nav": "Colabora",
+      "title": "Colabora con Bleeding Debts 316",
+      "description": "Artistas, socios y personas que creen en la música real, hecha por humanos: colabora, haz promoción cruzada y crece con Bleeding Debts 316.",
+      "heading": "Colabora"
     }
   },
   "ui": {
@@ -439,5 +445,28 @@
     "milestones": "Metas que alcanzamos juntos",
     "reward": "Recompensa para todos",
     "unlocked": "Desbloqueado"
+  },
+  "collab": {
+    "lead": "Arte real, crudo, hecho por humanos, para un mundo que lo anhela. Lo construimos juntos: artistas, socios y fans. Todos crecen.",
+    "aT": "Artistas y creadores",
+    "aX": "¿Haces música, cine, arte o escritura sinceros, con el mismo corazón? Hagamos equipo: colaboraciones, remezclas, conciertos compartidos, promoción cruzada. Compartimos público, no solo escenario.",
+    "pT": "Socios y colaboradores",
+    "pX": "Sellos, salas, festivales, medios, marcas o inversores que quieren un futuro para la música hecha por humanos: ayúdanos a promocionar, producir o salir de gira. Primero los valores: fe, honestidad, nada de política.",
+    "cT": "Música que devuelve",
+    "cX": "Cuando la comunidad crezca, una parte de lo que entre irá a niños y madres necesitados y a personas con discapacidad, a través de una entidad benéfica registrada, con informes abiertos de cada euro. Organizaciones benéficas: escríbannos.",
+    "fT": "Empieza una conversación",
+    "type": "Soy…",
+    "tA": "Un artista o creador",
+    "tP": "Un socio o colaborador",
+    "tC": "Una organización benéfica",
+    "name": "Tu nombre",
+    "email": "Tu correo (solo para responderte)",
+    "link": "Un enlace a tu trabajo (opcional)",
+    "msg": "Tu mensaje",
+    "send": "Enviar",
+    "sent": "¡Gracias! Leemos cada mensaje y respondemos personalmente.",
+    "error": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "rejected": "Mantén el respeto y no pongas enlaces en el mensaje (usa el campo de enlace).",
+    "note": "Usamos tus datos solo para responderte y los borramos cuando termina la conversación."
   }
 }

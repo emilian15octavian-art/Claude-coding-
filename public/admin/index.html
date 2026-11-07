@@ -43,6 +43,24 @@
       <p id="l-msg" role="status"></p>
     </div>
 
+    <h2>🤝 Inbox (Collaborate page)</h2>
+    <div id="inbox" class="post"><p class="muted">Loading…</p></div>
+
+    <h2>✍️ Outreach writer</h2>
+    <div class="post">
+      <p class="small muted">Write to an artist, partner, investor, charity, venue, festival, radio or blog. The bot drafts a human first e-mail; you read, edit and send it from your own e-mail. (Sending stays with you: automatic cold e-mails break anti-spam rules.)</p>
+      <div class="grid2">
+        <div class="field"><label for="o-target">Who (name)</label><input id="o-target" type="text" maxlength="80" placeholder="e.g. a Christian rock band from Cluj"></div>
+        <div class="field"><label for="o-kind">Type</label><select id="o-kind"><option value="artist collaboration / cross-promotion">Artist: collab / cross-promo</option><option value="partner or investor who believes in human-made music">Partner / investor</option><option value="registered charity we want to support later">Charity</option><option value="venue or festival booking">Venue / festival</option><option value="radio, podcast or blog feature">Radio / podcast / blog</option></select></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="o-lang">Language</label><select id="o-lang"><option value="en">English</option><option value="ro">Română</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option><option value="ru">Русский</option><option value="el">Ελληνικά</option><option value="ar">العربية</option></select></div>
+        <div class="field"><label for="o-notes">Notes (why them?)</label><input id="o-notes" type="text" maxlength="600" placeholder="We loved their last album; same faith, similar sound"></div>
+      </div>
+      <button id="o-write" type="button">✍️ Draft the e-mail</button>
+      <pre id="o-out" class="caption" hidden></pre>
+    </div>
+
     <h2>🏆 Community milestones</h2>
     <div class="post">
       <p class="small muted">One per line: <code>Title | now | goal | reward for everyone</code>. Update “now” as you grow. Shown on the home page.</p>

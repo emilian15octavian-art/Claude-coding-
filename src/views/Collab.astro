@@ -1,0 +1,82 @@
+---
+/**
+ * Collaborate: artists, partners/investors and charities. One form → the private inbox on the admin page
+ * (worker/fans.js /api/collab). Spam: honeypot, rate limit, word filter, no links in the message.
+ */
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { type Locale } from '../i18n/locales';
+import { t } from '../i18n/t';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const c = (k: string) => t(lang, `collab.${k}`);
+const msgs = { sent: c('sent'), error: c('error'), rejected: c('rejected'), slow: t(lang, 'wall.slow') };
+---
+<Base lang={lang} pageKey="collab">
+  <PageHead lang={lang} pageKey="collab" lead={c('lead')} />
+  <div class="container collab">
+    <section class="cards">
+      <article class="card-c"><h2>🎸 {c('aT')}</h2><p>{c('aX')}</p></article>
+      <article class="card-c"><h2>🤝 {c('pT')}</h2><p>{c('pX')}</p></article>
+      <article class="card-c"><h2>❤️ {c('cT')}</h2><p>{c('cX')}</p></article>
+    </section>
+    <section aria-labelledby="collab-form-title" class="form-wrap">
+      <h2 id="collab-form-title">{c('fT')}</h2>
+      <form class="cform-c" data-collab data-lang={lang} data-msgs={JSON.stringify(msgs)}>
+        <fieldset>
+          <legend>{c('type')}</legend>
+          <label class="radio"><input type="radio" name="type" value="artist" checked> {c('tA')}</label>
+          <label class="radio"><input type="radio" name="type" value="partner"> {c('tP')}</label>
+          <label class="radio"><input type="radio" name="type" value="charity"> {c('tC')}</label>
+        </fieldset>
+        <label for="cl-name">{c('name')}</label>
+        <input id="cl-name" type="text" class="input" name="name" required minlength="2" maxlength="60" autocomplete="name">
+        <label for="cl-email">{c('email')}</label>
+        <input id="cl-email" class="input" name="email" type="email" required maxlength="120" autocomplete="email">
+        <label for="cl-link">{c('link')}</label>
+        <input id="cl-link" class="input" name="link" type="url" maxlength="200" inputmode="url" placeholder="https://">
+        <label for="cl-msg">{c('msg')}</label>
+        <textarea id="cl-msg" class="input" name="message" required minlength="10" maxlength="1500" rows="6"></textarea>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="muted small">{c('note')}</p>
+        <button class="btn btn-primary" type="submit">{c('send')}</button>
+        <p class="cmsg" role="status" data-collab-msg></p>
+      </form>
+    </section>
+  </div>
+</Base>
+<script>
+  const f = document.querySelector<HTMLFormElement>('[data-collab]');
+  if (f) {
+    const m = JSON.parse(f.dataset.msgs!) as Record<string, string>;
+    const out = f.querySelector<HTMLElement>('[data-collab-msg]')!;
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      btn.disabled = true; out.textContent = '…';
+      const data = Object.fromEntries(new FormData(f).entries());
+      try {
+        const r = await fetch('/api/collab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, lang: f.dataset.lang }) });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok) { out.textContent = m.sent; f.reset(); }
+        else out.textContent = d.error === 'rejected' ? m.rejected : d.error === 'slow' ? m.slow : m.error;
+      } catch { out.textContent = m.error; }
+      btn.disabled = false;
+    });
+  }
+</script>
+<style>
+  .collab { display: grid; gap: var(--space-xl); }
+  .cards { display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .card-c { display: grid; gap: var(--space-xs); align-content: start; padding: var(--space-l); border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); background: var(--surface); }
+  .card-c h2 { font-size: var(--step-1); }
+  .form-wrap { max-inline-size: 40rem; display: grid; gap: var(--space-s); }
+  .cform-c { display: grid; gap: var(--space-xs); }
+  .cform-c fieldset { border: 0; padding: 0; margin: 0 0 var(--space-xs); display: grid; gap: var(--space-2xs); }
+  .cform-c legend { font-weight: 700; margin-block-end: var(--space-2xs); }
+  .radio { display: flex; gap: 0.5rem; align-items: center; min-block-size: 44px; }
+  .cform-c label:not(.radio) { font-weight: 700; margin-block-start: var(--space-2xs); }
+  .hp { position: absolute; inset-inline-start: -9999px; }
+  .cmsg { font-weight: 700; min-block-size: 1.2em; }
+  .small { font-size: var(--step--1); }
+</style>
