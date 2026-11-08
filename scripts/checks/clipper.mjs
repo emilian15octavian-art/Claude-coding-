@@ -52,5 +52,24 @@ if (!/\[b0\].*\[b1\].*\[b2\].*\[vout\]/s.test(complex)) r.error('argsFor(overlay
 // punch present and escaped
 if (!complex.includes('zoompan=')) r.error('argsFor(punch): zoompan missing');
 
+
+// ---- loading-layer guards (prevent "FFmpegWASM is not defined" style breakage) ----
+import fs from 'node:fs';
+const read = (rel) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.join(process.cwd(), rel));
+for (const v of ['public/tools/clipper/vendor/ffmpeg.js', 'public/tools/clipper/vendor/814.ffmpeg.js', 'public/tools/clipper/vendor/util.js', 'public/tools/clipper/build.js', 'public/tools/clipper/clipper.js']) {
+  if (!exists(v)) r.error(`Clipper file missing: ${v}`);
+}
+const html = read('public/tools/clipper/index.html');
+if (!/src="vendor\/ffmpeg\.js"/.test(html) || !/src="vendor\/util\.js"/.test(html)) r.error('Clipper HTML must load the ffmpeg loaders from same-origin vendor/ (not a CDN that can be blocked)');
+if (/cdn\.jsdelivr\.net\/npm\/@ffmpeg\/ffmpeg/.test(html)) r.error('Clipper HTML still loads ffmpeg.js from a CDN <script> (this failed on mobile — use vendor/)');
+const cjs = read('public/tools/clipper/clipper.js');
+if (!/classWorkerURL/.test(cjs)) r.error('clipper.js must pass classWorkerURL (same-origin worker)');
+if (!/typeof FFmpegWASM === 'undefined'/.test(cjs)) r.error('clipper.js must guard against the engine failing to load');
+if (!/navigator\.canShare/.test(cjs)) r.error('clipper.js should offer Share-to-app where supported');
+if (!/ensureDuration/.test(cjs)) r.error('clipper.js must handle formats the browser cannot preview');
+const hdr = read('public/_headers');
+if (!/\/tools\/clipper\/\*/.test(hdr)) r.error('_headers missing the /tools/clipper/* block');
+
 r.note(`Checked base, reframe-only and overlay+punch arg builds. Sample: ${complex.slice(0, 80)}…`);
 r.finish();

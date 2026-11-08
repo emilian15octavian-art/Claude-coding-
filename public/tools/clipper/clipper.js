@@ -48,11 +48,16 @@
   // ---------- pick a file ----------
   const drop = $('drop'), fileInput = $('file'), preview = $('preview');
   const onFile = (f) => {
-    if (!f || !f.type.startsWith('video/')) return;
-    file = f; cancelled = false;
-    const url = URL.createObjectURL(f);
-    preview.src = url; preview.hidden = false; $('droptext').textContent = f.name;
-    preview.onloadedmetadata = () => { dur = preview.duration; $('meta').textContent = `${f.name} · ${fmt(dur)} · ${(f.size / 1048576).toFixed(0)} MB`; $('opts').hidden = false; estimate(); };
+    if (!f) return;
+    if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|avi|m4v|3gp|flv|wmv|mpg|mpeg|ts)$/i.test(f.name)) { $('meta').textContent = 'That does not look like a video file.'; return; }
+    file = f; cancelled = false; dur = 0;
+    $('droptext').textContent = f.name;
+    try { preview.src = URL.createObjectURL(f); preview.hidden = false; } catch {}
+    const ready = () => { $('opts').hidden = false; estimate(); };
+    preview.onloadedmetadata = () => { dur = preview.duration || 0; $('meta').textContent = `${f.name} · ${dur ? fmt(dur) + ' · ' : ''}${(f.size / 1048576).toFixed(0)} MB`; ready(); };
+    preview.onerror = () => { preview.hidden = true; $('meta').textContent = `${f.name} · ${(f.size / 1048576).toFixed(0)} MB · the browser can't preview this format, but it will still be processed.`; ready(); };
+    // safety net: if neither event fires quickly, still show the options
+    setTimeout(() => { if ($('opts').hidden) { $('meta').textContent = `${f.name} · ${(f.size / 1048576).toFixed(0)} MB`; ready(); } }, 2500);
   };
   fileInput.addEventListener('change', (e) => onFile(e.target.files[0]));
   ['dragenter', 'dragover'].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
@@ -138,13 +143,42 @@
   // ---------- 3. ffmpeg: cut, reframe, punch, burn captions ----------
   async function loadFfmpeg() {
     if (ffmpeg) return ffmpeg;
-    setPhase('Loading the video engine (one time)…');
+    if (typeof FFmpegWASM === 'undefined' || typeof FFmpegUtil === 'undefined') throw new Error('The video engine files did not load. Refresh the page, or try another browser (Chrome or Firefox).');
+    setPhase('Loading the video engine (one time, ~30 MB)…');
     const { FFmpeg } = FFmpegWASM; const { toBlobURL } = FFmpegUtil;
     ffmpeg = new FFmpeg();
     ffmpeg.on('progress', ({ progress }) => { if (progress >= 0 && progress <= 1) log(`Rendering ${Math.round(progress * 100)}%`); });
-    const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-    await ffmpeg.load({ coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'), wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm') });
-    return ffmpeg;
+    ffmpeg.on('log', ({ message }) => { if (/error|invalid|unable|not found/i.test(message)) log(message.slice(0, 120)); });
+    // Worker is served from our own site (same-origin, always loads). The big core comes from a CDN, with a backup.
+    const worker = new URL('vendor/814.ffmpeg.js', location.href).href;
+    const CDNS = ['https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd', 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'];
+    let lastErr;
+    for (const base of CDNS) {
+      try {
+        const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript');
+        const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm');
+        await ffmpeg.load({ classWorkerURL: worker, coreURL, wasmURL });
+        return ffmpeg;
+      } catch (e) { lastErr = e; log(`Trying a backup source… (${String(e.message || e).slice(0, 60)})`); }
+    }
+    throw new Error('Could not download the video engine. Check your connection and try again. ' + String(lastErr && lastErr.message || lastErr || ''));
+  }
+
+  // Duration/format robustness: use the browser first, fall back to ffmpeg for formats it cannot preview.
+  async function ensureDuration() {
+    if (dur && isFinite(dur) && dur > 0) return dur;
+    try {
+      const f = await loadFfmpeg();
+      await f.writeFile('probe', new Uint8Array(await file.arrayBuffer()));
+      let d = 0;
+      const onLog = ({ message }) => { const m = /Duration:\s*(\d+):(\d+):(\d+\.?\d*)/.exec(message); if (m) d = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]); };
+      f.on('log', onLog);
+      try { await f.exec(['-i', 'probe', '-f', 'null', '-']); } catch {}
+      f.off && f.off('log', onLog);
+      try { await f.deleteFile('probe'); } catch {}
+      if (d > 0) { dur = d; $('meta').textContent = `${file.name} · ${fmt(dur)} · processed with the video engine (format needs conversion to preview)`; }
+    } catch (e) { /* keep going; moments will handle */ }
+    return dur;
   }
   const esc = (t) => t.replace(/[\\':]/g, (m) => '\\' + m).replace(/,/g, '\\,');
 
@@ -157,6 +191,8 @@
     $('progress').hidden = false; $('results').hidden = false; $('grid').replaceChildren(); $('count').textContent = '0';
     $('go').disabled = true; cancelled = false;
     try {
+      await ensureDuration();
+      if (!dur || !isFinite(dur)) { throw new Error('Could not read the video length. Try a different file or browser.'); }
       const moments = $('opts').querySelector('[name=mode]:checked').value === 'hooks' ? await findMoments(len, want) : evenMoments(len, want);
       const f = await loadFfmpeg();
       await f.writeFile('in', new Uint8Array(await file.arrayBuffer()));
@@ -229,7 +265,15 @@
     const dl = document.createElement('a'); dl.className = 'button'; dl.textContent = '⬇ Save'; dl.href = url; dl.download = `clip-${String(n).padStart(2, '0')}.mp4`;
     const send = document.createElement('button'); send.textContent = '📤 To Studio'; send.type = 'button';
     send.addEventListener('click', () => sendToStudio(blob, send));
-    btns.append(dl, send); card.append(v, s, btns); $('grid').append(card);
+    btns.append(dl, send);
+    // Share straight to any app (Instagram, TikTok, WhatsApp, Telegram…) where the phone supports it
+    const fileObj = new File([blob], `clip-${String(n).padStart(2, '0')}.mp4`, { type: 'video/mp4' });
+    if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+      const sh = document.createElement('button'); sh.textContent = '🔗 Share'; sh.type = 'button';
+      sh.addEventListener('click', async () => { try { await navigator.share({ files: [fileObj], title: 'Bleeding Debts 316' }); } catch {} });
+      btns.append(sh);
+    }
+    card.append(v, s, btns); $('grid').append(card);
   }
 
   // ---------- send a clip to the Studio: upload it, copy its URL to paste into the Studio (never auto-posts) ----------
