@@ -15,6 +15,12 @@ const tg = async (env, method, body) => {
 export const telegramInfo = async (env) => {
   const me = await tg(env, 'getMe', {});
   const chat = await tg(env, 'getChat', { chat_id: env.TELEGRAM_CHAT });
+  // Safety: "connected" must mean "can post". Verify the bot is an admin allowed to post messages.
+  try {
+    const m = await tg(env, 'getChatMember', { chat_id: env.TELEGRAM_CHAT, user_id: me.id });
+    const canPost = m.status === 'creator' || (m.status === 'administrator' && (m.can_post_messages !== false));
+    if (!canPost) throw new Error(`The bot @${me.username} is in “${chat.title || chat.username}” but is NOT an admin that can post. Open the channel → Administrators → add @${me.username} with "Post messages".`);
+  } catch (e) { if (/NOT an admin/.test(e.message)) throw e; /* private groups may hide membership: allow */ }
   return { bot: me.username, channel: chat.title || chat.username };
 };
 export const publishTelegram = async (env, item) => {

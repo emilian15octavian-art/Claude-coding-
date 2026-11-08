@@ -329,7 +329,7 @@ await t('studio', async () => {
       if (u.endsWith('createRecord')) return Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
       return Response.json({ blob: { ref: 'b' } });
     }
-    if (u.includes('api.telegram.org')) { calls.push(u.replace(/bot[^/]+/, 'bot***')); return Response.json({ ok: true, result: u.endsWith('getMe') ? { username: 'bd316bot' } : u.endsWith('getChat') ? { title: 'Bleeding Debts 316' } : { message_id: 77 } }); }
+    if (u.includes('api.telegram.org')) { calls.push(u.replace(/bot[^/]+/, 'bot***')); return Response.json({ ok: true, result: u.endsWith('getMe') ? { id: 42, username: 'bd316bot' } : u.endsWith('getChat') ? { title: 'Bleeding Debts 316' } : u.endsWith('getChatMember') ? { status: 'administrator', can_post_messages: true } : { message_id: 77 } }); }
     if (u.includes('discord.com/api/webhooks')) { calls.push(u.split('?')[0]); return Response.json({ id: 'DC1', name: 'Cross 316' }); }
     if (u.includes('graph.threads.net')) {
       calls.push(u.split('?')[0]);
