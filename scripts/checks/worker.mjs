@@ -274,13 +274,14 @@ await t('connection doctor', async () => {
     globalThis.fetch = async (u, o = {}) => {
       u = String(u);
       if (u.includes('oauth/access_token')) return Response.json({ access_token: 'long-user' });
-      if (u.includes('me/accounts')) return Response.json({ data: [{ name: 'Bleeding debts 316', access_token: 'permanent-page' }] });
+      if (u.includes('me/accounts')) return Response.json({ data: [{ id: 'P1', name: 'Bleeding debts 316', access_token: 'permanent-page' }, { id: 'P2', name: 'Mr D.I.P.', access_token: 'second-page' }] });
       if (u.includes('debug_token')) return Response.json({ data: { expires_at: 0 } });
       return realFetch2(u, o);
     };
     const kr = await (await F(e, '/api/fans/admin/keys', 'POST', JSON.stringify({ platform: 'meta', value: ' "short-user-key" ' }), admin)).json();
     ok(/expires: never/.test(kr.status || '') && (await e.WALL.get('keys', 'json'))?.meta === 'permanent-page', `The Keys box does not make a permanent Page key (${JSON.stringify(kr)})`);
     ok(!JSON.stringify(kr).includes('permanent-page'), 'The Keys box sends a key back to the browser');
+    ok((await e.WALL.get('keys', 'json'))?.metaPages?.[0]?.name === 'Mr D.I.P.' && /also posting to/.test(kr.status), 'Other Facebook Pages are not saved for cross-posting');
     ok((await F(e, '/api/fans/admin/keys', 'POST', '{}', {})).status === 401, 'The Keys box is not behind the admin key');
     const { withKeys } = await import(path.join(root, 'worker/keys.js'));
     ok((await withKeys(e)).META_PAGE_TOKEN === 'permanent-page', 'Saved keys are not used');

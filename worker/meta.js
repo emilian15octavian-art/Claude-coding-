@@ -61,6 +61,16 @@ export const publishInstagram = async (env, item) => {
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
 export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook/i;
+// Cross-post a Facebook item to the band's other Pages (saved with the key). A failing extra Page never blocks anything.
+const crossPages = async (env, item) => {
+  const pages = (await env.WALL.get('keys', 'json'))?.metaPages ?? [];
+  item.pages ??= {};
+  for (const pg of pages) {
+    if (pg.off || item.pages[pg.id]?.ok) continue;
+    try { const r = await publishFacebook({ ...env, META_PAGE_TOKEN: pg.token }, item); item.pages[pg.id] = { ok: true, name: pg.name, id: r.id || r.post_id || null }; }
+    catch (e) { item.pages[pg.id] = { ok: false, name: pg.name, error: String(e?.message || e).slice(0, 120) }; }
+  }
+};
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -80,6 +90,7 @@ export const courier = async (env) => {
       try {
         const r = p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
+        if (p === 'facebook') await crossPages(env, item);
       } catch (e) {
         fails++;
         const error = String(e?.message || e).slice(0, 160);
@@ -117,17 +128,28 @@ export const upgradeMeta = async (env, raw) => {
     } catch (e) { notes.push(`upgrade skipped (${String(e.message).slice(0, 60)})`); }
   }
   // A user key lists the Pages it manages: take the band's Page key from there (permanent if the user key is long-lived)
+  let others = [];
   try {
-    const pages = (await graph('me/accounts', { fields: 'name,access_token,instagram_business_account{username}', access_token: token })).data ?? [];
+    const pages = (await graph('me/accounts', { fields: 'id,name,access_token,instagram_business_account{username}', access_token: token, limit: '50' })).data ?? [];
     const page = pages.find((p) => /bleeding/i.test(p.name)) || pages[0];
     if (page?.access_token) { token = page.access_token; notes.push(`Page key for “${page.name}”`); }
+    // Every other Page the band manages gets the same posts (cross-posting)
+    others = pages.filter((p) => p !== page && p.access_token).map((p) => ({ id: p.id, name: p.name, token: p.access_token }));
+    if (others.length) notes.push(`also posting to ${others.map((p) => `“${p.name}”`).join(', ')}`);
   } catch { /* it already is a Page key */ }
   const me = await graph('me', { fields: 'id,name,instagram_business_account{username}', access_token: token });
   let expires = 'unknown';
   if (env.META_APP_ID && env.META_APP_SECRET) {
-    try { const d = (await graph('debug_token', { input_token: token, access_token: `${env.META_APP_ID}|${env.META_APP_SECRET}` })).data; expires = d?.expires_at === 0 ? 'never' : d?.expires_at ? new Date(d.expires_at * 1000).toISOString() : 'unknown'; } catch { /* fine */ }
+    try {
+      const d = (await graph('debug_token', { input_token: token, access_token: `${env.META_APP_ID}|${env.META_APP_SECRET}` })).data;
+      expires = d?.expires_at === 0 ? 'never' : d?.expires_at ? new Date(d.expires_at * 1000).toISOString() : 'unknown';
+      // Safety: a key without the posting permissions looks "connected" but cannot publish. Refuse it, say what to tick.
+      const missing = META_SCOPES.split(',').filter((p) => !(d?.scopes ?? []).includes(p));
+      if (d?.scopes && missing.length) throw Object.assign(new Error(`This key is missing permissions: ${missing.join(', ')}. In Graph API Explorer add them under Permissions, then Generate Access Token again.`), { missing });
+    } catch (e) { if (e.missing) throw e; }
   }
-  return { token, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes };
+  if (!me.instagram_business_account) throw new Error('This key cannot see Instagram. In Graph API Explorer add instagram_basic and instagram_content_publish, tick the Instagram account when Facebook asks, then generate again.');
+  return { token, others, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes };
 };
 
 
