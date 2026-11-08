@@ -16,13 +16,13 @@ const call = async (env, path, params = {}, method = 'GET') => {
 };
 
 // Who the key belongs to: the Page and its linked Instagram account (cached per server for an hour).
-let infoCache = { t: 0, info: null };
+let infoCache = { t: 0, info: null, key: '' };
 export const metaInfo = async (env) => {
   if (!env.META_PAGE_TOKEN) return null;
-  if (infoCache.info && Date.now() - infoCache.t < 36e5) return infoCache.info;
+  if (infoCache.info && infoCache.key === env.META_PAGE_TOKEN && Date.now() - infoCache.t < 36e5) return infoCache.info; // a new key is checked fresh
   const d = await call(env, 'me', { fields: 'id,name,instagram_business_account{id,username}' });
   const info = { pageId: d.id, pageName: d.name, igId: d.instagram_business_account?.id || null, igUser: d.instagram_business_account?.username || null };
-  infoCache = { t: Date.now(), info };
+  infoCache = { t: Date.now(), info, key: env.META_PAGE_TOKEN };
   return info;
 };
 
@@ -60,7 +60,7 @@ export const publishInstagram = async (env, item) => {
 
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
-export const AUTH_ERROR = /access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook/i;
+export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook/i;
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
