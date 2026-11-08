@@ -332,7 +332,7 @@ export const fans = async (request, env, pathname) => {
         if (on(env)) { try { out[k] = { connected: true, ...(await info(env)) }; } catch (e) { out[k] = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out[k].error = 'not connected yet';
       }
       if (threadsConnected(env)) { try { out.threads = { connected: true, ...(await threadsInfo(env)) }; } catch (e) { out.threads = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.threads.error = 'not connected yet';
-      if (env.META_PAGE_TOKEN) { try { out.meta = { connected: true, ...(await metaInfo(env)) }; } catch (e) { out.meta = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.meta.error = 'not connected yet';
+      if (env.META_PAGE_TOKEN) { try { const mi = await metaInfo(env); out.meta = { connected: mi.canPost !== false, readOnly: mi.canPost === false, ...mi }; if (mi.canPost === false) out.meta.error = `Connected for reading but CANNOT post. Missing: ${mi.missing.join(', ')}. In Graph API Explorer tick these two, Generate Access Token again, then paste the new key.`; } catch (e) { out.meta = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.meta.error = 'not connected yet';
       if (bskyConnected(env)) { try { out.bluesky = { connected: true, ...(await bskyInfo(env)) }; } catch (e) { out.bluesky = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.bluesky.error = 'not connected yet';
       return json(out);
     }

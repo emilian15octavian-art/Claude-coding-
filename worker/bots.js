@@ -826,7 +826,7 @@ const connector = async (env) => {
   const { threadsConnected, threadsInfo, refreshThreads } = await import('./threads.js');
   const ch = await import('./channels.js');
   const checks = {
-    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return `${m.pageName} + @${m.igUser}`; }),
+    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return `${m.pageName} + @${m.igUser}`; }),
     bluesky: bskyConnected(env) && (async () => `@${(await bskyInfo(env)).handle}`),
     threads: threadsConnected(env) && (async () => { try { await refreshThreads(env); } catch { /* renewal can wait */ } return `@${(await threadsInfo(env)).username}`; }),
     telegram: ch.telegramConnected(env) && (async () => (await ch.telegramInfo(env)).channel),

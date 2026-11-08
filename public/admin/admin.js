@@ -231,7 +231,7 @@
     const d = await (await api('/api/fans/admin/meta', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     const m = d.meta || {}, b = d.bluesky || {}, th = d.threads || {}, tgm = d.telegram || {}, dc = d.discord || {};
     $('st-conn').textContent = [
-      m.connected ? `✅ Facebook “${m.pageName}”${m.igUser ? ` + Instagram @${m.igUser}` : ' (⚠️ no Instagram linked to the Page)'}` : `⚪ Facebook/Instagram: ${m.error || 'not connected'}`,
+      m.readOnly ? `🟠 Facebook/Instagram: ${m.error}` : m.connected ? `✅ Facebook “${m.pageName}”${m.igUser ? ` + Instagram @${m.igUser}` : ' (⚠️ no Instagram linked to the Page)'}` : `⚪ Facebook/Instagram: ${m.error || 'not connected'}`,
       b.connected ? `✅ Bluesky @${b.handle}` : `⚪ Bluesky: ${b.error || 'not connected'}`,
       th.connected ? `✅ Threads @${th.username}` : `⚪ Threads: ${th.error || 'not connected'}`,
       tgm.connected ? `✅ Telegram “${tgm.channel}”` : `⚪ Telegram: ${tgm.error || 'not connected'}`,

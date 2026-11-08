@@ -22,6 +22,15 @@ export const metaInfo = async (env) => {
   if (infoCache.info && infoCache.key === env.META_PAGE_TOKEN && Date.now() - infoCache.t < 36e5) return infoCache.info; // a new key is checked fresh
   const d = await call(env, 'me', { fields: 'id,name,instagram_business_account{id,username}' });
   const info = { pageId: d.id, pageName: d.name, igId: d.instagram_business_account?.id || null, igUser: d.instagram_business_account?.username || null };
+  // Safety: a key can read a Page but still lack posting rights. Check the real scopes so "connected" never lies.
+  if (env.META_APP_ID && env.META_APP_SECRET) {
+    try {
+      const dbg = (await graph('debug_token', { input_token: cleanToken(env.META_PAGE_TOKEN), access_token: `${env.META_APP_ID}|${env.META_APP_SECRET}` })).data;
+      const need = ['pages_manage_posts', 'instagram_content_publish'];
+      info.missing = (dbg?.scopes ? need.filter((x) => !dbg.scopes.includes(x)) : []);
+      info.canPost = info.missing.length === 0;
+    } catch { info.canPost = undefined; }
+  }
   infoCache = { t: Date.now(), info, key: env.META_PAGE_TOKEN };
   return info;
 };
