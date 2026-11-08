@@ -94,6 +94,12 @@ export const courier = async (env) => {
   let fails = 0;
   for (const item of due) {
     item.results ??= {};
+    // Preflight: a video/photo post needs its media really reachable, or we wait instead of half-posting.
+    const mid = String(item.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
+    if (mid && !(await env.WALL.getWithMetadata(`smedia:${mid}`)).metadata) {
+      for (const p of item.platforms) if (!item.results[p]?.ok) item.results[p] = { ok: false, error: 'Media not found yet: waiting', at: new Date().toISOString(), auth: true };
+      item.status = 'queued'; continue;
+    }
     for (const p of item.platforms) {
       if (item.results[p]?.ok || item.results[p]?.skipped) continue;
       try {
