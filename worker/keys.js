@@ -49,8 +49,11 @@ export const saveKey = async (env, platform, value, extra = '') => {
     saved.discord = v; status = `✅ Discord webhook “${i.name}”`;
   } else if (['metaAppId', 'metaAppSecret', 'threadsAppId', 'threadsAppSecret'].includes(platform)) {
     const c = v.replace(/[^A-Za-z0-9]/g, ''); // phones add invisible characters, spaces or quotes when copying
+    // Pick the right slot by its shape: an app ID is only digits, an app secret is 32 letters/numbers
+    const fam = platform.startsWith('meta') ? 'meta' : 'threads';
+    if (/^\d{8,20}$/.test(c)) platform = `${fam}AppId`; else if (/^[a-f0-9]{32}$/i.test(c)) platform = `${fam}AppSecret`;
     if (!/^[A-Za-z0-9]{6,64}$/.test(c)) throw new Error(`That does not look like an app ${/Id$/.test(platform) ? 'ID (digits only)' : 'secret (32 letters and numbers)'}: got ${c.length} characters`);
-    saved[platform] = c; status = '✅ Saved. When the ID and the secret are both saved, the 🔗 Connect button works.';
+    saved[platform] = c; status = `✅ Saved as the ${/Id$/.test(platform) ? 'App ID' : 'App secret'}. When the ID and the secret are both saved, the 🔗 Connect button works.`;
   } else throw new Error('Unknown platform');
   await env.WALL.put('keys', JSON.stringify(saved));
   return status;
