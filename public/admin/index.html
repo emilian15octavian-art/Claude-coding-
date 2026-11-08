@@ -45,18 +45,20 @@
 
     <h2>✝️ Cross 316 Studio (Facebook + Instagram)</h2>
     <div class="post">
-      <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check connected accounts</button></div>
+      <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check connected accounts</button><button id="conn-meta" type="button">🔗 Connect Facebook + Instagram</button><button id="conn-threads" type="button">🔗 Connect Threads</button></div>
+      <p id="conn-msg" class="small" role="status"></p>
       <label class="row"><input id="st-auto" type="checkbox"> <span><b>🎬 Autopilot</b>: the hive schedules its daily post by itself (max 1 a day). Off: it waits for your ✅ approval.</span></label>
       <p id="st-conn" class="small" role="status"></p>
       <details id="keys-box"><summary>🔑 Paste a new key (fix or add an account)</summary>
         <p class="small muted">Paste the key here, not in any chat. The hive tests it first; a Facebook/Instagram key is turned into the band Page's permanent key automatically. Saved keys are never shown again.</p>
         <label for="key-plat">Account</label>
-        <select id="key-plat"><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option></select>
+        <select id="key-plat"><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option></select>
         <label for="key-val">Key</label><input id="key-val" type="password" autocomplete="new-password" spellcheck="false">
         <label for="key-extra" id="key-extra-l" hidden>Extra</label><input id="key-extra" type="text" hidden>
         <button id="key-save" type="button">Test and save</button>
         <p id="key-msg" class="small" role="status"></p>
         <p id="key-have" class="small muted"></p>
+        <p id="key-redirects" class="small muted"></p>
       </details>
       <label for="st-text">Post text</label>
       <textarea id="st-text" rows="4" maxlength="2200" placeholder="What do you want to say? (or tap ✍️ for captions)"></textarea>

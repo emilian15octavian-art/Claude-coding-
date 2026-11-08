@@ -284,6 +284,15 @@ await t('connection doctor', async () => {
     ok((await F(e, '/api/fans/admin/keys', 'POST', '{}', {})).status === 401, 'The Keys box is not behind the admin key');
     const { withKeys } = await import(path.join(root, 'worker/keys.js'));
     ok((await withKeys(e)).META_PAGE_TOKEN === 'permanent-page', 'Saved keys are not used');
+    // 🔗 One-tap connect: start link → Facebook login → callback saves the permanent Page key
+    let r0 = await (await F(e, '/api/fans/admin/connect', 'POST', JSON.stringify({ platform: 'meta' }), admin)).json();
+    const state = new URL(r0.url).searchParams.get('state');
+    ok(r0.url?.startsWith('https://www.facebook.com/') && state, `The Connect button does not open Facebook's login (${JSON.stringify(r0)})`);
+    await e.WALL.put('keys', JSON.stringify({}));
+    const cb = await F(e, `/api/fans/oauth/meta?code=abc&state=${state}`, 'GET');
+    ok(cb.status === 302 && decodeURIComponent(cb.headers.get('Location')).includes('✅') && (await e.WALL.get('keys', 'json'))?.meta === 'permanent-page', `The Facebook login callback does not save the key (${cb.headers.get('Location')})`);
+    const replay = await F(e, `/api/fans/oauth/meta?code=abc&state=${state}`, 'GET');
+    ok(decodeURIComponent(replay.headers.get('Location')).includes('expired'), 'A login link can be used twice');
     globalThis.fetch = realFetch2;
     await courier(e);
     it = (await e.WALL.get('studio', 'json'))[0];

@@ -49,3 +49,17 @@ export const publishThreads = async (env, item) => {
   }
   return call('/v1.0/me/threads_publish', { creation_id: c.id }, 'POST', tk);
 };
+
+// 🔗 One-tap "Connect Threads" (admin page): Threads' own login, then a 60-day key that the Courier renews forever.
+// Needs THREADS_APP_ID + THREADS_APP_SECRET (Meta app → Use cases → Threads API → Settings) and the redirect address
+// added there under "Redirect callback URLs".
+export const threadsAuthUrl = (env, redirect, state) => `https://threads.net/oauth/authorize?${new URLSearchParams({ client_id: env.THREADS_APP_ID, redirect_uri: redirect, scope: 'threads_basic,threads_content_publish', response_type: 'code', state })}`;
+export const threadsFromCode = async (env, redirect, code) => {
+  const r = await fetch(`${API}/oauth/access_token`, { method: 'POST', body: new URLSearchParams({ client_id: env.THREADS_APP_ID, client_secret: env.THREADS_APP_SECRET, grant_type: 'authorization_code', redirect_uri: redirect, code }), signal: AbortSignal.timeout(20000) });
+  const short = await r.json().catch(() => ({}));
+  if (!r.ok || !short.access_token) throw new Error(short.error_message || short.error?.message || `Threads answered ${r.status}`);
+  const long = await call('/access_token', { grant_type: 'th_exchange_token', client_secret: env.THREADS_APP_SECRET }, 'GET', short.access_token);
+  const token = long.access_token || short.access_token;
+  const me = await call('/v1.0/me', { fields: 'username' }, 'GET', token);
+  return { token, who: `@${me.username}` };
+};

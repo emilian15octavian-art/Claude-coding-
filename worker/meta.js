@@ -130,3 +130,13 @@ export const upgradeMeta = async (env, raw) => {
   return { token, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes };
 };
 
+
+// 🔗 One-tap "Connect Facebook + Instagram" (admin page): Facebook's own login dialog, then the hive turns the code
+// into the band Page's PERMANENT key (long-lived user key → Page key). Needs META_APP_ID + META_APP_SECRET and the
+// redirect address added in the Meta app (Facebook Login → Settings → Valid OAuth Redirect URIs).
+export const META_SCOPES = 'pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish,business_management';
+export const metaAuthUrl = (env, redirect, state) => `https://www.facebook.com/v21.0/dialog/oauth?${new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: redirect, state, scope: META_SCOPES, response_type: 'code' })}`;
+export const metaFromCode = async (env, redirect, code) => {
+  const t = await graph('oauth/access_token', { client_id: env.META_APP_ID, client_secret: env.META_APP_SECRET, redirect_uri: redirect, code });
+  return upgradeMeta(env, t.access_token);
+};

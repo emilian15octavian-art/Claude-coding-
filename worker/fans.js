@@ -160,6 +160,16 @@ export const fans = async (request, env, pathname) => {
     return json({ weather: w && { ...w, city, exact } }, 200, { 'Cache-Control': 'private, max-age=900' });
   }
 
+  // 🔗 Connect buttons: the platform sends the band back here after its own login screen
+  const oc = pathname.match(/^\/api\/fans\/oauth\/(meta|threads)$/);
+  if (oc && method === 'GET') {
+    const { finishConnect } = await import('./keys.js');
+    const u = new URL(request.url);
+    let msg;
+    try { msg = u.searchParams.get('error') ? `Not connected: ${u.searchParams.get('error_description') || u.searchParams.get('error')}` : `✅ ${await finishConnect(env, u.origin, oc[1], u.searchParams.get('code'), u.searchParams.get('state'))}`; } catch (e) { msg = `❌ ${String(e?.message || e).slice(0, 200)}`; }
+    return Response.redirect(`${u.origin}/admin/?connect=${encodeURIComponent(msg)}`, 302);
+  }
+
   // Studio media uploaded from the band's phone (public, so Facebook/Instagram/Bluesky can fetch it)
   const sm = pathname.match(/^\/api\/studio-media\/([a-z0-9]{6,30})$/);
   if (sm && (method === 'GET' || method === 'HEAD')) {
@@ -285,6 +295,10 @@ export const fans = async (request, env, pathname) => {
       if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
       return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
     }
+    if (pathname === '/api/fans/admin/connect') {
+      const { startConnect } = await import('./keys.js');
+      try { return json({ url: await startConnect(env, new URL(request.url).origin, String(body.platform || '')) }); } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
+    }
     // 🔑 Keys box: paste a new social key; it is tested (and a Meta key made permanent) before it is saved
     if (pathname === '/api/fans/admin/keys') {
       const { saveKey, KEY_ENV } = await import('./keys.js');
@@ -292,7 +306,7 @@ export const fans = async (request, env, pathname) => {
       if (body.platform) { try { status = await saveKey(env, String(body.platform), body.value, String(body.extra || '')); } catch (e) { error = String(e?.message || e).slice(0, 200); } }
       const saved = (await env.WALL.get('keys', 'json')) ?? {};
       const have = Object.fromEntries(Object.entries(KEY_ENV).map(([k, n]) => [k, saved[k] ? 'saved here' : env[n] ? 'Cloudflare secret' : 'missing']));
-      return json({ status, error, have, permanentMeta: !!(env.META_APP_ID && env.META_APP_SECRET) }, error ? 400 : 200);
+      return json({ status, error, have, permanentMeta: !!(env.META_APP_ID && env.META_APP_SECRET), redirects: { meta: `${new URL(request.url).origin}/api/fans/oauth/meta`, threads: `${new URL(request.url).origin}/api/fans/oauth/threads` } }, error ? 400 : 200);
     }
     // 🎯 Opportunities: leads from the playlist/DJ/social scouts and the research; you pitch, then mark the result
     if (pathname === '/api/fans/admin/opps') {

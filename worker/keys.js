@@ -3,7 +3,7 @@
 // to visitors, not in backups). Keys saved here take priority over the Cloudflare secrets of the same name.
 import { cleanToken } from './threads.js';
 
-export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK' };
+export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET' };
 
 // Returns env with the saved keys filled in (bindings are kept as they are)
 export const withKeys = async (env) => {
@@ -47,7 +47,39 @@ export const saveKey = async (env, platform, value, extra = '') => {
     if (!discordConnected(test)) throw new Error('That is not a Discord webhook link (https://discord.com/api/webhooks/…)');
     const i = await discordInfo(test);
     saved.discord = v; status = `✅ Discord webhook “${i.name}”`;
+  } else if (['metaAppId', 'metaAppSecret', 'threadsAppId', 'threadsAppSecret'].includes(platform)) {
+    if (!/^[A-Za-z0-9]{6,64}$/.test(v)) throw new Error('That does not look like an app ID or secret (letters and numbers only)');
+    saved[platform] = v; status = '✅ Saved. When the ID and the secret are both saved, the 🔗 Connect button works.';
   } else throw new Error('Unknown platform');
   await env.WALL.put('keys', JSON.stringify(saved));
   return status;
+};
+
+// 🔗 Connect buttons: the admin page asks for a login link (one-time state, 10 minutes); the platform sends the band
+// back to /api/fans/oauth/<platform>, where the code becomes a saved key.
+export const OAUTH_REDIRECT = (origin, p) => `${origin}/api/fans/oauth/${p}`;
+export const startConnect = async (env, origin, platform) => {
+  const e = await withKeys(env);
+  const state = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  await env.WALL.put(`oauth:${state}`, platform, { expirationTtl: 600 });
+  if (platform === 'meta') {
+    if (!e.META_APP_ID || !e.META_APP_SECRET) throw new Error('First save the Meta App ID and App secret (Meta app → App settings → Basic) in the 🔑 box');
+    return (await import('./meta.js')).metaAuthUrl(e, OAUTH_REDIRECT(origin, 'meta'), state);
+  }
+  if (platform === 'threads') {
+    if (!e.THREADS_APP_ID || !e.THREADS_APP_SECRET) throw new Error('First save the Threads App ID and secret (Meta app → Use cases → Threads API → Settings) in the 🔑 box');
+    return (await import('./threads.js')).threadsAuthUrl(e, OAUTH_REDIRECT(origin, 'threads'), state);
+  }
+  throw new Error('Unknown platform');
+};
+export const finishConnect = async (env, origin, platform, code, state) => {
+  if (!/^[a-f0-9]{36}$/.test(state || '') || (await env.WALL.get(`oauth:${state}`)) !== platform) throw new Error('This login link expired. Tap 🔗 Connect again.');
+  await env.WALL.delete(`oauth:${state}`);
+  const e = await withKeys(env);
+  const saved = (await env.WALL.get('keys', 'json')) ?? {};
+  let msg;
+  if (platform === 'meta') { const m = await (await import('./meta.js')).metaFromCode(e, OAUTH_REDIRECT(origin, 'meta'), code); saved.meta = m.token; msg = `Facebook + Instagram connected: ${m.who} (expires: ${m.expires})`; }
+  else { const t = await (await import('./threads.js')).threadsFromCode(e, OAUTH_REDIRECT(origin, 'threads'), code); saved.threads = t.token; await env.WALL.delete('threads-token'); msg = `Threads connected: ${t.who}`; }
+  await env.WALL.put('keys', JSON.stringify(saved));
+  return msg;
 };

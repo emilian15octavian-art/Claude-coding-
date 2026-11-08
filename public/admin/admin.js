@@ -112,7 +112,7 @@
           for (const part of parts) { if (/^https:\/\//.test(part)) { const a = el('a', part); a.href = part; a.target = '_blank'; a.rel = 'noopener'; line.append(a); } else line.append(document.createTextNode(part)); }
           card.append(line);
         }
-        if (c.link === 'admin:keys-box') { const go = el('button', '🔑 Open the key box', 'ghost'); go.type = 'button'; go.addEventListener('click', () => { const k = document.getElementById('keys-box'); k.open = true; k.scrollIntoView({ behavior: 'smooth' }); }); card.append(go); }
+        if (c.link === 'admin:keys-box') { if (/facebook|threads/i.test(c.title)) { const one = el('button', `🔗 Reconnect ${/threads/i.test(c.title) ? 'Threads' : 'Facebook + Instagram'}`); one.type = 'button'; one.addEventListener('click', () => connect(/threads/i.test(c.title) ? 'threads' : 'meta')); card.append(one); } const go = el('button', '🔑 Open the key box', 'ghost'); go.type = 'button'; go.addEventListener('click', () => { const k = document.getElementById('keys-box'); k.open = true; k.scrollIntoView({ behavior: 'smooth' }); }); card.append(go); }
         alerts.append(card);
       }
       alerts.append(el('small', 'Or tell Claude: "fix what support found".', 'muted'));
@@ -341,7 +341,8 @@
   const KEY_EXTRA = { bsky: 'Bluesky handle (only if it changed), e.g. bleedingdebts316.bsky.social', telegram: 'Channel, e.g. @bleedingdebts316' };
   const keysShow = (d) => {
     const names = { meta: 'Facebook/Instagram', threads: 'Threads', bsky: 'Bluesky', telegram: 'Telegram', discord: 'Discord' };
-    $('key-have').textContent = Object.entries(d.have || {}).filter(([k]) => names[k]).map(([k, v]) => `${names[k]}: ${v}`).join(' · ') + (d.permanentMeta ? '' : ' · Tip: add META_APP_ID + META_APP_SECRET in Cloudflare once and every Meta key becomes permanent.');
+    $('key-have').textContent = Object.entries(d.have || {}).filter(([k]) => names[k]).map(([k, v]) => `${names[k]}: ${v}`).join(' · ');
+    if (d.redirects) $('key-redirects').textContent = `For 🔗 Connect, the Meta app needs these redirect addresses: Facebook Login → ${d.redirects.meta} · Threads → ${d.redirects.threads}`;
   };
   const keysCall = async (body = {}) => { const r = await api('/api/fans/admin/keys', { method: 'POST', body: JSON.stringify(body) }); return r.json().catch(() => ({})); };
   $('key-plat').addEventListener('change', () => { const x = KEY_EXTRA[$('key-plat').value]; $('key-extra').hidden = $('key-extra-l').hidden = !x; $('key-extra-l').textContent = x || ''; });
@@ -352,6 +353,17 @@
     $('key-msg').textContent = d.status || `❌ ${d.error || 'Could not save'}`; keysShow(d);
   });
   document.getElementById('keys-box').addEventListener('toggle', async (ev) => { if (ev.target.open) keysShow(await keysCall()); });
+
+  // ---------- 🔗 one-tap connect ----------
+  const connect = async (platform) => {
+    $('conn-msg').textContent = 'Opening the login…';
+    const r = await api('/api/fans/admin/connect', { method: 'POST', body: JSON.stringify({ platform }) });
+    const d = await r.json().catch(() => ({}));
+    if (d.url) location.href = d.url; else { $('conn-msg').textContent = `❌ ${d.error || 'Could not start'}`; const k = document.getElementById('keys-box'); k.open = true; }
+  };
+  $('conn-meta').addEventListener('click', () => connect('meta'));
+  $('conn-threads').addEventListener('click', () => connect('threads'));
+  try { const m = new URLSearchParams(location.search).get('connect'); if (m) { $('conn-msg').textContent = m; history.replaceState(null, '', location.pathname); } } catch { /* */ }
 
   // ---------- 🎯 opportunities ----------
   const OP_ICON = { funding: '💶', playlist: '🎧', dj: '🎚️', radio: '📻', 'open call': '📡', media: '📰', grant: '🏛️', contest: '🏆' };
