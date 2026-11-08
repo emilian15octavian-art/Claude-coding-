@@ -23,6 +23,7 @@ const steps = [
   ['photos', 'Duplicate photos'],
   ['rules', 'Platform rules'],
   ['worker', 'Live features (simulated)'],
+  ['clipper', 'Clipper tool'],
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],

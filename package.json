@@ -32,7 +32,8 @@
     "check:spelling": "node scripts/checks/spelling.mjs",
     "check:photos": "node scripts/checks/photos.mjs",
     "check:rules": "node scripts/checks/rules.mjs",
-    "check:worker": "node --no-warnings scripts/checks/worker.mjs"
+    "check:worker": "node --no-warnings scripts/checks/worker.mjs",
+    "check:clipper": "node scripts/checks/clipper.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",

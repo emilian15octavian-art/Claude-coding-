@@ -3,6 +3,30 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+  // Render styled text to a PNG (Uint8Array) with a canvas — no fonts needed inside ffmpeg, full lyric-style control.
+  async function textPNG(text, { W, size, bold = true, upper = false, fill = '#ffffff', stroke = '#000000', strokeW = 0, band = false }) {
+    text = (upper ? text.toUpperCase() : text).trim();
+    const pad = Math.round(size * 0.5), lineH = Math.round(size * 1.18), maxW = W - pad * 2;
+    const c = document.createElement('canvas'); const x = c.getContext('2d');
+    const font = `${bold ? '800' : '600'} ${size}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+    x.font = font;
+    // word-wrap
+    const words = text.split(/\s+/); const lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur);
+    c.width = W; c.height = lines.length * lineH + pad * 2;
+    const g = c.getContext('2d'); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    if (band) { g.fillStyle = 'rgba(0,0,0,0.55)'; lines.forEach((ln, i) => { const w = g.measureText(ln).width + pad; const y = pad + i * lineH + lineH / 2; roundRect(g, (W - w) / 2, y - lineH / 2 + 4, w, lineH - 6, 12); }); }
+    lines.forEach((ln, i) => {
+      const y = pad + i * lineH + lineH / 2;
+      if (strokeW) { g.lineWidth = strokeW; g.strokeStyle = stroke; g.strokeText(ln, W / 2, y); }
+      g.fillStyle = fill; g.fillText(ln, W / 2, y);
+    });
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), h: c.height };
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); }
   let file = null, dur = 0, ffmpeg = null, cancelled = false, hasSpeech = false;
 
   // Platform export presets: target size and the "safe" caption margin from the bottom (room for the app's UI).
@@ -142,35 +166,50 @@
         if (cancelled) break;
         setPhase(`Clip ${done + 1} of ${moments.length}`); setFill(done / moments.length);
         const out = `c${done}.mp4`;
-        // Build the video filter for the chosen platform size
-        const vf = [];
-        const ar = P.w / P.h;
-        vf.push(`crop='min(iw,ih*${ar.toFixed(5)})':'min(ih,iw/${ar.toFixed(5)})'`, `scale=${P.w}:${P.h}`, 'setsar=1');
-        if (punch) vf.push(`zoompan=z='min(zoom+0.0005,1.08)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${P.w}x${P.h}`);
-        // Spoken captions (burned) if asked
-        let subName = null;
+        const tmp = [];               // ffmpeg FS files to clean up
+        const overlays = [], files = [];
+        let ovi = 0;
+
+        // Hook text on top (as an image overlay — no fonts needed)
+        if (hook) {
+          try {
+            const png = await textPNG(hook, { W: Math.round(P.w * 0.9), size: Math.round(P.w * 0.058), upper: true, strokeW: Math.round(P.w * 0.008), band: false });
+            const name = `oh${done}.png`; await f.writeFile(name, png.bytes); files.push(name); tmp.push(name);
+            overlays.push({ from: 0, to: len, x: '(main_w-overlay_w)/2', y: `main_h*0.09` });
+          } catch (e) { /* skip hook */ }
+        }
+
+        // Lyric-style captions: transcribe the clip audio, draw each line as a PNG, time it in
         if (wantCap) {
           try {
-            const rawArgs = ['-ss', String(m.start), '-i', 'in', '-t', String(len), '-vn', '-ac', '1', '-ar', '16000', '-f', 'wav', 'a.wav'];
-            await f.exec(rawArgs);
-            const wav = await f.readFile('a.wav');
-            const pcm = await clipAudio(new Blob([wav], { type: 'audio/wav' }));
-            const r = await transcriber(pcm, { return_timestamps: true, chunk_length_s: 30, language: $('caplang').value === 'auto' ? null : $('caplang').value });
-            if ((r.text || '').trim().length > 4) hasSpeech = true;
-            const srt = toSrt(r.chunks && r.chunks.length ? r.chunks : [{ timestamp: [0, len], text: r.text || '' }]);
-            subName = `s${done}.srt`; await f.writeFile(subName, new TextEncoder().encode(srt));
-          } catch (e) { log('Captions skipped for this clip: ' + e.message); subName = null; }
+            await f.exec(['-ss', String(m.start), '-i', 'in', '-t', String(len), '-vn', '-ac', '1', '-ar', '16000', '-f', 'wav', 'a.wav']); tmp.push('a.wav');
+            const pcm = await clipAudio(new Blob([(await f.readFile('a.wav')).buffer], { type: 'audio/wav' }));
+            const tr = await transcriber(pcm, { return_timestamps: true, chunk_length_s: 30, language: $('caplang').value === 'auto' ? null : $('caplang').value });
+            const chunks = (tr.chunks && tr.chunks.length ? tr.chunks : [{ timestamp: [0, len], text: tr.text || '' }]).filter((c) => (c.text || '').trim());
+            if (chunks.length) hasSpeech = true;
+            for (const c of chunks.slice(0, 16)) {
+              const from = Math.max(0, +c.timestamp[0] || 0), to = Math.min(len, +c.timestamp[1] || from + 2);
+              if (to <= from) continue;
+              const png = await textPNG(c.text, { W: Math.round(P.w * 0.92), size: Math.round(P.w * (T.capSize ? T.capSize / 320 : 0.052)), upper: $('template').value === 'lyric' || (($('template').value === 'auto') && !hasSpeech), strokeW: Math.round(P.w * 0.006), band: true });
+              const name = `oc${done}_${ovi}.png`; await f.writeFile(name, png.bytes); files.push(name); tmp.push(name); ovi++;
+              overlays.push({ from, to, x: '(main_w-overlay_w)/2', y: `main_h-overlay_h-${P.marginV}` });
+            }
+          } catch (e) { log('Captions skipped for this clip: ' + (e.message || e)); }
         }
-        if (subName) vf.push(`subtitles=${subName}:force_style='FontName=Sans,Fontsize=${T.capSize || 16},Bold=${T.capBold},PrimaryColour=&Hffffff&,OutlineColour=&H000000&,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=${P.marginV}'`);
-        if (hook) vf.push(`drawtext=text='${esc(hook)}':fontcolor=white:fontsize=54:borderw=4:bordercolor=black:x=(w-text_w)/2:y=h*0.12:line_spacing=8`);
-        const args = ['-ss', String(m.start), '-i', 'in', '-t', String(len)];
-        if (vf.length) args.push('-vf', vf.join(','));
-        args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out);
-        // (we always reframe to the chosen size, so no stream-copy shortcut here)
-        await f.exec(args);
-        const data = await f.readFile(out);
+
+        // Render: try the full version (reframe + overlays + punch); if anything fails, fall back to a plain reframed clip
+        let data;
+        try {
+          await f.exec(ClipBuild.argsFor({ start: m.start, len, P, overlays, overlayFiles: files, punch, out }));
+          data = await f.readFile(out);
+        } catch (e) {
+          log('Falling back to a plain cut for this clip…');
+          try { await f.deleteFile(out); } catch {}
+          await f.exec(ClipBuild.baseArgs({ start: m.start, len, P, out }));
+          data = await f.readFile(out);
+        }
         addClip(new Blob([data.buffer], { type: 'video/mp4' }), done + 1, m.score, m.start);
-        try { await f.deleteFile(out); if (subName) await f.deleteFile(subName); await f.deleteFile('a.wav').catch(() => {}); } catch {}
+        for (const t of [out, ...tmp]) { try { await f.deleteFile(t); } catch {} }
         done++; $('count').textContent = String(done); setFill(done / moments.length);
       }
       setPhase(cancelled ? `Stopped — ${done} clips ready` : `Done — ${done} clips ready`); setFill(1); log('');
