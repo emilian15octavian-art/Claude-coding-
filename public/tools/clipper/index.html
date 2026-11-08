@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Clipper Studio — Bleeding Debts 316</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="clipper.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>🎬 Clipper Studio</h1>
+  <p class="muted">Drop one video and get many short clips — with the <b>best moments found for you</b>, a <b>vertical 9:16 reframe</b>, and <b>captions burned in</b>. It all runs <b>in your browser</b>: nothing is uploaded, it is free, and it works offline after the first load.</p>
+
+  <section class="card">
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept="video/*" hidden>
+      <span id="droptext">Tap to choose a video, or drop it here</span>
+    </label>
+    <video id="preview" controls playsinline hidden></video>
+    <p id="meta" class="muted" role="status"></p>
+  </section>
+
+  <section id="opts" class="card" hidden>
+    <h2>1 · Find the clips</h2>
+    <div class="row"><label><input type="radio" name="mode" value="hooks" checked> <b>Find the best moments</b> — the loudest, most dynamic parts (great for music: drops, choruses, screams)</label></div>
+    <div class="row"><label><input type="radio" name="mode" value="even"> <b>Evenly</b> — one clip every few seconds across the whole video</label></div>
+    <div class="grid">
+      <label>Clip length (seconds)<input id="len" type="number" min="3" max="90" value="20"></label>
+      <label>How many clips<input id="max" type="number" min="1" max="200" value="30"></label>
+    </div>
+
+    <h2>2 · Make it for a platform</h2>
+    <div class="grid">
+      <label>Export for
+        <select id="platform">
+          <option value="reel" selected>Reels / TikTok / Shorts — 9:16 full screen</option>
+          <option value="feed">Instagram feed — 4:5 tall</option>
+          <option value="square">Square — 1:1 (feed, LinkedIn)</option>
+          <option value="wide">Landscape — 16:9 (X, YouTube, Facebook)</option>
+        </select>
+      </label>
+      <label>Template
+        <select id="template">
+          <option value="auto" selected>✨ Recommended for me</option>
+          <option value="bold">Bold hook + captions</option>
+          <option value="captions">Captions only (clean)</option>
+          <option value="lyric">Lyric spotlight (music)</option>
+          <option value="minimal">Minimal (just the clip)</option>
+        </select>
+      </label>
+    </div>
+    <p id="tpl-note" class="small muted"></p>
+    <label class="row"><input id="punch" type="checkbox" checked> <b>Beat punch + progress bar</b> (subtle zoom on the beat, a retention bar people wait to see fill)</label>
+
+    <h2>3 · Captions &amp; hook</h2>
+    <label class="row"><input id="cap" type="checkbox"> <b>Auto-captions</b> — transcribe the words and burn them in (runs locally; first time downloads a small speech model)</label>
+    <label class="caplang" hidden>Spoken language
+      <select id="caplang"><option value="auto">Detect</option><option value="en">English</option><option value="ro">Română</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select>
+    </label>
+    <label class="row">Hook text on top of every clip (optional)<input id="hook" type="text" maxlength="60" placeholder="e.g. Two guys. No label. Listen."></label>
+    <p class="small muted">Tip: the launch banner "10 DEC" and your link are best added per platform in the caption text when you post. The clip itself stays clean and reusable.</p>
+
+    <button id="go" type="button">Make clips</button>
+    <p class="small muted">First run downloads the video engine once (~30 MB), and the speech model (~40 MB) only if captions are on. After that it is instant.</p>
+  </section>
+
+  <section id="progress" class="card" hidden>
+    <h2 id="phase">Working…</h2>
+    <div class="bar"><div id="fill"></div></div>
+    <p id="plog" class="small muted"></p>
+    <button id="cancel" type="button" class="ghost">Stop</button>
+  </section>
+
+  <section id="results" class="card" hidden>
+    <h2><span id="count">0</span> clips ready</h2>
+    <p class="small muted">Download any clip, or send it to the Studio to schedule it across your socials. Clips are sorted best-first.</p>
+    <div id="grid" class="clips"></div>
+  </section>
+
+  <p class="small muted"><a href="/admin/">← Back to the admin page</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="clipper.js"></script>
+</body>
+</html>
