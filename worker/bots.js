@@ -245,7 +245,21 @@ export const logUnknown = async (env, question, lang) => {
 };
 const trainer = async (env) => {
   const list = (await env.WALL.get('dom-unknown', 'json')) ?? [];
-  return { ok: true, summary: list.length ? `Fans asked ${list.length} thing(s) Mr. D.O.M. did not know. Add answers to the FAQ (or tell Claude): ${list.slice(0, 8).map((x) => `“${x.q}” (${x.lang})`).join(' · ')}` : 'Mr. D.O.M. knew every answer' };
+  // 24/7: don't just report unknown questions — queue each new one so the Worker bee drafts a safe FAQ answer.
+  const tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+  const already = new Set(tasks.filter((t) => t.faq).map((t) => t.faq));
+  let queued = 0;
+  for (const x of list.slice(0, 5)) {
+    const q = String(x.q || '').trim();
+    if (!q || already.has(q.toLowerCase())) continue;
+    const prompt = 'A fan asked Mr. D.O.M.: "' + q + '". Draft a short, honest answer in his voice for the FAQ. Use ONLY facts from the Playbook and the website (music, links, the 10 December launch, the band story, Ko-fi founders). If the real answer is not known, such as a concert date or a personal detail, write a warm reply that says we do not have that yet and points to the newsletter and community. Never invent a fact.';
+    tasks.push({ id: Date.now().toString(36) + 't' + queued, prompt, lang: x.lang || 'en', status: 'pending', date: new Date().toISOString(), by: 'trainer', faq: q.toLowerCase() });
+    already.add(q.toLowerCase());
+    queued += 1;
+  }
+  if (queued) await env.WALL.put('hive-tasks', JSON.stringify(tasks.slice(-60)));
+  const names = list.slice(0, 6).map((x) => '"' + x.q + '"').join(', ');
+  return { ok: true, summary: list.length ? ('Fans asked ' + list.length + ' question(s) Mr. D.O.M. did not know - queued ' + queued + ' for the Worker bee to draft answers (see Hive jobs): ' + names) : 'Mr. D.O.M. knew every answer' };
 };
 
 // 🔐 Sentry: the live security headers are in place and the admin page stays out of search engines.
@@ -422,6 +436,19 @@ const purifier = async (env, ids) => {
   }
   const hist = (await env.WALL.get('report-history', 'json')) ?? [];
   if (hist.length > 12) { await env.WALL.put('report-history', JSON.stringify(hist.slice(0, 12))); done.push('old report history trimmed'); }
+  // Auto storage hygiene: delete the video/photo of Studio posts that are published and older than 21 days. The
+  // post stays in the list (with its link and results); only the big media blob goes, so storage never fills up.
+  try {
+    const studio = (await env.WALL.get('studio', 'json')) ?? [];
+    let freed = 0;
+    for (const it of studio) {
+      const mid = String(it.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
+      if (it.status === 'published' && !it.mediaCleaned && mid && Date.now() - Date.parse(it.when) > 21 * 864e5) {
+        await env.WALL.delete(`smedia:${mid}`); it.mediaCleaned = true; freed++;
+      }
+    }
+    if (freed) { await env.WALL.put('studio', JSON.stringify(studio)); done.push(`${freed} old published video(s) cleared from storage`); }
+  } catch { /* next week */ }
   return { ok: true, summary: done.length ? `Cleansed: ${done.join(', ')}` : 'Nothing to clean: the hive is tidy' };
 };
 
