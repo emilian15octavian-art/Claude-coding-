@@ -53,7 +53,12 @@
     file = f; cancelled = false; dur = 0;
     $('droptext').textContent = f.name;
     try { preview.src = URL.createObjectURL(f); preview.hidden = false; } catch {}
-    const ready = () => { $('opts').hidden = false; estimate(); };
+    const mb = f.size / 1048576;
+    const ready = () => {
+      $('opts').hidden = false; estimate();
+      const warn = $('sizewarn');
+      if (warn) { warn.hidden = mb < 150; warn.textContent = mb >= 150 ? `⚠️ This video is ${mb.toFixed(0)} MB. Big files can run out of memory on a phone — if it stalls, use a computer or trim the video first. Fewer, shorter clips help.` : ''; }
+    };
     preview.onloadedmetadata = () => { dur = preview.duration || 0; $('meta').textContent = `${f.name} · ${dur ? fmt(dur) + ' · ' : ''}${(f.size / 1048576).toFixed(0)} MB`; ready(); };
     preview.onerror = () => { preview.hidden = true; $('meta').textContent = `${f.name} · ${(f.size / 1048576).toFixed(0)} MB · the browser can't preview this format, but it will still be processed.`; ready(); };
     // safety net: if neither event fires quickly, still show the options
