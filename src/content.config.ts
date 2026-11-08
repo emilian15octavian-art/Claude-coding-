@@ -30,7 +30,7 @@ const quietGlob = (opts: Parameters<typeof glob>[0]) => {
 
 const withExamples = (pattern: string) => [pattern, `examples/${pattern}`];
 
-const langs = ['en', 'fr', 'ro', 'it', 'es', 'ar', 'ru', 'el'] as const;
+const langs = ['en', 'fr', 'ro', 'it', 'es', 'de', 'ar', 'ru', 'el'] as const;
 /** Text in several languages. English is required; missing languages fall back to English. */
 const localized = z.object({
   en: z.string().min(1),

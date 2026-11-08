@@ -1,5 +1,5 @@
-// The 8 site languages. Order = order in the language switcher.
-export const locales = ['en', 'fr', 'ro', 'it', 'es', 'ar', 'ru', 'el'] as const;
+// The site languages. Order = order in the language switcher.
+export const locales = ['en', 'fr', 'ro', 'it', 'es', 'de', 'ar', 'ru', 'el'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
@@ -21,6 +21,7 @@ export const localeInfo: Record<Locale, LocaleInfo> = {
   ro: { nativeName: 'Română', dir: 'ltr', og: 'ro_RO', intl: 'ro-RO', scripts: ['latin', 'latin-ext'] },
   it: { nativeName: 'Italiano', dir: 'ltr', og: 'it_IT', intl: 'it-IT', scripts: ['latin'] },
   es: { nativeName: 'Español', dir: 'ltr', og: 'es_ES', intl: 'es-ES', scripts: ['latin'] },
+  de: { nativeName: 'Deutsch', dir: 'ltr', og: 'de_DE', intl: 'de-DE', scripts: ['latin', 'latin-ext'] },
   ar: { nativeName: 'العربية', dir: 'rtl', og: 'ar_AR', intl: 'ar', scripts: ['arabic', 'latin'] },
   ru: { nativeName: 'Русский', dir: 'ltr', og: 'ru_RU', intl: 'ru-RU', scripts: ['cyrillic', 'latin'] },
   el: { nativeName: 'Ελληνικά', dir: 'ltr', og: 'el_GR', intl: 'el-GR', scripts: ['greek', 'latin'] },

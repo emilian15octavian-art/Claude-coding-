@@ -3,13 +3,14 @@ import fr from '../content/i18n/fr.json';
 import ro from '../content/i18n/ro.json';
 import it from '../content/i18n/it.json';
 import es from '../content/i18n/es.json';
+import de from '../content/i18n/de.json';
 import ar from '../content/i18n/ar.json';
 import ru from '../content/i18n/ru.json';
 import el from '../content/i18n/el.json';
 import type { Locale } from './locales';
 
 type Dict = Record<string, unknown>;
-export const dictionaries: Record<Locale, Dict> = { en, fr, ro, it, es, ar, ru, el };
+export const dictionaries: Record<Locale, Dict> = { en, fr, ro, it, es, de, ar, ru, el };
 
 const lookup = (dict: Dict, key: string): string | undefined => {
   let cur: unknown = dict;

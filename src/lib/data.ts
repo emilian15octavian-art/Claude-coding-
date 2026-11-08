@@ -38,9 +38,13 @@ export const getPress = async () => (await getCollection('press')).sort((a, b) =
 export const getLinks = async () => (await getCollection('links')).sort((a, b) => a.data.order - b.data.order);
 
 /** Long text page (bio, legal) in a language, falling back to English. */
+let pagesAll: CollectionEntry<'pages'>[] | null = null;
 export const getPage = async (lang: string, key: string) => {
-  const own = await getEntry('pages', `${lang}/${key}`);
-  return { entry: own ?? (await getEntry('pages', `en/${key}`))!, isFallback: !own };
+  // Look up in the whole collection (no warning when a language has no own copy), English is the fallback.
+  pagesAll ??= await getAll('pages');
+  const own = pagesAll.find((e) => e.id === `${lang}/${key}`);
+  const en = pagesAll.find((e) => e.id === `en/${key}`)!;
+  return { entry: own ?? en, isFallback: !own };
 };
 
 /** Streaming platforms in display order, with their official names (never translated). */

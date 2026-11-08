@@ -1,7 +1,7 @@
 // Check 6: structured data (JSON-LD). Every block parses, uses real Schema.org types, includes the fields
 // Google requires for MusicGroup, MusicEvent and Product, and the band has the same @id everywhere.
 import fs from 'node:fs';
-import { htmlFiles, requireDist, result, urlOf } from './lib.mjs';
+import { htmlFiles, requireDist, result, urlOf, langs } from './lib.mjs';
 
 const r = result('jsonld', 'Structured data: valid JSON-LD with Google-required fields');
 requireDist(r);
@@ -38,7 +38,7 @@ for (const f of htmlFiles()) {
       if (n['@type'] === 'Product') require(page, n, ['name', 'image', 'description', 'offers.price', 'offers.priceCurrency', 'offers.availability', 'offers.shippingDetails', 'offers.hasMerchantReturnPolicy']);
       if (n['@type'] === 'MusicAlbum' || n['@type'] === 'MusicRecording') { if (n['@id']) require(page, n, ['name', 'datePublished', 'byArtist']); }
       if (n['@type'] === 'BreadcrumbList') require(page, n, ['itemListElement']);
-      if (n['@type'] === 'WebSite' && (!Array.isArray(n.inLanguage) || n.inLanguage.length !== 8)) r.error(`${page}: WebSite.inLanguage must list all 8 languages`);
+      if (n['@type'] === 'WebSite' && (!Array.isArray(n.inLanguage) || n.inLanguage.length !== langs.length)) r.error(`${page}: WebSite.inLanguage must list all ${langs.length} languages`);
     }
   }
 }

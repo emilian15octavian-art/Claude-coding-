@@ -4,7 +4,7 @@ import path from 'node:path';
 
 export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 export const dist = path.join(root, process.env.OUT_DIR || 'dist');
-export const langs = ['en', 'fr', 'ro', 'it', 'es', 'ar', 'ru', 'el'];
+export const langs = ['en', 'fr', 'ro', 'it', 'es', 'de', 'ar', 'ru', 'el'];
 export const reportDir = path.join(root, 'reports');
 fs.mkdirSync(reportDir, { recursive: true });
 

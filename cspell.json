@@ -6,6 +6,7 @@
     "@cspell/dict-fr-fr/cspell-ext.json",
     "@cspell/dict-it-it/cspell-ext.json",
     "@cspell/dict-es-es/cspell-ext.json",
+    "@cspell/dict-de-de/cspell-ext.json",
     "@cspell/dict-ru_ru/cspell-ext.json",
     "@cspell/dict-el/cspell-ext.json",
     "@cspell/dict-ar/cspell-ext.json"

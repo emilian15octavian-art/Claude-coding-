@@ -16,7 +16,7 @@ if (process.env.EXAMPLES === '1' || /examples/.test(process.env.OUT_DIR || '')) 
   r.finish();
   process.exit(0);
 }
-const locale = { en: 'en-GB', fr: 'fr', ro: 'ro', it: 'it', es: 'es', ar: 'ar', ru: 'ru', el: 'el' };
+const locale = { en: 'en-GB', fr: 'fr', ro: 'ro', it: 'it', es: 'es', de: 'de', ar: 'ar', ru: 'ru', el: 'el' };
 const skip = new Set(['script', 'style', 'svg', 'noscript', 'template', 'code', 'pre']);
 const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
 const tmp = path.join(reportDir, 'spelling-text');

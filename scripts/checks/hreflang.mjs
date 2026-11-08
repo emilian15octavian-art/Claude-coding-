@@ -37,7 +37,7 @@ else {
   for (const page of alts.keys()) if (!locs.includes(page)) r.error(`sitemap.xml does not list ${page}`);
   const perUrl = (sitemap.match(/<url>/g) ?? []).length;
   const altCount = (sitemap.match(/xhtml:link/g) ?? []).length;
-  if (altCount !== perUrl * 9) r.error(`sitemap.xml: expected 9 alternates per URL, found ${altCount} for ${perUrl} URLs`);
+  if (altCount !== perUrl * (langs.length + 1)) r.error(`sitemap.xml: expected ${langs.length + 1} alternates per URL, found ${altCount} for ${perUrl} URLs`);
 }
 r.note(`${alts.size} indexable pages checked.`);
 r.finish();

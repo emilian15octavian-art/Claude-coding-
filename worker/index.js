@@ -130,7 +130,7 @@ export const domChat = async (request, env) => {
 };
 
 // Links page address in each language (must match src/i18n/routes.ts; checked by scripts/checks/links.mjs).
-export const LINKS_SLUG = { en: 'links', fr: 'liens', ro: 'linkuri', it: 'link', es: 'enlaces', ar: 'rawabit', ru: 'ssylki', el: 'syndesmoi' };
+export const LINKS_SLUG = { en: 'links', fr: 'liens', ro: 'linkuri', it: 'link', es: 'enlaces', de: 'links', ar: 'rawabit', ru: 'ssylki', el: 'syndesmoi' };
 
 // Short address printed in the QR code (short = fewer dots = scans faster, even on small stickers).
 // Sends the visitor to the Links page in their phone's language; the address on paper never has to change.
