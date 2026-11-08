@@ -35,7 +35,9 @@ export const playbook = async (env) => {
   // The Absolute Hook Rule and the top knowledge insights travel with the Playbook to every writer bot
   let insights = '';
   try { insights = ((await env.WALL?.get('kb-insights', 'json')) ?? []).slice(0, 8).map((x) => `- ${x}`).join('\n'); } catch { insights = ''; }
-  return `${pb}\n\nABSOLUTE HOOK RULE (applies to every hook, caption, on-screen text and description):\n${await hookRule(env)}${insights ? `\n\nWHAT WE LEARNED (from studied videos):\n${insights}` : ''}`;
+  let strat = '';
+  try { const st = await env.WALL?.get('strategy', 'json'); if (st?.focus) strat = `\n\nTODAY'S FOCUS (the Strategist set this from today's data — follow it):\n${st.focus}`; } catch { strat = ''; }
+  return `${pb}\n\nABSOLUTE HOOK RULE (applies to every hook, caption, on-screen text and description):\n${await hookRule(env)}${insights ? `\n\nWHAT WE LEARNED (from studied videos):\n${insights}` : ''}${strat}`;
 };
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {

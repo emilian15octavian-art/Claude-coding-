@@ -209,6 +209,7 @@ const analyst = async (env, ids) => {
     await env.WALL.put('stats-last-week', JSON.stringify(last));
     await env.WALL.put('stats', JSON.stringify({ comments: 0, blocked: 0, since: new Date().toISOString() }));
   }
+  await env.WALL.put('signals', JSON.stringify({ date: new Date().toISOString(), posts: ids.length, reactions, comments, best: best?.text || null }));
   return { ok: true, summary: `${ids.length} posts · ${reactions} reactions · ${comments} comments${best ? ` · best: “${best.text}”` : ''}${last ? ` · last week: ${last.comments} comments, ${last.blocked} blocked` : ''}` };
 };
 
@@ -922,6 +923,36 @@ const supportDesk = async (env, results) => {
   return { ok: !urgent, summary: `${urgent ? `🛟 ${urgent} thing(s) need you now` : '🛟 Nothing needs you'}${cards.length - urgent ? ` · ${cards.length - urgent} for later` : ''}${fixed.length ? ` · fixed by itself: ${fixed.join(', ')}` : ''}`, cards };
 };
 
+// 🧠 Strategist (daily): reads the day's real signals (engagement, best post, hook scores, the launch countdown)
+// and DECIDES one focus for today that every writer bot follows. Bounded and safe: it steers content emphasis only,
+// never spends money, never posts or contacts anyone by itself. Saved to KV "strategy" and shown on the admin page.
+const strategist = async (env, health, results) => {
+  const signals = (await env.WALL.get('signals', 'json')) ?? {};
+  const hook = results.hookLab?.summary || '';
+  const launch = await env.WALL.get('launch', 'json');
+  const days = launch ? Math.ceil((Date.parse(launch.date) - Date.now()) / 864e5) : null;
+  const note = (await env.WALL.get('council-note')) || '';
+  const fallback = days != null && days >= 0
+    ? `Today: everything points to the ${days}-day countdown to 10 December. Lead with the launch, one clear call to action (install / join The Debt Collectors), and the hook format that scored best.`
+    : 'Today: lead with the band story and the heaviest 10 seconds, one clear call to action, reply to every comment.';
+  let focus = fallback;
+  if (env.AI) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+        messages: [
+          { role: 'system', content: 'You are the daily strategist for an independent Christian metal band (two guys, Romania, no label) launching their own app and site on 10 December 2026. In ONE sentence (max 35 words), decide today\'s single content focus based on the data. Be concrete and honest: no invented numbers, no money spend, no cold outreach. Favour what is already working.' },
+          { role: 'user', content: `Signals: ${signals.posts || 0} posts, ${signals.reactions || 0} reactions, ${signals.comments || 0} comments. Best post: ${signals.best || 'n/a'}. Hooks: ${hook}. Days to launch: ${days ?? 'n/a'}. Band direction: ${note || 'none'}.` },
+        ],
+        max_tokens: 90, temperature: 0.6,
+      });
+      const t = String(out?.response ?? '').trim().replace(/^["“]|["”]$/g, '');
+      if (t.length > 25) focus = t;
+    } catch { /* fallback */ }
+  }
+  await env.WALL.put('strategy', JSON.stringify({ date: new Date().toISOString(), focus, days }));
+  return { ok: true, summary: focus };
+};
+
 // ---------- the shift scheduler: the hive ----------
 // Like a beehive: 👑 the Council and the band set direction; 🛡️ guards defend; 🔧 workers maintain; 🔎 scouts look
 // outside (rarely); 🌸 nurses care for the community. Cloudflare wakes the hive every 8 hours (wrangler.jsonc). Each bot has a cooldown (it rests until it is due
@@ -937,7 +968,7 @@ export const TEAM = [
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
-  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false],
+  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -955,7 +986,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
-    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results),
+    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
