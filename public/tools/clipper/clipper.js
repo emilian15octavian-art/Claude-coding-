@@ -154,19 +154,24 @@
     ffmpeg = new FFmpeg();
     ffmpeg.on('progress', ({ progress }) => { if (progress >= 0 && progress <= 1) log(`Rendering ${Math.round(progress * 100)}%`); });
     ffmpeg.on('log', ({ message }) => { if (/error|invalid|unable|not found/i.test(message)) log(message.slice(0, 120)); });
-    // Worker is served from our own site (same-origin, always loads). The big core comes from a CDN, with a backup.
-    const worker = new URL('vendor/814.ffmpeg.js', location.href).href;
-    const CDNS = ['https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd', 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'];
-    let lastErr;
-    for (const base of CDNS) {
-      try {
-        const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript');
-        const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm');
-        await ffmpeg.load({ classWorkerURL: worker, coreURL, wasmURL });
-        return ffmpeg;
-      } catch (e) { lastErr = e; log(`Trying a backup source… (${String(e.message || e).slice(0, 60)})`); }
+    // Everything is served from our own site — no CDN, works offline. The core wasm is shipped gzipped (~10 MB)
+    // and unpacked here in the browser, so there is nothing external to block or go missing.
+    // Do NOT pass classWorkerURL: that forces a module worker where importScripts is unavailable. Letting ffmpeg.js
+    // resolve its own worker (served next to it in vendor/) keeps it a classic worker, so the core imports correctly.
+    const coreURL = await toBlobURL(new URL('vendor/ffmpeg-core.js', location.href).href, 'text/javascript');
+    log('Unpacking the video engine…');
+    const resp = await fetch(new URL('vendor/ffmpeg-core.wasm.gz', location.href).href);
+    if (!resp.ok) throw new Error(`Engine file missing (${resp.status}). Refresh the page.`);
+    let bytes = new Uint8Array(await resp.arrayBuffer());
+    // If it arrived still gzipped (magic 1f 8b), unpack it; if the server already unpacked it, use as-is.
+    if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      if (typeof DecompressionStream === 'undefined') throw new Error('This browser is too old to unpack the engine. Try Chrome or Firefox.');
+      const ds = new Response(new Response(bytes).body.pipeThrough(new DecompressionStream('gzip')));
+      bytes = new Uint8Array(await ds.arrayBuffer());
     }
-    throw new Error('Could not download the video engine. Check your connection and try again. ' + String(lastErr && lastErr.message || lastErr || ''));
+    const wasmURL = URL.createObjectURL(new Blob([bytes], { type: 'application/wasm' }));
+    await ffmpeg.load({ coreURL, wasmURL });
+    return ffmpeg;
   }
 
   // Duration/format robustness: use the browser first, fall back to ffmpeg for formats it cannot preview.

@@ -64,10 +64,15 @@ const html = read('public/tools/clipper/index.html');
 if (!/src="vendor\/ffmpeg\.js"/.test(html) || !/src="vendor\/util\.js"/.test(html)) r.error('Clipper HTML must load the ffmpeg loaders from same-origin vendor/ (not a CDN that can be blocked)');
 if (/cdn\.jsdelivr\.net\/npm\/@ffmpeg\/ffmpeg/.test(html)) r.error('Clipper HTML still loads ffmpeg.js from a CDN <script> (this failed on mobile — use vendor/)');
 const cjs = read('public/tools/clipper/clipper.js');
-if (!/classWorkerURL/.test(cjs)) r.error('clipper.js must pass classWorkerURL (same-origin worker)');
+if (/load\(\{[^}]*classWorkerURL/.test(cjs)) r.error('clipper.js must NOT pass classWorkerURL to load() — it forces a module worker where importScripts fails (the core cannot load)');
 if (!/typeof FFmpegWASM === 'undefined'/.test(cjs)) r.error('clipper.js must guard against the engine failing to load');
 if (!/navigator\.canShare/.test(cjs)) r.error('clipper.js should offer Share-to-app where supported');
 if (!/ensureDuration/.test(cjs)) r.error('clipper.js must handle formats the browser cannot preview');
+for (const v of ['public/tools/clipper/vendor/ffmpeg-core.js', 'public/tools/clipper/vendor/ffmpeg-core.wasm.gz']) {
+  if (!exists(v)) r.error(`Clipper engine not self-hosted: ${v} missing (the core must ship with the site, not a CDN)`);
+}
+if (/@ffmpeg\/core.*dist\/umd/.test(cjs)) r.error('clipper.js still references the core from a CDN — it must load vendor/ffmpeg-core.* (self-hosted)');
+if (!/vendor\/ffmpeg-core\.wasm\.gz/.test(cjs)) r.error('clipper.js must load the self-hosted gzipped core');
 const hdr = read('public/_headers');
 if (!/\/tools\/clipper\/\*/.test(hdr)) r.error('_headers missing the /tools/clipper/* block');
 

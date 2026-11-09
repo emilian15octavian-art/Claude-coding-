@@ -28,13 +28,13 @@
     for (const f of overlayFiles) a.push('-i', f);
     if (fc.inputs > 0) a.push('-filter_complex', fc.complex, '-map', `[${fc.out}]`, '-map', '0:a?');
     else a.push('-vf', reframe(P) + (punch ? `,zoompan=z=min(zoom+0.0006\\,1.08):d=1:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):s=${P.w}x${P.h}` : ''));
-    a.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', out);
+    a.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', out);
     return a;
   }
 
   // Plain reframe only — the always-works fallback.
   function baseArgs({ start, len, P, out }) {
-    return ['-ss', String(start), '-i', 'in', '-t', String(len), '-vf', reframe(P), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', out];
+    return ['-ss', String(start), '-i', 'in', '-t', String(len), '-vf', reframe(P), '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', out];
   }
 
   const api = { reframe, filterComplex, argsFor, baseArgs };
