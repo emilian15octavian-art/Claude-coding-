@@ -83,4 +83,16 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   }
 }
 
+// 5. Cache-bust the Clipper tool's own scripts so a fix always reaches the browser (the HTML is served no-cache,
+//    so versioned script URLs force a fresh fetch instead of a stale cached copy).
+{
+  const clip = path.join(dist, 'tools/clipper/index.html');
+  if (fs.existsSync(clip)) {
+    const v = crypto.createHash('sha256').update(String(Date.now())).digest('hex').slice(0, 8);
+    let html = fs.readFileSync(clip, 'utf8');
+    html = html.replace(/(src=")(vendor\/util\.js|vendor\/ffmpeg\.js|build\.js|clipper\.js)(")/g, `$1$2?v=${v}$3`);
+    fs.writeFileSync(clip, html);
+  }
+}
+
 console.log(`postbuild: ${htmlFiles.length} HTML files, ${scriptHashes.size} inline script(s), ${styleHashes.size} inline style(s), CSP ${csp.length} chars`);
