@@ -107,6 +107,7 @@ const sv = settings.services;
   </head>
   <body>
     <a class="skip-link" href="#main">{t(lang, 'ui.skipToContent')}</a>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <Header lang={lang} pageKey={pageKey} alternates={alternates} />
     <main id="main" tabindex="-1">
       {showBreadcrumb && (
@@ -130,6 +131,32 @@ const sv = settings.services;
     <script>
       // Offline support (public/sw.js): pages you opened keep working without internet.
       if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+      // Reading-progress bar + reveal-on-scroll. Both are skipped when the visitor prefers reduced motion,
+      // and both degrade to "everything visible" if anything fails, so content is never hidden.
+      (() => {
+        const bar = document.querySelector<HTMLElement>('.scroll-progress > span');
+        if (bar) {
+          let ticking = false;
+          const update = () => {
+            const h = document.documentElement;
+            const max = h.scrollHeight - h.clientHeight;
+            bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+            ticking = false;
+          };
+          addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+          update();
+        }
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+        const targets = document.querySelectorAll('#main > section, #main > .section, #main .card, #main .daily-card, #main article, #main figure');
+        if (!targets.length) return;
+        document.documentElement.classList.add('motion-ok');
+        targets.forEach((el) => el.classList.add('reveal'));
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+        targets.forEach((el) => io.observe(el));
+      })();
     </script>
     {sv.cloudflareAnalyticsToken && (
       <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={`{"token":"${sv.cloudflareAnalyticsToken}"}`}></script>

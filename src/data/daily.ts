@@ -33,3 +33,20 @@ export const thoughts: [string, string][] = [
   ['Boethius', 'Nothing is miserable unless you think it so.'],
   ['Marcus Aurelius', 'Very little is needed to make a happy life; it is all within yourself, in your way of thinking.'],
 ];
+
+// Voices: artists, writers and leaders who found God or deeper meaning and inspired the world. Short, widely
+// attributed lines (not song lyrics). Shown in English (lang="en").
+export const voices: [string, string][] = [
+  ['Johann Sebastian Bach', 'The aim and final end of all music should be the glory of God and the refreshment of the soul.'],
+  ['George Frideric Handel', 'I did think I did see all Heaven before me, and the great God himself.'],
+  ['Vincent van Gogh', 'The best way to know God is to love many things.'],
+  ['Michelangelo', 'I saw the angel in the marble and carved until I set him free.'],
+  ['C. S. Lewis', 'I believe in Christianity as I believe that the sun has risen: not only because I see it, but because by it I see everything else.'],
+  ['Leo Tolstoy', 'Everyone thinks of changing the world, but no one thinks of changing himself.'],
+  ['John Newton', 'I am not what I ought to be, but by the grace of God, I am not what I was.'],
+  ['Martin Luther King Jr.', "Faith is taking the first step even when you don't see the whole staircase."],
+  ['Dante Alighieri', 'The love that moves the sun and the other stars.'],
+  ['T. S. Eliot', 'Only those who will risk going too far can possibly find out how far one can go.'],
+  ['Fyodor Dostoevsky', 'Beauty will save the world.'],
+  ['Harriet Tubman', 'Every great dream begins with a dreamer. You have within you the strength, the patience and the passion to reach for the stars.'],
+];

@@ -20,7 +20,7 @@ import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
 import Community from '../components/Community.astro';
 import DoomForecast from '../components/DoomForecast.astro';
-import { verses, thoughts } from '../data/daily';
+import { verses, thoughts, voices } from '../data/daily';
 
 interface Props { lang: Locale; isRoot?: boolean }
 const { lang, isRoot = false } = Astro.props;
@@ -187,7 +187,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   <section class="section container faith" aria-labelledby="faith-title">
     <h2 id="faith-title">✝️ {t(lang, 'faith.title')}</h2>
     <p>{t(lang, 'faith.text')}</p>
-    <div class="daily" data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)}>
+    <div class="daily" data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
       <figure class="daily-card" lang="en">
         <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
         <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
@@ -197,6 +197,11 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
         <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
         <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
+      </figure>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>🎙️ {t(lang, 'faith.voice')}</figcaption>
+        <blockquote><p data-voice-text>{voices[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>
       </figure>
     </div>
     <p><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
@@ -250,10 +255,11 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 <script>
   // Daily verse and thought: same for everyone on a given day, changes at midnight
   document.querySelectorAll<HTMLElement>('[data-daily]').forEach((box) => {
-    const v = JSON.parse(box.dataset.verses!) as [string, string][], th = JSON.parse(box.dataset.thoughts!) as [string, string][];
+    const v = JSON.parse(box.dataset.verses!) as [string, string][], th = JSON.parse(box.dataset.thoughts!) as [string, string][], vo = JSON.parse(box.dataset.voices!) as [string, string][];
     const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-    const [vr, vt] = v[day % v.length], [ta, tt] = th[(day * 7 + 3) % th.length];
+    const [vr, vt] = v[day % v.length], [ta, tt] = th[(day * 7 + 3) % th.length], [va, vst] = vo[(day * 5 + 2) % vo.length];
     box.querySelector('[data-verse-text]')!.textContent = vt; box.querySelector('[data-verse-ref]')!.textContent = vr;
     box.querySelector('[data-thought-text]')!.textContent = tt; box.querySelector('[data-thought-ref]')!.textContent = ta;
+    box.querySelector('[data-voice-text]')!.textContent = vst; box.querySelector('[data-voice-ref]')!.textContent = '— ' + va;
   });
 </script>

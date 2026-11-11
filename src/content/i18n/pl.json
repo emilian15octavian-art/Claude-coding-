@@ -1,82 +1,435 @@
 {
-  "_meta": { "language": "Polski", "status": "needs native review", "note": "Draft translation; a native speaker should review." },
+  "_meta": {
+    "language": "Polski",
+    "status": "needs native review",
+    "note": "Draft translation; a native speaker should review."
+  },
   "pages": {
-    "home": { "nav": "Start", "title": "Bleeding Debts 316 | Ciężka muzyka o wierze, wątpliwości i łasce", "description": "Oficjalna strona Bleeding Debts 316, oryginalny metal z Rumunii. Posłuchaj najnowszego wydawnictwa, sprawdź nadchodzące koncerty, kup merch i zapisz się do newslettera.", "heading": "Bleeding Debts 316" },
-    "music": { "nav": "Muzyka", "title": "Muzyka i dyskografia | Bleeding Debts 316", "description": "Każde wydawnictwo Bleeding Debts 316 z okładką, datami premier, odtwarzaczami SoundCloud i oficjalnymi teledyskami na YouTube.", "heading": "Muzyka" },
-    "videos": { "nav": "Wideo", "title": "Wideo | Bleeding Debts 316", "description": "Oficjalne teledyski i klipy na żywo Bleeding Debts 316. Wideo ładuje się dopiero po naciśnięciu odtwarzania.", "heading": "Wideo" },
-    "shows": { "nav": "Koncerty", "title": "Koncerty i trasa | Bleeding Debts 316", "description": "Nadchodzące koncerty Bleeding Debts 316 z biletami i linkami do kalendarza oraz archiwum przeszłych występów.", "heading": "Koncerty" },
-    "shop": { "nav": "Sklep", "title": "Oficjalny sklep z merchem | Bleeding Debts 316", "description": "Oficjalny merch Bleeding Debts 316 z cenami w RON i EUR, bezpieczną płatnością przez Stripe i wysyłką po całej Europie.", "heading": "Sklep" },
-    "about": { "nav": "O nas", "title": "O zespole | Bleeding Debts 316", "description": "Kim jest Bleeding Debts 316: historia, członkowie i fakty o metalowym zespole z Rumunii.", "heading": "O nas" },
-    "gallery": { "nav": "Galeria", "title": "Galeria zdjęć | Bleeding Debts 316", "description": "Zdjęcia koncertowe i studyjne Bleeding Debts 316, z podaniem autorów.", "heading": "Galeria" },
-    "press": { "nav": "Prasa", "title": "Zestaw prasowy (EPK) | Bleeding Debts 316", "description": "Elektroniczny zestaw prasowy Bleeding Debts 316: biografie, zdjęcia w wysokiej rozdzielczości, pakiet logo, rider techniczny, plan sceny, cytaty prasowe i kontakt bookingowy.", "heading": "Zestaw prasowy" },
-    "newsletter": { "nav": "Newsletter", "title": "Newsletter | Bleeding Debts 316", "description": "Otrzymuj nową muzykę, zapowiedzi koncertów i premiery merchu Bleeding Debts 316 e-mailem. Bez spamu, zawsze możesz się wypisać.", "heading": "Newsletter" },
-    "contact": { "nav": "Kontakt", "title": "Kontakt i booking | Bleeding Debts 316", "description": "Zarezerwuj Bleeding Debts 316 na koncerty i festiwale lub napisz do zespołu.", "heading": "Kontakt i booking" },
-    "links": { "nav": "Linki", "title": "Wszystkie linki | Bleeding Debts 316", "description": "Wszystkie oficjalne linki Bleeding Debts 316 w jednym miejscu: muzyka, wideo, media społecznościowe, koncerty i merch.", "heading": "Bleeding Debts 316" },
-    "faq": { "nav": "FAQ", "title": "FAQ | Bleeding Debts 316", "description": "Odpowiedzi na najczęstsze pytania fanów, organizatorów i prasy: gdzie słuchać, koncerty, booking, merch, newsletter i Mr. D.O.M.", "heading": "Najczęściej zadawane pytania" },
-    "accessibility": { "nav": "Dostępność", "title": "Deklaracja dostępności | Bleeding Debts 316", "description": "Jak strona Bleeding Debts 316 jest zbudowana tak, by była użyteczna dla wszystkich (WCAG 2.2 AA), znane ograniczenia i jak zgłosić problem.", "heading": "Deklaracja dostępności" },
-    "privacy": { "nav": "Polityka prywatności", "title": "Polityka prywatności | Bleeding Debts 316", "description": "Jak Bleeding Debts 316 przetwarza dane osobowe zgodnie z RODO.", "heading": "Polityka prywatności" },
-    "cookies": { "nav": "Polityka cookies", "title": "Polityka cookies | Bleeding Debts 316", "description": "Ta strona nie używa ciasteczek śledzących. Oto dokładnie, co jest i czego nie ma na Twoim urządzeniu.", "heading": "Polityka cookies" },
-    "terms": { "nav": "Regulamin", "title": "Regulamin | Bleeding Debts 316", "description": "Warunki korzystania ze strony Bleeding Debts 316 i zakupów w oficjalnym sklepie.", "heading": "Regulamin" },
-    "shipping": { "nav": "Wysyłka i zwroty", "title": "Wysyłka i zwroty | Bleeding Debts 316", "description": "Czas i koszty wysyłki, 14-dniowe prawo odstąpienia od umowy oraz jak zwrócić zamówienie ze sklepu Bleeding Debts 316.", "heading": "Wysyłka i zwroty" },
-    "notFound": { "nav": "Nie znaleziono strony", "title": "Nie znaleziono strony | Bleeding Debts 316", "description": "Ta strona nie istnieje.", "heading": "Ta strona wykrwawiła się" },
-    "news": { "nav": "Aktualności", "title": "Aktualności | Bleeding Debts 316", "description": "Aktualności Bleeding Debts 316: nowa muzyka, wideo, koncerty i historia niezależnego zespołu z Rumunii, tworzonego codziennie przez dwóch gości.", "heading": "Aktualności" },
-    "collab": { "nav": "Współpraca", "title": "Współpraca z Bleeding Debts 316", "description": "Artyści, partnerzy i wspierający, którzy wierzą w prawdziwą, tworzoną przez ludzi muzykę: współpracuj, promuj się wzajemnie i rośnij razem z Bleeding Debts 316.", "heading": "Współpraca" }
+    "home": {
+      "nav": "Start",
+      "title": "Bleeding Debts 316 | Ciężka muzyka o wierze, wątpliwości i łasce",
+      "description": "Oficjalna strona Bleeding Debts 316, oryginalny metal z Rumunii. Posłuchaj najnowszego wydawnictwa, sprawdź nadchodzące koncerty, kup merch i zapisz się do newslettera.",
+      "heading": "Bleeding Debts 316"
+    },
+    "music": {
+      "nav": "Muzyka",
+      "title": "Muzyka i dyskografia | Bleeding Debts 316",
+      "description": "Każde wydawnictwo Bleeding Debts 316 z okładką, datami premier, odtwarzaczami SoundCloud i oficjalnymi teledyskami na YouTube.",
+      "heading": "Muzyka"
+    },
+    "videos": {
+      "nav": "Wideo",
+      "title": "Wideo | Bleeding Debts 316",
+      "description": "Oficjalne teledyski i klipy na żywo Bleeding Debts 316. Wideo ładuje się dopiero po naciśnięciu odtwarzania.",
+      "heading": "Wideo"
+    },
+    "shows": {
+      "nav": "Koncerty",
+      "title": "Koncerty i trasa | Bleeding Debts 316",
+      "description": "Nadchodzące koncerty Bleeding Debts 316 z biletami i linkami do kalendarza oraz archiwum przeszłych występów.",
+      "heading": "Koncerty"
+    },
+    "shop": {
+      "nav": "Sklep",
+      "title": "Oficjalny sklep z merchem | Bleeding Debts 316",
+      "description": "Oficjalny merch Bleeding Debts 316 z cenami w RON i EUR, bezpieczną płatnością przez Stripe i wysyłką po całej Europie.",
+      "heading": "Sklep"
+    },
+    "about": {
+      "nav": "O nas",
+      "title": "O zespole | Bleeding Debts 316",
+      "description": "Kim jest Bleeding Debts 316: historia, członkowie i fakty o metalowym zespole z Rumunii.",
+      "heading": "O nas"
+    },
+    "gallery": {
+      "nav": "Galeria",
+      "title": "Galeria zdjęć | Bleeding Debts 316",
+      "description": "Zdjęcia koncertowe i studyjne Bleeding Debts 316, z podaniem autorów.",
+      "heading": "Galeria"
+    },
+    "press": {
+      "nav": "Prasa",
+      "title": "Zestaw prasowy (EPK) | Bleeding Debts 316",
+      "description": "Elektroniczny zestaw prasowy Bleeding Debts 316: biografie, zdjęcia w wysokiej rozdzielczości, pakiet logo, rider techniczny, plan sceny, cytaty prasowe i kontakt bookingowy.",
+      "heading": "Zestaw prasowy"
+    },
+    "newsletter": {
+      "nav": "Newsletter",
+      "title": "Newsletter | Bleeding Debts 316",
+      "description": "Otrzymuj nową muzykę, zapowiedzi koncertów i premiery merchu Bleeding Debts 316 e-mailem. Bez spamu, zawsze możesz się wypisać.",
+      "heading": "Newsletter"
+    },
+    "contact": {
+      "nav": "Kontakt",
+      "title": "Kontakt i booking | Bleeding Debts 316",
+      "description": "Zarezerwuj Bleeding Debts 316 na koncerty i festiwale lub napisz do zespołu.",
+      "heading": "Kontakt i booking"
+    },
+    "links": {
+      "nav": "Linki",
+      "title": "Wszystkie linki | Bleeding Debts 316",
+      "description": "Wszystkie oficjalne linki Bleeding Debts 316 w jednym miejscu: muzyka, wideo, media społecznościowe, koncerty i merch.",
+      "heading": "Bleeding Debts 316"
+    },
+    "faq": {
+      "nav": "FAQ",
+      "title": "FAQ | Bleeding Debts 316",
+      "description": "Odpowiedzi na najczęstsze pytania fanów, organizatorów i prasy: gdzie słuchać, koncerty, booking, merch, newsletter i Mr. D.O.M.",
+      "heading": "Najczęściej zadawane pytania"
+    },
+    "accessibility": {
+      "nav": "Dostępność",
+      "title": "Deklaracja dostępności | Bleeding Debts 316",
+      "description": "Jak strona Bleeding Debts 316 jest zbudowana tak, by była użyteczna dla wszystkich (WCAG 2.2 AA), znane ograniczenia i jak zgłosić problem.",
+      "heading": "Deklaracja dostępności"
+    },
+    "privacy": {
+      "nav": "Polityka prywatności",
+      "title": "Polityka prywatności | Bleeding Debts 316",
+      "description": "Jak Bleeding Debts 316 przetwarza dane osobowe zgodnie z RODO.",
+      "heading": "Polityka prywatności"
+    },
+    "cookies": {
+      "nav": "Polityka cookies",
+      "title": "Polityka cookies | Bleeding Debts 316",
+      "description": "Ta strona nie używa ciasteczek śledzących. Oto dokładnie, co jest i czego nie ma na Twoim urządzeniu.",
+      "heading": "Polityka cookies"
+    },
+    "terms": {
+      "nav": "Regulamin",
+      "title": "Regulamin | Bleeding Debts 316",
+      "description": "Warunki korzystania ze strony Bleeding Debts 316 i zakupów w oficjalnym sklepie.",
+      "heading": "Regulamin"
+    },
+    "shipping": {
+      "nav": "Wysyłka i zwroty",
+      "title": "Wysyłka i zwroty | Bleeding Debts 316",
+      "description": "Czas i koszty wysyłki, 14-dniowe prawo odstąpienia od umowy oraz jak zwrócić zamówienie ze sklepu Bleeding Debts 316.",
+      "heading": "Wysyłka i zwroty"
+    },
+    "notFound": {
+      "nav": "Nie znaleziono strony",
+      "title": "Nie znaleziono strony | Bleeding Debts 316",
+      "description": "Ta strona nie istnieje.",
+      "heading": "Ta strona wykrwawiła się"
+    },
+    "news": {
+      "nav": "Aktualności",
+      "title": "Aktualności | Bleeding Debts 316",
+      "description": "Aktualności Bleeding Debts 316: nowa muzyka, wideo, koncerty i historia niezależnego zespołu z Rumunii, tworzonego codziennie przez dwóch gości.",
+      "heading": "Aktualności"
+    },
+    "collab": {
+      "nav": "Współpraca",
+      "title": "Współpraca z Bleeding Debts 316",
+      "description": "Artyści, partnerzy i wspierający, którzy wierzą w prawdziwą, tworzoną przez ludzi muzykę: współpracuj, promuj się wzajemnie i rośnij razem z Bleeding Debts 316.",
+      "heading": "Współpraca"
+    }
   },
   "ui": {
-    "share": "Udostępnij", "linkCopied": "Skopiowano link", "skipToContent": "Przejdź do treści", "menu": "Menu", "closeMenu": "Zamknij menu", "mainNav": "Nawigacja główna", "footerNav": "Nawigacja w stopce", "language": "Język", "chooseLanguage": "Wybierz język", "themeToggle": "Zmień motyw kolorystyczny", "themeLight": "Jasny", "themeDark": "Ciemny", "breadcrumb": "Ścieżka nawigacji", "logoAlt": "Logo Bleeding Debts 316", "langNotice": "Ta strona jest też dostępna po polsku.", "langNoticeSwitch": "Przełącz na polski", "langNoticeDismiss": "Zamknij", "loadExternal": "Ładuje treść z {service}, która może ustawić pliki cookie.", "newTab": "otwiera się w nowej karcie", "comingSoon": "Wkrótce."
+    "share": "Udostępnij",
+    "linkCopied": "Skopiowano link",
+    "skipToContent": "Przejdź do treści",
+    "menu": "Menu",
+    "closeMenu": "Zamknij menu",
+    "mainNav": "Nawigacja główna",
+    "footerNav": "Nawigacja w stopce",
+    "language": "Język",
+    "chooseLanguage": "Wybierz język",
+    "themeToggle": "Zmień motyw kolorystyczny",
+    "themeLight": "Jasny",
+    "themeDark": "Ciemny",
+    "breadcrumb": "Ścieżka nawigacji",
+    "logoAlt": "Logo Bleeding Debts 316",
+    "langNotice": "Ta strona jest też dostępna po polsku.",
+    "langNoticeSwitch": "Przełącz na polski",
+    "langNoticeDismiss": "Zamknij",
+    "loadExternal": "Ładuje treść z {service}, która może ustawić pliki cookie.",
+    "newTab": "otwiera się w nowej karcie",
+    "comingSoon": "Wkrótce."
   },
   "home": {
-    "news": "Najnowsze aktualności", "newSingle": "Nowy singiel", "newVideo": "Nowe wideo", "liveAt": "Na żywo", "songs": "Wszystkie utwory", "follow": "Obserwuj nas", "seeAll": "Zobacz wszystko", "tagline": "Blizny nie mają ostatniego słowa.", "latestRelease": "Najnowsze wydawnictwo", "nextShow": "Następny koncert", "noShows": "Nie ogłoszono jeszcze koncertów. Zapisz się do newslettera, aby dowiedzieć się jako pierwszy.", "allShows": "Wszystkie koncerty", "allMusic": "Cała muzyka", "newsletterTitle": "Usłysz to pierwszy", "newsletterText": "Nowa muzyka, zapowiedzi koncertów i premiery merchu. Kilka maili rocznie, nigdy spam."
+    "news": "Najnowsze aktualności",
+    "newSingle": "Nowy singiel",
+    "newVideo": "Nowe wideo",
+    "liveAt": "Na żywo",
+    "songs": "Wszystkie utwory",
+    "follow": "Obserwuj nas",
+    "seeAll": "Zobacz wszystko",
+    "tagline": "Blizny nie mają ostatniego słowa.",
+    "latestRelease": "Najnowsze wydawnictwo",
+    "nextShow": "Następny koncert",
+    "noShows": "Nie ogłoszono jeszcze koncertów. Zapisz się do newslettera, aby dowiedzieć się jako pierwszy.",
+    "allShows": "Wszystkie koncerty",
+    "allMusic": "Cała muzyka",
+    "newsletterTitle": "Usłysz to pierwszy",
+    "newsletterText": "Nowa muzyka, zapowiedzi koncertów i premiery merchu. Kilka maili rocznie, nigdy spam."
   },
   "music": {
-    "noSpotify": "🐒 Szukasz nas na Spotify? Mr. D.O.M. przeszukał każdą skrzynkę z bananami w budynku. Nie ma nas tam. Nie zgubiliśmy się, po prostu mamy alergię. Zostaje SoundCloud i YouTube.", "discography": "Dyskografia", "released": "Wydano", "tracklist": "Lista utworów", "listenOn": "Posłuchaj na {platform}", "listen": "Słuchaj", "noReleases": "Pierwsze wydawnictwo jest w drodze. Zapisz się do newslettera, aby usłyszeć je jako pierwszy.", "playEmbed": "Odtwórz tutaj przez {service}", "coverAlt": "Okładka {title} zespołu Bleeding Debts 316", "type": { "album": "Album", "ep": "EP", "single": "Singiel" }, "about": "O utworze", "moreSongs": "Więcej utworów", "songPage": "Otwórz stronę utworu", "by": "autorstwa"
+    "noSpotify": "🐒 Szukasz nas na Spotify? Mr. D.O.M. przeszukał każdą skrzynkę z bananami w budynku. Nie ma nas tam. Nie zgubiliśmy się, po prostu mamy alergię. Zostaje SoundCloud i YouTube.",
+    "discography": "Dyskografia",
+    "released": "Wydano",
+    "tracklist": "Lista utworów",
+    "listenOn": "Posłuchaj na {platform}",
+    "listen": "Słuchaj",
+    "noReleases": "Pierwsze wydawnictwo jest w drodze. Zapisz się do newslettera, aby usłyszeć je jako pierwszy.",
+    "playEmbed": "Odtwórz tutaj przez {service}",
+    "coverAlt": "Okładka {title} zespołu Bleeding Debts 316",
+    "type": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Singiel"
+    },
+    "about": "O utworze",
+    "moreSongs": "Więcej utworów",
+    "songPage": "Otwórz stronę utworu",
+    "by": "autorstwa"
   },
-  "videos": { "play": "Odtwórz wideo: {title}", "noVideos": "Wideo już wkrótce.", "latest": "Najnowsze klipy i rolki", "latestIntro": "Świeże wideo od zespołu i z naszych mediów społecznościowych." },
+  "videos": {
+    "play": "Odtwórz wideo: {title}",
+    "noVideos": "Wideo już wkrótce.",
+    "latest": "Najnowsze klipy i rolki",
+    "latestIntro": "Świeże wideo od zespołu i z naszych mediów społecznościowych."
+  },
   "shows": {
-    "upcoming": "Nadchodzące koncerty", "past": "Minione koncerty", "tickets": "Bilety", "ticketsFor": "Bilety na {venue}, {date}", "addToCalendar": "Dodaj do kalendarza", "doors": "Wejście {time}", "free": "Wstęp wolny", "noUpcoming": "Na razie brak nadchodzących koncertów. Obserwuj nas lub zapisz się do newslettera, aby jako pierwszy poznać nowe daty.", "noPast": "Brak minionych koncertów.", "localTime": "Godziny podane w czasie lokalnym miejsca koncertu.",
-    "status": { "scheduled": "Potwierdzony", "cancelled": "Odwołany", "postponed": "Przełożony", "rescheduled": "Zmieniony termin", "soldout": "Wyprzedane" },
+    "upcoming": "Nadchodzące koncerty",
+    "past": "Minione koncerty",
+    "tickets": "Bilety",
+    "ticketsFor": "Bilety na {venue}, {date}",
+    "addToCalendar": "Dodaj do kalendarza",
+    "doors": "Wejście {time}",
+    "free": "Wstęp wolny",
+    "noUpcoming": "Na razie brak nadchodzących koncertów. Obserwuj nas lub zapisz się do newslettera, aby jako pierwszy poznać nowe daty.",
+    "noPast": "Brak minionych koncertów.",
+    "localTime": "Godziny podane w czasie lokalnym miejsca koncertu.",
+    "status": {
+      "scheduled": "Potwierdzony",
+      "cancelled": "Odwołany",
+      "postponed": "Przełożony",
+      "rescheduled": "Zmieniony termin",
+      "soldout": "Wyprzedane"
+    },
     "bookUs": "Chcesz nas w swoim mieście? Napisz."
   },
   "shop": {
-    "intro": "Oficjalny merch, pakowany przez zespół. Każde zamówienie pomaga nam nagrywać, koncertować i działać dalej.", "sizes": "Rozmiary", "buy": "Kup", "buyLabel": "Kup {name} (bezpieczna płatność przez Stripe)", "chooseSize": "Wybierz rozmiar", "outOfStock": "Wyprzedane", "noProducts": "Pierwsza premiera merchu już wkrótce. Zapisz się do newslettera, aby być pierwszy w kolejce.", "priceNote": "Ceny zawierają VAT tam, gdzie ma zastosowanie. Ceny w EUR są orientacyjne; płatność pobierana jest w walucie pokazanej przy kasie.", "stripeNote": "Płatności są bezpiecznie przetwarzane przez Stripe. Nigdy nie widzimy danych Twojej karty.", "shippingTitle": "Wysyłka, zwroty i kontakt", "shippingSummary": "Wysyłamy w Rumunii i po całej Europie. Masz 14 dni na odstąpienie od zamówienia bez podania przyczyny.", "shippingLink": "Przeczytaj pełną politykę wysyłki i zwrotów", "questions": "Pytania o zamówienie? Napisz do nas."
+    "intro": "Oficjalny merch, pakowany przez zespół. Każde zamówienie pomaga nam nagrywać, koncertować i działać dalej.",
+    "sizes": "Rozmiary",
+    "buy": "Kup",
+    "buyLabel": "Kup {name} (bezpieczna płatność przez Stripe)",
+    "chooseSize": "Wybierz rozmiar",
+    "outOfStock": "Wyprzedane",
+    "noProducts": "Pierwsza premiera merchu już wkrótce. Zapisz się do newslettera, aby być pierwszy w kolejce.",
+    "priceNote": "Ceny zawierają VAT tam, gdzie ma zastosowanie. Ceny w EUR są orientacyjne; płatność pobierana jest w walucie pokazanej przy kasie.",
+    "stripeNote": "Płatności są bezpiecznie przetwarzane przez Stripe. Nigdy nie widzimy danych Twojej karty.",
+    "shippingTitle": "Wysyłka, zwroty i kontakt",
+    "shippingSummary": "Wysyłamy w Rumunii i po całej Europie. Masz 14 dni na odstąpienie od zamówienia bez podania przyczyny.",
+    "shippingLink": "Przeczytaj pełną politykę wysyłki i zwrotów",
+    "questions": "Pytania o zamówienie? Napisz do nas."
   },
-  "about": { "story": "Nasza historia", "facts": "Fakty", "factName": "Nazwa", "factGenre": "Gatunek", "factOrigin": "Pochodzenie", "factFounded": "Założony", "factMembers": "Członkowie", "members": "Członkowie", "creed": "Nasze credo" },
+  "about": {
+    "story": "Nasza historia",
+    "facts": "Fakty",
+    "factName": "Nazwa",
+    "factGenre": "Gatunek",
+    "factOrigin": "Pochodzenie",
+    "factFounded": "Założony",
+    "factMembers": "Członkowie",
+    "members": "Członkowie",
+    "creed": "Nasze credo"
+  },
   "gallery": {
-    "open": "Otwórz zdjęcie: {alt}", "close": "Zamknij", "previous": "Poprzednie zdjęcie", "next": "Następne zdjęcie", "photoBy": "Zdjęcie: {name}", "counter": "{n} z {total}", "noPhotos": "Zdjęcia już wkrótce.", "sessions": "Sesje zdjęciowe", "count": "{n} zdjęć",
-    "set": { "artisfree": "Ulica o zmierzchu", "wall": "Kamienny mur", "night": "Nocą", "rooftop": "Dach" }
+    "open": "Otwórz zdjęcie: {alt}",
+    "close": "Zamknij",
+    "previous": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie",
+    "photoBy": "Zdjęcie: {name}",
+    "counter": "{n} z {total}",
+    "noPhotos": "Zdjęcia już wkrótce.",
+    "sessions": "Sesje zdjęciowe",
+    "count": "{n} zdjęć",
+    "set": {
+      "artisfree": "Ulica o zmierzchu",
+      "wall": "Kamienny mur",
+      "night": "Nocą",
+      "rooftop": "Dach"
+    }
   },
   "press": {
-    "qrCode": "Kod QR strony (na plakaty i merch)", "intro": "Wszystko, czego potrzebują dziennikarze, organizatorzy i festiwale. Wszystkie pliki są wolne do użytku przy relacjach o Bleeding Debts 316; prosimy o podanie autora zdjęcia.", "shortBio": "Krótka biografia", "longBio": "Długa biografia", "photos": "Zdjęcia prasowe", "download": "Pobierz", "downloadFile": "Pobierz {file}", "logoPack": "Pakiet logo", "logoWhite": "Białe logo (SVG)", "logoBlack": "Czarne logo (SVG)", "logoOnBlack": "Logo na czarnym (PNG)", "logoOnWhite": "Logo na białym (PNG)", "logoWhiteTransparent": "Białe logo, przezroczyste (PNG)", "logoBlackTransparent": "Czarne logo, przezroczyste (PNG)", "documents": "Dokumenty techniczne", "techRider": "Rider techniczny (PDF)", "stagePlot": "Plan sceny (PDF)", "quotes": "Cytaty prasowe", "contact": "Kontakt prasowy i bookingowy", "facts": "Nota faktograficzna", "qrTitle": "Kod QR", "qrIntro": "Zeskanuj go, udostępnij, wydrukuj. Otwiera wszystkie nasze linki, w języku telefonu, który go skanuje.", "qrPng": "PNG na telefony i media społecznościowe", "qrLogo": "PNG z logo", "qrSvg": "SVG do druku (dowolny rozmiar)", "qrPdf": "Arkusz do druku (PDF): plakat + 12 naklejek", "qrShare": "Udostępnij kod QR", "qrTip": "Wskazówki druku: co najmniej 2 × 2 cm; na plakaty około 1 cm kodu na 10 cm odległości skanowania. Zachowaj czarny na białym z białą ramką wokół.", "qrAlt": "Kod QR strony Bleeding Debts 316", "qrBrand": "Kod QR z logo"
+    "qrCode": "Kod QR strony (na plakaty i merch)",
+    "intro": "Wszystko, czego potrzebują dziennikarze, organizatorzy i festiwale. Wszystkie pliki są wolne do użytku przy relacjach o Bleeding Debts 316; prosimy o podanie autora zdjęcia.",
+    "shortBio": "Krótka biografia",
+    "longBio": "Długa biografia",
+    "photos": "Zdjęcia prasowe",
+    "download": "Pobierz",
+    "downloadFile": "Pobierz {file}",
+    "logoPack": "Pakiet logo",
+    "logoWhite": "Białe logo (SVG)",
+    "logoBlack": "Czarne logo (SVG)",
+    "logoOnBlack": "Logo na czarnym (PNG)",
+    "logoOnWhite": "Logo na białym (PNG)",
+    "logoWhiteTransparent": "Białe logo, przezroczyste (PNG)",
+    "logoBlackTransparent": "Czarne logo, przezroczyste (PNG)",
+    "documents": "Dokumenty techniczne",
+    "techRider": "Rider techniczny (PDF)",
+    "stagePlot": "Plan sceny (PDF)",
+    "quotes": "Cytaty prasowe",
+    "contact": "Kontakt prasowy i bookingowy",
+    "facts": "Nota faktograficzna",
+    "qrTitle": "Kod QR",
+    "qrIntro": "Zeskanuj go, udostępnij, wydrukuj. Otwiera wszystkie nasze linki, w języku telefonu, który go skanuje.",
+    "qrPng": "PNG na telefony i media społecznościowe",
+    "qrLogo": "PNG z logo",
+    "qrSvg": "SVG do druku (dowolny rozmiar)",
+    "qrPdf": "Arkusz do druku (PDF): plakat + 12 naklejek",
+    "qrShare": "Udostępnij kod QR",
+    "qrTip": "Wskazówki druku: co najmniej 2 × 2 cm; na plakaty około 1 cm kodu na 10 cm odległości skanowania. Zachowaj czarny na białym z białą ramką wokół.",
+    "qrAlt": "Kod QR strony Bleeding Debts 316",
+    "qrBrand": "Kod QR z logo"
   },
   "newsletter": {
-    "emailLabel": "Adres e-mail", "consent": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316. Otrzymam e-mail potwierdzający subskrypcję i mogę wypisać się w każdej chwili.", "submit": "Zapisz się", "privacy": "Do wysyłki e-maili używamy Brevo. Twój adres jest przechowywany w UE i nigdy nieudostępniany. Szczegóły w naszej polityce prywatności.", "consentSimple": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316 e-mailem. Mogę wypisać się w każdej chwili, odpowiadając \"wypisz\".", "privacySimple": "Twój adres trafia tylko do własnej skrzynki zespołu i jest używany wyłącznie do newslettera. Szczegóły w naszej polityce prywatności.", "success": "Jesteś na liście. Dziękujemy!", "error": "Coś poszło nie tak. Spróbuj ponownie."
+    "emailLabel": "Adres e-mail",
+    "consent": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316. Otrzymam e-mail potwierdzający subskrypcję i mogę wypisać się w każdej chwili.",
+    "submit": "Zapisz się",
+    "privacy": "Do wysyłki e-maili używamy Brevo. Twój adres jest przechowywany w UE i nigdy nieudostępniany. Szczegóły w naszej polityce prywatności.",
+    "consentSimple": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316 e-mailem. Mogę wypisać się w każdej chwili, odpowiadając \"wypisz\".",
+    "privacySimple": "Twój adres trafia tylko do własnej skrzynki zespołu i jest używany wyłącznie do newslettera. Szczegóły w naszej polityce prywatności.",
+    "success": "Jesteś na liście. Dziękujemy!",
+    "error": "Coś poszło nie tak. Spróbuj ponownie."
   },
   "contact": {
-    "intro": "Booking, prasa, współprace albo po prostu wiadomość: czytamy wszystko.", "name": "Twoje imię", "email": "Twój e-mail", "subject": "Temat", "subjectBooking": "Booking", "subjectPress": "Prasa", "subjectShop": "Zamówienie w sklepie", "subjectOther": "Inne", "message": "Wiadomość", "send": "Wyślij wiadomość", "sending": "Wysyłanie…", "success": "Dziękujemy. Twoja wiadomość została wysłana, odpowiemy wkrótce.", "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz do nas bezpośrednio.", "required": "Wymagane", "honeypot": "Pozostaw to pole puste", "showEmail": "Pokaż adres e-mail", "emailDirect": "Wolisz e-mail? Napisz na", "privacy": "Twoich danych używamy tylko po to, by Ci odpowiedzieć. Zobacz naszą politykę prywatności.", "turnstile": "Ten formularz jest chroniony przez Cloudflare Turnstile, przyjazną prywatności kontrolę spamu."
+    "intro": "Booking, prasa, współprace albo po prostu wiadomość: czytamy wszystko.",
+    "name": "Twoje imię",
+    "email": "Twój e-mail",
+    "subject": "Temat",
+    "subjectBooking": "Booking",
+    "subjectPress": "Prasa",
+    "subjectShop": "Zamówienie w sklepie",
+    "subjectOther": "Inne",
+    "message": "Wiadomość",
+    "send": "Wyślij wiadomość",
+    "sending": "Wysyłanie…",
+    "success": "Dziękujemy. Twoja wiadomość została wysłana, odpowiemy wkrótce.",
+    "error": "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz do nas bezpośrednio.",
+    "required": "Wymagane",
+    "honeypot": "Pozostaw to pole puste",
+    "showEmail": "Pokaż adres e-mail",
+    "emailDirect": "Wolisz e-mail? Napisz na",
+    "privacy": "Twoich danych używamy tylko po to, by Ci odpowiedzieć. Zobacz naszą politykę prywatności.",
+    "turnstile": "Ten formularz jest chroniony przez Cloudflare Turnstile, przyjazną prywatności kontrolę spamu."
   },
-  "footer": { "follow": "Obserwuj Bleeding Debts 316", "legal": "Informacje prawne", "copyright": "© {year} Bleeding Debts 316. Wszelkie prawa zastrzeżone.", "anpc": "Ochrona konsumentów (ANPC)", "anpcSal": "ANPC: Alternatywne rozwiązywanie sporów (SAL)" },
-  "legal": { "binding": "To tłumaczenie ma charakter pomocniczy. Wersja rumuńska jest prawnie wiążąca.", "readRomanian": "Przeczytaj wersję rumuńską", "updated": "Ostatnia aktualizacja: {date}" },
-  "notFound": { "text": "Strona, której szukasz, nie istnieje lub została przeniesiona.", "home": "Powrót na stronę główną" },
-  "carousel": { "prev": "Poprzedni", "next": "Następny", "pause": "Wstrzymaj pokaz slajdów", "play": "Odtwórz pokaz slajdów" },
+  "footer": {
+    "follow": "Obserwuj Bleeding Debts 316",
+    "legal": "Informacje prawne",
+    "copyright": "© {year} Bleeding Debts 316. Wszelkie prawa zastrzeżone.",
+    "anpc": "Ochrona konsumentów (ANPC)",
+    "anpcSal": "ANPC: Alternatywne rozwiązywanie sporów (SAL)"
+  },
+  "legal": {
+    "binding": "To tłumaczenie ma charakter pomocniczy. Wersja rumuńska jest prawnie wiążąca.",
+    "readRomanian": "Przeczytaj wersję rumuńską",
+    "updated": "Ostatnia aktualizacja: {date}"
+  },
+  "notFound": {
+    "text": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
+    "home": "Powrót na stronę główną"
+  },
+  "carousel": {
+    "prev": "Poprzedni",
+    "next": "Następny",
+    "pause": "Wstrzymaj pokaz slajdów",
+    "play": "Odtwórz pokaz slajdów"
+  },
   "wall": {
-    "title": "Od zespołu", "intro": "Wiadomości, zdjęcia i słowa od nas. Reaguj, komentuj, przywitaj się.", "empty": "Jeszcze nic nie opublikowano. Zajrzyj wkrótce.", "comments": "komentarzy", "write": "Napisz komentarz", "name": "Twoje imię", "comment": "Twój komentarz", "send": "Opublikuj", "rules": "Bądź miły. Mr. D.O.M. 🐒 automatycznie usuwa obelgi, nienawiść i spam.", "rejected": "Mr. D.O.M. tego nie przepuścił. Zachowaj szacunek, proszę 🐒", "slow": "Spokojnie: odczekaj kilka sekund przed kolejnym wpisem.", "error": "Coś poszło nie tak. Spróbuj za chwilę.", "thanks": "Dzięki! Twój komentarz jest już widoczny.", "react": "Zareaguj za pomocą", "loading": "Ładowanie…", "play": "Odtwórz wideo {service}", "openOn": "Otwórz w {service}", "video": "Wideo od zespołu"
+    "title": "Od zespołu",
+    "intro": "Wiadomości, zdjęcia i słowa od nas. Reaguj, komentuj, przywitaj się.",
+    "empty": "Jeszcze nic nie opublikowano. Zajrzyj wkrótce.",
+    "comments": "komentarzy",
+    "write": "Napisz komentarz",
+    "name": "Twoje imię",
+    "comment": "Twój komentarz",
+    "send": "Opublikuj",
+    "rules": "Bądź miły. Mr. D.O.M. 🐒 automatycznie usuwa obelgi, nienawiść i spam.",
+    "rejected": "Mr. D.O.M. tego nie przepuścił. Zachowaj szacunek, proszę 🐒",
+    "slow": "Spokojnie: odczekaj kilka sekund przed kolejnym wpisem.",
+    "error": "Coś poszło nie tak. Spróbuj za chwilę.",
+    "thanks": "Dzięki! Twój komentarz jest już widoczny.",
+    "react": "Zareaguj za pomocą",
+    "loading": "Ładowanie…",
+    "play": "Odtwórz wideo {service}",
+    "openOn": "Otwórz w {service}",
+    "video": "Wideo od zespołu"
   },
   "support": {
-    "title": "Podtrzymuj ogień", "text": "Bez wytwórni, bez wielkiego budżetu: dwóch gości robiących szczery metal po pracy. 5 € to jedna kawa dla nas i jedna godzina więcej w studiu. Dostajesz osobiste podziękowanie i swoje imię w Hall of Founders.", "button": "Wesprzyj nas kwotą 5 €", "note": "Każdy wspierający dostaje osobiste podziękowanie i miejsce w Hall of Founders. Jesteśmy Ci winni. 🖤", "secure": "Bezpiecznie przez Ko-fi · PayPal lub karta · dowolna kwota", "wall": "Hall of Founders", "wallThanks": "Tym ludziom jesteśmy winni dług, którego nigdy nie przestaniemy spłacać. To oni utrzymują Bleeding Debts 316 przy życiu:"
+    "title": "Podtrzymuj ogień",
+    "text": "Bez wytwórni, bez wielkiego budżetu: dwóch gości robiących szczery metal po pracy. 5 € to jedna kawa dla nas i jedna godzina więcej w studiu. Dostajesz osobiste podziękowanie i swoje imię w Hall of Founders.",
+    "button": "Wesprzyj nas kwotą 5 €",
+    "note": "Każdy wspierający dostaje osobiste podziękowanie i miejsce w Hall of Founders. Jesteśmy Ci winni. 🖤",
+    "secure": "Bezpiecznie przez Ko-fi · PayPal lub karta · dowolna kwota",
+    "wall": "Hall of Founders",
+    "wallThanks": "Tym ludziom jesteśmy winni dług, którego nigdy nie przestaniemy spłacać. To oni utrzymują Bleeding Debts 316 przy życiu:"
   },
   "dom": {
-    "chip1": "Gdzie mogę słuchać?", "chip2": "Następny koncert?", "chip3": "Jak zarezerwować zespół?", "chip4": "Kto jest w zespole?", "askBand": "Zapytaj zespół przez formularz kontaktowy", "open": "Zapytaj Mr. D.O.M.", "title": "Mr. D.O.M., małpi asystent zespołu", "greeting": "Uuh uuh! Jestem Mr. D.O.M. 🐒 Zapytaj mnie o wszystko, co dotyczy Bleeding Debts 316: utwory, wideo, koncerty, merch albo booking.", "placeholder": "Wpisz swoje pytanie…", "send": "Wyślij", "close": "Zamknij", "note": "Mr. D.O.M. to małpa z komputerem: pomocnik AI, który może się mylić. Nie podawaj danych osobowych. W sprawie bookingu skorzystaj z formularza kontaktowego.", "error": "Mój bananowy telefon się rozłączył. Spróbuj ponownie lub użyj formularza kontaktowego."
+    "chip1": "Gdzie mogę słuchać?",
+    "chip2": "Następny koncert?",
+    "chip3": "Jak zarezerwować zespół?",
+    "chip4": "Kto jest w zespole?",
+    "askBand": "Zapytaj zespół przez formularz kontaktowy",
+    "open": "Zapytaj Mr. D.O.M.",
+    "title": "Mr. D.O.M., małpi asystent zespołu",
+    "greeting": "Uuh uuh! Jestem Mr. D.O.M. 🐒 Zapytaj mnie o wszystko, co dotyczy Bleeding Debts 316: utwory, wideo, koncerty, merch albo booking.",
+    "placeholder": "Wpisz swoje pytanie…",
+    "send": "Wyślij",
+    "close": "Zamknij",
+    "note": "Mr. D.O.M. to małpa z komputerem: pomocnik AI, który może się mylić. Nie podawaj danych osobowych. W sprawie bookingu skorzystaj z formularza kontaktowego.",
+    "error": "Mój bananowy telefon się rozłączył. Spróbuj ponownie lub użyj formularza kontaktowego."
   },
-  "news": { "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.", "empty": "Jeszcze brak aktualności. Pierwszy wpis już wkrótce.", "share": "Udostępnij", "copied": "Skopiowano link" },
+  "news": {
+    "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.",
+    "empty": "Jeszcze brak aktualności. Pierwszy wpis już wkrótce.",
+    "share": "Udostępnij",
+    "copied": "Skopiowano link"
+  },
   "story": {
-    "title": "Dwóch gości. Jedna misja.", "p1": "Szczera, ciężka muzyka o wierze, wątpliwości i łasce.", "p2": "Tworzona po pracy, bez wytwórni i bez wielkiego budżetu.", "p3": "Darmowa do słuchania dla wszystkich: bez paywalla, bez algorytmu decydującego, co dostajesz.", "listen": "Posłuchaj teraz", "write": "Napisz do zespołu"
+    "title": "Dwóch gości. Jedna misja.",
+    "p1": "Szczera, ciężka muzyka o wierze, wątpliwości i łasce.",
+    "p2": "Tworzona po pracy, bez wytwórni i bez wielkiego budżetu.",
+    "p3": "Darmowa do słuchania dla wszystkich: bez paywalla, bez algorytmu decydującego, co dostajesz.",
+    "listen": "Posłuchaj teraz",
+    "write": "Napisz do zespołu"
   },
-  "faith": { "title": "Wiara i wolność", "text": "Jesteśmy chrześcijanami, którzy grają metal. Nasze utwory niosą nadzieję, łaskę i prawo do głośnej wątpliwości. Każdy głos jest tu mile widziany; mówimy przez muzykę, nie przez politykę.", "link": "Nasza historia", "verse": "Werset dnia", "thought": "Myśl dnia" },
-  "launch": { "soon": "Wkrótce", "out": "Już dostępne", "notify": "Powiadom mnie", "open": "Słuchaj / oglądaj teraz", "days": "d", "hours": "g", "minutes": "min", "calendar": "Dodaj do kalendarza" },
-  "app": { "install": "Zainstaluj aplikację", "ios": "Na iPhonie: dotknij Udostępnij, a potem „Dodaj do ekranu początkowego”.", "done": "Aplikacja zainstalowana ✓" },
+  "faith": {
+    "title": "Wiara i wolność",
+    "text": "Jesteśmy chrześcijanami, którzy grają metal. Nasze utwory niosą nadzieję, łaskę i prawo do głośnej wątpliwości. Każdy głos jest tu mile widziany; mówimy przez muzykę, nie przez politykę.",
+    "link": "Nasza historia",
+    "verse": "Werset dnia",
+    "thought": "Myśl dnia",
+    "voice": "Głos dnia"
+  },
+  "launch": {
+    "soon": "Wkrótce",
+    "out": "Już dostępne",
+    "notify": "Powiadom mnie",
+    "open": "Słuchaj / oglądaj teraz",
+    "days": "d",
+    "hours": "g",
+    "minutes": "min",
+    "calendar": "Dodaj do kalendarza"
+  },
+  "app": {
+    "install": "Zainstaluj aplikację",
+    "ios": "Na iPhonie: dotknij Udostępnij, a potem „Dodaj do ekranu początkowego”.",
+    "done": "Aplikacja zainstalowana ✓"
+  },
   "weather": {
     "title": "Prognoza zagłady Mr. D.O.M.",
-    "cond": { "clear": "Czyste niebo", "cloudy": "Pochmurno", "fog": "Mgła", "rain": "Deszcz", "snow": "Śnieg", "storm": "Burza" },
+    "cond": {
+      "clear": "Czyste niebo",
+      "cloudy": "Pochmurno",
+      "fog": "Mgła",
+      "rain": "Deszcz",
+      "snow": "Śnieg",
+      "storm": "Burza"
+    },
     "joke": {
       "clear": "Wykryto słońce. Koniec świata został odłożony do odwołania.",
       "cloudy": "Szare niebo, szary nastrój. Idealne warunki, by napisać riff na breakdown.",
@@ -87,8 +440,35 @@
     },
     "locate": "Użyj mojej lokalizacji"
   },
-  "community": { "name": "The Debt Collectors", "headline": "Pierwsza społeczność zespołu, która zabiera Cię w prawdziwą bandową podróż. Osiągamy kamienie milowe razem, a każdy dostaje nagrodę.", "join": "Dołącz do społeczności", "milestones": "Kamienie milowe, które osiągamy razem", "reward": "Nagroda dla każdego", "unlocked": "Odblokowane" },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "Pierwsza społeczność zespołu, która zabiera Cię w prawdziwą bandową podróż. Osiągamy kamienie milowe razem, a każdy dostaje nagrodę.",
+    "join": "Dołącz do społeczności",
+    "milestones": "Kamienie milowe, które osiągamy razem",
+    "reward": "Nagroda dla każdego",
+    "unlocked": "Odblokowane"
+  },
   "collab": {
-    "lead": "Prawdziwa, surowa, tworzona przez ludzi sztuka dla świata, który jej pragnie. Budujemy ją razem: artyści, partnerzy i fani. Każdy rośnie.", "aT": "Artyści i twórcy", "aX": "Tworzysz szczerą muzykę, film, sztukę albo teksty z podobnym sercem? Połączmy siły: featy, remiksy, wspólne koncerty, promocja krzyżowa. Dzielimy się publicznością, nie tylko sceną.", "pT": "Partnerzy i wspierający", "pX": "Wytwórnie, kluby, festiwale, media, marki lub inwestorzy, którzy chcą, by muzyka tworzona przez ludzi miała przyszłość: pomóżcie nam promować, produkować lub koncertować. Wartości przede wszystkim: wiara, uczciwość, bez polityki.", "cT": "Muzyka, która oddaje", "cX": "W miarę jak społeczność rośnie, część wpływów trafi do dzieci i matek w potrzebie oraz do osób z niepełnosprawnościami, przez zarejestrowanego partnera charytatywnego, z jawnymi raportami za każde euro. Organizacje charytatywne: chętnie Was poznamy.", "fT": "Zacznij rozmowę", "type": "Jestem…", "tA": "Artystą lub twórcą", "tP": "Partnerem lub wspierającym", "tC": "Organizacją charytatywną", "name": "Twoje imię", "email": "Twój e-mail (tylko do odpowiedzi)", "link": "Link do Twojej twórczości (opcjonalnie)", "msg": "Twoja wiadomość", "send": "Wyślij", "sent": "Dziękujemy! Czytamy każdą wiadomość i odpowiadamy osobiście.", "error": "Coś poszło nie tak. Spróbuj za chwilę.", "rejected": "Zachowaj szacunek i nie umieszczaj linków w wiadomości (użyj pola na link).", "note": "Twoich danych używamy tylko po to, by Ci odpowiedzieć, i usuwamy je po zakończeniu rozmowy."
+    "lead": "Prawdziwa, surowa, tworzona przez ludzi sztuka dla świata, który jej pragnie. Budujemy ją razem: artyści, partnerzy i fani. Każdy rośnie.",
+    "aT": "Artyści i twórcy",
+    "aX": "Tworzysz szczerą muzykę, film, sztukę albo teksty z podobnym sercem? Połączmy siły: featy, remiksy, wspólne koncerty, promocja krzyżowa. Dzielimy się publicznością, nie tylko sceną.",
+    "pT": "Partnerzy i wspierający",
+    "pX": "Wytwórnie, kluby, festiwale, media, marki lub inwestorzy, którzy chcą, by muzyka tworzona przez ludzi miała przyszłość: pomóżcie nam promować, produkować lub koncertować. Wartości przede wszystkim: wiara, uczciwość, bez polityki.",
+    "cT": "Muzyka, która oddaje",
+    "cX": "W miarę jak społeczność rośnie, część wpływów trafi do dzieci i matek w potrzebie oraz do osób z niepełnosprawnościami, przez zarejestrowanego partnera charytatywnego, z jawnymi raportami za każde euro. Organizacje charytatywne: chętnie Was poznamy.",
+    "fT": "Zacznij rozmowę",
+    "type": "Jestem…",
+    "tA": "Artystą lub twórcą",
+    "tP": "Partnerem lub wspierającym",
+    "tC": "Organizacją charytatywną",
+    "name": "Twoje imię",
+    "email": "Twój e-mail (tylko do odpowiedzi)",
+    "link": "Link do Twojej twórczości (opcjonalnie)",
+    "msg": "Twoja wiadomość",
+    "send": "Wyślij",
+    "sent": "Dziękujemy! Czytamy każdą wiadomość i odpowiadamy osobiście.",
+    "error": "Coś poszło nie tak. Spróbuj za chwilę.",
+    "rejected": "Zachowaj szacunek i nie umieszczaj linków w wiadomości (użyj pola na link).",
+    "note": "Twoich danych używamy tylko po to, by Ci odpowiedzieć, i usuwamy je po zakończeniu rozmowy."
   }
 }
