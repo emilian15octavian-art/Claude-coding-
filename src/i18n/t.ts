@@ -4,13 +4,18 @@ import ro from '../content/i18n/ro.json';
 import it from '../content/i18n/it.json';
 import es from '../content/i18n/es.json';
 import de from '../content/i18n/de.json';
+import nl from '../content/i18n/nl.json';
+import pl from '../content/i18n/pl.json';
+import hu from '../content/i18n/hu.json';
 import ar from '../content/i18n/ar.json';
 import ru from '../content/i18n/ru.json';
+import bg from '../content/i18n/bg.json';
+import sr from '../content/i18n/sr.json';
 import el from '../content/i18n/el.json';
 import type { Locale } from './locales';
 
 type Dict = Record<string, unknown>;
-export const dictionaries: Record<Locale, Dict> = { en, fr, ro, it, es, de, ar, ru, el };
+export const dictionaries: Record<Locale, Dict> = { en, fr, ro, it, es, de, nl, pl, hu, ar, ru, bg, sr, el };
 
 const lookup = (dict: Dict, key: string): string | undefined => {
   let cur: unknown = dict;

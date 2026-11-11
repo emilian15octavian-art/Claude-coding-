@@ -16,7 +16,9 @@ if (process.env.EXAMPLES === '1' || /examples/.test(process.env.OUT_DIR || '')) 
   r.finish();
   process.exit(0);
 }
-const locale = { en: 'en-GB', fr: 'fr', ro: 'ro', it: 'it', es: 'es', de: 'de', ar: 'ar', ru: 'ru', el: 'el' };
+const locale = { en: 'en-GB', fr: 'fr', ro: 'ro', it: 'it', es: 'es', de: 'de', nl: 'nl', ar: 'ar', ru: 'ru', el: 'el' };
+// Languages with no cspell dictionary available: skip spell-check (the i18n check still ensures completeness).
+const NOSPELL = new Set(['pl', 'hu', 'bg', 'sr']);
 const skip = new Set(['script', 'style', 'svg', 'noscript', 'template', 'code', 'pre']);
 const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
 const tmp = path.join(reportDir, 'spelling-text');
@@ -51,6 +53,7 @@ for (const f of htmlFiles()) {
 let total = 0;
 fs.rmSync(path.join(reportDir, 'spelling-words.txt'), { force: true });
 for (const l of langs) {
+  if (NOSPELL.has(l)) continue;
   const p = spawnSync('npx', ['cspell', 'lint', '--no-progress', '--no-summary', '--unique', '--locale', locale[l], '--config', path.join(root, 'cspell.json'), `${path.relative(root, path.join(tmp, l))}/**/*.txt`], { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' });
   const words = new Map();
   for (const line of (p.stdout ?? '').split('\n')) {

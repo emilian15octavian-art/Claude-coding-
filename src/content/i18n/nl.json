@@ -1,0 +1,473 @@
+{
+  "_meta": {
+    "language": "Nederlands",
+    "status": "needs native review",
+    "note": "Draft translation; a native speaker should review."
+  },
+  "pages": {
+    "home": {
+      "nav": "Start",
+      "title": "Bleeding Debts 316 | Zware muziek over geloof, twijfel en genade",
+      "description": "Officiële website van Bleeding Debts 316, originele metal uit Roemenië. Luister naar de nieuwste release, bekijk komende shows, shop merch en schrijf je in voor de nieuwsbrief.",
+      "heading": "Bleeding Debts 316"
+    },
+    "music": {
+      "nav": "Muziek",
+      "title": "Muziek en discografie | Bleeding Debts 316",
+      "description": "Elke release van Bleeding Debts 316 met hoesartwork, releasedata, SoundCloud-spelers en officiële video's op YouTube.",
+      "heading": "Muziek"
+    },
+    "videos": {
+      "nav": "Video's",
+      "title": "Video's | Bleeding Debts 316",
+      "description": "Officiële muziekvideo's en liveclips van Bleeding Debts 316. Video's laden pas wanneer je op afspelen drukt.",
+      "heading": "Video's"
+    },
+    "shows": {
+      "nav": "Shows",
+      "title": "Shows en tourdata | Bleeding Debts 316",
+      "description": "Komende concerten van Bleeding Debts 316 met tickets en agenda-links, plus een archief van eerdere shows.",
+      "heading": "Shows"
+    },
+    "shop": {
+      "nav": "Shop",
+      "title": "Officiële merch-shop | Bleeding Debts 316",
+      "description": "Officiële merch van Bleeding Debts 316 met prijzen in RON en EUR, veilig betalen via Stripe en verzending door heel Europa.",
+      "heading": "Shop"
+    },
+    "about": {
+      "nav": "Over ons",
+      "title": "Over de band | Bleeding Debts 316",
+      "description": "Wie Bleeding Debts 316 zijn: het verhaal, de leden en de feiten over de metalband uit Roemenië.",
+      "heading": "Over ons"
+    },
+    "gallery": {
+      "nav": "Galerij",
+      "title": "Fotogalerij | Bleeding Debts 316",
+      "description": "Live- en studiofoto's van Bleeding Debts 316, met vermelding van de fotografen.",
+      "heading": "Galerij"
+    },
+    "press": {
+      "nav": "Pers",
+      "title": "Perskit (EPK) | Bleeding Debts 316",
+      "description": "Elektronische perskit voor Bleeding Debts 316: bio's, hogeresolutiefoto's, logopakket, technische rider, podiumplan, perscitaten en boekingscontact.",
+      "heading": "Perskit"
+    },
+    "newsletter": {
+      "nav": "Nieuwsbrief",
+      "title": "Nieuwsbrief | Bleeding Debts 316",
+      "description": "Ontvang nieuwe muziek, showaankondigingen en merch-drops van Bleeding Debts 316 per e-mail. Geen spam, altijd uitschrijfbaar.",
+      "heading": "Nieuwsbrief"
+    },
+    "contact": {
+      "nav": "Contact",
+      "title": "Contact en boekingen | Bleeding Debts 316",
+      "description": "Boek Bleeding Debts 316 voor concerten en festivals, of stuur de band een bericht.",
+      "heading": "Contact en boekingen"
+    },
+    "links": {
+      "nav": "Links",
+      "title": "Alle links | Bleeding Debts 316",
+      "description": "Alle officiële links van Bleeding Debts 316 op één plek: muziek, video's, socials, shows en merch.",
+      "heading": "Bleeding Debts 316"
+    },
+    "faq": {
+      "nav": "FAQ",
+      "title": "FAQ | Bleeding Debts 316",
+      "description": "Antwoorden op de vragen die fans, promotors en pers het meest stellen: waar te luisteren, shows, boekingen, merch, de nieuwsbrief en Mr. D.O.M.",
+      "heading": "Veelgestelde vragen"
+    },
+    "accessibility": {
+      "nav": "Toegankelijkheid",
+      "title": "Toegankelijkheidsverklaring | Bleeding Debts 316",
+      "description": "Hoe de website van Bleeding Debts 316 bruikbaar is voor iedereen (WCAG 2.2 AA), bekende beperkingen en hoe je een probleem meldt.",
+      "heading": "Toegankelijkheidsverklaring"
+    },
+    "privacy": {
+      "nav": "Privacybeleid",
+      "title": "Privacybeleid | Bleeding Debts 316",
+      "description": "Hoe Bleeding Debts 316 omgaat met persoonsgegevens onder de AVG.",
+      "heading": "Privacybeleid"
+    },
+    "cookies": {
+      "nav": "Cookiebeleid",
+      "title": "Cookiebeleid | Bleeding Debts 316",
+      "description": "Deze site gebruikt geen trackingcookies. Hier staat precies wat er wel en niet op je apparaat wordt opgeslagen.",
+      "heading": "Cookiebeleid"
+    },
+    "terms": {
+      "nav": "Algemene voorwaarden",
+      "title": "Algemene voorwaarden | Bleeding Debts 316",
+      "description": "Voorwaarden voor het gebruik van de website van Bleeding Debts 316 en het kopen in de officiële shop.",
+      "heading": "Algemene voorwaarden"
+    },
+    "shipping": {
+      "nav": "Verzending en retour",
+      "title": "Verzending en retour | Bleeding Debts 316",
+      "description": "Verzendtijden en -kosten, het herroepingsrecht van 14 dagen en hoe je een bestelling uit de Bleeding Debts 316-shop retourneert.",
+      "heading": "Verzending en retour"
+    },
+    "notFound": {
+      "nav": "Pagina niet gevonden",
+      "title": "Pagina niet gevonden | Bleeding Debts 316",
+      "description": "Deze pagina bestaat niet.",
+      "heading": "Deze pagina is doodgebloed"
+    },
+    "news": {
+      "nav": "Nieuws",
+      "title": "Nieuws | Bleeding Debts 316",
+      "description": "Nieuws van Bleeding Debts 316: nieuwe muziek, video's, shows en het verhaal van een onafhankelijke band uit Roemenië, elke dag gemaakt door twee gasten.",
+      "heading": "Nieuws"
+    },
+    "collab": {
+      "nav": "Samenwerken",
+      "title": "Samenwerken met Bleeding Debts 316",
+      "description": "Artiesten, partners en supporters die geloven in echte, door mensen gemaakte muziek: werk samen, cross-promoot en groei samen met Bleeding Debts 316.",
+      "heading": "Samenwerken"
+    }
+  },
+  "ui": {
+    "share": "Delen",
+    "linkCopied": "Link gekopieerd",
+    "skipToContent": "Naar de inhoud",
+    "menu": "Menu",
+    "closeMenu": "Menu sluiten",
+    "mainNav": "Hoofdnavigatie",
+    "footerNav": "Voettekstnavigatie",
+    "language": "Taal",
+    "chooseLanguage": "Kies taal",
+    "themeToggle": "Kleurthema wisselen",
+    "themeLight": "Licht",
+    "themeDark": "Donker",
+    "breadcrumb": "Kruimelpad",
+    "logoAlt": "Logo van Bleeding Debts 316",
+    "langNotice": "Deze site is ook in het Nederlands beschikbaar.",
+    "langNoticeSwitch": "Naar Nederlands",
+    "langNoticeDismiss": "Sluiten",
+    "loadExternal": "Laadt inhoud van {service}, die cookies kan plaatsen.",
+    "newTab": "opent in een nieuw tabblad",
+    "comingSoon": "Binnenkort."
+  },
+  "home": {
+    "news": "Laatste nieuws",
+    "newSingle": "Nieuwe single",
+    "newVideo": "Nieuwe video",
+    "liveAt": "Live",
+    "songs": "Alle nummers",
+    "follow": "Volg ons",
+    "seeAll": "Bekijk alles",
+    "tagline": "De littekens krijgen niet het laatste woord.",
+    "latestRelease": "Nieuwste release",
+    "nextShow": "Volgende show",
+    "noShows": "Nog geen shows aangekondigd. Schrijf je in voor de nieuwsbrief om het als eerste te horen.",
+    "allShows": "Alle shows",
+    "allMusic": "Alle muziek",
+    "newsletterTitle": "Hoor het als eerste",
+    "newsletterText": "Nieuwe muziek, showaankondigingen en merch-drops. Een paar e-mails per jaar, nooit spam."
+  },
+  "music": {
+    "noSpotify": "🐒 Zoek je ons op Spotify? Mr. D.O.M. heeft elke bananenkist in het gebouw doorzocht. We staan er niet op. Niet kwijt, gewoon allergisch. Dan maar SoundCloud en YouTube.",
+    "discography": "Discografie",
+    "released": "Uitgebracht",
+    "tracklist": "Tracklijst",
+    "listenOn": "Luister op {platform}",
+    "listen": "Luisteren",
+    "noReleases": "De eerste release is onderweg. Schrijf je in voor de nieuwsbrief om hem als eerste te horen.",
+    "playEmbed": "Hier afspelen met {service}",
+    "coverAlt": "Hoesartwork van {title} van Bleeding Debts 316",
+    "type": {
+      "album": "Album",
+      "ep": "EP",
+      "single": "Single"
+    },
+    "about": "Over het nummer",
+    "moreSongs": "Meer nummers",
+    "songPage": "Open de nummerpagina",
+    "by": "van"
+  },
+  "videos": {
+    "play": "Video afspelen: {title}",
+    "noVideos": "Video's komen binnenkort.",
+    "latest": "Nieuwste clips en reels",
+    "latestIntro": "Verse video's van de band en onze socials."
+  },
+  "shows": {
+    "upcoming": "Komende shows",
+    "past": "Eerdere shows",
+    "tickets": "Tickets",
+    "ticketsFor": "Tickets voor {venue}, {date}",
+    "addToCalendar": "Aan agenda toevoegen",
+    "doors": "Deuren {time}",
+    "free": "Gratis toegang",
+    "noUpcoming": "Op dit moment geen komende shows. Volg ons of schrijf je in voor de nieuwsbrief om nieuwe data als eerste te horen.",
+    "noPast": "Nog geen eerdere shows.",
+    "localTime": "Tijden zijn in de lokale tijd van de locatie.",
+    "status": {
+      "scheduled": "Bevestigd",
+      "cancelled": "Geannuleerd",
+      "postponed": "Uitgesteld",
+      "rescheduled": "Verzet",
+      "soldout": "Uitverkocht"
+    },
+    "bookUs": "Wil je ons in jouw stad? Neem contact op."
+  },
+  "shop": {
+    "intro": "Officiële merch, ingepakt door de band. Elke bestelling helpt ons opnemen, touren en doorgaan.",
+    "sizes": "Maten",
+    "buy": "Kopen",
+    "buyLabel": "{name} kopen (veilig afrekenen via Stripe)",
+    "chooseSize": "Kies maat",
+    "outOfStock": "Uitverkocht",
+    "noProducts": "De eerste merch-drop komt binnenkort. Schrijf je in voor de nieuwsbrief om vooraan te staan.",
+    "priceNote": "Prijzen zijn inclusief btw waar van toepassing. EUR-prijzen zijn indicatief; je wordt afgerekend in de valuta die bij het afrekenen wordt getoond.",
+    "stripeNote": "Betalingen worden veilig verwerkt door Stripe. Wij zien je kaartgegevens nooit.",
+    "shippingTitle": "Verzending, retour en contact",
+    "shippingSummary": "We verzenden binnen Roemenië en door heel Europa. Je hebt 14 dagen om je bestelling zonder opgaaf van reden te herroepen.",
+    "shippingLink": "Lees het volledige verzend- en retourbeleid",
+    "questions": "Vragen over een bestelling? Schrijf ons."
+  },
+  "about": {
+    "story": "Ons verhaal",
+    "facts": "De feiten",
+    "factName": "Naam",
+    "factGenre": "Genre",
+    "factOrigin": "Uit",
+    "factFounded": "Opgericht",
+    "factMembers": "Leden",
+    "members": "Leden",
+    "creed": "Ons credo"
+  },
+  "gallery": {
+    "open": "Foto openen: {alt}",
+    "close": "Sluiten",
+    "previous": "Vorige foto",
+    "next": "Volgende foto",
+    "photoBy": "Foto: {name}",
+    "counter": "{n} van {total}",
+    "noPhotos": "Foto's komen binnenkort.",
+    "sessions": "Fotosessies",
+    "count": "{n} foto's",
+    "set": {
+      "artisfree": "Straat in de schemering",
+      "wall": "Stenen muur",
+      "night": "'s Nachts",
+      "rooftop": "Dak"
+    }
+  },
+  "press": {
+    "qrCode": "QR-code van de website (voor posters en merch)",
+    "intro": "Alles wat journalisten, promotors en festivals nodig hebben. Alle bestanden zijn vrij te gebruiken voor berichtgeving over Bleeding Debts 316; vermeld de fotograaf.",
+    "shortBio": "Korte bio",
+    "longBio": "Lange bio",
+    "photos": "Persfoto's",
+    "download": "Downloaden",
+    "downloadFile": "{file} downloaden",
+    "logoPack": "Logopakket",
+    "logoWhite": "Wit logo (SVG)",
+    "logoBlack": "Zwart logo (SVG)",
+    "logoOnBlack": "Logo op zwart (PNG)",
+    "logoOnWhite": "Logo op wit (PNG)",
+    "logoWhiteTransparent": "Wit logo, transparant (PNG)",
+    "logoBlackTransparent": "Zwart logo, transparant (PNG)",
+    "documents": "Technische documenten",
+    "techRider": "Technische rider (PDF)",
+    "stagePlot": "Podiumplan (PDF)",
+    "quotes": "Perscitaten",
+    "contact": "Pers- en boekingscontact",
+    "facts": "Factsheet",
+    "qrTitle": "QR-code",
+    "qrIntro": "Scan hem, deel hem, print hem. Hij opent al onze links, in de taal van de telefoon die hem scant.",
+    "qrPng": "PNG voor telefoons en socials",
+    "qrLogo": "PNG met logo",
+    "qrSvg": "SVG voor druk (elk formaat)",
+    "qrPdf": "Printvel (PDF): poster + 12 stickers",
+    "qrShare": "Deel de QR-code",
+    "qrTip": "Printtips: minstens 2 × 2 cm; voor posters ongeveer 1 cm code per 10 cm scanafstand. Houd hem zwart op wit met de witte rand eromheen.",
+    "qrAlt": "QR-code van de website van Bleeding Debts 316",
+    "qrBrand": "QR-code met logo"
+  },
+  "newsletter": {
+    "emailLabel": "E-mailadres",
+    "consent": "Ik ga akkoord met het ontvangen van de nieuwsbrief van Bleeding Debts 316. Ik krijg een e-mail om mijn inschrijving te bevestigen en kan me op elk moment uitschrijven.",
+    "submit": "Inschrijven",
+    "privacy": "We gebruiken Brevo om e-mails te versturen. Je adres wordt in de EU opgeslagen en nooit gedeeld. Details in ons privacybeleid.",
+    "consentSimple": "Ik ga akkoord met het per e-mail ontvangen van de nieuwsbrief van Bleeding Debts 316. Ik kan me altijd uitschrijven door met \"uitschrijven\" te antwoorden.",
+    "privacySimple": "Je adres gaat alleen naar de eigen inbox van de band en wordt alleen voor de nieuwsbrief gebruikt. Details in ons privacybeleid.",
+    "success": "Je staat op de lijst. Bedankt!",
+    "error": "Er ging iets mis. Probeer het opnieuw."
+  },
+  "contact": {
+    "intro": "Boekingen, pers, samenwerkingen of gewoon een bericht: we lezen alles.",
+    "name": "Je naam",
+    "email": "Je e-mail",
+    "subject": "Onderwerp",
+    "subjectBooking": "Boeking",
+    "subjectPress": "Pers",
+    "subjectShop": "Shopbestelling",
+    "subjectOther": "Anders",
+    "message": "Bericht",
+    "send": "Bericht versturen",
+    "sending": "Versturen…",
+    "success": "Bedankt. Je bericht is verzonden en we antwoorden snel.",
+    "error": "Je bericht kon niet worden verzonden. Probeer het opnieuw of mail ons rechtstreeks.",
+    "required": "Verplicht",
+    "honeypot": "Laat dit veld leeg",
+    "showEmail": "E-mailadres tonen",
+    "emailDirect": "Liever e-mail? Schrijf naar",
+    "privacy": "We gebruiken je gegevens alleen om je te antwoorden. Zie ons privacybeleid.",
+    "turnstile": "Dit formulier wordt beschermd door Cloudflare Turnstile, een privacyvriendelijke spamcontrole."
+  },
+  "footer": {
+    "follow": "Volg Bleeding Debts 316",
+    "legal": "Juridisch",
+    "copyright": "© {year} Bleeding Debts 316. Alle rechten voorbehouden.",
+    "anpc": "Consumentenbescherming (ANPC)",
+    "anpcSal": "ANPC: Alternatieve geschillenbeslechting (SAL)"
+  },
+  "legal": {
+    "binding": "Deze vertaling is bedoeld voor het gemak. De Roemeense versie is juridisch bindend.",
+    "readRomanian": "Lees de Roemeense versie",
+    "updated": "Laatst bijgewerkt: {date}"
+  },
+  "notFound": {
+    "text": "De pagina die je zoekt bestaat niet of is verplaatst.",
+    "home": "Terug naar de startpagina"
+  },
+  "carousel": {
+    "prev": "Vorige",
+    "next": "Volgende",
+    "pause": "Diavoorstelling pauzeren",
+    "play": "Diavoorstelling afspelen"
+  },
+  "wall": {
+    "title": "Van de band",
+    "intro": "Nieuws, foto's en woorden van ons. Reageer, plaats een reactie, zeg hallo.",
+    "empty": "Nog niets geplaatst. Kom snel terug.",
+    "comments": "reacties",
+    "write": "Schrijf een reactie",
+    "name": "Je naam",
+    "comment": "Je reactie",
+    "send": "Plaatsen",
+    "rules": "Wees aardig. Mr. D.O.M. 🐒 verwijdert beledigingen, haat en spam automatisch.",
+    "rejected": "Mr. D.O.M. liet dat niet door. Houd het respectvol, alsjeblieft 🐒",
+    "slow": "Rustig aan: wacht een paar seconden voordat je opnieuw plaatst.",
+    "error": "Er ging iets mis. Probeer het zo meteen opnieuw.",
+    "thanks": "Bedankt! Je reactie staat online.",
+    "react": "Reageren met",
+    "loading": "Laden…",
+    "play": "De {service}-video afspelen",
+    "openOn": "Openen op {service}",
+    "video": "Video van de band"
+  },
+  "support": {
+    "title": "Houd het vuur brandend",
+    "text": "Geen label, geen groot budget: twee gasten die eerlijke metal maken na hun dagbaan. 5 € is één koffie voor ons en één uur extra in de studio. Je krijgt een persoonlijk bedankje en je naam in de Hall of Founders.",
+    "button": "Steun ons met 5 €",
+    "note": "Elke supporter krijgt een persoonlijk bedankje en een plek in de Hall of Founders. We zijn je er eentje schuldig. 🖤",
+    "secure": "Veilig via Ko-fi · PayPal of kaart · elk bedrag",
+    "wall": "Hall of Founders",
+    "wallThanks": "Aan deze mensen hebben we een schuld die we nooit zullen ophouden af te lossen. Zij houden Bleeding Debts 316 in leven:"
+  },
+  "dom": {
+    "chip1": "Waar kan ik luisteren?",
+    "chip2": "Volgende show?",
+    "chip3": "Hoe boek ik de band?",
+    "chip4": "Wie zit er in de band?",
+    "askBand": "Vraag de band via het contactformulier",
+    "open": "Vraag het Mr. D.O.M.",
+    "title": "Mr. D.O.M., de apenassistent van de band",
+    "greeting": "Oeh oeh! Ik ben Mr. D.O.M. 🐒 Vraag me alles over Bleeding Debts 316: nummers, video's, shows, merch of boekingen.",
+    "placeholder": "Typ je vraag…",
+    "send": "Versturen",
+    "close": "Sluiten",
+    "note": "Mr. D.O.M. is een aap met een computer: een AI-helper die fouten kan maken. Deel geen persoonlijke gegevens. Gebruik voor boekingen het contactformulier.",
+    "error": "Mijn bananentelefoon verbrak de verbinding. Probeer het opnieuw of gebruik het contactformulier."
+  },
+  "news": {
+    "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee gasten, geen label, geen budget, elke dag. Je hoort het hier als eerste.",
+    "empty": "Nog geen nieuws. De eerste post komt binnenkort.",
+    "share": "Delen",
+    "copied": "Link gekopieerd"
+  },
+  "story": {
+    "title": "Twee gasten. Eén missie.",
+    "p1": "Eerlijke zware muziek over geloof, twijfel en genade.",
+    "p2": "Gemaakt na onze dagbaan, zonder label en zonder groot budget.",
+    "p3": "Gratis te horen voor iedereen: geen betaalmuur, geen algoritme dat bepaalt wat je krijgt.",
+    "listen": "Nu luisteren",
+    "write": "Schrijf de band"
+  },
+  "faith": {
+    "title": "Geloof & vrijheid",
+    "text": "Wij zijn christenen die metal maken. Onze nummers dragen hoop, genade en het recht om hardop te twijfelen. Elke stem is hier welkom; we spreken door de muziek, niet door politiek.",
+    "link": "Ons verhaal",
+    "verse": "Vers van de dag",
+    "thought": "Gedachte van de dag"
+  },
+  "launch": {
+    "soon": "Binnenkort",
+    "out": "Nu uit",
+    "notify": "Houd me op de hoogte",
+    "open": "Nu luisteren / bekijken",
+    "days": "d",
+    "hours": "u",
+    "minutes": "min",
+    "calendar": "Aan agenda toevoegen"
+  },
+  "app": {
+    "install": "Installeer de app",
+    "ios": "Op iPhone: tik op Delen en daarna \"Zet op beginscherm\".",
+    "done": "App geïnstalleerd ✓"
+  },
+  "weather": {
+    "title": "Mr. D.O.M.'s doemvoorspelling",
+    "cond": {
+      "clear": "Heldere lucht",
+      "cloudy": "Bewolkt",
+      "fog": "Mist",
+      "rain": "Regen",
+      "snow": "Sneeuw",
+      "storm": "Onweer"
+    },
+    "joke": {
+      "clear": "Zonneschijn gedetecteerd. Het einde van de wereld is tot nader order uitgesteld.",
+      "cloudy": "Grijze luchten, grijze stemming. Perfecte omstandigheden om een breakdown-riff te schrijven.",
+      "fog": "Zicht laag, mysterie hoog. De doem is daarbuiten ergens, waarschijnlijk verdwaald in de mist.",
+      "rain": "De hele dag regen. De apocalyps blijft binnen om thee te drinken.",
+      "snow": "Het sneeuwt. Zelfs het einde der dagen heeft een warme sjaal nodig.",
+      "storm": "Donder en bliksem: de natuur doet een soundcheck. Blijf binnen en zet hem harder."
+    },
+    "locate": "Mijn locatie gebruiken"
+  },
+  "community": {
+    "name": "The Debt Collectors",
+    "headline": "De eerste bandcommunity die je meeneemt op de echte bandreis. We halen mijlpalen samen, en iedereen krijgt een beloning.",
+    "join": "Word lid van de community",
+    "milestones": "Mijlpalen die we samen halen",
+    "reward": "Beloning voor iedereen",
+    "unlocked": "Ontgrendeld"
+  },
+  "collab": {
+    "lead": "Echte, rauwe, door mensen gemaakte kunst voor een wereld die ernaar snakt. We bouwen het samen: artiesten, partners en fans. Iedereen groeit.",
+    "aT": "Artiesten & makers",
+    "aX": "Maak je eerlijke muziek, film, kunst of teksten met een vergelijkbaar hart? Laten we samenwerken: features, remixes, gedeelde shows, cross-promotie. We delen publiek, niet alleen podia.",
+    "pT": "Partners & ondersteuners",
+    "pX": "Labels, zalen, festivals, media, merken of investeerders die willen dat door mensen gemaakte muziek een toekomst heeft: help ons promoten, produceren of touren. Waarden eerst: geloof, eerlijkheid, geen politiek.",
+    "cT": "Muziek die teruggeeft",
+    "cX": "Naarmate de community groeit, gaat een deel van de inkomsten naar kinderen en moeders in nood en naar mensen met een beperking, via een geregistreerde liefdadigheidspartner, met open verslagen voor elke euro. Goede doelen: we horen graag van jullie.",
+    "fT": "Begin een gesprek",
+    "type": "Ik ben…",
+    "tA": "Een artiest of maker",
+    "tP": "Een partner of supporter",
+    "tC": "Een goed doel",
+    "name": "Je naam",
+    "email": "Je e-mail (alleen om te antwoorden)",
+    "link": "Een link naar je werk (optioneel)",
+    "msg": "Je bericht",
+    "send": "Versturen",
+    "sent": "Bedankt! We lezen elk bericht en antwoorden persoonlijk.",
+    "error": "Er ging iets mis. Probeer het zo meteen opnieuw.",
+    "rejected": "Houd het respectvol en laat links uit het bericht (gebruik het linkveld).",
+    "note": "We gebruiken je gegevens alleen om je te antwoorden en verwijderen ze als het gesprek voorbij is."
+  }
+}

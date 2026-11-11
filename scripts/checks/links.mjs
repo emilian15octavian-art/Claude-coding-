@@ -2,7 +2,7 @@
 // and every #anchor must exist on the target page.
 import fs from 'node:fs';
 import path from 'node:path';
-import { dist, fileFor, htmlFiles, requireDist, result, root, urlOf } from './lib.mjs';
+import { dist, fileFor, htmlFiles, langs, requireDist, result, root, urlOf } from './lib.mjs';
 
 const r = result('links', 'Links: no broken internal links, anchors or images');
 requireDist(r);
@@ -40,6 +40,6 @@ r.note(`${checked} internal links and images checked.`);
   for (const [lang, slug] of Object.entries(map)) {
     if (!fs.existsSync(path.join(dist, lang, slug, 'index.html'))) r.error(`QR code: /qr sends ${lang} visitors to /${lang}/${slug}/, which does not exist`, 'Update LINKS_SLUG in worker/index.js to match src/i18n/routes.ts.');
   }
-  if (Object.keys(map).length < 8) r.error('QR code: LINKS_SLUG in worker/index.js is missing languages', 'List all 8 languages.');
+  if (Object.keys(map).length < langs.length) r.error('QR code: LINKS_SLUG in worker/index.js is missing languages', 'List every language.');
 }
 r.finish();
