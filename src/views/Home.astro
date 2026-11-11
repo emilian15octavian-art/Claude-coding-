@@ -64,6 +64,15 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </div>
   </section>
 
+  <nav class="quickjump container" aria-label="Quick links">
+    <a href="#music">🎵 {t(lang, 'pages.music.nav')}</a>
+    <a href="#videos">🎬 {t(lang, 'pages.videos.nav')}</a>
+    <a href="#faith">✝️ {t(lang, 'faith.title')}</a>
+    <a href="#community">🤝 {t(lang, 'community.join')}</a>
+    <a href="#support">🖤 {t(lang, 'support.wall')}</a>
+  </nav>
+
+  <span id="community" class="anchor" aria-hidden="true"></span>
   <Community lang={lang} />
   <LaunchCard lang={lang} />
 
@@ -82,7 +91,30 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </div>
   </section>
 
-  <section class="section container" aria-labelledby="latest">
+  <section id="faith" class="section container faith" aria-labelledby="faith-title">
+    <h2 id="faith-title">✝️ {t(lang, 'faith.title')}</h2>
+    <p>{t(lang, 'faith.text')}</p>
+    <div class="daily" data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
+        <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-verse-ref>{verses[0][0]}</p>
+      </figure>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
+        <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
+      </figure>
+      <figure class="daily-card" lang="en">
+        <figcaption class="daily-label" lang={lang}>🎙️ {t(lang, 'faith.voice')}</figcaption>
+        <blockquote><p data-voice-text>{voices[0][1]}</p></blockquote>
+        <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>
+      </figure>
+    </div>
+    <p><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
+  </section>
+
+  <section id="music" class="section container" aria-labelledby="latest">
     <div class="section-head">
       <h2 id="latest"><span class="box">{t(lang, 'home.latestRelease').split(' ')[0]}</span> {t(lang, 'home.latestRelease').split(' ').slice(1).join(' ')}</h2>
       {latest && <a class="btn btn-small" href={path('music', lang)}>{t(lang, 'home.allMusic')} <Icon name="arrow" size={18} /></a>}
@@ -91,7 +123,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   </section>
 
   {videos.length > 0 && (
-    <section class="section container" aria-labelledby="latest-video">
+    <section id="videos" class="section container" aria-labelledby="latest-video">
       <div class="section-head">
         <h2 id="latest-video">{t(lang, 'pages.videos.heading')}</h2>
         <a class="btn btn-small" href={path('videos', lang)}>{t(lang, 'home.seeAll')} <Icon name="arrow" size={18} /></a>
@@ -184,30 +216,9 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 
   <FanWall lang={lang} />
 
-  <section class="section container faith" aria-labelledby="faith-title">
-    <h2 id="faith-title">✝️ {t(lang, 'faith.title')}</h2>
-    <p>{t(lang, 'faith.text')}</p>
-    <div class="daily" data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
-      <figure class="daily-card" lang="en">
-        <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
-        <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
-        <p class="muted daily-ref" data-verse-ref>{verses[0][0]}</p>
-      </figure>
-      <figure class="daily-card" lang="en">
-        <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
-        <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
-        <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
-      </figure>
-      <figure class="daily-card" lang="en">
-        <figcaption class="daily-label" lang={lang}>🎙️ {t(lang, 'faith.voice')}</figcaption>
-        <blockquote><p data-voice-text>{voices[0][1]}</p></blockquote>
-        <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>
-      </figure>
-    </div>
-    <p><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
-  </section>
   <DoomForecast lang={lang} />
 
+  <span id="support" class="anchor" aria-hidden="true"></span>
   <SupportBox lang={lang} wrap />
 
   <section class="section container" aria-labelledby="nl-title">
