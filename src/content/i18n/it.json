@@ -183,7 +183,8 @@
     "about": "Il brano",
     "moreSongs": "Altri brani",
     "songPage": "Apri la pagina del brano",
-    "by": "di"
+    "by": "di",
+    "lyrics": "Testo"
   },
   "videos": {
     "play": "Riproduci il video: {title}",

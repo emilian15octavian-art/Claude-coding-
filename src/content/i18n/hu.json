@@ -183,7 +183,8 @@
     "about": "A dalról",
     "moreSongs": "Több dal",
     "songPage": "Dal oldalának megnyitása",
-    "by": "előadó:"
+    "by": "előadó:",
+    "lyrics": "Dalszöveg"
   },
   "videos": {
     "play": "Videó lejátszása: {title}",

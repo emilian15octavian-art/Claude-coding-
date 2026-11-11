@@ -183,7 +183,8 @@
     "about": "Sobre la canción",
     "moreSongs": "Más canciones",
     "songPage": "Abrir la página de la canción",
-    "by": "de"
+    "by": "de",
+    "lyrics": "Letra"
   },
   "videos": {
     "play": "Reproducir vídeo: {title}",

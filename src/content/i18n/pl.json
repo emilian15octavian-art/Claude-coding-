@@ -183,7 +183,8 @@
     "about": "O utworze",
     "moreSongs": "Więcej utworów",
     "songPage": "Otwórz stronę utworu",
-    "by": "autorstwa"
+    "by": "autorstwa",
+    "lyrics": "Tekst"
   },
   "videos": {
     "play": "Odtwórz wideo: {title}",

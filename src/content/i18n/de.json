@@ -183,7 +183,8 @@
     "about": "Über den Song",
     "moreSongs": "Mehr Songs",
     "songPage": "Songseite öffnen",
-    "by": "von"
+    "by": "von",
+    "lyrics": "Songtext"
   },
   "videos": {
     "play": "Video abspielen: {title}",

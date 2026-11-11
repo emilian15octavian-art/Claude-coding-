@@ -183,7 +183,8 @@
     "about": "Over het nummer",
     "moreSongs": "Meer nummers",
     "songPage": "Open de nummerpagina",
-    "by": "van"
+    "by": "van",
+    "lyrics": "Songtekst"
   },
   "videos": {
     "play": "Video afspelen: {title}",

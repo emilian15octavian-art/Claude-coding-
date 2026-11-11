@@ -128,6 +128,8 @@ const releases = defineCollection({
     /** One or two punchy sentences (also the Google description of the song page). */
     hook: localized.optional(),
     description: localized.optional(),
+    /** Full song lyrics (original language), shown in a panel on the song page. Line breaks are kept. */
+    lyrics: z.string().optional(),
     hashtags: z.array(z.string().regex(/^#\w+$/, 'Hashtags start with # and have no spaces')).default([]),
     tracks: z.array(z.object({
       title: z.string().min(1),

@@ -68,6 +68,15 @@ if (video) schema.push({
       </div>
     </section>
   )}
+
+  {d.lyrics && (
+    <section class="container section-s" aria-labelledby="lyrics-h">
+      <details class="lyrics narrow-l">
+        <summary id="lyrics-h">📜 {t(lang, 'music.lyrics')}</summary>
+        <p class="lyrics-body" dir="auto">{d.lyrics}</p>
+      </details>
+    </section>
+  )}
   {others.length > 0 && (
     <section class="container section" aria-labelledby="more-songs">
       <h2 id="more-songs" class="mh">{t(lang, 'music.moreSongs')}</h2>

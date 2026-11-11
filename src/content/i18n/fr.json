@@ -183,7 +183,8 @@
     "about": "À propos du morceau",
     "moreSongs": "Autres morceaux",
     "songPage": "Ouvrir la page du morceau",
-    "by": "par"
+    "by": "par",
+    "lyrics": "Paroles"
   },
   "videos": {
     "play": "Lire la vidéo : {title}",

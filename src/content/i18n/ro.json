@@ -183,7 +183,8 @@
     "about": "Despre piesă",
     "moreSongs": "Alte piese",
     "songPage": "Deschide pagina piesei",
-    "by": "de"
+    "by": "de",
+    "lyrics": "Versuri"
   },
   "videos": {
     "play": "Redă videoclipul: {title}",
