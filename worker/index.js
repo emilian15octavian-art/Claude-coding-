@@ -16,7 +16,7 @@ const VERIFY = {
 
 // Tried in order: if Cloudflare retires or limits one model, the next one answers.
 const MODELS = ['@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.1-8b-instruct', '@cf/meta/llama-3.2-3b-instruct', '@cf/mistral/mistral-7b-instruct-v0.1'];
-const LANGS = { en: 'English', fr: 'French', ro: 'Romanian', it: 'Italian', es: 'Spanish', ar: 'Arabic', ru: 'Russian', el: 'Greek' };
+const LANGS = { en: 'English', fr: 'French', ro: 'Romanian', it: 'Italian', es: 'Spanish', de: 'German', nl: 'Dutch', pl: 'Polish', hu: 'Hungarian', ar: 'Arabic', ru: 'Russian', bg: 'Bulgarian', sr: 'Serbian', el: 'Greek' };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },

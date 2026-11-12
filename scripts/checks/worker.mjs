@@ -177,10 +177,25 @@ await t('bot team', async () => {
   const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e), health, runChecks, force: true, deps: { wall, fans, qrRedirect: index.qrRedirect } });
   ok(out.spent <= BUDGET, `A bot shift spent ${out.spent} requests (budget ${BUDGET})`);
   ok(out.results.courier, 'The Courier (publishing) was skipped in a full shift');
+  if (out.results.domLab) {
+    const q = await e.WALL.get('dom-quality', 'json');
+    ok(Array.isArray(q) && typeof q[0]?.score === 'number', 'The Dom Lab does not record a daily quality score');
+    ok(!/^Error/.test(out.results.domLab.summary), `The Dom Lab crashed: ${out.results.domLab.summary}`);
+  }
   const crashed = Object.entries(out.results).filter(([, v]) => /^Error|Paused/.test(v.summary)).map(([k]) => k);
   ok(!crashed.length, `Bots crashed: ${crashed.join(', ')}`);
   ok(out.results.tester?.ok !== false, `The Tester bot found broken features: ${out.results.tester?.summary}`);
   r.note(`Bot shift: ${Object.keys(out.results).length}/${TEAM.length} bots ran, ${out.spent}/${BUDGET} requests.`);
+});
+
+await t('dom lab', async () => {
+  const e = env();
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'domLab').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e) });
+  ok(out.results.domLab && !/^Error|Paused/.test(out.results.domLab.summary), `The Dom Lab crashed: ${out.results.domLab?.summary}`);
+  const q = await e.WALL.get('dom-quality', 'json');
+  ok(Array.isArray(q) && typeof q[0]?.score === 'number', 'The Dom Lab does not record a daily quality score');
+  if (q[0].score < 85) ok(((await e.WALL.get('hive-tasks', 'json')) ?? []).some((x) => x.by === 'domLab'), 'A weak Mr. D.O.M. score did not file an improvement job');
 });
 
 await t('purifier', async () => {

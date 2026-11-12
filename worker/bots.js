@@ -96,6 +96,62 @@ const QUESTIONS = [
   { lang: 'fr', q: 'Comment réserver le groupe pour un festival ?' }, { lang: 'es', q: '¿Quiénes son los miembros?' },
   { lang: 'it', q: 'Avete del merch?' }, { lang: 'ru', q: 'Где посмотреть ваши клипы?' },
 ];
+// 🧪 Dom Lab (daily): simulates Mr. D.O.M. against a battery of real visitor questions (mixing fixed ones with
+// what fans actually asked), scores each answer on modern assistant standards, tracks the daily quality, and when
+// something is weak it files a safe improvement job for the hive. Keeps Mr. D.O.M. sharp and up to date on autopilot.
+const DOM_BATTERY = [
+  { lang: 'en', q: 'Where can I listen to your music?', want: 'link' },
+  { lang: 'en', q: 'How do I support the band?', want: 'founders' },
+  { lang: 'ro', q: 'Când apare următorul videoclip?', want: 'link' },
+  { lang: 'fr', q: 'Comment réserver le groupe pour un festival ?', want: 'link' },
+  { lang: 'es', q: '¿Quiénes están en la banda?', want: 'members' },
+  { lang: 'de', q: 'Wo kann ich euch hören?', want: 'link' },
+  { lang: 'it', q: 'Siete su Spotify?', want: 'nospotify' },
+  { lang: 'ru', q: 'Где посмотреть ваши клипы?', want: 'link' },
+];
+const domLab = async (env, domChat, origin) => {
+  if (!domChat) return { ok: true, summary: 'Skipped (no Mr. D.O.M.)' };
+  const day = Math.floor(Date.now() / 864e5);
+  // Mix fixed questions with up to 2 real ones fans recently asked, so testing follows real demand
+  const asked = ((await env.WALL.get('dom-unknown', 'json')) ?? []).slice(0, 2).map((x) => ({ lang: x.lang || 'en', q: x.q, want: 'any' }));
+  const picks = [0, 1, 2, 3].map((i) => DOM_BATTERY[(day * 4 + i) % DOM_BATTERY.length]).concat(asked);
+  let good = 0; const notes = [];
+  for (const { lang, q, want } of picks) {
+    try {
+      const r = await domChat(new Request(`${origin}/api/dom`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }) }));
+      const reply = String((await r.json()).reply ?? '');
+      const words = reply.split(/\s+/).filter(Boolean).length;
+      const problems = [];
+      if (!reply) problems.push('no answer');
+      if (/open\.spotify\.com/i.test(reply)) problems.push('Spotify link');
+      if (/\]\(|\*\*/.test(reply)) problems.push('markdown');
+      if (words > 110) problems.push('too long');
+      // Modern-assistant standard: an answer should guide somewhere (a path) unless it is a pure info question
+      const hasPath = /\/[a-z]{2}\//.test(reply) || /ko-fi|soundcloud|youtube/i.test(reply);
+      if (want === 'link' && !hasPath) problems.push('no guiding link');
+      if (want === 'founders' && !/founder|ko-?fi/i.test(reply)) problems.push('missed founders/Ko-fi');
+      if (want === 'nospotify' && !/soundcloud|youtube/i.test(reply)) problems.push('did not redirect from Spotify');
+      if (!problems.length) good++; else notes.push(`${lang} "${q.slice(0, 30)}": ${problems.join(', ')}`);
+    } catch { notes.push(`${lang}: error`); }
+  }
+  const score = Math.round((good / picks.length) * 100);
+  // Keep a short rolling history of the daily score (trend on the admin page)
+  const hist = ((await env.WALL.get('dom-quality', 'json')) ?? []);
+  hist.unshift({ date: new Date().toISOString(), score, tested: picks.length });
+  await env.WALL.put('dom-quality', JSON.stringify(hist.slice(0, 30)));
+  // Self-improvement: if the score dips, file ONE safe hive job to sharpen a weak area (drafts only, band approves)
+  if (score < 85 && notes.length) {
+    const tasks = (await env.WALL.get('hive-tasks', 'json')) ?? [];
+    const key = `domlab-${day}`;
+    if (!tasks.some((t) => t.id === key)) {
+      tasks.push({ id: key, prompt: `Mr. D.O.M. scored ${score}% in today's test. Weak points: ${notes.slice(0, 4).join(' | ')}. Suggest ONE concrete improvement to his Playbook or a better short canned answer for the weakest case, keeping his voice (funny monkey, warm, max 70 words, always guide to one page, never invent facts, never Spotify). Output the suggested wording only.`, lang: 'en', status: 'pending', date: new Date().toISOString(), by: 'domLab' });
+      await env.WALL.put('hive-tasks', JSON.stringify(tasks.slice(-60)));
+    }
+  }
+  const avg = hist.length ? Math.round(hist.reduce((a, b) => a + b.score, 0) / hist.length) : score;
+  return { ok: score >= 85, summary: `Mr. D.O.M. quality ${score}% today (${good}/${picks.length} clean, ${avg}% avg)${notes.length ? ` · improving: ${notes[0]}` : ' · on standard'}` };
+};
+
 const examiner = async (domChat, origin) => {
   if (!domChat) return { ok: true, summary: 'Skipped' };
   const week = Math.floor(Date.now() / 6048e5);
@@ -962,7 +1018,7 @@ export const BUDGET = 40;
 export const TEAM = [
   // name, cooldown (hours), cost (requests), touches other websites?
   ['doctor', 24, 15, false], ['linkKeeper', 168, 15, true], ['scout', 720, 4, true], ['herald', 8, 2, true],
-  ['guard', 8, 0, false], ['sweeper', 8, 5, false], ['janitor', 24, 0, false], ['examiner', 168, 3, false],
+  ['guard', 8, 0, false], ['sweeper', 8, 5, false], ['janitor', 24, 0, false], ['examiner', 168, 3, false], ['domLab', 24, 6, false],
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
@@ -982,7 +1038,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     linkKeeper: () => (runChecks ? runChecks(env, origin, { links: true }).then((r) => ({ ok: r.status !== 'problems', summary: `Profile links: ${r.links} working` })) : { ok: true, summary: 'Skipped' }),
     scout: () => scout(health), herald: () => herald(env, asset, health, origin), guard: () => guard(env, ids),
     sweeper: () => sweeper(env, ids, results.sweeper?.date ?? '1970'), janitor: () => janitor(env, ids),
-    examiner: () => examiner(domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
+    examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
