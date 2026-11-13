@@ -338,7 +338,7 @@
   $('kit-copy-long').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('kit-long').textContent); $('kit-copy-long').textContent = '✓ Copied'; } catch { /* */ } });
 
   // ---------- 🔑 keys box ----------
-  const KEY_EXTRA = { bsky: 'Bluesky handle (only if it changed), e.g. bleedingdebts316.bsky.social', telegram: 'Channel, e.g. @bleedingdebts316' };
+  const KEY_EXTRA = { bsky: 'Bluesky handle (only if it changed), e.g. bleedingdebts316.bsky.social', telegram: 'Channel, e.g. @bleedingdebts316', groq: 'Model (optional, leave empty for the default)', gemini: 'Model (optional, leave empty for the default)', openrouter: 'Model (optional, leave empty for the default)', deepseek: 'Model (optional, leave empty for the default)', grok: 'Model (optional, leave empty for the default)' };
   const keysShow = (d) => {
     const names = { meta: 'Facebook/Instagram', threads: 'Threads', bsky: 'Bluesky', telegram: 'Telegram', discord: 'Discord' };
     $('key-have').textContent = Object.entries(d.have || {}).filter(([k]) => names[k]).map(([k, v]) => `${names[k]}: ${v}`).join(' · ');
@@ -353,6 +353,37 @@
     $('key-msg').textContent = d.status || `❌ ${d.error || 'Could not save'}`; keysShow(d);
   });
   document.getElementById('keys-box').addEventListener('toggle', async (ev) => { if (ev.target.open) keysShow(await keysCall()); });
+
+  // ---------- 🧠 AI switchboard ----------
+  const aiShow = async () => {
+    const box = $('ai-list'); box.textContent = 'Loading…';
+    try {
+      const d = await (await api('/api/fans/admin/ai-status', { method: 'POST', body: '{}' })).json();
+      box.replaceChildren();
+      for (const p of d.providers || []) {
+        const row = document.createElement('div');
+        const state = !p.connected ? 'not added' : p.resting ? `resting until ${new Date(p.resting).toLocaleString([], { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}` : p.id === d.active ? 'ACTIVE now' : p.percent >= 100 ? 'limit reached today' : 'ready';
+        row.textContent = `${p.id === d.active ? '▶' : p.connected ? '•' : '○'} ${p.name}: ${state}${p.connected ? ` · ${p.percent}% of today's allowance (${p.used}/${p.budget} ${p.unit}) · ${p.calls} calls${p.fails ? `, ${p.fails} failed` : ''}` : ''}`;
+        box.append(row);
+      }
+      if (!(d.providers || []).some((p) => p.connected && p.id !== 'cf')) { const w = document.createElement('div'); w.textContent = '⚠️ No backup AI added yet: when the first one reaches its limit, the bots fall back to their fixed texts until tomorrow.'; box.append(w); }
+    } catch { box.textContent = 'Could not load.'; }
+  };
+  document.getElementById('ai-box').addEventListener('toggle', (ev) => { if (ev.target.open) aiShow(); });
+  let aiHist = [];
+  $('ai-go').addEventListener('click', async () => {
+    const q = $('ai-q').value.trim(); if (!q) return;
+    $('ai-go').disabled = true; $('ai-by').textContent = 'Thinking…';
+    try {
+      const r = await api('/api/fans/admin/ai-ask', { method: 'POST', body: JSON.stringify({ prompt: q, history: aiHist }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.text) { $('ai-by').textContent = `❌ ${d.error || 'No answer'}`; }
+      else { $('ai-a').textContent = d.text; $('ai-by').textContent = `Answered by: ${d.provider}`; aiHist = [...aiHist, { role: 'user', content: q }, { role: 'assistant', content: d.text }].slice(-6); $('ai-q').value = ''; }
+    } catch { $('ai-by').textContent = '❌ Could not reach the AI'; }
+    $('ai-go').disabled = false; aiShow();
+  });
+  $('ai-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ai-a').textContent); $('ai-by').textContent = '✓ Copied'; } catch {} });
+  $('ai-new').addEventListener('click', () => { aiHist = []; $('ai-a').textContent = ''; $('ai-by').textContent = 'New chat started'; });
 
   // ---------- 🔗 one-tap connect ----------
   const connect = async (platform) => {

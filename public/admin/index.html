@@ -58,13 +58,22 @@
       <details id="keys-box"><summary>🔑 Paste a new key (fix or add an account)</summary>
         <p class="small muted">Paste the key here, not in any chat. The hive tests it first; a Facebook/Instagram key is turned into the band Page's permanent key automatically. Saved keys are never shown again.</p>
         <label for="key-plat">Account</label>
-        <select id="key-plat"><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option></select>
+        <select id="key-plat"><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option><option value="groq">🧠 AI backup: Groq API key (free)</option><option value="gemini">🧠 AI backup: Gemini API key (free tier)</option><option value="openrouter">🧠 AI backup: OpenRouter API key (free models)</option><option value="deepseek">🧠 AI backup: DeepSeek API key (paid)</option><option value="grok">🧠 AI backup: Grok (xAI) API key (paid)</option></select>
         <label for="key-val">Key</label><input id="key-val" type="password" autocomplete="new-password" spellcheck="false">
         <label for="key-extra" id="key-extra-l" hidden>Extra</label><input id="key-extra" type="text" hidden>
         <button id="key-save" type="button">Test and save</button>
         <p id="key-msg" class="small" role="status"></p>
         <p id="key-have" class="small muted"></p>
         <p id="key-redirects" class="small muted"></p>
+      </details>
+      <details id="ai-box"><summary>🧠 AI switchboard (auto-switch before a limit)</summary>
+        <p class="small muted">The hive uses the first AI in this list and moves to the next one by itself when today's allowance reaches 80%, or the moment a provider says "limit reached". Add backup AIs in the 🔑 box above.</p>
+        <div id="ai-list" class="small" role="status">Open to load…</div>
+        <label for="ai-q">Ask the AI (captions, hooks, e-mails, ideas, translations)</label>
+        <textarea id="ai-q" rows="3" maxlength="4000" placeholder="e.g. Write 5 hooks for a 15-second clip of the chorus"></textarea>
+        <div class="row"><button id="ai-go" type="button">Ask</button><button id="ai-copy" type="button" class="ghost">📋 Copy answer</button><button id="ai-new" type="button" class="ghost">New chat</button></div>
+        <p id="ai-by" class="small muted" role="status"></p>
+        <pre id="ai-a" class="small" style="white-space:pre-wrap"></pre>
       </details>
       <label for="st-text">Post text</label>
       <textarea id="st-text" rows="4" maxlength="2200" placeholder="What do you want to say? (or tap ✍️ for captions)"></textarea>

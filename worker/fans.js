@@ -323,6 +323,29 @@ export const fans = async (request, env, pathname) => {
       try { return json({ url: await startConnect(env, new URL(request.url).origin, String(body.platform || '')) }); } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
     }
     // 🔑 Keys box: paste a new social key; it is tested (and a Meta key made permanent) before it is saved
+    // 🧠 AI switchboard: today's use per provider, who is active, who is resting
+    if (pathname === '/api/fans/admin/ai-status') {
+      const { makeRouter } = await import('./airouter.js');
+      const r = env.AI?.status ? env.AI : makeRouter(env);
+      return json(await r.status());
+    }
+    // 🧠 Ask the AI straight from the admin page (same switchboard and playbook as the hive)
+    if (pathname === '/api/fans/admin/ai-ask') {
+      const prompt = String(body.prompt || '').trim().slice(0, 4000);
+      if (!prompt) return json({ error: 'Write what you need first' }, 400);
+      if (!env.AI) return json({ error: 'No AI is connected' }, 503);
+      const history = (Array.isArray(body.history) ? body.history : []).slice(-6).filter((m) => ['user', 'assistant'].includes(m?.role)).map((m) => ({ role: m.role, content: String(m.content || '').slice(0, 2000) }));
+      try {
+        const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+          messages: [
+            { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou are the in-house assistant of Bleeding Debts 316 (independent Christian metal duo from Romania: Mr. D.I.P. vocals, RUSH production; no label; free app and site launching 10 December 2026). You help the band with captions, hooks, e-mails, plans, translations and ideas. Be direct and practical. Use only facts you are given; if you do not know something about the band, say so and ask. Never invent numbers, shows, awards or quotes. No Spotify links.` },
+            ...history, { role: 'user', content: prompt },
+          ],
+          max_tokens: 700, temperature: 0.6,
+        });
+        return json({ text: String(out?.response ?? '').trim(), provider: out?.provider || 'cf' });
+      } catch (e) { return json({ error: String(e?.message || e).slice(0, 300) }, 503); }
+    }
     if (pathname === '/api/fans/admin/keys') {
       const { saveKey, KEY_ENV } = await import('./keys.js');
       let status = null, error = null;

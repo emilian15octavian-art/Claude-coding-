@@ -418,5 +418,78 @@ await t('hook rule and knowledge', async () => {
   ok((await playbook(e)).includes('ABSOLUTE HOOK RULE'), 'Writer bots do not receive the Absolute Hook Rule');
 });
 
+await t('AI switchboard', async () => {
+  const { makeRouter, withAI, classify, PROVIDERS } = await import(path.join(root, 'worker/airouter.js'));
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  let groqMode = 'ok';
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); calls.push(u);
+    if (u.includes('api.groq.com')) return groqMode === 'ok' ? Response.json({ choices: [{ message: { content: 'groq says hi' } }] }) : new Response('rate limit reached', { status: 429 });
+    if (u.includes('generativelanguage')) return Response.json({ choices: [{ message: { content: 'gemini says hi' } }] });
+    return Response.json({});
+  };
+  try {
+    const msg = { messages: [{ role: 'user', content: 'hello' }], max_tokens: 20 };
+    ok(classify({ status: 429, message: 'rate limit' }) === 'rate' && classify(new Error('4006: you have used up your daily free allocation')) === 'day' && classify(new Error('boom')) === 'down', 'Limit errors are not told apart');
+
+    // 1) under the limit: Cloudflare answers, nothing leaves the building
+    let e = env(); await e.WALL.put('keys', JSON.stringify({ groq: 'gk', gemini: 'mk' }));
+    let ai = makeRouter(e);
+    let out = await ai.run('@cf/meta/llama-3.1-8b-instruct-fast', msg);
+    ok(out.response.includes('Banana') && !calls.length, 'Under the limit the first provider must answer');
+    await ai.flush();
+    ok((await makeRouter(e).status()).providers.find((p) => p.id === 'cf').calls === 1, 'AI use is not saved between requests');
+
+    // 2) approaching the limit (80%): it switches BEFORE the limit is hit
+    await e.DB.prepare('UPDATE ai_usage SET units = ? WHERE provider = ?').bind(PROVIDERS.cf.budget * 0.81, 'cf').run();
+    ai = makeRouter(e);
+    ok((await ai.status()).active === 'groq', 'At 80% of the allowance the next provider must become active');
+    out = await ai.run('@cf/meta/llama-3.1-8b-instruct-fast', msg);
+    ok(out.response === 'groq says hi' && out.provider === 'groq', 'Approaching the limit does not switch provider');
+
+    // 3) the backup says "limit reached": same request moves on to the next one, and the backup rests
+    groqMode = 'limit';
+    out = await ai.run('@cf/meta/llama-3.1-8b-instruct-fast', msg);
+    ok(out.provider === 'gemini', 'A rate-limited provider is not skipped within the same request');
+    await ai.flush();
+    const st = await makeRouter(e).status();
+    ok(st.providers.find((p) => p.id === 'groq').resting && st.active === 'gemini', 'A rate-limited provider is not rested');
+
+    // 4) Cloudflare's own "daily allocation used" error: switch at once and rest it until tomorrow
+    e = env(); await e.WALL.put('keys', JSON.stringify({ gemini: 'mk' }));
+    e.AI = { run: async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } };
+    ai = makeRouter(e);
+    out = await ai.run('@cf/meta/llama-3.1-8b-instruct-fast', msg);
+    ok(out.provider === 'gemini', 'A daily-limit error does not switch provider');
+    ok(Date.parse((await ai.status()).providers.find((p) => p.id === 'cf').resting) > Date.now() + 60000, 'A provider at its daily limit must rest until tomorrow');
+
+    // 5) safety classifier stays on Cloudflare; no provider left -> a clear error (callers use their fixed texts)
+    e = env(); const n0 = calls.length;
+    ok((await makeRouter(e).run('@cf/meta/llama-guard-3-8b', msg)).response === 'safe' && calls.length === n0, 'The safety model must never be sent to another provider');
+    e.AI = { run: async () => { throw new Error('429 too many requests'); } };
+    let threw = false; try { await makeRouter(e).run('@cf/meta/llama-3.1-8b-instruct-fast', msg); } catch { threw = true; }
+    ok(threw, 'With no provider left the switchboard must fail clearly');
+
+    // 6) wired in: the worker entry, the hive, the key box and the admin page
+    e = env();
+    const wrapped = withAI(e);
+    ok(wrapped.AI.__router && withAI(wrapped) === wrapped, 'withAI must wrap env.AI exactly once');
+    let res = await index.default.fetch(req('/api/fans/admin/ai-status', 'POST', '{}', admin), e);
+    const s2 = await res.json();
+    ok(s2.active === 'cf' && s2.providers.length >= 5, 'The admin page cannot read the AI status');
+    res = await index.default.fetch(req('/api/fans/admin/ai-ask', 'POST', JSON.stringify({ prompt: 'Write a hook' }), admin), e);
+    const a2 = await res.json();
+    ok(a2.text?.includes('Banana') && a2.provider === 'cf', 'The admin page cannot ask the AI');
+    ok((await index.default.fetch(req('/api/fans/admin/ai-ask', 'POST', JSON.stringify({ prompt: 'x' })), e)).status === 401, 'Asking the AI must need the admin key');
+    groqMode = 'ok';
+    res = await index.default.fetch(req('/api/fans/admin/keys', 'POST', JSON.stringify({ platform: 'groq', value: 'gsk_test' }), admin), e);
+    const k = await res.json();
+    ok(k.status?.startsWith('✅ Groq') && (await e.WALL.get('keys', 'json')).groq === 'gsk_test' && !JSON.stringify(k).includes('gsk_test'), 'A backup AI key is not tested and saved (or it leaks)');
+    const src = fs.readFileSync(path.join(root, 'worker/index.js'), 'utf8');
+    ok(/env = withAI\(env\)/.test(src) && /withAI\(await withKeys\(env\)\)/.test(src), 'The switchboard is not wired into every request and the hive shift');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

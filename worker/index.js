@@ -1,4 +1,5 @@
 import { withKeys } from './keys.js';
+import { withAI } from './airouter.js';
 // Cloudflare Worker in front of the static site. It only runs for the paths listed in
 // wrangler.jsonc → assets.run_worker_first; everything else is served straight from dist/.
 //  - /google…html : Google's verification file (Cloudflare would otherwise redirect "/file.html" → "/file")
@@ -146,7 +147,13 @@ export const qrRedirect = (request) => {
 };
 
 export default {
-  async fetch(request, env) {
+  // Every AI call goes through the switchboard (airouter.js); its counters are saved once the answer is on its way.
+  async fetch(request, env, ctx) {
+    env = withAI(env);
+    try { return await this.handle(request, env); }
+    finally { if (env.AI?.flush) { const f = env.AI.flush(); if (ctx?.waitUntil) ctx.waitUntil(f); else await f; } }
+  },
+  async handle(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith('/api/fans/admin/') || pathname.startsWith('/api/wall/admin/')) env = await withKeys(env); // keys saved in the admin 🔑 box
     if (VERIFY[pathname]) {
@@ -162,12 +169,13 @@ export default {
   // The bot team (bots.js): Cloudflare wakes it every 8 hours; each bot runs only when its cooldown is over,
   // within a fixed request budget per shift.
   async scheduled(_event, env, ctx) {
-    env = await withKeys(env);
+    env = withAI(await withKeys(env));
     const origin = 'https://claude-coding.bleedingdebts316.workers.dev';
     ctx.waitUntil((async () => {
       let health = {};
       try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }
-      await runBots(env, origin, { domChat: (req) => domChat(req, env), health, runChecks, deps: { wall, fans, qrRedirect } });
+      try { await runBots(env, origin, { domChat: (req) => domChat(req, env), health, runChecks, deps: { wall, fans, qrRedirect } }); }
+      finally { await env.AI?.flush?.(); }
     })());
   },
 };

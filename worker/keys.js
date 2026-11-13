@@ -2,8 +2,9 @@
 // PERMANENT Page key when the app ID/secret are available, and keeps it in KV "keys" (never shown again, never sent
 // to visitors, not in backups). Keys saved here take priority over the Cloudflare secrets of the same name.
 import { cleanToken } from './threads.js';
+import { AI_KEY_SLOTS, testAIKey } from './airouter.js';
 
-export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG' };
+export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', ...AI_KEY_SLOTS };
 
 // Returns env with the saved keys filled in (bindings are kept as they are)
 export const withKeys = async (env) => {
@@ -47,6 +48,13 @@ export const saveKey = async (env, platform, value, extra = '') => {
     if (!discordConnected(test)) throw new Error('That is not a Discord webhook link (https://discord.com/api/webhooks/…)');
     const i = await discordInfo(test);
     saved.discord = v; status = `✅ Discord webhook “${i.name}”`;
+  } else if (AI_KEY_SLOTS[platform]) {
+    // 🧠 AI provider key (Groq, Gemini, OpenRouter, DeepSeek, Grok): one tiny test question, then saved.
+    const k = v.replace(/\s+/g, '');
+    const model = extra.trim() || undefined;
+    status = await testAIKey(platform, k, model);
+    saved[platform] = k;
+    if (model) { const c = (await env.WALL.get('ai-config', 'json')) ?? {}; c.model = { ...(c.model || {}), [platform]: model }; await env.WALL.put('ai-config', JSON.stringify(c)); }
   } else if (platform === 'metaLoginConfig') {
     const c = v.replace(/[^0-9]/g, '');
     if (!/^\d{8,25}$/.test(c)) throw new Error(`That does not look like a Login Configuration ID (digits only): got ${c.length} characters`);
