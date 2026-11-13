@@ -11,7 +11,8 @@
 <body>
 <main class="wrap">
   <h1>🎬 Clipper Studio</h1>
-  <p class="muted">Drop one video and get many short clips — with the <b>best moments found for you</b>, a <b>vertical 9:16 reframe</b>, and <b>captions burned in</b>. It all runs <b>in your browser</b>: nothing is uploaded, it is free, and it works offline after the first load.</p>
+  <p class="muted">Drop one long video. Get the <b>best moments ranked with a score</b>, cut to <b>vertical 9:16</b>, with <b>word-by-word captions</b>, a hook, post text and one-tap scheduling. It runs <b>in your browser</b>: the video is not uploaded, and it is free.</p>
+  <ol class="steps" aria-label="Steps"><li id="st1" class="on">1 Video</li><li id="st2">2 Pick moments</li><li id="st3">3 Style</li><li id="st4">4 Clips</li></ol>
 
   <section class="card">
     <label id="drop" class="drop">
@@ -20,63 +21,123 @@
     </label>
     <video id="preview" controls playsinline hidden></video>
     <p id="meta" class="muted" role="status"></p>
-    <p id="sizewarn" class="small" style="color:#ffb3b3" hidden></p>
+    <p id="sizewarn" class="small warn" hidden></p>
   </section>
 
   <section id="opts" class="card" hidden>
-    <h2>1 · Find the clips</h2>
-    <div class="row"><label><input type="radio" name="mode" value="hooks" checked> <b>Find the best moments</b> — the loudest, most dynamic parts (great for music: drops, choruses, screams)</label></div>
-    <div class="row"><label><input type="radio" name="mode" value="even"> <b>Evenly</b> — one clip every few seconds across the whole video</label></div>
+    <h2>Find the clips</h2>
+    <div class="row"><label><input type="radio" name="mode" value="hooks" checked> <span><b>Best moments</b> — ranked by energy, hook strength and movement (drops, choruses, screams, first lines)</span></label></div>
+    <div class="row"><label><input type="radio" name="mode" value="even"> <span><b>Evenly</b> — one clip every few seconds across the whole video</span></label></div>
     <div class="grid">
-      <label>Clip length (seconds)<input id="len" type="number" min="3" max="90" value="20"></label>
-      <label>How many clips<input id="max" type="number" min="1" max="200" value="15"></label>
+      <label>Clip length
+        <select id="len">
+          <option value="auto">Auto (ends on a natural pause)</option>
+          <option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20" selected>20 seconds</option>
+          <option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option>
+        </select>
+      </label>
+      <label>How many clips<input id="max" type="number" min="1" max="100" value="10"></label>
     </div>
+    <button id="analyze" type="button">Find the moments</button>
+  </section>
 
-    <h2>2 · Make it for a platform</h2>
+  <section id="pick" class="card" hidden>
+    <h2>Pick the moments <span id="picked" class="chip"></span></h2>
+    <p class="small muted">Best first. The score is an estimate from the sound: how loud the part is, how hard its first 3 seconds hit, and how much it moves. Play a moment, nudge its start, untick what you don't want.</p>
+    <div id="moments" class="moments"></div>
+  </section>
+
+  <section id="style" class="card" hidden>
+    <h2>Style</h2>
     <div class="grid">
       <label>Export for
         <select id="platform">
-          <option value="reel" selected>Reels / TikTok / Shorts — 9:16 full screen</option>
-          <option value="feed">Instagram feed — 4:5 tall</option>
-          <option value="square">Square — 1:1 (feed, LinkedIn)</option>
-          <option value="wide">Landscape — 16:9 (X, YouTube, Facebook)</option>
+          <option value="reel" selected>Reels / TikTok / Shorts — 9:16</option>
+          <option value="feed">Instagram feed — 4:5</option>
+          <option value="square">Square — 1:1</option>
+          <option value="wide">Landscape — 16:9</option>
         </select>
       </label>
-      <label>Template
-        <select id="template">
-          <option value="auto" selected>✨ Recommended for me</option>
-          <option value="bold">Bold hook + captions</option>
-          <option value="captions">Captions only (clean)</option>
-          <option value="lyric">Lyric spotlight (music)</option>
-          <option value="minimal">Minimal (just the clip)</option>
+      <label>Framing
+        <select id="fit">
+          <option value="auto" selected>Smart crop (follows the face where the phone supports it)</option>
+          <option value="center">Crop — centre</option>
+          <option value="left">Crop — left side</option>
+          <option value="right">Crop — right side</option>
+          <option value="blur">Whole picture on a blurred background</option>
+        </select>
+      </label>
+      <label>Quality
+        <select id="quality">
+          <option value="720">720p — fast, small files (best on a phone)</option>
+          <option value="1080">1080p — sharpest, slower</option>
         </select>
       </label>
     </div>
-    <p id="tpl-note" class="small muted"></p>
-    <label class="row"><input id="punch" type="checkbox" checked> <b>Beat punch + progress bar</b> (subtle zoom on the beat, a retention bar people wait to see fill)</label>
 
-    <h2>3 · Captions &amp; hook</h2>
-    <label class="row"><input id="cap" type="checkbox"> <b>Auto-captions</b> — transcribe the words and burn them in (runs locally; first time downloads a small speech model)</label>
-    <label class="caplang" hidden>Spoken language
-      <select id="caplang"><option value="auto">Detect</option><option value="en">English</option><option value="ro">Română</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option></select>
+    <h2>Captions</h2>
+    <div class="grid">
+      <label>Caption style
+        <select id="capstyle">
+          <option value="off">No captions</option>
+          <option value="karaoke" selected>Karaoke — each word lights up</option>
+          <option value="box">Box — the spoken word in a red box</option>
+          <option value="pop">Pop — one big word at a time</option>
+          <option value="clean">Clean — plain lines on a dark band</option>
+          <option value="lyric">Lyric — big centred lines (music)</option>
+        </select>
+      </label>
+      <label class="caplang">Spoken language
+        <select id="caplang"><option value="auto">Detect</option><option value="en">English</option><option value="ro">Română</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="es">Español</option><option value="nl">Nederlands</option><option value="pl">Polski</option><option value="hu">Magyar</option></select>
+      </label>
+      <label>Caption position
+        <select id="cappos"><option value="low" selected>Lower third (safe from app buttons)</option><option value="mid">Middle</option></select>
+      </label>
+    </div>
+    <canvas id="capdemo" width="540" height="150" role="img" aria-label="Caption style preview"></canvas>
+
+    <h2>Hook &amp; extras</h2>
+    <label class="row col">Hook text on top of every clip (optional)
+      <input id="hook" type="text" maxlength="60" list="hooks" placeholder="e.g. You think Christian music is soft. Wait.">
+      <datalist id="hooks">
+        <option value="You think Christian music is soft. Wait."></option><option value="Two guys. No label. Listen."></option><option value="Ever screamed a prayer? We wrote one."></option>
+        <option value="If church felt too quiet, listen to this."></option><option value="Metalheads who pray, this one's for you."></option><option value="Wait for the drop."></option><option value="The lyric everyone misses."></option>
+        <option value="Christian metal sounds like this now."></option><option value="Romania, two guys, one riff."></option>
+      </datalist>
     </label>
-    <label class="row">Hook text on top of every clip (optional)<input id="hook" type="text" maxlength="60" placeholder="e.g. Two guys. No label. Listen."></label>
-    <p class="small muted">Tip: the launch banner "10 DEC" and your link are best added per platform in the caption text when you post. The clip itself stays clean and reusable.</p>
+    <label class="row"><input id="punch" type="checkbox" checked> <b>Slow zoom</b> (keeps the picture moving)</label>
+    <label class="row"><input id="bar" type="checkbox" checked> <b>Progress bar</b> (people stay to see it fill)</label>
 
     <button id="go" type="button">Make clips</button>
-    <p class="small muted">First run unpacks the video engine once (~10 MB, from this site), plus a speech model (~40 MB) only if captions are on. After that it is instant.</p>
+    <p class="small muted">The first run unpacks the video engine once (~10 MB, from this site), plus a speech model (~40 MB) only if captions are on.</p>
   </section>
 
   <section id="progress" class="card" hidden>
     <h2 id="phase">Working…</h2>
     <div class="bar"><div id="fill"></div></div>
-    <p id="plog" class="small muted"></p>
+    <p id="plog" class="small muted" role="status"></p>
     <button id="cancel" type="button" class="ghost">Stop</button>
   </section>
 
   <section id="results" class="card" hidden>
     <h2><span id="count">0</span> clips ready</h2>
-    <p class="small muted">Download any clip, or send it to the Studio to schedule it across your socials. Clips are sorted best-first.</p>
+    <div class="sched">
+      <b>Schedule to your socials</b>
+      <div class="plats">
+        <label><input type="checkbox" class="plat" value="bluesky" checked> Bluesky</label>
+        <label><input type="checkbox" class="plat" value="facebook" checked> Facebook</label>
+        <label><input type="checkbox" class="plat" value="instagram" checked> Instagram</label>
+        <label><input type="checkbox" class="plat" value="threads"> Threads</label>
+        <label><input type="checkbox" class="plat" value="telegram"> Telegram</label>
+        <label><input type="checkbox" class="plat" value="discord"> Discord</label>
+      </div>
+      <div class="grid">
+        <label>First post<input id="when" type="datetime-local"></label>
+        <label>Then one every<select id="every"><option value="1" selected>day</option><option value="2">2 days</option><option value="3">3 days</option><option value="7">week</option></select></label>
+      </div>
+      <div class="btns"><button id="schedall" type="button">📅 Schedule all</button><button id="zip" type="button" class="ghost">⬇ Download all (.zip)</button></div>
+      <p id="schedlog" class="small muted" role="status"></p>
+    </div>
     <div id="grid" class="clips"></div>
   </section>
 

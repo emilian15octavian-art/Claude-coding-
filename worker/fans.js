@@ -66,6 +66,26 @@ export const thankYou = async (env, { name, message, amount, currency }) => {
   } catch { return fallback; }
 };
 
+// 🎬 Clipper: post text for one clip, from what is said in it. Text only, for the band to read and edit before it goes out.
+export const clipCopy = async (env, o) => {
+  const said = String(o.said || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  const hook = String(o.hook || '').trim().slice(0, 80);
+  const tags = '#christianmetal #metal #newmusic #bleedingdebts316 #faith #indiemusic';
+  const fallback = `${hook || (said ? `"${said.split(' ').slice(0, 14).join(' ')}"` : 'Two guys, day jobs, no label. This is what it sounds like.')}\n\nBleeding Debts 316 · Christian metal from Romania.\nOur free app goes live 10 December — link in bio.\n\n${tags}`;
+  if (!env.AI) return { text: fallback, ai: false };
+  try {
+    const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
+      messages: [
+        { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n` + 'You write the post text for one short vertical video clip by Bleeding Debts 316 (independent Christian metal duo from Romania: Mr. D.I.P. vocals, RUSH production; no label; free app and site launch 10 December 2026). Output ONLY the post text, no preface, no quotes around it. Shape: line 1 is a scroll-stopping hook of at most 10 words; then 1 or 2 short honest sentences in first person plural; then one call to action ("link in bio" or a question to answer in comments); then a last line with 5 to 7 lowercase hashtags. Use only facts given here. No invented numbers, awards, shows or quotes. No links. No Spotify. No emojis except at most one. Under 420 characters before the hashtags.' },
+        { role: 'user', content: `Platform: ${String(o.platform || 'reel').slice(0, 20)}. Clip length: ${Number(o.seconds) || 20}s. Hook shown on the video: ${hook || '(none)'}. Words heard in the clip (may be sung, may contain mistakes): ${said || '(instrumental, no clear words)'}` },
+      ],
+      max_tokens: 260, temperature: 0.7,
+    });
+    const t = String(out?.response ?? '').trim().replace(/^["“]|["”]$/g, '');
+    return t.length > 60 && !/spotify|https?:\/\//i.test(t) ? { text: t.slice(0, 2000), ai: true } : { text: fallback, ai: false };
+  } catch { return { text: fallback, ai: false }; }
+};
+
 const weatherCache = new Map();
 // ✍️ Outreach / reply writer (on demand). Drafts only: the band reads, edits and sends from their own e-mail.
 // 🤝 Closer kit: a call/DM script for a HUMAN to use (Hormozi's CLOSER framework + honest objection answers).
@@ -251,6 +271,7 @@ export const fans = async (request, env, pathname) => {
     }
     let body = {};
     if (method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
+    if (pathname === '/api/fans/admin/clip-copy') return json(await clipCopy(env, body));
     if (pathname === '/api/fans/admin/founders') return json({ founders: await founders(env), kofiReady: !!env.KOFI_TOKEN });
     if (pathname === '/api/fans/admin/founders/sent') {
       const list = await founders(env);
