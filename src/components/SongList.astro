@@ -1,0 +1,104 @@
+---
+/**
+ * Compact playlist of songs: thumbnail (a still from the song's video when there is one, else the cover),
+ * the title once, one play button, and the description behind "Show description".
+ * Play loads the SoundCloud player under the row only after the tap (nothing from SoundCloud before that),
+ * and starting another song removes the previous player, so two songs never play at once.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { pick, t } from '../i18n/t';
+import { formatDuration } from '../lib/format';
+import { getVideos } from '../lib/data';
+import Icon from './Icon.astro';
+interface Props { lang: Locale; releases: CollectionEntry<'releases'>[]; headingLevel?: 'h2' | 'h3'; eager?: boolean }
+const { lang, releases, headingLevel: H = 'h3', eager = false } = Astro.props;
+const videos = await getVideos();
+const stillFor = (id: string) => videos.find((v) => v.data.song === id && v.data.thumbnail)?.data.thumbnail;
+const player = (url: string) => `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23e5383b&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
+---
+<ol class="songs" role="list" data-songs>
+  {releases.map((r, i) => {
+    const d = r.data, still = stillFor(r.id), desc = d.description ? pick(lang, d.description) : '';
+    const soundcloud = d.soundcloudEmbed || d.links.soundcloud;
+    const dur = d.tracks.length === 1 && d.tracks[0].duration ? formatDuration(d.tracks[0].duration) : '';
+    return (
+      <li class="song" id={r.id}>
+        <div class="row">
+          <Image src={still ?? d.cover} alt="" width={144} height={144} densities={[1, 2]} fit="cover" position="center" loading={eager && i < 2 ? 'eager' : 'lazy'} class="thumb" />
+          <div class="name">
+            <H class="title" translate="no"><a href={`${path('music', lang)}${r.id}/`}>{d.title}</a></H>
+            {dur && <span class="muted dur ltr">{dur}</span>}
+          </div>
+          {soundcloud && (
+            <button type="button" class="play" data-play={player(soundcloud)} data-title={d.title} aria-label={t(lang, 'music.playSong', { title: d.title })}>
+              <Icon name="play" size={22} />
+            </button>
+          )}
+        </div>
+        {desc && (
+          <div class="more">
+            <button type="button" class="toggle" aria-expanded="false" aria-controls={`desc-${r.id}`} data-show={t(lang, 'music.showDescription')} data-hide={t(lang, 'music.hideDescription')}>{t(lang, 'music.showDescription')}</button>
+            <div id={`desc-${r.id}`} class="desc" hidden dir="auto" lang={d.description?.[lang] ? undefined : 'en'}>
+              {desc.split(/\n{2,}/).map((p) => <p>{p}</p>)}
+            </div>
+          </div>
+        )}
+        <div class="player" data-player hidden></div>
+      </li>
+    );
+  })}
+</ol>
+
+<style>
+  .songs { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .song { border-block-end: 1px solid var(--border); padding-block: var(--space-xs); }
+  .song:first-child { border-block-start: 1px solid var(--border); }
+  .row { display: grid; grid-template-columns: 4.5rem 1fr auto; align-items: center; gap: var(--space-s); }
+  .thumb { inline-size: 4.5rem; block-size: 4.5rem; object-fit: cover; border-radius: calc(var(--radius) * 0.75); background: var(--surface-2); }
+  .name { display: grid; gap: 0.1rem; min-inline-size: 0; }
+  .title { font-size: var(--step-1); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
+  .title a { color: inherit; text-decoration: none; }
+  .title a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .dur { font-size: var(--step--1); }
+  .play { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); cursor: pointer; }
+  .play:hover { filter: brightness(1.1); }
+  .play[aria-pressed='true'] { background: var(--accent); }
+  .more { padding-inline-start: calc(4.5rem + var(--space-s)); }
+  .toggle { min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--step--1); font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .toggle:hover { color: var(--text); }
+  .desc[hidden], .player[hidden] { display: none; }
+  .desc { display: grid; gap: var(--space-xs); padding-block-end: var(--space-xs); max-inline-size: 62ch; }
+  .player { margin-block-start: var(--space-xs); block-size: 166px; border-radius: var(--radius); overflow: hidden; background: var(--surface-2); }
+  .player :global(iframe) { inline-size: 100%; block-size: 100%; border: 0; display: block; }
+  @media (max-width: 30rem) { .more { padding-inline-start: 0; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-songs]').forEach((list) => {
+    list.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement;
+      const toggle = target.closest<HTMLButtonElement>('.toggle');
+      if (toggle) {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? toggle.dataset.hide! : toggle.dataset.show!;
+        document.getElementById(toggle.getAttribute('aria-controls')!)!.hidden = !open;
+        return;
+      }
+      const btn = target.closest<HTMLButtonElement>('.play');
+      if (!btn) return;
+      const song = btn.closest('.song')!, box = song.querySelector<HTMLElement>('[data-player]')!;
+      const playing = btn.getAttribute('aria-pressed') === 'true';
+      // only one song at a time, on the whole page: removing an iframe stops its sound
+      document.querySelectorAll<HTMLElement>('[data-songs] [data-player]').forEach((p) => { p.replaceChildren(); p.hidden = true; });
+      document.querySelectorAll('[data-songs] .play[aria-pressed]').forEach((b) => b.removeAttribute('aria-pressed'));
+      if (playing) return;
+      const f = document.createElement('iframe');
+      f.src = btn.dataset.play!; f.title = btn.dataset.title!; f.allow = 'autoplay; encrypted-media'; f.loading = 'eager';
+      box.append(f); box.hidden = false; btn.setAttribute('aria-pressed', 'true');
+    });
+  });
+</script>

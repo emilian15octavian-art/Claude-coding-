@@ -163,7 +163,8 @@
     "allShows": "Tous les concerts",
     "allMusic": "Toute la musique",
     "newsletterTitle": "Soyez les premiers informés",
-    "newsletterText": "Nouvelle musique, annonces de concerts et nouveau merch. Quelques e-mails par an, jamais de spam."
+    "newsletterText": "Nouvelle musique, annonces de concerts et nouveau merch. Quelques e-mails par an, jamais de spam.",
+    "newsletterShort": "Newsletter"
   },
   "music": {
     "noSpotify": "🐒 Vous nous cherchez sur Spotify ? Mr. D.O.M. a fouillé toutes les caisses de bananes du bâtiment. Nous n'y sommes pas. Pas perdus, juste allergiques. Ce sera SoundCloud et YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Autres morceaux",
     "songPage": "Ouvrir la page du morceau",
     "by": "par",
-    "lyrics": "Paroles"
+    "lyrics": "Paroles",
+    "playSong": "Écouter {title}",
+    "showDescription": "Afficher la description",
+    "hideDescription": "Masquer la description",
+    "allPlatforms": "Toutes les plateformes sur Linktree"
   },
   "videos": {
     "play": "Lire la vidéo : {title}",
     "noVideos": "Les vidéos arrivent bientôt.",
     "latest": "Derniers clips et reels",
-    "latestIntro": "Les vidéos les plus récentes du groupe et de nos réseaux."
+    "latestIntro": "Les vidéos les plus récentes du groupe et de nos réseaux.",
+    "tapNote": "Les vidéos se lancent depuis YouTube après votre clic."
   },
   "shows": {
     "upcoming": "Prochains concerts",

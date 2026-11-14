@@ -163,7 +163,8 @@
     "allShows": "Todos los conciertos",
     "allMusic": "Toda la música",
     "newsletterTitle": "Entérate el primero",
-    "newsletterText": "Música nueva, anuncios de conciertos y nuevo merch. Pocos correos al año, nunca spam."
+    "newsletterText": "Música nueva, anuncios de conciertos y nuevo merch. Pocos correos al año, nunca spam.",
+    "newsletterShort": "Boletín"
   },
   "music": {
     "noSpotify": "🐒 ¿Nos buscas en Spotify? Mr. D.O.M. revolvió todas las cajas de plátanos del edificio. No estamos allí. No perdidos, solo alérgicos. Toca SoundCloud y YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Más canciones",
     "songPage": "Abrir la página de la canción",
     "by": "de",
-    "lyrics": "Letra"
+    "lyrics": "Letra",
+    "playSong": "Escuchar {title}",
+    "showDescription": "Mostrar descripción",
+    "hideDescription": "Ocultar descripción",
+    "allPlatforms": "Todas las plataformas en Linktree"
   },
   "videos": {
     "play": "Reproducir vídeo: {title}",
     "noVideos": "Los vídeos llegarán pronto.",
     "latest": "Últimos clips y reels",
-    "latestIntro": "Los vídeos más recientes de la banda y de nuestras redes."
+    "latestIntro": "Los vídeos más recientes de la banda y de nuestras redes.",
+    "tapNote": "Los vídeos se cargan desde YouTube al tocar."
   },
   "shows": {
     "upcoming": "Próximos conciertos",

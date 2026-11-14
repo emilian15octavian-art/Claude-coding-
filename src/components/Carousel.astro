@@ -2,7 +2,7 @@
 /**
  * Auto-sliding row (photos, songs, videos, news, socials) that respects every visitor:
  * - swipe / scroll with the finger or mouse (CSS scroll snap), Previous / Next buttons;
- * - moves by itself every few seconds only while it is on screen, and stops when the visitor
+ * - never moves by itself unless a row passes `interval`; if it does, only while on screen, and stops when the visitor
  *   hovers, touches, focuses or presses Pause (WCAG 2.2.2 Pause, Stop, Hide);
  * - never moves for people who asked their device to reduce motion;
  * - works right-to-left (Arabic).
@@ -11,13 +11,13 @@ import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
 import Icon from './Icon.astro';
 interface Props { lang: Locale; label: string; interval?: number; variant?: 'wide' | 'square' | 'small' }
-const { lang, label, interval = 5000, variant = 'square' } = Astro.props;
+const { lang, label, interval = 0, variant = 'square' } = Astro.props; // 0 = never moves by itself (the default)
 ---
 <div class={`carousel ${variant}`} data-carousel data-interval={interval}>
   <ul class="track" role="list" data-track tabindex="-1"><slot /></ul>
   <div class="controls">
     <button type="button" class="ctl" data-prev><Icon name="chevronLeft" size={20} /><span class="visually-hidden">{t(lang, 'carousel.prev')}</span></button>
-    <button type="button" class="ctl" data-toggle aria-pressed="false" data-label-pause={t(lang, 'carousel.pause')} data-label-play={t(lang, 'carousel.play')}>
+    <button type="button" class="ctl" data-toggle hidden={interval <= 0} aria-pressed="false" data-label-pause={t(lang, 'carousel.pause')} data-label-play={t(lang, 'carousel.play')}>
       <span aria-hidden="true" data-toggle-icon>❚❚</span><span class="visually-hidden" data-toggle-text>{t(lang, 'carousel.pause')}</span>
     </button>
     <button type="button" class="ctl" data-next><Icon name="chevronRight" size={20} /><span class="visually-hidden">{t(lang, 'carousel.next')}</span></button>
@@ -49,9 +49,9 @@ const { lang, label, interval = 5000, variant = 'square' } = Astro.props;
     const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
     const toggleText = root.querySelector<HTMLElement>('[data-toggle-text]')!;
     const toggleIcon = root.querySelector<HTMLElement>('[data-toggle-icon]')!;
-    const interval = Number(root.dataset.interval) || 5000;
+    const interval = Number(root.dataset.interval) || 0;
     const rtl = getComputedStyle(root).direction === 'rtl';
-    let stopped = reduce; // stopped by the visitor (Pause) or by "reduce motion"
+    let stopped = reduce || interval <= 0; // stopped by the visitor (Pause), by "reduce motion", or a row that never auto-moves
     let held = false; // paused for a moment while hovered / touched / focused
     let visible = false;
     let timer: number | undefined;

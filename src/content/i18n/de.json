@@ -163,7 +163,8 @@
     "allShows": "Alle Konzerte",
     "allMusic": "Alle Musik",
     "newsletterTitle": "Erfahr es zuerst",
-    "newsletterText": "Neue Musik, Konzertankündigungen und Merch-Drops. Ein paar E-Mails im Jahr, niemals Spam."
+    "newsletterText": "Neue Musik, Konzertankündigungen und Merch-Drops. Ein paar E-Mails im Jahr, niemals Spam.",
+    "newsletterShort": "Newsletter"
   },
   "music": {
     "noSpotify": "🐒 Suchst du uns auf Spotify? Mr. D.O.M. hat jede Bananenkiste im Haus durchsucht. Wir sind nicht da. Nicht verloren, nur allergisch. Dann eben SoundCloud und YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Mehr Songs",
     "songPage": "Songseite öffnen",
     "by": "von",
-    "lyrics": "Songtext"
+    "lyrics": "Songtext",
+    "playSong": "{title} abspielen",
+    "showDescription": "Beschreibung anzeigen",
+    "hideDescription": "Beschreibung ausblenden",
+    "allPlatforms": "Alle Plattformen auf Linktree"
   },
   "videos": {
     "play": "Video abspielen: {title}",
     "noVideos": "Videos kommen bald.",
     "latest": "Neueste Clips und Reels",
-    "latestIntro": "Frische Videos von der Band und aus unseren sozialen Netzwerken."
+    "latestIntro": "Frische Videos von der Band und aus unseren sozialen Netzwerken.",
+    "tapNote": "Videos starten erst nach dem Antippen von YouTube."
   },
   "shows": {
     "upcoming": "Kommende Konzerte",

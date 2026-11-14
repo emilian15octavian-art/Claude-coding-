@@ -115,6 +115,8 @@ const members = defineCollection({
     photo: image().optional(),
     photoAlt: localized.optional(),
     bio: localized.optional(),
+    /** The member's own Instagram profile (full https link). Shown as @handle under the name. */
+    instagram: z.string().url().regex(/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._]+\/?$/).optional(),
   }),
 });
 

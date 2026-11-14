@@ -37,6 +37,7 @@
     "check:lint": "node scripts/checks/lint.mjs",
     "check:fuzz": "node --no-warnings scripts/checks/fuzz.mjs",
     "check:admin": "node --no-warnings scripts/checks/admin.mjs",
+    "check:music": "node scripts/checks/music.mjs",
     "check:runtime": "node --no-warnings scripts/checks/runtime.mjs",
     "test:clipper": "node scripts/tools/clipper-e2e.mjs"
   },

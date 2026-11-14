@@ -163,7 +163,8 @@
     "allShows": "Alle shows",
     "allMusic": "Alle muziek",
     "newsletterTitle": "Hoor het als eerste",
-    "newsletterText": "Nieuwe muziek, showaankondigingen en merch-drops. Een paar e-mails per jaar, nooit spam."
+    "newsletterText": "Nieuwe muziek, showaankondigingen en merch-drops. Een paar e-mails per jaar, nooit spam.",
+    "newsletterShort": "Nieuwsbrief"
   },
   "music": {
     "noSpotify": "🐒 Zoek je ons op Spotify? Mr. D.O.M. heeft elke bananenkist in het gebouw doorzocht. We staan er niet op. Niet kwijt, gewoon allergisch. Dan maar SoundCloud en YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Meer nummers",
     "songPage": "Open de nummerpagina",
     "by": "van",
-    "lyrics": "Songtekst"
+    "lyrics": "Songtekst",
+    "playSong": "{title} afspelen",
+    "showDescription": "Beschrijving tonen",
+    "hideDescription": "Beschrijving verbergen",
+    "allPlatforms": "Alle platforms op Linktree"
   },
   "videos": {
     "play": "Video afspelen: {title}",
     "noVideos": "Video's komen binnenkort.",
     "latest": "Nieuwste clips en reels",
-    "latestIntro": "Verse video's van de band en onze socials."
+    "latestIntro": "Verse video's van de band en onze socials.",
+    "tapNote": "Video's laden pas van YouTube als je tikt."
   },
   "shows": {
     "upcoming": "Komende shows",

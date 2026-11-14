@@ -83,7 +83,7 @@ const schema = items.map((p) => ({
 </Base>
 
 <style>
-  .gallery { list-style: none; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .gallery { list-style: none; padding: 0; display: grid; gap: var(--space-m); grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   .sessions ul { list-style: none; padding: 0; margin: 0 0 var(--space-l); display: flex; flex-wrap: wrap; gap: var(--space-xs); }
   .chip { display: inline-flex; align-items: center; gap: 0.4em; min-block-size: 44px; padding: 0 1em; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; }
   .chip:hover { background: rgb(128 128 128 / 0.15); }
@@ -91,10 +91,22 @@ const schema = items.map((p) => ({
   .session h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5em; margin-block-end: var(--space-s); }
   .count { font-size: var(--step--1); font-weight: normal; }
   figure { display: grid; gap: var(--space-xs); }
-  .gallery a { display: block; border-radius: var(--radius); overflow: hidden; }
+  .gallery a { position: relative; display: block; border-radius: var(--radius); overflow: hidden; } /* relative: keeps the hidden screen-reader label inside the row */
   .gallery :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 30%; transition: scale 0.4s var(--ease); }
   .gallery a:hover :global(img) { scale: 1.03; }
   figcaption { font-size: var(--step--1); }
+  /* phones and small tablets: each photo session is one swipeable row (the next photo peeks in), instead of
+     a column of full-width photos; wider screens keep the grid, where everything is visible at once */
+  @media (max-width: 47.99rem) {
+    .gallery { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(78%, 18rem); gap: var(--space-s);
+      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-block-end: 0.5rem; }
+    .gallery > li { scroll-snap-align: start; }
+    .gallery :global(img) { aspect-ratio: 4 / 5; }
+    .session { margin-block-end: var(--space-l); }
+    .session h2 { font-size: var(--step-1); }
+    .sessions ul { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-block-end: var(--space-m); }
+    .chip { white-space: nowrap; }
+  }
   .lightbox { inline-size: 100vw; block-size: 100dvh; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / 0.94); color: #fff; }
   .lightbox::backdrop { background: rgb(0 0 0 / 0.8); }
   .lb-inner { display: grid; grid-template-rows: auto 1fr auto; block-size: 100%; padding: var(--space-m); gap: var(--space-s); }

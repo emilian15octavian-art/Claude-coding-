@@ -163,7 +163,8 @@
     "allShows": "Összes koncert",
     "allMusic": "Összes zene",
     "newsletterTitle": "Halld elsőként",
-    "newsletterText": "Új zene, koncertbejelentések és merch-megjelenések. Évi néhány e-mail, soha nem spam."
+    "newsletterText": "Új zene, koncertbejelentések és merch-megjelenések. Évi néhány e-mail, soha nem spam.",
+    "newsletterShort": "Hírlevél"
   },
   "music": {
     "noSpotify": "🐒 A Spotify-on keresel minket? Mr. D.O.M. átkutatott minden banánosládát az épületben. Nem vagyunk ott. Nem vesztünk el, csak allergiásak vagyunk. Marad a SoundCloud és a YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Több dal",
     "songPage": "Dal oldalának megnyitása",
     "by": "előadó:",
-    "lyrics": "Dalszöveg"
+    "lyrics": "Dalszöveg",
+    "playSong": "{title} lejátszása",
+    "showDescription": "Leírás megjelenítése",
+    "hideDescription": "Leírás elrejtése",
+    "allPlatforms": "Minden platform a Linktree-n"
   },
   "videos": {
     "play": "Videó lejátszása: {title}",
     "noVideos": "A videók hamarosan érkeznek.",
     "latest": "Legújabb klipek és reelek",
-    "latestIntro": "Friss videók a zenekartól és a közösségi oldalainkról."
+    "latestIntro": "Friss videók a zenekartól és a közösségi oldalainkról.",
+    "tapNote": "A videók csak koppintás után töltődnek be a YouTube-ról."
   },
   "shows": {
     "upcoming": "Közelgő koncertek",

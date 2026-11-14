@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
@@ -48,6 +49,7 @@ const withPhoto = members.filter((m) => m.data.photo);
           <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" />
           <div class="card-body">
             {isPlaceholder(m.data.name) ? <h3>{pick(lang, m.data.role)}</h3> : <><h3 translate="no">{m.data.name}</h3><p class="muted">{pick(lang, m.data.role)}</p></>}
+            {m.data.instagram && <a class="ig ltr" href={m.data.instagram} rel="noopener noreferrer" translate="no"><Icon name="instagram" size={16} />@{m.data.instagram.replace(/\/$/, '').split('/').pop()}</a>}
             {m.data.bio && <p>{pick(lang, m.data.bio)}</p>}
           </div>
         </li>
@@ -65,5 +67,7 @@ const withPhoto = members.filter((m) => m.data.photo);
   .creed p { font-size: var(--step-2); font-weight: 900; line-height: 1.25; max-inline-size: 40ch; }
   .mh { font-size: var(--step-2); margin-block-end: var(--space-m); }
   .members { --min: 15rem; list-style: none; padding: 0; }
+  .ig { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 44px; font-size: var(--step--1); font-weight: 700; color: var(--text-muted); }
+  .ig:hover { color: var(--text); }
   .m-img, .m-img :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 </style>

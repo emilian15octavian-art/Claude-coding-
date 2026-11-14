@@ -212,7 +212,18 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 
 /* Quick-jump chips under the hero: reach any feature in one tap, no long scrolling. */
 .quickjump { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-block: var(--space-s, 1rem); }
-.quickjump a { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border, #333); color: var(--text); text-decoration: none; font-weight: 700; font-size: var(--step--1, 0.9rem); white-space: nowrap; }
+.quickjump a { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 44px; padding: 0.45rem 0.9rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border, #333); color: var(--text); text-decoration: none; font-weight: 700; font-size: var(--step--1, 0.9rem); white-space: nowrap; }
+/* phones: one swipeable row of shortcuts instead of three wrapped rows */
+@media (max-width: 47.99rem) {
+  .quickjump { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-block: 0.15rem; }
+  .quickjump::-webkit-scrollbar { display: none; }
+  /* calmer type and spacing on small screens: less scrolling, same readability and touch targets */
+  h1 { font-size: var(--step-3); }
+  h2 { font-size: var(--step-2); }
+  .section { padding-block: var(--space-xl); }
+  .section-head { margin-block-end: var(--space-s); gap: var(--space-s); }
+  .page-head { padding-block: var(--space-l) var(--space-s); }
+}
 .quickjump a:hover, .quickjump a:focus-visible { background: var(--accent, #e5383b); color: #fff; border-color: transparent; }
 /* Anchor targets clear the sticky header when jumped to. */
 .anchor { display: block; block-size: 0; scroll-margin-block-start: 5rem; }

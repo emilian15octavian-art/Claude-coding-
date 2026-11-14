@@ -163,7 +163,8 @@
     "allShows": "Toate concertele",
     "allMusic": "Toată muzica",
     "newsletterTitle": "Află primul",
-    "newsletterText": "Muzică nouă, anunțuri de concerte și merch nou. Câteva e-mailuri pe an, niciodată spam."
+    "newsletterText": "Muzică nouă, anunțuri de concerte și merch nou. Câteva e-mailuri pe an, niciodată spam.",
+    "newsletterShort": "Newsletter"
   },
   "music": {
     "noSpotify": "🐒 Ne cauți pe Spotify? Mr. D.O.M. a scotocit toate lăzile cu banane din clădire. Nu suntem acolo. Nu ne-am pierdut, suntem doar alergici. Rămâne SoundCloud și YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Alte piese",
     "songPage": "Deschide pagina piesei",
     "by": "de",
-    "lyrics": "Versuri"
+    "lyrics": "Versuri",
+    "playSong": "Ascultă {title}",
+    "showDescription": "Arată descrierea",
+    "hideDescription": "Ascunde descrierea",
+    "allPlatforms": "Toate platformele pe Linktree"
   },
   "videos": {
     "play": "Redă videoclipul: {title}",
     "noVideos": "Videoclipurile vin în curând.",
     "latest": "Cele mai noi clipuri și reels",
-    "latestIntro": "Videoclipuri proaspete de la trupă și de pe rețelele noastre."
+    "latestIntro": "Videoclipuri proaspete de la trupă și de pe rețelele noastre.",
+    "tapNote": "Videoclipurile pornesc de pe YouTube după ce apeși."
   },
   "shows": {
     "upcoming": "Concerte viitoare",

@@ -163,7 +163,8 @@
     "allShows": "All shows",
     "allMusic": "All music",
     "newsletterTitle": "Hear it first",
-    "newsletterText": "New music, show announcements and merch drops. A few emails a year, never spam."
+    "newsletterText": "New music, show announcements and merch drops. A few emails a year, never spam.",
+    "newsletterShort": "Newsletter"
   },
   "music": {
     "noSpotify": "🐒 Looking for us on Spotify? Mr. D.O.M. searched every banana crate in the building. We are not there. Not lost, just allergic. SoundCloud and YouTube it is.",
@@ -184,13 +185,18 @@
     "moreSongs": "More songs",
     "songPage": "Open the song page",
     "by": "by",
-    "lyrics": "Lyrics"
+    "lyrics": "Lyrics",
+    "playSong": "Play {title}",
+    "showDescription": "Show description",
+    "hideDescription": "Hide description",
+    "allPlatforms": "All platforms on Linktree"
   },
   "videos": {
     "play": "Play video: {title}",
     "noVideos": "Videos are coming soon.",
     "latest": "Latest clips and reels",
-    "latestIntro": "Fresh videos from the band and our socials."
+    "latestIntro": "Fresh videos from the band and our socials.",
+    "tapNote": "Videos play from YouTube after you tap."
   },
   "shows": {
     "upcoming": "Upcoming shows",

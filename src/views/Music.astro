@@ -2,15 +2,15 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import ReleaseCard from '../components/ReleaseCard.astro';
+import SongList from '../components/SongList.astro';
 import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
-import { getReleases } from '../lib/data';
+import { getBand, getReleases } from '../lib/data';
 import { releaseNode } from '../lib/schema';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const site = Astro.site!.toString().replace(/\/$/, '');
-const releases = await getReleases();
+const [releases, band] = await Promise.all([getReleases(), getBand()]);
 const schema = await Promise.all(releases.map(async (r) => {
   const img = await getImage({ src: r.data.cover, width: 1200, format: 'jpg' });
   return releaseNode(site, lang, r, `${site}${img.src}`);
@@ -21,10 +21,11 @@ const schema = await Promise.all(releases.map(async (r) => {
   <section class="container section-tight" aria-labelledby="disco">
     <h2 id="disco" class="visually-hidden">{t(lang, 'music.discography')}</h2>
     {releases.length ? (
-      <div class="stack-l list">{releases.map((r, i) => <ReleaseCard lang={lang} release={r} eager={i === 0} />)}</div>
+      <SongList lang={lang} releases={releases} headingLevel="h3" eager />
     ) : <p class="empty">{t(lang, 'music.noReleases')}</p>}
+    {band.profiles.linktree && <p class="more-links"><a href={band.profiles.linktree} rel="noopener noreferrer">{t(lang, 'music.allPlatforms')}</a></p>}
     <p class="no-spotify">{t(lang, 'music.noSpotify')}</p>
   </section>
 </Base>
-<style>.no-spotify { margin-block-start: var(--space-xl); padding: 1rem 1.25rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted); font-style: italic; }
-.list > :global(* + *) { padding-block-start: var(--space-xl); border-block-start: 1px solid var(--border); }</style>
+<style>.more-links { margin-block-start: var(--space-m); font-weight: 700; }
+.no-spotify { margin-block-start: var(--space-s); color: var(--text-muted); font-size: var(--step--1); font-style: italic; max-inline-size: 62ch; }</style>

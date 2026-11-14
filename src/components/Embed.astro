@@ -28,10 +28,7 @@ const { lang, service, src, title, label, thumbnail, thumbnailAlt = '' } = Astro
   )}
   <button type="button" class="play" data-embed-play>
     <span class="play-icon"><Icon name="play" size={28} /></span>
-    <span class="play-text">
-      <span class="play-label">{label}</span>
-      <span class="play-note">{t(lang, 'ui.loadExternal', { service })}</span>
-    </span>
+    <span class="visually-hidden">{label}. {t(lang, 'ui.loadExternal', { service })}</span>
   </button>
 </div>
 
@@ -49,9 +46,6 @@ const { lang, service, src, title, label, thumbnail, thumbnailAlt = '' } = Astro
   }
   .play-icon { display: grid; place-items: center; inline-size: 56px; block-size: 56px; flex: none; border-radius: 999px; background: #fff; color: #000; transition: scale 0.2s var(--ease); }
   .play:hover .play-icon, .play:focus-visible .play-icon { scale: 1.08; box-shadow: 0 0 0 3px #e5383b; }
-  .play-text { display: grid; gap: 0.15rem; }
-  .play-label { font-weight: 800; }
-  .play-note { font-size: var(--step--1); color: #d9d9d9; }
   .embed :global(iframe) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
 </style>
 

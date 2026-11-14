@@ -163,7 +163,8 @@
     "allShows": "Сви концерти",
     "allMusic": "Сва музика",
     "newsletterTitle": "Чуј први",
-    "newsletterText": "Нова музика, најаве концерата и издања мерча. Неколико имејлова годишње, никад спам."
+    "newsletterText": "Нова музика, најаве концерата и издања мерча. Неколико имејлова годишње, никад спам.",
+    "newsletterShort": "Bilten"
   },
   "music": {
     "noSpotify": "🐒 Тражиш нас на Spotify-у? Mr. D.O.M. је претражио сваку гајбу банана у згради. Нисмо тамо. Нисмо изгубљени, само смо алергични. Остаје SoundCloud и YouTube.",
@@ -184,13 +185,18 @@
     "moreSongs": "Још песама",
     "songPage": "Отвори страницу песме",
     "by": "од",
-    "lyrics": "Текст песме"
+    "lyrics": "Текст песме",
+    "playSong": "Pusti {title}",
+    "showDescription": "Prikaži opis",
+    "hideDescription": "Sakrij opis",
+    "allPlatforms": "Sve platforme na Linktree"
   },
   "videos": {
     "play": "Пусти видео: {title}",
     "noVideos": "Видео стиже ускоро.",
     "latest": "Најновији клипови и рилови",
-    "latestIntro": "Свежи снимци од бенда и са наших друштвених мрежа."
+    "latestIntro": "Свежи снимци од бенда и са наших друштвених мрежа.",
+    "tapNote": "Video snimci se učitavaju sa YouTube-a nakon dodira."
   },
   "shows": {
     "upcoming": "Предстојећи концерти",
