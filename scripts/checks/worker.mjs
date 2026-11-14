@@ -355,7 +355,6 @@ await t('studio', async () => {
       return Response.json({ status: 'FINISHED' });
     }
     return graphFetch(u, o);
-    return Response.json({ id: 'X' });
   };
   try {
     let res = await F(e, '/api/fans/admin/meta', 'POST', '{}', admin);

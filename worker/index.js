@@ -44,7 +44,6 @@ const DEFAULTS = [
 /** Answers without AI (used when Workers AI is unavailable or the daily free allowance is used up). */
 export const fallback = (text, lang) => {
   const q = text.toLowerCase();
-  const p = (path) => `/${lang}/${path}`;
   const topics = [
     [/spotify/, `🐒 Spotify? I searched every banana crate in the building. We are not there: not lost, just allergic. Listen on SoundCloud (soundcloud.com/bleedingdebts316) and YouTube instead!`],
     [/song|music|track|listen|soundcloud|pies|muzic|musique|musica|música|песн|музык|τραγούδ|μουσικ|أغني|موسيق/, `🎵 Four singles so far: Killer Maze, InsurREXion (MANIA), Gray Gatz Be and cornucopium. Listen on SoundCloud (soundcloud.com/bleedingdebts316) or on the Music page.`],

@@ -33,7 +33,10 @@
     "check:photos": "node scripts/checks/photos.mjs",
     "check:rules": "node scripts/checks/rules.mjs",
     "check:worker": "node --no-warnings scripts/checks/worker.mjs",
-    "check:clipper": "node scripts/checks/clipper.mjs"
+    "check:clipper": "node scripts/checks/clipper.mjs",
+    "check:lint": "node scripts/checks/lint.mjs",
+    "check:fuzz": "node --no-warnings scripts/checks/fuzz.mjs",
+    "check:admin": "node --no-warnings scripts/checks/admin.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",
@@ -63,6 +66,9 @@
     "@cspell/dict-ru_ru": "^2.3.4",
     "@lhci/cli": "^0.16.0",
     "cspell": "^10.4.0",
+    "eslint": "^9.39.5",
+    "fast-check": "^4.10.2",
+    "globals": "^17.14.0",
     "html-validate": "^11.18.0",
     "playwright": "^1.63.0",
     "qrcode": "^1.5.4",

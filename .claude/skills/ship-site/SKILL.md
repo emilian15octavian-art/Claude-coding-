@@ -5,10 +5,13 @@ description: Check, commit and push a change to the live Bleeding Debts 316 site
 
 # Ship the site
 
-1. Run `npm run check` and read the last lines. It must say `15/15 checks passed` (the number grows when checks are added). If one fails, open `reports/summary.md`, fix the cause, and run it again. Never push on a failing check and never weaken a check to get green.
+1. Run `npm run check` and read the last lines. It must say every check passed (18 at the time of writing). If one fails, open `reports/summary.md`, fix the cause, and run it again. Never push on a failing check and never weaken a check to get green.
 2. `git status --short` and stage only the files that belong to this change.
 3. Commit with a one-line summary of what changed for the band, then the attribution trailer given in the session. No model names in the message.
 4. Push to both remotes: `git push -q gitlab HEAD:main` then `git push -q codeberg HEAD:main`. GitLab is the main repository; Cloudflare builds and deploys from it by itself. GitHub is not used for the live site.
-5. Tell the user it is pushed and that the live site updates a few minutes later. Say "live" only after you have seen it on the live URL.
+5. Confirm it is live before saying so: `curl -sS https://claude-coding.bleedingdebts316.workers.dev/version.json` and compare `commit` with `git rev-parse HEAD`. The deploy takes a few minutes; poll in a background loop (20 s apart, up to 8 minutes), never with a foreground sleep. If the commit does not change, the deploy gate failed: run `npm run check:deploy` locally to see why.
+6. Tell the user what is live. The admin page shows the same version under 🤖 Claude desk.
+
+What the checks are (all open source): ESLint (`check:lint`, undefined names and dead code), fast-check (`check:fuzz`, thousands of random inputs; add a property when you add logic with numbers, times or limits), Playwright against the real worker (`check:admin`, logs in and uses the admin page; add a step when you add an admin feature), plus html-validate, axe, cspell and the worker simulation. If the push is rejected, another session pushed first: `git fetch gitlab main && git rebase gitlab/main`, run the checks again, push.
 
 Work that was done in the old GitHub copy is not live. Bring it over with `git fetch https://github.com/<owner>/<repo>.git main:refs/remotes/gh/main`, then check out only the files of that change, and check that the live side did not change the same files since.

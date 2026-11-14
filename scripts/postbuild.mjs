@@ -95,4 +95,12 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   }
 }
 
+// 6. Version stamp: which commit is live and when it was built. The admin page shows it, the hive's Tester reads it,
+//    and after a push Claude compares it with the pushed commit to know the change is really live.
+{
+  let commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || '';
+  if (!commit) { try { commit = (await import('node:child_process')).execSync('git rev-parse HEAD', { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { commit = ''; } }
+  fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ commit: commit.slice(0, 40), short: commit.slice(0, 7), built: new Date().toISOString() }));
+}
+
 console.log(`postbuild: ${htmlFiles.length} HTML files, ${scriptHashes.size} inline script(s), ${styleHashes.size} inline style(s), CSP ${csp.length} chars`);

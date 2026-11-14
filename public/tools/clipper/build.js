@@ -132,7 +132,10 @@
     const out = [];
     for (const c of chunks) {
       const ws = String(c.text || '').trim().split(/\s+/).filter(Boolean); if (!ws.length) continue;
-      const a = +c.start || 0, b = Math.max(a + 0.2 * ws.length, +c.end || a + 0.4 * ws.length);
+      // times from the speech model can be missing or nonsense: fall back to a sane window (max 30 s per sentence)
+      const fin = (v) => (Number.isFinite(+v) && +v >= 0 && +v < 86400 ? +v : NaN);
+      const a = fin(c.start) || 0, e0 = fin(c.end);
+      const b = Math.min(a + 30, Math.max(a + 0.2 * ws.length, e0 > a ? e0 : a + 0.4 * ws.length));
       const total = ws.reduce((s, w) => s + w.length + 1, 0); let t = a;
       for (const w of ws) { const d = (b - a) * (w.length + 1) / total; out.push({ text: w, start: +t.toFixed(3), end: +(t + d).toFixed(3) }); t += d; }
     }

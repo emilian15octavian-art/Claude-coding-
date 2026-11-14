@@ -101,7 +101,8 @@ export function makeRouter(env) {
         return { response: text, provider: id };
       } catch (e) {
         const kind = classify(e);
-        record(id, kind === 'down' ? 0 : (p.unit === 'neurons' ? neurons(opts.messages, '') : 1), true);
+        // a failed request still used one request of a per-call allowance; Cloudflare bills nothing for an outage
+        record(id, p.unit === 'calls' ? 1 : (kind === 'down' ? 0 : neurons(opts.messages, '')), true);
         // 'day': out until tomorrow (UTC). 'rate': 15 minutes. 'down': 5 minutes after 3 failures today.
         if (kind === 'day') cool(id, nextMidnight()); else if (kind === 'rate') cool(id, Date.now() + 15 * 6e4); else if (u(id).fails >= 3) cool(id, Date.now() + 5 * 6e4);
         tried.push(`${p.name}: ${kind} (${String(e?.message || e).slice(0, 80)})`);

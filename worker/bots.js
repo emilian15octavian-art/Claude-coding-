@@ -469,7 +469,18 @@ const tester = async (env, origin, deps) => {
   const ids = (await env.WALL.get('index', 'json')) ?? [];
   if (ids[0]) await expect('news share page', fans, `/n/${ids[0]}`, async (r) => r.ok && (await r.clone().text()).includes('og:title'));
   if (qrRedirect) { const r = qrRedirect(new Request(`${origin}/qr`, { headers: { 'Accept-Language': 'ro' } })); if (!(r.status === 302 && r.headers.get('Location')?.includes('/ro/'))) fails.push('QR redirect'); }
-  return { ok: !fails.length, summary: fails.length ? `Not working: ${fails.join(', ')}: tell Claude "fix what the bots found"` : 'All live features answered correctly (fan wall, news, videos, launch, founders, milestones, share pages, QR, admin lock)' };
+  // The tools and the admin page: every file they need is really in the deployed site
+  const asset = async (name, path, check = async (r) => r.ok) => { try { const r = await env.ASSETS.fetch(new Request(`${origin}${path}`)); if (!(await check(r))) fails.push(`${name} (${r.status})`); } catch (e) { fails.push(`${name}: ${String(e?.message || e).slice(0, 60)}`); } };
+  if (env.ASSETS) {
+    await asset('version stamp', '/version.json', async (r) => r.ok && !!(await r.clone().json()).built);
+    await asset('admin page', '/admin/', async (r) => r.ok && (await r.clone().text()).includes('cd-list'));
+    await asset('Clipper page', '/tools/clipper/', async (r) => r.ok && (await r.clone().text()).includes('clipper.js'));
+    await asset('Clipper video engine', '/tools/clipper/vendor/ffmpeg-core.wasm.gz');
+  }
+  // The AI switchboard and the Claude desk answer with sane data
+  try { const { makeRouter } = await import('./airouter.js'); const st = await (env.AI?.status ? env.AI : makeRouter(env)).status(); if (!st.providers?.length || st.providers.some((p) => !(p.percent >= 0 && p.percent <= 100))) fails.push('AI switchboard status'); if (!st.active) fails.push('AI switchboard: no provider available right now'); } catch (e) { fails.push(`AI switchboard: ${String(e?.message || e).slice(0, 60)}`); }
+  try { const { deskList, deskAdd } = await import('./desk.js'); if (!Array.isArray(await deskList(env))) fails.push('Claude desk'); else if (fails.length) await deskAdd(env, `The hive's Tester found live features not working: ${fails.join(', ')}. Reproduce, fix and ship.`, 'tester', `tester-${new Date().toISOString().slice(0, 10)}`); } catch (e) { fails.push(`Claude desk: ${String(e?.message || e).slice(0, 60)}`); }
+  return { ok: !fails.length, summary: fails.length ? `Not working: ${fails.join(', ')}. Filed on the 🤖 Claude desk.` : 'All live features answered correctly (fan wall, news, videos, launch, founders, milestones, share pages, QR, admin lock, admin page, Clipper files, AI switchboard, Claude desk, version stamp)' };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1026,7 +1037,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['tester', 24, 0, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];

@@ -468,6 +468,8 @@
       row.append(del); box.append(row);
     }
   };
+  // Which version of the site is live (so a push can be confirmed without guessing)
+  const loadVersion = async () => { try { const v = await (await fetch('/version.json', { cache: 'no-store' })).json(); $('live-ver').textContent = `Live version: ${v.short || '?'} · built ${new Date(v.built).toLocaleString()}`; } catch { $('live-ver').textContent = ''; } };
   $('cd-add').addEventListener('click', async () => { const t = $('cd-text').value.trim(); if (t.length < 6) return; await loadDesk({ add: t }); $('cd-text').value = ''; });
 
   // ---------- 🐝 hive jobs ----------
@@ -598,7 +600,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadStudio(); loadHookRule(); loadKb(); loadOpps();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadHookRule(); loadKb(); loadOpps();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

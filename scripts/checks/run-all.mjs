@@ -22,14 +22,16 @@ const steps = [
   ['spelling', 'Spelling'],
   ['photos', 'Duplicate photos'],
   ['rules', 'Platform rules'],
+  ['lint', 'Code scan'],
   ['worker', 'Live features (simulated)'],
   ['clipper', 'Clipper tool'],
+  ['fuzz', 'Fuzz (random inputs)'],
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],
   ['hreflang', 'hreflang'],
   ['security', 'Security'],
-  ...(deploy ? [] : [['a11y', 'Accessibility'], ['interactive', 'Interactive parts']]),
+  ...(deploy ? [] : [['a11y', 'Accessibility'], ['interactive', 'Interactive parts'], ['admin', 'Admin page (real browser)']]),
   ...(args.includes('--lighthouse') ? [['lighthouse', 'Lighthouse']] : []),
 ];
 const results = [];
