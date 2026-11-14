@@ -401,7 +401,18 @@
     "chip5": "Pokaż mi teledyski",
     "chip6": "Jaki jest najnowszy utwór?",
     "chip7": "Jak mogę wesprzeć zespół?",
-    "chip8": "Jest merch?"
+    "chip8": "Jest merch?",
+    "nudge": {
+      "song": "🎵 Prosto ze studia: {title}. Posłuchasz?",
+      "video": "🎬 Nowy teledysk: {title}. Warto poświęcić dwie minuty, obiecuję.",
+      "explore": "👈 Psst: zakładka z boku otwiera wszystko, co potrafi ta strona.",
+      "newsletter": "✉️ Nowe utwory przed innymi? Newsletter to kilka maili w roku.",
+      "verse": "☦️ Werset dnia czeka na stronie głównej.",
+      "support": "🖤 5 € = godzina więcej w studiu i twoje imię w Hall of Founders.",
+      "joke1": "🍌 Poprosiłem zespół o podwyżkę. Zapłacili riffami. Uczciwie.",
+      "joke2": "🐒 Raz spróbowałem headbangingu. Spadłem z gałęzi. Było warto."
+    },
+    "dismiss": "Zamknij"
   },
   "news": {
     "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.",

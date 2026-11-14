@@ -401,7 +401,18 @@
     "chip5": "Laat de video's zien",
     "chip6": "Wat is het nieuwste nummer?",
     "chip7": "Hoe kan ik de band steunen?",
-    "chip8": "Is er merch?"
+    "chip8": "Is er merch?",
+    "nudge": {
+      "song": "🎵 Vers uit de studio: {title}. Even luisteren?",
+      "video": "🎬 Nieuwe video: {title}. Die twee minuten waard, beloofd.",
+      "explore": "👈 Psst: het tabje aan de zijkant opent alles wat deze site kan.",
+      "newsletter": "✉️ Nieuwe nummers als eerste? De nieuwsbrief is een paar mails per jaar.",
+      "verse": "☦️ Het vers van de dag wacht op de startpagina.",
+      "support": "🖤 €5 = een uur extra studio en je naam in de Hall of Founders.",
+      "joke1": "🍌 Ik vroeg de band om opslag. Betaald in riffs. Eerlijk.",
+      "joke2": "🐒 Ik heb één keer gaan headbangen. Van mijn tak gevallen. Het was het waard."
+    },
+    "dismiss": "Sluiten"
   },
   "news": {
     "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee gasten, geen label, geen budget, elke dag. Je hoort het hier als eerste.",

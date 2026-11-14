@@ -401,7 +401,18 @@
     "chip5": "Muéstrame los vídeos",
     "chip6": "¿Cuál es la canción más nueva?",
     "chip7": "¿Cómo puedo apoyar a la banda?",
-    "chip8": "¿Hay merch?"
+    "chip8": "¿Hay merch?",
+    "nudge": {
+      "song": "🎵 Recién salida del estudio: {title}. ¿La escuchas?",
+      "video": "🎬 Vídeo nuevo: {title}. Valen la pena los dos minutos, prometido.",
+      "explore": "👈 Psst: la pestaña del lateral abre todo lo que sabe hacer la web.",
+      "newsletter": "✉️ ¿Canciones nuevas antes que nadie? El boletín son unos pocos correos al año.",
+      "verse": "☦️ El versículo del día te espera en la página de inicio.",
+      "support": "🖤 5 € = una hora más de estudio y tu nombre en el Hall of Founders.",
+      "joke1": "🍌 Pedí un aumento a la banda. Me pagaron en riffs. Justo.",
+      "joke2": "🐒 Probé el headbanging una vez. Me caí de la rama. Mereció la pena."
+    },
+    "dismiss": "Cerrar"
   },
   "news": {
     "lead": "El ascenso de una banda independiente de Rumanía: dos chicos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",

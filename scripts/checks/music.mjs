@@ -47,10 +47,23 @@ try {
     }
     // feature hub: every tile reachable, anchors exist, Mr. D.O.M. tile opens the chat
     await p.goto('http://localhost:4420/en/', { waitUntil: 'networkidle' });
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector('.site-header')).position) === 'sticky', `home @${w}: the header does not stay on screen`);
+    await p.mouse.wheel(0, 2500); await p.waitForTimeout(400);
+    ok(await p.locator('.site-header').evaluate((h) => h.getBoundingClientRect().top >= -1), `home @${w}: the header disappears when scrolling down`);
+    await p.mouse.wheel(0, -2500); await p.waitForTimeout(200);
+    // the Explore drawer: tab opens it, drag on the tab opens it too, Esc closes
+    await p.click('[data-drawer-tab]');
+    ok(await p.locator('#explore').evaluate((el) => el.matches(':popover-open')), `home @${w}: the side tab does not open the Explore drawer`);
+    await p.keyboard.press('Escape');
+    ok(!(await p.locator('#explore').evaluate((el) => el.matches(':popover-open'))), `home @${w}: Esc does not close the drawer`);
+    const tb = await p.locator('[data-drawer-tab]').boundingBox();
+    await p.mouse.move(tb.x + 5, tb.y + tb.height / 2); await p.mouse.down(); await p.mouse.move(tb.x + 120, tb.y + tb.height / 2, { steps: 6 }); await p.mouse.up();
+    ok(await p.locator('#explore').evaluate((el) => el.matches(':popover-open')), `home @${w}: dragging the side tab does not open the drawer`);
     const tiles = await p.locator('.hub .tile').count();
     ok(tiles >= 10, `home @${w}: the feature hub has only ${tiles} tiles`);
     for (const href of await p.locator('.hub a.tile[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))) ok(await p.locator(href).count() === 1, `home @${w}: hub link ${href} points nowhere`);
     await p.locator('.hub button.tile').click();
+    ok(!(await p.locator('#explore').evaluate((el) => el.matches(':popover-open'))), `home @${w}: the drawer stays open over the chat`);
     ok(await p.locator('#dom-panel').evaluate((el) => el.matches(':popover-open')), `home @${w}: the Mr. D.O.M. tile does not open the chat`);
     await p.goto('http://localhost:4420/en/music/');
     ok(await p.locator('a[href*="linktr.ee"]').count() > 0, `music @${w}: the Linktree link is missing`);

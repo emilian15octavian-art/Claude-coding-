@@ -401,7 +401,18 @@
     "chip5": "Show me the videos",
     "chip6": "What's the newest song?",
     "chip7": "How can I support the band?",
-    "chip8": "Is there merch?"
+    "chip8": "Is there merch?",
+    "nudge": {
+      "song": "🎵 Fresh from the studio: {title}. Want to hear it?",
+      "video": "🎬 New video: {title}. Worth the two minutes, promise.",
+      "explore": "👈 Psst: the tab on the side opens everything this site can do.",
+      "newsletter": "✉️ Want new songs before anyone else? The newsletter is a few e-mails a year.",
+      "verse": "☦️ Today's verse is waiting on the home page.",
+      "support": "🖤 €5 = one more hour in the studio, and your name in the Hall of Founders.",
+      "joke1": "🍌 I asked the band for a raise. They paid me in riffs. Fair.",
+      "joke2": "🐒 I tried headbanging once. Fell off my branch. Worth it."
+    },
+    "dismiss": "Dismiss"
   },
   "news": {
     "lead": "The rise of an independent band from Romania: two guys, no label, no budget, every single day. You hear it here first.",

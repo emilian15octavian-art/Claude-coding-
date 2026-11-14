@@ -401,7 +401,18 @@
     "chip5": "Mutasd a videókat",
     "chip6": "Melyik a legújabb dal?",
     "chip7": "Hogyan támogathatom a zenekart?",
-    "chip8": "Van merch?"
+    "chip8": "Van merch?",
+    "nudge": {
+      "song": "🎵 Frissen a stúdióból: {title}. Meghallgatod?",
+      "video": "🎬 Új videó: {title}. Megéri azt a két percet, ígérem.",
+      "explore": "👈 Pszt: az oldalsó fül megnyitja mindazt, amit az oldal tud.",
+      "newsletter": "✉️ Új dalok mindenki más előtt? A hírlevél évente pár e-mail.",
+      "verse": "☦️ A nap igeverse a kezdőlapon vár.",
+      "support": "🖤 5 € = még egy óra a stúdióban, és a neved a Hall of Foundersben.",
+      "joke1": "🍌 Fizetésemelést kértem a zenekartól. Riffekben fizettek. Korrekt.",
+      "joke2": "🐒 Egyszer kipróbáltam a headbangelést. Leestem az ágról. Megérte."
+    },
+    "dismiss": "Bezárás"
   },
   "news": {
     "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt hallod elsőként.",

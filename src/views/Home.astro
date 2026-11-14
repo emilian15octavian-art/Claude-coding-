@@ -76,8 +76,14 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </div>
   </section>
 
-  <!-- Feature hub: every feature one tap away, with a live hint (counts, next show, "New"). Swipe on phones. -->
-  <nav class="hub container" aria-label={t(lang, 'home.explore')}>
+  <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
+       Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
+  <button type="button" class="drawer-tab" popovertarget="explore" aria-controls="explore" data-drawer-tab>
+    <span aria-hidden="true">✦</span><span class="drawer-tab-text">{t(lang, 'home.explore')}</span><span class="tab-dot" hidden></span>
+  </button>
+  <nav id="explore" popover class="hub drawer" aria-label={t(lang, 'home.explore')} data-drawer>
+    <div class="drawer-head"><p class="drawer-title">✦ {t(lang, 'home.explore')}</p>
+      <button type="button" class="drawer-x" popovertarget="explore" popovertargetaction="hide"><span aria-hidden="true">✕</span><span class="visually-hidden">{t(lang, 'dom.close')}</span></button></div>
     <ul role="list" class="hub-grid">
       <li><a class="tile" href="#music" data-new-date={releases[0]?.data.date}><span class="ti" aria-hidden="true">🎵</span><span class="tl">{t(lang, 'pages.music.nav')}</span><span class="th ltr">{releases.length} ♪</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>
       {videos.length > 0 && <li><a class="tile" href="#videos" data-new-date={videos[0]?.data.date}><span class="ti" aria-hidden="true">🎬</span><span class="tl">{t(lang, 'pages.videos.nav')}</span><span class="th ltr">{videos.length} ▶</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>}
@@ -85,7 +91,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
       <li><a class="tile" href={path('shows', lang)}><span class="ti" aria-hidden="true">🎟️</span><span class="tl">{t(lang, 'pages.shows.nav')}</span>{next && <span class="th">{formatDate(lang, next.data.start.slice(0, 10))}</span>}</a></li>
       <li><a class="tile" href="#community"><span class="ti" aria-hidden="true">🤝</span><span class="tl" translate="no">{t(lang, 'community.name')}</span></a></li>
       <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
-      <li><button type="button" class="tile" popovertarget="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
+      <li><button type="button" class="tile" data-open-dom aria-controls="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
       <li><a class="tile" href="#faith"><span class="ti" aria-hidden="true">☦️</span><span class="tl">{t(lang, 'faith.verse')}</span></a></li>
       <li><a class="tile" href="#wall"><span class="ti" aria-hidden="true">💬</span><span class="tl">{t(lang, 'wall.title')}</span></a></li>
       <li><a class="tile" href="#support"><span class="ti" aria-hidden="true">🖤</span><span class="tl">{t(lang, 'support.wall')}</span></a></li>
@@ -334,10 +340,32 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .news-card .badge { justify-self: start; }
   .news-title { font-size: var(--step-1); font-weight: 900; line-height: 1.2; }
   .social-card { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 56px; padding: 0.6rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; &:hover { border-color: var(--primary); } }
-  .hub { margin-block: var(--space-s) 0; }
-  .hub-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* ---- Explore drawer ---- */
+  .drawer-tab { position: fixed; z-index: 45; inset-inline-start: 0; inset-block-start: 50%; translate: 0 -50%; touch-action: none;
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.8rem 0.6rem; min-inline-size: 44px;
+    border: 1px solid var(--border); border-inline-start: 0; border-radius: 0 0.9rem 0.9rem 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); color: var(--text); font: inherit; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: grab;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
+  :global([dir='rtl']) .drawer-tab { border-radius: 0.9rem 0 0 0.9rem; border-inline-start: 1px solid var(--border); border-inline-end: 0; }
+  .drawer-tab:hover, .drawer-tab:focus-visible { border-color: var(--primary); }
+  .drawer-tab-text { writing-mode: vertical-rl; rotate: 180deg; }
+  :global([dir='rtl']) .drawer-tab-text { rotate: none; }
+  .tab-dot { position: absolute; inset-block-start: 0.3rem; inset-inline-end: 0.3rem; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: #b3121f; }
+  .tab-dot[hidden] { display: none; }
+  .drawer { inset: 0 auto 0 0; margin: 0; block-size: 100dvh; max-block-size: none; inline-size: min(21rem, 86vw); padding: var(--space-m);
+    border: 0; border-inline-end: 1px solid var(--border); background: var(--bg); color: var(--text); overflow-y: auto; overscroll-behavior: contain;
+    box-shadow: 12px 0 40px rgb(0 0 0 / 0.35); transition: translate 0.32s cubic-bezier(.2,.7,.2,1), display 0.32s allow-discrete, overlay 0.32s allow-discrete; translate: -100% 0; }
+  :global([dir='rtl']) .drawer { inset: 0 0 0 auto; border-inline-end: 0; border-inline-start: 1px solid var(--border); translate: 100% 0; }
+  .drawer:popover-open { translate: 0 0; }
+  @starting-style { .drawer:popover-open { translate: -100% 0; } :global([dir='rtl']) .drawer:popover-open { translate: 100% 0; } }
+  .drawer::backdrop { background: rgb(0 0 0 / 0.35); }
+  .drawer.dragging { transition: none; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-block-end: var(--space-s); }
+  .drawer-title { font-weight: 900; letter-spacing: 0.04em; }
+  .drawer-x { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; &:hover { background: var(--surface-2); } }
+  .hub-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); grid-template-columns: 1fr 1fr; }
   .tile { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 0.5rem;
-    inline-size: 100%; min-block-size: 56px; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.2);
+    inline-size: 100%; min-block-size: 58px; padding: 0.55rem 0.65rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.2);
     background: var(--surface); color: var(--text); text-decoration: none; text-align: start; font: inherit; cursor: pointer; }
   .tile:hover, .tile:focus-visible { border-color: var(--primary); background: var(--surface-2); }
   .ti { grid-row: 1 / span 2; font-size: 1.35rem; line-height: 1; }
@@ -345,14 +373,11 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .th { font-size: 0.75rem; color: var(--text-muted); line-height: 1.2; }
   .new { position: absolute; inset-block-start: -0.45rem; inset-inline-end: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: #b3121f; color: #fff; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
   .new[hidden] { display: none; }
-  @media (max-width: 47.99rem) {
-    /* phones: two short rows that swipe sideways (the next tiles peek in), instead of a tall stack */
-    .hub-grid { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: min(42%, 10rem);
-      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: 0.5rem 0.25rem; }
-    .hub-grid::-webkit-scrollbar { display: none; }
-    .hub-grid > li { scroll-snap-align: start; }
-  }
-  .nl-top { display: grid; gap: var(--space-2xs); margin-block: var(--space-m); padding: var(--space-m); background: var(--surface); border-radius: calc(var(--radius) * 2); }
+  @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+  /* a calmer page: more air between the homepage's own sections */
+  .section { padding-block: clamp(2.75rem, 2rem + 4vw, 5.5rem); }
+  .section + .section { padding-block-start: 0; }
+  .nl-top { display: grid; gap: var(--space-2xs); margin-block: var(--space-xl) var(--space-m); padding: var(--space-m); background: var(--surface); border-radius: calc(var(--radius) * 2); }
   .nl-top h2 { font-size: var(--step-1); }
   .nl-top > p { font-size: var(--step--1); }
   .small-note { font-size: var(--step--1); margin-block: calc(var(--space-s) * -1) var(--space-s); }
@@ -392,9 +417,32 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     }
   }
 
+  // Explore drawer: drag the side tab inwards to open, drag the drawer back to close; picking a tile closes it
+  {
+    const tab = document.querySelector<HTMLElement>('[data-drawer-tab]'), drawer = document.querySelector<HTMLElement>('[data-drawer]');
+    if (tab && drawer) {
+      const rtl = document.documentElement.dir === 'rtl', dir = rtl ? -1 : 1;
+      let x0 = 0, moved = false;
+      tab.addEventListener('pointerdown', (e) => { x0 = e.clientX; moved = false; tab.setPointerCapture(e.pointerId); });
+      tab.addEventListener('pointermove', (e) => { if (tab.hasPointerCapture(e.pointerId) && (e.clientX - x0) * dir > 30 && !moved) { moved = true; drawer.showPopover(); } });
+      tab.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } });
+      let d0 = 0, dx = 0, dragging = false;
+      drawer.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('a,button')) return; d0 = e.clientX; dx = 0; dragging = true; drawer.classList.add('dragging'); drawer.setPointerCapture(e.pointerId); });
+      drawer.addEventListener('pointermove', (e) => { if (!dragging) return; dx = Math.min(0, (e.clientX - d0) * dir); drawer.style.translate = `${dx * dir}px 0`; });
+      const end = () => { if (!dragging) return; dragging = false; drawer.classList.remove('dragging'); drawer.style.translate = ''; if (dx < -80) drawer.hidePopover(); };
+      drawer.addEventListener('pointerup', end); drawer.addEventListener('pointercancel', end);
+      drawer.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLElement>('a.tile, button.tile'); if (!a) return;
+        try { drawer.hidePopover(); } catch { /* already closed */ }
+        // the chat opens after the drawer has closed (opened from inside, it would close together with the drawer)
+        if (a.hasAttribute('data-open-dom')) document.getElementById('dom-panel')?.showPopover();
+      });
+    }
+  }
+
   // Feature hub: "New" on Music / Videos for 30 days after the latest release or video
   document.querySelectorAll<HTMLElement>('.hub [data-new-date]').forEach((tile) => {
-    const d = Date.parse(tile.dataset.newDate || ''); if (d && Date.now() - d < 30 * 864e5) tile.querySelector<HTMLElement>('.new')!.hidden = false;
+    const d = Date.parse(tile.dataset.newDate || ''); if (d && Date.now() - d < 30 * 864e5) { tile.querySelector<HTMLElement>('.new')!.hidden = false; document.querySelector<HTMLElement>('.tab-dot')?.removeAttribute('hidden'); }
   });
 
   // Daily verse and thought: same for everyone on a given day, changes at midnight

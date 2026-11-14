@@ -401,7 +401,18 @@
     "chip5": "Arată-mi videoclipurile",
     "chip6": "Care e cea mai nouă piesă?",
     "chip7": "Cum pot susține trupa?",
-    "chip8": "Aveți merch?"
+    "chip8": "Aveți merch?",
+    "nudge": {
+      "song": "🎵 Proaspăt din studio: {title}. Vrei s-o asculți?",
+      "video": "🎬 Videoclip nou: {title}. Merită cele două minute, promit.",
+      "explore": "👈 Psst: fila din lateral deschide tot ce știe să facă site-ul.",
+      "newsletter": "✉️ Vrei piesele noi înaintea tuturor? Newsletterul înseamnă câteva e-mailuri pe an.",
+      "verse": "☦️ Versetul zilei te așteaptă pe pagina principală.",
+      "support": "🖤 5 € = încă o oră de studio și numele tău în Hall of Founders.",
+      "joke1": "🍌 Am cerut o mărire de salariu trupei. M-au plătit în riffuri. Corect.",
+      "joke2": "🐒 Am încercat headbanging o dată. Am căzut de pe creangă. A meritat."
+    },
+    "dismiss": "Închide"
   },
   "news": {
     "lead": "Ascensiunea unei trupe independente din România: doi băieți, fără casă de discuri, fără buget, în fiecare zi. Afli totul aici, primul.",

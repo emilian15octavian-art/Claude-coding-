@@ -401,7 +401,18 @@
     "chip5": "Pokaži mi spotove",
     "chip6": "Koja je najnovija pesma?",
     "chip7": "Kako mogu da podržim bend?",
-    "chip8": "Ima li merča?"
+    "chip8": "Ima li merča?",
+    "nudge": {
+      "song": "🎵 Sveže iz studija: {title}. Hoćeš da čuješ?",
+      "video": "🎬 Novi spot: {title}. Vredi ta dva minuta, obećavam.",
+      "explore": "👈 Pst: jezičak sa strane otvara sve što sajt može.",
+      "newsletter": "✉️ Nove pesme pre svih? Bilten je nekoliko mejlova godišnje.",
+      "verse": "☦️ Stih dana te čeka na početnoj strani.",
+      "support": "🖤 5 € = još sat vremena u studiju i tvoje ime u Hall of Founders.",
+      "joke1": "🍌 Tražio sam povišicu od benda. Platili su me rifovima. Fer.",
+      "joke2": "🐒 Jednom sam probao hedbeng. Pao sam sa grane. Vredelo je."
+    },
+    "dismiss": "Zatvori"
   },
   "news": {
     "lead": "Успон независног бенда из Румуније: двојица момака, без издавача, без буџета, сваки дан. Чујеш то овде први.",

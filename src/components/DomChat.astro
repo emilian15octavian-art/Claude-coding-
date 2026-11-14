@@ -10,7 +10,7 @@
 import { locales, type Locale } from '../i18n/locales';
 import { path, type PageKey } from '../i18n/routes';
 import { t } from '../i18n/t';
-import { getReleases } from '../lib/data';
+import { getReleases, getVideos } from '../lib/data';
 import DomFace from './DomFace.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -20,15 +20,33 @@ const pages: Record<string, string> = {};
 for (const l of locales) for (const k of keys) pages[path(k, l)] = t(lang, `pages.${k}.nav`);
 for (const r of await getReleases()) for (const l of locales) pages[`${path('music', l)}${r.id}/`] = `♪ ${r.data.title}`;
 const follow = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(lang, `dom.chip${n}`));
+// Proactive bubbles (news, tips, a joke): what the newest song and video are, and where each tip points
+const [rel, vid] = await Promise.all([getReleases(), getVideos()]);
+const fresh = (d?: string) => !!d && Date.now() - Date.parse(d) < 60 * 864e5; // only call it news for 60 days after a build
+const nudges = [
+  rel[0] && fresh(rel[0].data.date) ? { id: 'song', text: t(lang, 'dom.nudge.song', { title: rel[0].data.title }), href: `${path('music', lang)}${rel[0].id}/` } : null,
+  vid[0] && fresh(vid[0].data.date) ? { id: 'video', text: t(lang, 'dom.nudge.video', { title: vid[0].data.title }), href: path('videos', lang) } : null,
+  { id: 'explore', text: t(lang, 'dom.nudge.explore'), open: 'explore' },
+  { id: 'joke1', text: t(lang, 'dom.nudge.joke1') },
+  { id: 'newsletter', text: t(lang, 'dom.nudge.newsletter'), href: path('newsletter', lang) },
+  { id: 'verse', text: t(lang, 'dom.nudge.verse'), href: `${path('home', lang)}#faith` },
+  { id: 'support', text: t(lang, 'dom.nudge.support'), href: `${path('home', lang)}#support` },
+  { id: 'joke2', text: t(lang, 'dom.nudge.joke2') },
+].filter(Boolean);
 const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', hu: 'hu-HU', ar: 'ar', ru: 'ru-RU', bg: 'bg-BG', sr: 'sr-RS', el: 'el-GR' }[lang] ?? 'en-US';
 ---
 <div class="dom" data-dom data-lang={lang} data-speech={speech} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}
   data-pages={JSON.stringify(pages)} data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
-  data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}>
+  data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}
+  data-nudges={JSON.stringify(nudges)}>
   <button type="button" class="dom-open" popovertarget="dom-panel" aria-controls="dom-panel">
     <span class="dom-face"><DomFace size={38} /></span>
     <span class="dom-label">{t(lang, 'dom.open')}</span>
   </button>
+  <div class="nudge" data-nudge hidden>
+    <button type="button" class="nudge-text" data-nudge-open></button>
+    <button type="button" class="nudge-x" data-nudge-x><span aria-hidden="true">✕</span><span class="visually-hidden">{t(lang, 'dom.dismiss')}</span></button>
+  </div>
   <div id="dom-panel" popover class="dom-panel" role="dialog" aria-labelledby="dom-title">
     <div class="dom-head">
       <p id="dom-title" class="dom-title"><span class="dom-title-face"><DomFace size={32} /></span> {t(lang, 'dom.title')}</p>
@@ -103,7 +121,17 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   .send:disabled { opacity: 0.5; }
   .mic.on { background: #b3121f; color: #fff; }
   .dom-note { padding: 0 0.75rem 0.6rem; font-size: 0.72rem; color: var(--text-muted); }
-  @media (prefers-reduced-motion: reduce) { .typing :global(i) { animation: none; opacity: 0.6; } }
+  /* proactive bubble above the button: small, dismissable, never more than three per visit */
+  .nudge { position: fixed; z-index: 41; inset-inline-end: 1rem; inset-block-end: calc(1rem + 56px + 56px + env(safe-area-inset-bottom));
+    display: flex; align-items: start; gap: 0.15rem; max-inline-size: min(17rem, calc(100vw - 2rem)); padding: 0.35rem 0.25rem 0.35rem 0.75rem;
+    border: 1px solid var(--border); border-radius: 1rem 1rem 0.3rem 1rem; background: var(--bg); color: var(--text);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.35); animation: nudge-in 0.35s cubic-bezier(.2,.7,.2,1) both; }
+  @media (min-width: 64rem) { .nudge { inset-block-end: calc(1rem + 60px); } }
+  .nudge[hidden] { display: none; }
+  .nudge-text { flex: 1; padding: 0.3rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--step--1); line-height: 1.4; text-align: start; cursor: pointer; }
+  .nudge-x { display: grid; place-items: center; flex: none; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); cursor: pointer; &:hover { background: var(--surface-2); } }
+  @keyframes nudge-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.97); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .typing :global(i) { animation: none; opacity: 0.6; } .nudge { animation: none; } }
 </style>
 
 <script>
@@ -244,6 +272,42 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   });
   // Opening the window puts the cursor in the text box
   panel?.addEventListener('toggle', (e) => { if ((e as ToggleEvent).newState === 'open') setTimeout(() => { input?.focus(); scroll(); }, 30); });
+
+  // Proactive bubbles: news, tips and a joke, now and then. First after 25 s, then at most one every 2 minutes, never more
+  // than 3 per visit; two dismissals or opening the chat stop them for this visit. Each hides itself after 12 s.
+  {
+    const box = root?.querySelector<HTMLElement>('[data-nudge]');
+    const txt = box?.querySelector<HTMLButtonElement>('[data-nudge-open]');
+    type Nudge = { id: string; text: string; href?: string; open?: string };
+    const all = (JSON.parse(D.nudges || '[]') as Nudge[]).filter((n) => n.open !== 'explore' || document.getElementById('explore'));
+    const NK = 'domNudge';
+    let st = { n: 0, x: 0, seen: [] as string[], off: false };
+    try { st = { ...st, ...JSON.parse(sessionStorage.getItem(NK) || '{}') }; } catch { /* private mode */ }
+    const keep = () => { try { sessionStorage.setItem(NK, JSON.stringify(st)); } catch { /* private mode */ } };
+    let current: Nudge | null = null, hideT = 0;
+    const hide = () => { if (box) box.hidden = true; clearTimeout(hideT); };
+    const stop = () => { st.off = true; keep(); hide(); };
+    const show = () => {
+      if (!box || !txt || st.off || st.n >= 3 || panel?.matches(':popover-open') || document.querySelector('#explore:popover-open') || document.visibilityState !== 'visible') return;
+      const next = all.find((n) => !st.seen.includes(n.id)); if (!next) return;
+      current = next; st.n++; st.seen.push(next.id); keep();
+      txt.textContent = next.text; box.hidden = false; clearTimeout(hideT); hideT = window.setTimeout(hide, 12000);
+    };
+    txt?.addEventListener('click', () => {
+      const n = current; hide(); if (!n) return;
+      if (n.open === 'explore') { document.getElementById('explore')?.showPopover(); return; }
+      panel?.showPopover();
+      log!.querySelector('[data-chips]')?.remove();
+      add(n.text, 'bot'); history.push({ role: 'assistant', content: n.text }); save();
+      if (n.href) { const b = document.createElement('div'); b.className = 'actions'; const a = document.createElement('a'); a.className = 'go'; a.href = n.href; a.textContent = `${pages[n.href] ?? pages[n.href.split('#')[0]] ?? '→'} →`; b.append(a); log!.append(b); }
+      suggest(''); scroll();
+    });
+    root?.querySelector('[data-nudge-x]')?.addEventListener('click', () => { st.x++; keep(); if (st.x >= 2) stop(); else hide(); });
+    panel?.addEventListener('toggle', (e) => { if ((e as ToggleEvent).newState === 'open') stop(); });
+    if (!st.off && !history.length && all.length) {
+      window.setTimeout(() => { show(); window.setInterval(show, 120000); }, Number((window as unknown as { __domNudgeFirst?: number }).__domNudgeFirst) || 25000);
+    }
+  }
 
   // Voice input, where the browser supports it (the words go into the text box; nothing is sent until the visitor sends)
   const SR = (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any }).SpeechRecognition

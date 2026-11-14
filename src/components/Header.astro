@@ -50,8 +50,8 @@ const items = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pag
     position: sticky; inset-block-start: 0; z-index: 50;
     background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
     border-block-end: 1px solid var(--border);
-    transition: translate 0.3s var(--ease);
-    &[data-hidden] { translate: 0 -100%; }
+    transition: box-shadow 0.3s var(--ease);
+    &[data-scrolled] { box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); }
   }
   .bar { display: flex; align-items: center; gap: var(--space-m); min-block-size: var(--header-h); }
   .brand { display: flex; align-items: center; min-block-size: 44px; color: var(--text); flex: none; }
@@ -91,23 +91,10 @@ const items = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pag
 </style>
 
 <script>
-  // Hide the header when scrolling down, show it when scrolling up.
+  // The header stays with the visitor in every direction; once the page is scrolled it gets a soft shadow.
   const header = document.querySelector<HTMLElement>('[data-site-header]');
-  let last = scrollY;
-  let ticking = false;
-  addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      const y = scrollY;
-      const within = header?.contains(document.activeElement);
-      if (y > last && y > 120 && !within) header?.setAttribute('data-hidden', '');
-      else header?.removeAttribute('data-hidden');
-      last = y;
-      ticking = false;
-    });
-  }, { passive: true });
-  header?.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
+  const mark = () => header?.toggleAttribute('data-scrolled', scrollY > 8);
+  addEventListener('scroll', mark, { passive: true }); mark();
 
   // Close the language menu with Escape or a click outside it.
   document.querySelectorAll<HTMLDetailsElement>('details[data-close-outside]').forEach((d) => {

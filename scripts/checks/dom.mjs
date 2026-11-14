@@ -50,6 +50,20 @@ try {
     // new chat
     await p.click('[data-new]');
     ok(await p.locator('.dom-log .msg.me').count() === 0 && await p.evaluate(() => sessionStorage.getItem('domChat')) === '[]', `@${w}: "New chat" does not clear the conversation`);
+    // proactive bubble: appears (sped up for the test), opens the chat with its message, and stops after the chat opens
+    const q2 = await b.newPage({ viewport: { width: w, height: 800 } });
+    await q2.addInitScript(() => { window.__domNudgeFirst = 400; });
+    await q2.goto('http://localhost:4430/en/', { waitUntil: 'networkidle' });
+    await q2.evaluate(() => { sessionStorage.clear(); });
+    await q2.reload({ waitUntil: 'networkidle' });
+    await q2.waitForSelector('[data-nudge]:not([hidden])', { timeout: 5000 }).catch(() => {});
+    const nt = (await q2.locator('[data-nudge-open]').textContent().catch(() => '')) || '';
+    ok(nt.length > 10, `@${w}: Mr. D.O.M.'s bubble does not appear`);
+    await q2.locator('[data-nudge-open]').click().catch(() => {});
+    const opened = await q2.locator('#dom-panel').evaluate((el) => el.matches(':popover-open')) || await q2.locator('#explore').evaluate((el) => el.matches(':popover-open'));
+    ok(opened, `@${w}: tapping the bubble opens nothing`);
+    ok(await q2.evaluate(() => JSON.parse(sessionStorage.getItem('domNudge') || '{}').n) === 1, `@${w}: the bubble count is not kept (it could nag)`);
+    await q2.close();
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(over <= 1, `@${w}: the page scrolls sideways with the chat open`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open the page with the console.');
