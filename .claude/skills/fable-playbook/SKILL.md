@@ -7,6 +7,14 @@ description: How to plan a task, break it into steps and check your own work bef
 
 Follow these steps in order. Before you start, tell the user which steps apply to the task.
 
+## 0. Find the best sources first (standing rule from the user)
+Before building any feature, look for the strongest existing source and start from it, instead of writing from scratch:
+- Open-source libraries and tools that already solve it (check licence, maintenance, size). Example: the Clipper's fast engine uses Mediabunny rather than hand-written encoding.
+- The installed skills in `.claude/skills/` (marketing, Instagram, Remotion video, skill-creator, and the project's own).
+- Official documentation of the platform or API involved.
+- Reference sites the user names. If the network blocks a source, say which host must be allowed; do not pretend it was reviewed.
+Say in one line which sources you chose and why.
+
 ## 1. Understand before touching anything
 - Restate the request in one sentence. If two readings are possible and they lead to different work, ask; otherwise pick the obvious one and say so.
 - Read the code, config and data the task touches. Do not rely on memory of how it "probably" works.
