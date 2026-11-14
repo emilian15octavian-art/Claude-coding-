@@ -164,7 +164,9 @@
     "allMusic": "Toute la musique",
     "newsletterTitle": "Soyez les premiers informés",
     "newsletterText": "Nouvelle musique, annonces de concerts et nouveau merch. Quelques e-mails par an, jamais de spam.",
-    "newsletterShort": "Newsletter"
+    "newsletterShort": "Newsletter",
+    "new": "Nouveau",
+    "explore": "Explorer"
   },
   "music": {
     "noSpotify": "🐒 Vous nous cherchez sur Spotify ? Mr. D.O.M. a fouillé toutes les caisses de bananes du bâtiment. Nous n'y sommes pas. Pas perdus, juste allergiques. Ce sera SoundCloud et YouTube.",

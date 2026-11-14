@@ -164,7 +164,9 @@
     "allMusic": "Сва музика",
     "newsletterTitle": "Чуј први",
     "newsletterText": "Нова музика, најаве концерата и издања мерча. Неколико имејлова годишње, никад спам.",
-    "newsletterShort": "Bilten"
+    "newsletterShort": "Bilten",
+    "new": "Novo",
+    "explore": "Istraži"
   },
   "music": {
     "noSpotify": "🐒 Тражиш нас на Spotify-у? Mr. D.O.M. је претражио сваку гајбу банана у згради. Нисмо тамо. Нисмо изгубљени, само смо алергични. Остаје SoundCloud и YouTube.",

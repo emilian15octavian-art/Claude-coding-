@@ -164,7 +164,9 @@
     "allMusic": "Cała muzyka",
     "newsletterTitle": "Usłysz to pierwszy",
     "newsletterText": "Nowa muzyka, zapowiedzi koncertów i premiery merchu. Kilka maili rocznie, nigdy spam.",
-    "newsletterShort": "Newsletter"
+    "newsletterShort": "Newsletter",
+    "new": "Nowość",
+    "explore": "Odkrywaj"
   },
   "music": {
     "noSpotify": "🐒 Szukasz nas na Spotify? Mr. D.O.M. przeszukał każdą skrzynkę z bananami w budynku. Nie ma nas tam. Nie zgubiliśmy się, po prostu mamy alergię. Zostaje SoundCloud i YouTube.",

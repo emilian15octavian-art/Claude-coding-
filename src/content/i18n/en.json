@@ -164,7 +164,9 @@
     "allMusic": "All music",
     "newsletterTitle": "Hear it first",
     "newsletterText": "New music, show announcements and merch drops. A few emails a year, never spam.",
-    "newsletterShort": "Newsletter"
+    "newsletterShort": "Newsletter",
+    "new": "New",
+    "explore": "Explore"
   },
   "music": {
     "noSpotify": "🐒 Looking for us on Spotify? Mr. D.O.M. searched every banana crate in the building. We are not there. Not lost, just allergic. SoundCloud and YouTube it is.",

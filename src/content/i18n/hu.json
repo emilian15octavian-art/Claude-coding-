@@ -164,7 +164,9 @@
     "allMusic": "Összes zene",
     "newsletterTitle": "Halld elsőként",
     "newsletterText": "Új zene, koncertbejelentések és merch-megjelenések. Évi néhány e-mail, soha nem spam.",
-    "newsletterShort": "Hírlevél"
+    "newsletterShort": "Hírlevél",
+    "new": "Új",
+    "explore": "Felfedezés"
   },
   "music": {
     "noSpotify": "🐒 A Spotify-on keresel minket? Mr. D.O.M. átkutatott minden banánosládát az épületben. Nem vagyunk ott. Nem vesztünk el, csak allergiásak vagyunk. Marad a SoundCloud és a YouTube.",

@@ -45,6 +45,13 @@ try {
       const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       ok(over <= 1, `${url} @${w}: the page scrolls sideways by ${over}px`);
     }
+    // feature hub: every tile reachable, anchors exist, Mr. D.O.M. tile opens the chat
+    await p.goto('http://localhost:4420/en/', { waitUntil: 'networkidle' });
+    const tiles = await p.locator('.hub .tile').count();
+    ok(tiles >= 10, `home @${w}: the feature hub has only ${tiles} tiles`);
+    for (const href of await p.locator('.hub a.tile[href^="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))) ok(await p.locator(href).count() === 1, `home @${w}: hub link ${href} points nowhere`);
+    await p.locator('.hub button.tile').click();
+    ok(await p.locator('#dom-panel').evaluate((el) => el.matches(':popover-open')), `home @${w}: the Mr. D.O.M. tile does not open the chat`);
     await p.goto('http://localhost:4420/en/music/');
     ok(await p.locator('a[href*="linktr.ee"]').count() > 0, `music @${w}: the Linktree link is missing`);
     await p.goto('http://localhost:4420/en/about/');

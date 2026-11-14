@@ -64,6 +64,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   <section class="hero" aria-labelledby="hero-title">
     <Picture src={hero} alt="" formats={['avif', 'webp']} widths={[640, 1024, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-bg" />
     <div class="hero-loop" aria-hidden="true" data-hero-loop={JSON.stringify(loopImgs)}></div>
+    <div class="hero-glow" aria-hidden="true">{loopImgs.map((_, i) => <div class={`g g${i + 1}`}></div>)}</div>
     <div class="container hero-inner">
       <h1 id="hero-title" class="logo-wrap"><Fragment set:html={logo} /><span class="logo-shine" aria-hidden="true"></span><span class="visually-hidden">Bleeding Debts 316</span></h1>
       <p class="tagline">{pick(lang, band.tagline)}</p>
@@ -75,14 +76,22 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </div>
   </section>
 
-  <nav class="quickjump container" aria-label="Quick links">
-    <a href="#music">🎵 {t(lang, 'pages.music.nav')}</a>
-    {videos.length > 0 && <a href="#videos">🎬 {t(lang, 'pages.videos.nav')}</a>}
-    {gallery.length > 0 && <a href="#gallery">📷 {t(lang, 'pages.gallery.nav')}</a>}
-    <a href="#newsletter">✉️ {t(lang, 'home.newsletterShort')}</a>
-    <a href="#faith">☦️ {t(lang, 'faith.title')}</a>
-    <a href="#community">🤝 {t(lang, 'community.join')}</a>
-    <a href="#support">🖤 {t(lang, 'support.wall')}</a>
+  <!-- Feature hub: every feature one tap away, with a live hint (counts, next show, "New"). Swipe on phones. -->
+  <nav class="hub container" aria-label={t(lang, 'home.explore')}>
+    <ul role="list" class="hub-grid">
+      <li><a class="tile" href="#music" data-new-date={releases[0]?.data.date}><span class="ti" aria-hidden="true">🎵</span><span class="tl">{t(lang, 'pages.music.nav')}</span><span class="th ltr">{releases.length} ♪</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>
+      {videos.length > 0 && <li><a class="tile" href="#videos" data-new-date={videos[0]?.data.date}><span class="ti" aria-hidden="true">🎬</span><span class="tl">{t(lang, 'pages.videos.nav')}</span><span class="th ltr">{videos.length} ▶</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>}
+      {gallery.length > 0 && <li><a class="tile" href="#gallery"><span class="ti" aria-hidden="true">📷</span><span class="tl">{t(lang, 'pages.gallery.nav')}</span><span class="th ltr">{gallery.length}</span></a></li>}
+      <li><a class="tile" href={path('shows', lang)}><span class="ti" aria-hidden="true">🎟️</span><span class="tl">{t(lang, 'pages.shows.nav')}</span>{next && <span class="th">{formatDate(lang, next.data.start.slice(0, 10))}</span>}</a></li>
+      <li><a class="tile" href="#community"><span class="ti" aria-hidden="true">🤝</span><span class="tl" translate="no">{t(lang, 'community.name')}</span></a></li>
+      <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
+      <li><button type="button" class="tile" popovertarget="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
+      <li><a class="tile" href="#faith"><span class="ti" aria-hidden="true">☦️</span><span class="tl">{t(lang, 'faith.verse')}</span></a></li>
+      <li><a class="tile" href="#wall"><span class="ti" aria-hidden="true">💬</span><span class="tl">{t(lang, 'wall.title')}</span></a></li>
+      <li><a class="tile" href="#support"><span class="ti" aria-hidden="true">🖤</span><span class="tl">{t(lang, 'support.wall')}</span></a></li>
+      <li><a class="tile" href={path('shop', lang)}><span class="ti" aria-hidden="true">🛍️</span><span class="tl">{t(lang, 'pages.shop.nav')}</span></a></li>
+      <li><a class="tile" href={path('links', lang)}><span class="ti" aria-hidden="true">🔗</span><span class="tl">{t(lang, 'pages.links.nav')}</span></a></li>
+    </ul>
   </nav>
 
   <section id="newsletter" class="container nl-top" aria-labelledby="nl-title">
@@ -217,6 +226,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </section>
   )}
 
+  <span id="wall" class="anchor" aria-hidden="true"></span>
   <FanWall lang={lang} />
 
   <DoomForecast lang={lang} />
@@ -241,8 +251,8 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .daily-ref { font-size: var(--step--1); }
   .faith { display: grid; gap: var(--space-xs); max-inline-size: 46rem; padding-block: var(--space-l); border-block: 1px solid var(--border); }
   .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4rem, 12vw, 9rem) clamp(3rem, 8vw, 6rem); background: #000; color: #fff; }
-  .hero-bg, .hero-bg :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -1; }
-  .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.75)); }
+  .hero-bg, .hero-bg :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -4; }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.75)); }
   .hero-inner { display: grid; gap: var(--space-m); justify-items: start; }
   .logo-wrap { position: relative; color: #fff; inline-size: min(100%, 36rem); line-height: 0; }
   /* ---- hero embellishment: calm, looped, and out of the way ----
@@ -254,40 +264,60 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     background-size: 260% 100%; background-position: 140% 0;
     -webkit-mask: url('../assets/logo.svg') center / 100% 100% no-repeat; mask: url('../assets/logo.svg') center / 100% 100% no-repeat;
     animation: logo-shine 14s ease-in-out 1.6s infinite; }
-  .hero-loop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  .hero-loop { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
   /* shadows: a soft vignette around the edges, always there (also before the photos arrive) */
   .hero-loop::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.55) 100%); }
   .hero-loop :global(.slide) { position: absolute; inset: 0; opacity: 0; }
   .hero-loop :global(.slide img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
-  /* highlights: each photo brings a glow in its own colours (measured from the photo), fading with it */
-  .hero-loop :global(.slide::after) { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0.9; }
-  .hero-loop :global(.s1::after) { background: radial-gradient(60% 55% at 75% 20%, #3f9fcaa6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #6ec4de66, transparent 70%); } /* original hero: sky blue */
-  .hero-loop :global(.s2::after) { background: radial-gradient(60% 55% at 78% 22%, #cc7261a6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a8c, transparent 70%); } /* dusk: coral, violet */
-  .hero-loop :global(.s3::after) { background: radial-gradient(55% 50% at 82% 18%, #bd3e4ba6, transparent 70%), radial-gradient(50% 45% at 20% 80%, #ab726673, transparent 70%); } /* night: red, rose */
-  .hero-loop :global(.s4::after) { background: radial-gradient(60% 55% at 22% 25%, #4b8f7aa6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #3fb69c73, transparent 70%); } /* stone wall: teal */
-  .hero-loop :global(.s5::after) { background: radial-gradient(60% 55% at 25% 25%, #ba8a68a6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d8c, transparent 70%); } /* gold: amber, copper */
-  .hero-loop :global(.s6::after) { background: radial-gradient(65% 55% at 70% 20%, #9aa3ad73, transparent 70%), radial-gradient(45% 40% at 15% 85%, #e5383b59, transparent 70%); } /* silhouette: silver, band red */
-  .hero-loop.go :global(.slide) { animation: loop-fade 60s linear infinite; will-change: opacity, transform; }
+  /* highlights: each photo brings a glow in its own colours (measured from the photo), fading with it. This layer sits
+     above the dark overlay (but behind the text), so the colour reaches all the way to the bottom of the hero. */
+  .hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; mix-blend-mode: screen; }
+  .hero-glow :global(.g) { position: absolute; inset: 0; opacity: 0; }
+  .hero-glow :global(.g1) { background: radial-gradient(60% 55% at 75% 20%, #3f9fca66, transparent 70%), radial-gradient(55% 50% at 15% 85%, #6ec4de55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #3f9fca80, transparent 72%); } /* original hero: sky blue */
+  .hero-glow :global(.g2) { background: radial-gradient(60% 55% at 78% 22%, #cc726166, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #cc726180, transparent 72%); } /* dusk: coral, violet */
+  .hero-glow :global(.g3) { background: radial-gradient(60% 55% at 82% 18%, #bd3e4b66, transparent 70%), radial-gradient(55% 50% at 20% 80%, #ab726655, transparent 70%), radial-gradient(95% 45% at 50% 108%, #bd3e4b80, transparent 72%); } /* night: red, rose */
+  .hero-glow :global(.g4) { background: radial-gradient(60% 55% at 22% 25%, #4b8f7a66, transparent 70%), radial-gradient(55% 50% at 85% 80%, #3fb69c55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #4b8f7a80, transparent 72%); } /* stone wall: teal */
+  .hero-glow :global(.g5) { background: radial-gradient(60% 55% at 25% 25%, #ba8a6866, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #ba8a6880, transparent 72%); } /* gold: amber, copper */
+  .hero-glow :global(.g6) { background: radial-gradient(60% 55% at 70% 20%, #9aa3ad66, transparent 70%), radial-gradient(55% 50% at 15% 85%, #e5383b55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #9aa3ad80, transparent 72%); } /* silhouette: silver, band red */
+  .hero-glow.go :global(.g) { animation: glow-fade 60s linear infinite; }
+  .hero-glow.go :global(.g2) { animation-delay: 10s; }
+  .hero-glow.go :global(.g3) { animation-delay: 20s; }
+  .hero-glow.go :global(.g4) { animation-delay: 30s; }
+  .hero-glow.go :global(.g5) { animation-delay: 40s; }
+  .hero-glow.go :global(.g6) { animation-delay: 50s; }
+  .hero-glow.paused :global(.g) { animation-play-state: paused; }
+  @keyframes glow-fade { 0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .25, 1); } 5% { opacity: 1; animation-timing-function: linear; } 16.67% { opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .25, 1); } 21.67% { opacity: 0; } 100% { opacity: 0; } }
+  /* GTA-loading-screen motion: every photo glides steadily in its own direction (pan left/right, push in, pull out)
+     for its whole time on screen, while the fades are eased; only transform and opacity animate (smooth on phones). */
+  .hero-loop :global(.slide) { --from: scale(1.1) translate3d(-2.5%, 0, 0); --to: scale(1.16) translate3d(2.5%, -1%, 0); }
+  .hero-loop :global(.s2) { --from: scale(1.2) translate3d(1.5%, 1%, 0); --to: scale(1.08) translate3d(-1.5%, -0.5%, 0); }
+  .hero-loop :global(.s3) { --from: scale(1.08) translate3d(2.5%, -1%, 0); --to: scale(1.15) translate3d(-2.5%, 0.5%, 0); }
+  .hero-loop :global(.s4) { --from: scale(1.14) translate3d(-1%, 2%, 0); --to: scale(1.14) translate3d(1%, -2%, 0); }
+  .hero-loop :global(.s5) { --from: scale(1.18) translate3d(-2%, -1%, 0); --to: scale(1.07) translate3d(1.5%, 1%, 0); }
+  .hero-loop :global(.s6) { --from: scale(1.06) translate3d(0, 1%, 0); --to: scale(1.17) translate3d(0, -1.5%, 0); }
+  .hero-loop.go :global(.slide) { animation: loop-fade 60s infinite, loop-drift 60s linear infinite; will-change: opacity, transform; }
   .hero-loop.go :global(.s2) { animation-delay: 10s; }
   .hero-loop.go :global(.s3) { animation-delay: 20s; }
   .hero-loop.go :global(.s4) { animation-delay: 30s; }
   .hero-loop.go :global(.s5) { animation-delay: 40s; }
   .hero-loop.go :global(.s6) { animation-delay: 50s; }
   .hero-loop.paused :global(.slide), .hero.paused .logo-shine { animation-play-state: paused; }
-  /* 6 photos x 10 s = 60 s: each fades in over 3 s while the previous one fades out (a clean cross-fade, no double image) */
+  /* 6 photos x 10 s = 60 s: each fades in over 3 s (eased) while the previous one fades out: a clean cross-fade */
   @keyframes loop-fade {
-    0% { opacity: 0; transform: scale(1.03); }
-    5% { opacity: 1; }
-    16.67% { opacity: 1; }
-    21.67% { opacity: 0; transform: scale(1.1); }
-    100% { opacity: 0; transform: scale(1.1); }
+    0% { opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+    5% { opacity: 1; animation-timing-function: linear; }
+    16.67% { opacity: 1; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+    21.67% { opacity: 0; }
+    100% { opacity: 0; }
   }
+  /* one steady glide across the 13 s a photo is visible, then it rests out of sight */
+  @keyframes loop-drift { 0% { transform: var(--from); } 21.67% { transform: var(--to); } 100% { transform: var(--to); } }
   @keyframes logo-in { from { opacity: 0; transform: translateY(0.4rem); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes logo-shine { 0% { background-position: 140% 0; } 14% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
   @media (prefers-reduced-motion: reduce) {
     .logo-wrap :global(.hero-logo), .logo-shine, .hero-loop :global(.slide) { animation: none !important; }
-    .logo-shine, .hero-loop :global(.slide) { display: none; }
+    .logo-shine, .hero-loop :global(.slide), .hero-glow { display: none; }
   }
   .logo-wrap :global(.hero-logo) { inline-size: 100%; block-size: auto; }
   .tagline { font-size: var(--step-2); font-weight: 900; line-height: 1.2; }
@@ -304,6 +334,24 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .news-card .badge { justify-self: start; }
   .news-title { font-size: var(--step-1); font-weight: 900; line-height: 1.2; }
   .social-card { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 56px; padding: 0.6rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; &:hover { border-color: var(--primary); } }
+  .hub { margin-block: var(--space-s) 0; }
+  .hub-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2xs); grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tile { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 0.5rem;
+    inline-size: 100%; min-block-size: 56px; padding: 0.5rem 0.65rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.2);
+    background: var(--surface); color: var(--text); text-decoration: none; text-align: start; font: inherit; cursor: pointer; }
+  .tile:hover, .tile:focus-visible { border-color: var(--primary); background: var(--surface-2); }
+  .ti { grid-row: 1 / span 2; font-size: 1.35rem; line-height: 1; }
+  .tl { font-weight: 800; font-size: var(--step--1); line-height: 1.15; overflow-wrap: anywhere; }
+  .th { font-size: 0.75rem; color: var(--text-muted); line-height: 1.2; }
+  .new { position: absolute; inset-block-start: -0.45rem; inset-inline-end: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: #b3121f; color: #fff; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+  .new[hidden] { display: none; }
+  @media (max-width: 47.99rem) {
+    /* phones: two short rows that swipe sideways (the next tiles peek in), instead of a tall stack */
+    .hub-grid { grid-template-columns: none; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: min(42%, 10rem);
+      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: 0.5rem 0.25rem; }
+    .hub-grid::-webkit-scrollbar { display: none; }
+    .hub-grid > li { scroll-snap-align: start; }
+  }
   .nl-top { display: grid; gap: var(--space-2xs); margin-block: var(--space-m); padding: var(--space-m); background: var(--surface); border-radius: calc(var(--radius) * 2); }
   .nl-top h2 { font-size: var(--step-1); }
   .nl-top > p { font-size: var(--step--1); }
@@ -324,6 +372,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   {
     const box = document.querySelector<HTMLElement>('[data-hero-loop]');
     const hero = box?.closest<HTMLElement>('.hero');
+    const glow = hero?.querySelector<HTMLElement>('.hero-glow');
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const skip = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '');
     if (box && hero && !skip) {
@@ -334,14 +383,19 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
           img.onload = img.onerror = () => ok(img);
         }))).then((imgs) => {
           imgs.forEach((img, i) => { if (!img.naturalWidth) return; const slide = document.createElement('div'); slide.className = `slide s${i + 1}`; slide.append(img); box.append(slide); });
-          box.classList.add('go');
+          box.classList.add('go'); glow?.classList.add('go');
         });
-        new IntersectionObserver(([e]) => { box.classList.toggle('paused', !e.isIntersecting); hero.classList.toggle('paused', !e.isIntersecting); }).observe(hero);
+        new IntersectionObserver(([e]) => { box.classList.toggle('paused', !e.isIntersecting); glow?.classList.toggle('paused', !e.isIntersecting); hero.classList.toggle('paused', !e.isIntersecting); }).observe(hero);
       };
       const later = () => ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
       document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
     }
   }
+
+  // Feature hub: "New" on Music / Videos for 30 days after the latest release or video
+  document.querySelectorAll<HTMLElement>('.hub [data-new-date]').forEach((tile) => {
+    const d = Date.parse(tile.dataset.newDate || ''); if (d && Date.now() - d < 30 * 864e5) tile.querySelector<HTMLElement>('.new')!.hidden = false;
+  });
 
   // Daily verse and thought: same for everyone on a given day, changes at midnight
   document.querySelectorAll<HTMLElement>('[data-daily]').forEach((box) => {
