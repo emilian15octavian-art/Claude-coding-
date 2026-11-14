@@ -1,6 +1,6 @@
 ---
 /**
- * Compact playlist of songs: thumbnail (a still from the song's video when there is one, else the cover),
+ * Compact playlist of songs: the song's cover,
  * the title once, one play button, and the description behind "Show description".
  * Play loads the SoundCloud player under the row only after the tap (nothing from SoundCloud before that),
  * and starting another song removes the previous player, so two songs never play at once.
@@ -11,23 +11,20 @@ import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
 import { formatDuration } from '../lib/format';
-import { getVideos } from '../lib/data';
 import Icon from './Icon.astro';
 interface Props { lang: Locale; releases: CollectionEntry<'releases'>[]; headingLevel?: 'h2' | 'h3'; eager?: boolean }
 const { lang, releases, headingLevel: H = 'h3', eager = false } = Astro.props;
-const videos = await getVideos();
-const stillFor = (id: string) => videos.find((v) => v.data.song === id && v.data.thumbnail)?.data.thumbnail;
 const player = (url: string) => `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23e5383b&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&show_teaser=false&visual=false&show_artwork=false`;
 ---
 <ol class="songs" role="list" data-songs>
   {releases.map((r, i) => {
-    const d = r.data, still = stillFor(r.id), desc = d.description ? pick(lang, d.description) : '';
+    const d = r.data, desc = d.description ? pick(lang, d.description) : '';
     const soundcloud = d.soundcloudEmbed || d.links.soundcloud;
     const dur = d.tracks.length === 1 && d.tracks[0].duration ? formatDuration(d.tracks[0].duration) : '';
     return (
       <li class="song" id={r.id}>
         <div class="row">
-          <Image src={still ?? d.cover} alt="" width={144} height={144} densities={[1, 2]} fit="cover" position="center" loading={eager && i < 2 ? 'eager' : 'lazy'} class="thumb" />
+          <Image src={d.cover} alt="" width={144} height={144} densities={[1, 2]} fit="cover" position="center" loading={eager && i < 2 ? 'eager' : 'lazy'} class="thumb" />
           <div class="name">
             <H class="title" translate="no"><a href={`${path('music', lang)}${r.id}/`}>{d.title}</a></H>
             {dur && <span class="muted dur ltr">{dur}</span>}

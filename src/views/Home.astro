@@ -8,6 +8,10 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import logoSvg from '../assets/logo.svg?raw';
 import hero from '../assets/images/hero.jpg';
+import loop1 from '../assets/images/hero-loop/loop-1.jpg';
+import loop2 from '../assets/images/hero-loop/loop-2.jpg';
+import loop3 from '../assets/images/hero-loop/loop-3.jpg';
+import loop4 from '../assets/images/hero-loop/loop-4.jpg';
 import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
@@ -44,6 +48,12 @@ const news = [
 ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 const next = shows.upcoming[0];
 const heroImg = await getImage({ src: hero, format: 'avif', widths: [640, 1024, 1600, 2400], sizes: '100vw' });
+// Background loop: four softened band photos that cross-fade very slowly behind the hero. They are fetched only after
+// the page has loaded (never before the main photo), and never for reduced motion or data-saver visitors.
+const loopImgs = await Promise.all([loop1, loop2, loop3, loop4].map(async (src) => {
+  const img = await getImage({ src, format: 'webp', widths: [720, 1280, 1600], width: 1600, quality: 70 });
+  return { src: img.src, srcset: img.srcSet.attribute };
+}));
 const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" width="1224" height="616" class="hero-logo ltr" ');
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot}>
@@ -51,8 +61,9 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   {isRoot && <slot name="notice" />}
   <section class="hero" aria-labelledby="hero-title">
     <Picture src={hero} alt="" formats={['avif', 'webp']} widths={[640, 1024, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-bg" />
+    <div class="hero-loop" aria-hidden="true" data-hero-loop={JSON.stringify(loopImgs)}></div>
     <div class="container hero-inner">
-      <h1 id="hero-title" class="logo-wrap"><Fragment set:html={logo} /><span class="visually-hidden">Bleeding Debts 316</span></h1>
+      <h1 id="hero-title" class="logo-wrap"><Fragment set:html={logo} /><span class="logo-shine" aria-hidden="true"></span><span class="visually-hidden">Bleeding Debts 316</span></h1>
       <p class="tagline">{pick(lang, band.tagline)}</p>
       <p class="intro">{pick(lang, band.shortBio)}</p>
       <div class="btn-row">
@@ -231,7 +242,47 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .hero-bg, .hero-bg :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -1; }
   .hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.75)); }
   .hero-inner { display: grid; gap: var(--space-m); justify-items: start; }
-  .logo-wrap { color: #fff; inline-size: min(100%, 36rem); }
+  .logo-wrap { position: relative; color: #fff; inline-size: min(100%, 36rem); line-height: 0; }
+  /* ---- hero embellishment: calm, looped, and out of the way ----
+     Logo: rises in softly once; then a thin band of light crosses the letters every 14 s.
+     Background: four softened photos cross-fade over 40 s with a slow push-in, under the existing dark overlay. */
+  .logo-wrap :global(.hero-logo) { display: block; animation: logo-in 1s cubic-bezier(.2,.7,.2,1) both; }
+  .logo-shine { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%) no-repeat;
+    background-size: 260% 100%; background-position: 140% 0;
+    -webkit-mask: url('../assets/logo.svg') center / 100% 100% no-repeat; mask: url('../assets/logo.svg') center / 100% 100% no-repeat;
+    animation: logo-shine 14s ease-in-out 1.6s infinite; }
+  .hero-loop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  /* shadows: a soft vignette around the edges, always there (also before the photos arrive) */
+  .hero-loop::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.55) 100%); }
+  .hero-loop :global(.slide) { position: absolute; inset: 0; opacity: 0; }
+  .hero-loop :global(.slide img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
+  /* highlights: each photo brings a glow in its own colours (measured from the photo), fading with it */
+  .hero-loop :global(.slide::after) { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0.9; }
+  .hero-loop :global(.s1::after) { background: radial-gradient(60% 55% at 78% 22%, #cc7261a6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a8c, transparent 70%); }
+  .hero-loop :global(.s2::after) { background: radial-gradient(55% 50% at 82% 18%, #bd3e4ba6, transparent 70%), radial-gradient(50% 45% at 20% 80%, #ab726673, transparent 70%); }
+  .hero-loop :global(.s3::after) { background: radial-gradient(60% 55% at 25% 25%, #ba8a68a6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d8c, transparent 70%); }
+  .hero-loop :global(.s4::after) { background: radial-gradient(65% 55% at 70% 20%, #9aa3ad73, transparent 70%), radial-gradient(45% 40% at 15% 85%, #e5383b59, transparent 70%); }
+  .hero-loop.go :global(.slide) { animation: loop-fade 40s linear infinite; will-change: opacity, transform; }
+  .hero-loop.go :global(.s2) { animation-delay: 10s; }
+  .hero-loop.go :global(.s3) { animation-delay: 20s; }
+  .hero-loop.go :global(.s4) { animation-delay: 30s; }
+  .hero-loop.paused :global(.slide), .hero.paused .logo-shine { animation-play-state: paused; }
+  /* 4 photos x 10 s: each fades in over 3 s while the previous one fades out (a clean cross-fade, no double image) */
+  @keyframes loop-fade {
+    0% { opacity: 0; transform: scale(1.03); }
+    7.5% { opacity: 1; }
+    25% { opacity: 1; }
+    32.5% { opacity: 0; transform: scale(1.1); }
+    100% { opacity: 0; transform: scale(1.1); }
+  }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(0.4rem); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes logo-shine { 0% { background-position: 140% 0; } 14% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-wrap :global(.hero-logo), .logo-shine, .hero-loop :global(.slide) { animation: none !important; }
+    .logo-shine, .hero-loop :global(.slide) { display: none; }
+  }
   .logo-wrap :global(.hero-logo) { inline-size: 100%; block-size: auto; }
   .tagline { font-size: var(--step-2); font-weight: 900; line-height: 1.2; }
   .intro { color: #e0e0e0; max-inline-size: 56ch; }
@@ -262,6 +313,30 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 </style>
 
 <script>
+  // Hero background loop: loads its photos only after the page is fully loaded and idle, starts when all are ready,
+  // pauses while the hero is off screen or the tab is hidden. Skipped for reduced motion, data saver and slow networks.
+  {
+    const box = document.querySelector<HTMLElement>('[data-hero-loop]');
+    const hero = box?.closest<HTMLElement>('.hero');
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const skip = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '');
+    if (box && hero && !skip) {
+      const start = () => {
+        const list = JSON.parse(box.dataset.heroLoop!) as { src: string; srcset: string }[];
+        Promise.all(list.map((it) => new Promise<HTMLImageElement>((ok) => {
+          const img = new Image(); img.alt = ''; img.decoding = 'async'; img.sizes = '100vw'; img.srcset = it.srcset; img.src = it.src;
+          img.onload = img.onerror = () => ok(img);
+        }))).then((imgs) => {
+          imgs.forEach((img, i) => { if (!img.naturalWidth) return; const slide = document.createElement('div'); slide.className = `slide s${i + 1}`; slide.append(img); box.append(slide); });
+          box.classList.add('go');
+        });
+        new IntersectionObserver(([e]) => { box.classList.toggle('paused', !e.isIntersecting); hero.classList.toggle('paused', !e.isIntersecting); }).observe(hero);
+      };
+      const later = () => ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
+      document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
+    }
+  }
+
   // Daily verse and thought: same for everyone on a given day, changes at midnight
   document.querySelectorAll<HTMLElement>('[data-daily]').forEach((box) => {
     const v = JSON.parse(box.dataset.verses!) as [string, string][], th = JSON.parse(box.dataset.thoughts!) as [string, string][], vo = JSON.parse(box.dataset.voices!) as [string, string][];
