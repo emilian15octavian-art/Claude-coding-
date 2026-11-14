@@ -51,17 +51,17 @@
   };
 
   // Full exec args. overlayFiles: array of filenames already written to the ffmpeg FS (PNG).
-  function argsFor({ start, len, P, overlays = [], overlayFiles = [], punch = false, bar = false, fit = 'fill', fx = 0.5, crf, out }) {
+  function argsFor({ start, len, P, overlays = [], overlayFiles = [], punch = false, bar = false, fit = 'fill', fx = 0.5, crf, out, src = 'in' }) {
     const fc = filterComplex(P, overlays, { punch, bar, fit, fx, len });
-    const a = ['-ss', String(start), '-t', String(len), '-i', 'in']; // -t before -i: it limits THIS input, not the next one
+    const a = ['-ss', String(start), '-t', String(len), '-i', src]; // -t before -i: it limits THIS input, not the next one
     for (const f of overlayFiles) a.push('-i', f);
     a.push('-filter_complex', fc.complex, '-map', `[${fc.out}]`, '-map', '0:a?', ...ENC(crf, len), '-t', String(len), out);
     return a;
   }
 
   // Plain reframe only — the always-works fallback.
-  function baseArgs({ start, len, P, out, crf }) {
-    return ['-ss', String(start), '-t', String(len), '-i', 'in', '-vf', reframe(P), ...ENC(crf, len), '-t', String(len), out];
+  function baseArgs({ start, len, P, out, crf, src = 'in' }) {
+    return ['-ss', String(start), '-t', String(len), '-i', src, '-vf', reframe(P), ...ENC(crf, len), '-t', String(len), out];
   }
 
   /* ---------- moment scoring (audio loudness envelope -> ranked clip starts) ----------

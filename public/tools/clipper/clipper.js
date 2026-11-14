@@ -9,6 +9,17 @@
   const even = (n) => Math.max(2, Math.round(n / 2) * 2);
 
   let file = null, dur = 0, ffmpeg = null, cancelled = false, moments = [], clips = [], slot = 0;
+  // Two engines. FAST: the browser's own (hardware) video encoder via Mediabunny, reading the file in pieces.
+  // COMPAT: ffmpeg.wasm, slower but works everywhere. The fast one is tried first; any failure falls back.
+  let fast = null;            // null = not tried yet, false = not usable for this file/browser, object = open handle
+  let ffSrc = null, ffFor = null, cancelRef = {};
+  const forceCompat = new URLSearchParams(location.search).get('engine') === 'ffmpeg';
+  async function fastHandle() {
+    if (forceCompat || $('engine').value === 'compat' || !window.ClipFast) return null;
+    if (fast === null) { try { fast = (await ClipFast.available()) ? await ClipFast.open(file) : false; } catch { fast = false; } }
+    if (fast && (!dur || !isFinite(dur))) dur = fast.duration;
+    return fast || null;
+  }
 
   // Platform export presets (at 1080p) and the caption margin from the bottom (room for the app's buttons).
   const PRESETS = {
@@ -72,7 +83,7 @@
   const onFile = (f) => {
     if (!f) return;
     if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|mkv|avi|m4v|3gp|flv|wmv|mpg|mpeg|ts)$/i.test(f.name)) { $('meta').textContent = 'That does not look like a video file.'; return; }
-    file = f; cancelled = false; dur = 0; moments = [];
+    file = f; cancelled = false; dur = 0; moments = []; fast = null; probe = null;
     $('pick').hidden = true; $('style').hidden = true;
     $('droptext').textContent = f.name;
     try { preview.src = URL.createObjectURL(f); preview.hidden = false; } catch {}
@@ -99,19 +110,27 @@
   const setPhase = (t) => { $('phase').textContent = t; };
   const setFill = (p) => { $('fill').style.width = `${Math.round(p * 100)}%`; };
   const log = (t) => { $('plog').textContent = t; };
-  $('cancel').addEventListener('click', () => { cancelled = true; log('Stopping after this clip…'); });
+  $('cancel').addEventListener('click', () => { cancelled = true; log('Stopping…'); try { cancelRef.cancel?.(); } catch {} });
 
   // ---------- 1. analyse: loudness envelope -> ranked, snapped moments ----------
-  async function envelope() {
-    const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const HOP = 0.25;
+  const rms = (ch, sr) => { const win = Math.max(1, Math.floor(sr * HOP)), env = new Float32Array(Math.floor(ch.length / win)); for (let k = 0; k < env.length; k++) { let t = 0; const o = k * win; for (let x = 0; x < win; x++) t += ch[o + x] * ch[o + x]; env[k] = Math.sqrt(t / win); } return env; };
+  // Loudness of the whole video, cheapest way first:
+  // 1) fast engine: decoded in a stream, constant memory; 2) small files: the browser's audio decoder;
+  // 3) anything else: ffmpeg pulls out a tiny 4 kHz mono track (works for every format, never loads the video into memory).
+  async function envelope(h, note) {
+    if (h) { try { const env = await ClipFast.envelope(h, HOP, (p) => note(`Listening… ${Math.round(p * 100)}%`)); if (env && env.length) return env; } catch { /* next way */ } }
+    if (file.size < 120 * 1048576) {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      try { const audio = await ac.decodeAudioData(await file.arrayBuffer()); if (!dur) dur = audio.duration; return rms(audio.getChannelData(0), audio.sampleRate); } catch { /* next way */ } finally { try { ac.close(); } catch {} }
+    }
     try {
-      const audio = await ac.decodeAudioData(await file.arrayBuffer());
-      const ch = audio.getChannelData(0), sr = audio.sampleRate, hop = 0.25, win = Math.floor(sr * hop);
-      const env = new Float32Array(Math.floor(ch.length / win));
-      for (let k = 0; k < env.length; k++) { let s = 0; const o = k * win; for (let j = 0; j < win; j++) s += ch[o + j] * ch[o + j]; env[k] = Math.sqrt(s / win); }
-      if (!dur) dur = audio.duration;
-      return { env, hop };
-    } catch { return null; } finally { try { ac.close(); } catch {} }
+      note('Listening (compatibility engine)…');
+      const f = await loadFfmpeg(), src = await ffInput(f);
+      await f.exec(['-i', src, '-vn', '-ac', '1', '-ar', '4000', '-f', 'f32le', 'env.pcm']);
+      const raw = await f.readFile('env.pcm'); try { await f.deleteFile('env.pcm'); } catch {}
+      return rms(new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.byteLength / 4)), 4000);
+    } catch { return null; }
   }
   function evenMoments(len, want) {
     const fit = Math.min(want, Math.max(1, Math.floor(dur / len)));
@@ -123,10 +142,12 @@
     try {
       const auto = $('len').value === 'auto', len = auto ? 20 : +$('len').value, want = Math.max(1, +$('max').value || 10);
       const mode = document.querySelector('[name=mode]:checked').value;
+      const h = await fastHandle();
       await ensureDuration();
       if (!dur || !isFinite(dur)) throw new Error('Could not read the video length. Try a different file or browser.');
+      $('engine-note').textContent = h ? '⚡ Fast engine: your device’s own video encoder.' : 'Compatibility engine (slower): this browser or file cannot use the fast one.';
       let list = null;
-      if (mode === 'hooks') { const e = await envelope(); if (e) list = B.scoreMoments(e.env, e.hop, dur, Math.min(len, dur), want, { auto }); }
+      if (mode === 'hooks') { const env = await envelope(h, (t) => { btn.textContent = t; }); if (env) list = B.scoreMoments(env, HOP, dur, Math.min(len, dur), want, { auto }); }
       if (!list || !list.length) list = evenMoments(Math.min(len, dur), want);
       moments = list.map((m) => ({ ...m, on: true }));
       drawMoments(); $('pick').hidden = false; $('style').hidden = false; step(3);
@@ -179,11 +200,17 @@
     try { return (await ac.decodeAudioData(await blob.arrayBuffer())).getChannelData(0); } finally { try { ac.close(); } catch {} }
   }
   // Words with times for one clip. Tries real word timing first; if the model can't, spreads words over each sentence.
-  async function wordsFor(f, m) {
+  // The clip's sound comes from the fast engine when it is in use (no ffmpeg needed), otherwise from ffmpeg.
+  async function wordsFor(m, h, ff) {
     if (window.__clipTestWords) return window.__clipTestWords; // used by the automated test only
-    await f.exec(['-ss', String(m.start), '-i', 'in', '-t', String(m.len), '-vn', '-ac', '1', '-ar', '16000', '-f', 'wav', 'a.wav']);
-    const pcm = await clipAudio(new Blob([(await f.readFile('a.wav')).buffer], { type: 'audio/wav' }));
-    try { await f.deleteFile('a.wav'); } catch {}
+    let pcm;
+    if (h) { try { pcm = await ClipFast.clipAudio16k(h, m.start, m.len); } catch { pcm = null; } }
+    if (!pcm) {
+      const { f, src } = await ff();
+      await f.exec(['-ss', String(m.start), '-t', String(m.len), '-i', src, '-vn', '-ac', '1', '-ar', '16000', '-f', 'wav', 'a.wav']);
+      pcm = await clipAudio(new Blob([(await f.readFile('a.wav')).buffer], { type: 'audio/wav' }));
+      try { await f.deleteFile('a.wav'); } catch {}
+    }
     const lang = $('caplang').value === 'auto' ? null : $('caplang').value;
     const junk = (t) => /^\s*[\[(♪].*[\])♪]\s*$/.test(t) || !t.trim(); // [Music], (applause), ♪
     try {
@@ -224,17 +251,31 @@
   }
 
   // Duration/format robustness: use the browser first, fall back to ffmpeg for formats it cannot preview.
+  // Give ffmpeg the video WITHOUT copying it into memory: the file is mounted and read from disk on demand.
+  // (Older engines without mounting get a copy, as before.) Returns the path to use as the ffmpeg input.
+  async function ffInput(f) {
+    if (ffFor === file && ffSrc) return ffSrc;
+    try { await f.unmount('/in'); } catch {} try { await f.deleteFile('in'); } catch {}
+    try {
+      try { await f.createDir('/in'); } catch { /* already there */ }
+      await f.mount('WORKERFS', { files: [new File([file], 'v')] }, '/in');
+      ffSrc = '/in/v';
+    } catch {
+      await f.writeFile('in', new Uint8Array(await file.arrayBuffer())); ffSrc = 'in';
+    }
+    ffFor = file; return ffSrc;
+  }
+
+  // Duration/format robustness: use the browser first, fall back to ffmpeg for formats it cannot preview.
   async function ensureDuration() {
     if (dur && isFinite(dur) && dur > 0) return dur;
     try {
-      const f = await loadFfmpeg();
-      await f.writeFile('probe', new Uint8Array(await file.arrayBuffer()));
+      const f = await loadFfmpeg(), src = await ffInput(f);
       let d = 0;
       const onLog = ({ message }) => { const m = /Duration:\s*(\d+):(\d+):(\d+\.?\d*)/.exec(message); if (m) d = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]); };
       f.on('log', onLog);
-      try { await f.exec(['-i', 'probe', '-f', 'null', '-']); } catch {}
+      try { await f.exec(['-i', src, '-f', 'null', '-t', '0.1', '-']); } catch {}
       f.off && f.off('log', onLog);
-      try { await f.deleteFile('probe'); } catch {}
       if (d > 0) { dur = d; $('meta').textContent = `${file.name} · ${fmt(dur)} · processed with the video engine (format needs conversion to preview)`; }
     } catch { /* keep going */ }
     return dur;
@@ -260,63 +301,85 @@
     const chosen = moments.filter((m) => m.on); if (!chosen.length) return;
     const base = PRESETS[$('platform').value] || PRESETS.reel, q = +$('quality').value / 1080;
     const P = { w: even(base.w * q), h: even(base.h * q) }, marginV = Math.round(P.h * base.marginV);
-    const S = CAPS[$('capstyle').value] || null, fitSel = $('fit').value;
+    const S = CAPS[$('capstyle').value] || null, fitSel = $('fit').value, mid = $('cappos').value === 'mid';
     const punch = $('punch').checked, bar = $('bar').checked, hook = $('hook').value.trim();
     $('progress').hidden = false; $('results').hidden = false; $('grid').replaceChildren(); $('count').textContent = '0';
+    for (const c of clips) { try { URL.revokeObjectURL(c.url); } catch {} }
     clips = []; slot = 0; $('go').disabled = true; cancelled = false; step(4);
     $('progress').scrollIntoView({ behavior: 'smooth', block: 'start' });
     try {
-      const f = await loadFfmpeg();
-      await f.writeFile('in', new Uint8Array(await file.arrayBuffer()));
+      let h = await fastHandle();
+      // ffmpeg is loaded only when something actually needs it (the fast engine usually needs nothing from it)
+      let ffc = null;
+      const ff = async () => { if (!ffc) { const f = await loadFfmpeg(); ffc = { f, src: await ffInput(f) }; } return ffc; };
+      if (!h) await ff();
       let capsOn = !!S;
       if (capsOn && !window.__clipTestWords) { try { await loadWhisper(); } catch (e) { capsOn = false; log('Captions are off for this run: the speech model could not load (' + (e.message || e) + ')'); } }
-      let hookPng = null;
-      if (hook) { try { hookPng = await pngBytes(captionCanvas(hook.split(/\s+/), -1, HOOK_STYLE, Math.round(P.w * 0.92))); } catch {} }
+      let hookCv = null;
+      if (hook) { try { hookCv = captionCanvas(hook.split(/\s+/), -1, HOOK_STYLE, Math.round(P.w * 0.92)); } catch {} }
       let done = 0;
       for (const m of chosen) {
         if (cancelled) break;
+        const t0 = performance.now();
         setPhase(`Clip ${done + 1} of ${chosen.length}`); setFill(done / chosen.length);
-        const out = `c${done}.mp4`, tmp = [], overlays = [], files = [];
-        if (hookPng) { await f.writeFile('hook.png', hookPng.slice()); files.push('hook.png'); tmp.push('hook.png'); overlays.push({ from: 0, to: Math.min(m.len, 4), x: '(main_w-overlay_w)/2', y: 'main_h*0.09' }); }
 
-        let said = '';
+        // Captions: one small canvas per step (a phrase with one word lit). Both engines draw from the same canvases.
+        let said = ''; const caps = [];
         if (capsOn) {
           try {
             log('Listening to the words…');
-            const words = await wordsFor(f, m);
+            const words = await wordsFor(m, h, ff);
             said = words.map((w) => w.text).join(' ');
             const phr = B.phrases(words, { maxWords: S.words, maxChars: S.chars });
-            const steps = S.perWord ? B.karaokeSteps(phr, m.len) : phr.map((p, pi) => ({ phrase: pi, active: -1, from: Math.max(0, p.start), to: Math.min(m.len, Math.max(p.end, p.start + 0.4)) })).filter((s) => s.to > s.from).slice(0, 90);
-            const y = $('cappos').value === 'mid' ? '(main_h-overlay_h)/2+main_h*0.12' : `main_h-overlay_h-${marginV}`;
-            for (const [i, s] of steps.entries()) {
-              const name = `w${i}.png`;
-              await f.writeFile(name, await pngBytes(captionCanvas(phr[s.phrase].words.map((w) => w.text), s.active, S, Math.round(P.w * 0.94))));
-              files.push(name); tmp.push(name); overlays.push({ from: s.from, to: s.to, x: '(main_w-overlay_w)/2', y });
-            }
+            const steps = S.perWord ? B.karaokeSteps(phr, m.len) : phr.map((p, pi) => ({ phrase: pi, active: -1, from: Math.max(0, p.start), to: Math.min(m.len, Math.max(p.end, p.start + 0.4)) })).filter((x) => x.to > x.from).slice(0, 90);
+            for (const x of steps) caps.push({ from: x.from, to: x.to, canvas: captionCanvas(phr[x.phrase].words.map((w) => w.text), x.active, S, Math.round(P.w * 0.94)) });
           } catch (e) { log('Captions skipped for this clip: ' + (e.message || e)); }
         }
-
         const fit = fitSel === 'blur' ? 'blur' : 'fill';
         const fx = fitSel === 'left' ? 0.12 : fitSel === 'right' ? 0.88 : fitSel === 'auto' ? await faceX(m.start + m.len / 2, P) : 0.5;
-        // Render the full version; if anything fails, fall back to a plain reframed cut so a clip always comes out.
-        let data;
-        try {
-          await f.exec(B.argsFor({ start: m.start, len: m.len, P, overlays, overlayFiles: files, punch, bar, fit, fx, out }));
-          data = await f.readFile(out);
-          if (!data || data.length < 2000) throw new Error('empty output');
-        } catch {
-          log('Falling back to a plain cut for this clip…');
-          try { await f.deleteFile(out); } catch {}
-          await f.exec(B.baseArgs({ start: m.start, len: m.len, P, out }));
-          data = await f.readFile(out);
+        const kbps = Math.max(600, Math.min(q >= 1 ? 6000 : 3500, Math.floor((21 * 8192) / Math.max(1, m.len)) - 160));
+
+        let blob = null, used = 'fast';
+        if (h) {
+          try {
+            log('Rendering…'); cancelRef = {};
+            blob = await ClipFast.render(h, { start: m.start, len: m.len, P, fit, fx, punch, bar, hook: hookCv, hookSecs: 4, captions: caps, kbps, cancelRef,
+              capY: (ch) => (mid ? (P.h - ch) / 2 + P.h * 0.12 : P.h - ch - marginV), onProgress: (p) => { log(`Rendering ${Math.round(p * 100)}%`); setFill((done + p) / chosen.length); } });
+          } catch (e) {
+            if (cancelled) break;
+            // not usable for this file or browser: switch to the compatibility engine for this and the remaining clips
+            log('Fast engine could not do this one (' + String(e.message || e).slice(0, 90) + '). Switching to the compatibility engine…');
+            h = null; fast = false; $('engine-note').textContent = 'Compatibility engine (slower): the fast one could not handle this file.';
+          }
         }
-        for (const t of [out, ...tmp]) { try { await f.deleteFile(t); } catch {} }
+        if (!blob) {
+          used = 'compat';
+          const { f, src } = await ff();
+          const out = `c${done}.mp4`, tmp = [], overlays = [], files = [];
+          const y = mid ? '(main_h-overlay_h)/2+main_h*0.12' : `main_h-overlay_h-${marginV}`;
+          if (hookCv) { await f.writeFile('hook.png', await pngBytes(hookCv)); files.push('hook.png'); tmp.push('hook.png'); overlays.push({ from: 0, to: Math.min(m.len, 4), x: '(main_w-overlay_w)/2', y: 'main_h*0.09' }); }
+          for (const [i, c] of caps.entries()) { const name = `w${i}.png`; await f.writeFile(name, await pngBytes(c.canvas)); files.push(name); tmp.push(name); overlays.push({ from: c.from, to: c.to, x: '(main_w-overlay_w)/2', y }); }
+          // Render the full version; if anything fails, fall back to a plain reframed cut so a clip always comes out.
+          let data;
+          try {
+            await f.exec(B.argsFor({ start: m.start, len: m.len, P, overlays, overlayFiles: files, punch, bar, fit, fx, out, src }));
+            data = await f.readFile(out);
+            if (!data || data.length < 2000) throw new Error('empty output');
+          } catch {
+            log('Falling back to a plain cut for this clip…');
+            try { await f.deleteFile(out); } catch {}
+            await f.exec(B.baseArgs({ start: m.start, len: m.len, P, out, src }));
+            data = await f.readFile(out);
+          }
+          for (const t of [out, ...tmp]) { try { await f.deleteFile(t); } catch {} }
+          blob = new Blob([data.buffer], { type: 'video/mp4' });
+        }
         done++;
-        const clip = { n: done, m, said, blob: new Blob([data.buffer], { type: 'video/mp4' }), name: `bd316-clip-${String(done).padStart(2, '0')}.mp4` };
+        const clip = { n: done, m, said, blob, engine: used, secs: (performance.now() - t0) / 1000, name: `bd316-clip-${String(done).padStart(2, '0')}.mp4` };
         clips.push(clip); addClip(clip);
         $('count').textContent = String(done); setFill(done / chosen.length);
+        await new Promise((r) => setTimeout(r, 0)); // let the page breathe between clips (keeps scrolling smooth)
       }
-      try { await f.deleteFile('in'); } catch {}
       setPhase(cancelled ? `Stopped — ${done} clips ready` : `Done — ${done} clips ready`); setFill(1); log('');
     } catch (e) {
       setPhase('Something went wrong'); log(String(e && e.message || e));
@@ -346,11 +409,11 @@
 
   // ---------- result cards ----------
   function addClip(c) {
-    const url = URL.createObjectURL(c.blob);
+    const url = c.url = URL.createObjectURL(c.blob);
     const card = el('div', 'clip');
     const v = el('video'); v.src = url; v.controls = true; v.playsInline = true; v.preload = 'metadata';
     const p = pct(c.m.score), mb = c.blob.size / 1048576;
-    const s = el('div', 'score', `#${c.n} · ${fmt(c.m.start)} · ${Math.round(c.m.len)}s · ${mb.toFixed(1)} MB${p == null ? '' : ` · score ${p}`}`);
+    const s = el('div', 'score', `#${c.n} · ${fmt(c.m.start)} · ${Math.round(c.m.len)}s · ${mb.toFixed(1)} MB${p == null ? '' : ` · score ${p}`} · ${c.engine === 'fast' ? '⚡' : '🐢'} made in ${Math.round(c.secs)}s`);
     const ta = el('textarea'); ta.value = localCopy(c); ta.setAttribute('aria-label', `Post text for clip ${c.n}`); ta.addEventListener('input', () => { ta.dataset.edited = '1'; });
     c.text = () => ta.value.trim();
     const btns = el('div', 'btns');

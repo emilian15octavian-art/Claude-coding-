@@ -131,6 +131,11 @@ for (const v of ['public/tools/clipper/vendor/ffmpeg-core.js', 'public/tools/cli
 }
 if (/@ffmpeg\/core.*dist\/umd/.test(cjs)) r.error('clipper.js still references the core from a CDN — it must load vendor/ffmpeg-core.* (self-hosted)');
 if (!/vendor\/ffmpeg-core\.wasm\.gz/.test(cjs)) r.error('clipper.js must load the self-hosted gzipped core');
+// Fast engine (browser's own encoder via Mediabunny): self-hosted, loaded by the page, with the ffmpeg fallback kept
+for (const v of ['public/tools/clipper/fast.js', 'public/tools/clipper/vendor/mediabunny.min.mjs']) if (!exists(v)) r.error(`Clipper fast engine file missing: ${v}`);
+if (!/src="fast\.js"/.test(html)) r.error('Clipper HTML must load fast.js before clipper.js');
+if (!/fastHandle/.test(cjs) || !/Switching to the compatibility engine/.test(cjs)) r.error('clipper.js must try the fast engine and fall back to ffmpeg when it fails');
+if (/bitrate:\s*\d+\s*}\s*,?\s*\/\/[^\n]*\n?\s*$/m.test(read('public/tools/clipper/fast.js')) || /audio:\s*{\s*codec:\s*'aac',\s*bitrate/.test(read('public/tools/clipper/fast.js'))) r.error('fast.js must not force an audio bitrate: it forces a re-encode, and many browsers cannot encode AAC');
 const hdr = read('public/_headers');
 if (!/\/tools\/clipper\/\*/.test(hdr)) r.error('_headers missing the /tools/clipper/* block');
 // Cloudflare ADDS a block's headers to the site-wide ones. Two Content-Security-Policy headers are both enforced by

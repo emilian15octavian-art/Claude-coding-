@@ -39,6 +39,7 @@
       <label>How many clips<input id="max" type="number" min="1" max="100" value="10"></label>
     </div>
     <button id="analyze" type="button">Find the moments</button>
+    <p id="engine-note" class="small muted" role="status"></p>
   </section>
 
   <section id="pick" class="card" hidden>
@@ -65,6 +66,12 @@
           <option value="left">Crop — left side</option>
           <option value="right">Crop — right side</option>
           <option value="blur">Whole picture on a blurred background</option>
+        </select>
+      </label>
+      <label>Engine
+        <select id="engine">
+          <option value="auto" selected>Auto — fastest this device can do</option>
+          <option value="compat">Compatibility — slower, use if a clip comes out wrong</option>
         </select>
       </label>
       <label>Quality
@@ -109,7 +116,7 @@
     <label class="row"><input id="bar" type="checkbox" checked> <b>Progress bar</b> (people stay to see it fill)</label>
 
     <button id="go" type="button">Make clips</button>
-    <p class="small muted">The first run unpacks the video engine once (~10 MB, from this site), plus a speech model (~40 MB) only if captions are on.</p>
+    <p class="small muted">On most phones and computers clips are made with the device’s own video encoder (fast). Older browsers unpack a backup engine once (~10 MB, from this site). Captions download a speech model (~40 MB) the first time.</p>
   </section>
 
   <section id="progress" class="card" hidden>
@@ -147,6 +154,7 @@
 <script src="vendor/util.js"></script>
 <script src="vendor/ffmpeg.js"></script>
 <script src="build.js"></script>
+<script src="fast.js"></script>
 <script src="clipper.js"></script>
 </body>
 </html>

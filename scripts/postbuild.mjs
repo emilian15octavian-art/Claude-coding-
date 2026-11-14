@@ -90,7 +90,7 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   if (fs.existsSync(clip)) {
     const v = crypto.createHash('sha256').update(String(Date.now())).digest('hex').slice(0, 8);
     let html = fs.readFileSync(clip, 'utf8');
-    html = html.replace(/(src=")(vendor\/util\.js|vendor\/ffmpeg\.js|build\.js|clipper\.js)(")/g, `$1$2?v=${v}$3`);
+    html = html.replace(/(src=")(vendor\/util\.js|vendor\/ffmpeg\.js|build\.js|fast\.js|clipper\.js)(")/g, `$1$2?v=${v}$3`);
     fs.writeFileSync(clip, html);
   }
 }

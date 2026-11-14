@@ -21,7 +21,7 @@ const src = path.join(tmp, 'src.mp4');
 sh('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=1280x720:r=30:d=60', '-f', 'lavfi', '-i', 'sine=f=220:d=60', '-af', "volume='if(between(t,20,32),1.0,if(between(t,45,52),0.6,0.04))':eval=frame", '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '30', '-c:a', 'aac', '-shortest', src]);
 
 const pub = path.join(root, 'public');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.gz': 'application/gzip', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.gz': 'application/gzip', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 const server = http.createServer((q, res) => {
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); const f = path.join(pub, p.endsWith('/') ? `${p}index.html` : p);
   if (!f.startsWith(pub) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -67,6 +67,7 @@ try {
     await page.waitForFunction(() => /^(Done|Stopped|Something)/.test(document.getElementById('phase').textContent), null, { timeout: 600000 });
     const phase = await page.textContent('#phase');
     console.log(`${run.cap}/${run.fit}: ${phase} in ${Math.round((Date.now() - t0) / 1000)}s`);
+    console.log('  engine per clip:', (await page.locator('.clip .score').allTextContents()).map((x) => (x.includes('⚡') ? 'fast' : 'compat')).join(','));
     if (!phase.startsWith('Done')) { bad(`${run.cap}: ${phase} ${await page.textContent('#plog')}`); continue; }
     const out = path.join(tmp, `out_${run.cap}.mp4`);
     fs.writeFileSync(out, Buffer.from(await page.evaluate(`(${b64})(window.__clipper.clips()[0].blob)`), 'base64'));
@@ -89,5 +90,6 @@ try {
   if (z.readUInt32LE(0) !== 0x04034b50 || z.readUInt32LE(z.length - 22) !== 0x06054b50) bad('the zip file is not a valid zip');
 } finally { await browser.close(); server.close(); }
 console.log(fail.length ? `\n❌ Clipper end-to-end: ${fail.length} problem(s). Files kept in ${tmp}` : '\n✅ Clipper end-to-end: moments, two render styles, file measurements, post text, scheduling and zip all correct.');
-if (!fail.length) fs.rmSync(tmp, { recursive: true, force: true });
+if (!fail.length && !process.env.KEEP) fs.rmSync(tmp, { recursive: true, force: true });
+else if (!fail.length) console.log(`Files kept in ${tmp}`);
 process.exit(fail.length ? 1 : 0);
