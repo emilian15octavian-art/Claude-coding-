@@ -390,7 +390,18 @@
     "send": "Küldés",
     "close": "Bezárás",
     "note": "Mr. D.O.M. egy majom számítógéppel: egy MI-segéd, aki hibázhat. Ne ossz meg személyes adatokat. Bookinghoz használd a kapcsolati űrlapot.",
-    "error": "A banántelefonom megszakadt. Próbáld újra, vagy használd a kapcsolati űrlapot."
+    "error": "A banántelefonom megszakadt. Próbáld újra, vagy használd a kapcsolati űrlapot.",
+    "newChat": "Új beszélgetés",
+    "retry": "Újra",
+    "helpful": "Hasznos",
+    "notHelpful": "Nem hasznos",
+    "thanks": "Köszönjük! Így tanul Mr. D.O.M.",
+    "voice": "Mondd ki a kérdést",
+    "listening": "Figyelek…",
+    "chip5": "Mutasd a videókat",
+    "chip6": "Melyik a legújabb dal?",
+    "chip7": "Hogyan támogathatom a zenekart?",
+    "chip8": "Van merch?"
   },
   "news": {
     "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt hallod elsőként.",

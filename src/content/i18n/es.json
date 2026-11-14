@@ -390,7 +390,18 @@
     "send": "Enviar",
     "close": "Cerrar",
     "note": "Mr. D.O.M. es un mono con ordenador: un asistente de IA que puede equivocarse. No compartas datos personales. Para booking, usa el formulario de contacto.",
-    "error": "Mi teléfono-plátano ha colgado. Inténtalo de nuevo o usa el formulario de contacto."
+    "error": "Mi teléfono-plátano ha colgado. Inténtalo de nuevo o usa el formulario de contacto.",
+    "newChat": "Nuevo chat",
+    "retry": "Reintentar",
+    "helpful": "Útil",
+    "notHelpful": "No útil",
+    "thanks": "¡Gracias! Así aprende Mr. D.O.M.",
+    "voice": "Di tu pregunta",
+    "listening": "Escuchando…",
+    "chip5": "Muéstrame los vídeos",
+    "chip6": "¿Cuál es la canción más nueva?",
+    "chip7": "¿Cómo puedo apoyar a la banda?",
+    "chip8": "¿Hay merch?"
   },
   "news": {
     "lead": "El ascenso de una banda independiente de Rumanía: dos chicos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",

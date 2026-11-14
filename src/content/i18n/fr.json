@@ -390,7 +390,18 @@
     "send": "Envoyer",
     "close": "Fermer",
     "note": "Mr. D.O.M. est un singe avec un ordinateur : une IA qui peut se tromper. Ne partage pas de données personnelles. Pour le booking, utilise le formulaire de contact.",
-    "error": "Mon téléphone banane a raccroché. Réessaie ou utilise le formulaire de contact."
+    "error": "Mon téléphone banane a raccroché. Réessaie ou utilise le formulaire de contact.",
+    "newChat": "Nouvelle discussion",
+    "retry": "Réessayer",
+    "helpful": "Utile",
+    "notHelpful": "Pas utile",
+    "thanks": "Merci ! Ça aide Mr. D.O.M. à apprendre.",
+    "voice": "Dites votre question",
+    "listening": "J'écoute…",
+    "chip5": "Montre-moi les vidéos",
+    "chip6": "Quel est le dernier morceau ?",
+    "chip7": "Comment soutenir le groupe ?",
+    "chip8": "Il y a du merch ?"
   },
   "news": {
     "lead": "L’ascension d’un groupe indépendant de Roumanie : deux gars, sans label, sans budget, chaque jour. Vous l’apprenez ici en premier.",

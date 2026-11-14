@@ -390,7 +390,18 @@
     "send": "Invia",
     "close": "Chiudi",
     "note": "Mr. D.O.M. è una scimmia con un computer: un assistente IA che può sbagliare. Non condividere dati personali. Per il booking usa il modulo di contatto.",
-    "error": "Il mio telefono-banana ha perso la linea. Riprova o usa il modulo di contatto."
+    "error": "Il mio telefono-banana ha perso la linea. Riprova o usa il modulo di contatto.",
+    "newChat": "Nuova chat",
+    "retry": "Riprova",
+    "helpful": "Utile",
+    "notHelpful": "Non utile",
+    "thanks": "Grazie! Così Mr. D.O.M. impara.",
+    "voice": "Di' la tua domanda",
+    "listening": "Ti ascolto…",
+    "chip5": "Mostrami i video",
+    "chip6": "Qual è l'ultimo brano?",
+    "chip7": "Come posso sostenere la band?",
+    "chip8": "C'è merch?"
   },
   "news": {
     "lead": "L’ascesa di una band indipendente dalla Romania: due ragazzi, niente etichetta, niente budget, ogni singolo giorno. Lo sai qui per primo.",

@@ -1,17 +1,30 @@
 ---
 /**
  * Mr. D.O.M. 🐒: the band's monkey assistant. A small chat window that talks to /api/dom
- * (worker/index.js → Cloudflare Workers AI, free daily allowance). Nothing is sent anywhere
- * until the visitor types a question, and conversations are not stored.
+ * (worker/index.js → the AI switchboard). Nothing is sent anywhere until the visitor asks something.
+ * What it does, like the better site assistants: replies write themselves out, page links become buttons,
+ * follow-up suggestions after each answer, 👍/👎 (a 👎 trains him), knows the page you are on, voice input
+ * where the browser has it, "Try again" on errors, "New chat", a growing text box (Enter sends).
+ * The conversation is kept for this tab only (sessionStorage) and is not stored by the site.
  */
-import { type Locale } from '../i18n/locales';
-import { path } from '../i18n/routes';
+import { locales, type Locale } from '../i18n/locales';
+import { path, type PageKey } from '../i18n/routes';
 import { t } from '../i18n/t';
+import { getReleases } from '../lib/data';
 import DomFace from './DomFace.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
+// Page buttons: every site path Mr. D.O.M. may mention, with its name in this language
+const keys: PageKey[] = ['home', 'music', 'videos', 'news', 'shows', 'shop', 'about', 'gallery', 'press', 'newsletter', 'contact', 'collab', 'links'];
+const pages: Record<string, string> = {};
+for (const l of locales) for (const k of keys) pages[path(k, l)] = t(lang, `pages.${k}.nav`);
+for (const r of await getReleases()) for (const l of locales) pages[`${path('music', l)}${r.id}/`] = `♪ ${r.data.title}`;
+const follow = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(lang, `dom.chip${n}`));
+const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', hu: 'hu-HU', ar: 'ar', ru: 'ru-RU', bg: 'bg-BG', sr: 'sr-RS', el: 'el-GR' }[lang] ?? 'en-US';
 ---
-<div class="dom" data-dom data-lang={lang} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}>
+<div class="dom" data-dom data-lang={lang} data-speech={speech} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}
+  data-pages={JSON.stringify(pages)} data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
+  data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}>
   <button type="button" class="dom-open" popovertarget="dom-panel" aria-controls="dom-panel">
     <span class="dom-face"><DomFace size={38} /></span>
     <span class="dom-label">{t(lang, 'dom.open')}</span>
@@ -19,7 +32,8 @@ const { lang } = Astro.props;
   <div id="dom-panel" popover class="dom-panel" role="dialog" aria-labelledby="dom-title">
     <div class="dom-head">
       <p id="dom-title" class="dom-title"><span class="dom-title-face"><DomFace size={32} /></span> {t(lang, 'dom.title')}</p>
-      <button type="button" class="dom-x" popovertarget="dom-panel" popovertargetaction="hide">
+      <button type="button" class="dom-icon" data-new title={t(lang, 'dom.newChat')}><span aria-hidden="true">↺</span><span class="visually-hidden">{t(lang, 'dom.newChat')}</span></button>
+      <button type="button" class="dom-icon" popovertarget="dom-panel" popovertargetaction="hide">
         <span aria-hidden="true">✕</span><span class="visually-hidden">{t(lang, 'dom.close')}</span>
       </button>
     </div>
@@ -31,8 +45,9 @@ const { lang } = Astro.props;
     </div>
     <form class="dom-form" data-dom-form>
       <label for="dom-q" class="visually-hidden">{t(lang, 'dom.placeholder')}</label>
-      <input id="dom-q" class="input" type="text" name="q" maxlength="500" autocomplete="off" placeholder={t(lang, 'dom.placeholder')} required />
-      <button class="btn btn-primary" type="submit">{t(lang, 'dom.send')}</button>
+      <textarea id="dom-q" class="input" name="q" rows="1" maxlength="500" autocomplete="off" placeholder={t(lang, 'dom.placeholder')} required></textarea>
+      <button type="button" class="dom-icon mic" data-mic hidden title={t(lang, 'dom.voice')}><span aria-hidden="true">🎙️</span><span class="visually-hidden">{t(lang, 'dom.voice')}</span></button>
+      <button class="btn btn-primary send" type="submit"><span aria-hidden="true">➤</span><span class="visually-hidden">{t(lang, 'dom.send')}</span></button>
     </form>
     <p class="dom-note">{t(lang, 'dom.note')} <a href={path('privacy', lang)}>{t(lang, 'pages.privacy.nav')}</a></p>
   </div>
@@ -48,52 +63,77 @@ const { lang } = Astro.props;
     &:hover { background: var(--surface-2); }
   }
   .dom-face { display: grid; place-items: center; }
-  .dom-title { display: flex; align-items: center; gap: 0.5rem; }
+  .dom-title { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-inline-size: 0; }
   .dom-title-face { flex: none; }
   @media (max-width: 30rem) { .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dom-open { padding: 0.4rem; inline-size: 52px; justify-content: center; } }
   .dom-panel {
-    inset: auto 1rem 1rem auto; margin: 0; inline-size: min(24rem, calc(100vw - 2rem)); max-block-size: min(36rem, calc(100dvh - 2rem));
+    inset: auto 1rem 1rem auto; margin: 0; inline-size: min(25rem, calc(100vw - 2rem)); max-block-size: min(40rem, calc(100dvh - 2rem));
     padding: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);
     background: var(--bg); color: var(--text); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
     &:popover-open { display: flex; flex-direction: column; }
   }
+  @media (max-width: 30rem) { .dom-panel { inset: auto 0.5rem 0.5rem 0.5rem; inline-size: auto; max-block-size: calc(100dvh - 1rem); } }
   :global([dir='rtl']) .dom-panel { inset: auto auto 1rem 1rem; }
-  .dom-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 1rem; border-block-end: 1px solid var(--border); }
+  .dom-head { display: flex; align-items: center; gap: 0.25rem; padding: 0.4rem 0.4rem 0.4rem 1rem; border-block-end: 1px solid var(--border); }
   .dom-title { font-weight: 900; font-size: var(--step--1); }
-  .dom-x { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; &:hover { background: var(--surface-2); } }
-  .dom-log { flex: 1; overflow-y: auto; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; min-block-size: 12rem; }
-  .msg { max-inline-size: 85%; padding: 0.55rem 0.8rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step--1); }
+  .dom-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; flex: none; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 1.05rem; cursor: pointer; &:hover { background: var(--surface-2); } }
+  .dom-icon[hidden] { display: none; }
+  .dom-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; min-block-size: 12rem; }
+  .msg { max-inline-size: 88%; padding: 0.55rem 0.8rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step--1); line-height: 1.45; }
   .msg.bot { background: var(--surface-2); justify-self: start; border-end-start-radius: 0.25rem; }
   .msg.me { background: var(--primary); color: var(--on-primary); justify-self: end; border-end-end-radius: 0.25rem; }
-  .msg.typing { opacity: 0.7; }
   .msg :global(a) { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+  .typing { display: inline-flex; gap: 0.3rem; align-items: center; min-block-size: 1.4em; }
+  .typing :global(i) { inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: currentColor; opacity: 0.35; animation: dot 1.2s infinite ease-in-out; }
+  .typing :global(i:nth-child(2)) { animation-delay: 0.15s; } .typing :global(i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 0.9; transform: translateY(-0.2rem); } }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-self: start; max-inline-size: 92%; }
+  .go { display: inline-flex; align-items: center; min-block-size: 40px; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: var(--step--1); font-weight: 800; text-decoration: none; }
+  .go:hover { filter: brightness(1.1); }
+  .rate { display: flex; align-items: center; gap: 0.15rem; justify-self: start; margin-block-start: -0.35rem; font-size: 0.75rem; color: var(--text-muted); }
+  .rate button { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 0.95rem; opacity: 0.7; &:hover { opacity: 1; background: var(--surface-2); } }
+  .rate button[aria-pressed='true'] { opacity: 1; background: var(--surface-2); }
   .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .chip { min-block-size: 44px; padding: 0.35rem 0.8rem; border: 1px solid var(--primary); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: var(--step--1); cursor: pointer; &:hover { background: var(--surface-2); } }
+  .retry { justify-self: start; min-block-size: 40px; padding: 0.3rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 700; cursor: pointer; }
   .ask { display: inline-flex; align-items: center; min-block-size: 44px; justify-self: start; font-size: var(--step--1); font-weight: 700; }
-  .dom-form { display: flex; gap: 0.5rem; padding: 0.75rem; border-block-start: 1px solid var(--border); }
-  .dom-form .input { min-inline-size: 0; flex: 1; }
-  .dom-note { padding: 0 0.75rem 0.75rem; font-size: 0.75rem; color: var(--text-muted); }
+  .dom-form { display: flex; align-items: end; gap: 0.35rem; padding: 0.6rem; border-block-start: 1px solid var(--border); }
+  .dom-form .input { min-inline-size: 0; flex: 1; resize: none; max-block-size: 7.5rem; min-block-size: 44px; line-height: 1.35; font: inherit; }
+  .send { min-inline-size: 48px; min-block-size: 44px; padding: 0 0.9rem; }
+  .send:disabled { opacity: 0.5; }
+  .mic.on { background: #b3121f; color: #fff; }
+  .dom-note { padding: 0 0.75rem 0.6rem; font-size: 0.72rem; color: var(--text-muted); }
+  @media (prefers-reduced-motion: reduce) { .typing :global(i) { animation: none; opacity: 0.6; } }
 </style>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-dom]');
   const form = root?.querySelector<HTMLFormElement>('[data-dom-form]');
   const log = root?.querySelector<HTMLElement>('[data-dom-log]');
+  const panel = root?.querySelector<HTMLElement>('#dom-panel');
+  const input = form?.querySelector<HTMLTextAreaElement>('textarea');
+  const send = form?.querySelector<HTMLButtonElement>('button[type=submit]');
   type Msg = { role: 'user' | 'assistant'; content: string };
-  // The conversation is kept for this tab only (sessionStorage), so it survives moving between pages.
   const KEY = 'domChat';
+  const D = root?.dataset ?? {};
+  const pages = JSON.parse(D.pages || '{}') as Record<string, string>;
+  const follow = JSON.parse(D.follow || '[]') as string[];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let history: Msg[] = [];
+  let busy = false;
   try { history = JSON.parse(sessionStorage.getItem(KEY) || '[]').filter((m: Msg) => m && typeof m.content === 'string').slice(-20); } catch { history = []; }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-20))); } catch { /* private mode */ } };
-  // Turns site paths (/en/shows/), https links and e-mail addresses in a reply into safe, clickable links.
-  const LINK = /(https?:\/\/[^\s<>"')]+[^\s<>"').,!?]|\/(?:en|fr|ro|it|es|ar|ru|el)\/[a-z0-9\-/]*|[\w.+-]+@[\w-]+\.[\w.]+)/g;
-  const fill = (el: HTMLElement, text: string) => {
+  const scroll = () => { log!.scrollTop = log!.scrollHeight; };
+
+  // Links in a reply: site paths (all languages), https links and e-mail addresses become safe, clickable links.
+  const LINK = /(https?:\/\/[^\s<>"')]+[^\s<>"').,!?]|\/(?:en|fr|ro|it|es|de|nl|pl|hu|ar|ru|bg|sr|el)\/[a-z0-9\-/]*|[\w.+-]+@[\w-]+\.[\w.]+)/g;
+  const linkify = (el: HTMLElement, text: string) => {
     let last = 0;
     for (const m of text.matchAll(LINK)) {
       const raw = m[0];
       el.append(text.slice(last, m.index));
       const a = document.createElement('a');
-      a.textContent = raw;
+      a.textContent = pages[raw] ?? pages[raw + '/'] ?? raw;
       if (raw.includes('@') && !raw.startsWith('http')) a.href = `mailto:${raw}`;
       else { a.href = raw; if (raw.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } }
       el.append(a);
@@ -101,56 +141,125 @@ const { lang } = Astro.props;
     }
     el.append(text.slice(last));
   };
-  const add = (text: string, who: 'me' | 'bot', extra = '') => {
-    const p = document.createElement('p');
-    p.className = `msg ${who} ${extra}`.trim();
-    if (who === 'bot') fill(p, text); else p.textContent = text;
-    log!.append(p);
-    log!.scrollTop = log!.scrollHeight;
-    return p;
+  const bubble = (who: 'me' | 'bot') => { const p = document.createElement('p'); p.className = `msg ${who}`; log!.append(p); scroll(); return p; };
+  const add = (text: string, who: 'me' | 'bot') => { const p = bubble(who); if (who === 'bot') linkify(p, text); else p.textContent = text; scroll(); return p; };
+
+  // Replies write themselves out word by word (instantly for reduced motion), then links are made clickable.
+  const typeOut = (text: string) => new Promise<HTMLElement>((done) => {
+    const p = bubble('bot');
+    if (reduce || text.length > 600) { linkify(p, text); scroll(); return done(p); }
+    const words = text.split(/(\s+)/); let i = 0;
+    const tick = () => { i = Math.min(words.length, i + 2); p.textContent = words.slice(0, i).join(''); scroll(); if (i < words.length) setTimeout(tick, 22); else { p.textContent = ''; linkify(p, text); scroll(); done(p); } };
+    tick();
+  });
+
+  // Under a reply: buttons for the pages it mentions, then 👍/👎
+  const afterReply = (q: string, reply: string) => {
+    const seen = new Set<string>();
+    const paths = [...reply.matchAll(LINK)].map((m) => m[0]).filter((u) => u.startsWith('/') && (pages[u] || pages[u + '/']) && !seen.has(u) && seen.add(u)).slice(0, 3);
+    if (paths.length) {
+      const box = document.createElement('div'); box.className = 'actions';
+      for (const u of paths) { const a = document.createElement('a'); a.className = 'go'; a.href = u; a.textContent = `${pages[u] ?? pages[u + '/']} →`; box.append(a); }
+      log!.append(box);
+    }
+    const rate = document.createElement('div'); rate.className = 'rate';
+    for (const [vote, icon, label] of [['up', '👍', D.up], ['down', '👎', D.down]] as const) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = icon; b.setAttribute('aria-label', label || vote); b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        rate.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        b.setAttribute('aria-pressed', 'true');
+        const note = document.createElement('span'); note.textContent = D.thanks || ''; rate.append(note);
+        fetch('/api/dom/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ vote, q, a: reply, lang: D.lang }) }).catch(() => {});
+      }, { once: true });
+      rate.append(b);
+    }
+    log!.append(rate);
+    suggest(q);
+    scroll();
+  };
+  // Follow-up ideas: three suggestions the visitor has not asked yet
+  const suggest = (q: string) => {
+    log!.querySelector('[data-chips]')?.remove();
+    const asked = new Set(history.filter((m) => m.role === 'user').map((m) => m.content.trim()));
+    const left = follow.filter((f) => !asked.has(f) && f !== q).slice(0, 3);
+    if (!left.length) return;
+    const box = document.createElement('div'); box.className = 'chips'; box.dataset.chips = '';
+    for (const f of left) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = f; b.addEventListener('click', () => ask(f)); box.append(b); }
+    log!.append(box);
   };
   const askBand = (q: string) => {
-    const a = document.createElement('a');
-    a.className = 'ask';
-    a.href = `${root!.dataset.contact}?q=${encodeURIComponent(q)}#contact-form`;
-    a.textContent = `📩 ${root!.dataset.ask}`;
-    log!.append(a);
-    log!.scrollTop = log!.scrollHeight;
+    const a = document.createElement('a'); a.className = 'ask';
+    a.href = `${D.contact}?q=${encodeURIComponent(q)}#contact-form`; a.textContent = `📩 ${D.ask}`;
+    log!.append(a); scroll();
   };
-  const ask = async (q: string) => {
-    root!.querySelector('[data-chips]')?.remove();
-    add(q, 'me');
-    history.push({ role: 'user', content: q });
-    save();
-    const typing = add('…', 'bot', 'typing');
+
+  const ask = async (q: string, retrying = false) => {
+    if (busy) return;
+    busy = true; if (send) send.disabled = true;
+    log!.querySelector('[data-chips]')?.remove();
+    log!.querySelectorAll('.retry').forEach((r) => r.remove());
+    if (!retrying) { add(q, 'me'); history.push({ role: 'user', content: q }); save(); }
+    const typing = bubble('bot'); typing.classList.add('typing'); typing.setAttribute('aria-label', '…'); typing.innerHTML = '<i></i><i></i><i></i>';
     root!.classList.add('dom-talking');
     try {
-      const res = await fetch('/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: root!.dataset.lang, messages: history.slice(-8) }) });
+      const res = await fetch('/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lang: D.lang, messages: history.slice(-8), page: { path: location.pathname, title: document.title } }) });
       const data = await res.json();
-      typing.remove();
-      root!.classList.remove('dom-talking');
-      const reply = String(data.reply || root!.dataset.error);
-      add(reply, 'bot');
-      history.push({ role: 'assistant', content: reply });
-      save();
+      typing.remove(); root!.classList.remove('dom-talking');
+      const reply = String(data.reply || D.error);
+      history.push({ role: 'assistant', content: reply }); save();
+      await typeOut(reply);
+      afterReply(q, reply);
       if (data.unknown) askBand(q);
     } catch {
-      typing.remove();
-      root!.classList.remove('dom-talking');
-      add(root!.dataset.error!, 'bot');
-    }
+      typing.remove(); root!.classList.remove('dom-talking');
+      add(D.error!, 'bot');
+      const r = document.createElement('button'); r.type = 'button'; r.className = 'retry'; r.textContent = `↻ ${D.retry}`;
+      r.addEventListener('click', () => { r.remove(); ask(q, true); }); log!.append(r); scroll();
+    } finally { busy = false; if (send) send.disabled = false; }
   };
+
+  // Restore this tab's conversation
   if (history.length && log) {
-    root!.querySelector('[data-chips]')?.remove();
+    log.querySelector('[data-chips]')?.remove();
     for (const m of history) add(m.content, m.role === 'user' ? 'me' : 'bot');
+    suggest('');
   }
   root?.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((b) => b.addEventListener('click', () => ask(b.textContent!.trim())));
+  // New chat: clears this tab's conversation and shows the greeting again
+  root?.querySelector('[data-new]')?.addEventListener('click', () => {
+    history = []; save();
+    const greet = log!.querySelector('.msg.bot')!.cloneNode(true) as HTMLElement;
+    log!.replaceChildren(greet); suggest(''); input?.focus();
+  });
+  // Text box: grows with the text; Enter sends, Shift+Enter makes a new line
+  const grow = () => { if (!input) return; input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 120)}px`; };
+  input?.addEventListener('input', grow);
+  input?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form!.requestSubmit(); } });
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const input = form.querySelector<HTMLInputElement>('input')!;
-    const q = input.value.trim();
-    if (!q) return;
-    input.value = '';
-    ask(q).then(() => input.focus());
+    const q = input!.value.trim(); if (!q || busy) return;
+    input!.value = ''; grow();
+    ask(q).then(() => input!.focus());
   });
+  // Opening the window puts the cursor in the text box
+  panel?.addEventListener('toggle', (e) => { if ((e as ToggleEvent).newState === 'open') setTimeout(() => { input?.focus(); scroll(); }, 30); });
+
+  // Voice input, where the browser supports it (the words go into the text box; nothing is sent until the visitor sends)
+  const SR = (window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any }).SpeechRecognition
+    ?? (window as unknown as { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
+  const mic = root?.querySelector<HTMLButtonElement>('[data-mic]');
+  if (SR && mic && input) {
+    mic.hidden = false;
+    const placeholder = input.placeholder;
+    let rec: any = null;
+    mic.addEventListener('click', () => {
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = D.speech || 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
+      const before = input.value; mic.classList.add('on'); input.placeholder = D.listening || '…';
+      rec.onresult = (ev: any) => { input.value = (before ? before + ' ' : '') + [...ev.results].map((r: any) => r[0].transcript).join(' '); grow(); };
+      rec.onend = rec.onerror = () => { mic.classList.remove('on'); input.placeholder = placeholder; rec = null; input.focus(); };
+      rec.start();
+    });
+  }
 </script>

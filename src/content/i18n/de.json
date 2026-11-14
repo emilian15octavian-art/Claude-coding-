@@ -390,7 +390,18 @@
     "send": "Senden",
     "close": "Schließen",
     "note": "Mr. D.O.M. ist ein Affe mit Computer: ein KI-Helfer, der Fehler machen kann. Teile keine persönlichen Daten. Für Buchungen nutze das Kontaktformular.",
-    "error": "Mein Bananentelefon hat aufgelegt. Versuch es erneut oder nutze das Kontaktformular."
+    "error": "Mein Bananentelefon hat aufgelegt. Versuch es erneut oder nutze das Kontaktformular.",
+    "newChat": "Neuer Chat",
+    "retry": "Erneut versuchen",
+    "helpful": "Hilfreich",
+    "notHelpful": "Nicht hilfreich",
+    "thanks": "Danke! So lernt Mr. D.O.M. dazu.",
+    "voice": "Frage sprechen",
+    "listening": "Ich höre zu…",
+    "chip5": "Zeig mir die Videos",
+    "chip6": "Was ist der neueste Song?",
+    "chip7": "Wie kann ich die Band unterstützen?",
+    "chip8": "Gibt es Merch?"
   },
   "news": {
     "lead": "Der Aufstieg einer unabhängigen Band aus Rumänien: zwei Typen, kein Label, kein Budget, jeden Tag. Du hörst es hier zuerst.",

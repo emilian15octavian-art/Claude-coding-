@@ -390,7 +390,18 @@
     "send": "Wyślij",
     "close": "Zamknij",
     "note": "Mr. D.O.M. to małpa z komputerem: pomocnik AI, który może się mylić. Nie podawaj danych osobowych. W sprawie bookingu skorzystaj z formularza kontaktowego.",
-    "error": "Mój bananowy telefon się rozłączył. Spróbuj ponownie lub użyj formularza kontaktowego."
+    "error": "Mój bananowy telefon się rozłączył. Spróbuj ponownie lub użyj formularza kontaktowego.",
+    "newChat": "Nowa rozmowa",
+    "retry": "Spróbuj ponownie",
+    "helpful": "Pomocne",
+    "notHelpful": "Niepomocne",
+    "thanks": "Dzięki! Tak Mr. D.O.M. się uczy.",
+    "voice": "Powiedz pytanie",
+    "listening": "Słucham…",
+    "chip5": "Pokaż mi teledyski",
+    "chip6": "Jaki jest najnowszy utwór?",
+    "chip7": "Jak mogę wesprzeć zespół?",
+    "chip8": "Jest merch?"
   },
   "news": {
     "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.",

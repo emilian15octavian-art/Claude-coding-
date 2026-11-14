@@ -390,7 +390,18 @@
     "send": "Trimite",
     "close": "Închide",
     "note": "Mr. D.O.M. e o maimuță cu calculator: un asistent AI care poate greși. Nu trimite date personale. Pentru booking, folosește formularul de contact.",
-    "error": "Telefonul meu-banană a închis. Mai încearcă sau folosește formularul de contact."
+    "error": "Telefonul meu-banană a închis. Mai încearcă sau folosește formularul de contact.",
+    "newChat": "Conversație nouă",
+    "retry": "Încearcă din nou",
+    "helpful": "Util",
+    "notHelpful": "Nu e util",
+    "thanks": "Mulțumim! Așa învață Mr. D.O.M.",
+    "voice": "Spune întrebarea",
+    "listening": "Ascult…",
+    "chip5": "Arată-mi videoclipurile",
+    "chip6": "Care e cea mai nouă piesă?",
+    "chip7": "Cum pot susține trupa?",
+    "chip8": "Aveți merch?"
   },
   "news": {
     "lead": "Ascensiunea unei trupe independente din România: doi băieți, fără casă de discuri, fără buget, în fiecare zi. Afli totul aici, primul.",

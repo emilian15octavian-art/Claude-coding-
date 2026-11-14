@@ -390,7 +390,18 @@
     "send": "Пошаљи",
     "close": "Затвори",
     "note": "Mr. D.O.M. је мајмун са рачунаром: AI помоћник који може да погреши. Не дели личне податке. За букинг користи контакт образац.",
-    "error": "Мој банана-телефон је прекинуо везу. Покушај поново или користи контакт образац."
+    "error": "Мој банана-телефон је прекинуо везу. Покушај поново или користи контакт образац.",
+    "newChat": "Novi razgovor",
+    "retry": "Pokušaj ponovo",
+    "helpful": "Korisno",
+    "notHelpful": "Nije korisno",
+    "thanks": "Hvala! Tako Mr. D.O.M. uči.",
+    "voice": "Izgovori pitanje",
+    "listening": "Slušam…",
+    "chip5": "Pokaži mi spotove",
+    "chip6": "Koja je najnovija pesma?",
+    "chip7": "Kako mogu da podržim bend?",
+    "chip8": "Ima li merča?"
   },
   "news": {
     "lead": "Успон независног бенда из Румуније: двојица момака, без издавача, без буџета, сваки дан. Чујеш то овде први.",

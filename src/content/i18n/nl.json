@@ -390,7 +390,18 @@
     "send": "Versturen",
     "close": "Sluiten",
     "note": "Mr. D.O.M. is een aap met een computer: een AI-helper die fouten kan maken. Deel geen persoonlijke gegevens. Gebruik voor boekingen het contactformulier.",
-    "error": "Mijn bananentelefoon verbrak de verbinding. Probeer het opnieuw of gebruik het contactformulier."
+    "error": "Mijn bananentelefoon verbrak de verbinding. Probeer het opnieuw of gebruik het contactformulier.",
+    "newChat": "Nieuw gesprek",
+    "retry": "Opnieuw",
+    "helpful": "Nuttig",
+    "notHelpful": "Niet nuttig",
+    "thanks": "Bedankt! Zo leert Mr. D.O.M.",
+    "voice": "Spreek je vraag in",
+    "listening": "Ik luister…",
+    "chip5": "Laat de video's zien",
+    "chip6": "Wat is het nieuwste nummer?",
+    "chip7": "Hoe kan ik de band steunen?",
+    "chip8": "Is er merch?"
   },
   "news": {
     "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee gasten, geen label, geen budget, elke dag. Je hoort het hier als eerste.",

@@ -62,6 +62,24 @@ export const fallback = (text, lang) => {
 };
 
 const unknownDefault = (r) => DEFAULTS.includes(r);
+// 👍/👎 on an answer: kept (last 200, no personal data) for the Dom Lab; a 👎 question is queued for the Trainer.
+export const domFeedback = async (request, env) => {
+  if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
+  let b; try { b = await request.json(); } catch { return json({ error: 'Bad JSON' }, 400); }
+  const vote = b?.vote === 'up' ? 'up' : b?.vote === 'down' ? 'down' : null;
+  if (!vote || typeof b?.q !== 'string') return json({ error: 'vote and q needed' }, 400);
+  if (await limited(env, request, 'domfb', 2)) return json({ ok: true, limited: true });
+  const lang = LANGS[b?.lang] ? b.lang : 'en';
+  const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{6,}\d/g, '[number]').slice(0, n);
+  if (env.WALL) {
+    const list = (await env.WALL.get('dom-feedback', 'json')) ?? [];
+    list.unshift({ vote, q: clean(b.q, 160), a: clean(b.a, 300), lang, date: new Date().toISOString().slice(0, 10) });
+    await env.WALL.put('dom-feedback', JSON.stringify(list.slice(0, 200)));
+    if (vote === 'down') await logUnknown(env, b.q, lang);
+  }
+  return json({ ok: true });
+};
+
 export const domChat = async (request, env) => {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
   if ((request.headers.get('Content-Type') || '').indexOf('application/json') !== 0) return json({ error: 'JSON only' }, 415);
@@ -74,6 +92,9 @@ export const domChat = async (request, env) => {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 600) }));
   const last = history.filter((m) => m.role === 'user').pop();
   if (!last) return json({ error: 'No question' }, 400);
+  // Where the visitor is right now, so "this song" / "this page" make sense (path and title only, both cleaned)
+  const pagePath = typeof body?.page?.path === 'string' && /^\/[a-z0-9\-/]{0,120}$/.test(body.page.path) ? body.page.path : '';
+  const pageTitle = typeof body?.page?.title === 'string' ? body.page.title.replace(/[\n\r<>]/g, ' ').slice(0, 120) : '';
   // One question every 3 seconds per visitor keeps the free AI allowance for everyone
   if (await limited(env, request, 'dom', 3)) return json({ reply: '🐒 Easy, tiger! Give the monkey 3 seconds to peel his banana, then ask again.', source: 'faq', unknown: false }, 429);
 
@@ -106,6 +127,8 @@ export const domChat = async (request, env) => {
     'Never ask for or repeat personal data. Song titles and the band name are never translated.',
     'Supporters are called founders: they are in the Hall of Founders. If someone asks how to support the band, point to the Ko-fi button (€5 = a personal thank-you and a place in the Hall of Founders).',
     'Write like a real human friend would: natural, warm, no corporate phrases.',
+    pagePath ? `The visitor is reading this page right now: "${pageTitle}" (${pagePath}). If they say "this song", "this video" or "this page", they mean it.` : '',
+    'End every reply with the one most useful page path from the FACTS when there is one (the site turns it into a button).',
     'FACTS:', facts,
   ].join('\n');
   const errors = [];
@@ -160,6 +183,7 @@ export default {
     }
     if (pathname === '/qr' || pathname === '/qr/') return qrRedirect(request);
     if (pathname === '/api/dom') return domChat(request, env);
+    if (pathname === '/api/dom/feedback') return domFeedback(request, env);
     if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
     return env.ASSETS.fetch(request);

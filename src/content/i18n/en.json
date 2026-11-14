@@ -390,7 +390,18 @@
     "send": "Send",
     "close": "Close",
     "note": "Mr. D.O.M. is a monkey with a computer: an AI helper that can make mistakes. Don't share personal data. For booking, use the contact form.",
-    "error": "My banana phone dropped the call. Try again, or use the contact form."
+    "error": "My banana phone dropped the call. Try again, or use the contact form.",
+    "newChat": "New chat",
+    "retry": "Try again",
+    "helpful": "Helpful",
+    "notHelpful": "Not helpful",
+    "thanks": "Thanks! That helps Mr. D.O.M. learn.",
+    "voice": "Speak your question",
+    "listening": "Listening…",
+    "chip5": "Show me the videos",
+    "chip6": "What's the newest song?",
+    "chip7": "How can I support the band?",
+    "chip8": "Is there merch?"
   },
   "news": {
     "lead": "The rise of an independent band from Romania: two guys, no label, no budget, every single day. You hear it here first.",
