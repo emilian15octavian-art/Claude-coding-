@@ -7,7 +7,7 @@ const b = await chromium.launch({ args: ['--no-sandbox'] });
 const p = await b.newPage({ viewport: { width: +w, height: +w < 600 ? 760 : 800 } });
 await p.goto('http://localhost:4415/en/', { waitUntil: 'networkidle' });
 await p.waitForSelector('.hero-loop.go', { timeout: 15000 });
-const times = [3, 8, 13, 18, 23, 28, 33, 38];
+const times = [5, 15, 25, 35, 45, 55];
 for (const [i, t] of times.entries()) {
   // jump every animation to time t (seconds) so the frames show each photo and its colours
   await p.evaluate((t) => document.getAnimations().forEach((a) => { a.pause(); const d = Number(getComputedStyle(a.effect.target).animationDelay.replace('s', '')) || 0; a.currentTime = Math.max(0, t - 0) * 1000; void d; }), t);

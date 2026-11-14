@@ -8,10 +8,12 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import logoSvg from '../assets/logo.svg?raw';
 import hero from '../assets/images/hero.jpg';
+import loop0 from '../assets/images/hero-loop/loop-0.jpg';
 import loop1 from '../assets/images/hero-loop/loop-1.jpg';
 import loop2 from '../assets/images/hero-loop/loop-2.jpg';
 import loop3 from '../assets/images/hero-loop/loop-3.jpg';
 import loop4 from '../assets/images/hero-loop/loop-4.jpg';
+import loop5 from '../assets/images/hero-loop/loop-5.jpg';
 import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
@@ -48,9 +50,9 @@ const news = [
 ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 const next = shows.upcoming[0];
 const heroImg = await getImage({ src: hero, format: 'avif', widths: [640, 1024, 1600, 2400], sizes: '100vw' });
-// Background loop: four softened band photos that cross-fade very slowly behind the hero. They are fetched only after
+// Background loop: six band photos (the original hero photo first, so the loop starts on the picture already shown) that cross-fade very slowly behind the hero. They are fetched only after
 // the page has loaded (never before the main photo), and never for reduced motion or data-saver visitors.
-const loopImgs = await Promise.all([loop1, loop2, loop3, loop4].map(async (src) => {
+const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].map(async (src) => {
   const img = await getImage({ src, format: 'webp', widths: [720, 1280, 1600], width: 1600, quality: 70 });
   return { src: img.src, srcset: img.srcSet.attribute };
 }));
@@ -245,7 +247,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .logo-wrap { position: relative; color: #fff; inline-size: min(100%, 36rem); line-height: 0; }
   /* ---- hero embellishment: calm, looped, and out of the way ----
      Logo: rises in softly once; then a thin band of light crosses the letters every 14 s.
-     Background: four softened photos cross-fade over 40 s with a slow push-in, under the existing dark overlay. */
+     Background: six photos cross-fade over 60 s with a slow push-in, under the existing dark overlay. */
   .logo-wrap :global(.hero-logo) { display: block; animation: logo-in 1s cubic-bezier(.2,.7,.2,1) both; }
   .logo-shine { position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%) no-repeat;
@@ -260,21 +262,25 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .hero-loop :global(.slide img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
   /* highlights: each photo brings a glow in its own colours (measured from the photo), fading with it */
   .hero-loop :global(.slide::after) { content: ''; position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0.9; }
-  .hero-loop :global(.s1::after) { background: radial-gradient(60% 55% at 78% 22%, #cc7261a6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a8c, transparent 70%); }
-  .hero-loop :global(.s2::after) { background: radial-gradient(55% 50% at 82% 18%, #bd3e4ba6, transparent 70%), radial-gradient(50% 45% at 20% 80%, #ab726673, transparent 70%); }
-  .hero-loop :global(.s3::after) { background: radial-gradient(60% 55% at 25% 25%, #ba8a68a6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d8c, transparent 70%); }
-  .hero-loop :global(.s4::after) { background: radial-gradient(65% 55% at 70% 20%, #9aa3ad73, transparent 70%), radial-gradient(45% 40% at 15% 85%, #e5383b59, transparent 70%); }
-  .hero-loop.go :global(.slide) { animation: loop-fade 40s linear infinite; will-change: opacity, transform; }
+  .hero-loop :global(.s1::after) { background: radial-gradient(60% 55% at 75% 20%, #3f9fcaa6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #6ec4de66, transparent 70%); } /* original hero: sky blue */
+  .hero-loop :global(.s2::after) { background: radial-gradient(60% 55% at 78% 22%, #cc7261a6, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a8c, transparent 70%); } /* dusk: coral, violet */
+  .hero-loop :global(.s3::after) { background: radial-gradient(55% 50% at 82% 18%, #bd3e4ba6, transparent 70%), radial-gradient(50% 45% at 20% 80%, #ab726673, transparent 70%); } /* night: red, rose */
+  .hero-loop :global(.s4::after) { background: radial-gradient(60% 55% at 22% 25%, #4b8f7aa6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #3fb69c73, transparent 70%); } /* stone wall: teal */
+  .hero-loop :global(.s5::after) { background: radial-gradient(60% 55% at 25% 25%, #ba8a68a6, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d8c, transparent 70%); } /* gold: amber, copper */
+  .hero-loop :global(.s6::after) { background: radial-gradient(65% 55% at 70% 20%, #9aa3ad73, transparent 70%), radial-gradient(45% 40% at 15% 85%, #e5383b59, transparent 70%); } /* silhouette: silver, band red */
+  .hero-loop.go :global(.slide) { animation: loop-fade 60s linear infinite; will-change: opacity, transform; }
   .hero-loop.go :global(.s2) { animation-delay: 10s; }
   .hero-loop.go :global(.s3) { animation-delay: 20s; }
   .hero-loop.go :global(.s4) { animation-delay: 30s; }
+  .hero-loop.go :global(.s5) { animation-delay: 40s; }
+  .hero-loop.go :global(.s6) { animation-delay: 50s; }
   .hero-loop.paused :global(.slide), .hero.paused .logo-shine { animation-play-state: paused; }
-  /* 4 photos x 10 s: each fades in over 3 s while the previous one fades out (a clean cross-fade, no double image) */
+  /* 6 photos x 10 s = 60 s: each fades in over 3 s while the previous one fades out (a clean cross-fade, no double image) */
   @keyframes loop-fade {
     0% { opacity: 0; transform: scale(1.03); }
-    7.5% { opacity: 1; }
-    25% { opacity: 1; }
-    32.5% { opacity: 0; transform: scale(1.1); }
+    5% { opacity: 1; }
+    16.67% { opacity: 1; }
+    21.67% { opacity: 0; transform: scale(1.1); }
     100% { opacity: 0; transform: scale(1.1); }
   }
   @keyframes logo-in { from { opacity: 0; transform: translateY(0.4rem); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
