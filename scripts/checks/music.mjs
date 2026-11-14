@@ -48,7 +48,7 @@ try {
     await p.goto('http://localhost:4420/en/music/');
     ok(await p.locator('a[href*="linktr.ee"]').count() > 0, `music @${w}: the Linktree link is missing`);
     await p.goto('http://localhost:4420/en/about/');
-    ok(await p.locator('.members a[href^="https://www.instagram.com/"]').count() >= 1, `about @${w}: no member Instagram link`);
+    ok(await p.locator('.members a[href^="https://www.instagram.com/"]').count() >= 2, `about @${w}: each member needs an Instagram link`);
     await p.goto('http://localhost:4420/en/gallery/', { waitUntil: 'networkidle' });
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 1, `gallery @${w}: the page scrolls sideways`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open the page with the console and fix it.');

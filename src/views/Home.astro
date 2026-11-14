@@ -67,7 +67,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     {videos.length > 0 && <a href="#videos">🎬 {t(lang, 'pages.videos.nav')}</a>}
     {gallery.length > 0 && <a href="#gallery">📷 {t(lang, 'pages.gallery.nav')}</a>}
     <a href="#newsletter">✉️ {t(lang, 'home.newsletterShort')}</a>
-    <a href="#faith">✝️ {t(lang, 'faith.title')}</a>
+    <a href="#faith">☦️ {t(lang, 'faith.title')}</a>
     <a href="#community">🤝 {t(lang, 'community.join')}</a>
     <a href="#support">🖤 {t(lang, 'support.wall')}</a>
   </nav>
@@ -106,7 +106,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   </section>
 
   <section id="faith" class="section container faith" aria-labelledby="faith-title">
-    <h2 id="faith-title">✝️ {t(lang, 'faith.title')}</h2>
+    <h2 id="faith-title">☦️ {t(lang, 'faith.title')}</h2>
     <p>{t(lang, 'faith.text')}</p>
     <div class="daily" tabindex="0" role="region" aria-label={t(lang, 'faith.title')} data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
       <figure class="daily-card" lang="en">
@@ -125,7 +125,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
         <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>
       </figure>
     </div>
-    <p><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
+    <p><a class="arrow-link" href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a></p>
   </section>
 
 
@@ -214,11 +214,15 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
 </Base>
 
 <style>
+  .arrow-link { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 44px; }
   .story { display: grid; gap: var(--space-s); }
   .story-points { list-style: none; padding: 0; display: grid; gap: var(--space-2xs); font-size: var(--step-1); font-weight: 700; }
   .story-proof { font-size: var(--step--1); letter-spacing: 0.05em; }
   .daily { display: grid; gap: var(--space-s); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
   .daily-card { display: grid; gap: var(--space-2xs); padding: var(--space-m); border-radius: var(--radius); background: var(--surface); margin: 0; }
+  /* a faint Orthodox cross in the corner of the daily verse card (decorative: hidden from screen readers) */
+  .daily-card { position: relative; overflow: hidden; }
+  .daily-card:first-child::after { content: '☦' / ''; position: absolute; inset-block-start: -0.15em; inset-inline-end: 0.15em; font-size: 4.5rem; line-height: 1; color: var(--text); opacity: 0.08; pointer-events: none; font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', system-ui, sans-serif; }
   .daily-label { font-size: var(--step--1); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
   .daily-card blockquote { margin: 0; font-size: var(--step-1); font-style: italic; line-height: 1.4; }
   .daily-ref { font-size: var(--step--1); }
