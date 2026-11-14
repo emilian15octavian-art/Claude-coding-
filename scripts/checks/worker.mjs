@@ -491,5 +491,22 @@ await t('AI switchboard', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+await t('Claude desk', async () => {
+  const e = env();
+  let res = await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ add: 'Add the lyrics for the new video' }), admin);
+  let jobs = (await res.json()).jobs;
+  ok(jobs.length === 1 && jobs[0].status === 'open' && jobs[0].by === 'band', 'A job for Claude is not stored');
+  res = await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ reply: { id: jobs[0].id, text: 'Done: lyrics panel added.' } }), admin);
+  jobs = (await res.json()).jobs;
+  ok(jobs[0].status === 'done' && jobs[0].reply.startsWith('Done') && jobs[0].answered, 'Claude cannot answer a job');
+  ok((await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ reply: { id: 'nope', text: 'x' } }), admin)).status === 400, 'Answering a missing job must fail clearly');
+  ok((await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ add: 'sneaky job' }))).status === 401, 'The Claude desk must need the admin key');
+  const { deskAdd, deskList } = await import(path.join(root, 'worker/desk.js'));
+  await deskAdd(e, 'Hive bot "x" is paused', 'support desk', 'bot-x-2026-01-01'); await deskAdd(e, 'Hive bot "x" is paused', 'support desk', 'bot-x-2026-01-01');
+  ok((await deskList(e)).filter((j) => j.id === 'bot-x-2026-01-01').length === 1, 'A bot must not file the same open problem twice');
+  res = await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ remove: jobs[0].id }), admin);
+  ok(!(await res.json()).jobs.some((j) => j.id === jobs[0].id), 'A job cannot be removed');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

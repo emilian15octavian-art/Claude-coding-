@@ -964,7 +964,11 @@ const supportDesk = async (env, results) => {
   const days = [...Array(3)].map((_, i) => new Date(now + (i + 1) * 864e5).toISOString().slice(0, 10)).filter((d) => !ahead.has(d)).length;
   if (days && !auto) add('soon', `${days} of the next 3 days have no post`, ['Turn on 🎬 Autopilot in the Studio, or schedule posts.']);
   // 4) Paused or failing bots (circuit breaker)
-  for (const [k, r] of Object.entries(results)) if (r?.pausedUntil && Date.parse(r.pausedUntil) > now) add('soon', `Bot ${k} is paused after repeated errors`, [String(r.summary).slice(0, 160), 'Tell Claude: "fix what support found".']);
+  for (const [k, r] of Object.entries(results)) if (r?.pausedUntil && Date.parse(r.pausedUntil) > now) {
+    add('soon', `Bot ${k} is paused after repeated errors`, [String(r.summary).slice(0, 160), 'Filed on the 🤖 Claude desk: Claude picks it up on its next visit.']);
+    // a bot that keeps failing is a code problem: hand it to Claude (once per bot per day)
+    try { const { deskAdd } = await import('./desk.js'); await deskAdd(env, `Hive bot "${k}" is paused after repeated errors. Last result: ${String(r.summary).slice(0, 300)}. Find the cause in worker/bots.js and fix it.`, 'support desk', `bot-${k}-${new Date(now).toISOString().slice(0, 10)}`); } catch { /* the card above still tells the band */ }
+  }
   // 5) Keys that expire: the Threads key renews itself; warn if renewal has not happened for 50 days
   const th = await env.WALL.get('threads-token', 'json');
   if (env.THREADS_TOKEN && th?.at && now - Date.parse(th.at) > 50 * 864e5) add('soon', 'The Threads key has not renewed for 50 days', ['Paste a fresh Threads key in 🔑 Paste a new key before day 60.']);

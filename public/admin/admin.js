@@ -456,6 +456,20 @@
   $('op-kind').addEventListener('change', showOpps);
   $('op-add').addEventListener('click', async () => { await loadOpps({ add: { title: $('op-title').value, url: $('op-url').value, email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = ''; });
 
+  // ---------- 🤖 Claude desk ----------
+  const loadDesk = async (body = {}) => {
+    const d = await (await api('/api/fans/admin/claude-desk', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const box = $('cd-list'); box.replaceChildren();
+    for (const job of (d.jobs || []).slice().reverse()) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `${job.status === 'done' ? '✅' : '⏳'} ${job.text}`), el('small', `${job.by === 'band' ? 'you' : job.by} · ${new Date(job.date).toLocaleString()}${job.answered ? ` · answered ${new Date(job.answered).toLocaleString()}` : ' · waiting for Claude'}`, 'muted'));
+      if (job.reply) row.append(el('pre', job.reply, 'caption'));
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadDesk({ remove: job.id }));
+      row.append(del); box.append(row);
+    }
+  };
+  $('cd-add').addEventListener('click', async () => { const t = $('cd-text').value.trim(); if (t.length < 6) return; await loadDesk({ add: t }); $('cd-text').value = ''; });
+
   // ---------- 🐝 hive jobs ----------
   const loadHive = async (body = {}) => {
     const d = await (await api('/api/fans/admin/hive', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));

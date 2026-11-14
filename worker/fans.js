@@ -318,6 +318,16 @@ export const fans = async (request, env, pathname) => {
       if (body.remove) { tasks = tasks.filter((x) => x.id !== body.remove); await env.WALL.put('hive-tasks', JSON.stringify(tasks)); }
       return json({ tasks, handoff: await env.WALL.get('handoff', 'json') });
     }
+    // 🤖 Claude desk: jobs for Claude from the band or the hive; Claude answers here when the work is done
+    if (pathname === '/api/fans/admin/claude-desk') {
+      const { deskList, deskAdd, deskReply, deskRemove } = await import('./desk.js');
+      try {
+        if (typeof body.add === 'string') return json({ jobs: await deskAdd(env, body.add, 'band') });
+        if (body.reply?.id) return json({ jobs: await deskReply(env, String(body.reply.id), body.reply.text, body.reply.status) });
+        if (body.remove) return json({ jobs: await deskRemove(env, String(body.remove)) });
+      } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
+      return json({ jobs: await deskList(env) });
+    }
     if (pathname === '/api/fans/admin/connect') {
       const { startConnect } = await import('./keys.js');
       try { return json({ url: await startConnect(env, new URL(request.url).origin, String(body.platform || '')) }); } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
