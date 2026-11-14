@@ -22,4 +22,6 @@ description: Test Clipper Studio (public/tools/clipper) in a real headless brows
    - The page reported no `pageerror` and no console errors.
 5. Run at least two style combinations in one page session (for example karaoke + centre crop, then box + blurred background). A second run catches buffers that were consumed by the first.
 
+6. After shipping, run it against the live site too: `CLIPPER_URL=https://claude-coding.bleedingdebts316.workers.dev npm run test:clipper`. The local run does not send Cloudflare's headers. The Clipper once passed every local test while failing for every real visitor, because the live site sent two Content-Security-Policy headers (site-wide plus the Clipper's own) and the browser enforced both. The whole test is now the script `scripts/tools/clipper-e2e.mjs` (`npm run test:clipper`); steps 1 to 5 describe what it does.
+
 Say plainly what was not tested: real speech recognition, the AI post text and real scheduling only run on the live site.

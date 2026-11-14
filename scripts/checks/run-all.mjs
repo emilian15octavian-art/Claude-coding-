@@ -31,7 +31,7 @@ const steps = [
   ['jsonld', 'Structured data'],
   ['hreflang', 'hreflang'],
   ['security', 'Security'],
-  ...(deploy ? [] : [['a11y', 'Accessibility'], ['interactive', 'Interactive parts'], ['admin', 'Admin page (real browser)']]),
+  ...(deploy ? [] : [['a11y', 'Accessibility'], ['interactive', 'Interactive parts'], ['admin', 'Admin page (real browser)'], ['runtime', 'Worker in Cloudflare’s engine']]),
   ...(args.includes('--lighthouse') ? [['lighthouse', 'Lighthouse']] : []),
 ];
 const results = [];

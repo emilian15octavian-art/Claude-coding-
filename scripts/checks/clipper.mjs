@@ -133,6 +133,17 @@ if (/@ffmpeg\/core.*dist\/umd/.test(cjs)) r.error('clipper.js still references t
 if (!/vendor\/ffmpeg-core\.wasm\.gz/.test(cjs)) r.error('clipper.js must load the self-hosted gzipped core');
 const hdr = read('public/_headers');
 if (!/\/tools\/clipper\/\*/.test(hdr)) r.error('_headers missing the /tools/clipper/* block');
+// Cloudflare ADDS a block's headers to the site-wide ones. Two Content-Security-Policy headers are both enforced by
+// the browser, so the strict site-wide policy would block the video engine (blob: scripts, WebAssembly) on the live
+// site only. The Clipper block must first detach the inherited policy with "! Content-Security-Policy".
+{
+  const block = hdr.split(/\n(?=\/)/).find((b) => b.startsWith('/tools/clipper/*')) || '';
+  const lines = block.split('\n').map((l) => l.trim());
+  const detach = lines.indexOf('! Content-Security-Policy'), set = lines.findIndex((l) => l.startsWith('Content-Security-Policy:'));
+  if (detach < 0 || set < 0 || detach > set) r.error('_headers: the /tools/clipper/* block must detach the site-wide policy ("! Content-Security-Policy") before setting its own', 'Without it the live site sends two policies and the video engine cannot load.');
+  const csp = lines[set] || '';
+  for (const need of ["script-src 'self' blob: 'wasm-unsafe-eval'", "worker-src 'self' blob:", 'connect-src']) if (!csp.includes(need)) r.error(`_headers: the Clipper policy is missing "${need}"`, 'The video engine needs blob: scripts, WebAssembly and workers.');
+}
 
 if (!/admin\/clip-copy/.test(read('worker/fans.js'))) r.error('Worker is missing the clip-copy endpoint the Clipper calls');
 if (!/admin\/studio'/.test(cjs) || !/studio-media/.test(cjs)) r.error('clipper.js must be able to schedule a clip into the Studio queue');
