@@ -8,7 +8,7 @@
 // Providers are used in ORDER. Cloudflare Workers AI needs no key. The others join when a key is saved in the
 // admin 🔑 box (or as a Cloudflare secret of the name in `env`). Keys are never returned to the browser.
 // Daily allowances and model names can be changed without a deploy: KV "ai-config" =
-//   { order: ['cf', 'groq', ...], budget: { gemini: 500 }, model: { gemini: 'gemini-2.5-flash' }, threshold: 0.8 }
+//   { order: ['cf', 'groq', ...], budget: { gemini: 500 }, model: { gemini: 'gemini-3.8-flash' }, threshold: 0.8 }
 
 const CHAT = (url) => async ({ key, model, messages, max_tokens, temperature }) => {
   const r = await fetch(url, {
@@ -26,7 +26,7 @@ const CHAT = (url) => async ({ key, model, messages, max_tokens, temperature }) 
 export const PROVIDERS = {
   cf:         { name: 'Cloudflare Workers AI', unit: 'neurons', budget: 10000 },
   groq:       { name: 'Groq',       env: 'GROQ_API_KEY',       unit: 'calls', budget: 1000,  model: 'llama-3.1-8b-instant',                  call: CHAT('https://api.groq.com/openai/v1/chat/completions') },
-  gemini:     { name: 'Gemini',     env: 'GEMINI_API_KEY',     unit: 'calls', budget: 200,   model: 'gemini-2.5-flash',                      call: CHAT('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions') },
+  gemini:     { name: 'Gemini',     env: 'GEMINI_API_KEY',     unit: 'calls', budget: 200,   model: 'gemini-3.8-flash',                      call: CHAT('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions') },
   openrouter: { name: 'OpenRouter', env: 'OPENROUTER_API_KEY', unit: 'calls', budget: 50,    model: 'meta-llama/llama-3.3-70b-instruct:free', call: CHAT('https://openrouter.ai/api/v1/chat/completions') },
   deepseek:   { name: 'DeepSeek',   env: 'DEEPSEEK_API_KEY',   unit: 'calls', budget: 300,   model: 'deepseek-chat',                         call: CHAT('https://api.deepseek.com/chat/completions') },
   grok:       { name: 'Grok',       env: 'XAI_API_KEY',        unit: 'calls', budget: 300,   model: 'grok-3-mini',                           call: CHAT('https://api.x.ai/v1/chat/completions') },
