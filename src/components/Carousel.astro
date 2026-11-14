@@ -36,6 +36,8 @@ const { lang, label, interval = 0, variant = 'square' } = Astro.props; // 0 = ne
   .small .track { grid-auto-columns: max-content; }
   .track > :global(li) { scroll-snap-align: start; min-inline-size: 0; }
   .controls { display: flex; gap: 0.5rem; justify-content: flex-end; }
+  /* touch screens: just swipe, no arrow buttons */
+  @media (hover: none) and (pointer: coarse) { .controls { display: none; } }
   .ctl { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.8rem; &:hover { background: var(--surface-2); } }
   :global([dir='rtl']) .ctl :global(svg) { transform: scaleX(-1); }
   @media (prefers-reduced-motion: reduce) { .track { scroll-behavior: auto; } }

@@ -114,10 +114,10 @@
       "heading": "This page bled out"
     },
     "news": {
-      "nav": "News",
-      "title": "News | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "News from Bleeding Debts 316: new music, videos, shows and the story of an independent band from Romania, made by two guys every day.",
-      "heading": "News"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Collaborate",
@@ -166,7 +166,9 @@
     "newsletterText": "New music, show announcements and merch drops. A few emails a year, never spam.",
     "newsletterShort": "Newsletter",
     "new": "New",
-    "explore": "Explore"
+    "explore": "Explore",
+    "allPosts": "All posts on the blog",
+    "supportGroup": "Support & messages"
   },
   "music": {
     "noSpotify": "🐒 Looking for us on Spotify? Mr. D.O.M. searched every banana crate in the building. We are not there. Not lost, just allergic. SoundCloud and YouTube it is.",

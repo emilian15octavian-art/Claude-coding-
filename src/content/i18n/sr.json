@@ -114,10 +114,10 @@
       "heading": "Ова страница је искрварила"
     },
     "news": {
-      "nav": "Вести",
-      "title": "Вести | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "Вести од Bleeding Debts 316: нова музика, видео, концерти и прича о независном бенду из Румуније, који свакодневно стварају двојица момака.",
-      "heading": "Вести"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Сарадња",
@@ -166,7 +166,9 @@
     "newsletterText": "Нова музика, најаве концерата и издања мерча. Неколико имејлова годишње, никад спам.",
     "newsletterShort": "Bilten",
     "new": "Novo",
-    "explore": "Istraži"
+    "explore": "Istraži",
+    "allPosts": "Svi tekstovi na blogu",
+    "supportGroup": "Podrška i poruke"
   },
   "music": {
     "noSpotify": "🐒 Тражиш нас на Spotify-у? Mr. D.O.M. је претражио сваку гајбу банана у згради. Нисмо тамо. Нисмо изгубљени, само смо алергични. Остаје SoundCloud и YouTube.",

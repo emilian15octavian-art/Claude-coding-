@@ -114,10 +114,10 @@
       "heading": "Deze pagina is doodgebloed"
     },
     "news": {
-      "nav": "Nieuws",
-      "title": "Nieuws | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "Nieuws van Bleeding Debts 316: nieuwe muziek, video's, shows en het verhaal van een onafhankelijke band uit Roemenië, elke dag gemaakt door twee gasten.",
-      "heading": "Nieuws"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Samenwerken",
@@ -166,7 +166,9 @@
     "newsletterText": "Nieuwe muziek, showaankondigingen en merch-drops. Een paar e-mails per jaar, nooit spam.",
     "newsletterShort": "Nieuwsbrief",
     "new": "Nieuw",
-    "explore": "Ontdekken"
+    "explore": "Ontdekken",
+    "allPosts": "Alle berichten op de blog",
+    "supportGroup": "Steun en berichten"
   },
   "music": {
     "noSpotify": "🐒 Zoek je ons op Spotify? Mr. D.O.M. heeft elke bananenkist in het gebouw doorzocht. We staan er niet op. Niet kwijt, gewoon allergisch. Dan maar SoundCloud en YouTube.",

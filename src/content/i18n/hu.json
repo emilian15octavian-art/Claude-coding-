@@ -114,10 +114,10 @@
       "heading": "Ez az oldal elvérzett"
     },
     "news": {
-      "nav": "Hírek",
-      "title": "Hírek | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "A Bleeding Debts 316 hírei: új zene, videók, koncertek és egy független romániai zenekar története, amelyet két srác készít nap mint nap.",
-      "heading": "Hírek"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Együttműködés",
@@ -166,7 +166,9 @@
     "newsletterText": "Új zene, koncertbejelentések és merch-megjelenések. Évi néhány e-mail, soha nem spam.",
     "newsletterShort": "Hírlevél",
     "new": "Új",
-    "explore": "Felfedezés"
+    "explore": "Felfedezés",
+    "allPosts": "Minden bejegyzés a blogon",
+    "supportGroup": "Támogatás és üzenetek"
   },
   "music": {
     "noSpotify": "🐒 A Spotify-on keresel minket? Mr. D.O.M. átkutatott minden banánosládát az épületben. Nem vagyunk ott. Nem vesztünk el, csak allergiásak vagyunk. Marad a SoundCloud és a YouTube.",

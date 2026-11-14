@@ -114,10 +114,10 @@
       "heading": "Ta strona wykrwawiła się"
     },
     "news": {
-      "nav": "Aktualności",
-      "title": "Aktualności | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "Aktualności Bleeding Debts 316: nowa muzyka, wideo, koncerty i historia niezależnego zespołu z Rumunii, tworzonego codziennie przez dwóch gości.",
-      "heading": "Aktualności"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Współpraca",
@@ -166,7 +166,9 @@
     "newsletterText": "Nowa muzyka, zapowiedzi koncertów i premiery merchu. Kilka maili rocznie, nigdy spam.",
     "newsletterShort": "Newsletter",
     "new": "Nowość",
-    "explore": "Odkrywaj"
+    "explore": "Odkrywaj",
+    "allPosts": "Wszystkie wpisy na blogu",
+    "supportGroup": "Wsparcie i wiadomości"
   },
   "music": {
     "noSpotify": "🐒 Szukasz nas na Spotify? Mr. D.O.M. przeszukał każdą skrzynkę z bananami w budynku. Nie ma nas tam. Nie zgubiliśmy się, po prostu mamy alergię. Zostaje SoundCloud i YouTube.",

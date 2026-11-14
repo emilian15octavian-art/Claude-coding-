@@ -271,7 +271,23 @@ export const wall = async (request, env, pathname, deps = {}) => {
     if (!REACTIONS.includes(body.emoji)) return json({ error: 'Unknown reaction' }, 400);
     const post = await env.WALL.get(`post:${body.postId}`, 'json');
     if (!post) return json({ error: 'Not found' }, 404);
-    if (await limited(env, request, `react-${post.id}-${REACTIONS.indexOf(body.emoji)}`, 86400)) return json({ ok: true, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions, already: true });
+    const scope = `react-${post.id}-${REACTIONS.indexOf(body.emoji)}`;
+    // Taking a reaction back: only the visitor who added it (same day, same device/network) can remove it
+    if (body.undo === true) {
+      if (env.DB) {
+        try {
+          await ensureSchema(env);
+          const k = await ipKey(request, scope), now = Math.floor(Date.now() / 1000);
+          const row = await env.DB.prepare('SELECT until FROM hits WHERE k = ?1').bind(k).first();
+          if (row && row.until > now) {
+            await env.DB.batch([env.DB.prepare('DELETE FROM hits WHERE k = ?1').bind(k), env.DB.prepare('UPDATE reactions SET n = MAX(n - 1, 0) WHERE post = ?1 AND emoji = ?2').bind(post.id, body.emoji)]);
+            return json({ ok: true, undone: true, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions });
+          }
+        } catch { return json({ error: 'busy' }, 503); }
+      }
+      return json({ ok: true, undone: false, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions });
+    }
+    if (await limited(env, request, scope, 86400)) return json({ ok: true, reactions: withReactions(post, (await d1Reactions(env, post.id))[post.id]).reactions, already: true });
     if (env.DB) {
       try { await ensureSchema(env); await env.DB.prepare('INSERT INTO reactions (post, emoji, n) VALUES (?1, ?2, 1) ON CONFLICT(post, emoji) DO UPDATE SET n = n + 1').bind(post.id, body.emoji).run(); }
       catch { return json({ error: 'busy' }, 503); }

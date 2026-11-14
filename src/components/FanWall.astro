@@ -4,6 +4,7 @@
  * Data comes from /api/wall (worker/wall.js). Every comment is checked by Mr. D.O.M. before it appears.
  */
 import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
 import { t } from '../i18n/t';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -16,9 +17,11 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
   <div class="wall" data-wall data-lang={lang} data-msgs={JSON.stringify(msgs)}>
     <p class="muted" data-wall-status>{t(lang, 'wall.loading')}</p>
   </div>
+  <p class="all-posts"><a href={path('news', lang)}>{t(lang, 'home.allPosts')} →</a></p>
 </section>
 
 <style>
+  .all-posts { margin-block-start: var(--space-s); font-weight: 800; }
   .wall { display: grid; gap: var(--space-l); margin-block-start: var(--space-m); }
   .wall :global(.post) { display: grid; gap: var(--space-s); padding: var(--space-m); border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); background: var(--surface); }
   .wall :global(.post-date) { font-size: var(--step--1); color: var(--text-muted); }
@@ -58,6 +61,8 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
 
     const render = (posts: Post[]) => {
       if (!posts.length) return status(m.empty);
+      // Home shows one band message at a time (the newest); every post is on the Blog page
+      posts = posts.slice(0, 1);
       root.replaceChildren(...posts.map((post) => {
         const art = el('article', { class: 'post', 'aria-label': `${m.title} · ${fmt(post.date)}` });
         art.append(el('time', { class: 'post-date', datetime: post.date }, fmt(post.date)));
@@ -68,17 +73,23 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
         if (media) art.append(media);
         const reacts = el('div', { class: 'reacts' });
         for (const [emoji, n] of Object.entries(post.reactions)) {
-          const b = el('button', { type: 'button', class: 'react', 'aria-pressed': 'false', 'aria-label': `${m.react} ${emoji}` });
+          // A reaction is a toggle: tap again to take it back. The device remembers which ones it pressed.
+          const mine = `react:${post.id}:${emoji}`;
+          let on = false; try { on = localStorage.getItem(mine) === '1'; } catch { /* private mode */ }
+          const b = el('button', { type: 'button', class: 'react', 'aria-pressed': String(on), 'aria-label': `${m.react} ${emoji}` });
           const count = el('span', {}, String(n));
           b.append(document.createTextNode(emoji), count);
           b.addEventListener('click', async () => {
-            if (b.getAttribute('aria-pressed') === 'true') return;
-            b.setAttribute('aria-pressed', 'true');
+            const undo = b.getAttribute('aria-pressed') === 'true';
+            b.setAttribute('aria-pressed', String(!undo)); b.disabled = true;
+            count.textContent = String(Math.max(0, Number(count.textContent) + (undo ? -1 : 1)));
+            try { if (undo) localStorage.removeItem(mine); else localStorage.setItem(mine, '1'); } catch { /* private mode */ }
             try {
-              const r = await fetch('/api/wall/react', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: post.id, emoji }) });
+              const r = await fetch('/api/wall/react', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ postId: post.id, emoji, undo }) });
               const d = await r.json();
               if (d.reactions) count.textContent = String(d.reactions[emoji]);
             } catch { /* offline */ }
+            b.disabled = false;
           });
           reacts.append(b);
         }

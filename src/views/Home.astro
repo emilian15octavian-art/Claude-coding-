@@ -3,7 +3,6 @@ import { Picture, getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import SongList from '../components/SongList.astro';
-import ShowCard from '../components/ShowCard.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import logoSvg from '../assets/logo.svg?raw';
@@ -25,7 +24,6 @@ import { formatDate } from '../lib/format';
 import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
 import Community from '../components/Community.astro';
-import DoomForecast from '../components/DoomForecast.astro';
 import { verses, thoughts, voices } from '../data/daily';
 
 interface Props { lang: Locale; isRoot?: boolean }
@@ -37,17 +35,6 @@ const slideImg = async (src: ImageMetadata, ratio: number) => {
   const img = await getImage({ src, widths: [280, 420, 560], format: 'webp', width: 560, height: Math.round(560 * ratio) });
   return { src: img.src, srcset: img.srcSet.attribute, width: 560, height: Math.round(560 * ratio) };
 };
-// Home slider: the first (best) photo of every session first, then the next ones, up to 6.
-const firsts = gallery.filter((g, i) => !g.data.set || gallery.findIndex((x) => x.data.set === g.data.set) === i);
-const homePhotos = [...firsts, ...gallery.filter((g) => !firsts.includes(g))].slice(0, 6);
-const photoImgs = await Promise.all(homePhotos.map((g) => slideImg(g.data.image, 1.25)));
-const socials = socialOrder.filter((k) => band.profiles[k]).map((k) => ({ key: k, href: band.profiles[k]!, name: socialNames[k] }));
-// News: newest releases, videos and upcoming shows in one sliding row
-const news = [
-  ...releases.map((r) => ({ date: r.data.date, kind: t(lang, 'home.newSingle'), title: r.data.title, href: `${path('music', lang)}${r.id}/` })),
-  ...videos.map((v) => ({ date: v.data.date, kind: t(lang, 'home.newVideo'), title: v.data.title, href: path('videos', lang) })),
-  ...shows.upcoming.map((sh) => ({ date: sh.data.start.slice(0, 10), kind: t(lang, 'home.liveAt'), title: `${sh.data.venue.name}, ${sh.data.venue.city}`, href: path('shows', lang) })),
-].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
 const next = shows.upcoming[0];
 const heroImg = await getImage({ src: hero, format: 'avif', widths: [640, 1024, 1600, 2400], sizes: '100vw' });
 // Background loop: six band photos (the original hero photo first, so the loop starts on the picture already shown) that cross-fade very slowly behind the hero. They are fetched only after
@@ -76,6 +63,8 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     </div>
   </section>
 
+  <LaunchCard lang={lang} />
+
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
   <button type="button" class="drawer-tab" popovertarget="explore" aria-controls="explore" data-drawer-tab>
@@ -87,14 +76,13 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     <ul role="list" class="hub-grid">
       <li><a class="tile" href="#music" data-new-date={releases[0]?.data.date}><span class="ti" aria-hidden="true">🎵</span><span class="tl">{t(lang, 'pages.music.nav')}</span><span class="th ltr">{releases.length} ♪</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>
       {videos.length > 0 && <li><a class="tile" href="#videos" data-new-date={videos[0]?.data.date}><span class="ti" aria-hidden="true">🎬</span><span class="tl">{t(lang, 'pages.videos.nav')}</span><span class="th ltr">{videos.length} ▶</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>}
-      {gallery.length > 0 && <li><a class="tile" href="#gallery"><span class="ti" aria-hidden="true">📷</span><span class="tl">{t(lang, 'pages.gallery.nav')}</span><span class="th ltr">{gallery.length}</span></a></li>}
+      {gallery.length > 0 && <li><a class="tile" href={path('gallery', lang)}><span class="ti" aria-hidden="true">📷</span><span class="tl">{t(lang, 'pages.gallery.nav')}</span><span class="th ltr">{gallery.length}</span></a></li>}
       <li><a class="tile" href={path('shows', lang)}><span class="ti" aria-hidden="true">🎟️</span><span class="tl">{t(lang, 'pages.shows.nav')}</span>{next && <span class="th">{formatDate(lang, next.data.start.slice(0, 10))}</span>}</a></li>
-      <li><a class="tile" href="#community"><span class="ti" aria-hidden="true">🤝</span><span class="tl" translate="no">{t(lang, 'community.name')}</span></a></li>
-      <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
+            <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
       <li><button type="button" class="tile" data-open-dom aria-controls="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
       <li><a class="tile" href="#faith"><span class="ti" aria-hidden="true">☦️</span><span class="tl">{t(lang, 'faith.verse')}</span></a></li>
-      <li><a class="tile" href="#wall"><span class="ti" aria-hidden="true">💬</span><span class="tl">{t(lang, 'wall.title')}</span></a></li>
-      <li><a class="tile" href="#support"><span class="ti" aria-hidden="true">🖤</span><span class="tl">{t(lang, 'support.wall')}</span></a></li>
+      <li><a class="tile" href={path('news', lang)}><span class="ti" aria-hidden="true">📝</span><span class="tl">{t(lang, 'pages.news.nav')}</span></a></li>
+      <li><a class="tile" href="#support"><span class="ti" aria-hidden="true">🖤</span><span class="tl">{t(lang, 'home.supportGroup')}</span></a></li>
       <li><a class="tile" href={path('shop', lang)}><span class="ti" aria-hidden="true">🛍️</span><span class="tl">{t(lang, 'pages.shop.nav')}</span></a></li>
       <li><a class="tile" href={path('links', lang)}><span class="ti" aria-hidden="true">🔗</span><span class="tl">{t(lang, 'pages.links.nav')}</span></a></li>
     </ul>
@@ -114,24 +102,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
   </section>
 
-  <span id="community" class="anchor" aria-hidden="true"></span>
-  <Community lang={lang} />
-  <LaunchCard lang={lang} />
 
-  <!-- Our story: why care (honest value), real numbers as proof, one clear next step -->
-  <section class="section container story" aria-labelledby="story-title">
-    <h2 id="story-title">{t(lang, 'story.title')}</h2>
-    <ul class="story-points" role="list">
-      <li>🎸 {t(lang, 'story.p1')}</li>
-      <li>🌙 {t(lang, 'story.p2')}</li>
-      <li>🔓 {t(lang, 'story.p3')}</li>
-    </ul>
-    <p class="story-proof muted ltr">{releases.length} ♪ · {videos.length} ▶ · {gallery.length} 📷 · 8 🌍</p>
-    <div class="btn-row">
-      <a class="btn btn-primary" href={path('music', lang)}>{t(lang, 'story.listen')}</a>
-      <a class="btn" href={path('contact', lang)}>✉️ {t(lang, 'story.write')}</a>
-    </div>
-  </section>
 
   <section id="faith" class="section container faith" aria-labelledby="faith-title">
     <h2 id="faith-title">☦️ {t(lang, 'faith.title')}</h2>
@@ -176,69 +147,18 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   )}
 
 
-  {gallery.length > 0 && (
-    <section id="gallery" class="section container" aria-labelledby="photos">
-      <div class="section-head">
-        <h2 id="photos">{t(lang, 'pages.gallery.heading')}</h2>
-        <a class="btn btn-small" href={path('gallery', lang)}>{t(lang, 'home.seeAll')} <Icon name="arrow" size={18} /></a>
-      </div>
-      <Carousel lang={lang} label={t(lang, 'pages.gallery.heading')}>
-        {homePhotos.map((g, i) => (
-          <li class="slide">
-            <a class="card-link" href={path('gallery', lang)}>
-              <img src={PIXEL} data-src={photoImgs[i].src} data-srcset={photoImgs[i].srcset} sizes="17rem" width={photoImgs[i].width} height={photoImgs[i].height} alt={pick(lang, g.data.alt)} decoding="async" class="slide-img photo" />
-            </a>
-          </li>
-        ))}
-      </Carousel>
-    </section>
-  )}
 
-  {news.length > 0 && (
-    <section class="section container" aria-labelledby="news">
-      <h2 id="news">{t(lang, 'home.news')}</h2>
-      <Carousel lang={lang} label={t(lang, 'home.news')} variant="wide">
-        {news.map((n) => (
-          <li class="slide">
-            <a class="news-card" href={n.href}>
-              <span class="badge">{n.kind}</span>
-              <span class="news-title" translate="no">{n.title}</span>
-              <time class="muted" datetime={n.date}>{formatDate(lang, n.date)}</time>
-            </a>
-          </li>
-        ))}
-      </Carousel>
-    </section>
-  )}
 
-  <section class="section container" aria-labelledby="next-show">
-    <div class="section-head">
-      <h2 id="next-show">{t(lang, 'home.nextShow')}</h2>
-      <a class="btn btn-small" href={path('shows', lang)}>{t(lang, 'home.allShows')} <Icon name="arrow" size={18} /></a>
-    </div>
-    {next ? <ShowCard lang={lang} show={next} /> : <p class="empty">{t(lang, 'home.noShows')}</p>}
-  </section>
 
-  {socials.length > 0 && (
-    <section class="section container" aria-labelledby="follow">
-      <h2 id="follow">{t(lang, 'home.follow')}</h2>
-      <Carousel lang={lang} label={t(lang, 'home.follow')} variant="small">
-        {socials.map((so) => (
-          <li class="slide">
-            <a class="social-card" href={so.href} rel="me noopener noreferrer" target="_blank"><Icon name={so.key} size={28} /><span>{so.name}</span></a>
-          </li>
-        ))}
-      </Carousel>
-    </section>
-  )}
 
-  <span id="wall" class="anchor" aria-hidden="true"></span>
-  <FanWall lang={lang} />
-
-  <DoomForecast lang={lang} />
-
-  <span id="support" class="anchor" aria-hidden="true"></span>
-  <SupportBox lang={lang} wrap />
+  <!-- Support & messages: one place for the band's latest message, supporting the band, and the community -->
+  <div id="support" class="support-group">
+    <span id="wall" class="anchor" aria-hidden="true"></span>
+    <span id="community" class="anchor" aria-hidden="true"></span>
+    <FanWall lang={lang} />
+    <SupportBox lang={lang} wrap />
+    <Community lang={lang} />
+  </div>
 
 </Base>
 
@@ -342,9 +262,9 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .social-card { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 56px; padding: 0.6rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; &:hover { border-color: var(--primary); } }
   /* ---- Explore drawer ---- */
   .drawer-tab { position: fixed; z-index: 45; inset-inline-start: 0; inset-block-start: 50%; translate: 0 -50%; touch-action: none;
-    display: flex; flex-direction: column; align-items: center; gap: 0.4rem; padding: 0.8rem 0.6rem; min-inline-size: 44px;
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.55rem 0.5rem; min-inline-size: 44px; min-block-size: 44px;
     border: 1px solid var(--border); border-inline-start: 0; border-radius: 0 0.9rem 0.9rem 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px); color: var(--text); font: inherit; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; cursor: grab;
+    backdrop-filter: blur(8px); color: var(--text); font: inherit; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; cursor: grab;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
   :global([dir='rtl']) .drawer-tab { border-radius: 0.9rem 0 0 0.9rem; border-inline-start: 1px solid var(--border); border-inline-end: 0; }
   .drawer-tab:hover, .drawer-tab:focus-visible { border-color: var(--primary); }

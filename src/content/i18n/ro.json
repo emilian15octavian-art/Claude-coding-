@@ -114,10 +114,10 @@
       "heading": "Pagina asta a sângerat de tot"
     },
     "news": {
-      "nav": "Noutăți",
-      "title": "Noutăți | Bleeding Debts 316",
+      "nav": "Blog",
+      "title": "Blog | Bleeding Debts 316",
       "description": "Noutăți de la Bleeding Debts 316: muzică nouă, videoclipuri, concerte și povestea unei trupe independente din România, făcută de doi băieți în fiecare zi.",
-      "heading": "Noutăți"
+      "heading": "Blog"
     },
     "collab": {
       "nav": "Colaborează",
@@ -166,7 +166,9 @@
     "newsletterText": "Muzică nouă, anunțuri de concerte și merch nou. Câteva e-mailuri pe an, niciodată spam.",
     "newsletterShort": "Newsletter",
     "new": "Nou",
-    "explore": "Explorează"
+    "explore": "Explorează",
+    "allPosts": "Toate articolele de pe blog",
+    "supportGroup": "Susținere și mesaje"
   },
   "music": {
     "noSpotify": "🐒 Ne cauți pe Spotify? Mr. D.O.M. a scotocit toate lăzile cu banane din clădire. Nu suntem acolo. Nu ne-am pierdut, suntem doar alergici. Rămâne SoundCloud și YouTube.",
