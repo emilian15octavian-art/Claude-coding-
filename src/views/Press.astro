@@ -9,6 +9,7 @@ import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
 import { getBand, getMembers, getPage, getPress, isPlaceholder } from '../lib/data';
 import { countryName, formatDate } from '../lib/format';
+import { legends } from '../data/daily';
 import pressPhoto from '../assets/images/press/press-photo-1.jpg';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
@@ -24,8 +25,7 @@ const logos = [
   ['logoWhiteTransparent', '/press/logo/bleeding-debts-316-logo-white-transparent.png'],
   ['logoBlackTransparent', '/press/logo/bleeding-debts-316-logo-black-transparent.png'],
 ];
-// The tech rider and stage plot in public/press/ are still templates, so they are not offered yet.
-// When the real PDFs are in place, add back: ['techRider', '/press/bleeding-debts-316-tech-rider.pdf'], ['stagePlot', '/press/bleeding-debts-316-stage-plot.pdf'],
+// No PDFs on the site: everything a journalist needs is in the one press-kit zip (built by scripts/postbuild.mjs).
 const docs: [string, string][] = [];
 // QR code (scripts/tools/make-qr.mjs): encodes <site>/qr, which opens the Links page in the scanning phone's language.
 const qrShort = `${Astro.site!.host}/qr`;
@@ -34,12 +34,20 @@ const qrFiles = [
   ['qrPng', '/press/bleeding-debts-316-qr.png', 'PNG'],
   ['qrLogo', '/press/bleeding-debts-316-qr-logo.png', 'PNG'],
   ['qrSvg', '/press/bleeding-debts-316-website-qr.svg', 'SVG'],
-  ['qrPdf', '/press/bleeding-debts-316-qr-print.pdf', 'PDF'],
 ];
 ---
 <Base lang={lang} pageKey="press">
   <PageHead lang={lang} pageKey="press" lead={t(lang, 'press.intro')} />
   <div class="container press stack-l">
+    <section class="kit block" aria-label={t(lang, 'press.kit')}>
+      <a class="btn btn-primary kit-btn" href="/press/bleeding-debts-316-press-kit.zip" download><Icon name="download" size={20} />{t(lang, 'press.kit')}</a>
+      <p class="muted small">{t(lang, 'press.kitNote')}</p>
+    </section>
+    <aside class="legend block" aria-labelledby="legend-title" data-legends={JSON.stringify(legends)}>
+      <h2 id="legend-title">🐉 {t(lang, 'press.legend')}</h2>
+      <p class="legend-text" lang="en" data-legend>{legends[0]}</p>
+      <p class="muted small">{t(lang, 'press.legendNote')}</p>
+    </aside>
     <section aria-labelledby="short" class="block">
       <h2 id="short">{t(lang, 'press.shortBio')}</h2>
       <p class="lead">{pick(lang, band.shortBio)}</p>
@@ -114,6 +122,9 @@ const qrFiles = [
   </div>
 </Base>
 <script>
+  // Legend of the day: the same for everyone on a given day
+  document.querySelectorAll<HTMLElement>('[data-legends]').forEach((box) => { const L = JSON.parse(box.dataset.legends!) as string[]; const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); box.querySelector('[data-legend]')!.textContent = L[(day * 7 + 5) % L.length]; });
+
   // Share the QR image itself (WhatsApp, Instagram, Messages…) where the phone supports sharing files;
   // otherwise share the link, or download the image as a last resort.
   document.querySelectorAll<HTMLButtonElement>('[data-qr-share]').forEach((b) => b.addEventListener('click', async () => {
@@ -129,6 +140,12 @@ const qrFiles = [
 </script>
 
 <style>
+  .kit { display: grid; gap: var(--space-2xs); justify-items: start; }
+  .kit-btn { font-size: var(--step-0); }
+  .legend { padding: var(--space-m); border-radius: calc(var(--radius) * 2); background: var(--surface); border-inline-start: 4px solid var(--accent); }
+  .legend h2 { font-size: var(--step-1); }
+  .legend-text { font-size: var(--step-1); font-style: italic; margin-block: var(--space-2xs); }
+  .small { font-size: var(--step--1); }
   .qr-figure { display: grid; justify-items: center; gap: var(--space-xs); margin: var(--space-s) 0; padding: var(--space-m); background: #fff; border-radius: var(--radius); inline-size: fit-content; max-inline-size: 100%; }
   .qr-figure img { inline-size: min(280px, 70vw); block-size: auto; }
   .qr-figure figcaption { color: #000; font-size: var(--step--1); font-weight: 700; }

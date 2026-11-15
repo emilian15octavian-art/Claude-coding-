@@ -50,3 +50,27 @@ export const voices: [string, string][] = [
   ['Fyodor Dostoevsky', 'Beauty will save the world.'],
   ['Harriet Tubman', 'Every great dream begins with a dreamer. You have within you the strength, the patience and the passion to reach for the stars.'],
 ];
+
+/** Press page: "Legend of the day". Folk tales and myths about the band, 100% made up, for fun. One per day. */
+export const legends: string[] = [
+  'Locals swear that on the night "Killer Maze" was recorded, every GPS in the county started giving directions in riffs.',
+  'Old shepherds say RUSH once mixed a track so heavy the studio floor needed planning permission.',
+  'Legend has it Mr. D.I.P. learned to scream by arguing with a Carpathian echo. The echo lost.',
+  'It is said that if you play "cornucopium" backwards, it just sounds like "cornucopium" played backwards. Still slaps.',
+  'A village grandmother claims the band paid her in riffs for a jar of zacuscă. She now runs the best metal pub in the valley.',
+  'They say the number 316 was chosen when a bat flew into the rehearsal room and landed on a hymnal at John 3:16.',
+  'Every full moon, Mr. D.O.M. the monkey sneaks into the studio and adds exactly one banana-shaped cymbal hit. Nobody has found it yet.',
+  'The first amplifier the band owned was allegedly rescued from a flood, then dried with a hair dryer and pure faith.',
+  'Fishermen on the Danube report that carp swim in circles whenever "Gray Gatz Be" plays on the radio.',
+  'Rumour: the band once tuned so low that a passing bear apologised and left.',
+  'Ancient scrolls (a napkin from 2026) prophesy that two guys with day jobs will one day headline a stadium. The napkin is laminated now.',
+  'Some say the riff in "InsurREXion (MANIA)" was found carved into a monastery bell. The monks deny everything but nod in tempo.',
+  'The bandana Mr. D.I.P. wears is rumoured to be woven from the hair of every fan who ever headbanged too hard.',
+  'Legend says the studio coffee machine only works when the metronome is set to 180 bpm.',
+  'A wandering bard once challenged RUSH to a mixing duel. Three days later, the bard asked for the stems.',
+  'It is said that the debts in the band name are real, but so is the grace, and the grace is winning on points.',
+  'Folk tale: whoever hums the chorus of "Killer Maze" while lost in a corn field will find the exit, and a merch table.',
+  'Villagers whisper that the band rehearses so quietly at night, out of respect for neighbours, that only dogs can hear the breakdowns.',
+  'They say a crow perched on the studio window for the whole recording of "cornucopium" and left one feather. It is now the band\'s official pick.',
+  'Myth: Mr. D.O.M. was hired after he correctly answered "Where can I listen?" before anyone asked.',
+];

@@ -296,7 +296,11 @@
     "qrShare": "Compartir el código QR",
     "qrTip": "Consejos de impresión: mínimo 2 × 2 cm; para pósters, unos 1 cm de código por cada 10 cm de distancia de lectura. Mantenlo negro sobre blanco, con su margen blanco.",
     "qrAlt": "Código QR de la web de Bleeding Debts 316",
-    "qrBrand": "QR con el logo de la banda"
+    "qrBrand": "QR con el logo de la banda",
+    "kit": "Descargar todo el kit de prensa (.zip)",
+    "kitNote": "Foto, logos, códigos QR, biografías y datos en un solo archivo.",
+    "legend": "La leyenda del día",
+    "legendNote": "100 % inventada, solo por diversión. Una nueva cada día."
   },
   "newsletter": {
     "emailLabel": "Correo electrónico",

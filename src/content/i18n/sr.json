@@ -296,7 +296,11 @@
     "qrShare": "Подели QR код",
     "qrTip": "Савети за штампу: најмање 2 × 2 cm; за постере око 1 cm кода на 10 cm раздаљине скенирања. Држи га црно на белом са белом ивицом око њега.",
     "qrAlt": "QR код сајта Bleeding Debts 316",
-    "qrBrand": "QR код са логотипом"
+    "qrBrand": "QR код са логотипом",
+    "kit": "Preuzmi ceo press kit (.zip)",
+    "kitNote": "Fotografija, logotipi, QR kodovi, biografije i činjenice u jednom fajlu.",
+    "legend": "Legenda dana",
+    "legendNote": "100% izmišljena, samo iz zabave. Svaki dan nova."
   },
   "newsletter": {
     "emailLabel": "Имејл адреса",

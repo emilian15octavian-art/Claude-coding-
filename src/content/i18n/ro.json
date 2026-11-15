@@ -296,7 +296,11 @@
     "qrShare": "Distribuie codul QR",
     "qrTip": "Sfaturi de tipar: minimum 2 × 2 cm; pentru afișe, cam 1 cm de cod la 10 cm distanță de scanare. Păstrează-l negru pe alb, cu marginea albă din jur.",
     "qrAlt": "Codul QR al site-ului Bleeding Debts 316",
-    "qrBrand": "QR cu logoul trupei"
+    "qrBrand": "QR cu logoul trupei",
+    "kit": "Descarcă tot kitul de presă (.zip)",
+    "kitNote": "Fotografie, logouri, coduri QR, biografii și date într-un singur fișier.",
+    "legend": "Legenda zilei",
+    "legendNote": "100% inventată, doar de amuzament. Una nouă în fiecare zi."
   },
   "newsletter": {
     "emailLabel": "Adresă de e-mail",

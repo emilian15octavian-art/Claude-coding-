@@ -296,7 +296,11 @@
     "qrShare": "Deel de QR-code",
     "qrTip": "Printtips: minstens 2 × 2 cm; voor posters ongeveer 1 cm code per 10 cm scanafstand. Houd hem zwart op wit met de witte rand eromheen.",
     "qrAlt": "QR-code van de website van Bleeding Debts 316",
-    "qrBrand": "QR-code met logo"
+    "qrBrand": "QR-code met logo",
+    "kit": "Download de hele perskit (.zip)",
+    "kitNote": "Foto, logo's, QR-codes, bio's en feiten in één bestand.",
+    "legend": "Legende van de dag",
+    "legendNote": "100% verzonnen, puur voor de lol. Elke dag een nieuwe."
   },
   "newsletter": {
     "emailLabel": "E-mailadres",

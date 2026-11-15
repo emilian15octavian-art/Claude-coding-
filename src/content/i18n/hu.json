@@ -296,7 +296,11 @@
     "qrShare": "QR-kód megosztása",
     "qrTip": "Nyomtatási tippek: legalább 2 × 2 cm; plakátokhoz kb. 1 cm kód 10 cm szkennelési távolságonként. Tartsd feketén fehéren, a fehér kerettel körülötte.",
     "qrAlt": "A Bleeding Debts 316 weboldalának QR-kódja",
-    "qrBrand": "Logós QR-kód"
+    "qrBrand": "Logós QR-kód",
+    "kit": "A teljes sajtócsomag letöltése (.zip)",
+    "kitNote": "Fotó, logók, QR-kódok, életrajzok és tények egy fájlban.",
+    "legend": "A nap legendája",
+    "legendNote": "100%-ban kitalált, csak a móka kedvéért. Minden nap új."
   },
   "newsletter": {
     "emailLabel": "E-mail-cím",

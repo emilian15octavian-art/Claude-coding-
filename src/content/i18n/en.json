@@ -296,7 +296,11 @@
     "qrShare": "Share the QR code",
     "qrTip": "Printing tips: at least 2 × 2 cm; for posters about 1 cm of code per 10 cm of scanning distance. Keep it black on white with the white border around it.",
     "qrAlt": "QR code of the Bleeding Debts 316 website",
-    "qrBrand": "Branded QR with logo"
+    "qrBrand": "Branded QR with logo",
+    "kit": "Download the whole press kit (.zip)",
+    "kitNote": "Photo, logos, QR codes, bios and facts in one file.",
+    "legend": "Legend of the day",
+    "legendNote": "100% made up, purely for fun. A new one every day."
   },
   "newsletter": {
     "emailLabel": "Email address",

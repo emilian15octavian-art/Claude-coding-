@@ -95,6 +95,43 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   }
 }
 
+// 7. Press kit: everything a journalist needs in ONE zip (no PDFs): hi-res photo, logos, QR codes, bios and facts.
+{
+  const proot = process.cwd(), out = path.join(dist, 'press', 'bleeding-debts-316-press-kit.zip');
+  const files = [];
+  const addFile = (name, file) => { if (fs.existsSync(file)) files.push([name, fs.readFileSync(file)]); };
+  addFile('photos/bleeding-debts-316-press-photo-1.jpg', path.join(proot, 'src/assets/images/press/press-photo-1.jpg'));
+  for (const f of fs.existsSync(path.join(proot, 'public/press/logo')) ? fs.readdirSync(path.join(proot, 'public/press/logo')) : []) addFile(`logos/${f}`, path.join(proot, 'public/press/logo', f));
+  for (const f of fs.readdirSync(path.join(proot, 'public/press')).filter((f) => /qr.*\.(png|svg)$/.test(f))) addFile(`qr-codes/${f}`, path.join(proot, 'public/press', f));
+  try {
+    const band = JSON.parse(fs.readFileSync(path.join(proot, 'src/content/band/band.json'), 'utf8'));
+    const en = (v) => (typeof v === 'object' && v ? v.en ?? Object.values(v)[0] : v) ?? '';
+    const bio = fs.readFileSync(path.join(proot, 'src/content/pages/en/bio.md'), 'utf8').replace(/^---[\s\S]*?---\s*/, '');
+    const members = fs.readdirSync(path.join(proot, 'src/content/members')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(proot, 'src/content/members', f), 'utf8'))).sort((a, b) => a.order - b.order);
+    const facts = [`Bleeding Debts 316`, `Genre: ${(band.genre || []).join(', ')}`, `From: ${[band.city, band.countryCode].filter(Boolean).join(', ')}`, band.foundingYear ? `Founded: ${band.foundingYear}` : '',
+      `Members: ${members.map((m) => `${m.name} (${en(m.role)})${m.instagram ? ' ' + m.instagram : ''}`).join('; ')}`, `Website: https://claude-coding.bleedingdebts316.workers.dev`,
+      ...Object.entries(band.profiles || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('\n');
+    files.push(['README.txt', Buffer.from(`Bleeding Debts 316: press kit\n\nFree to use for coverage of the band; please credit "Bleeding Debts 316" for photos.\nFolders: photos/, logos/, qr-codes/. Texts: short-bio.txt, long-bio.txt, facts.txt.\n`)]);
+    files.push(['short-bio.txt', Buffer.from(en(band.shortBio) + '\n')]);
+    files.push(['long-bio.txt', Buffer.from(bio.trim() + '\n')]);
+    files.push(['facts.txt', Buffer.from(facts + '\n')]);
+  } catch (e) { console.warn('postbuild: press kit texts skipped:', e.message); }
+  // a plain "stored" zip (photos and PNGs do not shrink further), with CRC-32 as the format requires
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const nm = Buffer.from(name), crc = crc32(data);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(nm.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(nm.length, 28); ch.writeUInt32LE(off, 42);
+    parts.push(lh, nm, data); central.push(ch, nm); off += 30 + nm.length + data.length;
+  }
+  const cd = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, Buffer.concat([...parts, cd, end]));
+}
+
 // 6. Version stamp: which commit is live and when it was built. The admin page shows it, the hive's Tester reads it,
 //    and after a push Claude compares it with the pushed commit to know the change is really live.
 {
