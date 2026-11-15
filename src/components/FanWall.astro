@@ -6,15 +6,15 @@
 import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
 import { t } from '../i18n/t';
-interface Props { lang: Locale }
-const { lang } = Astro.props;
+interface Props { lang: Locale; compact?: boolean }
+const { lang, compact = false } = Astro.props;
 const k = ['empty', 'comments', 'write', 'name', 'comment', 'send', 'rules', 'rejected', 'slow', 'error', 'thanks', 'react', 'title'] as const;
 const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), play: t(lang, 'wall.play'), openOn: t(lang, 'wall.openOn'), video: t(lang, 'wall.video'), loadNote: t(lang, 'ui.loadExternal') };
 ---
 <section class="section container" aria-labelledby="wall-title">
   <h2 id="wall-title">{t(lang, 'wall.title')}</h2>
-  <p class="muted">{t(lang, 'wall.intro')}</p>
-  <div class="wall" data-wall data-lang={lang} data-msgs={JSON.stringify(msgs)}>
+  {!compact && <p class="muted">{t(lang, 'wall.intro')}</p>}
+  <div class="wall" data-wall data-lang={lang} data-msgs={JSON.stringify(msgs)} data-compact={compact ? '' : undefined}>
     <p class="muted" data-wall-status>{t(lang, 'wall.loading')}</p>
   </div>
   <p class="all-posts"><a href={path('news', lang)}>{t(lang, 'home.allPosts')} →</a></p>
@@ -95,6 +95,8 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
         }
         art.append(reacts);
 
+        // compact (homepage): just the message and the reactions; comments live on the blog
+        if (root.hasAttribute('data-compact')) return art;
         const det = el('details');
         const sum = el('summary', {}, `💬 ${post.comments.length} ${m.comments}`);
         const list = el('div', { class: 'stack' });

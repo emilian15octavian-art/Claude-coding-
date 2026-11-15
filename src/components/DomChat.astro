@@ -23,6 +23,7 @@ const follow = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(lang, `dom.chip${n}`));
 // Proactive bubbles (news, tips, a joke): what the newest song and video are, and where each tip points
 const [rel, vid] = await Promise.all([getReleases(), getVideos()]);
 const fresh = (d?: string) => !!d && Date.now() - Date.parse(d) < 60 * 864e5; // only call it news for 60 days after a build
+const welcome = { id: 'welcome', text: t(lang, 'dom.nudge.welcome'), welcome: true };
 const nudges = [
   rel[0] && fresh(rel[0].data.date) ? { id: 'song', text: t(lang, 'dom.nudge.song', { title: rel[0].data.title }), href: `${path('music', lang)}${rel[0].id}/` } : null,
   vid[0] && fresh(vid[0].data.date) ? { id: 'video', text: t(lang, 'dom.nudge.video', { title: vid[0].data.title }), href: path('videos', lang) } : null,
@@ -38,7 +39,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
 <div class="dom" data-dom data-lang={lang} data-speech={speech} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}
   data-pages={JSON.stringify(pages)} data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
   data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}
-  data-nudges={JSON.stringify(nudges)}>
+  data-nudges={JSON.stringify(nudges)} data-welcome={JSON.stringify(welcome)}>
   <button type="button" class="dom-open" popovertarget="dom-panel" aria-controls="dom-panel">
     <span class="dom-face"><DomFace size={38} /></span>
     <span class="dom-label">{t(lang, 'dom.open')}</span>
@@ -280,6 +281,9 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     const txt = box?.querySelector<HTMLButtonElement>('[data-nudge-open]');
     type Nudge = { id: string; text: string; href?: string; open?: string };
     const all = (JSON.parse(D.nudges || '[]') as Nudge[]).filter((n) => n.open !== 'explore' || document.getElementById('explore'));
+    // First visit on this device: a short welcome that says where things are, after 5 s, once
+    let firstVisit = false; try { firstVisit = !localStorage.getItem('domWelcomed'); } catch { /* private mode */ }
+    if (firstVisit) { all.unshift(JSON.parse(D.welcome || '{}')); try { localStorage.setItem('domWelcomed', '1'); } catch { /* */ } }
     const NK = 'domNudge';
     let st = { n: 0, x: 0, seen: [] as string[], off: false };
     try { st = { ...st, ...JSON.parse(sessionStorage.getItem(NK) || '{}') }; } catch { /* private mode */ }
@@ -305,7 +309,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     root?.querySelector('[data-nudge-x]')?.addEventListener('click', () => { st.x++; keep(); if (st.x >= 2) stop(); else hide(); });
     panel?.addEventListener('toggle', (e) => { if ((e as ToggleEvent).newState === 'open') stop(); });
     if (!st.off && !history.length && all.length) {
-      window.setTimeout(() => { show(); window.setInterval(show, 120000); }, Number((window as unknown as { __domNudgeFirst?: number }).__domNudgeFirst) || 25000);
+      window.setTimeout(() => { show(); window.setInterval(show, 120000); }, Number((window as unknown as { __domNudgeFirst?: number }).__domNudgeFirst) || (firstVisit ? 5000 : 25000));
     }
   }
 

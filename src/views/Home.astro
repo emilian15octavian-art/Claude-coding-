@@ -46,6 +46,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
 const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" width="1224" height="616" class="hero-logo ltr" ');
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot}>
+  <div class="ambient" aria-hidden="true" data-ambient></div>
   <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroImg.srcSet.attribute} imagesizes="100vw" fetchpriority="high" />
   {isRoot && <slot name="notice" />}
   <section class="hero" aria-labelledby="hero-title">
@@ -156,7 +157,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   <div id="support" class="support-group">
     <span id="wall" class="anchor" aria-hidden="true"></span>
     <span id="community" class="anchor" aria-hidden="true"></span>
-    <FanWall lang={lang} />
+    <FanWall lang={lang} compact />
     <SupportBox lang={lang} wrap />
     <Community lang={lang} />
   </div>
@@ -295,6 +296,15 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .new { position: absolute; inset-block-start: -0.45rem; inset-inline-end: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: #b3121f; color: #fff; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
   .new[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+  /* page-wide ambient light: the colours of the hero photo on screen, blended across the whole homepage */
+  @property --amb1 { syntax: '<color>'; inherits: true; initial-value: #3f9fca; }
+  @property --amb2 { syntax: '<color>'; inherits: true; initial-value: #6ec4de; }
+  .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: --amb1 3s ease-in-out, --amb2 3s ease-in-out;
+    background: radial-gradient(70% 55% at 0% 35%, color-mix(in srgb, var(--amb1) 22%, transparent), transparent 70%),
+                radial-gradient(70% 55% at 100% 75%, color-mix(in srgb, var(--amb2) 18%, transparent), transparent 70%),
+                radial-gradient(90% 40% at 50% 105%, color-mix(in srgb, var(--amb1) 14%, transparent), transparent 70%); }
+  :global([data-theme='light']) .ambient { opacity: 0.7; }
+  @media (prefers-reduced-motion: reduce) { .ambient { transition: none; } }
   /* a calmer page: more air between the homepage's own sections */
   .section { padding-block: clamp(2.75rem, 2rem + 4vw, 5.5rem); }
   .section + .section { padding-block-start: 0; }
@@ -336,6 +346,20 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
       const later = () => ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
       document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
     }
+  }
+
+  // Ambient light: follow whichever hero photo is most visible and pass its two colours to the whole page
+  {
+    const amb = document.querySelector<HTMLElement>('[data-ambient]');
+    const COLS: [string, string][] = [['#3f9fca', '#6ec4de'], ['#cc7261', '#93668a'], ['#bd3e4b', '#ab7266'], ['#4b8f7a', '#3fb69c'], ['#ba8a68', '#90574d'], ['#9aa3ad', '#e5383b']];
+    let shown = -1;
+    const pick = () => {
+      const slides = [...document.querySelectorAll<HTMLElement>('.hero-loop .slide')];
+      if (!amb || !slides.length) return;
+      let best = 0, bi = 0; slides.forEach((sl, i) => { const o = Number(getComputedStyle(sl).opacity); if (o > best) { best = o; bi = i; } });
+      if (bi !== shown && best > 0.5) { shown = bi; amb.style.setProperty('--amb1', COLS[bi][0]); amb.style.setProperty('--amb2', COLS[bi][1]); }
+    };
+    if (amb && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
   }
 
   // Explore drawer: drag the side tab inwards to open, drag the drawer back to close; picking a tile closes it
