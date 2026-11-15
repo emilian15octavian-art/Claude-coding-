@@ -129,7 +129,7 @@ export const domChat = async (request, env) => {
     'Supporters are called founders: they are in the Hall of Founders. If someone asks how to support the band, point to the Ko-fi button (€5 = a personal thank-you and a place in the Hall of Founders).',
     'Write like a real human friend would: natural, warm, no corporate phrases.',
     pagePath ? `The visitor is reading this page right now: "${pageTitle}" (${pagePath}). If they say "this song", "this video" or "this page", they mean it.` : '',
-    'End every reply with the one most useful page path from the FACTS when there is one (the site turns it into a button).',
+    `When a page helps, end with its FULL path exactly as written in the FACTS, starting with the language, for example /${lang}/... (never a path without the language part, never the same path twice). The site turns it into a button.`,
     'FACTS:', facts,
   ].join('\n');
   const errors = [];
@@ -141,7 +141,11 @@ export const domChat = async (request, env) => {
       const unknown = /^\s*\[\?\]/.test(reply) || reply.includes('[?]');
       reply = reply.replace(/\[\?\]\s*/g, '').replace(/\*\*/g, '')
         .replace(/\[([^\]\n]{1,60})\]\s*\(?\s*(\/[a-z]{2}\/[^\s)]*)\)?/g, '$1: $2')
-        .replace(/\[([^\]\n]{1,60})\]/g, '$1').trim();
+        .replace(/\[([^\]\n]{1,60})\]/g, '$1')
+        // a path without its language part (e.g. "/muzica/") leads nowhere: drop it; then drop repeated paths
+        .replace(/(^|[\s(])\/(?!(?:en|fr|ro|it|es|de|nl|pl|hu|ar|ru|bg|sr|el)\/)[a-z0-9-]+(?:\/[a-z0-9-]*)*\/?(?=[\s).,!?]|$)/g, '$1')
+        .replace(/(\/[a-z]{2}\/[a-z0-9\-/]*)([\s\S]*?)\n+\s*\1\s*$/, '$1$2')
+        .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
       if (reply) { if (unknown) await logUnknown(env, last.content, lang); return json({ reply, source: 'ai', model, unknown }); }
       errors.push(`${model}: empty answer`);
     } catch (e) {

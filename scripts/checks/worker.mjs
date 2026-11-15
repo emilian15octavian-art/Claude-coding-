@@ -507,5 +507,13 @@ await t('Claude desk', async () => {
   ok(!(await res.json()).jobs.some((j) => j.id === jobs[0].id), 'A job cannot be removed');
 });
 
+await t('Mr. D.O.M. links are cleaned', async () => {
+  const e = env();
+  e.AI = { run: async () => ({ response: 'Listen on the Music page: /ro/muzica/. Also on SoundCloud.\n\n/muzica/' }) };
+  const res = await index.default.fetch(req('/api/dom', 'POST', JSON.stringify({ lang: 'ro', messages: [{ role: 'user', content: 'Unde ascult?' }] }), ip(77)), e);
+  const reply = (await res.json()).reply;
+  ok(reply.includes('/ro/muzica/') && !/(^|\s)\/muzica\//.test(reply), `A path without its language part is left in the answer: ${JSON.stringify(reply)}`);
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();
