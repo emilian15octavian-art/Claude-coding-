@@ -173,7 +173,7 @@ export const fans = async (request, env, pathname) => {
         const d = await r.json();
         const code = Number(d.current?.weather_code ?? -1);
         const kind = code <= 1 ? 'clear' : code <= 3 ? 'cloudy' : code <= 48 ? 'fog' : code <= 67 || (code >= 80 && code <= 82) ? 'rain' : code <= 77 || code === 85 || code === 86 ? 'snow' : 'storm';
-        w = { temp: Math.round(Number(d.current?.temperature_2m)), kind };
+        w = { temp: Math.round(Number(d.current?.temperature_2m)), kind, elev: Number.isFinite(Number(d.elevation)) ? Math.round(Number(d.elevation)) : null }; // elevation (m) comes free with the forecast
         if (!Number.isFinite(w.temp)) w = null;
         else { weatherCache.set(key, { t: Date.now(), w }); if (weatherCache.size > 500) weatherCache.clear(); }
       } catch { w = null; }

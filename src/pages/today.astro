@@ -1,11 +1,15 @@
 ---
 /**
- * Today: a calm full-screen "widget" page for the installed app (shortcut on the app icon) or any browser:
- * big clock and date, local weather, the verse of the day and the band's latest message. Each card can be switched
- * on or off (remembered on this device), and "Keep screen on" turns a phone on a stand into a band clock.
- * Real lock-screen widgets need a native app; this is the closest a website can get.
+ * Today: the band's widget screen for the installed app (long-press the app icon → Today) or any browser:
+ * big clock and date, local weather with altitude, a live compass, the verse of the day, and "What's new"
+ * (latest song, newest blog post, the press legend of the day) with an optional alert when something new lands.
+ * Each card can be switched on or off (remembered on this device); "Keep screen on" turns a phone on a stand into
+ * a band clock. Real lock-screen widgets need a store app; this is the closest a website can get.
  */
-import { verses } from '../data/daily';
+import { verses, legends } from '../data/daily';
+import { getReleases } from '../lib/data';
+const releases = await getReleases();
+const latest = releases[0] ? { title: releases[0].data.title, href: `/en/music/${releases[0].id}/`, date: releases[0].data.date } : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -19,18 +23,37 @@ import { verses } from '../data/daily';
 <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
-<main class="today" data-today data-verses={JSON.stringify(verses)}>
+<main class="today" data-today data-verses={JSON.stringify(verses)} data-legends={JSON.stringify(legends)} data-release={JSON.stringify(latest)}>
   <section class="card clock" data-card="clock"><p class="time" data-time>--:--</p><p class="date" data-date></p></section>
-  <section class="card weather" data-card="weather" hidden><p class="w" data-weather></p></section>
+  <div class="row2">
+    <section class="card weather" data-card="weather" hidden><p class="label">🌦️ Weather</p><p class="w" data-weather></p><p class="sub" data-alt></p></section>
+    <section class="card compass" data-card="compass">
+      <p class="label">🧭 Compass</p>
+      <div class="dial" aria-hidden="true"><span class="n">N</span><i class="needle" data-needle></i></div>
+      <p class="sub" data-heading>Tap to start</p>
+      <button type="button" class="small-btn" data-compass-start>Start compass</button>
+    </section>
+  </div>
   <section class="card verse" data-card="verse"><p class="label">☦️ Verse of the day</p><blockquote data-verse>{verses[0][1]}</blockquote><p class="ref" data-ref>{verses[0][0]}</p></section>
-  <section class="card news" data-card="news" hidden><p class="label">📝 From the band</p><p class="post" data-post></p><a class="more" href="/en/news/">Read on the blog →</a></section>
+  <section class="card news" data-card="news">
+    <p class="label">🔔 What's new</p>
+    <ul class="feed" role="list">
+      {latest && <li><a href={latest.href} data-item="release"><span class="ic" aria-hidden="true">🎵</span><span><b>New release</b><span class="t">{latest.title}</span></span><span class="new" hidden>NEW</span></a></li>}
+      <li hidden data-blog-li><a href="/en/news/" data-item="blog"><span class="ic" aria-hidden="true">📝</span><span><b>Blog</b><span class="t" data-post></span></span><span class="new" hidden>NEW</span></a></li>
+      <li><a href="/en/press/" data-item="press"><span class="ic" aria-hidden="true">🐉</span><span><b>Legend of the day</b><span class="t" data-legend></span></span></a></li>
+      <li><a href="/play/"><span class="ic" aria-hidden="true">🎮</span><span><b>Play</b><span class="t">Weekly leaderboard is open</span></span></a></li>
+    </ul>
+    <button type="button" class="small-btn" data-notify hidden>🔔 Alert me about new posts</button>
+    <p class="sub" data-notify-note hidden>Alerts arrive while this screen (or the app) is open. Keep it on a stand with “Keep screen on”.</p>
+  </section>
   <details class="settings">
     <summary>⚙ Show / hide</summary>
     <div class="toggles">
       <label><input type="checkbox" data-toggle="clock" checked> Clock</label>
       <label><input type="checkbox" data-toggle="weather" checked> Weather</label>
+      <label><input type="checkbox" data-toggle="compass" checked> Compass</label>
       <label><input type="checkbox" data-toggle="verse" checked> Verse</label>
-      <label><input type="checkbox" data-toggle="news" checked> Band news</label>
+      <label><input type="checkbox" data-toggle="news" checked> What's new</label>
     </div>
     <button type="button" class="wake" data-wake hidden>☀ Keep screen on</button>
     <p class="hint">Tip: install the app, then long-press its icon and pick “Today”. Phone lock-screen widgets need a store app; this page is the closest a website can offer.</p>
@@ -43,57 +66,120 @@ import { verses } from '../data/daily';
 
 <style is:global>
   html, body { margin: 0; min-height: 100%; background: #000; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  .today { min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; gap: 1rem; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  .today { min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; gap: 0.8rem; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
     max-width: 34rem; margin: 0 auto; background: radial-gradient(80% 50% at 50% 0%, rgb(229 56 59 / 0.18), transparent 70%); }
-  .card { padding: 1rem 1.2rem; border-radius: 1.2rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.08); }
+  .card { padding: 0.9rem 1.1rem; border-radius: 1.2rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.08); }
   .card[hidden] { display: none; }
-  .clock { text-align: center; background: none; border: 0; }
+  .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 0.8rem; }
+  .clock { text-align: center; background: none; border: 0; padding-block: 0.4rem; }
   .time { margin: 0; white-space: nowrap; font-size: clamp(3rem, 17vw, 7rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
   .date { margin: 0.4rem 0 0; color: #b5b5bd; font-size: 1.05rem; text-transform: capitalize; }
-  .w { margin: 0; font-size: 1.3rem; font-weight: 800; }
+  .w { margin: 0; font-size: 1.5rem; font-weight: 800; }
+  .sub { margin: 0.25rem 0 0; color: #b5b5bd; font-size: 0.85rem; }
+  .sub[hidden] { display: none; }
   .label { margin: 0 0 0.35rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #b5b5bd; }
-  blockquote { margin: 0; font-size: 1.15rem; font-style: italic; line-height: 1.45; }
+  .compass { text-align: center; }
+  .dial { position: relative; width: 84px; height: 84px; margin: 0.2rem auto; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); }
+  .dial .n { position: absolute; top: 2px; left: 50%; translate: -50% 0; font-size: 0.7rem; font-weight: 900; color: #e5383b; }
+  .needle { position: absolute; left: 50%; top: 50%; width: 4px; height: 64px; margin: -32px 0 0 -2px; border-radius: 2px; background: linear-gradient(#e5383b 50%, #f2f2f2 50%); transition: transform 0.25s ease-out; }
+  blockquote { margin: 0; font-size: 1.1rem; font-style: italic; line-height: 1.45; }
   .ref { margin: 0.4rem 0 0; color: #b5b5bd; font-size: 0.9rem; }
-  .post { margin: 0; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .feed li[hidden] { display: none; }
+  .feed a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.6rem; align-items: center; min-height: 48px; padding: 0.3rem 0.2rem; color: inherit; text-decoration: none; border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+  .feed b { display: block; font-size: 0.8rem; color: #b5b5bd; font-weight: 800; }
+  .feed .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+  .feed .ic { font-size: 1.3rem; }
+  .new { padding: 0.1rem 0.45rem; border-radius: 999px; background: #b3121f; color: #fff; font-size: 0.7rem; font-weight: 900; }
+  .new[hidden] { display: none; }
+  .small-btn, .wake { display: inline-flex; align-items: center; justify-content: center; margin-top: 0.5rem; min-height: 44px; padding: 0.35rem 1rem; border-radius: 999px; border: 1px solid #444; background: transparent; color: #f2f2f2; font: inherit; font-weight: 800; cursor: pointer; }
+  .small-btn[hidden], .wake[hidden] { display: none; }
+  .small-btn[aria-pressed="true"], .wake[aria-pressed="true"] { background: #e5383b; border-color: #e5383b; }
   .more, .home { display: inline-flex; align-items: center; min-height: 44px; color: #ffd166; font-weight: 800; text-decoration: none; }
   .settings { color: #b5b5bd; }
   .settings summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
   .toggles { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
   .toggles label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
-  .wake { display: block; margin: 0.5rem auto; min-height: 44px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid #444; background: transparent; color: #f2f2f2; font: inherit; font-weight: 800; cursor: pointer; }
-  .wake[hidden] { display: none; }
-  .wake[aria-pressed="true"] { background: #e5383b; border-color: #e5383b; }
+  .wake { display: flex; margin: 0.5rem auto; }
   .hint { font-size: 0.8rem; text-align: center; }
   .settings .home { display: flex; justify-content: center; }
+  @media (prefers-reduced-motion: reduce) { .needle { transition: none; } }
 </style>
 
 <script>
   const root = document.querySelector<HTMLElement>('[data-today]')!;
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const lang = navigator.language || 'en';
+  const store = { get: (k: string, d: any) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set: (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
   // clock
   const tick = () => { const d = new Date(); q('[data-time]').textContent = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); q('[data-date]').textContent = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); };
   tick(); setInterval(tick, 1000);
   addEventListener('load', () => (window as any).FanPass?.earn('verse'));
-  // verse of the day (same day-rotation as the home page)
-  const V = JSON.parse(root.dataset.verses!) as [string, string][];
+  // verse and legend of the day (same rotations as the home and press pages)
   const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
-  const [ref, text] = V[day % V.length]; q('[data-verse]').textContent = text; q('[data-ref]').textContent = ref;
+  const V = JSON.parse(root.dataset.verses!) as [string, string][]; const [ref, text] = V[day % V.length]; q('[data-verse]').textContent = text; q('[data-ref]').textContent = ref;
+  const L = JSON.parse(root.dataset.legends!) as string[]; q('[data-legend]').textContent = L[(day * 7 + 5) % L.length];
   // show / hide, remembered on this device
   const KEY = 'bd316today';
-  let off: string[] = []; try { off = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { off = []; }
-  const ready: Record<string, boolean> = { clock: true, verse: true, weather: false, news: false };
+  let off: string[] = store.get(KEY, []);
+  const ready: Record<string, boolean> = { clock: true, verse: true, compass: true, news: true, weather: false };
   const apply = () => root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => { c.hidden = off.includes(c.dataset.card!) || !ready[c.dataset.card!]; });
   root.querySelectorAll<HTMLInputElement>('[data-toggle]').forEach((cb) => {
     cb.checked = !off.includes(cb.dataset.toggle!);
-    cb.addEventListener('change', () => { off = cb.checked ? off.filter((k) => k !== cb.dataset.toggle) : [...off, cb.dataset.toggle!]; try { localStorage.setItem(KEY, JSON.stringify(off)); } catch { /* private mode */ } apply(); });
+    cb.addEventListener('change', () => { off = cb.checked ? off.filter((k) => k !== cb.dataset.toggle) : [...off, cb.dataset.toggle!]; store.set(KEY, off); apply(); });
   });
   apply();
-  // weather (approximate city from the connection; no location prompt here)
+  // weather + altitude (approximate city from the connection; no location prompt)
   const ICON: Record<string, string> = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
-  fetch('/api/weather').then((r) => r.json()).then((d) => { if (!d.weather) return; q('[data-weather]').textContent = `${ICON[d.weather.kind] ?? ''} ${d.weather.temp}°C${d.weather.city ? ' · ' + d.weather.city : ''}`; ready.weather = true; apply(); }).catch(() => {});
-  // the band's latest message
-  fetch('/api/wall').then((r) => r.json()).then((d) => { const p = d.posts?.[0]; if (!p?.text) return; q('[data-post]').textContent = p.text; ready.news = true; apply(); }).catch(() => {});
+  fetch('/api/weather').then((r) => r.json()).then((d) => {
+    if (!d.weather) return;
+    q('[data-weather]').textContent = `${ICON[d.weather.kind] ?? ''} ${d.weather.temp}°C`;
+    q('[data-alt]').textContent = [d.weather.city, Number.isFinite(d.weather.elev) ? `⛰️ ${d.weather.elev} m altitude` : ''].filter(Boolean).join(' · ');
+    ready.weather = true; apply();
+  }).catch(() => {});
+  // compass: the phone's own sensor (iPhone asks permission once); a better altitude from GPS when allowed
+  const needle = q('[data-needle]'), headEl = q('[data-heading]'), startBtn = q<HTMLButtonElement>('[data-compass-start]');
+  const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  let last = -1;
+  const onOrient = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
+    const h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : e.alpha != null ? 360 - e.alpha : null;
+    if (h == null) return; const r = Math.round(h); if (r === last) return; last = r;
+    needle.style.transform = `rotate(${-r}deg)`; headEl.textContent = `${r}° ${DIRS[Math.round(r / 45) % 8]}`;
+  };
+  const DOE = (window as any).DeviceOrientationEvent;
+  if (!DOE) { headEl.textContent = 'No compass on this device'; startBtn.hidden = true; }
+  startBtn.addEventListener('click', async () => {
+    try { if (typeof DOE.requestPermission === 'function' && (await DOE.requestPermission()) !== 'granted') { headEl.textContent = 'Compass not allowed'; return; } } catch { /* */ }
+    addEventListener('deviceorientationabsolute' as any, onOrient as any); addEventListener('deviceorientation', onOrient as any);
+    startBtn.hidden = true; headEl.textContent = 'Move your phone in a figure 8';
+    setTimeout(() => { if (last < 0) headEl.textContent = 'No compass sensor found'; }, 4000);
+    navigator.geolocation?.getCurrentPosition((p) => { if (p.coords.altitude != null) q('[data-alt]').textContent = `⛰️ ${Math.round(p.coords.altitude)} m altitude (GPS)`; }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 6e5 });
+  });
+  // What's new: NEW badges for things that appeared since your last look; optional alerts while open
+  const seen = store.get('bd316seen', {} as Record<string, string>);
+  const mark = (item: string, id: string) => { const a = root.querySelector<HTMLElement>(`[data-item="${item}"]`); if (!a) return; const isNew = !!seen[item] && seen[item] !== id; a.querySelector<HTMLElement>('.new')!.hidden = !isNew; if (!seen[item]) { seen[item] = id; store.set('bd316seen', seen); } a.addEventListener('click', () => { seen[item] = id; store.set('bd316seen', seen); }); return isNew; };
+  const rel = JSON.parse(root.dataset.release || 'null'); if (rel) mark('release', rel.href);
+  let lastPost = '';
+  const notifyBtn = q<HTMLButtonElement>('[data-notify]');
+  const alertsOn = () => store.get('bd316alerts', false) && 'Notification' in window && Notification.permission === 'granted';
+  const loadBlog = () => fetch('/api/wall/news').then((r) => r.json()).then((d) => {
+    const p = d.posts?.[0]; if (!p) return;
+    q('[data-blog-li]').hidden = false; q('[data-post]').textContent = p.title || String(p.text || '').slice(0, 90);
+    const id = String(p.id);
+    root.querySelector<HTMLAnchorElement>('[data-item="blog"]')!.href = `/en/news/#post-${id}`;
+    const isNew = mark('blog', id);
+    if (lastPost && lastPost !== id && alertsOn()) { try { new Notification('Bleeding Debts 316 · new on the blog', { body: p.title || String(p.text || '').slice(0, 120), icon: '/favicon.svg', tag: `post-${id}` }); } catch { /* */ } }
+    lastPost = id; return isNew;
+  }).catch(() => {});
+  loadBlog(); setInterval(loadBlog, 15 * 6e4);
+  if ('Notification' in window && Notification.permission !== 'denied') {
+    notifyBtn.hidden = false; notifyBtn.setAttribute('aria-pressed', String(alertsOn()));
+    notifyBtn.addEventListener('click', async () => {
+      if (alertsOn()) { store.set('bd316alerts', false); notifyBtn.setAttribute('aria-pressed', 'false'); return; }
+      const perm = await Notification.requestPermission(); if (perm !== 'granted') return;
+      store.set('bd316alerts', true); notifyBtn.setAttribute('aria-pressed', 'true'); q('[data-notify-note]').hidden = false;
+    });
+  }
   // keep the screen on while this page is open (where the browser allows it)
   const wake = q<HTMLButtonElement>('[data-wake]');
   if ('wakeLock' in navigator) {

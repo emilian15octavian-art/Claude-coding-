@@ -12,6 +12,7 @@ const { lang, pageKey, alternates } = Astro.props;
 const nav: PageKey[] = ['music', 'videos', 'news', 'shows', 'shop', 'gallery', 'about'];
 const items: { key: string; href: string; label: string }[] = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pages.${k}.nav`) }));
 items.splice(2, 0, { key: 'play', href: '/play/', label: `🎮 ${t(lang, 'home.play')}` }); // the games, right after the media
+items.splice(3, 0, { key: 'today', href: '/today/', label: `📟 ${t(lang, 'home.widget')}` }); // time, weather, compass, what's new
 ---
 <header class="site-header" data-site-header>
   <div class="container bar">
