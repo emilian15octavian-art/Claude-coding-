@@ -6,6 +6,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import SupportBox from '../components/SupportBox.astro';
+import FanWall from '../components/FanWall.astro';
 import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
 import { t } from '../i18n/t';
@@ -19,9 +20,10 @@ const msgs = {
 ---
 <Base lang={lang} pageKey="news" pageType="CollectionPage">
   <PageHead lang={lang} pageKey="news" lead={t(lang, 'news.lead')} />
-  <section class="container news" data-news data-lang={lang} data-msgs={JSON.stringify(msgs)} data-wall-href={`${path('home', lang)}#wall-title`}>
+  <section class="container news" data-news data-lang={lang} data-msgs={JSON.stringify(msgs)} data-wall-href={`${path('news', lang)}#wall-title`}>
     <p class="muted" data-news-status>{t(lang, 'wall.loading')}</p>
   </section>
+  <FanWall lang={lang} />
   <SupportBox lang={lang} wrap />
 </Base>
 

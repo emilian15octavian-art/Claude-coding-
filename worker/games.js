@@ -9,6 +9,7 @@ export const GAMES = {
   runner: { perSec: 120, maxSec: 3600 },
   blocks: { perSec: 900, maxSec: 7200 }, // a 4-row clear at a high level is worth thousands in a few seconds
   puzzle: { perSec: 400, maxSec: 3600 },
+  platform: { perSec: 400, maxSec: 3600 },
 };
 const week = (d = new Date()) => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return `${t.getUTCFullYear()}-W${String(Math.ceil(((t - y) / 864e5 + 1) / 7)).padStart(2, '0')}`; };
 const cleanName = (n) => String(n || '').replace(/[\u0000-\u001f<>"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18);

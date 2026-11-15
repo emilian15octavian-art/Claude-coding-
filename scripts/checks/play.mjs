@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { result, root, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
 import { makeEnv } from './mock-cf.mjs';
-const r = result('play', 'Play: three games start, end, score, award pieces; leaderboard refuses cheats');
+const r = result('play', 'Play: three games, heroes, music, easter egg, library puzzle; leaderboard refuses cheats');
 requireDist(r);
 const ok = (c, m) => { if (!c) r.error(m, 'Check public/play/ or worker/games.js.'); };
 
@@ -34,7 +34,25 @@ try {
     await p.evaluate(() => localStorage.clear());
     await p.reload({ waitUntil: 'networkidle' });
     ok(await p.locator('[data-sb-list] li').first().innerText().then((t) => t.includes('Top')), `@${w}: the leaderboard does not load`);
-    // runner: play, steer, then crash by standing still for a while
+    ok(await p.locator('[data-game="platform"]').isVisible(), `@${w}: D.O.M.'s Climb is not the first game`);
+    // heroes: pick RUSH, it is remembered
+    await p.click('[data-hero="rush"]');
+    ok(await p.evaluate(() => window.__play.hero) === 'rush' && /RUSH/.test(await p.locator('[data-hero-perk]').innerText()), `@${w}: picking a hero does not work`);
+    // sound button toggles and music module exists
+    ok(await p.evaluate(() => typeof window.Chip?.play === 'function' && window.Chip.THEMES.length >= 4), `@${w}: the 8-bit music player is missing`);
+    const snd = await p.locator('[data-mute]').getAttribute('aria-pressed');
+    await p.click('[data-mute]'); ok(await p.locator('[data-mute]').getAttribute('aria-pressed') !== snd, `@${w}: the sound button does not switch the music`);
+    await p.click('[data-mute]');
+    // platformer: run into the first gap until all lives are gone
+    await p.click('[data-game="platform"] [data-start]');
+    await p.keyboard.down('ArrowRight');
+    await p.waitForSelector('[data-end][open]', { timeout: 60000 }).catch(() => {});
+    await p.keyboard.up('ArrowRight');
+    ok(await p.locator('[data-end][open]').count() === 1, `@${w}: D.O.M.'s Climb never ends`);
+    ok((await p.locator('[data-end-fact]').innerText()).length > 10, `@${w}: no band fact on the end screen`);
+    await p.click('[data-end] button[value="close"]');
+    // runner: play, steer, then crash
+    await p.click('[data-tab="runner"]');
     await p.click('[data-game="runner"] [data-start]');
     for (let i = 0; i < 6; i++) { await p.keyboard.press(i % 2 ? 'ArrowLeft' : 'ArrowRight'); await p.waitForTimeout(250); }
     await p.waitForSelector('[data-end][open]', { timeout: 60000 }).catch(() => {});
@@ -49,17 +67,21 @@ try {
     for (let i = 0; i < 80 && !(await p.locator('[data-end][open]').count()); i++) { await p.keyboard.press('Space'); await p.waitForTimeout(30); }
     ok(await p.locator('[data-end][open]').count() === 1, `@${w}: Debt Blocks never ends`);
     await p.click('[data-end] button[value="close"]');
-    // puzzle: solve it through the page's own buttons (swap each tile into place)
-    await p.click('[data-tab="puzzle"]');
+    // easter egg: typing 316 shows the secret
+    await p.keyboard.type('316'); await p.waitForTimeout(100);
+    ok(/3:16/.test(await p.locator('[data-toast]').innerText()), `@${w}: the 316 easter egg does not fire`);
+    // library: 3 pieces from each game complete photo 1, then put it together
+    await p.click('[data-tab="library"]');
+    await p.evaluate(() => { for (const g of ['platform', 'runner', 'blocks']) for (let i = 0; i < 3; i++) window.__play.lib.award(g); });
+    ok(await p.locator('[data-collection] .card').first().locator('button.build').count() === 1, `@${w}: 9 pieces do not unlock "Put it together"`);
+    ok(Number(await p.locator('[data-pieces]').innerText()) === 9, `@${w}: the piece counter does not count`);
+    await p.locator('[data-collection] .card').first().locator('button.build').click();
     await p.evaluate(() => { const tiles = () => [...document.querySelectorAll('[data-board] .tile')]; const pos = (t) => t.style.backgroundPosition; const want = tiles().map((_, i, a) => { const n = Math.sqrt(a.length); return `${((i % n) / (n - 1)) * 100}% ${(Math.floor(i / n) / (n - 1)) * 100}%`; });
       for (let i = 0; i < want.length; i++) { const cur = tiles(); if (pos(cur[i]) === want[i]) continue; const j = cur.findIndex((t, k) => k > i && pos(t) === want[i]); cur[i].click(); tiles()[j].click(); } });
     await p.waitForSelector('[data-end][open]', { timeout: 5000 }).catch(() => {});
-    ok(/Photo complete|personal best/i.test(await p.locator('[data-end-title]').innerText().catch(() => '')), `@${w}: solving the puzzle does not finish the game`);
+    ok(/complete|personal best/i.test(await p.locator('[data-end-title]').innerText().catch(() => '')), `@${w}: solving the puzzle does not finish it`);
     await p.click('[data-end] button[value="close"]');
-    // prizes: 9 pieces complete photo 1 and unlock its wallpaper
-    await p.evaluate(() => { window.__play.prize.add(9000); });
-    ok(await p.locator('[data-collection] .card').first().locator('a.dl').count() === 1, `@${w}: 9 pieces do not unlock the wallpaper`);
-    ok(Number(await p.locator('[data-pieces]').innerText()) >= 9, `@${w}: the piece counter does not count`);
+    ok(await p.locator('[data-collection] .card').first().locator('a.act[download]').count() === 1, `@${w}: a finished photo does not unlock its wallpaper`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(over <= 1, `@${w}: the games page scrolls sideways`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');

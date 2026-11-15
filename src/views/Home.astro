@@ -18,7 +18,7 @@ import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
 import { getBand, getGallery, getReleases, getShows, getVideos, socialNames, socialOrder } from '../lib/data';
 import Carousel from '../components/Carousel.astro';
-import FanWall from '../components/FanWall.astro';
+import BlogPop from '../components/BlogPop.astro';
 import SupportBox from '../components/SupportBox.astro';
 import { formatDate } from '../lib/format';
 import Embed from '../components/Embed.astro';
@@ -157,9 +157,9 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   <div id="support" class="support-group">
     <span id="wall" class="anchor" aria-hidden="true"></span>
     <span id="community" class="anchor" aria-hidden="true"></span>
-    <FanWall lang={lang} compact />
     <SupportBox lang={lang} wrap />
     <Community lang={lang} />
+    <BlogPop lang={lang} />
   </div>
 
 </Base>

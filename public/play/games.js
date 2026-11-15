@@ -1,7 +1,8 @@
-/* Bleeding Debts 316 · Play: three original mini-games with a shared prize system and leaderboard.
-   Riff Runner (endless runner) · Debt Blocks (falling blocks) · Piece by Piece (photo puzzle).
-   Every game feeds a points bank: each 1,000 points wins a puzzle piece; 9 pieces complete a photo, which then
-   unlocks at full size as a wallpaper. Scores can be sent to the weekly / all-time leaderboard (/api/games). */
+/* Bleeding Debts 316 · Play: three original mini-games and a personal photo library.
+   🐒 D.O.M.'s Climb (platformer) · 🏃 Riff Runner (endless runner) · 🧱 Debt Blocks (falling blocks).
+   Finishing a level / reaching a stage wins a puzzle piece for that game. Each band photo needs 3 pieces from each
+   game (9 in all); once complete you put it together (a tile-swap puzzle) and it joins your library as a wallpaper.
+   Scores go to the weekly / all-time leaderboard (/api/games). The library is kept on this device. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,42 +11,53 @@
     get(k, d) { try { const v = localStorage.getItem('bd316play:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem('bd316play:' + k, JSON.stringify(v)); } catch { /* private mode */ } },
   };
-  const PHOTOS = [1, 2, 3, 4, 5, 6].map((n) => ({ n, img: `img/p${n}.jpg`, wall: `img/wall${n}.jpg` }));
-  const PER_PHOTO = 9, POINTS_PER_PIECE = 1000;
+  const RED = '#e5383b', RED2 = '#b3121f', GOLD = '#ffd166', FONT = 'Nunito, system-ui, sans-serif';
+  const DOM = new Image(); DOM.src = 'dom.svg';
+  const GAMES_FOR_PIECES = ['platform', 'runner', 'blocks'];
+  const ICON = { platform: '🐒', runner: '🏃', blocks: '🧱' };
+  const NAMES = { platform: "D.O.M.'s Climb", runner: 'Riff Runner', blocks: 'Debt Blocks', puzzle: 'Library puzzles' };
+  const PHOTOS = [1, 2, 3, 4, 5, 6].map((n, i) => ({ n, img: `img/p${n}.jpg`, wall: `img/wall${n}.jpg`, size: i < 2 ? 3 : i < 4 ? 4 : 5 }));
 
-  // ---------- prizes: points bank -> pieces -> photos ----------
-  const prize = {
-    pieces: () => store.get('pieces', 0),
-    bank: () => store.get('bank', 0),
-    add(points) { // returns how many new pieces were won
-      let bank = prize.bank() + Math.max(0, Math.floor(points)), won = 0;
-      const max = PHOTOS.length * PER_PHOTO;
-      while (bank >= POINTS_PER_PIECE && prize.pieces() + won < max) { bank -= POINTS_PER_PIECE; won++; }
-      store.set('bank', bank); if (won) store.set('pieces', prize.pieces() + won);
-      prize.show(); return won;
+  const toast = (() => { const el = $('[data-toast]'); let t = 0; return (msg) => { el.textContent = msg; el.hidden = false; clearTimeout(t); t = setTimeout(() => { el.hidden = true; }, 2600); }; })();
+
+  // ---------- library: pieces per game per photo ----------
+  const lib = {
+    data() { const d = store.get('library', null); return d && Array.isArray(d.photos) ? d : { photos: PHOTOS.map(() => ({ platform: 0, runner: 0, blocks: 0, done: false })) }; },
+    save(d) { store.set('library', d); lib.show(); },
+    total(d = lib.data()) { return d.photos.reduce((s, p) => s + p.platform + p.runner + p.blocks, 0); },
+    award(game) { // one piece from this game, to the first photo that still needs one from it
+      const d = lib.data(); const i = d.photos.findIndex((p) => !p.done && p[game] < 3);
+      if (i < 0) return null;
+      d.photos[i][game]++; lib.save(d);
+      const p = d.photos[i], full = p.platform + p.runner + p.blocks === 9;
+      toast(full ? `🧩 Photo ${i + 1} has all 9 pieces! Put it together in your library.` : `🧩 Piece won: Photo ${i + 1} · ${ICON[game]} ${p[game]}/3`);
+      return i;
     },
     show() {
-      $('[data-pieces]').textContent = String(prize.pieces());
-      const box = $('[data-collection]'); if (!box) return;
-      box.replaceChildren();
-      const have = prize.pieces();
-      PHOTOS.forEach((p, i) => {
-        const got = Math.max(0, Math.min(PER_PHOTO, have - i * PER_PHOTO));
-        const card = document.createElement('div'); card.className = 'card';
-        const img = document.createElement('img'); img.src = p.img; img.alt = ''; img.loading = 'lazy'; card.append(img);
-        const g = document.createElement('div'); g.className = 'grid'; g.style.gridTemplateColumns = 'repeat(3, 1fr)';
-        for (let k = 0; k < PER_PHOTO; k++) { const c = document.createElement('i'); if (k < got) c.className = 'have'; g.append(c); }
+      const d = lib.data();
+      $('[data-pieces]').textContent = String(lib.total(d));
+      const done = d.photos.filter((p) => p.done).length, name = store.get('name', '');
+      $('[data-lib-name]').textContent = name ? `${name}'s library` : 'Your library';
+      $('[data-lib-sum]').textContent = `${done} of ${PHOTOS.length} photos complete · ${lib.total(d)} of ${PHOTOS.length * 9} pieces`;
+      const box = $('[data-collection]'); box.replaceChildren();
+      d.photos.forEach((p, i) => {
+        const card = document.createElement('div'); card.className = 'card' + (p.done ? ' done' : '');
+        const img = document.createElement('img'); img.src = PHOTOS[i].img; img.alt = p.done ? `Band photo ${i + 1}` : ''; img.loading = 'lazy'; card.append(img);
+        const g = document.createElement('div'); g.className = 'grid';
+        // 9 slots: row 1 from the platformer, row 2 from the runner, row 3 from the blocks
+        for (const game of GAMES_FOR_PIECES) for (let k = 0; k < 3; k++) { const c = document.createElement('i'); if (k < p[game]) c.className = 'have'; else c.textContent = ICON[game]; g.append(c); }
         card.append(g);
-        const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = got === PER_PHOTO ? `Photo ${p.n} · unlocked` : `Photo ${p.n} · ${got}/${PER_PHOTO}`; card.append(lbl);
-        if (got === PER_PHOTO) { const a = document.createElement('a'); a.className = 'dl'; a.href = p.wall; a.download = `bleeding-debts-316-wallpaper-${p.n}.jpg`; a.textContent = '⬇ Wallpaper'; card.append(a); }
+        const have = p.platform + p.runner + p.blocks;
+        const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = p.done ? `Photo ${i + 1} · in your library` : `Photo ${i + 1} · ${have}/9 · ${PHOTOS[i].size}×${PHOTOS[i].size}`; card.append(lbl);
+        if (p.done) { const a = document.createElement('a'); a.className = 'act'; a.href = PHOTOS[i].wall; a.download = `bleeding-debts-316-wallpaper-${i + 1}.jpg`; a.textContent = '⬇ Wallpaper'; card.append(a); }
+        else if (have === 9) { const b = document.createElement('button'); b.type = 'button'; b.className = 'act build'; b.textContent = '🧩 Put it together'; b.addEventListener('click', () => puzzle.open(i)); card.append(b); }
         box.append(card);
       });
     },
   };
 
   // ---------- leaderboard ----------
-  let sbGame = 'runner', sbMode = 'week', sbData = null;
-  const NAMES = { runner: 'Riff Runner', blocks: 'Debt Blocks', puzzle: 'Piece by Piece' };
+  let sbGame = 'platform', sbMode = 'week', sbData = null;
   const sbRender = () => {
     const list = $('[data-sb-list]'); list.replaceChildren();
     $('[data-sb-game]').textContent = `· ${NAMES[sbGame]}`;
@@ -58,20 +70,21 @@
 
   // ---------- end-of-game dialog ----------
   const end = $('[data-end]');
-  let last = null; // { game, score, seconds }
-  const finish = (game, score, seconds, title = 'Game over') => {
+  let last = null;
+  const finish = (game, score, seconds, title = 'Game over', pieces = 0) => {
     score = Math.max(0, Math.floor(score));
+    window.Chip?.stop(); if (game !== 'puzzle') sfx('over');
     const bestKey = `best:${game}`, best = store.get(bestKey, 0), isBest = score > best;
     if (isBest) store.set(bestKey, score);
-    const won = prize.add(score);
     last = { game, score, seconds };
     $('[data-end-title]').textContent = isBest && score > 0 ? '🔥 New personal best!' : title;
     $('[data-end-score]').textContent = score.toLocaleString();
     $('[data-end-best]').textContent = isBest ? '' : `(best ${best.toLocaleString()})`;
-    const pw = $('[data-end-piece]'); pw.hidden = !won; pw.textContent = won > 1 ? `🧩 You won ${won} puzzle pieces!` : '🧩 You won a puzzle piece!';
+    const pw = $('[data-end-piece]'); pw.hidden = !pieces; pw.textContent = pieces > 1 ? `🧩 ${pieces} puzzle pieces won this run!` : '🧩 1 puzzle piece won this run!';
     $('[data-end-msg]').textContent = '';
+    $('[data-end-fact]').textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
     $('[data-name]').value = store.get('name', '');
-    const submit = $('[data-submit]'); submit.disabled = score <= 0 || seconds < 3;
+    $('[data-submit]').disabled = score <= 0 || seconds < 3;
     try { end.showModal(); } catch { end.setAttribute('open', ''); }
     updateBest();
   };
@@ -79,7 +92,7 @@
     if (!last) return;
     const name = $('[data-name]').value.trim(), msg = $('[data-end-msg]');
     if (name.length < 2) { msg.textContent = 'Pick a name (2+ characters).'; return; }
-    store.set('name', name); msg.textContent = 'Saving…'; $('[data-submit]').disabled = true;
+    store.set('name', name); lib.show(); msg.textContent = 'Saving…'; $('[data-submit]').disabled = true;
     try {
       const r = await fetch('/api/games', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...last, name }) });
       const d = await r.json().catch(() => ({}));
@@ -91,9 +104,9 @@
   $('[data-again]').addEventListener('click', () => { end.close(); current?.start(); });
 
   // ---------- input helpers ----------
-  const swipe = (el, on) => { // on(dir) with dir in left/right/up/down/tap
+  const swipe = (el, on) => {
     let x0 = 0, y0 = 0, t0 = 0, active = false;
-    el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); active = true; try { el.setPointerCapture(e.pointerId); } catch { /* */ } });
+    el.addEventListener('pointerdown', (e) => { x0 = e.clientX; y0 = e.clientY; t0 = performance.now(); active = true; });
     el.addEventListener('pointerup', (e) => {
       if (!active) return; active = false;
       const dx = e.clientX - x0, dy = e.clientY - y0, ax = Math.abs(dx), ay = Math.abs(dy);
@@ -102,6 +115,224 @@
     });
   };
   const keyMap = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'drop' };
+  // ---------- the three playable heroes ----------
+  const HEROES = {
+    dom: { name: 'Mr. D.O.M.', perk: 'all-rounder' },
+    dip: { name: 'D.I.P.', perk: 'jumps higher (high notes)' },
+    rush: { name: 'RUSH', perk: 'runs faster (in the flow)' },
+  };
+  let hero = HEROES[store.get('hero', 'dom')] ? store.get('hero', 'dom') : 'dom';
+  const sfx = (n) => window.Chip?.sfx(n);
+  const music = (n) => { if (!window.Chip?.muted) window.Chip?.play(n); };
+  const SKIN = '#e8c4a4';
+  // draws the chosen hero with feet at (cx, fy), h px tall, facing left when face < 0
+  const drawHero = (g, who, cx, fy, h, face = 1, run = 0) => {
+    const u = h / 34; g.save(); g.translate(cx, fy); g.scale(face < 0 ? -u : u, u);
+    const R = (c, x, y, w, hh) => { g.fillStyle = c; g.fillRect(x, y, w, hh); };
+    R('#151515', -6, -4 + run, 4, 4); R('#151515', 2, -4 - run, 4, 4); // legs
+    if (who === 'dom') { R('#151515', -7, -16, 14, 13); R('#e8e8e8', -5, -15, 10, 5); g.restore(); drawDom(g, cx, fy - 22 * u, 26 * u, face < 0); return; }
+    if (who === 'dip') {
+      R('#e8e8e8', -7, -16, 14, 13); R('#151515', -2, -15, 4, 10); // white tee
+      R('#5a4a3a', -9, -30, 4, 16); R('#5a4a3a', 5, -30, 4, 14); // long hair
+      R(SKIN, -6, -30, 12, 12); R('#000', -6, -26, 12, 3); R('#555', -1, -26, 2, 1); // face + sunglasses
+      R('#111', -7, -33, 14, 4); R('#fff', -7, -30, 18, 1); R('#111', 3, -30, 8, 2); // cap + brim
+      R('#888', 7, -18, 2, 7); g.fillStyle = '#ccc'; g.beginPath(); g.arc(8, -19, 2.6, 0, Math.PI * 2); g.fill(); // mic
+    } else {
+      R('#2b2b33', -7, -16, 14, 13); R(RED2, 5, -14, 6, 8); R('#ffd166', 6, -11, 4, 1); // shirt + red book
+      R(SKIN, -6, -29, 12, 12); R('#111', -3, -25, 2, 2); R('#111', 2, -25, 2, 2); R('#b35', -2, -21, 4, 1); // face
+      R('#111', -8, -31, 2, 10); R('#111', 6, -31, 2, 10); R(RED, -9, -25, 3, 5); R(RED, 6, -25, 3, 5); // headphones
+      R('#d4a937', -11, -31, 22, 3); R('#e8c25a', -6, -36, 12, 6); R('#7a5a1a', -6, -32, 12, 1); // straw hat
+    }
+    g.restore();
+  };
+  const drawDom = (g, x, y, size, flip = false) => { if (!DOM.complete) { g.fillStyle = '#151515'; g.beginPath(); g.arc(x, y, size / 2, 0, Math.PI * 2); g.fill(); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(DOM, -size / 2, -size / 2, size, size); g.restore(); };
+
+  // =====================================================================================
+  // 🐒 D.O.M.'S CLIMB — run, jump, stomp the debt collectors, reach the amp
+  // =====================================================================================
+  const platform = (() => {
+    const panel = $('[data-game="platform"]'), cv = $('canvas', panel), g = cv.getContext('2d'), ov = $('[data-overlay]', panel);
+    const W = cv.width, H = cv.height, T = 20;
+    // # stone  = brick  ? bonus block  B banana  N note  E debt collector  ^ spikes  F the amp (finish)  P start
+    const LEVELS = [
+      [
+        '                                                                                                            ',
+        '                                                                                                            ',
+        '                                                                                                            ',
+        '                                                                                                            ',
+        '                                     N                                                                      ',
+        '                    B B B          =====                    N N                     B B B                   ',
+        '                                                          ======                                          F ',
+        '               ?=?                          B B                       =?=                  ==               F ',
+        '                                           =====                                                         FF ',
+        '      B B                  E                          E          E           E     ^^         E         FFF ',
+        ' P                    ####           ####       ######          ####      #####  ######     #####     ###FFF',
+        '############   ##########################   ##############   ###########   #####################   #########',
+        '############   ##########################   ##############   ###########   #####################   #########',
+        '############   ##########################   ##############   ###########   #####################   #########',
+        '############   ##########################   ##############   ###########   #####################   #########',
+      ],
+      [
+        '                                                                                                                        ',
+        '                                                                                                                        ',
+        '                                   N N N                                                                                ',
+        '                                  =======                       B B B                  N                                ',
+        '                     B B                                       =======               =====                           F  ',
+        '                   =====                 ?                                                          B B B            F  ',
+        '         ?=?                       E                  ==   ==            E                    =========             FF  ',
+        '                          ==    ======        B B                     ======          ^^                           FFF  ',
+        '                                             =====                                   ====                         FFFF  ',
+        '   B B          E                  ^^              E        E                ^^           E      E     E       FFFFF   ',
+        ' P          #######      ####    ######    ########    ##########    ###########     ##########################FFFFF   ',
+        '##########   ############   ######    ######    ######          #####          ######                      ##########',
+        '##########   ############   ######    ######    ######          #####          ######                      ##########',
+        '##########   ############   ######    ######    ######          #####          ######                      ##########',
+        '##########   ############   ######    ######    ######          #####          ######                      ##########',
+      ],
+      [
+        '                                                                                                                                ',
+        '                                                     N                                    N N                                   ',
+        '                                     B B           =====                                 =====                                  ',
+        '                          N        ======                       B B B                                                  F        ',
+        '                        =====                 ==             ========            E                     B B             F        ',
+        '              B B                                                              ======          ===    =====           FF        ',
+        '            ======               ?=?                ==                                                               FFF        ',
+        '     ?                   E                 ^^                 E     ^^                     ^^           E    E       FFFF        ',
+        '                       =====             ====              ======  ====         ==       ======        ===========    FFFFF        ',
+        '   B B       E                    E                                       E                                          FFFFF       ',
+        ' P       ########    ####     ########       ######    ####      #########      ######     ####                ###########        ',
+        '#######        ###########  ####     #########    ######    ##########     ####       ######  ##################           ####',
+        '#######        ###########  ####     #########    ######    ##########     ####       ######  ##################           ####',
+        '#######        ###########  ####     #########    ######    ##########     ####       ######  ##################           ####',
+        '#######        ###########  ####     #########    ######    ##########     ####       ######  ##################           ####',
+      ],
+    ];
+    const LEVEL_NAMES = ['Killer Maze', 'cornucopium', 'Gray Gatz Be'];
+    let st = null, raf = 0, prev = 0; const keys = { left: false, right: false, up: false };
+    const load = (n) => {
+      const rows = LEVELS[n % LEVELS.length], round = Math.floor(n / LEVELS.length);
+      const map = rows.map((r) => r.split('')), items = [], enemies = [];
+      let px = 40, py = 200;
+      map.forEach((r, y) => r.forEach((c, x) => {
+        if (c === 'P') { px = x * T; py = y * T; r[x] = ' '; }
+        else if (c === 'B' || c === 'N') { items.push({ x: x * T + T / 2, y: y * T + T / 2, k: c }); r[x] = ' '; }
+        else if (c === 'E') { enemies.push({ x: x * T, y: y * T, vx: -(40 + round * 15), alive: true, say: (x * 7) % 5 }); r[x] = ' '; }
+      }));
+      // a hidden 316 in every level (only shows up when you get close)
+      const secret = [[58, 3], [85, 1], [61, 1]][n % LEVELS.length]; items.push({ x: secret[0] * T + T / 2, y: secret[1] * T + T / 2, k: 'S' });
+      return { map, w: rows[0].length * T, items, enemies, px, py };
+    };
+    const solid = (c) => c === '#' || c === '=' || c === '?' || c === 'x';
+    const tileAt = (m, x, y) => (y < 0 ? ' ' : m[Math.floor(y / T)]?.[Math.floor(x / T)] ?? ' ');
+    const reset = (keep) => {
+      const level = keep ? keep.level : 0;
+      const L = load(level);
+      return { level, L, x: L.px, y: L.py, vx: 0, vy: 0, on: false, coyote: 0, buffer: 0, face: 1, cam: 0, lives: keep ? keep.lives : 3,
+        score: keep ? keep.score : 0, t: keep ? keep.t : 0, lt: 0, alive: true, pieces: keep ? keep.pieces : 0, hurt: 0, won: 0 };
+    };
+    const PW = 16, PH = 22;
+    const collide = (s, axis) => {
+      const m = s.L.map, l = s.x + 2, r = s.x + PW - 2, t = s.y, b = s.y + PH;
+      if (axis === 'x') {
+        if (s.vx > 0 && (solid(tileAt(m, r, t + 2)) || solid(tileAt(m, r, b - 2)))) { s.x = Math.floor(r / T) * T - PW + 1; s.vx = 0; }
+        if (s.vx < 0 && (solid(tileAt(m, l, t + 2)) || solid(tileAt(m, l, b - 2)))) { s.x = (Math.floor(l / T) + 1) * T - 2; s.vx = 0; }
+      } else {
+        s.on = false;
+        if (s.vy >= 0 && (solid(tileAt(m, l + 1, b)) || solid(tileAt(m, r - 1, b)))) { s.y = Math.floor(b / T) * T - PH; s.vy = 0; s.on = true; }
+        if (s.vy < 0 && (solid(tileAt(m, l + 1, t)) || solid(tileAt(m, r - 1, t)))) {
+          const tx = Math.floor((s.x + PW / 2) / T), ty = Math.floor(t / T);
+          if (m[ty]?.[tx] === '?') { m[ty][tx] = 'x'; s.score += 50; sfx('coin'); s.L.items.push({ x: tx * T + T / 2, y: ty * T - T / 2, k: 'B', pop: 0.5 }); }
+          s.y = (ty + 1) * T; s.vy = 0;
+        }
+      }
+    };
+    const die = () => {
+      st.lives--; st.hurt = 1; sfx('hit');
+      if (st.lives <= 0) { st.alive = false; return; }
+      const keep = { level: st.level, lives: st.lives, score: st.score, t: st.t, pieces: st.pieces };
+      st = reset(keep); st.hurt = 1;
+    };
+    const step = (dt) => {
+      const s = st; s.t += dt; s.lt += dt; if (s.hurt > 0) s.hurt -= dt;
+      if (s.won) { s.won -= dt; if (s.won <= 0) { const keep = { level: s.level + 1, lives: Math.min(5, s.lives + 1), score: s.score, t: s.t, pieces: s.pieces }; st = reset(keep); music(LEVEL_NAMES[st.level % 3]); } return; }
+      const acc = s.on ? 1400 : 900, max = hero === 'rush' ? 178 : 150;
+      if (keys.left && !keys.right) { s.vx = Math.max(-max, s.vx - acc * dt); s.face = -1; }
+      else if (keys.right && !keys.left) { s.vx = Math.min(max, s.vx + acc * dt); s.face = 1; }
+      else s.vx *= s.on ? Math.pow(0.0005, dt) : Math.pow(0.2, dt);
+      s.coyote = s.on ? 0.1 : s.coyote - dt; s.buffer -= dt;
+      if (s.buffer > 0 && s.coyote > 0) { s.vy = hero === 'dip' ? -490 : -440; s.buffer = 0; s.coyote = 0; sfx('jump'); }
+      if (!keys.up && s.vy < -160) s.vy = -160; // let go early = smaller jump
+      s.vy = Math.min(700, s.vy + 1350 * dt);
+      s.x += s.vx * dt; collide(s, 'x'); s.x = Math.max(0, Math.min(s.L.w - PW, s.x));
+      s.y += s.vy * dt; collide(s, 'y');
+      if (s.y > H + 40) return die();
+      const m = s.L.map;
+      if (tileAt(m, s.x + PW / 2, s.y + PH - 2) === '^') return die();
+      if (tileAt(m, s.x + PW / 2, s.y + PH / 2) === 'F') { s.won = 1.6; const bonus = Math.max(100, 800 - Math.floor(s.lt) * 8); s.score += 500 + bonus; s.pieces += lib.award('platform') == null ? 0 : 1; sfx('piece'); return; }
+      for (const it of s.L.items) {
+        if (it.pop) { it.pop -= dt; it.y -= 30 * dt; if (it.pop <= 0) it.got = true; continue; }
+        if (!it.got && Math.abs(it.x - (s.x + PW / 2)) < 14 && Math.abs(it.y - (s.y + PH / 2)) < 16) {
+          it.got = true;
+          if (it.k === 'S') { s.score += 316; sfx('secret'); secretFound(`☦ Hidden 316 found in ${LEVEL_NAMES[s.level % 3]}! "For God so loved the world…" (John 3:16)`); }
+          else { s.score += it.k === 'N' ? 50 : 10; sfx('coin'); }
+        }
+      }
+      for (const e of s.L.enemies) {
+        if (!e.alive) continue;
+        e.x += e.vx * dt;
+        const ahead = e.vx > 0 ? e.x + 18 : e.x - 1;
+        if (solid(tileAt(m, ahead, e.y + 8)) || !solid(tileAt(m, ahead, e.y + T + 4))) e.vx = -e.vx;
+        if (Math.abs(e.x + 9 - (s.x + PW / 2)) < 16 && Math.abs(e.y + 10 - (s.y + PH / 2)) < 20) {
+          if (s.vy > 60 && s.y + PH - e.y < 14) { e.alive = false; s.vy = -300; s.score += 100; sfx('stomp'); }
+          else if (s.hurt <= 0) return die();
+        }
+      }
+      s.cam += (Math.max(0, Math.min(s.L.w - W, s.x - W * 0.4)) - s.cam) * Math.min(1, dt * 6);
+    };
+    const draw = () => {
+      const s = st, cam = Math.round(s.cam);
+      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0b10'); sky.addColorStop(1, '#2a0d12'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,0.55)'; for (let i = 0; i < 30; i++) g.fillRect(((i * 97 - cam * 0.1) % W + W) % W, (i * 53) % 120, 1.5, 1.5);
+      g.fillStyle = '#16090c'; for (let i = 0; i < 12; i++) { const bx = ((i * 140 - cam * 0.35) % (W + 140) + W + 140) % (W + 140) - 70; const bh = 60 + ((i * 37) % 70); g.fillRect(bx, H - bh - 70, 60, bh); }
+      const m = s.L.map, x0 = Math.floor(cam / T), x1 = x0 + Math.ceil(W / T) + 1;
+      for (let y = 0; y < m.length; y++) for (let x = x0; x <= x1; x++) {
+        const c = m[y][x], px = x * T - cam, py = y * T; if (!c || c === ' ') continue;
+        if (c === '#') { g.fillStyle = '#3b3f48'; g.fillRect(px, py, T, T); g.fillStyle = '#4b505b'; g.fillRect(px + 1 + (y % 2) * 5, py + 2, 12, 7); g.fillRect(px + 4, py + 11, 13, 7); }
+        else if (c === '=') { g.fillStyle = '#7a2a2c'; g.fillRect(px, py, T, T); g.strokeStyle = '#2a0d0f'; g.strokeRect(px + 0.5, py + 0.5, T - 1, T / 2); g.strokeRect(px + 0.5, py + T / 2 + 0.5, T - 1, T / 2 - 1); }
+        else if (c === '?' || c === 'x') { g.fillStyle = c === '?' ? GOLD : '#5a5a63'; g.fillRect(px + 1, py + 1, T - 2, T - 2); g.fillStyle = '#000'; g.font = `900 9px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c === '?' ? '316' : '', px + T / 2, py + T / 2 + 1); }
+        else if (c === '^') { g.fillStyle = '#c9c9d1'; g.beginPath(); for (let k = 0; k < 2; k++) { g.moveTo(px + k * 10, py + T); g.lineTo(px + k * 10 + 5, py + 6); g.lineTo(px + k * 10 + 10, py + T); } g.fill(); }
+        else if (c === 'F') { g.fillStyle = '#111'; g.fillRect(px, py, T, T); g.strokeStyle = '#555'; g.strokeRect(px + 0.5, py + 0.5, T - 1, T - 1); g.fillStyle = '#333'; g.beginPath(); g.arc(px + T / 2, py + T / 2, 6, 0, Math.PI * 2); g.fill(); }
+      }
+      for (const it of s.L.items) {
+        if (it.got) continue;
+        if (it.k === 'S') { const near = Math.abs(it.x - (s.x + PW / 2)) < 70; if (!near) continue; g.fillStyle = GOLD; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.6 + Math.sin(s.t * 8) * 0.3; g.fillText('316', it.x - cam, it.y); g.globalAlpha = 1; continue; }
+        g.font = `900 ${it.k === 'N' ? 18 : 15}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.k === 'N' ? '🎵' : '🍌', it.x - cam, it.y + Math.sin(s.t * 4 + it.x) * 2); }
+      for (const e of s.L.enemies) { if (!e.alive) continue; const ex = e.x - cam; g.fillStyle = '#2b2b33'; g.fillRect(ex, e.y + 4, 18, 16); g.fillStyle = '#e8c4a4'; g.fillRect(ex + 4, e.y - 4, 10, 9); g.fillStyle = '#111'; g.fillRect(ex + 3, e.y - 6, 12, 3); g.fillStyle = RED2; g.fillRect(ex + (e.vx > 0 ? 14 : -4), e.y + 10, 8, 8); g.fillStyle = '#fff'; g.font = `900 8px ${FONT}`; g.textAlign = 'center'; g.fillText('€', ex + (e.vx > 0 ? 18 : 0), e.y + 15);
+        if (Math.abs(ex - (s.x - cam)) < 110 && Math.floor(s.t / 2 + e.say) % 3 === 0) { const line = ['PAY UP!', 'INTEREST!', 'LATE FEE!', 'SIGN HERE!', 'YOUR DEBTS!'][e.say]; g.font = `900 9px ${FONT}`; const tw = g.measureText(line).width + 8; g.fillStyle = '#fff'; g.fillRect(ex + 9 - tw / 2, e.y - 22, tw, 12); g.fillStyle = '#000'; g.textBaseline = 'middle'; g.fillText(line, ex + 9, e.y - 16); } }
+      if (!(s.hurt > 0 && Math.floor(s.t * 12) % 2)) {
+        const legs = s.on && Math.abs(s.vx) > 20 ? Math.sin(s.t * 18) * 2 : 0;
+        drawHero(g, hero, s.x - cam + PW / 2, s.y + PH, 32, s.face, legs);
+      }
+      g.fillStyle = '#fff'; g.font = `900 15px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(s.score.toLocaleString(), 10, 8);
+      g.textAlign = 'center'; g.fillText(`Level ${s.level + 1} · ${LEVEL_NAMES[s.level % 3]}`, W / 2, 8);
+      g.textAlign = 'right'; g.fillText('❤'.repeat(Math.max(0, s.lives)), W - 10, 8);
+      if (s.lt < 2.2 && !s.won) { g.fillStyle = `rgba(255,255,255,${Math.min(1, 2.2 - s.lt)})`; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`🎵 ${LEVEL_NAMES[s.level % 3]}`, W / 2, H / 2 - 40); g.font = `800 12px ${FONT}`; g.fillText(`${HEROES[hero].name} vs the debt collectors`, W / 2, H / 2 - 14); }
+      if (s.won) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🤘 Level clear!', W / 2, H / 2 - 12); g.fillStyle = GOLD; g.font = `900 16px ${FONT}`; g.fillText('🧩 Puzzle piece won', W / 2, H / 2 + 20); }
+    };
+    const loop = (now) => { const dt = Math.min(0.033, (now - prev) / 1000); prev = now; step(dt); if (st.alive) { draw(); raf = requestAnimationFrame(loop); } else { draw(); cancelAnimationFrame(raf); ov.hidden = false; finish('platform', st.score, st.t, 'The debt collectors got you!', st.pieces); } };
+    const start = () => { if (end.open) end.close(); st = reset(null); music(LEVEL_NAMES[0]); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+    const stop = () => { cancelAnimationFrame(raf); if (st) st.alive = false; ov.hidden = false; };
+    const press = (k, down) => { if (k === 'drop') k = 'up'; if (!(k in keys)) return; if (k === 'up' && down && !keys.up && st?.alive) st.buffer = 0.12; keys[k] = down; };
+    $$('[data-k]', panel).forEach((b) => {
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch { /* */ } press(b.dataset.k, true); });
+      const up = () => { b.classList.remove('on'); press(b.dataset.k, false); };
+      b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up);
+    });
+    cv.addEventListener('pointerdown', () => { if (st?.alive) { st.buffer = 0.12; keys.up = true; setTimeout(() => { keys.up = false; }, 180); } });
+    $('[data-start]', panel).addEventListener('click', start);
+    st = reset(null); DOM.addEventListener('load', () => { if (!ov.hidden) return; draw(); }); draw();
+    return { start, stop, key: (k, down = true) => press(k, down), hold: true, running: () => !!st?.alive && ov.hidden };
+  })();
 
   // =====================================================================================
   // 🏃 RIFF RUNNER — three lanes, jump the debt bills, dodge the walls, catch the notes
@@ -109,81 +340,78 @@
   const runner = (() => {
     const panel = $('[data-game="runner"]'), cv = $('canvas', panel), g = cv.getContext('2d'), ov = $('[data-overlay]', panel);
     const W = cv.width, H = cv.height, LX = [W / 6, W / 2, (W * 5) / 6], PY = H - 90;
+    const STAGES = [700, 1800, 3200, 5000, 7500, 10500, 14000, 18000, 23000];
+    const STAGE_NAMES = ['Warm-up', 'Killer Maze', 'cornucopium', 'Gray Gatz Be', 'InsurREXion', 'MANIA', 'Debt Free', 'Orthobro Mode', 'Encore', '316'];
+    const BILLS = ['€ DEBT', 'INTEREST', 'LATE FEE', 'LOAN', 'TAXES'];
     let st = null, raf = 0, prev = 0;
-    const reset = () => ({ lane: 1, x: LX[1], jump: 0, speed: 230, dist: 0, notes: 0, items: [], next: 1.8, t: 0, alive: true, stars: Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, Math.random() * 1.5 + 0.3]), combo: 0, flash: 0 });
+    const JUMP = () => (hero === 'dip' ? 0.72 : 0.62);
+    const reset = () => ({ lane: 1, x: LX[1], jump: 0, speed: 230, dist: 0, notes: 0, items: [], next: 1.8, t: 0, alive: true, stars: Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, Math.random() * 1.5 + 0.3]), combo: 0, flash: 0, stage: 0, banner: 0, pieces: 0 });
     const act = (k) => {
       if (!st?.alive) return;
       if (k === 'left' && st.lane > 0) st.lane--;
       else if (k === 'right' && st.lane < 2) st.lane++;
-      else if ((k === 'up' || k === 'drop' || k === 'tap') && st.jump <= 0) st.jump = 0.62;
+      else if ((k === 'up' || k === 'drop' || k === 'tap') && st.jump <= 0) { st.jump = JUMP(); sfx('jump'); }
     };
     const spawn = () => {
-      // a row: never three walls; sometimes a bill to jump; notes in free lanes
       const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
       const kinds = Math.random() < 0.35 ? ['wall', 'bill', 'note'] : Math.random() < 0.5 ? ['wall', 'note', 'none'] : ['bill', 'note', 'note'];
-      lanes.forEach((ln, i) => { const k = kinds[i]; if (k !== 'none') st.items.push({ lane: ln, y: -40, k }); });
+      lanes.forEach((ln, i) => { let k = kinds[i]; if (k === 'note' && Math.random() < 0.04) k = 'gold'; if (k !== 'none') st.items.push({ lane: ln, y: -40, k, label: BILLS[Math.floor(Math.random() * BILLS.length)] }); });
       st.next = Math.max(0.42, 1.15 - st.speed / 900) * (0.85 + Math.random() * 0.3);
     };
+    const score = () => Math.floor(st.dist + st.notes);
     const step = (dt) => {
       st.t += dt; st.speed = Math.min(720, 230 + st.t * 7);
-      st.x += (LX[st.lane] - st.x) * Math.min(1, dt * 18);
+      st.x += (LX[st.lane] - st.x) * Math.min(1, dt * (hero === 'rush' ? 26 : 18));
       if (st.jump > 0) st.jump -= dt;
       st.dist += (st.speed * dt) / 10;
       st.next -= dt; if (st.next <= 0) spawn();
-      const airborne = st.jump > 0.08 && st.jump < 0.56;
+      const airborne = st.jump > 0.08 && st.jump < JUMP() - 0.06;
       for (const it of st.items) {
         it.y += st.speed * dt;
         if (it.hit || Math.abs(it.y - PY) > 26 || it.lane !== st.lane) continue;
-        if (it.k === 'note') { it.hit = true; st.combo++; st.notes += 25 + Math.min(50, st.combo * 5); st.flash = 0.15; }
+        if (it.k === 'note') { it.hit = true; st.combo++; st.notes += 25 + Math.min(50, st.combo * 5); st.flash = 0.15; sfx('coin'); }
+        else if (it.k === 'gold') { it.hit = true; st.notes += 316; st.flash = 0.4; sfx('secret'); secretFound('🍌 Golden cornucopium banana: +316!'); }
         else if (it.k === 'bill' && airborne) { it.hit = true; st.notes += 10; }
-        else { st.alive = false; }
+        else { st.alive = false; sfx('hit'); }
       }
-      st.items = st.items.filter((it) => it.y < H + 60 && !(it.hit && it.k === 'note'));
+      st.items = st.items.filter((it) => it.y < H + 60 && !(it.hit && (it.k === 'note' || it.k === 'gold')));
       for (const s of st.stars) { s[1] += s[2] * st.speed * dt * 0.15; if (s[1] > H) { s[1] = 0; s[0] = Math.random() * W; } }
-      if (st.flash > 0) st.flash -= dt;
+      if (st.flash > 0) st.flash -= dt; if (st.banner > 0) st.banner -= dt;
+      // a new stage = a puzzle piece
+      if (st.stage < STAGES.length && score() >= STAGES[st.stage]) { st.stage++; st.banner = 1.6; sfx('piece'); if (lib.award('runner') != null) st.pieces++; }
     };
-    const score = () => Math.floor(st.dist + st.notes);
     const draw = () => {
-      g.fillStyle = '#0d0d14'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#060608'; g.fillRect(0, 0, W, H);
       g.fillStyle = 'rgba(255,255,255,0.5)'; for (const s of st.stars) g.fillRect(s[0], s[1], s[2], s[2] * 2);
-      // road
-      const road = g.createLinearGradient(0, 0, 0, H); road.addColorStop(0, '#15151f'); road.addColorStop(1, '#22121a');
+      const road = g.createLinearGradient(0, 0, 0, H); road.addColorStop(0, '#111116'); road.addColorStop(1, '#2a0d12');
       g.fillStyle = road; g.fillRect(14, 0, W - 28, H);
-      g.strokeStyle = 'rgba(229,56,59,0.35)'; g.lineWidth = 3; g.setLineDash([26, 22]); g.lineDashOffset = -((st.t * st.speed) % 48);
+      g.strokeStyle = 'rgba(229,56,59,0.4)'; g.lineWidth = 3; g.setLineDash([26, 22]); g.lineDashOffset = -((st.t * st.speed) % 48);
       for (const x of [W / 3, (W * 2) / 3]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
       g.setLineDash([]);
       for (const it of st.items) {
         const x = LX[it.lane], y = it.y;
-        if (it.k === 'wall') { g.fillStyle = '#3a3f4a'; g.fillRect(x - 46, y - 30, 92, 60); g.fillStyle = '#4c5260'; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g.fillRect(x - 44 + c * 30 + (r % 2) * 10, y - 28 + r * 20, 26, 16); }
-        else if (it.k === 'bill') { g.fillStyle = '#b3121f'; g.fillRect(x - 38, y - 12, 76, 24); g.fillStyle = '#fff'; g.font = 'bold 15px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('€ DEBT', x, y + 1); }
-        else if (it.k === 'note' && !it.hit) { g.fillStyle = '#ffd166'; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('♪', x, y); }
+        if (it.k === 'wall') { g.fillStyle = '#3b3f48'; g.fillRect(x - 46, y - 30, 92, 60); g.fillStyle = '#4b505b'; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) g.fillRect(x - 44 + c * 30 + (r % 2) * 10, y - 28 + r * 20, 26, 16); }
+        else if (it.k === 'bill') { g.fillStyle = RED2; g.fillRect(x - 38, y - 12, 76, 24); g.fillStyle = '#fff'; g.font = `900 14px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.label, x, y + 1); }
+        else if (it.k === 'gold' && !it.hit) { g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🍌', x, y); g.fillStyle = GOLD; g.font = `900 10px ${FONT}`; g.fillText('316', x, y + 20); }
+        else if (it.k === 'note' && !it.hit) { g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎵', x, y); }
       }
-      // player: a headbanger with a red cap; lifts and grows a little while jumping
-      const j = st.jump > 0 ? Math.sin(((0.62 - st.jump) / 0.62) * Math.PI) : 0, py = PY - j * 46, sc = 1 + j * 0.25;
-      g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(st.x, PY + 26, 20 * (1 - j * 0.4), 6, 0, 0, Math.PI * 2); g.fill();
+      const j = st.jump > 0 ? Math.sin(((JUMP() - st.jump) / JUMP()) * Math.PI) : 0, py = PY - j * 46, sc = 1 + j * 0.25;
+      g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(st.x, PY + 26, 20 * (1 - j * 0.4), 6, 0, 0, Math.PI * 2); g.fill();
       g.save(); g.translate(st.x, py); g.scale(sc, sc);
-      g.fillStyle = '#e8e8e8'; g.fillRect(-12, 0, 24, 22);
-      g.fillStyle = '#f0c9a8'; g.beginPath(); g.arc(0, -10, 13, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#2a1d16'; g.beginPath(); g.moveTo(-13, -8); g.lineTo(-16, 18); g.lineTo(-8, 4); g.moveTo(13, -8); g.lineTo(16, 18); g.lineTo(8, 4); g.fill();
-      g.fillStyle = '#e5383b'; g.fillRect(-14, -24, 28, 9); g.fillRect(-2, -18, 20, 4);
-      g.fillStyle = '#111'; g.fillRect(-9, -13, 18, 5);
+      drawHero(g, hero, 0, 26, 48, 1, Math.sin(st.t * 20) * 2);
       g.restore();
       if (st.flash > 0) { g.fillStyle = `rgba(255,209,102,${st.flash})`; g.fillRect(0, 0, W, H); }
-      g.fillStyle = '#fff'; g.font = 'bold 18px system-ui'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(score().toLocaleString(), 22, 12);
-      g.textAlign = 'right'; g.fillStyle = '#ffd166'; g.font = 'bold 14px system-ui'; g.fillText(`${Math.round(st.speed / 7.2)} km/h`, W - 22, 15);
+      g.fillStyle = '#fff'; g.font = `900 18px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(score().toLocaleString(), 22, 12);
+      g.textAlign = 'right'; g.fillStyle = GOLD; g.font = `900 13px ${FONT}`; g.fillText(`Stage ${st.stage + 1} · ${STAGE_NAMES[Math.min(st.stage, STAGE_NAMES.length - 1)]}`, W - 22, 15);
+      if (st.banner > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(0.6, st.banner)})`; g.fillRect(0, H / 2 - 40, W, 80); g.fillStyle = '#fff'; g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`Stage ${st.stage + 1}: ${STAGE_NAMES[Math.min(st.stage, STAGE_NAMES.length - 1)]}!`, W / 2, H / 2 - 10); g.fillStyle = GOLD; g.font = `900 15px ${FONT}`; g.fillText('🧩 Puzzle piece won', W / 2, H / 2 + 18); }
     };
-    const loop = (now) => {
-      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-      step(dt); draw();
-      if (st.alive) raf = requestAnimationFrame(loop); else over();
-    };
-    const over = () => { cancelAnimationFrame(raf); ov.hidden = false; finish('runner', score(), st.t, 'Busted by the debts!'); };
-    const start = () => { if (end.open) end.close(); st = reset(); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); cv.focus?.(); };
+    const loop = (now) => { const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); draw(); if (st.alive) raf = requestAnimationFrame(loop); else { cancelAnimationFrame(raf); ov.hidden = false; finish('runner', score(), st.t, 'Busted by the debts!', st.pieces); } };
+    const start = () => { if (end.open) end.close(); st = reset(); music('InsurREXion (MANIA)'); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
     const stop = () => { cancelAnimationFrame(raf); if (st) st.alive = false; ov.hidden = false; };
     swipe(cv, act);
     $$('[data-k]', panel).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); act(b.dataset.k); }));
     $('[data-start]', panel).addEventListener('click', start);
-    st = reset(); draw();
+    st = reset(); DOM.addEventListener('load', () => { if (!ov.hidden) draw(); }); draw();
     return { start, stop, key: act, running: () => !!st?.alive && ov.hidden };
   })();
 
@@ -194,11 +422,11 @@
     const panel = $('[data-game="blocks"]'), cv = $('canvas', panel), g = cv.getContext('2d'), ov = $('[data-overlay]', panel);
     const COLS = 10, ROWS = 20, C = 26, OX = 20, OY = 40;
     const SHAPES = { I: [[1, 1, 1, 1]], O: [[1, 1], [1, 1]], T: [[0, 1, 0], [1, 1, 1]], S: [[0, 1, 1], [1, 1, 0]], Z: [[1, 1, 0], [0, 1, 1]], J: [[1, 0, 0], [1, 1, 1]], L: [[0, 0, 1], [1, 1, 1]] };
-    const COLOR = { I: '#5bc0eb', O: '#ffd166', T: '#b388eb', S: '#3fb69c', Z: '#e5383b', J: '#4b7bec', L: '#f08a4b' };
+    const COLOR = { I: '#ffffff', O: GOLD, T: RED, S: '#9aa3ad', Z: RED2, J: '#5c5f6b', L: '#d4a937' };
     let st = null, raf = 0, prev = 0, bag = [];
     const nextKind = () => { if (!bag.length) bag = Object.keys(SHAPES).sort(() => Math.random() - 0.5); return bag.pop(); };
     const piece = (k) => ({ k, m: SHAPES[k].map((r) => r.slice()), x: 3 + (k === 'O' ? 1 : 0), y: -1 });
-    const reset = () => { bag = []; const s = { grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), score: 0, lines: 0, level: 1, t: 0, drop: 0, alive: true, next: nextKind(), clearing: null }; s.cur = piece(nextKind()); return s; };
+    const reset = () => { bag = []; const s = { grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)), score: 0, lines: 0, level: 1, t: 0, drop: 0, alive: true, next: nextKind(), clearing: null, pieces: 0 }; s.cur = piece(nextKind()); return s; };
     const fits = (m, x, y) => m.every((r, j) => r.every((v, i) => !v || (x + i >= 0 && x + i < COLS && y + j < ROWS && (y + j < 0 || !st.grid[y + j][x + i]))));
     const rotate = (m) => m[0].map((_, i) => m.map((r) => r[i]).reverse());
     const interval = () => Math.max(70, 800 - (st.level - 1) * 75);
@@ -208,8 +436,11 @@
       const full = st.grid.map((r, j) => (r.every(Boolean) ? j : -1)).filter((j) => j >= 0);
       if (full.length) {
         st.grid = st.grid.filter((_, j) => !full.includes(j)); while (st.grid.length < ROWS) st.grid.unshift(Array(COLS).fill(null));
-        st.score += [0, 100, 300, 500, 800][full.length] * st.level; st.lines += full.length; st.level = 1 + Math.floor(st.lines / 8);
-        st.clearing = { n: full.length, t: 0.35 };
+        st.score += [0, 100, 300, 500, 800][full.length] * st.level; st.lines += full.length; sfx('line');
+        if (!st.saw316 && String(st.score).includes('316')) { st.saw316 = true; st.score += 316; sfx('secret'); secretFound('☦ 316 in your score! Bonus +316.'); }
+        const lv = 1 + Math.floor(st.lines / 8);
+        if (lv > st.level) { st.level = lv; sfx('piece'); if (lib.award('blocks') != null) st.pieces++; st.clearing = { n: 5, t: 0.9 }; }
+        else st.clearing = { n: full.length, t: 0.35 };
       }
       st.cur = piece(st.next); st.next = nextKind();
       if (!fits(st.cur.m, st.cur.x, st.cur.y)) st.alive = false;
@@ -223,33 +454,32 @@
       else if (k === 'down' && !o.fast) { if (fits(c.m, c.x, c.y + 1)) { c.y++; st.score += 1; st.drop = 0; } }
       else if (k === 'drop' || (k === 'down' && o.fast)) { let n = 0; while (fits(c.m, c.x, c.y + 1)) { c.y++; n++; } st.score += n * 2; lock(); }
     };
-    const cell = (x, y, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(OX + x * C + 1, OY + y * C + 1, C - 2, C - 2); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(OX + x * C + 1, OY + y * C + 1, C - 2, 4); g.globalAlpha = 1; };
+    const cell = (x, y, col, a = 1) => { g.globalAlpha = a; g.fillStyle = col; g.fillRect(OX + x * C + 1, OY + y * C + 1, C - 2, C - 2); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(OX + x * C + 1, OY + y * C + C - 6, C - 2, 5); g.globalAlpha = 1; };
     const draw = () => {
-      g.fillStyle = '#0d0d14'; g.fillRect(0, 0, cv.width, cv.height);
-      g.fillStyle = '#15151f'; g.fillRect(OX, OY, COLS * C, ROWS * C);
+      g.fillStyle = '#060608'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = '#111116'; g.fillRect(OX, OY, COLS * C, ROWS * C);
       g.strokeStyle = 'rgba(255,255,255,0.04)'; for (let i = 1; i < COLS; i++) { g.beginPath(); g.moveTo(OX + i * C, OY); g.lineTo(OX + i * C, OY + ROWS * C); g.stroke(); }
       st.grid.forEach((r, y) => r.forEach((col, x) => col && cell(x, y, col)));
       const c = st.cur; let gy = c.y; while (fits(c.m, c.x, gy + 1)) gy++;
       c.m.forEach((r, j) => r.forEach((v, i) => { if (v && gy + j >= 0) cell(c.x + i, gy + j, COLOR[c.k], 0.18); }));
       c.m.forEach((r, j) => r.forEach((v, i) => { if (v && c.y + j >= 0) cell(c.x + i, c.y + j, COLOR[c.k]); }));
-      g.fillStyle = '#fff'; g.font = 'bold 16px system-ui'; g.textAlign = 'left'; g.textBaseline = 'top';
-      g.fillText(st.score.toLocaleString(), OX, 10); g.fillStyle = '#a3a3ad'; g.font = '12px system-ui'; g.fillText(`Lv ${st.level} · ${st.lines} rows`, OX + 110, 13);
+      g.fillStyle = '#fff'; g.font = `900 16px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillText(st.score.toLocaleString(), OX, 10); g.fillStyle = '#a7a7b0'; g.font = `700 12px ${FONT}`; g.fillText(`Level ${st.level} · ${st.lines} rows`, OX + 100, 13);
       const nm = SHAPES[st.next]; nm.forEach((r, j) => r.forEach((v, i) => { if (v) { g.fillStyle = COLOR[st.next]; g.fillRect(cv.width - 66 + i * 11, 10 + j * 11, 10, 10); } }));
-      if (st.clearing) { g.fillStyle = `rgba(255,209,102,${st.clearing.t})`; g.fillRect(OX, OY, COLS * C, ROWS * C); g.fillStyle = '#ffd166'; g.font = 'bold 28px system-ui'; g.textAlign = 'center'; g.fillText(['', 'Nice', 'Double!', 'Triple!', 'DEBT FREE!'][st.clearing.n], OX + (COLS * C) / 2, OY + 200); }
+      if (st.clearing) { g.fillStyle = `rgba(255,209,102,${Math.min(0.35, st.clearing.t)})`; g.fillRect(OX, OY, COLS * C, ROWS * C); g.fillStyle = '#fff'; g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.fillText(['', 'Nice', 'Double!', 'Triple!', 'DEBT FREE!', `Level ${st.level}! 🧩`][st.clearing.n], OX + (COLS * C) / 2, OY + 200); }
     };
     const loop = (now) => {
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now; st.t += dt;
       if (st.clearing) { st.clearing.t -= dt; if (st.clearing.t <= 0) st.clearing = null; }
       st.drop += dt * 1000; if (st.drop >= interval()) { st.drop = 0; if (fits(st.cur.m, st.cur.x, st.cur.y + 1)) st.cur.y++; else lock(); }
       draw();
-      if (st.alive) raf = requestAnimationFrame(loop); else { cancelAnimationFrame(raf); ov.hidden = false; finish('blocks', st.score, st.t, 'The debts piled up!'); }
+      if (st.alive) raf = requestAnimationFrame(loop); else { cancelAnimationFrame(raf); ov.hidden = false; finish('blocks', st.score, st.t, 'The debts piled up!', st.pieces); }
     };
-    const start = () => { if (end.open) end.close(); st = reset(); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
+    const start = () => { if (end.open) end.close(); st = reset(); music('cornucopium'); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
     const stop = () => { cancelAnimationFrame(raf); if (st) st.alive = false; ov.hidden = false; };
-    // touch: a horizontal drag moves one column per 26px; tap turns; a quick swipe down drops
     let dragX = 0, moved = false;
     cv.addEventListener('pointerdown', (e) => { dragX = e.clientX; moved = false; });
-    cv.addEventListener('pointermove', (e) => { if (!(e.buttons & 1) || !st?.alive) return; const step = (C * cv.getBoundingClientRect().width) / cv.width; while (e.clientX - dragX > step) { act('right'); dragX += step; moved = true; } while (dragX - e.clientX > step) { act('left'); dragX -= step; moved = true; } });
+    cv.addEventListener('pointermove', (e) => { if (!(e.buttons & 1) || !st?.alive) return; const stepPx = (C * cv.getBoundingClientRect().width) / cv.width; while (e.clientX - dragX > stepPx) { act('right'); dragX += stepPx; moved = true; } while (dragX - e.clientX > stepPx) { act('left'); dragX -= stepPx; moved = true; } });
     swipe(cv, (d, o) => { if (d === 'tap' && !moved) act('tap'); else if (d === 'down') act('down', { fast: true, ...o }); });
     $$('[data-k]', panel).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); act(b.dataset.k === 'down' ? 'drop' : b.dataset.k); }));
     $('[data-start]', panel).addEventListener('click', start);
@@ -258,17 +488,16 @@
   })();
 
   // =====================================================================================
-  // 🧩 PIECE BY PIECE — swap tiles until the band photo is whole; three sizes
+  // 🖼️ LIBRARY PUZZLE — put a completed photo together (tile swap); 3×3, 4×4, then 5×5
   // =====================================================================================
   const puzzle = (() => {
-    const board = $('[data-board]'), stat = $('[data-stat]');
+    const box = $('[data-assemble]'), board = $('[data-board]'), stat = $('[data-stat]');
     let n = 3, order = [], sel = -1, moves = 0, t0 = 0, timer = 0, photo = 0, done = false;
     const BASE = { 3: 700, 4: 1800, 5: 3600 };
-    const shuffle = () => { do { order = order.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); } while (order.every((v, i) => v === i)); };
     const render = () => {
-      board.replaceChildren(); board.style.gridTemplateColumns = `repeat(${n}, 1fr)`; board.classList.toggle('done', done);
+      board.replaceChildren(); board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
       order.forEach((v, i) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (i === sel ? ' sel' : '') + (v === i ? ' ok' : '');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tile' + (i === sel ? ' sel' : '');
         b.style.backgroundImage = `url(${PHOTOS[photo].img})`; b.style.backgroundSize = `${n * 100}% ${n * 100}%`;
         b.style.backgroundPosition = `${((v % n) / (n - 1)) * 100}% ${(Math.floor(v / n) / (n - 1)) * 100}%`;
         b.setAttribute('aria-label', `Tile ${i + 1}${v === i ? ', in place' : ''}`);
@@ -284,41 +513,81 @@
       if (order.every((v, k) => v === k)) win();
     };
     const win = () => {
-      done = true; clearInterval(timer); render();
-      const secs = (performance.now() - t0) / 1000;
-      const sc = Math.max(100, Math.round(BASE[n] - moves * 6 - secs * 3));
-      stat.textContent = `✔ Solved in ${Math.round(secs)}s and ${moves} moves`;
-      setTimeout(() => finish('puzzle', sc, secs, 'Photo complete!'), reduce ? 0 : 450);
+      done = true; clearInterval(timer);
+      const secs = (performance.now() - t0) / 1000, sc = Math.max(100, Math.round(BASE[n] - moves * 6 - secs * 3));
+      const d = lib.data(); d.photos[photo].done = true; lib.save(d);
+      stat.textContent = `✔ Photo ${photo + 1} is in your library!`;
+      setTimeout(() => { box.hidden = true; finish('puzzle', sc, secs, `📸 Photo ${photo + 1} complete!`); }, reduce ? 0 : 500);
     };
-    const start = () => {
-      if (end.open) end.close();
-      done = false; sel = -1; moves = 0; order = Array.from({ length: n * n }, (_, i) => i); shuffle();
-      photo = (store.get('puzzlePhoto', -1) + 1) % PHOTOS.length; store.set('puzzlePhoto', photo);
-      t0 = performance.now(); clearInterval(timer); timer = setInterval(tick, 1000); render(); tick();
+    const open = (i) => {
+      photo = i; n = PHOTOS[i].size; done = false; sel = -1; moves = 0;
+      order = Array.from({ length: n * n }, (_, k) => k);
+      do { order = order.map((v) => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); } while (order.every((v, k) => v === k));
+      $('[data-asm-title]').textContent = `Put photo ${i + 1} together (${n}×${n})`;
+      box.hidden = false; t0 = performance.now(); clearInterval(timer); timer = setInterval(tick, 1000); render(); tick();
+      box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     };
-    $$('[data-size]').forEach((b) => b.addEventListener('click', () => { n = Number(b.dataset.size); $$('[data-size]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); start(); }));
-    return { start, stop: () => clearInterval(timer), key: () => {}, running: () => false };
+    $('[data-asm-close]').addEventListener('click', () => { box.hidden = true; clearInterval(timer); });
+    return { open, start: () => {}, stop: () => clearInterval(timer), key: () => {}, running: () => false };
   })();
 
+  // ---------- easter eggs ----------
+  const FACTS = [
+    'Mr. D.O.M. tip: every level hides a 316. Look up high.',
+    'Bleeding Debts 316 = two Orthobros, one microphone, a lot of riffs.',
+    'Fun fact: the debt collectors in D.O.M.\'s Climb have never been paid. Not once.',
+    'Golden bananas in Riff Runner are worth 316. Mr. D.O.M. checked.',
+    'Each level is named after a Bleeding Debts 316 song. Find them all on the Music page.',
+    'Type 316 on your keyboard on this page. Just saying.',
+    'RUSH runs faster, D.I.P. jumps higher, Mr. D.O.M. does a bit of everything.',
+    'Debts are heavy. Grace is free. (John 3:16)',
+  ];
+  const found = new Set(store.get('secrets', []));
+  const secretFound = (msg) => { toast(msg); found.add(msg.slice(0, 24)); store.set('secrets', [...found]); };
+  let typed = '';
+  addEventListener('keydown', (e) => {
+    if (/input|textarea/i.test(e.target.tagName) || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-8);
+    if (typed.endsWith('316')) { sfx('secret'); secretFound('☦ "For God so loved the world that He gave His only Son…" John 3:16. Secret found!'); document.body.classList.add('gold'); setTimeout(() => document.body.classList.remove('gold'), 4000); }
+    else if (typed.endsWith('dom')) { sfx('coin'); toast(['Mr. D.O.M.: "Why did the debt collector bring a ladder? To reach your high notes."', 'Mr. D.O.M.: "I asked for a raise. They gave me a banana."', 'Mr. D.O.M.: "Interest rates? I am only interested in riffs."'][Math.floor(Math.random() * 3)]); }
+    else if (typed.endsWith('rex')) { sfx('secret'); secretFound('🦖 InsurREXion unlocked: ROAR! (now go stomp some debts)'); }
+  });
+
+  // ---------- hero picker and sound ----------
+  const pickHero = (k) => { hero = k; store.set('hero', k); $$('[data-hero]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hero === k))); $('[data-hero-perk]').textContent = `${HEROES[k].name}: ${HEROES[k].perk}`; };
+  $$('[data-hero]').forEach((b) => {
+    const c = $('canvas', b), g = c.getContext('2d'); const paint = () => { g.clearRect(0, 0, c.width, c.height); drawHero(g, b.dataset.hero, c.width / 2, c.height - 2, c.height - 4); };
+    paint(); DOM.addEventListener('load', paint);
+    b.addEventListener('click', () => { pickHero(b.dataset.hero); sfx('coin'); });
+  });
+  pickHero(hero);
+  const muteBtn = $('[data-mute]');
+  const showMute = () => { const m = window.Chip?.muted ?? true; muteBtn.textContent = m ? '🔇' : '🔊'; muteBtn.setAttribute('aria-pressed', String(!m)); muteBtn.setAttribute('aria-label', m ? 'Sound off. Turn 8-bit music on' : 'Sound on. Turn music off'); };
+  muteBtn.addEventListener('click', () => { if (!window.Chip) return; window.Chip.setMuted(!window.Chip.muted); if (window.Chip.muted) window.Chip.stop(); showMute(); });
+  showMute();
+
   // ---------- tabs, keys, personal bests ----------
-  const GAMES = { runner, blocks, puzzle };
-  let current = runner;
+  const GAMES = { platform, runner, blocks, library: puzzle };
+  let current = platform;
   const updateBest = () => $$('[data-game]').forEach((p) => { const b = $('[data-best]', p); if (b) { const v = store.get(`best:${p.dataset.game}`, 0); b.textContent = v ? `Your best: ${v.toLocaleString()}` : 'Set your first score'; } });
   const show = (name) => {
     $$('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
     $$('[data-game]').forEach((p) => { p.hidden = p.dataset.game !== name; });
-    Object.values(GAMES).forEach((gm) => gm !== GAMES[name] && gm.stop());
-    current = GAMES[name]; if (name === 'puzzle') puzzle.start();
-    sbLoad(name); try { history.replaceState(null, '', `#${name}`); } catch { /* */ }
+    Object.values(GAMES).forEach((gm) => gm !== GAMES[name] && gm.stop()); window.Chip?.stop();
+    current = GAMES[name];
+    sbLoad(name === 'library' ? 'puzzle' : name);
+    try { history.replaceState(null, '', `#${name}`); } catch { /* */ }
   };
   $$('[data-tab]').forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+  $('[data-open-library]').addEventListener('click', () => show('library'));
   addEventListener('keydown', (e) => {
     if (end.open || /input|textarea/i.test(e.target.tagName)) return;
     const k = keyMap[e.code]; if (!k || !current.running()) return;
-    e.preventDefault(); current.key(k);
+    e.preventDefault(); if (e.repeat && !current.hold) return; current.key(k, true);
   });
+  addEventListener('keyup', (e) => { const k = keyMap[e.code]; if (k && current.hold) current.key(k, false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Object.values(GAMES).forEach((gm) => gm.running() && gm.stop()); });
-  prize.show(); updateBest();
-  show(['runner', 'blocks', 'puzzle'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'runner');
-  window.__play = { prize, finish, GAMES }; // used by the automated test
+  lib.show(); updateBest();
+  show(Object.keys(GAMES).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'platform');
+  window.__play = { lib, finish, GAMES, puzzle, pickHero, get hero() { return hero; } }; // used by the automated test
 })();

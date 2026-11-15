@@ -5,65 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, follow">
 <title>Play — Bleeding Debts 316</title>
-<meta name="description" content="Mini-games from Bleeding Debts 316: Riff Runner, Debt Blocks and the Piece by Piece photo puzzle. Weekly leaderboards and wallpapers to win.">
+<meta name="description" content="Mini-games from Bleeding Debts 316: D.O.M.'s Climb, Riff Runner and Debt Blocks. Win puzzle pieces by finishing levels and build your own photo library.">
 <link rel="icon" href="/favicon.svg">
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="play.css">
 </head>
 <body>
 <header class="top">
-  <a class="home" href="/" aria-label="Bleeding Debts 316 home">← bd316</a>
-  <h1>🎮 Play</h1>
-  <span class="pieces" title="Puzzle pieces you have won">🧩 <b data-pieces>0</b></span>
+  <a class="home" href="/" aria-label="Back to the Bleeding Debts 316 site"><img src="logo.svg" alt="" width="92" height="46"></a>
+  <h1><span class="box">Play</span></h1>
+  <button type="button" class="mute" data-mute aria-pressed="false" aria-label="Sound">🔇</button>
+  <button type="button" class="pieces" data-open-library aria-label="Your library"><img src="dom.svg" alt="" width="26" height="26"> 🧩 <b data-pieces>0</b></button>
 </header>
 
 <main class="wrap">
+  <div class="heroes" role="group" aria-label="Play as">
+    <span class="muted small">Play as</span>
+    <button type="button" data-hero="dom" aria-pressed="true"><canvas width="44" height="48" aria-hidden="true"></canvas>Mr. D.O.M.</button>
+    <button type="button" data-hero="dip" aria-pressed="false"><canvas width="44" height="48" aria-hidden="true"></canvas>D.I.P.</button>
+    <button type="button" data-hero="rush" aria-pressed="false"><canvas width="44" height="48" aria-hidden="true"></canvas>RUSH</button>
+    <p class="muted small perk" data-hero-perk></p>
+  </div>
+
   <nav class="tabs" role="tablist" aria-label="Games">
-    <button type="button" role="tab" aria-selected="true" aria-controls="g-runner" id="t-runner" data-tab="runner">🏃 Riff Runner</button>
+    <button type="button" role="tab" aria-selected="true" aria-controls="g-platform" id="t-platform" data-tab="platform">🐒 D.O.M.'s Climb</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-runner" id="t-runner" data-tab="runner">🏃 Riff Runner</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="g-blocks" id="t-blocks" data-tab="blocks">🧱 Debt Blocks</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-puzzle" id="t-puzzle" data-tab="puzzle">🧩 Piece by Piece</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-library" id="t-library" data-tab="library">🖼️ My library</button>
   </nav>
 
-  <section id="g-runner" role="tabpanel" aria-labelledby="t-runner" class="panel" data-game="runner">
-    <p class="how">Switch lanes and jump over the debts. Catch the notes. It gets faster. <span class="keys">Swipe ← → ↑ · or arrow keys / A D W · Space to jump</span></p>
+  <section id="g-platform" role="tabpanel" aria-labelledby="t-platform" class="panel" data-game="platform">
+    <p class="how">Reach the amp at the end of each level (every level is a band song, with its own 8-bit theme). Grab bananas and notes, jump on the debt collectors, mind the gaps. <b>Every level you finish wins a puzzle piece.</b> <span class="keys">← → to run · Space / ↑ to jump (hold for higher)</span></p>
+    <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="D.O.M.'s Climb game"></canvas>
+      <div class="overlay" data-overlay><img src="dom.svg" alt="" width="72" height="72"><p class="big">D.O.M.'s Climb</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad hold" data-pad><button type="button" data-k="left" aria-label="Run left">◀</button><button type="button" data-k="right" aria-label="Run right">▶</button><span class="sp"></span><button type="button" data-k="up" class="jump" aria-label="Jump">⤒</button></div>
+  </section>
+
+  <section id="g-runner" role="tabpanel" aria-labelledby="t-runner" class="panel" data-game="runner" hidden>
+    <p class="how">Switch lanes, jump the debts, catch the notes. It keeps getting faster. <b>Every new stage you reach wins a puzzle piece.</b> <span class="keys">Swipe ← → ↑ · or arrows / A D W · Space to jump</span></p>
     <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Runner game"></canvas>
       <div class="overlay" data-overlay><p class="big">Riff Runner</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Jump">▲</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
   </section>
 
   <section id="g-blocks" role="tabpanel" aria-labelledby="t-blocks" class="panel" data-game="blocks" hidden>
-    <p class="how">Fill whole rows to clear them. Every 8 rows is a new level, and faster. <span class="keys">Swipe ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
+    <p class="how">Fill whole rows to clear them; every 8 rows is a new, faster level. <b>Every level you reach wins a puzzle piece.</b> <span class="keys">Drag ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
     <div class="stage"><canvas width="300" height="560" data-canvas role="img" aria-label="Debt Blocks game"></canvas>
       <div class="overlay" data-overlay><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Turn">⟳</button><button type="button" data-k="down" aria-label="Drop">▼</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
   </section>
 
-  <section id="g-puzzle" role="tabpanel" aria-labelledby="t-puzzle" class="panel" data-game="puzzle" hidden>
-    <p class="how">Tap two tiles to swap them until the photo is whole. Fewer moves and less time = more points. Every <b>1,000 points</b> in Riff Runner or Debt Blocks wins a piece; collect a photo's pieces to unlock it at full size as your wallpaper.</p>
-    <div class="levels" role="group" aria-label="Difficulty"><button type="button" data-size="3" aria-pressed="true">Easy 3×3</button><button type="button" data-size="4" aria-pressed="false">Medium 4×4</button><button type="button" data-size="5" aria-pressed="false">Hard 5×5</button></div>
-    <div class="board" data-board role="group" aria-label="Puzzle"></div>
-    <p class="stat" data-stat></p>
-    <h2 class="sub">Your collection</h2>
+  <section id="g-library" role="tabpanel" aria-labelledby="t-library" class="panel" data-game="library" hidden>
+    <div class="lib-head"><img src="dom.svg" alt="" width="44" height="44"><div><p class="lib-name" data-lib-name>Your library</p><p class="muted small" data-lib-sum></p></div></div>
+    <p class="how">Each band photo is a puzzle of 9 pieces: <b>3 from D.O.M.'s Climb, 3 from Riff Runner, 3 from Debt Blocks</b>, won by finishing levels. When a photo has all 9, put it together: it joins your library and unlocks as a full-size wallpaper. Later photos are bigger puzzles.</p>
     <div class="collection" data-collection></div>
+    <div class="assemble" data-assemble hidden>
+      <p class="big small-big" data-asm-title>Put it together</p>
+      <p class="muted small">Tap two tiles to swap them.</p>
+      <div class="board" data-board role="group" aria-label="Puzzle"></div>
+      <p class="stat" data-stat></p>
+      <button type="button" data-asm-close>Close</button>
+    </div>
   </section>
 
   <section class="scores" aria-labelledby="sb-title">
     <h2 id="sb-title">🏆 Leaderboard <span data-sb-game></span></h2>
-    <div class="sb-tabs" role="group"><button type="button" data-sb="week" aria-pressed="true">This week</button><button type="button" data-sb="all" aria-pressed="false">All time</button></div>
+    <div class="sb-tabs" role="group" aria-label="Period"><button type="button" data-sb="week" aria-pressed="true">This week</button><button type="button" data-sb="all" aria-pressed="false">All time</button></div>
     <ol class="sb" data-sb-list><li class="muted">Loading…</li></ol>
-    <p class="muted small">Top of the week gets a shout-out from the band. Prizes are digital: wallpapers you unlock here and your name on the board. Names are checked for bad words.</p>
+    <p class="muted small">Top of the week gets a shout-out from the band. Prizes are digital: band wallpapers in your library and your name on the board. Names are checked for bad words; your library is kept on this device.</p>
   </section>
+
+  <p class="toast" data-toast role="status" aria-live="polite" hidden></p>
 
   <dialog class="end" data-end>
     <form method="dialog" class="end-in">
+      <img src="dom.svg" alt="" width="56" height="56" class="end-dom">
       <p class="big" data-end-title>Game over</p>
       <p class="end-score"><b data-end-score>0</b> points <span data-end-best></span></p>
-      <p data-end-piece class="piece-won" hidden>🧩 You won a puzzle piece!</p>
+      <p data-end-piece class="piece-won" hidden></p>
+      <p class="fact muted small" data-end-fact></p>
       <label class="nm">Your name for the leaderboard<input type="text" data-name maxlength="18" autocomplete="nickname" placeholder="e.g. RiffMonkey"></label>
       <p class="msg" data-end-msg role="status"></p>
       <div class="row"><button type="button" class="go" data-submit>🏆 Save score</button><button type="button" data-again>↻ Again</button><button type="submit" value="close">Close</button></div>
     </form>
   </dialog>
 </main>
+<script src="chip.js"></script>
 <script src="games.js"></script>
 </body>
 </html>
