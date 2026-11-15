@@ -114,3 +114,17 @@ body.playing canvas[data-canvas] { max-height: calc(100dvh - 7.5rem); object-fit
 .row { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; }
 .row button:not(.go) { min-height: 44px; padding: 0.4rem 1rem; border: 1px solid var(--b); border-radius: 999px; background: transparent; }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+
+/* newer games */
+.songs { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.songs button { min-height: 40px; padding: 0.3rem 0.8rem; border: 1px solid var(--b); border-radius: 999px; background: var(--s1); font-weight: 800; font-size: 0.85rem; }
+.songs button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.pad.lanes { width: min(100%, 360px); }
+.pad.lanes button { flex: 1; width: auto; font-weight: 900; }
+.stick { position: relative; width: 112px; height: 112px; border-radius: 50%; background: var(--s1); border: 1px solid var(--b); touch-action: none; }
+.stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: var(--s2); border: 2px solid var(--red); transition: transform 0.05s; }
+.pad .jump.small { width: 64px; background: var(--s2); border-color: var(--b); }
+.pet-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; width: min(100%, 360px); }
+.pet-btns button { min-height: 52px; border: 1px solid var(--b); border-radius: 14px; background: var(--s1); font-weight: 900; }
+.pet-btns button:active { border-color: var(--red); }
+@media (hover: hover) and (pointer: fine) { .pad.lanes { display: flex; } }

@@ -33,6 +33,10 @@
       toast(full ? `🧩 Photo ${i + 1} has all 9 pieces! Put it together in your library.` : `🧩 Piece won: Photo ${i + 1} · ${ICON[game]} ${p[game]}/3`);
       return i;
     },
+    awardAny() { // the newer games give a piece to whichever slot of the next photo is emptiest
+      const d = lib.data(); const p = d.photos.find((x) => !x.done && x.platform + x.runner + x.blocks < 9); if (!p) return null;
+      return lib.award(GAMES_FOR_PIECES.filter((g) => p[g] < 3).sort((a, b) => p[a] - p[b])[0]);
+    },
     show() {
       const d = lib.data();
       $('[data-pieces]').textContent = String(lib.total(d));
@@ -651,10 +655,11 @@
     $$('[data-game]').forEach((p) => { p.hidden = p.dataset.game !== name; });
     Object.values(GAMES).forEach((gm) => gm !== GAMES[name] && gm.stop()); window.Chip?.stop();
     current = GAMES[name];
-    sbLoad(name === 'library' ? 'puzzle' : name);
+    $('.scores').hidden = name === 'pet'; // the pet has no leaderboard
+    if (name !== 'pet') sbLoad(name === 'library' ? 'puzzle' : name);
     try { history.replaceState(null, '', `#${name}`); } catch { /* */ }
   };
-  $$('[data-tab]').forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+  $$('[data-tab]').forEach((t) => t.addEventListener('click', () => { if (GAMES[t.dataset.tab]) show(t.dataset.tab); }));
   $('[data-open-library]').addEventListener('click', () => show('library'));
   addEventListener('keydown', (e) => {
     if (end.open || /input|textarea/i.test(e.target.tagName)) return;
@@ -664,6 +669,16 @@
   addEventListener('keyup', (e) => { const k = keyMap[e.code]; if (k && current.hold) current.key(k, false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Object.values(GAMES).forEach((gm) => gm.running() && gm.stop()); });
   lib.show(); updateBest();
-  show(Object.keys(GAMES).includes(location.hash.slice(1)) ? location.hash.slice(1) : 'platform');
+  const startHash = location.hash.slice(1);
+  show(Object.keys(GAMES).includes(startHash) ? startHash : 'platform');
   window.__play = { lib, finish, GAMES, puzzle, pickHero, get hero() { return hero; } }; // used by the automated test
+  // kit for the newer games (games2.js): same sound, pieces, scores, heroes and phone play mode
+  window.PlayKit = {
+    $, $$, store, lib, finish, sfx, music, buzz, burst, stepFx, drawFx, drawHero, runFrame, toast, swipe, secretFound, end,
+    RED, RED2, GOLD, FONT, get hero() { return hero; },
+    register(name, game, label) {
+      GAMES[name] = game; NAMES[name] = label;
+      updateBest(); if (startHash === name) show(name); // tabs and Play buttons are already wired above
+    },
+  };
 })();

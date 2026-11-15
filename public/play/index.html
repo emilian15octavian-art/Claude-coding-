@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, follow">
 <title>Play — Bleeding Debts 316</title>
-<meta name="description" content="Mini-games from Bleeding Debts 316: D.O.M.'s Climb, Riff Runner and Debt Blocks. Win puzzle pieces by finishing levels and build your own photo library.">
+<meta name="description" content="Mini-games from Bleeding Debts 316: D.O.M.'s Climb, Riff Runner, Debt Blocks, Rhythm 316, Riff Squadron, Banana Slinger, Debt Brawl and Pet D.O.M. Win puzzle pieces by finishing levels and build your own photo library.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="play.css">
@@ -32,6 +32,11 @@
     <button type="button" role="tab" aria-selected="true" aria-controls="g-platform" id="t-platform" data-tab="platform">🐒 D.O.M.'s Climb</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="g-runner" id="t-runner" data-tab="runner">🏃 Riff Runner</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="g-blocks" id="t-blocks" data-tab="blocks">🧱 Debt Blocks</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-rhythm" id="t-rhythm" data-tab="rhythm">🥁 Rhythm 316</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-squad" id="t-squad" data-tab="squad">🎸 Riff Squadron</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-sling" id="t-sling" data-tab="sling">🍌 Banana Slinger</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-brawl" id="t-brawl" data-tab="brawl">👊 Debt Brawl</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-pet" id="t-pet" data-tab="pet">🐵 Pet D.O.M.</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="g-library" id="t-library" data-tab="library">🖼️ My library</button>
   </nav>
 
@@ -55,6 +60,40 @@
     <div class="stage"><canvas width="300" height="560" data-canvas role="img" aria-label="Debt Blocks game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Turn">⟳</button><button type="button" data-k="down" aria-label="Drop">▼</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
+  </section>
+
+  <section id="g-rhythm" role="tabpanel" aria-labelledby="t-rhythm" class="panel" data-game="rhythm" hidden>
+    <p class="how">Hit the notes as they cross the line, in time with the 8-bit theme of a Bleeding Debts 316 song. Turn the sound on! <b>70% accuracy or more wins a puzzle piece.</b> <span class="keys">Phone: tap the lanes · Keyboard: D F J K (or the arrows)</span></p>
+    <div class="songs" role="group" aria-label="Pick a song" data-songs></div>
+    <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Rhythm 316 game"></canvas>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Rhythm 316</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad lanes" data-pad><button type="button" data-lane="0" aria-label="Lane 1">D</button><button type="button" data-lane="1" aria-label="Lane 2">F</button><button type="button" data-lane="2" aria-label="Lane 3">J</button><button type="button" data-lane="3" aria-label="Lane 4">K</button></div>
+  </section>
+
+  <section id="g-squad" role="tabpanel" aria-labelledby="t-squad" class="panel" data-game="squad" hidden>
+    <p class="how">Ride the guitar ship and blast the swarm of bills with notes. They swoop down and drop coins; every third wave brings the Big Debt. <b>Every two waves you clear win a puzzle piece.</b> <span class="keys">Phone: drag anywhere to steer (it fires by itself) · Keyboard: ← →</span></p>
+    <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Squadron game"></canvas>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Riff Squadron</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><span class="sp"></span><button type="button" data-k="right" aria-label="Right">▶</button></div>
+  </section>
+
+  <section id="g-sling" role="tabpanel" aria-labelledby="t-sling" class="panel" data-game="sling" hidden>
+    <p class="how">Pull the slingshot back, aim and let go: knock the debt collectors off their towers of crates. Bananas left over are bonus points. <b>Every tower you clear wins a puzzle piece.</b> <span class="keys">Phone or mouse: drag back from the slingshot and release · Keyboard: arrows aim, Space flings</span></p>
+    <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="Banana Slinger game"></canvas>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Banana Slinger</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+  </section>
+
+  <section id="g-brawl" role="tabpanel" aria-labelledby="t-brawl" class="panel" data-game="brawl" hidden>
+    <p class="how">Walk the street as your hero and punch through waves of debt collectors. Jump to dodge their briefcases. <b>Every street you clear wins a puzzle piece.</b> <span class="keys">Phone: joystick to move, 👊 to punch, ⤒ to jump · Keyboard: arrows, Space to punch, X to jump</span></p>
+    <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="Debt Brawl game"></canvas>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Debt Brawl</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad hold" data-pad><div class="stick" data-stick role="group" aria-label="Move (drag your thumb)"><i data-knob></i></div><span class="sp"></span><button type="button" class="jump small" data-jumpbtn aria-label="Jump">⤒</button><button type="button" class="jump" data-punch aria-label="Punch">👊</button></div>
+  </section>
+
+  <section id="g-pet" role="tabpanel" aria-labelledby="t-pet" class="panel" data-game="pet" hidden>
+    <p class="how">Mr. D.O.M. lives here now. Feed him bananas, play with him, keep him clean and let him sleep: he gets hungry, bored and sleepy in real time, even while you are away. Every game you play elsewhere earns him bananas. <b>Every second level he reaches wins a puzzle piece.</b></p>
+    <div class="stage"><canvas width="360" height="480" data-canvas role="img" aria-label="Mr. D.O.M., your pet"></canvas></div>
+    <div class="pet-btns"><button type="button" data-pet="feed">🍌 Feed</button><button type="button" data-pet="play">🎸 Play</button><button type="button" data-pet="wash">🫧 Wash</button><button type="button" data-pet="sleep">💤 Sleep</button></div>
   </section>
 
   <section id="g-library" role="tabpanel" aria-labelledby="t-library" class="panel" data-game="library" hidden>
@@ -98,5 +137,6 @@
 <script src="chip.js"></script>
 <script src="sprites.js"></script>
 <script src="games.js"></script>
+<script src="games2.js"></script>
 </body>
 </html>

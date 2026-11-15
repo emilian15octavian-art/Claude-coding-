@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { result, root, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
 import { makeEnv } from './mock-cf.mjs';
-const r = result('play', 'Play: three games, heroes, music, easter egg, library puzzle; leaderboard refuses cheats');
+const r = result('play', 'Play: eight games, heroes, music, easter egg, library puzzle; leaderboard refuses cheats');
 requireDist(r);
 const ok = (c, m) => { if (!c) r.error(m, 'Check public/play/ or worker/games.js.'); };
 
@@ -67,6 +67,19 @@ try {
     for (let i = 0; i < 80 && !(await p.locator('[data-end][open]').count()); i++) { await p.keyboard.press('Space'); await p.waitForTimeout(30); }
     ok(await p.locator('[data-end][open]').count() === 1, `@${w}: Debt Blocks never ends`);
     await p.click('[data-end] button[value="close"]');
+    // the five newer games start, take input and run; the pet responds to care
+    for (const g of ['rhythm', 'squad', 'sling', 'brawl']) {
+      await p.evaluate((g) => document.querySelector(`[data-tab="${g}"]`).click(), g);
+      await p.evaluate((g) => document.querySelector(`[data-game="${g}"] [data-start]`).click(), g);
+      await p.keyboard.press('Space'); await p.waitForTimeout(500);
+      ok(await p.evaluate((g) => window.__play.GAMES[g]?.running(), g), `@${w}: ${g} does not start`);
+      await p.evaluate((g) => { window.__play.GAMES[g].stop(); document.body.classList.remove('playing'); document.querySelector('[data-exit]').hidden = true; }, g);
+    }
+    await p.evaluate(() => document.querySelector('[data-tab="pet"]').click());
+    const xp0 = await p.evaluate(() => window.__pet.data.xp + window.__pet.data.lvl * 1000);
+    await p.click('[data-pet="wash"]');
+    ok(await p.evaluate(() => window.__pet.data.xp + window.__pet.data.lvl * 1000) > xp0, `@${w}: caring for Pet D.O.M. does nothing`);
+    ok(await p.evaluate(() => document.querySelector('.scores').hidden), `@${w}: the pet shows a leaderboard`);
     // easter egg: typing 316 shows the secret
     await p.keyboard.type('316'); await p.waitForTimeout(100);
     ok(/3:16/.test(await p.locator('[data-toast]').innerText()), `@${w}: the 316 easter egg does not fire`);
@@ -99,6 +112,6 @@ try {
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');
     await p.close();
   }
-  r.note('Worker rules and all three games tested at 380px and 1280px.');
+  r.note('Worker rules and all eight games tested at 380px and 1280px.');
 } finally { await b.close(); server.close(); }
 r.finish();

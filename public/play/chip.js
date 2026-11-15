@@ -51,8 +51,12 @@ window.Chip = (() => {
   const play = (name) => {
     if (!init()) return; if (ctx.state === 'suspended') ctx.resume();
     if (theme === name && timer) return;
-    stop(); theme = THEMES[name] ? name : 'Killer Maze'; step = 0; nextAt = ctx.currentTime + 0.05; timer = setInterval(schedule, 25); schedule();
+    stop(); theme = THEMES[name] ? name : 'Killer Maze'; step = 0; nextAt = ctx.currentTime + 0.05; startAt = nextAt; timer = setInterval(schedule, 25); schedule();
   };
+  let startAt = 0;
+  // for the rhythm game: the song's notes and the audio clock they are played on
+  const chart = (name) => { const t = THEMES[name]; return t ? { bpm: t.bpm, lead: t.lead.slice(), sp: 60 / t.bpm / 4 } : null; };
+  const clock = () => (ctx && theme ? { now: ctx.currentTime, start: startAt, sp: 60 / THEMES[theme].bpm / 4 } : null);
   const stop = () => { clearInterval(timer); timer = 0; theme = null; };
   const SFX = {
     jump: (a) => tone('square', 330, a, 0.14, 0.25, 2.2),
@@ -66,5 +70,5 @@ window.Chip = (() => {
   };
   const sfx = (name) => { if (!ctx || muted || !SFX[name]) return; SFX[name](ctx.currentTime + 0.01); };
   const setMuted = (m) => { muted = m; try { localStorage.setItem('bd316play:muted', m ? '1' : '0'); } catch { /* */ } if (master) master.gain.value = m ? 0 : 0.18; };
-  return { play, stop, sfx, setMuted, get muted() { return muted; }, get playing() { return theme; }, THEMES: Object.keys(THEMES) };
+  return { play, stop, sfx, setMuted, chart, clock, get muted() { return muted; }, get playing() { return theme; }, THEMES: Object.keys(THEMES) };
 })();
