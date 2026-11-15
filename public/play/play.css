@@ -21,6 +21,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .heroes button[aria-pressed="true"] { border-color: var(--red); background: var(--s2); box-shadow: 0 0 0 1px var(--red) inset; }
 .perk { flex-basis: 100%; margin: 0; }
 .fact { margin: 0; max-width: 20rem; }
+.support-line { margin: 0; max-width: 21rem; padding: 0.55rem 0.8rem; border-radius: 12px; background: rgb(255 209 102 / 0.1); border: 1px solid rgb(255 209 102 / 0.35); font-size: 0.88rem; }
+.support-line[hidden] { display: none; }
+.support-line a { color: var(--gold); font-weight: 900; }
 body.gold { background: radial-gradient(80% 50% at 50% 0%, rgb(255 209 102 / 0.35), transparent 70%) fixed, var(--bg); }
 .wrap { max-width: 46rem; margin: 0 auto; padding: 0.75rem 1rem 3rem; display: grid; gap: 1rem; }
 .tabs { display: flex; gap: 0.4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }

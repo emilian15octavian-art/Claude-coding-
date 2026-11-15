@@ -88,7 +88,7 @@ try {
     ok(/Newcomer|Debt Collector|Riff/.test(await p.locator('[data-level]').innerText()), `@${w}: the fan pass does not show a level`);
     ok(await p.locator('[data-badges] li').count() >= 10, `@${w}: the badges are missing`);
     const piecesBefore = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('bd316play:library') || 'null'); return d ? d.photos.reduce((s, x) => s + x.platform + x.runner + x.blocks, 0) : 0; });
-    await p.check('input[name="song"][value="Killer Maze"]'); await p.check('input[name="more"][value="games"]');
+    await p.check('input[name="song"][value="Killer Maze"]'); await p.check('input[name="more[]"][value="games"]');
     await p.click('[data-form] button[type="submit"]'); await p.waitForTimeout(400);
     ok(await p.locator('[data-results]').isVisible(), `@${w}: the survey results do not show after answering`);
     ok(await p.evaluate(() => !!window.FanPass.data().badges.voice), `@${w}: answering the survey does not give the Fan voice badge`);

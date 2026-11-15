@@ -97,16 +97,6 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     <NewsletterForm lang={lang} id="home-nl" compact />
   </section>
 
-  <section id="music" class="section container" aria-labelledby="songs">
-    <div class="section-head">
-      <h2 id="songs">{t(lang, 'home.songs')}</h2>
-      <a class="btn btn-small" href={path('music', lang)}>{t(lang, 'home.allMusic')} <Icon name="arrow" size={18} /></a>
-    </div>
-    {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
-  </section>
-
-
-
   <section id="faith" class="section container faith" aria-labelledby="faith-title">
     <h2 id="faith-title">☦️ {t(lang, 'faith.title')}</h2>
     <p>{t(lang, 'faith.text')}</p>
@@ -131,6 +121,24 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   </section>
 
 
+  <!-- Support & messages: one place for the band's latest message, supporting the band, and the community -->
+  <div id="support" class="support-group">
+    <span id="wall" class="anchor" aria-hidden="true"></span>
+    <span id="community" class="anchor" aria-hidden="true"></span>
+    <SupportBox lang={lang} wrap />
+    <Community lang={lang} />
+    <BlogPop lang={lang} />
+  </div>
+
+  <!-- Songs and videos last: the media sits at the end of the page -->
+  <section id="music" class="section container" aria-labelledby="songs">
+    <div class="section-head">
+      <h2 id="songs">{t(lang, 'home.songs')}</h2>
+      <a class="btn btn-small" href={path('music', lang)}>{t(lang, 'home.allMusic')} <Icon name="arrow" size={18} /></a>
+    </div>
+    {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
+  </section>
+
   {videos.length > 0 && (
     <section id="videos" class="section container" aria-labelledby="latest-video">
       <div class="section-head">
@@ -148,20 +156,6 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
       </Carousel>
     </section>
   )}
-
-
-
-
-
-
-  <!-- Support & messages: one place for the band's latest message, supporting the band, and the community -->
-  <div id="support" class="support-group">
-    <span id="wall" class="anchor" aria-hidden="true"></span>
-    <span id="community" class="anchor" aria-hidden="true"></span>
-    <SupportBox lang={lang} wrap />
-    <Community lang={lang} />
-    <BlogPop lang={lang} />
-  </div>
 
 </Base>
 

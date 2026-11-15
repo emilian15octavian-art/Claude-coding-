@@ -1,14 +1,14 @@
 {
   "name": "Rush The Flow (RUSH)",
   "role": {
-    "en": "Producer, mixer and composer",
-    "fr": "Producteur, mixeur et compositeur",
-    "ro": "Producător, mixaj și compozitor",
-    "it": "Produttore, mixer e compositore",
-    "es": "Productor, mezclador y compositor",
-    "ar": "منتج ومهندس مزج وملحّن",
-    "ru": "Продюсер, звукорежиссёр сведения и композитор",
-    "el": "Παραγωγός, μιξάζ και συνθέτης"
+    "en": "Producer, mixing and mastering engineer, composer, video editor and content distribution",
+    "fr": "Producteur, ingénieur mixage et mastering, compositeur, monteur vidéo et diffusion du contenu",
+    "ro": "Producător, inginer de mixaj și mastering, compozitor, editor video și distribuție de conținut",
+    "it": "Produttore, tecnico di mix e mastering, compositore, video editor e distribuzione dei contenuti",
+    "es": "Productor, ingeniero de mezcla y masterización, compositor, editor de vídeo y distribución de contenido",
+    "ar": "منتج ومهندس مزج وماسترينغ وملحّن ومحرّر فيديو ومسؤول توزيع المحتوى",
+    "ru": "Продюсер, звукорежиссёр сведения и мастеринга, композитор, видеомонтажёр и дистрибуция контента",
+    "el": "Παραγωγός, μηχανικός μίξης και mastering, συνθέτης, μοντέρ βίντεο και διανομή περιεχομένου"
   },
   "order": 1,
   "photo": "../../assets/images/members/member-1.jpg",

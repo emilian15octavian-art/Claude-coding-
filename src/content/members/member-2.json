@@ -1,14 +1,14 @@
 {
   "name": "Mr. D.I.P. (D'8ONE)",
   "role": {
-    "en": "Vocals, lyrics and performance",
-    "fr": "Chant, paroles et scène",
-    "ro": "Voce, versuri și interpretare",
-    "it": "Voce, testi e performance",
-    "es": "Voz, letras e interpretación",
-    "ar": "غناء وكلمات وأداء",
-    "ru": "Вокал, тексты и выступления",
-    "el": "Φωνή, στίχοι και ερμηνεία"
+    "en": "Vocals, lyricist, writer and novelist, performance, website creator, designer and marketing",
+    "fr": "Chant, parolier, écrivain et romancier, scène, créateur du site web, designer et marketing",
+    "ro": "Voce, textier, scriitor și romancier, interpretare, creatorul site-ului, designer și marketing",
+    "it": "Voce, paroliere, scrittore e romanziere, performance, creatore del sito web, designer e marketing",
+    "es": "Voz, letrista, escritor y novelista, interpretación, creador del sitio web, diseñador y marketing",
+    "ar": "غناء وكاتب كلمات وكاتب وروائي وأداء ومُنشئ الموقع ومصمم وتسويق",
+    "ru": "Вокал, автор текстов, писатель и романист, выступления, создатель сайта, дизайнер и маркетинг",
+    "el": "Φωνή, στιχουργός, συγγραφέας και μυθιστοριογράφος, ερμηνεία, δημιουργός της ιστοσελίδας, σχεδιαστής και μάρκετινγκ"
   },
   "order": 2,
   "photo": "../../assets/images/members/member-2.jpg",

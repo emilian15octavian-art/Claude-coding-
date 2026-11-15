@@ -8,8 +8,10 @@ import ThemeToggle from './ThemeToggle.astro';
 
 interface Props { lang: Locale; pageKey: PageKey; alternates: Record<Locale, string> }
 const { lang, pageKey, alternates } = Astro.props;
-const nav: PageKey[] = ['music', 'videos', 'news', 'shows', 'shop', 'about', 'gallery', 'press', 'contact'];
-const items = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pages.${k}.nav`) }));
+// Fans' menu. Press, Contact, Collaborate and Newsletter live in the footer (and the newsletter on the home page).
+const nav: PageKey[] = ['music', 'videos', 'news', 'shows', 'shop', 'gallery', 'about'];
+const items: { key: string; href: string; label: string }[] = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pages.${k}.nav`) }));
+items.splice(2, 0, { key: 'play', href: '/play/', label: `🎮 ${t(lang, 'home.play')}` }); // the games, right after the media
 ---
 <header class="site-header" data-site-header>
   <div class="container bar">
@@ -39,7 +41,7 @@ const items = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pag
       <ul role="list">
         <li><a href={path('home', lang)} aria-current={pageKey === 'home' ? 'page' : undefined}>{t(lang, 'pages.home.nav')}</a></li>
         {items.map((i) => <li><a href={i.href} aria-current={i.key === pageKey ? 'page' : undefined}>{i.label}</a></li>)}
-        <li><a href={path('newsletter', lang)} aria-current={pageKey === 'newsletter' ? 'page' : undefined}>{t(lang, 'pages.newsletter.nav')}</a></li>
+        <li><a href="/fan/">🏅 {t(lang, 'home.fanPass')}</a></li>
       </ul>
     </nav>
   </div>

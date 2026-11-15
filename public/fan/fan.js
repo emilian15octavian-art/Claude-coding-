@@ -60,7 +60,7 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const fd = new FormData(form);
-    const body = { song: fd.get('song') || '', more: fd.getAll('more'), found: fd.get('found') || '', idea: String(fd.get('idea') || '').trim(), website: fd.get('website') || '' };
+    const body = { song: fd.get('song') || '', more: fd.getAll('more[]'), found: fd.get('found') || '', idea: String(fd.get('idea') || '').trim(), website: fd.get('website') || '' };
     if (!body.song && !body.more.length && !body.found && !body.idea) { msg.textContent = 'Pick at least one answer first.'; return; }
     const btn = form.querySelector('button[type="submit"]'); btn.disabled = true; msg.textContent = 'Sending…';
     try {

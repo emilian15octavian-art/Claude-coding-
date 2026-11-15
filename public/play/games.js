@@ -83,6 +83,10 @@
     const pw = $('[data-end-piece]'); pw.hidden = !pieces; pw.textContent = pieces > 1 ? `🧩 ${pieces} puzzle pieces won this run!` : '🧩 1 puzzle piece won this run!';
     $('[data-end-msg]').textContent = '';
     $('[data-end-fact]').textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
+    // a friendly word about supporting the band: on a personal best, or every third game (never every time)
+    const ends = store.get('ends', 0) + 1; store.set('ends', ends);
+    const sl = $('[data-end-support]'); sl.hidden = !(isBest || ends % 3 === 0);
+    if (!sl.hidden) { const [txt, href, cta] = SUPPORT[ends % SUPPORT.length]; sl.replaceChildren(`${txt} `); const a = document.createElement('a'); a.href = href; a.textContent = cta; sl.append(a); }
     $('[data-name]').value = store.get('name', '');
     $('[data-submit]').disabled = score <= 0 || seconds < 3;
     try { end.showModal(); } catch { end.setAttribute('open', ''); }
@@ -102,6 +106,11 @@
     } catch { msg.textContent = 'Offline: the score was not saved.'; $('[data-submit]').disabled = false; }
   });
   $('[data-again]').addEventListener('click', () => { end.close(); current?.start(); });
+  $('[data-share]').addEventListener('click', async () => {
+    const sc = $('[data-end-score]').textContent, gm = NAMES[last?.game || sbGame] || 'Play';
+    const text = `I scored ${sc} in ${gm} by Bleeding Debts 316 🤘 Can you beat me?`, url = `${location.origin}/play/`;
+    try { if (navigator.share) await navigator.share({ title: 'Bleeding Debts 316 · Play', text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); $('[data-end-msg]').textContent = 'Copied: paste it to a friend!'; } } catch { /* closed */ }
+  });
 
   // ---------- input helpers ----------
   const swipe = (el, on) => {
@@ -224,6 +233,7 @@
       }));
       // a hidden 316 in every level (only shows up when you get close)
       const secret = [[58, 3], [85, 1], [61, 1]][n % LEVELS.length]; items.push({ x: secret[0] * T + T / 2, y: secret[1] * T + T / 2, k: 'S' });
+      const cup = [[38, 2], [63, 1], [46, 1]][n % LEVELS.length]; items.push({ x: cup[0] * T + T / 2, y: cup[1] * T + T / 2, k: 'C' }); // a founder's coffee
       return { map, w: rows[0].length * T, items, enemies, px, py };
     };
     const solid = (c) => c === '#' || c === '=' || c === '?' || c === 'x';
@@ -277,7 +287,8 @@
         if (it.pop) { it.pop -= dt; it.y -= 30 * dt; if (it.pop <= 0) it.got = true; continue; }
         if (!it.got && Math.abs(it.x - (s.x + PW / 2)) < 14 && Math.abs(it.y - (s.y + PH / 2)) < 16) {
           it.got = true;
-          if (it.k === 'S') { s.score += 316; sfx('secret'); secretFound(`☦ Hidden 316 found in ${LEVEL_NAMES[s.level % 3]}! "For God so loved the world…" (John 3:16)`); }
+          if (it.k === 'C') { s.score += 150; sfx('secret'); burst(s.fx, it.x, it.y, '#d62839', 14, 90); toast('☕ A founder\'s coffee! Fans who buy the band a coffee on Ko-fi keep these games free. Thank you! +150'); }
+          else if (it.k === 'S') { s.score += 316; sfx('secret'); secretFound(`☦ Hidden 316 found in ${LEVEL_NAMES[s.level % 3]}! "For God so loved the world…" (John 3:16)`); }
           else { s.score += it.k === 'N' ? 50 : 10; sfx('coin'); burst(s.fx, it.x, it.y, it.k === 'N' ? '#fff' : GOLD, 6, 60); }
         }
       }
@@ -328,7 +339,7 @@
       for (const it of s.L.items) {
         if (it.got) continue;
         if (it.k === 'S') { const near2 = Math.abs(it.x - (s.x + PW / 2)) < 70; if (!near2) continue; g.fillStyle = GOLD; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.6 + Math.sin(s.t * 8) * 0.3; g.fillText('☦316', it.x - cam, it.y); g.globalAlpha = 1; continue; }
-        window.Sprites.drawItem(g, it.k === 'N' ? 'note' : 'banana', it.x - cam, it.y + Math.sin(s.t * 4 + it.x) * 2, it.k === 'N' ? 18 : 16);
+        window.Sprites.drawItem(g, it.k === 'N' ? 'note' : it.k === 'C' ? 'coffee' : 'banana', it.x - cam, it.y + Math.sin(s.t * 4 + it.x) * 2, it.k === 'N' ? 18 : 16);
       }
       for (const e of s.L.enemies) { if (!e.alive) continue; const ex = e.x - cam;
         window.Sprites.drawCollector(g, Math.floor(s.t * 6 + e.x) % 2 ? 'a' : 'b', ex - 2, e.y - 2, 22, e.vx > 0 ? 1 : -1);
@@ -588,6 +599,12 @@
     'Type 316 on your keyboard on this page. Just saying.',
     'RUSH runs faster, D.I.P. jumps higher, Mr. D.O.M. does a bit of everything.',
     'Debts are heavy. Grace is free. (John 3:16)',
+  ];
+  const SUPPORT = [
+    ['🎮 These games are free, made by two guys after their day jobs.', '/en/#support', '☕ Buy the band a coffee and join the Hall of Founders →'],
+    ['🤘 Liked the 8-bit tune? The real song hits harder.', '/en/music/', 'Hear Bleeding Debts 316 →'],
+    ['✉️ New levels and new songs land in the newsletter first.', '/en/#newsletter', 'Get them first →'],
+    ['🖤 Every share helps an independent band more than you think.', '/en/#support', 'Ways to support →'],
   ];
   const found = new Set(store.get('secrets', []));
   const secretFound = (msg) => { toast(msg); window.FanPass?.earn('secret'); found.add(msg.slice(0, 24)); store.set('secrets', [...found]); };

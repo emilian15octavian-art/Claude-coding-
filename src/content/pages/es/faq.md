@@ -4,7 +4,7 @@ status: needs native review
 ---
 ## ¿Quiénes son Bleeding Debts 316?
 
-Metal original de Rumanía, nacido en el verano de 2026: Rush The Flow (RUSH) en la producción, la mezcla y la composición, y Mr. D.I.P. (D'8ONE) en la voz, las letras y el directo. Más en la página [Sobre nosotros](/es/sobre-nosotros/).
+Metal original de Rumanía, nacido en el verano de 2026: Rush The Flow (RUSH) en la producción, la mezcla, la masterización, la composición, la edición de vídeo y la distribución de contenido, y Mr. D.I.P. (D'8ONE) en la voz, las letras y el directo; también es escritor y novelista, y el creador, diseñador y responsable de marketing de este sitio. Más en la página [Sobre nosotros](/es/sobre-nosotros/).
 
 ## ¿Dónde puedo escuchar la música?
 

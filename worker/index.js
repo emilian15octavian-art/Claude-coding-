@@ -56,7 +56,7 @@ export const fallback = (text, lang) => {
     [/joke|funny|glum|banc|blague|barzelletta|chiste|шутк|ανέκδοτ|نكتة/, () => pickOne(JOKES)],
     [/d\.?o\.?m|monkey|maimu|singe|scimmia|mono|обезьян|μαϊμού|قرد|who are you|cine e[sș]ti/, '🐒 I am Mr. D.O.M., the band\'s monkey assistant. I know the songs, the videos, the shows and how to book the band. Ask away!'],
     [/^(hi|hey|hello|salut|buna|bună|ciao|hola|bonjour|привет|γεια|مرحبا)\b/, () => pickOne(HELLOS)],
-    [/member|who|band|trup|groupe|gruppo|grupo|группа|συγκρότημα|فرقة/, '🤘 Bleeding Debts 316 is original metal from Romania, formed in 2026: Rush The Flow (RUSH) on production, mixing and composing, and Mr. D.I.P. (D\'8ONE) on vocals, lyrics and performance.'],
+    [/member|who|band|trup|groupe|gruppo|grupo|группа|συγκρότημα|فرقة/, '🤘 Bleeding Debts 316 is original metal from Romania, formed in 2026: Rush The Flow (RUSH) on production, mixing, mastering, composing, video editing and getting the music out there, and Mr. D.I.P. (D\'8ONE) on vocals, lyrics and performance; he is also a writer and novelist and built this website, the design and the marketing.'],
     [/newsletter|subscribe|abon|inscri|iscri|suscri|подпис|εγγραφ|اشترك/, '📰 The newsletter sign-up is on the home page and the Newsletter page. A few e-mails a year, never spam.'],
   ];
   for (const [rx, answer] of topics) if (rx.test(q)) return typeof answer === 'function' ? answer() : answer;

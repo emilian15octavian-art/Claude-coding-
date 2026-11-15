@@ -630,6 +630,38 @@ const listener = async (env) => {
   return { ok: true, summary: `${rows.length} new answers (${all.total} total). Fans want more: ${top(all.more)}. Top songs: ${top(all.song)}.` };
 };
 
+// ⚡ Optimiser (daily, part of the 🛡️ Guard squad): keeps the site fast on phones. Each run it weighs two pages in turn
+// (the HTML, and the scripts, styles and images they load) against simple budgets and files anything too heavy on the
+// 🤖 Claude desk. Budgets: page HTML 120 KB, one script 150 KB, one stylesheet 80 KB, one image 350 KB.
+export const OPT_PAGES = ['/en/', '/play/', '/fan/', '/en/music/', '/en/gallery/', '/en/news/', '/today/', '/ro/'];
+const BUDGETS = { html: 120, js: 150, css: 80, img: 350 };
+const optimiser = async (env, origin) => {
+  if (!env.ASSETS) return { ok: true, summary: 'Skipped' };
+  const st = (await env.WALL.get('optimiser', 'json')) ?? { i: 0 };
+  const pages = [OPT_PAGES[st.i % OPT_PAGES.length], OPT_PAGES[(st.i + 1) % OPT_PAGES.length]];
+  const heavy = [], seen = new Set(); let weighed = 0;
+  for (const page of pages) {
+    let html = '';
+    try { const r = await env.ASSETS.fetch(new Request(new URL(page, origin))); if (!r.ok) { r.body?.cancel?.(); continue; } html = await r.text(); } catch { continue; }
+    const kb = Math.round(html.length / 1024); if (kb > BUDGETS.html) heavy.push(`${page} HTML ${kb} KB (budget ${BUDGETS.html})`);
+    const base = new URL(page, origin);
+    const refs = [...html.matchAll(/\s(?:src|href)="([^"#]+\.(m?js|css|jpe?g|png|webp|avif|gif))(?:\?[^"]*)?"/gi)].map((m) => [new URL(m[1], base).pathname, m[2].toLowerCase()]).filter(([u]) => u.startsWith('/'));
+    for (const [u, ext] of refs) {
+      if (seen.has(u) || weighed >= 4) continue; seen.add(u); weighed++;
+      try {
+        const r = await env.ASSETS.fetch(new Request(new URL(u, origin), { method: 'HEAD' })); r.body?.cancel?.();
+        const size = Math.round(Number(r.headers.get('content-length') || 0) / 1024); if (!size) continue;
+        const kind = /js$/.test(ext) ? 'js' : ext === 'css' ? 'css' : 'img';
+        if (size > BUDGETS[kind]) heavy.push(`${u} ${size} KB (budget ${BUDGETS[kind]})`);
+      } catch { /* next */ }
+    }
+  }
+  st.i = (st.i + 2) % OPT_PAGES.length; st.last = { date: new Date().toISOString(), pages, heavy };
+  await env.WALL.put('optimiser', JSON.stringify(st));
+  if (heavy.length) { try { const { deskAdd } = await import('./desk.js'); await deskAdd(env, `⚡ Optimiser: too heavy for phones: ${heavy.join('; ')}. Make it lighter (compress, split, lazy-load), run the checks, ship.`, 'optimiser', `optimise-${pages.join('-')}-${new Date().toISOString().slice(0, 7)}`); } catch { /* */ } }
+  return { ok: !heavy.length, summary: heavy.length ? `Too heavy: ${heavy.slice(0, 3).join('; ')}. Filed on the Claude desk.` : `${pages.join(' and ')} are within budget (${weighed} files weighed)` };
+};
+
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
 // Collaborate messages marked replied over 30 days ago (privacy promise), a launch that ended over 30 days ago,
 // reaction counters of deleted posts, old bot-report history. Never touches posts, founders or photos.
@@ -1184,7 +1216,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1203,7 +1235,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
