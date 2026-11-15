@@ -180,6 +180,8 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  /* the hero photos keep changing, as a slow fade without movement (the hero styles keep only the fade) */
+  .hero-loop.go .slide { animation-duration: 60s !important; }
 }
 @media print { .site-header, .site-footer, .lang-notice { display: none !important; } body { background: #fff; color: #000; } }
 

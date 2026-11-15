@@ -252,9 +252,11 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   @keyframes loop-drift { 0% { transform: var(--from); } 21.67% { transform: var(--to); } 100% { transform: var(--to); } }
   @keyframes logo-in { from { opacity: 0; transform: translateY(0.4rem); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes logo-shine { 0% { background-position: 140% 0; } 14% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
+  /* reduce motion: the photos still change, with a slow fade only (no drifting, no zoom, no logo shine) */
   @media (prefers-reduced-motion: reduce) {
-    .logo-wrap :global(.hero-logo), .logo-shine, .hero-loop :global(.slide) { animation: none !important; }
-    .logo-shine, .hero-loop :global(.slide), .hero-glow { display: none; }
+    .logo-wrap :global(.hero-logo), .logo-shine { animation: none !important; }
+    .logo-shine { display: none; }
+    .hero-loop.go :global(.slide) { animation-name: loop-fade; transform: none; will-change: opacity; }
   }
   .logo-wrap :global(.hero-logo) { inline-size: 100%; block-size: auto; }
   .tagline { font-size: var(--step-2); font-weight: 900; line-height: 1.2; }
@@ -339,13 +341,18 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     const hero = box?.closest<HTMLElement>('.hero');
     const glow = hero?.querySelector<HTMLElement>('.hero-glow');
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const skip = matchMedia('(prefers-reduced-motion: reduce)').matches || conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '');
+    // only a 2G connection gets a single still photo; Data Saver gets a lighter slideshow (3 photos); reduce motion gets
+    // the same photos with a slow fade only (see the CSS)
+    const skip = /(^|-)2g$/.test(conn?.effectiveType || '');
+    const lite = !!conn?.saveData;
     if (box && hero && !skip) {
       const start = () => {
-        const list = JSON.parse(box.dataset.heroLoop!) as { src: string; srcset: string }[];
+        const all = JSON.parse(box.dataset.heroLoop!) as { src: string; srcset: string }[];
+        const list = lite ? [...all.slice(0, 3), ...all.slice(0, 3)] : all; // Data Saver: 3 photos, each shown twice (cached: no extra data)
         Promise.all(list.map((it) => new Promise<HTMLImageElement>((ok) => {
           const img = new Image(); img.alt = ''; img.decoding = 'async'; img.sizes = '100vw'; img.srcset = it.srcset; img.src = it.src;
           img.onload = img.onerror = () => ok(img);
+          setTimeout(() => ok(img), 8000); // one slow photo never holds up the rest
         }))).then((imgs) => {
           imgs.forEach((img, i) => { if (!img.naturalWidth) return; const slide = document.createElement('div'); slide.className = `slide s${i + 1}`; slide.append(img); box.append(slide); });
           box.classList.add('go'); glow?.classList.add('go');
@@ -368,7 +375,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
       let best = 0, bi = 0; slides.forEach((sl, i) => { const o = Number(getComputedStyle(sl).opacity); if (o > best) { best = o; bi = i; } });
       if (bi !== shown && best > 0.5) { shown = bi; amb.style.setProperty('--amb1', COLS[bi][0]); amb.style.setProperty('--amb2', COLS[bi][1]); }
     };
-    if (amb && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
+    if (amb) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
   }
 
   // Explore drawer: drag the side tab inwards to open, drag the drawer back to close; picking a tile closes it

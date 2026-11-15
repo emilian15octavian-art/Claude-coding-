@@ -121,6 +121,16 @@ try {
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');
     await p.close();
   }
+  // home hero: the photos keep changing, also for phones with "reduce motion" or Data Saver switched on
+  for (const [label, opts, saveData] of [['reduce motion', { reducedMotion: 'reduce' }, false], ['Data Saver', {}, true]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, ...opts }); const hp = await ctx.newPage();
+    if (saveData) await hp.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } }));
+    await hp.goto('http://localhost:4440/en/', { waitUntil: 'networkidle' });
+    const top = () => hp.evaluate(() => { let bi = -1, bo = 0.5; document.querySelectorAll('.hero-loop .slide').forEach((x, i) => { const o = Number(getComputedStyle(x).opacity); if (o > bo) { bo = o; bi = i; } }); return bi; });
+    await hp.waitForTimeout(4000); const first = await top(); await hp.waitForTimeout(10500); const second = await top();
+    ok(first >= 0 && second >= 0 && first !== second, `The home hero photos do not change with ${label} on (${first} → ${second})`);
+    await ctx.close();
+  }
   r.note('Worker rules and all eight games tested at 380px and 1280px.');
 } finally { await b.close(); server.close(); }
 r.finish();
