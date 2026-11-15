@@ -1,0 +1,103 @@
+---
+/**
+ * Today: a calm full-screen "widget" page for the installed app (shortcut on the app icon) or any browser:
+ * big clock and date, local weather, the verse of the day and the band's latest message. Each card can be switched
+ * on or off (remembered on this device), and "Keep screen on" turns a phone on a stand into a band clock.
+ * Real lock-screen widgets need a native app; this is the closest a website can get.
+ */
+import { verses } from '../data/daily';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#000000">
+<title>Today · Bleeding Debts 316</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<main class="today" data-today data-verses={JSON.stringify(verses)}>
+  <section class="card clock" data-card="clock"><p class="time" data-time>--:--</p><p class="date" data-date></p></section>
+  <section class="card weather" data-card="weather" hidden><p class="w" data-weather></p></section>
+  <section class="card verse" data-card="verse"><p class="label">☦️ Verse of the day</p><blockquote data-verse>{verses[0][1]}</blockquote><p class="ref" data-ref>{verses[0][0]}</p></section>
+  <section class="card news" data-card="news" hidden><p class="label">📝 From the band</p><p class="post" data-post></p><a class="more" href="/en/news/">Read on the blog →</a></section>
+  <details class="settings">
+    <summary>⚙ Show / hide</summary>
+    <div class="toggles">
+      <label><input type="checkbox" data-toggle="clock" checked> Clock</label>
+      <label><input type="checkbox" data-toggle="weather" checked> Weather</label>
+      <label><input type="checkbox" data-toggle="verse" checked> Verse</label>
+      <label><input type="checkbox" data-toggle="news" checked> Band news</label>
+    </div>
+    <button type="button" class="wake" data-wake hidden>☀ Keep screen on</button>
+    <p class="hint">Tip: install the app, then long-press its icon and pick “Today”. Phone lock-screen widgets need a store app; this page is the closest a website can offer.</p>
+    <a class="home" href="/">← Back to the site</a>
+  </details>
+</main>
+</body>
+</html>
+
+<style is:global>
+  html, body { margin: 0; min-height: 100%; background: #000; color: #f2f2f2; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .today { min-height: 100dvh; box-sizing: border-box; display: grid; align-content: center; gap: 1rem; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+    max-width: 34rem; margin: 0 auto; background: radial-gradient(80% 50% at 50% 0%, rgb(229 56 59 / 0.18), transparent 70%); }
+  .card { padding: 1rem 1.2rem; border-radius: 1.2rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.08); }
+  .card[hidden] { display: none; }
+  .clock { text-align: center; background: none; border: 0; }
+  .time { margin: 0; white-space: nowrap; font-size: clamp(3rem, 17vw, 7rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .date { margin: 0.4rem 0 0; color: #b5b5bd; font-size: 1.05rem; text-transform: capitalize; }
+  .w { margin: 0; font-size: 1.3rem; font-weight: 800; }
+  .label { margin: 0 0 0.35rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #b5b5bd; }
+  blockquote { margin: 0; font-size: 1.15rem; font-style: italic; line-height: 1.45; }
+  .ref { margin: 0.4rem 0 0; color: #b5b5bd; font-size: 0.9rem; }
+  .post { margin: 0; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .more, .home { display: inline-flex; align-items: center; min-height: 44px; color: #ffd166; font-weight: 800; text-decoration: none; }
+  .settings { color: #b5b5bd; }
+  .settings summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; justify-content: center; }
+  .toggles label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+  .wake { display: block; margin: 0.5rem auto; min-height: 44px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid #444; background: transparent; color: #f2f2f2; font: inherit; font-weight: 800; cursor: pointer; }
+  .wake[hidden] { display: none; }
+  .wake[aria-pressed="true"] { background: #e5383b; border-color: #e5383b; }
+  .hint { font-size: 0.8rem; text-align: center; }
+  .settings .home { display: flex; justify-content: center; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-today]')!;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const lang = navigator.language || 'en';
+  // clock
+  const tick = () => { const d = new Date(); q('[data-time]').textContent = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); q('[data-date]').textContent = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); };
+  tick(); setInterval(tick, 1000);
+  // verse of the day (same day-rotation as the home page)
+  const V = JSON.parse(root.dataset.verses!) as [string, string][];
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+  const [ref, text] = V[day % V.length]; q('[data-verse]').textContent = text; q('[data-ref]').textContent = ref;
+  // show / hide, remembered on this device
+  const KEY = 'bd316today';
+  let off: string[] = []; try { off = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { off = []; }
+  const ready: Record<string, boolean> = { clock: true, verse: true, weather: false, news: false };
+  const apply = () => root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => { c.hidden = off.includes(c.dataset.card!) || !ready[c.dataset.card!]; });
+  root.querySelectorAll<HTMLInputElement>('[data-toggle]').forEach((cb) => {
+    cb.checked = !off.includes(cb.dataset.toggle!);
+    cb.addEventListener('change', () => { off = cb.checked ? off.filter((k) => k !== cb.dataset.toggle) : [...off, cb.dataset.toggle!]; try { localStorage.setItem(KEY, JSON.stringify(off)); } catch { /* private mode */ } apply(); });
+  });
+  apply();
+  // weather (approximate city from the connection; no location prompt here)
+  const ICON: Record<string, string> = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧️', snow: '❄️', storm: '⛈️' };
+  fetch('/api/weather').then((r) => r.json()).then((d) => { if (!d.weather) return; q('[data-weather]').textContent = `${ICON[d.weather.kind] ?? ''} ${d.weather.temp}°C${d.weather.city ? ' · ' + d.weather.city : ''}`; ready.weather = true; apply(); }).catch(() => {});
+  // the band's latest message
+  fetch('/api/wall').then((r) => r.json()).then((d) => { const p = d.posts?.[0]; if (!p?.text) return; q('[data-post]').textContent = p.text; ready.news = true; apply(); }).catch(() => {});
+  // keep the screen on while this page is open (where the browser allows it)
+  const wake = q<HTMLButtonElement>('[data-wake]');
+  if ('wakeLock' in navigator) {
+    wake.hidden = false; let lock: { release: () => Promise<void> } | null = null;
+    const on = async () => { try { lock = await (navigator as any).wakeLock.request('screen'); wake.setAttribute('aria-pressed', 'true'); } catch { /* not allowed now */ } };
+    wake.addEventListener('click', async () => { if (lock) { await lock.release(); lock = null; wake.setAttribute('aria-pressed', 'false'); } else on(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wake.getAttribute('aria-pressed') === 'true') on(); });
+  }
+</script>

@@ -42,6 +42,18 @@
   ],
   "shortcuts": [
     {
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Clock, weather, verse of the day and band news",
+      "url": "/today/?source=app",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Music",
       "url": "/en/music/?source=app",
       "icons": [
@@ -62,18 +74,8 @@
       ]
     },
     {
-      "name": "News",
+      "name": "Blog",
       "url": "/en/news/?source=app",
-      "icons": [
-        {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Gallery",
-      "url": "/en/gallery/?source=app",
       "icons": [
         {
           "src": "/icon-192.png",
