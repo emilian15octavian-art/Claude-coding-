@@ -35,23 +35,23 @@
   </nav>
 
   <section id="g-platform" role="tabpanel" aria-labelledby="t-platform" class="panel" data-game="platform">
-    <p class="how">Reach the amp at the end of each level (every level is a band song, with its own 8-bit theme). Grab bananas and notes, jump on the debt collectors, mind the gaps. <b>Every level you finish wins a puzzle piece.</b> <span class="keys">← → to run · Space / ↑ to jump (hold for higher)</span></p>
+    <p class="how">Reach the amp at the end of each level (every level is a band song, with its own 8-bit theme). Grab bananas and notes, jump on the debt collectors, mind the gaps. <b>Every level you finish wins a puzzle piece.</b> <span class="keys">Phone: slide your left thumb on ◀ ▶, hold JUMP for higher · Keyboard: ← → to run, Space / ↑ to jump</span></p>
     <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="D.O.M.'s Climb game"></canvas>
-      <div class="overlay" data-overlay><img src="dom.svg" alt="" width="72" height="72"><p class="big">D.O.M.'s Climb</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
-    <div class="pad hold" data-pad><button type="button" data-k="left" aria-label="Run left">◀</button><button type="button" data-k="right" aria-label="Run right">▶</button><span class="sp"></span><button type="button" data-k="up" class="jump" aria-label="Jump">⤒</button></div>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">D.O.M.'s Climb</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad hold" data-pad><div class="dpad" data-dpad role="group" aria-label="Run left or right (slide your thumb)"><button type="button" data-k="left" aria-label="Run left" tabindex="-1">◀</button><button type="button" data-k="right" aria-label="Run right" tabindex="-1">▶</button></div><span class="sp"></span><button type="button" data-k="up" class="jump" aria-label="Jump (hold for higher)">JUMP</button></div>
   </section>
 
   <section id="g-runner" role="tabpanel" aria-labelledby="t-runner" class="panel" data-game="runner" hidden>
-    <p class="how">Switch lanes, jump the debts, catch the notes. It keeps getting faster. <b>Every new stage you reach wins a puzzle piece.</b> <span class="keys">Swipe ← → ↑ · or arrows / A D W · Space to jump</span></p>
+    <p class="how">Switch lanes, jump the debts, catch the notes. It keeps getting faster. <b>Every new stage you reach wins a puzzle piece.</b> <span class="keys">Phone: tap the left or right side to switch lanes, the middle (or swipe ↑) to jump · Keyboard: arrows / A D W, Space</span></p>
     <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Runner game"></canvas>
-      <div class="overlay" data-overlay><p class="big">Riff Runner</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Riff Runner</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Jump">▲</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
   </section>
 
   <section id="g-blocks" role="tabpanel" aria-labelledby="t-blocks" class="panel" data-game="blocks" hidden>
     <p class="how">Fill whole rows to clear them; every 8 rows is a new, faster level. <b>Every level you reach wins a puzzle piece.</b> <span class="keys">Drag ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
     <div class="stage"><canvas width="300" height="560" data-canvas role="img" aria-label="Debt Blocks game"></canvas>
-      <div class="overlay" data-overlay><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+      <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Turn">⟳</button><button type="button" data-k="down" aria-label="Drop">▼</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
   </section>
 
@@ -75,6 +75,7 @@
     <p class="muted small">Top of the week gets a shout-out from the band. Prizes are digital: band wallpapers in your library and your name on the board. Names are checked for bad words; your library is kept on this device.</p>
   </section>
 
+  <button type="button" class="exit" data-exit hidden aria-label="Leave the game">✕</button>
   <p class="toast" data-toast role="status" aria-live="polite" hidden></p>
 
   <dialog class="end" data-end>
@@ -91,6 +92,7 @@
   </dialog>
 </main>
 <script src="chip.js"></script>
+<script src="sprites.js"></script>
 <script src="games.js"></script>
 </body>
 </html>

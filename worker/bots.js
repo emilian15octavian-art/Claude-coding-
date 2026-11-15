@@ -177,7 +177,10 @@ export const GENRES = ['Christian rock and Christian metal', 'metalcore and post
 // Site features the Planner promotes, one per week in rotation. Add new features here when they ship.
 export const FEATURES = [
   'Install the app (Install button in the footer; on iPhone: Share → Add to Home Screen)',
-  'The fan wall on the home page: react and comment on band posts (Mr. D.O.M. keeps it kind)',
+  'The blog: react and comment on band posts (Mr. D.O.M. keeps it kind)',
+  'Play: three free mini-games with D.I.P., RUSH and Mr. D.O.M., 8-bit music, a weekly leaderboard and band wallpapers to win',
+  'Today: a calm clock, weather and verse-of-the-day screen (long-press the app icon)',
+  'The press kit: everything in one download, plus a made-up legend of the day',
   'Mr. D.O.M., the band\'s monkey assistant: ask him anything about the band, in 8 languages',
   'Mr. D.O.M.\'s doom forecast: your local weather with an end-of-the-world joke',
   'Faith & freedom: a daily Bible verse and a daily thought from great thinkers',
@@ -505,30 +508,37 @@ export const qolRules = (html, page) => {
   if (dup.length) out.push(`${page}: duplicate id(s) ${[...new Set(dup)].slice(0, 3).join(', ')}`);
   return out;
 };
-export const mergeWatch = async (env, origin, { force = false } = {}) => {
+export const mergeWatch = async (env, origin, { force = false, lite = false } = {}) => {
   if (!env.ASSETS) return { ok: true, summary: 'Skipped' };
   const asset = (p) => env.ASSETS.fetch(new Request(new URL(p, origin)));
   const ver = await asset('/version.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   if (!ver?.commit) return { ok: false, summary: 'version.json is missing from the deployed site' };
   const seen = (await env.WALL.get('mergewatch', 'json')) ?? {};
   if (seen.commit === ver.commit && !force) return { ok: seen.ok !== false, summary: `No new release since ${ver.short}${seen.summary ? ` · ${seen.summary}` : ''}`, ideas: seen.ideas };
+  // Cloudflare's free plan allows 50 internal fetches per run: 1 version + the pages + FILE_BUDGET files. Build-hashed
+  // /_astro/ files are guaranteed by the build, so only hand-made files are checked, a different slice each run.
+  const FILE_BUDGET = lite ? 4 : 30, PAGES = lite ? ['/', '/en/', '/play/'] : MERGE_PAGES, refsAll = new Map();
   const problems = [], comfort = [], checked = new Set();
-  for (const page of MERGE_PAGES) {
+  for (const page of PAGES) {
     let html = '';
-    try { const r = await asset(page); if (!r.ok) { problems.push(`${page} answers ${r.status}`); continue; } html = await r.text(); } catch (e) { problems.push(`${page}: ${String(e?.message || e).slice(0, 60)}`); continue; }
+    try { const r = await asset(page); if (!r.ok) { r.body?.cancel?.(); problems.push(`${page} answers ${r.status}`); continue; } html = await r.text(); } catch (e) { problems.push(`${page}: ${String(e?.message || e).slice(0, 60)}`); continue; }
     comfort.push(...qolRules(html, page));
     // every same-site file the page links to is deployed
     const base = new URL(page, origin);
     const refs = [...html.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|mailto:|tel:|data:|\/\/|javascript:)/i.test(u) && /\.(m?js|css|svg|png|jpe?g|webp|avif|woff2|json|webmanifest|zip|gz|wasm)(\?|$)/i.test(u));
-    for (const ref of refs) {
-      const u = new URL(ref, base); u.search = ''; if (checked.has(u.pathname)) continue; checked.add(u.pathname);
-      if (checked.size > 160) break;
-      try { const r = await asset(u.pathname); if (!r.ok) problems.push(`${page} links to a missing file ${u.pathname} (${r.status})`); } catch { problems.push(`${page}: could not load ${u.pathname}`); }
-    }
+    for (const ref of refs) { const u = new URL(ref, base); if (!u.pathname.startsWith('/_astro/') && !refsAll.has(u.pathname)) refsAll.set(u.pathname, page); }
   }
+  const all = [...refsAll.keys()].sort(), start = all.length ? (seen.offset ?? 0) % all.length : 0;
+  const slice = all.length <= FILE_BUDGET ? all : [...all, ...all].slice(start, start + FILE_BUDGET);
+  for (const file of slice) {
+    checked.add(file);
+    try { const r = await env.ASSETS.fetch(new Request(new URL(file, origin), { method: 'HEAD' })); r.body?.cancel?.(); if (!r.ok) problems.push(`${refsAll.get(file)} links to a missing file ${file} (${r.status})`); }
+    catch (e) { if (/subrequests/i.test(String(e?.message))) break; problems.push(`${refsAll.get(file)}: could not load ${file}`); }
+  }
+  const nextOffset = all.length ? (start + slice.length) % all.length : 0;
   try {
     const { games, GAMES } = await import('./games.js');
-    for (const g of Object.keys(GAMES)) { const r = await games(new Request(`${origin}/api/games?game=${g}`), env); if (!r.ok) problems.push(`scoreboard for ${g} answers ${r.status}`); }
+    for (const g of Object.keys(GAMES)) { const r = await games(new Request(`${origin}/api/games?game=${g}`), env); if (!r.ok) problems.push(`scoreboard for ${g} answers ${r.status}`); } // runs in this worker: no fetch
   } catch (e) { problems.push(`scoreboards: ${String(e?.message || e).slice(0, 60)}`); }
   // quality-of-life ideas from the hive's open model (Workers AI), based on what changed and what the rules found
   let ideas = [];
@@ -541,15 +551,53 @@ export const mergeWatch = async (env, origin, { force = false } = {}) => {
     ideas = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*•\d.\s]+/, '').trim()).filter((l) => l.length > 8).slice(0, 3);
   } catch { ideas = []; }
   const ok = !problems.length;
-  const summary = ok ? `Release ${ver.short} checked: ${MERGE_PAGES.length} pages and ${checked.size} files OK${comfort.length ? `, ${comfort.length} comfort note(s)` : ''}` : `Release ${ver.short}: ${problems.length} problem(s), filed on the Claude desk`;
+  const summary = ok ? `Release ${ver.short} checked: ${PAGES.length} pages and ${checked.size} of ${refsAll.size} files OK${comfort.length ? `, ${comfort.length} comfort note(s)` : ''}` : `Release ${ver.short}: ${problems.length} problem(s), filed on the Claude desk`;
   if (!ok || comfort.length) {
     try {
       const { deskAdd } = await import('./desk.js');
       await deskAdd(env, `🔭 Merge watcher, release ${ver.short}${ver.subject ? ` ("${ver.subject.slice(0, 90)}")` : ''}.${problems.length ? ` Problems: ${problems.slice(0, 10).join('; ')}.` : ''}${comfort.length ? ` Comfort/accessibility: ${comfort.slice(0, 10).join('; ')}.` : ''}${ideas.length ? ` Ideas: ${ideas.join(' | ')}` : ''} Reproduce, fix and ship.`, 'merge watcher', `merge-${ver.short}`);
     } catch { /* desk unavailable: the summary still shows on the admin page */ }
   }
-  await env.WALL.put('mergewatch', JSON.stringify({ commit: ver.commit, ok, summary, ideas, problems, comfort, date: new Date().toISOString() }));
+  await env.WALL.put('mergewatch', JSON.stringify({ commit: ver.commit, offset: nextOffset, ok, summary, ideas, problems, comfort, date: new Date().toISOString() }));
   return { ok, summary, problems, comfort, ideas };
+};
+
+// 💡 Improver (daily): goes through every feature of the site in turn, one a day, and looks for the next thing that
+// would make it better for fans. It reads the page as the visitor sees it, applies the same comfort rules as the Merge
+// watcher, and asks the hive's open AI model for ONE concrete improvement. It files that on the 🤖 Claude desk, where
+// Claude builds it, runs every check and ships it. The hive proposes; nothing changes on the site without the checks.
+export const IMPROVE = [
+  ['Home page', '/en/'], ['Music and songs', '/en/music/'], ['Videos', '/en/videos/'], ['Gallery', '/en/gallery/'], ['Blog and fan wall', '/en/news/'],
+  ['Games (D.O.M.\'s Climb, Riff Runner, Debt Blocks, library)', '/play/'], ['Today widget page', '/today/'], ['Press kit and legend of the day', '/en/press/'],
+  ['Shows', '/en/shows/'], ['Shop', '/en/shop/'], ['About the band', '/en/about/'], ['Newsletter', '/en/newsletter/'], ['Collaborate', '/en/collaborate/'],
+  ['Contact', '/en/contact/'], ['Links page', '/en/links/'], ['Clipper Studio tool', '/tools/clipper/'], ['Romanian home page', '/ro/'], ['Arabic home page (right-to-left)', '/ar/'],
+];
+const improver = async (env, origin) => {
+  if (!env.ASSETS) return { ok: true, summary: 'Skipped' };
+  const st = (await env.WALL.get('improver', 'json')) ?? { i: 0, log: [] };
+  const [name, page] = IMPROVE[st.i % IMPROVE.length];
+  let html = '';
+  try { const r = await env.ASSETS.fetch(new Request(new URL(page, origin))); if (!r.ok) { r.body?.cancel?.(); throw new Error(`answers ${r.status}`); } html = await r.text(); } catch (e) { return { ok: false, summary: `${name}: ${String(e?.message || e).slice(0, 80)}` }; }
+  const notes = qolRules(html, page);
+  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 1400);
+  const stats = `${Math.round(html.length / 1024)} KB HTML, ${(html.match(/<img\b/gi) ?? []).length} images, ${(html.match(/<button\b/gi) ?? []).length} buttons, ${(html.match(/<a\b/gi) ?? []).length} links`;
+  let idea = '';
+  if (env.AI) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+        { role: 'system', content: 'You improve one feature of a small independent Christian metal band website (Bleeding Debts 316, Romania, free site, phones first). Reply with ONE concrete improvement a developer can build in a day that makes this feature nicer for fans: clearer, faster, more fun, easier on a phone, or more accessible. One or two sentences, no praise, no generic advice. Never suggest tracking, ads, paid tools, fake engagement, automatic messages, or Spotify links.' },
+        { role: 'user', content: `Feature: ${name} (${page}). Page stats: ${stats}. Comfort findings: ${notes.join('; ') || 'none'}. What a visitor sees: ${text}` },
+      ], max_tokens: 140, temperature: 0.5 });
+      idea = String(out?.response ?? '').replace(/\s+/g, ' ').trim().slice(0, 400);
+    } catch { idea = ''; }
+  }
+  const job = [notes.length ? `Comfort: ${notes.join('; ')}.` : '', idea ? `Idea: ${idea}` : ''].filter(Boolean).join(' ');
+  if (job) {
+    try { const { deskAdd } = await import('./desk.js'); await deskAdd(env, `💡 Improver, ${name} (${page}): ${job} Check it fits the band and the rules, build it, run the checks, ship.`, 'improver', `improve-${st.i % IMPROVE.length}-${new Date().toISOString().slice(0, 7)}`); } catch { /* desk unavailable */ }
+  }
+  st.i = (st.i + 1) % IMPROVE.length; st.log = [...(st.log ?? []), { date: new Date().toISOString(), name, idea: idea.slice(0, 200), notes: notes.length }].slice(-30);
+  await env.WALL.put('improver', JSON.stringify(st));
+  return { ok: true, summary: job ? `${name}: idea filed on the Claude desk${idea ? ` (“${idea.slice(0, 90)}”)` : ''}` : `${name}: nothing to improve today`, next: IMPROVE[st.i][0] };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1106,7 +1154,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 2, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1125,7 +1173,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under

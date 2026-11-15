@@ -331,7 +331,7 @@ export const fans = async (request, env, pathname) => {
     // 🔭 Merge watcher on demand: check the release that is live right now (Claude calls this after each deploy)
     if (pathname === '/api/fans/admin/merge-watch') {
       const { mergeWatch } = await import('./bots.js');
-      return json(await mergeWatch(env, new URL(request.url).origin, { force: body.force === true }));
+      return json(await mergeWatch(env, new URL(request.url).origin, { force: body.force !== false }));
     }
     if (pathname === '/api/fans/admin/connect') {
       const { startConnect } = await import('./keys.js');

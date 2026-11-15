@@ -33,7 +33,7 @@ body.gold { background: radial-gradient(80% 50% at 50% 0%, rgb(255 209 102 / 0.3
 .keys { display: block; font-size: 0.8rem; opacity: 0.8; }
 .stage { position: relative; width: min(100%, 360px); }
 .stage.wide { width: min(100%, 640px); }
-canvas { display: block; width: 100%; height: auto; border-radius: 14px; background: #0a0a0d; border: 1px solid var(--b); touch-action: none; user-select: none; -webkit-user-select: none; }
+canvas[data-canvas] { display: block; width: 100%; height: auto; border-radius: 14px; background: #0a0a0d; border: 1px solid var(--b); touch-action: none; user-select: none; -webkit-user-select: none; }
 .overlay { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0.4rem; padding: 1rem; text-align: center; border-radius: 14px; background: rgb(0 0 0 / 0.6); }
 .overlay[hidden] { display: none; }
 .big { margin: 0; font-size: 1.6rem; font-weight: 900; letter-spacing: -0.01em; }
@@ -42,9 +42,28 @@ canvas { display: block; width: 100%; height: auto; border-radius: 14px; backgro
 .go:hover { filter: brightness(1.08); }
 .pad { display: flex; gap: 0.5rem; justify-content: center; width: min(100%, 640px); }
 .pad .sp { flex: 1; }
-.pad button { width: 66px; height: 56px; border: 1px solid var(--b); border-radius: 16px; background: var(--s1); font-size: 1.25rem; touch-action: none; -webkit-user-select: none; user-select: none; }
+.pad button { width: 72px; height: 64px; border: 1px solid var(--b); border-radius: 16px; background: var(--s1); font-size: 1.25rem; touch-action: none; -webkit-user-select: none; user-select: none; }
 .pad button.on { background: var(--s2); border-color: var(--red); }
-.pad .jump { width: 84px; background: var(--red2); border-color: var(--red2); color: #fff; }
+.pad .jump { width: 96px; border-radius: 999px; background: var(--red2); border-color: var(--red2); color: #fff; font-weight: 900; font-size: 1rem; letter-spacing: 0.04em; }
+.pad .jump.on { background: var(--red); transform: scale(0.96); }
+.dpad { display: flex; gap: 4px; padding: 4px; border-radius: 20px; background: var(--s1); border: 1px solid var(--b); touch-action: none; }
+.dpad button { border: 0; background: var(--s2); pointer-events: none; }
+.dpad button.on { background: var(--red2); color: #fff; }
+.pad button, .dpad { -webkit-tap-highlight-color: transparent; }
+.lineup { width: 150px; height: 60px; border: 0; background: none; border-radius: 0; image-rendering: pixelated; }
+.exit { position: fixed; top: max(0.5rem, env(safe-area-inset-top)); right: 0.5rem; z-index: 30; width: 44px; height: 44px; border-radius: 999px; border: 1px solid var(--b); background: rgb(0 0 0 / 0.7); font-size: 1.1rem; }
+.exit[hidden] { display: none; }
+/* phone play mode: while a game runs on a touch screen, only the game and its controls stay on screen */
+body.playing .top, body.playing .heroes, body.playing .tabs, body.playing .how, body.playing .scores { display: none; }
+body.playing .wrap { padding-top: max(0.5rem, env(safe-area-inset-top)); gap: 0.5rem; }
+body.playing .panel:not([hidden]) { min-height: calc(100dvh - 1rem); align-content: center; }
+body.playing canvas[data-canvas] { max-height: calc(100dvh - 7.5rem); object-fit: contain; }
+@media (orientation: landscape) and (pointer: coarse) {
+  body.playing .stage, body.playing .stage.wide { width: 100%; }
+  body.playing canvas[data-canvas] { max-height: calc(100dvh - 1rem); }
+  body.playing .pad { position: fixed; left: 0; right: 0; bottom: max(0.5rem, env(safe-area-inset-bottom)); width: auto; padding: 0 max(0.75rem, env(safe-area-inset-left)); pointer-events: none; z-index: 20; }
+  body.playing .pad > * { pointer-events: auto; opacity: 0.8; }
+}
 @media (hover: hover) and (pointer: fine) { .pad { display: none; } }
 .lib-head { justify-self: stretch; display: flex; gap: 0.75rem; align-items: center; }
 .lib-name { margin: 0; font-weight: 900; font-size: 1.15rem; }
