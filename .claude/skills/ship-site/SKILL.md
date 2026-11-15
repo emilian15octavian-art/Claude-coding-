@@ -18,3 +18,7 @@ description: Check, commit and push a change to the live Bleeding Debts 316 site
 What the checks are (all open source): ESLint (`check:lint`, undefined names and dead code), fast-check (`check:fuzz`, thousands of random inputs; add a property when you add logic with numbers, times or limits), Playwright against the real worker (`check:admin`, logs in and uses the admin page; add a step when you add an admin feature), plus html-validate, axe, cspell and the worker simulation. If the push is rejected, another session pushed first: `git fetch gitlab main && git rebase gitlab/main`, run the checks again, push.
 
 Work that was done in the old GitHub copy is not live. Bring it over with `git fetch https://github.com/<owner>/<repo>.git main:refs/remotes/gh/main`, then check out only the files of that change, and check that the live side did not change the same files since.
+
+## Always check every feature (the band's standing rule)
+Every release, no exceptions: `npm run check` (all 22 checks, including every game, the Today widget with compass and altitude, the fan pass and survey, Mr. D.O.M., the admin page) + `npm run hive:sim` before the push; after the deploy, the live 🔭 Merge watcher and `node scripts/tools/live-audit.mjs`. When something breaks for the band on their phone (like the compass once did), first add a check that catches it, then fix it, so it can never come back unnoticed.
+
