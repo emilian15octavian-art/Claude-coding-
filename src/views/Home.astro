@@ -5,7 +5,6 @@ import Base from '../layouts/Base.astro';
 import SongList from '../components/SongList.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
-import logoSvg from '../assets/logo.svg?raw';
 import hero from '../assets/images/hero.jpg';
 import loop0 from '../assets/images/hero-loop/loop-0.jpg';
 import loop1 from '../assets/images/hero-loop/loop-1.jpg';
@@ -43,7 +42,6 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   const img = await getImage({ src, format: 'webp', widths: [720, 1280, 1600], width: 1600, quality: 70 });
   return { src: img.src, srcset: img.srcSet.attribute };
 }));
-const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false" width="1224" height="616" class="hero-logo ltr" ');
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot}>
   <div class="ambient" aria-hidden="true" data-ambient></div>
@@ -54,7 +52,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
     <div class="hero-loop" aria-hidden="true" data-hero-loop={JSON.stringify(loopImgs)}></div>
     <div class="hero-glow" aria-hidden="true">{loopImgs.map((_, i) => <div class={`g g${i + 1}`}></div>)}</div>
     <div class="container hero-inner">
-      <h1 id="hero-title" class="logo-wrap"><Fragment set:html={logo} /><span class="logo-shine" aria-hidden="true"></span><span class="visually-hidden">Bleeding Debts 316</span></h1>
+      <h1 id="hero-title" class="logo-wrap"><svg class="hero-logo ltr" viewBox="0 0 1224 616" width="1224" height="616" aria-hidden="true" focusable="false"><use href="/logo.svg#logo" /></svg><span class="logo-shine" aria-hidden="true"></span><span class="visually-hidden">Bleeding Debts 316</span></h1>
       <p class="tagline">{pick(lang, band.tagline)}</p>
       <p class="intro">{pick(lang, band.shortBio)}</p>
       <div class="btn-row">
