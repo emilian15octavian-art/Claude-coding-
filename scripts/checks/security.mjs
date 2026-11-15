@@ -29,6 +29,10 @@ else {
   if (/script-src[^;]*'unsafe-(inline|eval)'/.test(csp)) r.error("CSP allows 'unsafe-inline' or 'unsafe-eval' scripts", 'Inline scripts are allowed by hash automatically; remove the unsafe keyword.');
   for (const line of h.split('\n')) if (line.length > 2000) r.error(`_headers has a line of ${line.length} characters (Cloudflare limit is 2000)`);
   if (!/^\/\*$/m.test(h)) r.error('_headers has no rule for /*');
+  // the Today widget's compass needs the motion sensors for the site's own pages (and nothing else may get them)
+  const pp = h.match(/Permissions-Policy: (.+)/)?.[1] ?? '';
+  for (const s of ['accelerometer', 'gyroscope', 'magnetometer']) if (!new RegExp(`${s}=\\(self\\)`).test(pp)) r.error(`Permissions-Policy blocks ${s}: the compass on /today/ cannot work`, `Set ${s}=(self) in public/_headers.`);
+  for (const s of ['camera', 'microphone', 'payment']) if (!new RegExp(`${s}=\\(\\)`).test(pp)) r.error(`Permissions-Policy should keep ${s} switched off`, `Set ${s}=() in public/_headers.`);
 }
 if (!fs.existsSync(path.join(dist, '.well-known/security.txt'))) r.error('/.well-known/security.txt is missing');
 

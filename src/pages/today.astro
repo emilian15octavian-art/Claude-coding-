@@ -140,19 +140,30 @@ const latest = releases[0] ? { title: releases[0].data.title, href: `/en/music/$
   // compass: the phone's own sensor (iPhone asks permission once); a better altitude from GPS when allowed
   const needle = q('[data-needle]'), headEl = q('[data-heading]'), startBtn = q<HTMLButtonElement>('[data-compass-start]');
   const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-  let last = -1;
+  let last = -1, gotAbsolute = false, relativeOnly = false;
+  // true north first: iPhone's webkitCompassHeading, Android's absolute sensor; relative readings only as a fallback
   const onOrient = (e: DeviceOrientationEvent & { webkitCompassHeading?: number }) => {
-    const h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : e.alpha != null ? 360 - e.alpha : null;
-    if (h == null) return; const r = Math.round(h); if (r === last) return; last = r;
-    needle.style.transform = `rotate(${-r}deg)`; headEl.textContent = `${r}° ${DIRS[Math.round(r / 45) % 8]}`;
+    let h: number | null = null;
+    if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) { h = e.webkitCompassHeading; gotAbsolute = true; }
+    else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) { h = 360 - e.alpha; gotAbsolute = true; }
+    else if (e.alpha != null && !gotAbsolute) { h = 360 - e.alpha; relativeOnly = true; }
+    if (h == null) return;
+    h = (h + ((screen.orientation as ScreenOrientation | undefined)?.angle ?? 0) + 360) % 360; // phone held sideways
+    const r = Math.round(h); if (r === last) return; last = r;
+    needle.style.transform = `rotate(${-r}deg)`;
+    headEl.textContent = `${r}° ${DIRS[Math.round(r / 45) % 8]}${relativeOnly && !gotAbsolute ? ' (approximate: this browser gives no true north)' : ''}`;
   };
   const DOE = (window as any).DeviceOrientationEvent;
   if (!DOE) { headEl.textContent = 'No compass on this device'; startBtn.hidden = true; }
+  if (!window.isSecureContext) { headEl.textContent = 'The compass needs the secure (https) site'; startBtn.hidden = true; }
   startBtn.addEventListener('click', async () => {
-    try { if (typeof DOE.requestPermission === 'function' && (await DOE.requestPermission()) !== 'granted') { headEl.textContent = 'Compass not allowed'; return; } } catch { /* */ }
+    removeEventListener('deviceorientationabsolute' as any, onOrient as any); removeEventListener('deviceorientation', onOrient as any);
+    let denied = false; // iPhone (and newer Chrome) ask first; keep listening anyway, some browsers still send readings
+    try { if (typeof DOE.requestPermission === 'function') denied = (await DOE.requestPermission()) !== 'granted'; } catch { /* */ }
+    if (denied) setTimeout(() => { if (last < 0) { headEl.textContent = 'Motion sensors are blocked: allow them for this site in your browser settings (Site settings → Motion sensors), then try again.'; startBtn.hidden = false; startBtn.textContent = 'Try again'; } }, 1500);
     addEventListener('deviceorientationabsolute' as any, onOrient as any); addEventListener('deviceorientation', onOrient as any);
     startBtn.hidden = true; headEl.textContent = 'Move your phone in a figure 8';
-    setTimeout(() => { if (last < 0) headEl.textContent = 'No compass sensor found'; }, 4000);
+    setTimeout(() => { if (last < 0) { headEl.textContent = 'No compass reading yet: this phone or browser may not share its compass. Try Chrome or Safari.'; startBtn.hidden = false; startBtn.textContent = 'Try again'; } }, 4000);
     navigator.geolocation?.getCurrentPosition((p) => { if (p.coords.altitude != null) q('[data-alt]').textContent = `⛰️ ${Math.round(p.coords.altitude)} m altitude (GPS)`; }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 6e5 });
   });
   // What's new: NEW badges for things that appeared since your last look; optional alerts while open

@@ -107,6 +107,15 @@ try {
     ok(await p.evaluate(() => !!window.FanPass.data().badges.voice), `@${w}: answering the survey does not give the Fan voice badge`);
     const piecesAfter = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('bd316play:library') || 'null'); return d ? d.photos.reduce((s, x) => s + x.platform + x.runner + x.blocks, 0) : 0; });
     ok(piecesAfter === piecesBefore + 1, `@${w}: the survey bonus puzzle piece was not added (${piecesBefore} → ${piecesAfter})`);
+    // Today widget: the compass turns with the phone's sensor (simulated), weather shows altitude
+    await p.route('**/api/weather', (q) => q.fulfill({ json: { weather: { temp: 7, kind: 'clear', city: 'Cluj', elev: 412 } } }));
+    await p.context().grantPermissions(['accelerometer', 'gyroscope', 'magnetometer']).catch(() => {}); // as a phone allows by default
+    await p.goto('http://localhost:4440/today/', { waitUntil: 'networkidle' });
+    ok(/412 m/.test(await p.locator('[data-alt]').innerText()), `@${w}: the Today widget does not show the altitude`);
+    await p.click('[data-compass-start]'); await p.waitForTimeout(300);
+    await p.evaluate(() => { const e = new Event('deviceorientationabsolute'); Object.assign(e, { alpha: 90, beta: 0, gamma: 0, absolute: true }); window.dispatchEvent(e); });
+    await p.waitForTimeout(100);
+    ok(/270° W/.test(await p.locator('[data-heading]').innerText()), `@${w}: the compass does not follow the sensor (${await p.locator('[data-heading]').innerText()})`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(over <= 1, `@${w}: the games page scrolls sideways`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');
