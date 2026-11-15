@@ -328,6 +328,11 @@ export const fans = async (request, env, pathname) => {
       } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
       return json({ jobs: await deskList(env) });
     }
+    // 🔭 Merge watcher on demand: check the release that is live right now (Claude calls this after each deploy)
+    if (pathname === '/api/fans/admin/merge-watch') {
+      const { mergeWatch } = await import('./bots.js');
+      return json(await mergeWatch(env, new URL(request.url).origin, { force: body.force === true }));
+    }
     if (pathname === '/api/fans/admin/connect') {
       const { startConnect } = await import('./keys.js');
       try { return json({ url: await startConnect(env, new URL(request.url).origin, String(body.platform || '')) }); } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }

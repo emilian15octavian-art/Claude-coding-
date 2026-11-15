@@ -211,6 +211,18 @@ await t('purifier', async () => {
   ok((await e.WALL.get('founders', 'json')).length === 1, 'The Purifier touched the founders');
 });
 
+await t('merge watcher', async () => {
+  const { mergeWatch, qolRules } = await import(path.join(root, 'worker/bots.js'));
+  const e = env();
+  const first = await mergeWatch(e, 'https://claude-coding.bleedingdebts316.workers.dev');
+  ok(first.ok, `The merge watcher finds problems in the built site: ${(first.problems || []).join('; ')}`);
+  ok(/checked/.test(first.summary), `The merge watcher did not check the new release: ${first.summary}`);
+  const again = await mergeWatch(e, 'https://claude-coding.bleedingdebts316.workers.dev');
+  ok(/No new release/.test(again.summary), 'The merge watcher re-checks the same release every shift');
+  const notes = qolRules('<html><head><title>x</title></head><body><img src="a.png"><button></button><i id="d"></i><b id="d"></b></body></html>', '/t/');
+  ok(notes.length >= 4, `The comfort rules miss obvious problems (found ${notes.length}: ${notes.join('; ')})`);
+});
+
 await t('hive jobs', async () => {
   const e = env();
   await F(e, '/api/fans/admin/hive', 'POST', JSON.stringify({ add: 'Write one caption for the launch', lang: 'en' }), admin);

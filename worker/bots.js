@@ -483,6 +483,75 @@ const tester = async (env, origin, deps) => {
   return { ok: !fails.length, summary: fails.length ? `Not working: ${fails.join(', ')}. Filed on the 🤖 Claude desk.` : 'All live features answered correctly (fan wall, news, videos, launch, founders, milestones, share pages, QR, admin lock, admin page, Clipper files, AI switchboard, Claude desk, version stamp)' };
 };
 
+// 🔭 Merge watcher (every shift): notices when a new version goes live (version.json changes) and checks that
+// release right away: every page answers, every script, style and image it links to is really deployed, the game
+// scoreboards answer, and the pages pass quick comfort and accessibility rules taken from open-source checkers
+// (axe-core and html-validate: images need alt text, buttons need a name, pages need a language, title and viewport,
+// no oversized pages). Problems go to the 🤖 Claude desk; the hive's open AI model adds up to 3 quality-of-life ideas.
+export const MERGE_PAGES = ['/', '/en/', '/ro/', '/en/music/', '/en/news/', '/en/press/', '/en/gallery/', '/play/', '/today/', '/tools/clipper/', '/admin/'];
+export const qolRules = (html, page) => {
+  const out = [];
+  const tags = (re) => html.match(re) ?? [];
+  if (!/<html[^>]*\slang="[a-z]/i.test(html)) out.push(`${page}: no page language (lang)`);
+  if (!/<title>[^<]{3,}<\/title>/i.test(html)) out.push(`${page}: no title`);
+  if (!/name="viewport"/i.test(html)) out.push(`${page}: no phone viewport`);
+  const noAlt = tags(/<img\b[^>]*>/gi).filter((t) => !/\salt(=|[\s/>])/i.test(t)).length; // a bare alt means decorative: fine
+  if (noAlt) out.push(`${page}: ${noAlt} image(s) without alt text`);
+  const noName = tags(/<button\b[^>]*>\s*<\/button>/gi).filter((t) => !/aria-label(ledby)?=|\sdata-[a-z-]+/i.test(t)).length; // data-* buttons get their text from the page script
+  if (noName) out.push(`${page}: ${noName} empty button(s) without a name`);
+  const kb = Math.round(html.length / 1024);
+  if (kb > 400) out.push(`${page}: page HTML is heavy (${kb} KB)`);
+  const ids = tags(/\sid="([^"]+)"/g).map((t) => t.slice(5, -1)); const dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+  if (dup.length) out.push(`${page}: duplicate id(s) ${[...new Set(dup)].slice(0, 3).join(', ')}`);
+  return out;
+};
+export const mergeWatch = async (env, origin, { force = false } = {}) => {
+  if (!env.ASSETS) return { ok: true, summary: 'Skipped' };
+  const asset = (p) => env.ASSETS.fetch(new Request(new URL(p, origin)));
+  const ver = await asset('/version.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!ver?.commit) return { ok: false, summary: 'version.json is missing from the deployed site' };
+  const seen = (await env.WALL.get('mergewatch', 'json')) ?? {};
+  if (seen.commit === ver.commit && !force) return { ok: seen.ok !== false, summary: `No new release since ${ver.short}${seen.summary ? ` · ${seen.summary}` : ''}`, ideas: seen.ideas };
+  const problems = [], comfort = [], checked = new Set();
+  for (const page of MERGE_PAGES) {
+    let html = '';
+    try { const r = await asset(page); if (!r.ok) { problems.push(`${page} answers ${r.status}`); continue; } html = await r.text(); } catch (e) { problems.push(`${page}: ${String(e?.message || e).slice(0, 60)}`); continue; }
+    comfort.push(...qolRules(html, page));
+    // every same-site file the page links to is deployed
+    const base = new URL(page, origin);
+    const refs = [...html.matchAll(/\s(?:src|href)="([^"#]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|mailto:|tel:|data:|\/\/|javascript:)/i.test(u) && /\.(m?js|css|svg|png|jpe?g|webp|avif|woff2|json|webmanifest|zip|gz|wasm)(\?|$)/i.test(u));
+    for (const ref of refs) {
+      const u = new URL(ref, base); u.search = ''; if (checked.has(u.pathname)) continue; checked.add(u.pathname);
+      if (checked.size > 160) break;
+      try { const r = await asset(u.pathname); if (!r.ok) problems.push(`${page} links to a missing file ${u.pathname} (${r.status})`); } catch { problems.push(`${page}: could not load ${u.pathname}`); }
+    }
+  }
+  try {
+    const { games, GAMES } = await import('./games.js');
+    for (const g of Object.keys(GAMES)) { const r = await games(new Request(`${origin}/api/games?game=${g}`), env); if (!r.ok) problems.push(`scoreboard for ${g} answers ${r.status}`); }
+  } catch (e) { problems.push(`scoreboards: ${String(e?.message || e).slice(0, 60)}`); }
+  // quality-of-life ideas from the hive's open model (Workers AI), based on what changed and what the rules found
+  let ideas = [];
+  try {
+    const ask = async (ai) => ai.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+      { role: 'system', content: 'You review a small band website after each release. Give at most 3 short, concrete quality-of-life improvements for fans (speed, clarity, phone comfort, accessibility), one per line, starting with "- ". No praise, no generic advice, never suggest tracking, fake engagement or paid tools.' },
+      { role: 'user', content: `Release: ${ver.subject || ver.short}. Comfort findings: ${comfort.slice(0, 12).join('; ') || 'none'}. Problems: ${problems.slice(0, 8).join('; ') || 'none'}.` },
+    ], max_tokens: 180, temperature: 0.4 });
+    const out = env.AI ? await ask(env.AI) : null; // env.AI is already the hive's switchboard here
+    ideas = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*•\d.\s]+/, '').trim()).filter((l) => l.length > 8).slice(0, 3);
+  } catch { ideas = []; }
+  const ok = !problems.length;
+  const summary = ok ? `Release ${ver.short} checked: ${MERGE_PAGES.length} pages and ${checked.size} files OK${comfort.length ? `, ${comfort.length} comfort note(s)` : ''}` : `Release ${ver.short}: ${problems.length} problem(s), filed on the Claude desk`;
+  if (!ok || comfort.length) {
+    try {
+      const { deskAdd } = await import('./desk.js');
+      await deskAdd(env, `🔭 Merge watcher, release ${ver.short}${ver.subject ? ` ("${ver.subject.slice(0, 90)}")` : ''}.${problems.length ? ` Problems: ${problems.slice(0, 10).join('; ')}.` : ''}${comfort.length ? ` Comfort/accessibility: ${comfort.slice(0, 10).join('; ')}.` : ''}${ideas.length ? ` Ideas: ${ideas.join(' | ')}` : ''} Reproduce, fix and ship.`, 'merge watcher', `merge-${ver.short}`);
+    } catch { /* desk unavailable: the summary still shows on the admin page */ }
+  }
+  await env.WALL.put('mergewatch', JSON.stringify({ commit: ver.commit, ok, summary, ideas, problems, comfort, date: new Date().toISOString() }));
+  return { ok, summary, problems, comfort, ideas };
+};
+
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
 // Collaborate messages marked replied over 30 days ago (privacy promise), a launch that ended over 30 days ago,
 // reaction counters of deleted posts, old bot-report history. Never touches posts, founders or photos.
@@ -1037,7 +1106,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 2, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1056,7 +1125,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under

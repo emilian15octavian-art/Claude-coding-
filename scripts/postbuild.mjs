@@ -145,7 +145,8 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
 {
   let commit = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || '';
   if (!commit) { try { commit = (await import('node:child_process')).execSync('git rev-parse HEAD', { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { commit = ''; } }
-  fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ commit: commit.slice(0, 40), short: commit.slice(0, 7), built: new Date().toISOString() }));
+  let subject = ''; try { subject = (await import('node:child_process')).execSync('git log -1 --format=%s', { cwd: process.cwd(), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().slice(0, 200); } catch { subject = ''; }
+  fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ commit: commit.slice(0, 40), short: commit.slice(0, 7), subject, built: new Date().toISOString() }));
 }
 
 console.log(`postbuild: ${htmlFiles.length} HTML files, ${scriptHashes.size} inline script(s), ${styleHashes.size} inline style(s), CSP ${csp.length} chars`);
