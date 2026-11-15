@@ -634,7 +634,7 @@
 
   // ---------- phone play mode: the game fills the screen while it runs ----------
   function setPlaying(on) {
-    if (!matchMedia('(pointer: coarse)').matches) return;
+    if (!matchMedia('(pointer: coarse)').matches) { if (on) requestAnimationFrame(() => document.querySelector('.panel:not([hidden]) .stage')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; } // desktop: bring the game into view
     document.body.classList.toggle('playing', on); $('[data-exit]').hidden = !on;
     if (on) requestAnimationFrame(() => scrollTo({ top: 0, behavior: 'instant' }));
   }

@@ -90,9 +90,11 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   </nav>
 
   <section id="newsletter" class="container nl-top" aria-labelledby="nl-title">
-    <h2 id="nl-title">✉️ {t(lang, 'home.newsletterTitle')}</h2>
-    <p class="muted">{t(lang, 'home.newsletterText')}</p>
-    <NewsletterForm lang={lang} id="home-nl" compact />
+    <details class="nl-fold">
+      <summary><span id="nl-title" class="nl-sum">✉️ {t(lang, 'home.newsletterTitle')}</span><span class="nl-join">{t(lang, 'home.newsletterShort')} →</span></summary>
+      <p class="muted">{t(lang, 'home.newsletterText')}</p>
+      <NewsletterForm lang={lang} id="home-nl" compact />
+    </details>
   </section>
 
   <section id="faith" class="section container faith" aria-labelledby="faith-title">
@@ -157,7 +159,20 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
 
 </Base>
 
+<script>
+  // links to #newsletter (drawer tile, games, Mr. D.O.M.) open the folded form
+  const openNl = () => { if (location.hash === '#newsletter') { const d = document.querySelector<HTMLDetailsElement>('.nl-fold'); if (d) { d.open = true; d.querySelector<HTMLInputElement>('input[type="email"]')?.focus({ preventScroll: true }); } } };
+  openNl(); addEventListener('hashchange', openNl);
+</script>
+
 <style>
+  /* slim home: the newsletter opens on tap, the support group shows only what you act on */
+  .nl-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-block-size: 56px; padding: 0.4rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; list-style: none; }
+  .nl-fold > summary::-webkit-details-marker { display: none; }
+  .nl-sum { font-weight: 900; font-size: var(--step-1); }
+  .nl-join { flex: none; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 800; font-size: var(--step--1); }
+  .nl-fold[open] > summary { margin-block-end: var(--space-s); }
+  .support-group :global(.support-text), .support-group :global(.support-secure), .support-group :global(.community-headline) { display: none; }
   .arrow-link { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 44px; }
   .story { display: grid; gap: var(--space-s); }
   .story-points { list-style: none; padding: 0; display: grid; gap: var(--space-2xs); font-size: var(--step-1); font-weight: 700; }
