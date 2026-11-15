@@ -68,7 +68,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
   <button type="button" class="drawer-tab" popovertarget="explore" aria-controls="explore" data-drawer-tab>
-    <span aria-hidden="true">✦</span><span class="drawer-tab-text">{t(lang, 'home.explore')}</span><span class="tab-dot" hidden></span>
+    <span aria-hidden="true">✦</span><span class="visually-hidden">{t(lang, 'home.explore')}</span><span class="tab-dot" hidden></span>
   </button>
   <nav id="explore" popover class="hub drawer" aria-label={t(lang, 'home.explore')} data-drawer>
     <div class="drawer-head"><p class="drawer-title">✦ {t(lang, 'home.explore')}</p>
@@ -78,7 +78,8 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
       {videos.length > 0 && <li><a class="tile" href="#videos" data-new-date={videos[0]?.data.date}><span class="ti" aria-hidden="true">🎬</span><span class="tl">{t(lang, 'pages.videos.nav')}</span><span class="th ltr">{videos.length} ▶</span><span class="new" hidden>{t(lang, 'home.new')}</span></a></li>}
       {gallery.length > 0 && <li><a class="tile" href={path('gallery', lang)}><span class="ti" aria-hidden="true">📷</span><span class="tl">{t(lang, 'pages.gallery.nav')}</span><span class="th ltr">{gallery.length}</span></a></li>}
       <li><a class="tile" href={path('shows', lang)}><span class="ti" aria-hidden="true">🎟️</span><span class="tl">{t(lang, 'pages.shows.nav')}</span>{next && <span class="th">{formatDate(lang, next.data.start.slice(0, 10))}</span>}</a></li>
-            <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
+            <li><a class="tile" href="/play/"><span class="ti" aria-hidden="true">🎮</span><span class="tl">{t(lang, 'home.play')}</span><span class="th">🏆</span></a></li>
+      <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
       <li><button type="button" class="tile" data-open-dom aria-controls="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
       <li><a class="tile" href="#faith"><span class="ti" aria-hidden="true">☦️</span><span class="tl">{t(lang, 'faith.verse')}</span></a></li>
       <li><a class="tile" href={path('news', lang)}><span class="ti" aria-hidden="true">📝</span><span class="tl">{t(lang, 'pages.news.nav')}</span></a></li>
@@ -262,9 +263,9 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
   .social-card { display: inline-flex; align-items: center; gap: 0.6rem; min-block-size: 56px; padding: 0.6rem 1.1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 800; text-decoration: none; &:hover { border-color: var(--primary); } }
   /* ---- Explore drawer ---- */
   .drawer-tab { position: fixed; z-index: 45; inset-inline-start: 0; inset-block-start: 50%; translate: 0 -50%; touch-action: none;
-    display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.55rem 0.5rem; min-inline-size: 44px; min-block-size: 44px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; inline-size: 44px; block-size: 44px; font-size: 1.1rem;
     border: 1px solid var(--border); border-inline-start: 0; border-radius: 0 0.9rem 0.9rem 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(8px); color: var(--text); font: inherit; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; cursor: grab;
+    backdrop-filter: blur(8px); color: var(--text); font-family: inherit; font-weight: 800; text-transform: uppercase; cursor: grab;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
   :global([dir='rtl']) .drawer-tab { border-radius: 0.9rem 0 0 0.9rem; border-inline-start: 1px solid var(--border); border-inline-end: 0; }
   .drawer-tab:hover, .drawer-tab:focus-visible { border-color: var(--primary); }

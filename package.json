@@ -39,6 +39,7 @@
     "check:admin": "node --no-warnings scripts/checks/admin.mjs",
     "check:music": "node scripts/checks/music.mjs",
     "check:dom": "node scripts/checks/dom.mjs",
+    "check:play": "node --no-warnings scripts/checks/play.mjs",
     "check:runtime": "node --no-warnings scripts/checks/runtime.mjs",
     "test:clipper": "node scripts/tools/clipper-e2e.mjs"
   },

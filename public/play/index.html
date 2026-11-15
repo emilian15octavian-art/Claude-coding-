@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<title>Play — Bleeding Debts 316</title>
+<meta name="description" content="Mini-games from Bleeding Debts 316: Riff Runner, Debt Blocks and the Piece by Piece photo puzzle. Weekly leaderboards and wallpapers to win.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="play.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/" aria-label="Bleeding Debts 316 home">← bd316</a>
+  <h1>🎮 Play</h1>
+  <span class="pieces" title="Puzzle pieces you have won">🧩 <b data-pieces>0</b></span>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist" aria-label="Games">
+    <button type="button" role="tab" aria-selected="true" aria-controls="g-runner" id="t-runner" data-tab="runner">🏃 Riff Runner</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-blocks" id="t-blocks" data-tab="blocks">🧱 Debt Blocks</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-puzzle" id="t-puzzle" data-tab="puzzle">🧩 Piece by Piece</button>
+  </nav>
+
+  <section id="g-runner" role="tabpanel" aria-labelledby="t-runner" class="panel" data-game="runner">
+    <p class="how">Switch lanes and jump over the debts. Catch the notes. It gets faster. <span class="keys">Swipe ← → ↑ · or arrow keys / A D W · Space to jump</span></p>
+    <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Runner game"></canvas>
+      <div class="overlay" data-overlay><p class="big">Riff Runner</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Jump">▲</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
+  </section>
+
+  <section id="g-blocks" role="tabpanel" aria-labelledby="t-blocks" class="panel" data-game="blocks" hidden>
+    <p class="how">Fill whole rows to clear them. Every 8 rows is a new level, and faster. <span class="keys">Swipe ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
+    <div class="stage"><canvas width="300" height="560" data-canvas role="img" aria-label="Debt Blocks game"></canvas>
+      <div class="overlay" data-overlay><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
+    <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Turn">⟳</button><button type="button" data-k="down" aria-label="Drop">▼</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
+  </section>
+
+  <section id="g-puzzle" role="tabpanel" aria-labelledby="t-puzzle" class="panel" data-game="puzzle" hidden>
+    <p class="how">Tap two tiles to swap them until the photo is whole. Fewer moves and less time = more points. Every <b>1,000 points</b> in Riff Runner or Debt Blocks wins a piece; collect a photo's pieces to unlock it at full size as your wallpaper.</p>
+    <div class="levels" role="group" aria-label="Difficulty"><button type="button" data-size="3" aria-pressed="true">Easy 3×3</button><button type="button" data-size="4" aria-pressed="false">Medium 4×4</button><button type="button" data-size="5" aria-pressed="false">Hard 5×5</button></div>
+    <div class="board" data-board role="group" aria-label="Puzzle"></div>
+    <p class="stat" data-stat></p>
+    <h2 class="sub">Your collection</h2>
+    <div class="collection" data-collection></div>
+  </section>
+
+  <section class="scores" aria-labelledby="sb-title">
+    <h2 id="sb-title">🏆 Leaderboard <span data-sb-game></span></h2>
+    <div class="sb-tabs" role="group"><button type="button" data-sb="week" aria-pressed="true">This week</button><button type="button" data-sb="all" aria-pressed="false">All time</button></div>
+    <ol class="sb" data-sb-list><li class="muted">Loading…</li></ol>
+    <p class="muted small">Top of the week gets a shout-out from the band. Prizes are digital: wallpapers you unlock here and your name on the board. Names are checked for bad words.</p>
+  </section>
+
+  <dialog class="end" data-end>
+    <form method="dialog" class="end-in">
+      <p class="big" data-end-title>Game over</p>
+      <p class="end-score"><b data-end-score>0</b> points <span data-end-best></span></p>
+      <p data-end-piece class="piece-won" hidden>🧩 You won a puzzle piece!</p>
+      <label class="nm">Your name for the leaderboard<input type="text" data-name maxlength="18" autocomplete="nickname" placeholder="e.g. RiffMonkey"></label>
+      <p class="msg" data-end-msg role="status"></p>
+      <div class="row"><button type="button" class="go" data-submit>🏆 Save score</button><button type="button" data-again>↻ Again</button><button type="submit" value="close">Close</button></div>
+    </form>
+  </dialog>
+</main>
+<script src="games.js"></script>
+</body>
+</html>
