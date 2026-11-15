@@ -93,6 +93,12 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
     html = html.replace(/(src=")(vendor\/util\.js|vendor\/ffmpeg\.js|build\.js|fast\.js|clipper\.js)(")/g, `$1$2?v=${v}$3`);
     fs.writeFileSync(clip, html);
   }
+  // and the fan pass page
+  const fanp = path.join(dist, 'fan/index.html');
+  if (fs.existsSync(fanp)) {
+    const v = crypto.createHash('sha256').update(String(Date.now())).digest('hex').slice(0, 8);
+    fs.writeFileSync(fanp, fs.readFileSync(fanp, 'utf8').replace(/((?:src|href)=")(fanpass\.js|fan\.js|fan\.css)(")/g, `$1$2?v=${v}$3`));
+  }
   // same for the games page
   const play = path.join(dist, 'play/index.html');
   if (fs.existsSync(play)) {

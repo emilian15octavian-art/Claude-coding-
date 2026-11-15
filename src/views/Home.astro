@@ -80,6 +80,7 @@ const logo = logoSvg.replace('<svg ', '<svg aria-hidden="true" focusable="false"
       {gallery.length > 0 && <li><a class="tile" href={path('gallery', lang)}><span class="ti" aria-hidden="true">📷</span><span class="tl">{t(lang, 'pages.gallery.nav')}</span><span class="th ltr">{gallery.length}</span></a></li>}
       <li><a class="tile" href={path('shows', lang)}><span class="ti" aria-hidden="true">🎟️</span><span class="tl">{t(lang, 'pages.shows.nav')}</span>{next && <span class="th">{formatDate(lang, next.data.start.slice(0, 10))}</span>}</a></li>
             <li><a class="tile" href="/play/"><span class="ti" aria-hidden="true">🎮</span><span class="tl">{t(lang, 'home.play')}</span><span class="th">🏆</span></a></li>
+      <li><a class="tile" href="/fan/"><span class="ti" aria-hidden="true">🏅</span><span class="tl">{t(lang, 'home.fanPass')}</span><span class="th">🗳️</span></a></li>
       <li><a class="tile" href="#newsletter"><span class="ti" aria-hidden="true">✉️</span><span class="tl">{t(lang, 'home.newsletterShort')}</span></a></li>
       <li><button type="button" class="tile" data-open-dom aria-controls="dom-panel"><span class="ti" aria-hidden="true">🐒</span><span class="tl">{t(lang, 'dom.open')}</span></button></li>
       <li><a class="tile" href="#faith"><span class="ti" aria-hidden="true">☦️</span><span class="tl">{t(lang, 'faith.verse')}</span></a></li>

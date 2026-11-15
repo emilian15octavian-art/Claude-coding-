@@ -181,6 +181,7 @@ export const FEATURES = [
   'Play: three free mini-games with D.I.P., RUSH and Mr. D.O.M., 8-bit music, a weekly leaderboard and band wallpapers to win',
   'Today: a calm clock, weather and verse-of-the-day screen (long-press the app icon)',
   'The press kit: everything in one download, plus a made-up legend of the day',
+  'The fan pass: badges, a fan level and a visit streak, plus a 1-minute survey that tells the band what you want next (and wins a bonus puzzle piece)',
   'Mr. D.O.M., the band\'s monkey assistant: ask him anything about the band, in 8 languages',
   'Mr. D.O.M.\'s doom forecast: your local weather with an end-of-the-world joke',
   'Faith & freedom: a daily Bible verse and a daily thought from great thinkers',
@@ -598,6 +599,35 @@ const improver = async (env, origin) => {
   st.i = (st.i + 1) % IMPROVE.length; st.log = [...(st.log ?? []), { date: new Date().toISOString(), name, idea: idea.slice(0, 200), notes: notes.length }].slice(-30);
   await env.WALL.put('improver', JSON.stringify(st));
   return { ok: true, summary: job ? `${name}: idea filed on the Claude desk${idea ? ` (“${idea.slice(0, 90)}”)` : ''}` : `${name}: nothing to improve today`, next: IMPROVE[st.i][0] };
+};
+
+// 🎧 Listener (weekly): reads the new fan-survey answers, counts the votes (favourite song, what fans want more of,
+// where they found the band) and asks the hive's open AI to group the fans' free-text ideas into a few clear wishes.
+// The report shows on the admin page; when fans asked for something new it goes on the 🤖 Claude desk as well.
+const listener = async (env) => {
+  const { surveyRows, tally } = await import('./survey.js');
+  const last = (await env.WALL.get('survey-report', 'json')) ?? { since: 0 };
+  const rows = await surveyRows(env, last.since ?? 0);
+  if (!rows.length) return { ok: true, summary: `No new survey answers${last.total ? ` (${last.total} so far)` : ''}` };
+  const all = tally(await surveyRows(env)), fresh = tally(rows);
+  const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} (${v})`).join(', ') || 'none';
+  const ideas = rows.map((r) => r.idea).filter(Boolean).slice(0, 40);
+  let wishes = '';
+  if (ideas.length && env.AI) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+        { role: 'system', content: 'You read anonymous ideas fans of a small Christian metal band left in a survey. Group them into at most 4 short, concrete wishes, one per line starting with "- ", most requested first. Ignore anything rude, off-topic or asking for personal data. Do not invent wishes that are not there.' },
+        { role: 'user', content: ideas.map((x) => `* ${x}`).join('\n') },
+      ], max_tokens: 200, temperature: 0.3 });
+      wishes = String(out?.response ?? '').trim().slice(0, 800);
+    } catch { wishes = ''; }
+  }
+  const report = { since: Math.max(...rows.map((r) => r.created)), date: new Date().toISOString(), total: all.total, newAnswers: rows.length, topSongs: top(all.song), wantMore: top(all.more), foundVia: top(all.found), wishes, newIdeas: ideas.length };
+  await env.WALL.put('survey-report', JSON.stringify(report));
+  if (ideas.length >= 3 || wishes) {
+    try { const { deskAdd } = await import('./desk.js'); await deskAdd(env, `🎧 Listener: ${rows.length} new survey answers. Fans want more: ${top(fresh.more)}. Favourite songs: ${top(fresh.song)}.${wishes ? ` Their ideas, grouped: ${wishes.replace(/\n/g, ' ')}` : ''} Pick what fits the band and build it.`, 'listener', `listener-${report.date.slice(0, 10)}`); } catch { /* desk unavailable */ }
+  }
+  return { ok: true, summary: `${rows.length} new answers (${all.total} total). Fans want more: ${top(all.more)}. Top songs: ${top(all.song)}.` };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1154,7 +1184,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1173,7 +1203,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under

@@ -1,0 +1,37 @@
+/* Fan pass page: builds on ../play/play.css (Nunito, black and white, the band's red) */
+h2 { margin: 0 0 0.5rem; font-size: 1.15rem; font-weight: 900; }
+h3 { margin: 0.8rem 0 0.3rem; font-size: 0.95rem; }
+.pass { display: flex; align-items: center; gap: 0.9rem; padding: 1rem; border-radius: 18px; background: linear-gradient(135deg, #1c1c22, #2a0d12); border: 1px solid var(--b); }
+.pass-main { flex: 1; min-width: 0; }
+.pass-main p { margin: 0; }
+.lvl { font-size: 1.4rem; font-weight: 900; }
+.bar { height: 10px; margin: 0.35rem 0; border-radius: 999px; background: rgb(255 255 255 / 0.1); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--red), var(--gold)); border-radius: inherit; transition: width 0.6s ease; }
+.nums { display: grid; gap: 0.4rem; text-align: center; }
+.nums p { margin: 0; display: grid; }
+.nums b { font-size: 1.4rem; font-weight: 900; color: var(--gold); line-height: 1.1; }
+.nums span { font-size: 0.72rem; color: var(--m); }
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 10rem), 1fr)); gap: 0.5rem; }
+.badges li { display: grid; grid-template-columns: auto 1fr; gap: 0 0.55rem; align-items: center; padding: 0.55rem 0.7rem; border-radius: 12px; background: var(--s1); border: 1px solid var(--b); }
+.badges .ic { grid-row: span 2; font-size: 1.6rem; }
+.badges b { font-size: 0.9rem; }
+.badges small { color: var(--m); font-size: 0.75rem; line-height: 1.25; }
+.badges li.locked { opacity: 0.45; }
+.badges li.locked .ic { filter: grayscale(1); }
+.survey, .results { padding: 1rem; border-radius: 16px; background: var(--s1); border: 1px solid var(--b); }
+.survey p { margin: 0 0 0.7rem; }
+form { display: grid; gap: 0.8rem; }
+fieldset { margin: 0; padding: 0.6rem 0.8rem 0.4rem; border: 1px solid var(--b); border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0 0.6rem; }
+legend { padding: 0 0.3rem; font-weight: 900; }
+fieldset label { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+input[type="radio"], input[type="checkbox"] { width: 1.2rem; height: 1.2rem; accent-color: var(--red); }
+.sel { display: grid; gap: 0.35rem; font-weight: 900; }
+select, textarea { font: inherit; font-weight: 400; color: var(--t); background: var(--bg); border: 1px solid var(--b); border-radius: 10px; padding: 0.55rem 0.7rem; min-height: 44px; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.msg { margin: 0; min-height: 1.2em; font-weight: 800; }
+.row-r { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr auto; gap: 0.5rem; align-items: center; margin: 0.25rem 0; font-size: 0.9rem; }
+.row-r .rb { height: 12px; border-radius: 999px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.row-r .rb i { display: block; height: 100%; background: var(--red); border-radius: inherit; }
+.row-r.mine .rb i { background: var(--gold); }
+.more { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.4rem 1rem; border-radius: 999px; border: 1px solid var(--b); background: var(--s1); color: var(--t); font-weight: 900; text-decoration: none; }

@@ -211,6 +211,28 @@ await t('purifier', async () => {
   ok((await e.WALL.get('founders', 'json')).length === 1, 'The Purifier touched the founders');
 });
 
+await t('fan survey and listener', async () => {
+  const { survey } = await import(path.join(root, 'worker/survey.js'));
+  const e = env();
+  const send = (body, ip) => survey(new Request('https://x/api/survey', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), e);
+  let r = await send({ song: 'Killer Maze', more: ['games', 'live', 'hack'], found: 'tiktok', idea: 'Play a show in Cluj please' }, '10.9.0.1');
+  const d = await r.json();
+  ok(r.status === 200 && d.total === 1 && d.song['Killer Maze'] === 1 && d.more.games === 1 && !d.more.hack, `The survey does not count answers properly: ${JSON.stringify(d)}`);
+  ok(!JSON.stringify(d).includes('Cluj'), 'The public survey results show a fan\'s private idea');
+  ok((await send({ song: 'cornucopium' }, '10.9.0.1')).status === 429, 'One visitor can answer the survey twice in a day');
+  ok((await send({}, '10.9.0.2')).status === 400, 'An empty survey is accepted');
+  ok((await send({ idea: 'fuck this band' }, '10.9.0.3')).status === 400, 'A rude survey idea is accepted');
+  await send({ more: ['songs'], idea: 'More acoustic versions' }, '10.9.0.4');
+  await send({ more: ['songs'], idea: 'A video for Killer Maze' }, '10.9.0.5');
+  const { runBots } = await import(path.join(root, 'worker/bots.js'));
+  const fresh = new Date().toISOString();
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'listener').map(([n]) => [n, { date: fresh, ok: true, summary: 'x' }])) }));
+  const out = await runBots(e, 'https://x', {});
+  ok(/3 new answers/.test(out.results.listener?.summary || ''), `The Listener did not read the survey: ${out.results.listener?.summary}`);
+  const desk = (await e.WALL.get('claude-desk', 'json')) ?? [];
+  ok(desk.some((j) => j.by === 'listener'), 'The Listener did not pass the fans\' ideas to the Claude desk');
+});
+
 await t('merge watcher', async () => {
   const { mergeWatch, qolRules } = await import(path.join(root, 'worker/bots.js'));
   const e = env();

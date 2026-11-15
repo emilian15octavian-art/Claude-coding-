@@ -28,7 +28,7 @@
     award(game) { // one piece from this game, to the first photo that still needs one from it
       const d = lib.data(); const i = d.photos.findIndex((p) => !p.done && p[game] < 3);
       if (i < 0) return null;
-      d.photos[i][game]++; lib.save(d);
+      d.photos[i][game]++; lib.save(d); window.FanPass?.earn('piece');
       const p = d.photos[i], full = p.platform + p.runner + p.blocks === 9;
       toast(full ? `🧩 Photo ${i + 1} has all 9 pieces! Put it together in your library.` : `🧩 Piece won: Photo ${i + 1} · ${ICON[game]} ${p[game]}/3`);
       return i;
@@ -73,7 +73,7 @@
   let last = null;
   const finish = (game, score, seconds, title = 'Game over', pieces = 0) => {
     score = Math.max(0, Math.floor(score));
-    window.Chip?.stop(); if (game !== 'puzzle') sfx('over'); setPlaying(false);
+    window.Chip?.stop(); if (game !== 'puzzle') sfx('over'); setPlaying(false); if (seconds >= 3) window.FanPass?.earn('gamer');
     const bestKey = `best:${game}`, best = store.get(bestKey, 0), isBest = score > best;
     if (isBest) store.set(bestKey, score);
     last = { game, score, seconds };
@@ -562,7 +562,7 @@
     const win = () => {
       done = true; clearInterval(timer);
       const secs = (performance.now() - t0) / 1000, sc = Math.max(100, Math.round(BASE[n] - moves * 6 - secs * 3));
-      const d = lib.data(); d.photos[photo].done = true; lib.save(d);
+      const d = lib.data(); d.photos[photo].done = true; lib.save(d); window.FanPass?.earn('photo');
       stat.textContent = `✔ Photo ${photo + 1} is in your library!`;
       setTimeout(() => { box.hidden = true; finish('puzzle', sc, secs, `📸 Photo ${photo + 1} complete!`); }, reduce ? 0 : 500);
     };
@@ -590,7 +590,7 @@
     'Debts are heavy. Grace is free. (John 3:16)',
   ];
   const found = new Set(store.get('secrets', []));
-  const secretFound = (msg) => { toast(msg); found.add(msg.slice(0, 24)); store.set('secrets', [...found]); };
+  const secretFound = (msg) => { toast(msg); window.FanPass?.earn('secret'); found.add(msg.slice(0, 24)); store.set('secrets', [...found]); };
   let typed = '';
   addEventListener('keydown', (e) => {
     if (/input|textarea/i.test(e.target.tagName) || e.key.length !== 1) return;

@@ -158,6 +158,7 @@ const sv = settings.services;
         targets.forEach((el) => io.observe(el));
       })();
     </script>
+    <script is:inline defer src="/fan/fanpass.js"></script>
     {sv.cloudflareAnalyticsToken && (
       <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={`{"token":"${sv.cloudflareAnalyticsToken}"}`}></script>
     )}

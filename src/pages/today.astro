@@ -37,6 +37,7 @@ import { verses } from '../data/daily';
     <a class="home" href="/">← Back to the site</a>
   </details>
 </main>
+<script is:inline defer src="/fan/fanpass.js"></script>
 </body>
 </html>
 
@@ -73,6 +74,7 @@ import { verses } from '../data/daily';
   // clock
   const tick = () => { const d = new Date(); q('[data-time]').textContent = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); q('[data-date]').textContent = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); };
   tick(); setInterval(tick, 1000);
+  addEventListener('load', () => (window as any).FanPass?.earn('verse'));
   // verse of the day (same day-rotation as the home page)
   const V = JSON.parse(root.dataset.verses!) as [string, string][];
   const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);

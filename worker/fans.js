@@ -328,6 +328,12 @@ export const fans = async (request, env, pathname) => {
       } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
       return json({ jobs: await deskList(env) });
     }
+    // 🗳️ Fan survey results for the band: vote counts plus the latest ideas (ideas never shown publicly)
+    if (pathname === '/api/fans/admin/survey') {
+      const { surveyRows, tally, ROUND } = await import('./survey.js');
+      const rows = await surveyRows(env);
+      return json({ round: ROUND, ...tally(rows), ideas: rows.filter((r) => r.idea).slice(0, 50).map((r) => ({ idea: r.idea, date: new Date(r.created).toISOString().slice(0, 10) })), report: await env.WALL.get('survey-report', 'json') });
+    }
     // 🔭 Merge watcher on demand: check the release that is live right now (Claude calls this after each deploy)
     if (pathname === '/api/fans/admin/merge-watch') {
       const { mergeWatch } = await import('./bots.js');

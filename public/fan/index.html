@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, follow">
+<title>Fan pass · Bleeding Debts 316</title>
+<meta name="description" content="Your Bleeding Debts 316 fan pass: badges, fan level and visit streak, plus a one-minute survey that tells the band what you want next.">
+<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="../play/play.css">
+<link rel="stylesheet" href="fan.css">
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/" aria-label="Back to the Bleeding Debts 316 site"><img src="../play/logo.svg" alt="" width="92" height="46"></a>
+  <h1><span class="box">Fan pass</span></h1>
+</header>
+
+<main class="wrap">
+  <section class="pass" aria-labelledby="pass-title">
+    <img src="../play/dom.svg" alt="" width="56" height="56">
+    <div class="pass-main">
+      <p class="muted small" id="pass-title">Your fan level</p>
+      <p class="lvl" data-level>Newcomer</p>
+      <div class="bar" role="progressbar" aria-label="Progress to the next level" aria-valuemin="0" aria-valuemax="100" data-bar-wrap><span data-bar></span></div>
+      <p class="muted small" data-next></p>
+    </div>
+    <div class="nums">
+      <p><b data-points>0</b><span>fan points</span></p>
+      <p><b data-streak>0</b><span>🔥 day streak</span></p>
+    </div>
+  </section>
+  <p class="muted small">Your pass lives on this device only: no account, nothing sent anywhere. Come back tomorrow to grow your streak.</p>
+
+  <section aria-labelledby="badges-title">
+    <h2 id="badges-title">🏅 Badges</h2>
+    <ul class="badges" data-badges></ul>
+  </section>
+
+  <section class="survey" aria-labelledby="survey-title" data-survey>
+    <h2 id="survey-title">🗳️ Tell the band what you want next</h2>
+    <p class="muted">Four quick questions, about a minute, anonymous (no name, no e-mail). Answering wins the <b>Fan voice</b> badge and a <b>bonus puzzle piece</b> for your games library.</p>
+    <form data-form novalidate>
+      <fieldset>
+        <legend>1. Your favourite song so far?</legend>
+        <label><input type="radio" name="song" value="Killer Maze"> Killer Maze</label>
+        <label><input type="radio" name="song" value="cornucopium"> cornucopium</label>
+        <label><input type="radio" name="song" value="Gray Gatz Be"> Gray Gatz Be</label>
+        <label><input type="radio" name="song" value="InsurREXion (MANIA)"> InsurREXion (MANIA)</label>
+        <label><input type="radio" name="song" value="not-yet"> Haven't picked one yet</label>
+      </fieldset>
+      <fieldset>
+        <legend>2. What do you want more of? (pick any)</legend>
+        <label><input type="checkbox" name="more" value="songs"> New songs</label>
+        <label><input type="checkbox" name="more" value="videos"> Music videos</label>
+        <label><input type="checkbox" name="more" value="live"> Live shows near me</label>
+        <label><input type="checkbox" name="more" value="games"> Games and secrets</label>
+        <label><input type="checkbox" name="more" value="merch"> Merch</label>
+        <label><input type="checkbox" name="more" value="behind"> Behind the scenes</label>
+        <label><input type="checkbox" name="more" value="faith"> Faith talks and verses</label>
+      </fieldset>
+      <label class="sel">3. How did you find us?
+        <select name="found">
+          <option value="">Choose…</option>
+          <option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="youtube">YouTube</option>
+          <option value="friend">A friend</option><option value="search">Searching online</option><option value="live">At a show</option><option value="other">Somewhere else</option>
+        </select>
+      </label>
+      <label class="sel">4. One idea for the band (optional)
+        <textarea name="idea" maxlength="300" rows="3" placeholder="A song idea, a city to play, a game level…"></textarea>
+      </label>
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg" data-msg role="status"></p>
+      <button type="submit" class="go">Send my answers</button>
+    </form>
+  </section>
+
+  <section class="results" aria-labelledby="results-title" data-results hidden>
+    <h2 id="results-title">📊 How fans voted</h2>
+    <p class="muted small" data-total></p>
+    <h3>Favourite song</h3><div data-r-song></div>
+    <h3>Fans want more of</h3><div data-r-more></div>
+  </section>
+
+  <nav class="more" aria-label="Keep going">
+    <a href="/play/">🎮 Play and win pieces</a>
+    <a href="/today/">📖 Today's verse</a>
+    <a href="/">🏠 Back to the site</a>
+  </nav>
+</main>
+<script src="fanpass.js"></script>
+<script src="fan.js"></script>
+</body>
+</html>
