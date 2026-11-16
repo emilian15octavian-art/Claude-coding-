@@ -127,7 +127,7 @@
       if (ax > ay) on(dx > 0 ? 'right' : 'left'); else on(dy > 0 ? 'down' : 'up', { fast: performance.now() - t0 < 250 });
     });
   };
-  const keyMap = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'drop' };
+  const keyMap = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'drop', KeyE: 'special', KeyQ: 'special' };
   // ---------- the three playable heroes ----------
   const HEROES = {
     dom: { name: 'Mr. D.O.M.', perk: 'all-rounder' },
@@ -140,6 +140,27 @@
   // pixel heroes from sprites.js; frame = idle | run1 | run2 | jump
   const drawHero = (g, who, cx, fy, h, face = 1, frame = 'idle') => window.Sprites.drawHero(g, who, typeof frame === 'string' ? frame : 'idle', cx, fy, h, face);
   const runFrame = (t) => (Math.floor(t * 10) % 2 ? 'run1' : 'run2');
+  // ★ each hero's special, charged by playing: D.I.P. Mic Blast (shockwave), RUSH Bass Drop (hits everything on screen),
+  // Mr. D.O.M. Banana Barrage (bananas rain down)
+  const SPECIALS = { dip: { name: 'Mic Blast', color: '#bfe3ff' }, rush: { name: 'Bass Drop', color: '#e5383b' }, dom: { name: 'Banana Barrage', color: '#ffd166' } };
+  const drawMeter = (g, x, y, v, t) => {
+    const full = v >= 1, sp = SPECIALS[hero];
+    g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(x - 2, y - 2, 104, 14);
+    g.fillStyle = full ? sp.color : 'rgba(255,255,255,0.35)'; g.globalAlpha = full ? 0.75 + Math.sin(t * 10) * 0.25 : 1; g.fillRect(x, y, 100 * Math.min(1, v), 10); g.globalAlpha = 1;
+    g.fillStyle = '#fff'; g.font = `900 9px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(full ? `★ ${sp.name}: press E / ★` : `★ ${sp.name}`, x + 3, y + 5.5);
+  };
+  // floating score numbers
+  const pop = (list, x, y, text, color = '#fff') => list.push({ x, y, text, color, life: 0.8 });
+  const stepPops = (list, dt) => { for (const p of list) { p.life -= dt; p.y -= 40 * dt; } return list.filter((p) => p.life > 0); };
+  const drawPops = (g, list, ox = 0) => { for (const p of list) { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.color; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.text, p.x - ox, p.y); } g.globalAlpha = 1; };
+  // the special's look: an expanding ring (Mic Blast), a red pulse (Bass Drop) or falling bananas (Banana Barrage)
+  const drawSpecial = (g, sp, ox, W, H) => {
+    if (!sp) return; const k = sp.t / sp.dur;
+    if (sp.kind === 'dip') { g.strokeStyle = `rgba(191,227,255,${1 - k})`; g.lineWidth = 6; g.beginPath(); g.arc(sp.x - ox, sp.y, 20 + k * sp.r, 0, Math.PI * 2); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(sp.x - ox, sp.y, 10 + k * sp.r * 0.7, 0, Math.PI * 2); g.stroke(); }
+    if (sp.kind === 'rush') { g.fillStyle = `rgba(229,56,59,${0.35 * (1 - k)})`; g.fillRect(0, 0, W, H); g.strokeStyle = `rgba(255,255,255,${0.5 * (1 - k)})`; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(sp.x - ox, sp.y, (k * 2 + i * 0.3) * 120, 0, Math.PI * 2); g.stroke(); } }
+    if (sp.kind === 'dom') for (const b of sp.drops) window.Sprites.drawItem(g, 'banana', b.x - ox, b.y, 18);
+  };
+
   // haptics follow the sound switch (no buzzing when muted)
   const buzz = (p) => { try { if (!window.Chip?.muted && navigator.vibrate) navigator.vibrate(p); } catch { /* */ } };
   // tiny particle helper
@@ -245,7 +266,7 @@
     const reset = (keep) => {
       const level = keep ? keep.level : 0;
       const L = load(level);
-      return { level, L, fx: [], shake: 0, wasOn: true, x: L.px, y: L.py, vx: 0, vy: 0, on: false, coyote: 0, buffer: 0, face: 1, cam: 0, lives: keep ? keep.lives : 3,
+      return { level, L, fx: [], pops: [], sp: keep ? keep.sp : 0, special: null, shield: keep ? keep.shield : false, qCount: 0, shake: 0, wasOn: true, x: L.px, y: L.py, vx: 0, vy: 0, on: false, coyote: 0, buffer: 0, face: 1, cam: 0, lives: keep ? keep.lives : 3,
         score: keep ? keep.score : 0, t: keep ? keep.t : 0, lt: 0, alive: true, pieces: keep ? keep.pieces : 0, hurt: 0, won: 0 };
     };
     const PW = 16, PH = 22;
@@ -259,20 +280,23 @@
         if (s.vy >= 0 && (solid(tileAt(m, l + 1, b)) || solid(tileAt(m, r - 1, b)))) { s.y = Math.floor(b / T) * T - PH; s.vy = 0; s.on = true; }
         if (s.vy < 0 && (solid(tileAt(m, l + 1, t)) || solid(tileAt(m, r - 1, t)))) {
           const tx = Math.floor((s.x + PW / 2) / T), ty = Math.floor(t / T);
-          if (m[ty]?.[tx] === '?') { m[ty][tx] = 'x'; s.score += 50; sfx('coin'); burst(s.fx, tx * T + T / 2, ty * T, GOLD, 10); s.L.items.push({ x: tx * T + T / 2, y: ty * T - T / 2, k: 'B', pop: 0.5 }); }
+          if (m[ty]?.[tx] === '?') { m[ty][tx] = 'x'; s.score += 50; s.sp = Math.min(1, s.sp + 0.15); sfx('coin'); burst(s.fx, tx * T + T / 2, ty * T, GOLD, 10); s.qCount++;
+            if (s.qCount % 2 === 1 && !s.shield) s.L.items.push({ x: tx * T + T / 2, y: ty * T - T / 2, k: 'A', rise: 0.4 }); // an amp: one free hit
+            else s.L.items.push({ x: tx * T + T / 2, y: ty * T - T / 2, k: 'B', pop: 0.5 }); }
           s.y = (ty + 1) * T; s.vy = 0;
         }
       }
     };
-    const die = () => {
+    const die = (pit = false) => {
+      if (st.shield && !pit) { st.shield = false; st.hurt = 1.2; st.vy = -260; sfx('stomp'); buzz(30); burst(st.fx, st.x + PW / 2, st.y + PH / 2, '#9aa3ad', 16, 120); pop(st.pops, st.x + PW / 2, st.y - 10, 'AMP SHIELD!', '#bfe3ff'); return; }
       st.lives--; st.hurt = 1; sfx('hit'); buzz(60);
       if (st.lives <= 0) { st.alive = false; return; }
-      const keep = { level: st.level, lives: st.lives, score: st.score, t: st.t, pieces: st.pieces };
+      const keep = { level: st.level, lives: st.lives, score: st.score, t: st.t, pieces: st.pieces, sp: st.sp };
       st = reset(keep); st.hurt = 1;
     };
     const step = (dt) => {
       const s = st; s.t += dt; s.lt += dt; if (s.hurt > 0) s.hurt -= dt;
-      if (s.won) { s.won -= dt; if (s.won <= 0) { const keep = { level: s.level + 1, lives: Math.min(5, s.lives + 1), score: s.score, t: s.t, pieces: s.pieces }; st = reset(keep); music(LEVEL_NAMES[st.level % 3]); } return; }
+      if (s.won) { s.won -= dt; if (s.won <= 0) { const keep = { level: s.level + 1, lives: Math.min(5, s.lives + 1), score: s.score, t: s.t, pieces: s.pieces, sp: s.sp, shield: s.shield }; st = reset(keep); music(LEVEL_NAMES[st.level % 3]); } return; }
       const acc = s.on ? 1400 : 900, max = hero === 'rush' ? 178 : 150;
       if (keys.left && !keys.right) { s.vx = Math.max(-max, s.vx - acc * dt); s.face = -1; }
       else if (keys.right && !keys.left) { s.vx = Math.min(max, s.vx + acc * dt); s.face = 1; }
@@ -283,17 +307,19 @@
       s.vy = Math.min(700, s.vy + 1350 * dt);
       s.x += s.vx * dt; collide(s, 'x'); s.x = Math.max(0, Math.min(s.L.w - PW, s.x));
       s.y += s.vy * dt; collide(s, 'y');
-      if (s.y > H + 40) return die();
+      if (s.y > H + 40) return die(true);
       const m = s.L.map;
       if (tileAt(m, s.x + PW / 2, s.y + PH - 2) === '^') return die();
       if (tileAt(m, s.x + PW / 2, s.y + PH / 2) === 'F') { s.won = 1.6; const bonus = Math.max(100, 800 - Math.floor(s.lt) * 8); s.score += 500 + bonus; s.pieces += lib.award('platform') == null ? 0 : 1; sfx('piece'); buzz([20, 40, 20]); burst(s.fx, s.x + PW / 2, s.y, GOLD, 24, 160); return; }
       for (const it of s.L.items) {
         if (it.pop) { it.pop -= dt; it.y -= 30 * dt; if (it.pop <= 0) it.got = true; continue; }
+        if (it.rise > 0) { it.rise -= dt; it.y -= 40 * dt; }
         if (!it.got && Math.abs(it.x - (s.x + PW / 2)) < 14 && Math.abs(it.y - (s.y + PH / 2)) < 16) {
           it.got = true;
-          if (it.k === 'C') { s.score += 150; sfx('secret'); burst(s.fx, it.x, it.y, '#d62839', 14, 90); toast('☕ A founder\'s coffee! Fans who buy the band a coffee on Ko-fi keep these games free. Thank you! +150'); }
+          if (it.k === 'A') { s.shield = true; s.score += 50; sfx('piece'); pop(s.pops, it.x, it.y - 10, 'AMP SHIELD', '#bfe3ff'); burst(s.fx, it.x, it.y, '#bfe3ff', 12, 90); }
+          else if (it.k === 'C') { s.score += 150; sfx('secret'); burst(s.fx, it.x, it.y, '#d62839', 14, 90); toast('☕ A founder\'s coffee! Fans who buy the band a coffee on Ko-fi keep these games free. Thank you! +150'); }
           else if (it.k === 'S') { s.score += 316; sfx('secret'); secretFound(`☦ Hidden 316 found in ${LEVEL_NAMES[s.level % 3]}! "For God so loved the world…" (John 3:16)`); }
-          else { s.score += it.k === 'N' ? 50 : 10; sfx('coin'); burst(s.fx, it.x, it.y, it.k === 'N' ? '#fff' : GOLD, 6, 60); }
+          else { s.score += it.k === 'N' ? 50 : 10; s.sp = Math.min(1, s.sp + 0.03); sfx('coin'); burst(s.fx, it.x, it.y, it.k === 'N' ? '#fff' : GOLD, 6, 60); pop(s.pops, it.x, it.y - 8, it.k === 'N' ? '+50' : '+10', it.k === 'N' ? '#fff' : GOLD); }
         }
       }
       for (const e of s.L.enemies) {
@@ -302,13 +328,29 @@
         const ahead = e.vx > 0 ? e.x + 18 : e.x - 1;
         if (solid(tileAt(m, ahead, e.y + 8)) || !solid(tileAt(m, ahead, e.y + T + 4))) e.vx = -e.vx;
         if (Math.abs(e.x + 9 - (s.x + PW / 2)) < 16 && Math.abs(e.y + 10 - (s.y + PH / 2)) < 20) {
-          if (s.vy > 60 && s.y + PH - e.y < 14) { e.alive = false; s.vy = -300; s.score += 100; sfx('stomp'); buzz(15); burst(s.fx, e.x + 9, e.y + 10, '#b5b5bd', 12, 110); s.shake = 0.15; }
+          if (s.vy > 60 && s.y + PH - e.y < 14) { e.alive = false; s.vy = -300; s.score += 100; s.sp = Math.min(1, s.sp + 0.2); sfx('stomp'); buzz(15); burst(s.fx, e.x + 9, e.y + 10, '#b5b5bd', 12, 110); s.shake = 0.15; pop(s.pops, e.x + 9, e.y - 6, '+100', GOLD); }
           else if (s.hurt <= 0) return die();
         }
       }
       s.cam += (Math.max(0, Math.min(s.L.w - W, s.x - W * 0.4)) - s.cam) * Math.min(1, dt * 6);
       if (s.on && !s.wasOn && s.vy === 0) burst(s.fx, s.x + PW / 2, s.y + PH, '#6b6b75', 5, 40);
-      s.wasOn = s.on; s.fx = stepFx(s.fx, dt); if (s.shake > 0) s.shake -= dt;
+      s.wasOn = s.on; s.fx = stepFx(s.fx, dt); s.pops = stepPops(s.pops, dt); if (s.shake > 0) s.shake -= dt;
+      // the special in action
+      const sp = s.special;
+      if (sp) {
+        sp.t += dt;
+        const kill = (e) => { e.alive = false; s.score += 150; burst(s.fx, e.x + 9, e.y + 10, SPECIALS[hero].color, 14, 130); pop(s.pops, e.x + 9, e.y - 6, '+150', GOLD); };
+        if (sp.kind === 'dip') for (const e of s.L.enemies) if (e.alive && Math.hypot(e.x + 9 - sp.x, e.y + 10 - sp.y) < 20 + (sp.t / sp.dur) * sp.r) kill(e);
+        if (sp.kind === 'rush' && !sp.hit) { sp.hit = true; for (const e of s.L.enemies) if (e.alive && e.x > s.cam - 20 && e.x < s.cam + W + 20) kill(e); }
+        if (sp.kind === 'dom') for (const b of sp.drops) { b.y += 320 * dt; for (const e of s.L.enemies) if (e.alive && Math.abs(b.x - (e.x + 9)) < 14 && Math.abs(b.y - (e.y + 10)) < 14) kill(e); }
+        if (sp.t >= sp.dur) s.special = null;
+      }
+    };
+    const special = () => {
+      const s = st; if (!s?.alive || s.sp < 1 || s.special) return;
+      s.sp = 0; s.shake = hero === 'rush' ? 0.5 : 0.2; sfx('secret'); buzz([30, 30, 60]);
+      s.special = { kind: hero, t: 0, dur: hero === 'dom' ? 1.4 : 0.6, x: s.x + PW / 2, y: s.y + PH / 2, r: 170, drops: hero === 'dom' ? Array.from({ length: 14 }, (_, i) => ({ x: s.cam + 20 + i * (W - 40) / 13, y: -20 - (i % 4) * 30 })) : [] };
+      pop(s.pops, s.x + PW / 2, s.y - 24, `★ ${SPECIALS[hero].name}!`, SPECIALS[hero].color);
     };
     const draw = () => {
       const s = st, cam = Math.round(s.cam), [c1, c2] = SKIES[s.level % 3];
@@ -343,12 +385,14 @@
       for (const it of s.L.items) {
         if (it.got) continue;
         if (it.k === 'S') { const near2 = Math.abs(it.x - (s.x + PW / 2)) < 70; if (!near2) continue; g.fillStyle = GOLD; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.6 + Math.sin(s.t * 8) * 0.3; g.fillText('☦316', it.x - cam, it.y); g.globalAlpha = 1; continue; }
+        if (it.k === 'A') { const ax = it.x - cam - 8, ay = it.y - 8 + Math.sin(s.t * 5) * 2; g.fillStyle = '#111'; g.fillRect(ax, ay, 16, 16); g.fillStyle = '#d4a937'; g.fillRect(ax, ay, 16, 2); g.fillStyle = '#3a3a40'; g.beginPath(); g.arc(ax + 8, ay + 9, 5, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(191,227,255,0.7)'; g.strokeRect(ax - 2, ay - 2, 20, 20); continue; }
         window.Sprites.drawItem(g, it.k === 'N' ? 'note' : it.k === 'C' ? 'coffee' : 'banana', it.x - cam, it.y + Math.sin(s.t * 4 + it.x) * 2, it.k === 'N' ? 18 : 16);
       }
       for (const e of s.L.enemies) { if (!e.alive) continue; const ex = e.x - cam;
         window.Sprites.drawCollector(g, Math.floor(s.t * 6 + e.x) % 2 ? 'a' : 'b', ex - 2, e.y - 2, 22, e.vx > 0 ? 1 : -1);
         if (Math.abs(ex - (s.x - cam)) < 110 && Math.floor(s.t / 2 + e.say) % 3 === 0) { const line = ['PAY UP!', 'INTEREST!', 'LATE FEE!', 'SIGN HERE!', 'YOUR DEBTS!'][e.say]; g.font = `900 9px ${FONT}`; const tw = g.measureText(line).width + 8; g.fillStyle = '#fff'; g.fillRect(ex + 9 - tw / 2, e.y - 22, tw, 12); g.fillRect(ex + 7, e.y - 10, 4, 3); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(line, ex + 9, e.y - 16); } }
-      drawFx(g, s.fx, cam);
+      drawFx(g, s.fx, cam); drawSpecial(g, s.special, cam, W, H); drawPops(g, s.pops, cam);
+      if (s.shield) { g.strokeStyle = `rgba(191,227,255,${0.5 + Math.sin(s.t * 8) * 0.3})`; g.lineWidth = 2; g.beginPath(); g.arc(s.x - cam + PW / 2, s.y + PH / 2 - 4, 22, 0, Math.PI * 2); g.stroke(); }
       if (!(s.hurt > 0 && Math.floor(s.t * 12) % 2)) {
         const frame = !s.on ? 'jump' : Math.abs(s.vx) > 20 ? runFrame(s.t) : 'idle';
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(Math.round(s.x - cam + 2), Math.round(s.y + PH - 1), PW - 4, 2);
@@ -358,13 +402,14 @@
       g.fillStyle = '#fff'; g.font = `900 15px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(s.score.toLocaleString(), 10, 8);
       g.textAlign = 'center'; g.fillText(`Level ${s.level + 1} · ${LEVEL_NAMES[s.level % 3]}`, W / 2, 8);
       g.textAlign = 'right'; g.fillText('❤'.repeat(Math.max(0, s.lives)), W - 10, 8);
+      drawMeter(g, 10, H - 18, s.sp, s.t);
       if (s.lt < 2.2 && !s.won) { g.fillStyle = `rgba(255,255,255,${Math.min(1, 2.2 - s.lt)})`; g.font = `900 22px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`🎵 ${LEVEL_NAMES[s.level % 3]}`, W / 2, H / 2 - 40); g.font = `800 12px ${FONT}`; g.fillText(`${HEROES[hero].name} vs the debt collectors`, W / 2, H / 2 - 14); }
       if (s.won) { g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🤘 Level clear!', W / 2, H / 2 - 12); g.fillStyle = GOLD; g.font = `900 16px ${FONT}`; g.fillText('🧩 Puzzle piece won', W / 2, H / 2 + 20); }
     };
     const loop = (now) => { const dt = Math.min(0.033, (now - prev) / 1000); prev = now; step(dt); if (st.alive) { draw(); raf = requestAnimationFrame(loop); } else { draw(); cancelAnimationFrame(raf); ov.hidden = false; finish('platform', st.score, st.t, 'The debt collectors got you!', st.pieces); } };
     const start = () => { if (end.open) end.close(); st = reset(null); music(LEVEL_NAMES[0]); ov.hidden = true; prev = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); };
     const stop = () => { cancelAnimationFrame(raf); if (st) st.alive = false; ov.hidden = false; };
-    const press = (k, down) => { if (k === 'drop') k = 'up'; if (!(k in keys)) return; if (k === 'up' && down && !keys.up && st?.alive) st.buffer = 0.12; keys[k] = down; };
+    const press = (k, down) => { if (k === 'special') { if (down) special(); return; } if (k === 'drop') k = 'up'; if (!(k in keys)) return; if (k === 'up' && down && !keys.up && st?.alive) st.buffer = 0.12; keys[k] = down; };
     // left thumb: one d-pad zone, slide between ◀ and ▶ without lifting; right thumb: jump (hold for higher)
     const dpad = $('[data-dpad]', panel), dl = $('[data-k="left"]', panel), dr = $('[data-k="right"]', panel);
     const steer = (e) => { const r = dpad.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; const L = x < 0.5, R = !L; press('left', L); press('right', R); dl.classList.toggle('on', L); dr.classList.toggle('on', R); };
@@ -372,13 +417,14 @@
     dpad.addEventListener('pointerdown', (e) => { e.preventDefault(); try { dpad.setPointerCapture(e.pointerId); } catch { /* */ } steer(e); });
     dpad.addEventListener('pointermove', (e) => { if (dpad.hasPointerCapture?.(e.pointerId)) steer(e); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => dpad.addEventListener(ev, release));
+    $('[data-special]', panel)?.addEventListener('pointerdown', (e) => { e.preventDefault(); special(); });
     const jb = $('[data-k="up"]', panel);
     jb.addEventListener('pointerdown', (e) => { e.preventDefault(); jb.classList.add('on'); try { jb.setPointerCapture(e.pointerId); } catch { /* */ } press('up', true); buzz(8); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => jb.addEventListener(ev, () => { jb.classList.remove('on'); press('up', false); }));
     cv.addEventListener('pointerdown', () => { if (st?.alive) { st.buffer = 0.12; keys.up = true; setTimeout(() => { keys.up = false; }, 180); } });
     $('[data-start]', panel).addEventListener('click', start);
     st = reset(null); DOM.addEventListener('load', () => { if (!ov.hidden) return; draw(); }); draw();
-    return { start, stop, key: (k, down = true) => press(k, down), hold: true, running: () => !!st?.alive && ov.hidden };
+    return { start, stop, key: (k, down = true) => press(k, down), hold: true, running: () => !!st?.alive && ov.hidden, release: () => { keys.left = false; keys.right = false; keys.up = false; }, held: () => keys.left || keys.right || keys.up };
   })();
 
   // =====================================================================================
@@ -392,17 +438,22 @@
     const BILLS = ['€ DEBT', 'INTEREST', 'LATE FEE', 'LOAN', 'TAXES'];
     let st = null, raf = 0, prev = 0;
     const JUMP = () => (hero === 'dip' ? 0.72 : 0.62);
-    const reset = () => ({ lane: 1, x: LX[1], jump: 0, speed: 230, dist: 0, notes: 0, items: [], next: 1.8, t: 0, alive: true, stars: Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, Math.random() * 1.5 + 0.3]), combo: 0, flash: 0, stage: 0, banner: 0, pieces: 0 });
+    const reset = () => ({ sp: 0, special: null, magnet: 0, shield: false, pops: [], fx: [], shake: 0, lane: 1, x: LX[1], jump: 0, speed: 230, dist: 0, notes: 0, items: [], next: 1.8, t: 0, alive: true, stars: Array.from({ length: 40 }, () => [Math.random() * W, Math.random() * H, Math.random() * 1.5 + 0.3]), combo: 0, flash: 0, stage: 0, banner: 0, pieces: 0 });
     const act = (k) => {
       if (!st?.alive) return;
       if (k === 'left' && st.lane > 0) st.lane--;
       else if (k === 'right' && st.lane < 2) st.lane++;
       else if ((k === 'up' || k === 'drop' || k === 'tap') && st.jump <= 0) { st.jump = JUMP(); sfx('jump'); }
+      else if (k === 'special' && st.sp >= 1 && !st.special) {
+        st.sp = 0; st.shake = hero === 'rush' ? 0.5 : 0.2; sfx('secret'); buzz([30, 30, 60]);
+        st.special = { kind: hero, t: 0, dur: hero === 'dom' ? 1.2 : 0.6, x: st.x, y: PY, r: 420, drops: hero === 'dom' ? [0, 1, 2].flatMap((ln) => [0, 1, 2].map((k2) => ({ x: LX[ln], y: -30 - k2 * 120 }))) : [] };
+        pop(st.pops, st.x, PY - 50, `★ ${SPECIALS[hero].name}!`, SPECIALS[hero].color);
+      }
     };
     const spawn = () => {
       const lanes = [0, 1, 2].sort(() => Math.random() - 0.5);
       const kinds = Math.random() < 0.35 ? ['wall', 'bill', 'note'] : Math.random() < 0.5 ? ['wall', 'note', 'none'] : ['bill', 'note', 'note'];
-      lanes.forEach((ln, i) => { let k = kinds[i]; if (k === 'note' && Math.random() < 0.04) k = 'gold'; if (k !== 'none') st.items.push({ lane: ln, y: -40, k, label: BILLS[Math.floor(Math.random() * BILLS.length)] }); });
+      lanes.forEach((ln, i) => { let k = kinds[i]; if (k === 'note' && Math.random() < 0.04) k = 'gold'; else if (k === 'note' && Math.random() < 0.05) k = Math.random() < 0.5 ? 'magnet' : 'amp'; if (k !== 'none') st.items.push({ lane: ln, y: -40, k, label: BILLS[Math.floor(Math.random() * BILLS.length)] }); });
       st.next = Math.max(0.42, 1.15 - st.speed / 900) * (0.85 + Math.random() * 0.3);
     };
     const score = () => Math.floor(st.dist + st.notes);
@@ -416,12 +467,28 @@
       for (const it of st.items) {
         it.y += st.speed * dt;
         if (it.hit || Math.abs(it.y - PY) > 26 || it.lane !== st.lane) continue;
-        if (it.k === 'note') { it.hit = true; st.combo++; st.notes += 25 + Math.min(50, st.combo * 5); st.flash = 0.15; sfx('coin'); }
+        if (it.k === 'note') { it.hit = true; st.combo++; const v = 25 + Math.min(50, st.combo * 5); st.notes += v; st.flash = 0.15; st.sp = Math.min(1, st.sp + 0.06); sfx('coin'); pop(st.pops, it.x ?? LX[it.lane], PY - 30, `+${v}`, GOLD); }
+        else if (it.k === 'magnet') { it.hit = true; st.magnet = 7; sfx('piece'); pop(st.pops, LX[it.lane], PY - 30, '🧲 NOTE MAGNET', '#fff'); }
+        else if (it.k === 'amp') { it.hit = true; st.shield = true; sfx('piece'); pop(st.pops, LX[it.lane], PY - 30, 'AMP SHIELD', '#bfe3ff'); }
         else if (it.k === 'gold') { it.hit = true; st.notes += 316; st.flash = 0.4; sfx('secret'); buzz([20, 40, 20]); secretFound('🍌 Golden cornucopium banana: +316!'); }
-        else if (it.k === 'bill' && airborne) { it.hit = true; st.notes += 10; }
+        else if (it.k === 'bill' && airborne) { it.hit = true; st.notes += 10; st.sp = Math.min(1, st.sp + 0.04); }
+        else if (st.shield) { it.hit = true; it.gone = true; st.shield = false; st.shake = 0.3; sfx('stomp'); buzz(30); burst(st.fx, LX[it.lane], PY, '#9aa3ad', 18, 140); pop(st.pops, LX[it.lane], PY - 40, 'SMASHED!', '#bfe3ff'); }
         else { st.alive = false; sfx('hit'); buzz(80); }
       }
-      st.items = st.items.filter((it) => it.y < H + 60 && !(it.hit && (it.k === 'note' || it.k === 'gold')));
+      // note magnet: notes in the other lanes fly to you
+      if (st.magnet > 0) { st.magnet -= dt; for (const it of st.items) if (it.k === 'note' && !it.hit && it.y > PY - 220 && it.y < PY + 10) { it.lane = st.lane; } }
+      // the special clears the road ahead
+      const sp = st.special;
+      if (sp) {
+        sp.t += dt;
+        const clear = (it) => { if (it.hit || it.k === 'note' || it.k === 'gold' || it.k === 'magnet' || it.k === 'amp') return; it.hit = true; it.gone = true; st.notes += 50; burst(st.fx, LX[it.lane], it.y, SPECIALS[hero].color, 12, 130); pop(st.pops, LX[it.lane], it.y, '+50', GOLD); };
+        if (sp.kind === 'dip') for (const it of st.items) if (Math.hypot(LX[it.lane] - sp.x, it.y - sp.y) < 20 + (sp.t / sp.dur) * sp.r) clear(it);
+        if (sp.kind === 'rush' && !sp.hit) { sp.hit = true; for (const it of st.items) if (it.y > -40 && it.y < H) clear(it); }
+        if (sp.kind === 'dom') for (const b of sp.drops) { b.y += 600 * dt; for (const it of st.items) if (Math.abs(b.x - LX[it.lane]) < 30 && Math.abs(b.y - it.y) < 30) clear(it); }
+        if (sp.t >= sp.dur) st.special = null;
+      }
+      st.fx = stepFx(st.fx, dt); st.pops = stepPops(st.pops, dt); if (st.shake > 0) st.shake -= dt;
+      st.items = st.items.filter((it) => it.y < H + 60 && !it.gone && !(it.hit && (it.k === 'note' || it.k === 'gold' || it.k === 'magnet' || it.k === 'amp')));
       for (const s of st.stars) { s[1] += s[2] * st.speed * dt * 0.15; if (s[1] > H) { s[1] = 0; s[0] = Math.random() * W; } }
       if (st.flash > 0) st.flash -= dt; if (st.banner > 0) st.banner -= dt;
       // a new stage = a puzzle piece
@@ -445,12 +512,18 @@
         else if (it.k === 'bill') { g.fillStyle = '#000'; g.fillRect(x - 40, y - 14, 80, 28); g.fillStyle = '#f2ecd8'; g.fillRect(x - 38, y - 12, 76, 24); g.fillStyle = RED2; g.fillRect(x - 38, y - 12, 76, 5); g.fillStyle = '#111'; g.font = `900 12px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.label, x, y + 3); }
         else if (it.k === 'gold' && !it.hit) { g.fillStyle = 'rgba(255,209,102,0.25)'; g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill(); window.Sprites.drawItem(g, 'gold', x, y, 36); g.fillStyle = GOLD; g.font = `900 10px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('316', x, y + 22); }
         else if (it.k === 'note' && !it.hit) { window.Sprites.drawItem(g, 'note', x, y + Math.sin(st.t * 6 + y) * 2, 32); }
+        else if (it.k === 'magnet' && !it.hit) { g.fillStyle = 'rgba(255,255,255,0.15)'; g.beginPath(); g.arc(x, y, 22, 0, Math.PI * 2); g.fill(); g.font = `900 26px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🧲', x, y); }
+        else if (it.k === 'amp' && !it.hit) { g.fillStyle = '#111'; g.fillRect(x - 16, y - 16, 32, 32); g.fillStyle = '#d4a937'; g.fillRect(x - 16, y - 16, 32, 3); g.fillStyle = '#3a3a40'; g.beginPath(); g.arc(x, y + 2, 10, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(191,227,255,0.8)'; g.lineWidth = 2; g.strokeRect(x - 19, y - 19, 38, 38); }
       }
       const j = st.jump > 0 ? Math.sin(((JUMP() - st.jump) / JUMP()) * Math.PI) : 0, py = PY - j * 46, sc = 1 + j * 0.25;
       g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(st.x, PY + 26, 20 * (1 - j * 0.4), 6, 0, 0, Math.PI * 2); g.fill();
       g.save(); g.translate(st.x, py); g.scale(sc, sc);
       drawHero(g, hero, 0, 26, 54, 1, st.jump > 0 ? 'jump' : runFrame(st.t * 1.4));
       g.restore();
+      if (st.shield) { g.strokeStyle = `rgba(191,227,255,${0.5 + Math.sin(st.t * 8) * 0.3})`; g.lineWidth = 3; g.beginPath(); g.arc(st.x, PY, 34, 0, Math.PI * 2); g.stroke(); }
+      if (st.magnet > 0) { g.strokeStyle = 'rgba(255,255,255,0.25)'; g.setLineDash([4, 6]); g.beginPath(); g.arc(st.x, PY, 60 + Math.sin(st.t * 6) * 6, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
+      drawFx(g, st.fx); drawSpecial(g, st.special, 0, W, H); drawPops(g, st.pops);
+      drawMeter(g, 22, H - 24, st.sp, st.t);
       if (st.flash > 0) { g.fillStyle = `rgba(255,209,102,${st.flash})`; g.fillRect(0, 0, W, H); }
       g.fillStyle = '#fff'; g.font = `900 18px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(score().toLocaleString(), 22, 12);
       g.textAlign = 'right'; g.fillStyle = GOLD; g.font = `900 13px ${FONT}`; g.fillText(`Stage ${st.stage + 1} · ${STAGE_NAMES[Math.min(st.stage, STAGE_NAMES.length - 1)]}`, W - 22, 15);
@@ -542,7 +615,7 @@
         act(k); if (k === 'up') return; // turning does not repeat
         first = setTimeout(() => { rep = setInterval(() => act(k), 70); }, 220); // hold to keep sliding
       });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, stopRep));
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, stopRep)); addEventListener('play:release', stopRep);
     });
     $('[data-start]', panel).addEventListener('click', start);
     st = reset(); draw();
@@ -668,13 +741,40 @@
   });
   addEventListener('keyup', (e) => { const k = keyMap[e.code]; if (k && current.hold) current.key(k, false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) Object.values(GAMES).forEach((gm) => gm.running() && gm.stop()); });
+
+  // ---------- 🛡️ controls stabiliser: no stuck buttons, no drifting heroes ----------
+  // A control "drifts" when its release never arrives: the finger slides off, a call or notification interrupts, the
+  // phone rotates, a long-press opens a menu, or the window loses focus. Every one of those releases all controls now,
+  // and a watchdog frees any control that is held while no key and no finger is actually down.
+  const heldKeys = new Set(), touches = new Set();
+  const stab = { releases: 0, stuck: 0 };
+  addEventListener('keydown', (e) => heldKeys.add(e.code), true);
+  addEventListener('keyup', (e) => heldKeys.delete(e.code), true);
+  addEventListener('pointerdown', (e) => touches.add(e.pointerId), true);
+  ['pointerup', 'pointercancel'].forEach((ev) => addEventListener(ev, (e) => touches.delete(e.pointerId), true));
+  const releaseAll = () => {
+    heldKeys.clear(); touches.clear(); stab.releases++;
+    Object.values(GAMES).forEach((gm) => { try { gm.release?.(); } catch { /* keep going */ } });
+    $$('.pad .on, .dpad .on').forEach((b) => b.classList.remove('on'));
+    dispatchEvent(new CustomEvent('play:release'));
+  };
+  addEventListener('blur', releaseAll);
+  addEventListener('pagehide', releaseAll);
+  addEventListener('orientationchange', releaseAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+  $('.wrap').addEventListener('contextmenu', (e) => { if (e.target.closest('.panel')) { e.preventDefault(); releaseAll(); } }); // long-press menu
+  setInterval(() => {
+    if (!current?.running?.() || !current.held?.()) return;
+    if (heldKeys.size === 0 && touches.size === 0) { stab.stuck++; releaseAll(); }
+  }, 250);
+  window.__stab = stab; // read by the self-healing reporter and the tests
   lib.show(); updateBest();
   const startHash = location.hash.slice(1);
   show(Object.keys(GAMES).includes(startHash) ? startHash : 'platform');
   window.__play = { lib, finish, GAMES, puzzle, pickHero, get hero() { return hero; } }; // used by the automated test
   // kit for the newer games (games2.js): same sound, pieces, scores, heroes and phone play mode
   window.PlayKit = {
-    $, $$, store, lib, finish, sfx, music, buzz, burst, stepFx, drawFx, drawHero, runFrame, toast, swipe, secretFound, end,
+    $, $$, store, lib, finish, sfx, music, buzz, burst, stepFx, drawFx, drawHero, runFrame, toast, swipe, secretFound, end, SPECIALS, drawMeter, pop, stepPops, drawPops, drawSpecial,
     RED, RED2, GOLD, FONT, get hero() { return hero; },
     register(name, game, label) {
       GAMES[name] = game; NAMES[name] = label;

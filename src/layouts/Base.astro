@@ -66,6 +66,7 @@ const sv = settings.services;
     {!isNotFound && <link rel="canonical" href={canonical} />}
     {!isNotFound && locales.map((l) => <link rel="alternate" hreflang={l} href={`${site}${alternates[l]}`} />)}
     {!isNotFound && <link rel="alternate" hreflang="x-default" href={`${site}${xDefault}`} />}
+    <script is:inline src="/heal.js"></script>
     <script is:inline>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
     <Fonts lang={lang} />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />

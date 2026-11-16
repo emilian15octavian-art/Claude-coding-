@@ -128,3 +128,11 @@ body.playing canvas[data-canvas] { max-height: calc(100dvh - 7.5rem); object-fit
 .pet-btns button { min-height: 52px; border: 1px solid var(--b); border-radius: 14px; background: var(--s1); font-weight: 900; }
 .pet-btns button:active { border-color: var(--red); }
 @media (hover: hover) and (pointer: fine) { .pad.lanes { display: flex; } }
+
+.pad .special { width: 60px; background: #1c1c22; border-color: var(--gold); color: var(--gold); font-size: 1.4rem; }
+.pad .special.on, .pad .special:active { background: var(--gold); color: #000; }
+
+/* stabilisers: no long-press menus, text selection, callouts or page scroll while playing */
+.panel, .pad, .dpad, .stick, canvas[data-canvas] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+body.playing { overflow: hidden; overscroll-behavior: none; }
+body.playing .stage, body.playing .pad { touch-action: none; }

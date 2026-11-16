@@ -5,7 +5,7 @@ import { makeEnv } from '../checks/mock-cf.mjs';
 const { mergeWatch, runBots, TEAM } = await import('../../worker/bots.js');
 const origin = 'https://claude-coding.bleedingdebts316.workers.dev';
 const env = makeEnv();
-const squad = ['optimiser', 'improver', 'sentinel', 'seoAuditor']; // Sentry reads headers Cloudflare adds: checked live and by the security check
+const squad = ['optimiser', 'improver', 'sentinel', 'seoAuditor', 'medic']; // Sentry reads headers Cloudflare adds: checked live and by the security check
 // mark every other bot as just-run so the shift runs only the squad
 const now = new Date().toISOString();
 await env.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => !squad.includes(n)).map(([n]) => [n, { date: now, ok: true, summary: 'x' }])) }));

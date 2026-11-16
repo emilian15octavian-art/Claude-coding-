@@ -80,6 +80,18 @@ try {
     await p.click('[data-pet="wash"]');
     ok(await p.evaluate(() => window.__pet.data.xp + window.__pet.data.lvl * 1000) > xp0, `@${w}: caring for Pet D.O.M. does nothing`);
     ok(await p.evaluate(() => document.querySelector('.scores').hidden), `@${w}: the pet shows a leaderboard`);
+    // controls stabiliser: a held direction is released when the window loses focus (no drifting hero)
+    await p.evaluate(() => document.querySelector('[data-tab="platform"]').click());
+    await p.evaluate(() => document.querySelector('[data-game="platform"] [data-start]').click());
+    await p.keyboard.down('ArrowRight'); await p.waitForTimeout(150);
+    ok(await p.evaluate(() => window.__play.GAMES.platform.held()), `@${w}: holding → does not move the hero`);
+    await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await p.waitForTimeout(50);
+    ok(!(await p.evaluate(() => window.__play.GAMES.platform.held())), `@${w}: a held control stays stuck after the window loses focus`);
+    await p.keyboard.up('ArrowRight');
+    // watchdog: a control held with no key or finger down is freed by itself
+    await p.evaluate(() => window.__play.GAMES.platform.key('right', true)); await p.waitForTimeout(400);
+    ok(!(await p.evaluate(() => window.__play.GAMES.platform.held())) && (await p.evaluate(() => window.__stab.stuck)) >= 1, `@${w}: the stuck-control watchdog does not free a ghost press`);
+    await p.evaluate(() => { window.__play.GAMES.platform.stop(); document.body.classList.remove('playing'); document.querySelector('[data-exit]').hidden = true; });
     // easter egg: typing 316 shows the secret
     await p.keyboard.type('316'); await p.waitForTimeout(100);
     ok(/3:16/.test(await p.locator('[data-toast]').innerText()), `@${w}: the 316 easter egg does not fire`);
@@ -116,6 +128,11 @@ try {
     await p.evaluate(() => { const e = new Event('deviceorientationabsolute'); Object.assign(e, { alpha: 90, beta: 0, gamma: 0, absolute: true }); window.dispatchEvent(e); });
     await p.waitForTimeout(100);
     ok(/270° W/.test(await p.locator('[data-heading]').innerText()), `@${w}: the compass does not follow the sensor (${await p.locator('[data-heading]').innerText()})`);
+    // self-healing: a corrupted save is removed on the next visit instead of breaking the page
+    await p.goto('http://localhost:4440/play/', { waitUntil: 'networkidle' });
+    await p.evaluate(() => localStorage.setItem('bd316play:library', '{broken'));
+    await p.reload({ waitUntil: 'networkidle' });
+    ok(await p.evaluate(() => localStorage.getItem('bd316play:library') === null || !localStorage.getItem('bd316play:library').startsWith('{broken')), `@${w}: a corrupted save is not repaired`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     ok(over <= 1, `@${w}: the games page scrolls sideways`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');

@@ -233,6 +233,21 @@ await t('fan survey and listener', async () => {
   ok(desk.some((j) => j.by === 'listener'), 'The Listener did not pass the fans\' ideas to the Claude desk');
 });
 
+await t('self-healing reports and the Medic', async () => {
+  const { heal } = await import(path.join(root, 'worker/heal.js'));
+  const e = env();
+  const send = (body, ip) => heal(new Request('https://x/api/heal', { method: 'POST', headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip }, body: JSON.stringify(body) }), e);
+  for (let i = 0; i < 4; i++) ok((await send({ kind: 'error', msg: 'TypeError: x is undefined @ games.js:10', page: '/play/' }, `10.7.0.${i}`)).status === 200, 'A heal report is refused');
+  ok((await send({ kind: 'hack', msg: 'x', page: '/' }, '10.7.1.1')).status === 400, 'An unknown heal report kind is accepted');
+  await send({ kind: 'input-stuck', msg: 'freed 6 stuck control(s)', page: '/play/', n: 6 }, '10.7.2.1');
+  const { runBots } = await import(path.join(root, 'worker/bots.js'));
+  const fresh = new Date().toISOString();
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'medic').map(([n]) => [n, { date: fresh, ok: true, summary: 'x' }])) }));
+  const out = await runBots(e, 'https://x', {});
+  ok(/1 repeating/.test(out.results.medic?.summary || '') && /6 stuck/.test(out.results.medic?.summary || ''), `The Medic did not read the reports: ${out.results.medic?.summary}`);
+  ok(((await e.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.by === 'medic'), 'The Medic did not file the repeating error on the Claude desk');
+});
+
 await t('merge watcher', async () => {
   const { mergeWatch, qolRules } = await import(path.join(root, 'worker/bots.js'));
   const e = env();

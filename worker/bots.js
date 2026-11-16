@@ -662,6 +662,28 @@ const optimiser = async (env, origin) => {
   return { ok: !heavy.length, summary: heavy.length ? `Too heavy: ${heavy.slice(0, 3).join('; ')}. Filed on the Claude desk.` : `${pages.join(' and ')} are within budget (${weighed} files weighed)` };
 };
 
+// 🩹 Medic (every shift, part of the 🛡️ Guard squad): reads what visitors' pages reported through the self-healing
+// safeguard (public/heal.js → /api/heal): script errors, data it repaired, offline copies it refreshed, game controls
+// the stabiliser had to free. Repairs that already happened on the phone are counted; anything that keeps coming back
+// goes on the 🤖 Claude desk with the exact message and page, so it gets fixed at the source. Old reports are purged.
+const medic = async (env) => {
+  const { healRows, healPurge } = await import('./heal.js');
+  const st = (await env.WALL.get('medic', 'json')) ?? { since: 0 };
+  const rows = await healRows(env, st.since);
+  await healPurge(env, Date.now() - 14 * 864e5);
+  st.since = Date.now(); await env.WALL.put('medic', JSON.stringify(st));
+  if (!rows.length) return { ok: true, summary: 'No problems reported by visitors since the last shift' };
+  const repaired = rows.filter((r) => r.kind.startsWith('repair')).reduce((a, r) => a + r.n, 0);
+  const stuck = rows.filter((r) => r.kind === 'input-stuck').reduce((a, r) => a + r.n, 0);
+  const errors = rows.filter((r) => r.kind === 'error' || r.kind === 'rejection');
+  const serious = errors.filter((r) => r.n >= 3);
+  const lines = [];
+  if (serious.length) lines.push(`Script errors on visitors' phones: ${serious.slice(0, 6).map((r) => `"${r.msg}" on ${r.page} (×${r.n})`).join('; ')}.`);
+  if (stuck >= 5) lines.push(`The game controls stabiliser freed ${stuck} stuck controls: check the pads and joystick on ${[...new Set(rows.filter((r) => r.kind === 'input-stuck').map((r) => r.page))].join(', ')}.`);
+  if (lines.length) { try { const { deskAdd } = await import('./desk.js'); await deskAdd(env, `🩹 Medic: ${lines.join(' ')} Reproduce, fix at the source, add a check, ship.`, 'medic', `medic-${new Date().toISOString().slice(0, 10)}`); } catch { /* desk unavailable */ } }
+  return { ok: !serious.length, summary: `${errors.length} error type(s) (${serious.length} repeating), ${repaired} automatic repair(s) on visitors' phones, ${stuck} stuck control(s) freed${lines.length ? '; filed on the Claude desk' : ''}` };
+};
+
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
 // Collaborate messages marked replied over 30 days ago (privacy promise), a launch that ended over 30 days ago,
 // reaction counters of deleted posts, old bot-report history. Never touches posts, founders or photos.
@@ -1216,7 +1238,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1235,7 +1257,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under

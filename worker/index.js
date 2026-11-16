@@ -2,6 +2,7 @@ import { withKeys } from './keys.js';
 import { withAI } from './airouter.js';
 import { games } from './games.js';
 import { survey } from './survey.js';
+import { heal } from './heal.js';
 // Cloudflare Worker in front of the static site. It only runs for the paths listed in
 // wrangler.jsonc → assets.run_worker_first; everything else is served straight from dist/.
 //  - /google…html : Google's verification file (Cloudflare would otherwise redirect "/file.html" → "/file")
@@ -192,6 +193,7 @@ export default {
     if (pathname === '/api/dom/feedback') return domFeedback(request, env);
     if (pathname === '/api/games') return games(request, env);
     if (pathname === '/api/survey') return survey(request, env);
+    if (pathname === '/api/heal') return heal(request, env);
     if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
     return env.ASSETS.fetch(request);
