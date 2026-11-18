@@ -49,7 +49,7 @@ export const fallback = (text, lang) => {
   const q = text.toLowerCase();
   const topics = [
     [/spotify/, `🐒 Spotify? I searched every banana crate in the building. We are not there: not lost, just allergic. Listen on SoundCloud (soundcloud.com/bleedingdebts316) and YouTube instead!`],
-    [/song|music|track|listen|soundcloud|pies|muzic|musique|musica|música|песн|музык|τραγούδ|μουσικ|أغني|موسيق/, `🎵 Four singles so far: Killer Maze, InsurREXion (MANIA), Gray Gatz Be and cornucopium. Listen on SoundCloud (soundcloud.com/bleedingdebts316) or on the Music page.`],
+    [/song|music|track|listen|soundcloud|pies|muzic|musique|musica|música|песн|музык|τραγούδ|μουσικ|أغني|موسيق|hören|hoeren|horen|luister|muziek|słucha|slucha|hallgat|слуша|sluša|slusa/, `🎵 Four singles so far: Killer Maze, InsurREXion (MANIA), Gray Gatz Be and cornucopium. Listen on SoundCloud (soundcloud.com/bleedingdebts316) or on the Music page.`],
     [/video|clip|youtube|видео|βίντεο|فيديو/, '🎬 Two official videos are out: cornucopium and InsurREXion (MANIA). Find them on the Videos page or at youtube.com/@bleedingdebts316'],
     [/show|concert|gig|tour|ticket|bilet|billet|концерт|συναυλ|حفل/, '🎟️ No shows announced yet. Join the newsletter and you will be the first to know.'],
     [/merch|shop|buy|t-shirt|tricou|magazin|boutique|tienda|negozio|мерч|магазин|κατάστημα|متجر/, '👕 The merch shop opens soon. Bananas not included. Sign up for the newsletter to be first in line.'],
@@ -65,6 +65,32 @@ export const fallback = (text, lang) => {
 };
 
 const unknownDefault = (r) => DEFAULTS.includes(r);
+
+// Guiding link: an answer to "where can I listen / watch / book you" must point somewhere. When the AI forgets,
+// one line "👉 /<lang>/<page>/" is added in the visitor's language (slugs must match src/i18n/routes.ts; checked by
+// scripts/checks/links.mjs). Answers that already contain a page path or a music link are left alone.
+export const GUIDE_MUSIC = { en: 'music', fr: 'musique', ro: 'muzica', it: 'musica', es: 'musica', ar: 'musiqa', ru: 'muzyka', el: 'mousiki', de: 'musik', nl: 'muziek', pl: 'muzyka', hu: 'zene', bg: 'muzika', sr: 'muzika' };
+export const GUIDE_VIDEOS = { en: 'videos', fr: 'videos', ro: 'videoclipuri', it: 'video', es: 'videos', ar: 'fidyu', ru: 'video', el: 'vinteo', de: 'videos', nl: 'videos', pl: 'wideo', hu: 'videok', bg: 'videoklipove', sr: 'video' };
+export const GUIDE_CONTACT = { en: 'contact', fr: 'contact', ro: 'contact', it: 'contatti', es: 'contacto', ar: 'ittisal', ru: 'kontakty', el: 'epikoinonia', de: 'kontakt', nl: 'contact', pl: 'kontakt', hu: 'kapcsolat', bg: 'kontakt', sr: 'kontakt' };
+// Matched on the question with accents removed and only at the START of a word (so "heart", "Facebook", "zenekar"
+// or "soundtrack" never trigger). Arabic is matched anywhere in the word (its prefixes like ال- are attached).
+const W = (alts) => new RegExp(`(?<!\\p{L})(?:${alts})`, 'iu');
+const GUIDE_INTENTS = [ // order matters: "clips" before music, booking before music ("book the band for a music festival")
+  [W('videos?(?!\\p{L})|videoclip|videoklip|clips?(?!\\p{L})|klip|youtube|wideo|видео|клип|βιντεο') , /فيديو/u, GUIDE_VIDEOS],
+  [W('book(?:ing|s)?(?!\\p{L})|reserv|rezerv|prenot|buch(?:e|en|t|ung)(?!\\p{L})|boek|festival|contact|kontakt|kapcsolat|контакт|επικοινων'), /حجز|اتصال/u, GUIDE_CONTACT],
+  [W('listen|hear(?:d)?(?!\\p{L})|songs?(?!\\p{L})|music|musik|musique|musica|muzic|muziek|muzyk|tracks?(?!\\p{L})|stream|horen|hoeren|hore(?!\\p{L})|anhor|luister|s[lł]ucha|hallgat|ascult|ecout|ascolt|sentir|escuch|oir(?!\\p{L})|ouvir|слуша|чуя|чуе|slusa|akou|ακου|ακουσ|песн|музык|τραγουδ|μουσικ'), /استمع|استماع|موسيق|أغني/u, GUIDE_MUSIC],
+];
+// questions about people or jokes never get a forced page link
+const GUIDE_SKIP = W('who(?!\\p{L})|joke|funny|cine(?!\\p{L})|qui(?!\\p{L})|chi(?!\\p{L})|quien|wer(?!\\p{L})|kto(?!\\p{L})|ki(?!\\p{L})|ko(?!\\p{L})|кто|кой|ποιος|ανεκδοτ|banc|blague|witz|chiste|barzelletta|шутк');
+const plain = (t) => String(t).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const hasGuide = (reply) => /\/[a-z]{2}\//.test(reply) || /ko-fi|soundcloud|youtube/i.test(reply);
+export const withGuide = (reply, question, lang) => {
+  if (!reply || hasGuide(reply)) return reply;
+  const q = plain(question);
+  if (GUIDE_SKIP.test(q)) return reply;
+  const hit = GUIDE_INTENTS.find(([rx, ar]) => rx.test(q) || ar.test(question));
+  return hit ? `${reply}\n👉 /${lang}/${hit[2][lang] || hit[2].en}/` : reply;
+};
 // 👍/👎 on an answer: kept (last 200, no personal data) for the Dom Lab; a 👎 question is queued for the Trainer.
 export const domFeedback = async (request, env) => {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
@@ -148,6 +174,7 @@ export const domChat = async (request, env) => {
         .replace(/(^|[\s(])\/(?!(?:en|fr|ro|it|es|de|nl|pl|hu|ar|ru|bg|sr|el)\/)[a-z0-9-]+(?:\/[a-z0-9-]*)*\/?(?=[\s).,!?]|$)/g, '$1')
         .replace(/(\/[a-z]{2}\/[a-z0-9\-/]*)([\s\S]*?)\n+\s*\1\s*$/, '$1$2')
         .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      reply = withGuide(reply, last.content, lang);
       if (reply) { if (unknown) await logUnknown(env, last.content, lang); return json({ reply, source: 'ai', model, unknown }); }
       errors.push(`${model}: empty answer`);
     } catch (e) {

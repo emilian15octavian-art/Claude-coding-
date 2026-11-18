@@ -1,0 +1,62 @@
+# Bleeding Debts 316 website: operating rules for Claude
+
+Band site + fan app for a Romanian Christian metal duo (Mr. D.I.P. and RUSH). Free to run; launch 10 December 2026.
+Live: https://claude-coding.bleedingdebts316.workers.dev · admin: `/admin/` · live commit: `/version.json`.
+Longer docs: [MAINTENANCE.md](MAINTENANCE.md) (checks, bots, publishing), [RECOVERY.md](RECOVERY.md) (rebuild/move
+everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills/ship-site` (release steps),
+`.claude/skills/hive-desk` (Claude desk + admin API).
+
+## Architecture
+- **Static site:** Astro, 14 locales (`src/pages`, `src/views`, `src/components`, `src/content/` with i18n JSON in
+  `src/content/i18n/*.json`, localized slugs in `src/i18n/routes.ts`). `scripts/postbuild.mjs` adds CSP hashes,
+  cache-busting, `version.json`, the press zip.
+- **Hand-written pages in `public/`:** `play/` (8 games: `games.js`, `games2.js`, `sprites.js`, `chip.js`), `fan/`,
+  `tools/clipper/`, `admin/`, plus `heal.js` (self-healing safeguard on every page).
+- **Worker** `worker/index.js` (Cloudflare Workers, `wrangler.jsonc`): `/api/*`, KV `WALL`, D1 `DB`, Workers AI.
+  `worker/bots.js` = the **hive** (`TEAM` = source of truth for bots, cooldowns, request cost; `BUDGET` per shift),
+  run by the cron `17 2,10,18 * * *`. Other modules: `wall.js` (fan wall, admin gate), `fans.js` (admin API),
+  `games.js`, `survey.js`, `heal.js`, `desk.js` (Claude desk), `airouter.js` (AI switchboard), `meta.js` (posting).
+- **Deploy:** push to GitLab `main` → Cloudflare Workers Builds deploys (observed 5–25 min). Codeberg is a mirror.
+  Whether Cloudflare's build command is `npm run check:deploy` (as MAINTENANCE.md says) is set in the Cloudflare
+  dashboard and is NOT verifiable from here; `wrangler.jsonc` itself only says `npm run build`.
+
+## Commands (verified)
+- Install `npm ci` · dev `npm run dev` · build `npm run build`
+- **Full check (required before any push): `npm run check`** — 22 checks incl. real-browser ones (Playwright
+  Chromium is preinstalled); ~8 min, run it in the background. One check: `npm run check:<name>` (names = files in
+  `scripts/checks/`, e.g. `worker`, `play`, `dom`, `a11y`, `security`, `lint`). Lint is ESLint via `check:lint`;
+  there is no separate type-check step (TypeScript is checked by the Astro build).
+- **Hive simulation (required before push): `npm run hive:sim`** (Guard squad on the built `dist/`).
+- After a deploy: compare `/version.json` with `git rev-parse --short HEAD`; run the Merge watcher
+  (`POST /api/fans/admin/merge-watch`, see hive-desk skill) and `node scripts/tools/live-audit.mjs`.
+- This cloud machine's proxy injects the real admin key into requests to the live site; never print or store it.
+
+## Critical journeys (each has automated coverage; keep it that way)
+Home (hero photo loop, Explore drawer, newsletter, faith, support, songs/videos) · Music + song pages ·
+Blog with fan-wall reactions/comments · Play (8 games, leaderboard, puzzle library, specials, phone controls) ·
+Today widget (clock, weather/altitude, compass, what's new) · Fan pass + survey · Press zip · Mr. D.O.M. chat ·
+Contact/collaborate forms · Admin (key login, Claude desk, Studio, bot team).
+
+## Design constraints
+Nunito, black/white/band red `#e5383b`, gold `#ffd166`; phone first; touch targets ≥ 44 px; every UI string in all
+14 i18n files (or `_allowed-identical.json`); CSP is hash-based (no inline `style=""` built from strings in JS);
+honour reduced motion with a gentler version, not by hiding features. Bots: cooldown ≥ 8 h, ≤ 40 requests/shift
+(`npm run check:rules` enforces). AI must stay on free tiers (`airouter.js` lists paid providers last; adding keys
+or reordering = approval).
+
+## Band rules (non-negotiable)
+No Spotify links · no fake engagement or bots posing as fans · no automatic cold e-mails or AI voice calls (drafts
+only) · stay free · don't copy existing games' names/characters/art · user's e-mail and secrets never in output,
+commits or third-party requests · no model identifiers in commits or pushed files · commit trailers as instructed
+by the session.
+
+## Approval boundaries (ask first)
+- Pushing/merging to GitLab or Codeberg `main` (= production deploy). Work goes to branch `ccr-31f08bec-3on9cf`.
+- Any write to live data through admin endpoints (desk replies, posts, Studio, KV/D1), changing secrets, keys or
+  access, adding paid services, contacting real people, destructive git/file operations.
+- Allowed without asking: editing and testing in the workspace, read-only admin calls, live audits.
+
+## Definition of done
+`npm run check` 22/22 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
+desktop width); a separate read-only review for nontrivial changes; report what was verified, what was not and why,
+and the rollback (revert the commit on `main` → Cloudflare redeploys the previous version).

@@ -41,5 +41,13 @@ r.note(`${checked} internal links and images checked.`);
     if (!fs.existsSync(path.join(dist, lang, slug, 'index.html'))) r.error(`QR code: /qr sends ${lang} visitors to /${lang}/${slug}/, which does not exist`, 'Update LINKS_SLUG in worker/index.js to match src/i18n/routes.ts.');
   }
   if (Object.keys(map).length < langs.length) r.error('QR code: LINKS_SLUG in worker/index.js is missing languages', 'List every language.');
+  // Mr. D.O.M.'s guiding links (GUIDE_MUSIC / GUIDE_VIDEOS / GUIDE_CONTACT) must land on real pages too
+  for (const name of ['GUIDE_MUSIC', 'GUIDE_VIDEOS', 'GUIDE_CONTACT']) {
+    const raw = (src.match(new RegExp(`${name} = (\\{[^}]+\\})`)) || [])[1];
+    if (!raw) { r.error(`${name} is missing from worker/index.js`, 'Mr. D.O.M. needs it to guide visitors.'); continue; }
+    const guide = JSON.parse(raw.replace(/(\w+):/g, '"$1":').replace(/'/g, '"'));
+    for (const [lang, slug] of Object.entries(guide)) if (!fs.existsSync(path.join(dist, lang, slug, 'index.html'))) r.error(`Mr. D.O.M. guides ${lang} visitors to /${lang}/${slug}/, which does not exist`, `Update ${name} in worker/index.js to match src/i18n/routes.ts.`);
+    if (Object.keys(guide).length < langs.length) r.error(`${name} in worker/index.js is missing languages`, 'List every language.');
+  }
 }
 r.finish();

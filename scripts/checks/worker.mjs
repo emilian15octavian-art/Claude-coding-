@@ -556,6 +556,30 @@ await t('Claude desk', async () => {
   ok(!(await res.json()).jobs.some((j) => j.id === jobs[0].id), 'A job cannot be removed');
 });
 
+await t('Mr. D.O.M. always guides somewhere', async () => {
+  const ask = async (answer, lang, q, n) => { const e = env(); e.AI = { run: async () => ({ response: answer }) }; return (await (await index.default.fetch(req('/api/dom', 'POST', JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }), ip(n)), e)).json()).reply; };
+  // the live Dom Lab case that failed: a German "where can I hear you" answered without any page
+  let reply = await ask('Bei uns findest du alles, was du brauchst!', 'de', 'Wo kann ich euch hören?', 81);
+  ok(reply.endsWith('👉 /de/musik/') && (reply.match(/\/de\//g) || []).length === 1, `A German "where can I hear you" gets no guiding link: ${JSON.stringify(reply)}`);
+  reply = await ask('Смотрите наши клипы!', 'ru', 'Где посмотреть ваши клипы?', 82);
+  ok(reply.endsWith('👉 /ru/video/'), `A Russian "where are your videos" is not guided to the Videos page: ${JSON.stringify(reply)}`);
+  reply = await ask('Écrivez-nous !', 'fr', 'Comment réserver le groupe pour un festival ?', 83);
+  ok(reply.endsWith('👉 /fr/contact/'), `A French booking question is not guided to Contact: ${JSON.stringify(reply)}`);
+  // answers that already guide stay as they are; unrelated answers get no forced link
+  reply = await ask('Pe pagina Muzică: /ro/muzica/', 'ro', 'Unde vă pot asculta?', 84);
+  ok(!reply.includes('👉'), `A guiding link is added twice: ${JSON.stringify(reply)}`);
+  reply = await ask('Why did the monkey cross the road? To get to the riff.', 'en', 'Tell me a joke', 85);
+  ok(!reply.includes('👉'), `A joke gets a forced link: ${JSON.stringify(reply)}`);
+  // the visitor's own words for "listen" in more languages (found by the review), and no link from word fragments
+  const { withGuide, fallback } = index; const R = 'Rush and Mr. D.I.P. are the band.';
+  const want = { 'nl|Waar kan ik jullie horen?': '/nl/muziek/', 'es|¿Dónde puedo oír vuestras canciones?': '/es/musica/', 'it|Dove posso sentire le vostre canzoni?': '/it/musica/', 'el|Πού μπορώ να σας ακούσω;': '/el/mousiki/', 'ar|أين يمكنني الاستماع إليكم؟': '/ar/musiqa/', 'sr|Gde da slušam vašu muziku?': '/sr/muzika/', 'de|Wie buche ich die Band?': '/de/kontakt/', 'en|Where can I listen? Do you have a notebook?': '/en/music/' };
+  for (const [k, path] of Object.entries(want)) { const [l, q] = k.split('|'); ok(withGuide(R, q, l).endsWith(`👉 ${path}`), `"${q}" is not guided to ${path}: ${JSON.stringify(withGuide(R, q, l))}`); }
+  for (const q of ['Ki a zenekar tagjai?', 'Tell me about your heart for God', 'Are you on Facebook?', 'Is there a soundtrack?', 'Tell me a joke about music', 'Who wrote this song?', 'Ich habe ein Buch gelesen']) ok(!withGuide(R, q, 'en').includes('👉'), `"${q}" gets a forced page link`);
+  // without AI, the fallback understands the German question and still answers "who is in the band" with the members
+  ok(/SoundCloud|Killer Maze/i.test(fallback('Wo kann ich euch hören?', 'de')), 'The offline fallback does not understand "hören"');
+  ok(/Rush The Flow/.test(fallback('Who is in the band? Tell me from the heart', 'en')), 'The offline fallback answers a members question with the songs');
+});
+
 await t('Mr. D.O.M. links are cleaned', async () => {
   const e = env();
   e.AI = { run: async () => ({ response: 'Listen on the Music page: /ro/muzica/. Also on SoundCloud.\n\n/muzica/' }) };
