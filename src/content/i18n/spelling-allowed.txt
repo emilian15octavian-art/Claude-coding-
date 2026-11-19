@@ -383,3 +383,6 @@ writer
 Widżet
 Уиджет
 Vidžet
+Browsermenü
+إنستغرام
+فيسبوك
