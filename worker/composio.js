@@ -1,6 +1,7 @@
 // 🔌 Composio: one connection layer for the band's social accounts. The band connects each platform ONCE in Composio
 // (dashboard.composio.dev → Connect apps); Composio keeps the logins alive and renews them, so nobody re-pastes keys.
-// The worker only needs the Composio API key (admin page → 🔑 key box → "Composio"). Posting goes through Composio's
+// The worker only needs ONE Composio key (admin page → 🔑 key box → "Composio"): a ck_ Composio Connect key
+// (Connect → Settings → Sessions & API Key) or an ak_ project key (project → Settings → API Keys). Posting goes through Composio's
 // tool API with public media links (the site's own photos and Studio uploads).
 //
 // Verified tool names and inputs (Composio catalogue, Nov 2026): INSTAGRAM_GET_USER_INFO, INSTAGRAM_POST_IG_USER_MEDIA
@@ -9,6 +10,22 @@
 // INSTAGRAM_GET_IG_MEDIA_INSIGHTS (the 🧠 Learner). TikTok and YouTube need files uploaded into Composio's own
 // storage (and TikTok only allows private posts from unaudited apps), so they are not posted to from here yet.
 const BASE = 'https://backend.composio.dev/api/v3.1';
+const CONNECT = 'https://connect.composio.dev/mcp';
+// Two key types: an ak_ project key uses the REST API; a ck_ Composio Connect consumer key uses Composio Connect (MCP)
+export const isConnectKey = (env) => /^ck_/.test(String(env.COMPOSIO_API_KEY || '').trim());
+export const CONNECT_TOOLKITS = ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion'];
+const mcp = async (env, name, args) => {
+  const r = await fetch(CONNECT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'x-consumer-api-key': String(env.COMPOSIO_API_KEY).trim() }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }), signal: AbortSignal.timeout(90000) });
+  const raw = await r.text();
+  if (!r.ok) throw new Error(`Composio Connect ${r.status}: ${raw.replace(/\s+/g, ' ').slice(0, 140)}`);
+  const line = raw.trim().startsWith('{') ? raw : (raw.split('\n').filter((l) => l.startsWith('data:')).pop() || '').slice(5);
+  let msg; try { msg = JSON.parse(line); } catch { throw new Error('Composio Connect sent an unreadable answer'); }
+  if (msg.error) throw new Error(`Composio Connect: ${String(msg.error.message || msg.error).slice(0, 160)}`);
+  const text = msg.result?.content?.find?.((c) => c.type === 'text')?.text ?? '';
+  let out; try { out = JSON.parse(text); } catch { out = { successful: !msg.result?.isError, data: text }; }
+  if (msg.result?.isError || out.successful === false) throw new Error(`Composio Connect: ${String(out.error || text).slice(0, 160)}`);
+  return out.data ?? out;
+};
 export const COMPOSIO_PLATFORMS = { instagram: 'instagram', facebook: 'facebook', threads: 'threads', x: 'twitter' };
 export const CONNECT_URL = (toolkit) => `https://dashboard.composio.dev/~/org/connect/apps/${toolkit}`;
 export const composioOn = (env) => !!env.COMPOSIO_API_KEY;
@@ -23,8 +40,17 @@ const call = async (env, method, path, body) => {
 // Active connected accounts per toolkit, cached 6 hours in KV (one request per few shifts)
 export const accounts = async (env, fresh = false) => {
   if (!fresh) { const c = await env.WALL?.get('composio-accounts', 'json'); if (c && Date.now() - c.t < 6 * 36e5) return c.byToolkit; }
-  const j = await call(env, 'GET', '/connected_accounts?statuses=ACTIVE&limit=100');
   const byToolkit = {};
+  if (isConnectKey(env)) {
+    const d = await mcp(env, 'COMPOSIO_MANAGE_CONNECTIONS', { toolkits: CONNECT_TOOLKITS.map((name) => ({ name, action: 'list' })) });
+    for (const [slug, v] of Object.entries(d?.results ?? {})) {
+      const a = (v?.accounts ?? []).find((x) => /^active$/i.test(x.status || '') && x.is_default !== false) ?? (v?.accounts ?? []).find((x) => /^active$/i.test(x.status || ''));
+      if (a) byToolkit[slug] = { id: a.id, user_id: null, connect: true };
+    }
+    await env.WALL?.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit }));
+    return byToolkit;
+  }
+  const j = await call(env, 'GET', '/connected_accounts?statuses=ACTIVE&limit=100');
   for (const a of j.items ?? j.data ?? []) {
     const slug = String(a.toolkit?.slug || a.toolkit_slug || a.appName || '').toLowerCase();
     if (slug && (a.status ?? 'ACTIVE') === 'ACTIVE' && !byToolkit[slug]) byToolkit[slug] = { id: a.id, user_id: a.user_id ?? a.userId ?? null };
@@ -40,6 +66,12 @@ export const connectedPlatforms = async (env) => {
 export const run = async (env, slug, args, toolkit) => {
   const acc = (await accounts(env))[toolkit];
   if (!acc) throw new Error(`${toolkit} is not connected in Composio (connect it once: ${CONNECT_URL(toolkit)})`);
+  if (isConnectKey(env)) {
+    const d = await mcp(env, 'COMPOSIO_MULTI_EXECUTE_TOOL', { tools: [{ tool_slug: slug, arguments: args, ...(acc.id ? { account: acc.id } : {}) }], sync_response_to_workbench: false, thought: 'Bleeding Debts 316 hive' });
+    const res = d?.results?.[0]?.response ?? d?.results?.[0];
+    if (!res || res.successful === false) throw new Error(`${slug}: ${String(res?.error || d?.results?.[0]?.error || 'failed').slice(0, 160)}`);
+    return res.data ?? res;
+  }
   const j = await call(env, 'POST', `/tools/execute/${slug}`, { connected_account_id: acc.id, ...(acc.user_id ? { user_id: acc.user_id } : {}), arguments: args });
   if (j.successful === false || (j.error && !j.data)) throw new Error(`${slug}: ${String(j.error?.message || j.error || 'failed').slice(0, 160)}`);
   return j.data ?? j;
@@ -116,5 +148,5 @@ export const composioStatus = async (env) => {
   if (!composioOn(env)) return { key: false, platforms: Object.keys(COMPOSIO_PLATFORMS).map((p) => ({ platform: p, connected: false, connect: CONNECT_URL(COMPOSIO_PLATFORMS[p]) })) };
   let acc = {}, error = null;
   try { acc = await accounts(env, true); } catch (e) { error = String(e?.message || e).slice(0, 160); }
-  return { key: true, error, platforms: Object.entries(COMPOSIO_PLATFORMS).map(([p, tk]) => ({ platform: p, connected: !!acc[tk], connect: CONNECT_URL(tk) })), later: [{ platform: 'tiktok', note: 'TikTok only allows private posts from apps it has not audited, and needs files uploaded to Composio first' }, { platform: 'youtube', note: 'YouTube needs the video uploaded to Composio\'s storage first: next step' }] };
+  return { key: true, route: isConnectKey(env) ? 'Composio Connect (ck_ key)' : 'Composio project API (ak_ key)', error, platforms: Object.entries(COMPOSIO_PLATFORMS).map(([p, tk]) => ({ platform: p, connected: !!acc[tk], connect: CONNECT_URL(tk) })), later: [{ platform: 'tiktok', note: 'TikTok only allows private posts from apps it has not audited, and needs files uploaded to Composio first' }, { platform: 'youtube', note: 'YouTube needs the video uploaded to Composio\'s storage first: next step' }] };
 };

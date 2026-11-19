@@ -241,8 +241,8 @@
     $('promo-on').checked = d.on !== false;
     const lr = d.learn; const learnTxt = lr?.posts ? ` · 🧠 learned from ${lr.posts} post(s); best hooks: ${(lr.bestHooks || []).slice(0, 2).join(' | ')}` : '';
     const trTxt = (d.trends || []).length ? ` · 🔭 trending patterns: ${d.trends.slice(0, 3).map((t) => t.p).join(' | ')}` : '';
-    $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: paste it in 🔑 Connections and keys (top of the page): choose Composio, paste the project API key from dashboard.composio.dev (Settings → API keys).'
-      : c.error ? `🟠 Composio: ${c.error}` : `✅ Composio connected · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}${learnTxt}${trTxt}`;
+    $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: paste it in 🔑 Connections and keys (top of the page): choose Composio and paste your key (ck_… from Composio Connect → Settings → Sessions & API Key, or an ak_… project key).'
+      : c.error ? `🟠 Composio: ${c.error}` : `✅ ${c.route || 'Composio'} · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}${learnTxt}${trTxt}`;
     const ul = $('promo-plat'); ul.replaceChildren();
     for (const p of c.platforms || []) {
       const li = el('li', `${p.connected ? '✅' : '⚪'} ${PLAT[p.platform] || p.platform} `);

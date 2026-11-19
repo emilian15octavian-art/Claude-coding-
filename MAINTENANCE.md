@@ -226,8 +226,9 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
 - **Support box:** links to Ko-fi (`settings/site.json` → `services.kofiUrl`). Remove the link there to hide it.
 
 ## 🔌 Composio (social connections, autopilot posting)
-- One key: create an API key at dashboard.composio.dev (Settings → API keys) and paste it in the admin page's 🔑 box
-  ("Composio"). Never in chat or code. Connect each app once in Composio (the admin panel links to each one).
+- One key, either kind, pasted in the admin page's 🔑 box ("Composio"): a `ck_` Composio Connect consumer key (Connect →
+  Settings → Sessions & API Key; used through `https://connect.composio.dev/mcp`, header `x-consumer-api-key`) or an `ak_`
+  project key (REST v3.1, header `x-api-key`). Connect mode was verified live with the band's key on 19 Nov 2026. Never in chat or code. Connect each app once in Composio (the admin panel links to each one).
 - Code: `worker/composio.js` (REST v3.1 `tools/execute`), used by the Courier (`worker/meta.js`) and the Promoter
   (`worker/bots.js`). Tool names were checked against Composio's catalogue in Nov 2026; if Composio renames a tool the
   Courier marks that platform's post failed after 3 tries and the Support desk shows it.

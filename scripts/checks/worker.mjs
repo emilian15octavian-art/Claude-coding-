@@ -588,6 +588,34 @@ await t('Mr. D.O.M. links are cleaned', async () => {
   ok(reply.includes('/ro/muzica/') && !/(^|\s)\/muzica\//.test(reply), `A path without its language part is left in the answer: ${JSON.stringify(reply)}`);
 });
 
+// ---------- Composio Connect (ck_ consumer key) ----------
+await t('composio connect key', async () => {
+  const e = env(); e.COMPOSIO_API_KEY = 'ck_test';
+  const realFetch = globalThis.fetch; const seen = [];
+  const sse = (obj) => new Response(`: connected\n\nevent: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(obj) }] } })}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (!u.startsWith('https://connect.composio.dev/mcp')) return realFetch(u, o);
+    ok(o.headers?.['x-consumer-api-key'] === 'ck_test' && !o.headers?.['x-api-key'], 'Composio Connect is called without the consumer key header');
+    const b = JSON.parse(o.body); seen.push(b.params);
+    if (b.params.name === 'COMPOSIO_MANAGE_CONNECTIONS') return sse({ successful: true, data: { results: { instagram: { accounts: [{ id: 'instagram_a', status: 'ACTIVE', is_default: true }] }, facebook: { accounts: [{ id: 'facebook_old', status: 'ACTIVE', is_default: false }, { id: 'facebook_b', status: 'ACTIVE', is_default: true }] }, threads: { status: 'initiated', accounts: [{ id: 'threads_x', status: 'INITIATED' }] } } } });
+    const tool = b.params.arguments.tools[0];
+    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG7' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'C7' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'P7' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'PG', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'F7' } }[tool.tool_slug];
+    return sse({ successful: true, data: { results: [{ tool_slug: tool.tool_slug, response: data ? { successful: true, data } : { successful: false, error: 'unknown' } }] } });
+  };
+  try {
+    const cz = await import(path.join(root, 'worker/composio.js'));
+    ok(cz.isConnectKey(e) && (await cz.connectedPlatforms(e)).join() === 'instagram,facebook', 'Connect mode does not read the connected accounts (initiated ones must not count)');
+    const item = { text: 'Riff at 2am #bleedingdebts316', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/a.jpg', type: 'image' }, captions: {} };
+    const ig = await cz.publishVia(e, 'instagram', item); const fb = await cz.publishVia(e, 'facebook', item);
+    ok(ig.id === 'P7' && fb.id === 'F7', `Connect mode does not publish (${JSON.stringify([ig, fb])})`);
+    const ex = seen.filter((x) => x.name === 'COMPOSIO_MULTI_EXECUTE_TOOL').map((x) => x.arguments.tools[0]);
+    ok(ex.find((x) => x.tool_slug === 'FACEBOOK_CREATE_PHOTO_POST')?.account === 'facebook_b', 'Connect mode posts with the wrong (non-default) Facebook account');
+    const st = await cz.composioStatus(e);
+    ok(/Connect/.test(st.route) && st.platforms.find((x) => x.platform === 'threads')?.connected === false, 'The admin status does not say Connect mode or counts an unfinished connection');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 // ---------- 📅 Promoter + Composio autopilot posting ----------
 await t('composio autopilot', async () => {
   const e = env(); e.COMPOSIO_API_KEY = 'cmp-test';
