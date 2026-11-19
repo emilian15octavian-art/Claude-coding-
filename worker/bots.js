@@ -695,6 +695,16 @@ const medic = async (env) => {
 export const PROMO_SLOTS = [6, 10, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37
 export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
+// 🧪 Content methods under test (research/presold): the "Pre Sold" book's ideas in HONEST versions, next to the viral baseline.
+// Every post carries one method; the 🧠 Learner scores methods on real Instagram results, so the data decides what stays.
+export const PROMO_METHODS = {
+  viral: 'Three stacked hooks and a loop ending (baseline).',
+  specificity: 'Specificity Ladder: make one line a concrete, picture-able detail (an object, a moment, a place) instead of a generic word like "results".',
+  faq: 'Honest FAQ (the book\'s objection idea, done honestly): answer ONE real question fans ask (is it free? why Christian metal? who are you?) plainly, no pressure.',
+  proof: 'Proof (the book\'s authority idea): state ONE true, checkable fact from the facts given (free site, 8 games, songs out, two guys, no label). No numbers that are not in the facts.',
+  story: 'Story (vulnerability): use ONLY the band\'s real story from the Playbook/Knowledge; if none is given, talk about doubt and day jobs in general terms. Never invent an event.',
+  stage: 'Awareness stage: unaware viewers get a relatable moment and "follow for more"; aware viewers get "link in bio". Pick by theme: faith/band = unaware, song/feature/community = aware.',
+};
 // 🩸 Brand bible: who the band is on every post (the Promoter and the Season Planner follow it). True facts only.
 export const BRAND = `BRAND BIBLE. Archetype: the underdog: two working-class guys from Romania (Mr. D.I.P. vocals, RUSH production), no label, music made after the day jobs, faith and doubt side by side. Personality: blunt, self-aware humour, honest, never preachy, never polished. Gimmick (true): the band whose website is a free metal arcade with 8 games and a mascot, Mr. D.O.M.; "316" is John 3:16. Relatable: day jobs, bills (it is in the name: Bleeding Debts), being tired, doubting, still showing up. Vulnerability sells hardest, but ONLY from the band's real story in the Playbook or Knowledge: never invent a failure, an illness, a number or an event.
 GROWTH PRINCIPLES (public frameworks, e.g. Alex Hormozi's, applied to music): give the best stuff away free (music, games, the app); volume and consistency beat perfection; one clear call to action per post; document the real process instead of creating fake moments; make the offer so good saying no feels silly (free songs, free arcade, €5 founders wall with your name on it); reward attention with value; play long-term games with long-term people (the newsletter and founders are the inner circle).`;
@@ -749,6 +759,7 @@ const promoter = async (env, health, origin) => {
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
     const theme = themes[i], kind = PROMO_KINDS[i];
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
+    const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
     const facts = { verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
     const pick = (k) => photos[(n * 7 + i * 4 + k) % Math.max(1, photos.length)];
@@ -764,7 +775,7 @@ const promoter = async (env, health, origin) => {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nWrite ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
-          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
+          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
         ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
@@ -777,7 +788,7 @@ const promoter = async (env, health, origin) => {
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
     const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
     const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', formula: formula.name, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
@@ -807,7 +818,7 @@ const learner = async (env) => {
   const agg = (key) => { const o = {}; for (const x of all) { const k = x[key] || 'single'; o[k] ??= { n: 0, sum: 0 }; o[k].n++; o[k].sum += x.score; } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { n: v.n, avg: Math.round(v.sum / v.n * 10) / 10 }])); };
   const bestHooks = all.slice().sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.text.split('\n')[0].slice(0, 90));
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), formulas: agg('formula'), bestHooks }));
+  await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), formulas: agg('formula'), methods: agg('method'), bestHooks }));
   const top = Object.entries(agg('theme')).sort((a, b) => b[1].avg - a[1].avg)[0];
   return { ok: true, summary: `Scored ${scored} post(s) from real Instagram results (${all.length} so far)${top ? `; strongest theme: ${top[0]} (${top[1].avg})` : ''}` };
 };

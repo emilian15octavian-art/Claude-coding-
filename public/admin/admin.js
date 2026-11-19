@@ -239,7 +239,8 @@
     const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     const c = d.composio || {};
     $('promo-on').checked = d.on !== false;
-    const lr = d.learn; const learnTxt = lr?.posts ? ` · 🧠 learned from ${lr.posts} post(s); best hooks: ${(lr.bestHooks || []).slice(0, 2).join(' | ')}` : '';
+    const lr = d.learn; const bestM = Object.entries(lr?.methods || {}).filter(([, v]) => v.n >= 3).sort((a, b) => b[1].avg - a[1].avg)[0];
+    const learnTxt = lr?.posts ? ` · 🧠 learned from ${lr.posts} post(s); best hooks: ${(lr.bestHooks || []).slice(0, 2).join(' | ')}${bestM ? ` · 🧪 best method so far: ${bestM[0]} (${bestM[1].avg})` : ''}` : '';
     const trTxt = (d.trends || []).length ? ` · 🔭 trending patterns: ${d.trends.slice(0, 3).map((t) => t.p).join(' | ')}` : '';
     $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: paste it in 🔑 Connections and keys (top of the page): choose Composio and paste your key (ck_… from Composio Connect → Settings → Sessions & API Key, or an ak_… project key).'
       : c.error ? `🟠 Composio: ${c.error}` : `✅ ${c.route || 'Composio'} · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}${learnTxt}${trTxt}`;

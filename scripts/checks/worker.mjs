@@ -724,7 +724,9 @@ await t('composio autopilot', async () => {
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(seen2.includes("THIS WEEK'S PLAN") && seen2.includes('HOOK FORMULA for line 1'), 'The Promoter does not follow the Season Planner');
-    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.formula), 'Promoter posts do not record their hook formula (the Learner cannot score formulas)');
+    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.formula && x.method), 'Promoter posts do not record their hook formula and method (the Learner cannot score them)');
+    ok(seen2.includes('METHOD UNDER TEST'), 'The Promoter does not tell the writer which content method is being tested');
+    ok(learned.methods && Object.keys(learned.methods).length >= 1, 'The Learner does not score content methods');
     e.AI = realAI3;
     // admin panel: status, switch off, remove one post
     let res = await F(e, '/api/fans/admin/promo', 'POST', '{}', admin); let d = await res.json();
