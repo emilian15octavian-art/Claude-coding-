@@ -410,7 +410,7 @@ export const fans = async (request, env, pathname) => {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (typeof body.remove === 'string') { list = list.filter((x) => !(x.id === body.remove && x.by === 'promoter')); await env.WALL.put('studio', JSON.stringify(list)); }
       const bots = (await env.WALL.get('bots', 'json'))?.results ?? {};
-      return json({ on: (await env.WALL.get('promo', 'json'))?.on !== false, composio: await composioStatus(env), slots: ['06:30', '10:30', '16:30 carousel', '18:30 carousel', '20:30 carousel'], learn: await env.WALL.get('promo-learn', 'json'), trends: ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 5), last: bots.promoter ?? null, courier: bots.courier ?? null,
+      return json({ on: (await env.WALL.get('promo', 'json'))?.on !== false, composio: await composioStatus(env), slots: ['06:30', '10:30', '16:30 carousel', '18:30 carousel', '20:30 carousel'], learn: await env.WALL.get('promo-learn', 'json'), trends: ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 5), season: ((await env.WALL.get('season-plan', 'json'))?.weeks ?? []).slice(0, 8), last: bots.promoter ?? null, courier: bots.courier ?? null,
         next: list.filter((x) => x.by === 'promoter' && x.status === 'queued').sort((a, b) => Date.parse(a.when) - Date.parse(b.when)).slice(0, 10) });
     }
     if (pathname === '/api/fans/admin/studio') {

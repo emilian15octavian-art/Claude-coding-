@@ -4,6 +4,7 @@ import pkg from '../../package.json';
 import { locales } from '../i18n/locales';
 import { indexablePages } from '../i18n/routes';
 import fs from 'node:fs';
+import { slideIndex } from '../lib/slides';
 import { getBand, getGallery, getLinks, getMerch, getReleases, getShows, getVideos } from '../lib/data';
 
 /** /health.json: read by the weekly self-check (worker/health.js) and by an outside uptime monitor. */
@@ -28,6 +29,8 @@ export const GET: APIRoute = async () => {
     indexNowKey,
     studioPhotos,
     songs,
+    // Designed carousel slides (src/pages/slides): per theme, 2 variants of 4 slides, plus what the slides say
+    carousels: slideIndex(),
     // Latest titles for the weekly marketing planner bot (worker/bots.js)
     latest: { releases: releases.slice(0, 4).map((x) => x.data.title), videos: videos.slice(0, 3).map((x) => x.data.title) },
     // For the show-reminder and anniversary bots
