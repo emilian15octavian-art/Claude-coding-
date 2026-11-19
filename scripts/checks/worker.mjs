@@ -597,9 +597,9 @@ await t('composio autopilot', async () => {
     u = String(u);
     if (!u.includes('backend.composio.dev')) return realFetch(u, o);
     ok(o.headers?.['x-api-key'] === 'cmp-test', 'Composio is called without the API key header');
-    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
     const slug = u.split('/tools/execute/')[1]; const b = JSON.parse(o.body); calls.push({ slug, ...b });
-    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, INSTAGRAM_CREATE_CAROUSEL_CONTAINER: { id: 'CAR1' }, INSTAGRAM_GET_IG_MEDIA_INSIGHTS: { data: [{ name: 'reach', values: [{ value: 200 }] }, { name: 'likes', values: [{ value: 20 }] }, { name: 'comments', values: [{ value: 4 }] }, { name: 'saved', values: [{ value: 2 }] }, { name: 'shares', values: [{ value: 1 }] }] }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
+    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, INSTAGRAM_CREATE_CAROUSEL_CONTAINER: { id: 'CAR1' }, YOUTUBE_SEARCH_YOU_TUBE: { items: [{ id: { videoId: 'v1' } }, { id: { videoId: 'v2' } }] }, YOUTUBE_GET_VIDEO_DETAILS_BATCH: { items: [{ snippet: { title: 'When the drummer misses the breakdown' }, statistics: { viewCount: '900000' } }, { snippet: { title: 'POV: first gig in a basement' }, statistics: { viewCount: '50000' } }] }, INSTAGRAM_GET_IG_MEDIA_INSIGHTS: { data: [{ name: 'reach', values: [{ value: 200 }] }, { name: 'likes', values: [{ value: 20 }] }, { name: 'comments', values: [{ value: 4 }] }, { name: 'saved', values: [{ value: 2 }] }, { name: 'shares', values: [{ value: 1 }] }] }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
@@ -623,6 +623,7 @@ await t('composio autopilot', async () => {
     ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
     const cars = promo.filter((x) => x.kind === 'carousel');
     ok(cars.length === 3 && cars.every((x) => x.media.type === 'carousel' && x.media.urls.length >= 2 && new Date(x.when).getUTCHours() >= 16), `The Promoter does not make 3 evening carousels (${cars.length})`);
+    ok(cars.every((x) => ['facebook', 'threads', 'x', 'bluesky'].every((p) => x.captions[p] && !/swipe/i.test(x.captions[p]))), 'Single-image platforms get a carousel caption that says swipe');
     ok(out.results.courier && out.results.courier.summary !== 'x', 'The Courier did not run at a wake-up (it must publish at every posting slot)');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
@@ -657,6 +658,19 @@ await t('composio autopilot', async () => {
     const lo = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     const learned = await e.WALL.get('promo-learn', 'json');
     ok(/Scored 2 post/.test(lo.results.learner?.summary || '') && learned?.posts === 2 && learned.bestHooks.length === 2, `The Learner did not score the published posts (${lo.results.learner?.summary})`);
+    // the Trend Scout studies the week's top Shorts and keeps hook patterns; the Promoter hands them to the writer
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, trendScout: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    const realAI = e.AI; e.AI = { run: async () => ({ response: 'nobody: / me: [doing X at 2am]\n- POV: [first time Y]\nwhen the [band member] [fails at Z]' }) };
+    const so = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    const tn = await e.WALL.get('trend-notes', 'json');
+    ok(/Studied the top 2 Shorts/.test(so.results.trendScout?.summary || '') && tn?.length === 3 && /^POV: \[first time Y\]$/.test(tn[1].p), `The Trend Scout did not keep hook patterns (${so.results.trendScout?.summary})`);
+    ok(calls.some((x) => x.slug === 'YOUTUBE_SEARCH_YOU_TUBE' && x.arguments.order === 'viewCount' && x.arguments.videoDuration === 'short'), 'The Trend Scout does not search the most-viewed Shorts');
+    let seen = ''; e.AI = { run: async (_m, o) => { seen += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
+    await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(seen.includes('trending this week') && seen.includes('POV: [first time Y]'), 'The Promoter does not use the trend patterns');
+    e.AI = realAI;
     // admin panel: status, switch off, remove one post
     let res = await F(e, '/api/fans/admin/promo', 'POST', '{}', admin); let d = await res.json();
     ok(d.on === true && d.composio.key && d.composio.platforms.every((p) => p.connected) && d.next.length >= 3 && d.learn?.posts === 2, `The autopilot panel does not show the connections and the schedule (${JSON.stringify(d).slice(0, 200)})`);

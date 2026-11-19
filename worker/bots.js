@@ -734,14 +734,16 @@ const promoter = async (env, health, origin) => {
   const learn = (await env.WALL.get('promo-learn', 'json')) ?? {};
   const themes = PROMO_THEMES.map((_, i) => PROMO_THEMES[(i + n) % PROMO_THEMES.length]);
   const ranked = Object.entries(learn.themes ?? {}).filter(([, v]) => v.n >= 3).sort((a, b) => b[1].avg - a[1].avg);
-  if (ranked.length >= 2 && ranked[0][1].avg > ranked.at(-1)[1].avg * 1.2) { const k = themes.indexOf(ranked.at(-1)[0]); if (k >= 0) themes[k] = ranked[0][0]; }
+  // every other day only, so the weak theme keeps being re-tested
+  if (n % 2 === 0 && ranked.length >= 2 && ranked[0][1].avg > ranked.at(-1)[1].avg * 1.2) { const k = themes.indexOf(ranked.at(-1)[0]); if (k >= 0) themes[k] = ranked[0][0]; }
   const provenHooks = (learn.bestHooks ?? []).slice(0, 3);
+  const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
   let made = 0, fallbacks = 0;
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
     const theme = themes[i], kind = PROMO_KINDS[i];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
-    const facts = { verse: verses[n % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
-    const pick = (k) => photos[(n * 7 + i * 3 + k) % Math.max(1, photos.length)];
+    const facts = { verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
+    const pick = (k) => photos[(n * 7 + i * 4 + k) % Math.max(1, photos.length)];
     const first = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
     if (!first) continue;
     // carousels: 4 slides (the song cover or a photo first, then different band photos), all 4:5 JPEGs from the site
@@ -752,7 +754,7 @@ const promoter = async (env, health, origin) => {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nWrite ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle or faith). Then the LAST LINE echoes line 1 so the post loops. Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
-          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `slides: ${slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. Hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}` },
+          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `slides: ${slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. Hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
         ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
@@ -762,7 +764,10 @@ const promoter = async (env, health, origin) => {
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
     const media = isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', slot: i, text, captions: {}, media, platforms, when, status: 'queued', results: {} });
+    // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
+    const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
+    const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
@@ -777,7 +782,7 @@ const learner = async (env) => {
   const { connectedPlatforms, run } = await import('./composio.js');
   if (!(await connectedPlatforms(env)).includes('instagram')) return { ok: true, summary: 'Instagram is not connected through Composio yet: nothing to learn from' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
-  const todo = list.filter((x) => x.by === 'promoter' && x.results?.instagram?.ok && x.results.instagram.id && x.score == null && Date.now() - Date.parse(x.results.instagram.at || x.when) > 24 * 36e5).slice(0, 5);
+  const todo = list.filter((x) => x.by === 'promoter' && x.results?.instagram?.ok && x.results.instagram.id && x.score == null && (x.scoreTries ?? 0) < 3 && Date.now() - Date.parse(x.results.instagram.at || x.when) > 24 * 36e5).slice(0, 5);
   if (!todo.length) return { ok: true, summary: 'No new published posts old enough to score' };
   let scored = 0;
   for (const x of todo) {
@@ -786,7 +791,7 @@ const learner = async (env) => {
       const rows = d?.data ?? d?.response_data?.data ?? [];
       const m = Object.fromEntries((Array.isArray(rows) ? rows : []).map((r) => [r.name, Number(r.total_value?.value ?? r.values?.[0]?.value ?? 0)]));
       x.metrics = m; x.score = scorePost(m); scored++;
-    } catch (e) { x.scoreError = String(e?.message || e).slice(0, 120); }
+    } catch (e) { x.scoreError = String(e?.message || e).slice(0, 120); x.scoreTries = (x.scoreTries ?? 0) + 1; }
   }
   const all = list.filter((x) => x.by === 'promoter' && typeof x.score === 'number');
   const agg = (key) => { const o = {}; for (const x of all) { const k = x[key] || 'single'; o[k] ??= { n: 0, sum: 0 }; o[k].n++; o[k].sum += x.score; } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { n: v.n, avg: Math.round(v.sum / v.n * 10) / 10 }])); };
@@ -795,6 +800,41 @@ const learner = async (env) => {
   await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), bestHooks }));
   const top = Object.entries(agg('theme')).sort((a, b) => b[1].avg - a[1].avg)[0];
   return { ok: true, summary: `Scored ${scored} post(s) from real Instagram results (${all.length} so far)${top ? `; strongest theme: ${top[0]} (${top[1].avg})` : ''}` };
+};
+
+// 🔭 Trend Scout (daily): consumes what performs RIGHT NOW. Through Composio it searches YouTube's official, free Data
+// API for the week's most-viewed Shorts on a rotating metal/meme topic, ranks them by real view counts, and asks the
+// free AI to turn the top titles into reusable hook PATTERNS (templates with [blanks], never anyone's words or names).
+// The Promoter feeds the newest patterns into tomorrow's captions; the Learner then measures whether they worked.
+export const TREND_TOPICS = ['metal meme shorts', 'christian metal shorts', 'metalcore breakdown shorts', 'band life meme', 'heavy riff shorts', 'old school metal shorts', 'metal reaction shorts', 'diy band recording shorts'];
+const trendScout = async (env) => {
+  const { connectedPlatforms, accounts, run } = await import('./composio.js');
+  if (!env.COMPOSIO_API_KEY) return { ok: true, summary: 'No Composio key yet: nothing to scout' };
+  if (!(await accounts(env).catch(() => ({}))).youtube) return { ok: true, summary: 'YouTube is not connected in Composio: connect it once to scout trends' };
+  void connectedPlatforms;
+  const day = Math.floor(Date.now() / 864e5);
+  const topic = TREND_TOPICS[day % TREND_TOPICS.length];
+  const s = await run(env, 'YOUTUBE_SEARCH_YOU_TUBE', { q: topic, type: 'video', videoDuration: 'short', order: 'viewCount', publishedAfter: new Date(Date.now() - 7 * 864e5).toISOString().replace(/\.\d+Z$/, 'Z'), maxResults: 15 }, 'youtube');
+  const items = s?.items ?? s?.response_data?.items ?? [];
+  const ids = items.map((x) => x.id?.videoId ?? x.id).filter((x) => typeof x === 'string').slice(0, 15);
+  if (!ids.length) return { ok: true, summary: `No Shorts found for "${topic}" this week` };
+  const d = await run(env, 'YOUTUBE_GET_VIDEO_DETAILS_BATCH', { id: ids, parts: ['snippet', 'statistics'] }, 'youtube');
+  const vids = (d?.items ?? d?.response_data?.items ?? []).map((v) => ({ title: String(v.snippet?.title ?? '').slice(0, 120), views: Number(v.statistics?.viewCount ?? 0) })).filter((v) => v.title).sort((a, b) => b.views - a.views).slice(0, 8);
+  if (!vids.length) return { ok: true, summary: `No video details for "${topic}"` };
+  let patterns = [];
+  if (env.AI) {
+    try {
+      const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+        { role: 'system', content: 'You study short-video hooks. From the titles of this week\'s most-viewed Shorts, extract 3 reusable HOOK PATTERNS as templates with [blanks] (for example "nobody: / me: [doing X at 2am]" or "this riff was written [unexpected situation]"). Never copy a title, never include names, channels, brands or numbers from them. One pattern per line, no numbering, max 12 words each.' },
+        { role: 'user', content: vids.map((v) => `${v.title} (${v.views} views)`).join('\n') },
+      ], max_tokens: 120, temperature: 0.4 });
+      patterns = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[\s\-*\d.)]+/, '').trim()).filter((l) => l.length > 8 && l.length < 110 && !/https?:|spotify/i.test(l)).slice(0, 3);
+    } catch { patterns = []; }
+  }
+  const notes = (await env.WALL.get('trend-notes', 'json')) ?? [];
+  notes.unshift(...patterns.map((p) => ({ p, topic, at: new Date().toISOString() })));
+  await env.WALL.put('trend-notes', JSON.stringify(notes.slice(0, 30)));
+  return { ok: true, summary: `Studied the top ${vids.length} Shorts for "${topic}" (best: ${vids[0].views.toLocaleString('en')} views); ${patterns.length} new hook pattern(s)` };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1352,7 +1392,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 3, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1376,7 +1416,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), trendScout: () => trendScout(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under

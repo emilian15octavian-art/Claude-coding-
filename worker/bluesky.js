@@ -37,7 +37,7 @@ export const publishBluesky = async (env, item) => {
   }
   if (facets.length) record.facets = facets;
   // Bluesky gets a photo: the post's photo, or the Reel's poster photo for video posts
-  const raw = item.media?.type === 'image' ? item.media.url : item.poster;
+  const raw = ['image', 'carousel'].includes(item.media?.type) ? item.media.url : item.poster; // a carousel: its first slide
   const photoUrl = raw ? new URL(raw, 'https://claude-coding.bleedingdebts316.workers.dev').toString() : raw; // relative links work too
   if (photoUrl) {
     // A Worker cannot fetch its own workers.dev address: read our own files straight from the assets/KV instead
