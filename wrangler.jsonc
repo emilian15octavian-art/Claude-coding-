@@ -14,7 +14,7 @@
   "observability": { "enabled": true },
   // The bot team's shifts: every 8 hours (02:17, 10:17, 18:17 UTC). The ONLY scheduled job; each bot has its own
   // cooldown and every shift has a request budget (worker/bots.js). scripts/checks/rules.mjs enforces the limits.
-  "triggers": { "crons": ["37 2,6,10,13,16,19 * * *"] },
+  "triggers": { "crons": ["37 2,6,10,16,18,20 * * *"] },
   // Fan wall storage (free KV namespace "claude-coding-wall").
   // Free D1 database: rate limits and reaction counters (100,000 writes/day, 5 million reads/day).
   "d1_databases": [{ "binding": "DB", "database_name": "claude-coding-db", "database_id": "6de37381-7a44-4dc9-b0a9-202f4f86c9e0" }],

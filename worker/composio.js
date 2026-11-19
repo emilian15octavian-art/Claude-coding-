@@ -5,7 +5,8 @@
 //
 // Verified tool names and inputs (Composio catalogue, Nov 2026): INSTAGRAM_GET_USER_INFO, INSTAGRAM_POST_IG_USER_MEDIA
 // (+ _PUBLISH), FACEBOOK_LIST_MANAGED_PAGES, FACEBOOK_CREATE_PHOTO_POST, FACEBOOK_CREATE_VIDEO_POST, FACEBOOK_CREATE_POST,
-// THREADS_CREATE_AND_SHARE_POST, TWITTER_CREATION_OF_A_POST. TikTok and YouTube need files uploaded into Composio's own
+// THREADS_CREATE_AND_SHARE_POST, TWITTER_CREATION_OF_A_POST, INSTAGRAM_CREATE_CAROUSEL_CONTAINER,
+// INSTAGRAM_GET_IG_MEDIA_INSIGHTS (the 🧠 Learner). TikTok and YouTube need files uploaded into Composio's own
 // storage (and TikTok only allows private posts from unaudited apps), so they are not posted to from here yet.
 const BASE = 'https://backend.composio.dev/api/v3.1';
 export const COMPOSIO_PLATFORMS = { instagram: 'instagram', facebook: 'facebook', threads: 'threads', x: 'twitter' };
@@ -60,7 +61,7 @@ const fbPage = (env) => cachedId(env, 'facebook-page', async () => {
   return (list.find((p) => /bleeding|debts|316/i.test(p.name || '')) ?? list[0])?.id;
 });
 
-const isVideo = (item) => item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '');
+const isVideo = (item) => item.media?.type !== 'carousel' && (item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || ''));
 const textFor = (item, p) => String(item.captions?.[p] || item.text || '').trim();
 
 // Publish one Studio item to one platform through Composio. Returns { id } of the created post.
@@ -71,6 +72,12 @@ export const publishVia = async (env, platform, item) => {
     const ig = await igUser(env);
     // Composio's Instagram tool expects hashtags URL-encoded in the caption (# → %23)
     let creation = item.igContainer; // a retry publishes the same container instead of making a second post
+    if (!creation && item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) {
+      const car = await run(env, 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), child_image_urls: item.media.urls.slice(0, 10) }, 'instagram');
+      creation = pick(car, 'id', 'data.id', 'response_data.id');
+      if (!creation) throw new Error('Instagram did not return a carousel container');
+      item.igContainer = String(creation);
+    }
     if (!creation) {
     const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
     creation = pick(box, 'id', 'data.id', 'response_data.id');

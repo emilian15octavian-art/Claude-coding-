@@ -684,28 +684,38 @@ const medic = async (env) => {
   return { ok: !serious.length, summary: `${errors.length} error type(s) (${serious.length} repeating), ${repaired} automatic repair(s) on visitors' phones, ${stuck} stuck control(s) freed${lines.length ? '; filed on the Claude desk' : ''}` };
 };
 
-// 📅 Promoter (daily): writes TOMORROW's 5 promotion posts for the band's socials and queues them for the Courier,
-// one per peak-engagement slot (UTC 06:30, 10:30, 13:30, 16:30, 19:30 = Romania 08:30 … 21:30 in winter; the cron in
-// wrangler.jsonc wakes the hive 7 minutes later to publish). Themes rotate so the feed never repeats itself: faith,
-// a song, a site feature, the band, the community. Every caption passes postGuard (band rules) or is replaced by a
-// plain true template, so autopilot never publishes Spotify links, invented numbers, outside links or bait.
-export const PROMO_SLOTS = [6, 10, 13, 16, 19]; // UTC hours; publish at :30, the cron runs at :37
+// 📅 Promoter (daily): writes TOMORROW's 5 promotion posts and queues them for the Courier, one per peak slot:
+// UTC 06:30, 10:30 (single posts) and 16:30, 18:30, 20:30 (carousels, evening/night) = Romania 08:30, 12:30, 18:30,
+// 20:30, 22:30 in winter. The cron in wrangler.jsonc wakes the hive 7 minutes later to publish.
+// Format rules (band brief, Nov 2026): raw old-school/underground metal voice, not polished "AI" marketing; THREE
+// STACKED HOOKS in the first three lines; at least one of the 3 E's (entertain, e.g. a meme format; educate, one
+// true fact; emotion, honest struggle/faith); the last line loops back to the first. Themes rotate, and the 🧠
+// Learner's scores (real Instagram results) swap the weakest theme for the strongest and feed the best hooks back in.
+// Every caption passes postGuard (band rules) or is replaced by a plain true template.
+export const PROMO_SLOTS = [6, 10, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37
+export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
 export const postGuard = (text) => {
   let t = String(text || '').replace(/\*\*|__|^["“]|["”]$/g, '').replace(/\r/g, '').trim();
   const bad = [/spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b|\b(thousands|millions|hundreds) of (fans|followers|listeners|streams|views)\b/i,
-    /follow\s*(for|4)\s*follow|f4f|giveaway|win an?\b|free (iphone|money|gift)|dm (me|us) to win|link in (my|our) dms/i, /\b(guaranteed|#1 (band|in the world)|number one band)\b/i];
+    /follow\s*(for|4)\s*follow|f4f|giveaway|win an?\b|free (iphone|money|gift)|dm (me|us) to win|link in (my|our) dms/i, /\b(guaranteed|#1 (band|in the world)|number one band)\b/i,
+    /\b(excited to (announce|share)|thrilled|game[- ]changer|elevate your|unlock the|delve|embark on|journey of a lifetime)\b/i]; // the polished "AI marketing" voice the band does not want
   if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t))) return null;
+  if ((t.match(/\p{Extended_Pictographic}/gu) ?? []).length > 3) return null; // emoji spam reads as a bot
   if (!/#bleedingdebts316/i.test(t)) t += `${/\n#\w/.test(t) ? ' ' : '\n\n'}#bleedingdebts316`;
   return t;
 };
-const promoTemplate = (theme, f) => ({
-  faith: `${f.verse}\n\nHeavy music, honest faith. Two guys from Romania writing through the doubt.\nListen free: link in bio\n\n#bleedingdebts316 #christianmetal #faith #metal #romania`,
-  song: `🎵 ${f.song}: out now.\nOriginal metal from Romania, made after our day jobs.\nHear it free on the site (link in bio) and tell us your favourite part.\n\n#bleedingdebts316 #metal #newmusic #christianmetal #romania`,
-  feature: `🎮 ${f.feature}\nAll free on our site: link in bio.\n\n#bleedingdebts316 #metal #indieband #romania #fanzone`,
-  band: `Two guys, no label, a lot of riffs. This is Bleeding Debts 316.\nThe scars don't get the final word.\nEverything we make is on the site: link in bio.\n\n#bleedingdebts316 #metalband #christianmetal #romania #behindthescenes`,
-  community: `🔥 Want the next song first? Join the newsletter or become a founder for €5 on Ko-fi: your name goes on the wall.\nLink in bio.\n\n#bleedingdebts316 #supportindiemusic #metal #romania #christianmetal`,
-})[theme];
+// Safe templates: same structure (3 stacked hooks, one E, loop back), raw voice, only true facts
+const promoTemplate = (theme, f, kind) => {
+  const swipe = kind === 'carousel' ? '\nswipe →' : '';
+  return ({
+    faith: `no label. no budget. no quitting.\ntwo guys in romania screaming hope into a mic.\nthis is why we still play.${swipe}\n\n${f.verse}\n\nno label. no budget. still here.\nlink in bio\n\n#bleedingdebts316 #christianmetal #oldschoolmetal #undergroundmetal #romania`,
+    song: `this riff was written at 2am after a 10-hour shift.\nyou can hear it in the tone.\n"${f.song}". turn it up.${swipe}\n\nPOV: the breakdown hits and you forget about rent for 3 minutes.\n\nback to 2am. back to the riff.\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
+    feature: `our website has a metal arcade.\nyes, really.\nand it costs nothing.${swipe}\n\n${f.feature}\n\nstill don't believe the arcade part? go check.\nlink in bio\n\n#bleedingdebts316 #metal #indieband #retrogaming #romania`,
+    band: `two guys. one cheap mic. zero label.\nthis is how underground metal still gets made.\nno filters, no fake hype.${swipe}\n\nnobody: / us: recording vocals in a closet at midnight\n\ntwo guys. one cheap mic. still going.\nlink in bio\n\n#bleedingdebts316 #metalband #diy #oldschoolmetal #christianmetal`,
+    community: `the next song drops on our newsletter first.\nnot on any app. not on any algorithm.\njust your inbox.${swipe}\n\nfounders get their name on the wall for €5 on Ko-fi.\n\nfirst in line. no algorithm.\nlink in bio\n\n#bleedingdebts316 #supportindiemusic #undergroundmetal #metal #romania`,
+  })[theme];
+};
 const promoter = async (env, health, origin) => {
   const cfg = (await env.WALL.get('promo', 'json')) ?? {};
   if (cfg.on === false) return { ok: true, summary: 'Autopilot posting is switched off on the admin page' };
@@ -720,31 +730,71 @@ const promoter = async (env, health, origin) => {
   const photos = health.studioPhotos ?? [], songs = health.songs ?? [];
   const n = Math.floor(day.getTime() / 864e5);
   const verses = ['"For God so loved the world…" (John 3:16)', '"The light shines in the darkness, and the darkness has not overcome it." (John 1:5)', '"Come to me, all who are weary and burdened, and I will give you rest." (Matthew 11:28)', '"He heals the brokenhearted and binds up their wounds." (Psalm 147:3)', '"Be strong and courageous. Do not be afraid." (Joshua 1:9)'];
+  // 🧠 what the Learner found: the weakest theme (after 3+ scored posts each) is replaced by the strongest today
+  const learn = (await env.WALL.get('promo-learn', 'json')) ?? {};
+  const themes = PROMO_THEMES.map((_, i) => PROMO_THEMES[(i + n) % PROMO_THEMES.length]);
+  const ranked = Object.entries(learn.themes ?? {}).filter(([, v]) => v.n >= 3).sort((a, b) => b[1].avg - a[1].avg);
+  if (ranked.length >= 2 && ranked[0][1].avg > ranked.at(-1)[1].avg * 1.2) { const k = themes.indexOf(ranked.at(-1)[0]); if (k >= 0) themes[k] = ranked[0][0]; }
+  const provenHooks = (learn.bestHooks ?? []).slice(0, 3);
   let made = 0, fallbacks = 0;
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
-    const theme = PROMO_THEMES[(i + n) % PROMO_THEMES.length];
+    const theme = themes[i], kind = PROMO_KINDS[i];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
     const facts = { verse: verses[n % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
-    const photo = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : photos[(n * 5 + i) % Math.max(1, photos.length)];
-    if (!photo) continue;
+    const pick = (k) => photos[(n * 7 + i * 3 + k) % Math.max(1, photos.length)];
+    const first = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
+    if (!first) continue;
+    // carousels: 4 slides (the song cover or a photo first, then different band photos), all 4:5 JPEGs from the site
+    const slides = kind === 'carousel' ? [first, ...[1, 2, 3].map(pick)].filter((p, j, a) => p && a.findIndex((q) => q.url === p.url) === j).slice(0, 4) : [first];
+    const isCarousel = kind === 'carousel' && slides.length >= 2;
     let text = null;
     if (env.AI) {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
-          { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nWrite ONE social post for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label). Theme: ${theme}. Line 1: a short scroll-stopping hook (max 10 words). Then 1-2 honest lines. Then ONE call to action that sends people to the website ("link in bio"). Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 60 words before the hashtags. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
-          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ` (on the site)` : ''}; verse ${facts.verse}; site feature: ${facts.feature}; photo: ${photo.alt}. Hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.` },
-        ], max_tokens: 200, temperature: 0.8 });
+          { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nWrite ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle or faith). Then the LAST LINE echoes line 1 so the post loops. Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
+          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `slides: ${slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. Hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}` },
+        ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
     }
-    if (!text) { text = postGuard(promoTemplate(theme, facts)); fallbacks++; }
+    if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, slot: i, text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms, when, status: 'queued', results: {} });
+    const abs = (u) => new URL(u, origin).toString();
+    const media = isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', slot: i, text, captions: {}, media, platforms, when, status: 'queued', results: {} });
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (${PROMO_KINDS.filter((k) => k === 'carousel').length} carousels in the evening) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}` };
+};
+
+// 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,
+// comments, saves, shares; only the band's own account) once they are a day old, scores each post, and keeps a running
+// score per theme and format plus the best-performing first lines. The Promoter uses it the next day. 5 posts per run.
+export const scorePost = (m) => Math.round(((m.likes ?? 0) + 2 * (m.comments ?? 0) + 3 * (m.saved ?? 0) + 3 * (m.shares ?? 0)) / Math.max(1, m.reach ?? 0) * 1000) / 10;
+const learner = async (env) => {
+  const { connectedPlatforms, run } = await import('./composio.js');
+  if (!(await connectedPlatforms(env)).includes('instagram')) return { ok: true, summary: 'Instagram is not connected through Composio yet: nothing to learn from' };
+  const list = (await env.WALL.get('studio', 'json')) ?? [];
+  const todo = list.filter((x) => x.by === 'promoter' && x.results?.instagram?.ok && x.results.instagram.id && x.score == null && Date.now() - Date.parse(x.results.instagram.at || x.when) > 24 * 36e5).slice(0, 5);
+  if (!todo.length) return { ok: true, summary: 'No new published posts old enough to score' };
+  let scored = 0;
+  for (const x of todo) {
+    try {
+      const d = await run(env, 'INSTAGRAM_GET_IG_MEDIA_INSIGHTS', { ig_media_id: String(x.results.instagram.id), metric: ['reach', 'likes', 'comments', 'saved', 'shares'] }, 'instagram');
+      const rows = d?.data ?? d?.response_data?.data ?? [];
+      const m = Object.fromEntries((Array.isArray(rows) ? rows : []).map((r) => [r.name, Number(r.total_value?.value ?? r.values?.[0]?.value ?? 0)]));
+      x.metrics = m; x.score = scorePost(m); scored++;
+    } catch (e) { x.scoreError = String(e?.message || e).slice(0, 120); }
+  }
+  const all = list.filter((x) => x.by === 'promoter' && typeof x.score === 'number');
+  const agg = (key) => { const o = {}; for (const x of all) { const k = x[key] || 'single'; o[k] ??= { n: 0, sum: 0 }; o[k].n++; o[k].sum += x.score; } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { n: v.n, avg: Math.round(v.sum / v.n * 10) / 10 }])); };
+  const bestHooks = all.slice().sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.text.split('\n')[0].slice(0, 90));
+  await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
+  await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), bestHooks }));
+  const top = Object.entries(agg('theme')).sort((a, b) => b[1].avg - a[1].avg)[0];
+  return { ok: true, summary: `Scored ${scored} post(s) from real Instagram results (${all.length} so far)${top ? `; strongest theme: ${top[0]} (${top[1].avg})` : ''}` };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1302,7 +1352,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1326,7 +1376,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
