@@ -4,7 +4,7 @@
 import { cleanToken } from './threads.js';
 import { AI_KEY_SLOTS, testAIKey } from './airouter.js';
 
-export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', ...AI_KEY_SLOTS };
+export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', composio: 'COMPOSIO_API_KEY', ...AI_KEY_SLOTS };
 
 // Returns env with the saved keys filled in (bindings are kept as they are)
 export const withKeys = async (env) => {
@@ -26,6 +26,11 @@ export const saveKey = async (env, platform, value, extra = '') => {
     const m = await upgradeMeta(env, v);
     saved.meta = m.token; saved.metaPages = m.others;
     status = `✅ ${m.who} · expires: ${m.expires}${m.notes.length ? ` · ${m.notes.join(', ')}` : ''}`;
+  } else if (platform === 'composio') {
+    const { accounts, COMPOSIO_PLATFORMS } = await import('./composio.js');
+    const acc = await accounts({ ...test, COMPOSIO_API_KEY: v }, true);
+    const on = Object.entries(COMPOSIO_PLATFORMS).filter(([, tk]) => acc[tk]).map(([p]) => p);
+    saved.composio = v; status = `✅ Composio · connected: ${on.join(', ') || 'none yet (connect the apps once in Composio)'}`;
   } else if (platform === 'threads') {
     test.THREADS_TOKEN = cleanToken(v);
     const { threadsInfo } = await import('./threads.js');

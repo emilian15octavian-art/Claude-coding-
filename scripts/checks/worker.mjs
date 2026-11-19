@@ -588,5 +588,72 @@ await t('Mr. D.O.M. links are cleaned', async () => {
   ok(reply.includes('/ro/muzica/') && !/(^|\s)\/muzica\//.test(reply), `A path without its language part is left in the answer: ${JSON.stringify(reply)}`);
 });
 
+// ---------- 📅 Promoter + Composio autopilot posting ----------
+await t('composio autopilot', async () => {
+  const e = env(); e.COMPOSIO_API_KEY = 'cmp-test';
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (!u.includes('backend.composio.dev')) return realFetch(u, o);
+    ok(o.headers?.['x-api-key'] === 'cmp-test', 'Composio is called without the API key header');
+    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+    const slug = u.split('/tools/execute/')[1]; const b = JSON.parse(o.body); calls.push({ slug, ...b });
+    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
+    return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
+  };
+  try {
+    const { postGuard, PROMO_SLOTS } = await import(path.join(root, 'worker/bots.js'));
+    ok(postGuard('Listen to the new song on https://open.spotify.com/track/x now, friends!') === null, 'The post guard lets a Spotify link through');
+    ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
+    ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
+    ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
+    // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
+    const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }] };
+    const fresh = Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }]));
+    await e.WALL.put('bots', JSON.stringify({ results: fresh }));
+    let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let list = (await e.WALL.get('studio', 'json')) ?? [];
+    const promo = list.filter((x) => x.by === 'promoter');
+    ok(promo.length === PROMO_SLOTS.length, `The Promoter queued ${promo.length} posts instead of ${PROMO_SLOTS.length} (${out.results.promoter?.summary})`);
+    ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === 'instagram,facebook,threads,x' && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
+    ok(new Set(promo.map((x) => x.theme)).size === 5 && new Set(promo.map((x) => new Date(x.when).getUTCHours())).size === 5, 'The Promoter does not rotate themes or spread posts over the 5 slots');
+    ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
+    ok(out.results.courier && out.results.courier.summary !== 'x', 'The Courier did not run at a wake-up (it must publish at every posting slot)');
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === PROMO_SLOTS.length, 'The Promoter queues the same day twice');
+    // the Showrunner steps aside while the Promoter runs the feed
+    const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
+    ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
+    // the Courier publishes through Composio: Instagram in 2 steps, the band's Facebook Page, Threads, X with the site link
+    list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`;
+    await e.WALL.put('studio', JSON.stringify(list));
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const c = await courier(e);
+    const it = (await e.WALL.get('studio', 'json')).find((x) => x.id === list[0].id);
+    ok(it.status === 'published' && ['instagram', 'facebook', 'threads', 'x'].every((p) => it.results[p]?.ok), `The Courier did not publish through Composio (${c.summary}: ${JSON.stringify(it.results)})`);
+    const pub = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH'), box = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA');
+    ok(box?.arguments.ig_user_id === 'IG9' && box.arguments.image_url === it.media.url && pub?.arguments.creation_id === 'CONT1', 'Instagram is not published as container + publish');
+    ok(calls.find((x) => x.slug === 'FACEBOOK_CREATE_PHOTO_POST')?.arguments.page_id === 'P1', 'Facebook posts to the wrong Page');
+    const xt = calls.find((x) => x.slug === 'TWITTER_CREATION_OF_A_POST')?.arguments.text || '';
+    ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt), `The X post is too long or has no site link (${xt.length})`);
+    ok(calls.every((x) => x.connected_account_id?.startsWith('ca_')), 'Composio calls do not name the connected account');
+    // admin panel: status, switch off, remove one post
+    let res = await F(e, '/api/fans/admin/promo', 'POST', '{}', admin); let d = await res.json();
+    ok(d.on === true && d.composio.key && d.composio.platforms.every((p) => p.connected) && d.next.length >= 4, `The autopilot panel does not show the connections and the schedule (${JSON.stringify(d).slice(0, 200)})`);
+    res = await F(e, '/api/fans/admin/promo', 'POST', JSON.stringify({ on: false, remove: d.next[0].id }), admin); d = await res.json();
+    ok(d.on === false && d.next.length === 3, 'The autopilot switch or remove button does not work');
+    ok((await F(e, '/api/fans/admin/promo', 'POST', '{}', { Authorization: 'Bearer wrong' })).status === 401, 'The autopilot panel is open without the admin key');
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(/switched off/.test(out.results.promoter?.summary || ''), 'The Promoter still writes posts when switched off');
+    // no Composio key and no accounts: nothing is queued, nothing crashes
+    const e2 = env(); await e2.WALL.put('bots', JSON.stringify({ results: fresh }));
+    out = await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(/No account connected/.test(out.results.promoter?.summary || '') && !(await e2.WALL.get('studio', 'json'))?.length, 'The Promoter queues posts with no account connected');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

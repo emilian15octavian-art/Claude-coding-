@@ -81,7 +81,7 @@
   const HIVE = [
     ['👑 Council', [['strategist', '🧠 Strategist', 'reads today\'s data and sets the focus every writer follows (daily)'], ['foreman', '🧑‍✈️ Foreman', 'makes sure every admin task is covered (daily)'], ['hookLab', '🪝 Hook Lab', 'scores hooks and updates the Absolute Hook Rule (weekly)'], ['promptCoach', '🧠 Prompt coach', 'suggests one Playbook improvement (weekly)'], ['consul', '🏛️ Council', 'the board decides this week\'s 3 moves (weekly)'], ['planner', '📈 Planner', '7-day social media + SEO plan with a feature spotlight (weekly)']]],
     ['🛡️ Guard squad: always securing and checking the site', [['mergeWatch', '🔭 Merge watcher', 'checks every new release as soon as it goes live: pages, files, scoreboards, accessibility; files problems on the Claude desk'], ['tester', '🧪 Tester', 'tests every live feature end to end (daily)'], ['medic', '🩹 Medic', 'reads what visitors\' phones repaired by themselves (broken saves, stale offline copies, stuck controls) and errors; repeating ones go on the Claude desk (every shift)'], ['optimiser', '⚡ Optimiser', 'weighs pages, scripts and images against phone budgets (daily)'], ['sentry', '🔐 Sentry', 'security headers'], ['sentinel', '🧿 Sentinel', 'scans pages for injected third-party code'], ['guard', '🛡️ Guard', 're-checks comments with the word filter'], ['sweeper', '🕵️ Sweeper', 'AI second opinion on new comments'], ['updater', '🆙 Updater', 'new versions + known security holes (weekly)']]],
-    ['🔧 Workers', [['supportDesk', '🛟 Support desk', 'everything that needs you, as step-by-step cards; fixes what it can (every shift)'], ['connector', '🔌 Connection doctor', 'tests every social account daily, renews keys, warns only if a post is at risk'], ['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post (daily)'], ['courier', '📮 Courier', 'publishes due Studio posts to Instagram/Facebook (every shift)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['listener', '🎧 Listener', 'reads the fan survey every week: votes, what fans want more of, their ideas grouped'], ['improver', '💡 Improver', 'reviews one site feature a day and files one concrete improvement on the Claude desk'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
+    ['🔧 Workers', [['supportDesk', '🛟 Support desk', 'everything that needs you, as step-by-step cards; fixes what it can (every shift)'], ['connector', '🔌 Connection doctor', 'tests every social account daily, renews keys, warns only if a post is at risk'], ['promoter', '📅 Promoter', 'writes tomorrow\'s 5 promotion posts and queues them at peak hours (daily)'], ['showrunner', '🎬 Showrunner', 'prepares tomorrow\'s Studio post when the Promoter is off (daily)'], ['courier', '📮 Courier', 'publishes due posts to every connected account, through Composio when connected (every wake-up)'], ['workerBee', '🐝 Worker bee', 'does the jobs in the hive queue (every shift)'], ['doctor', '🩺 Doctor', 'pages, storage and AI (daily)'], ['listener', '🎧 Listener', 'reads the fan survey every week: votes, what fans want more of, their ideas grouped'], ['improver', '💡 Improver', 'reviews one site feature a day and files one concrete improvement on the Claude desk'], ['janitor', '🧹 Janitor', 'cleans storage, watches the free 1 GB'], ['purifier', '🧽 Purifier', 'the weekly cleanse of expired data and leftovers'], ['backup', '💾 Backup keeper', 'weekly copy of the fan wall texts'], ['seoAuditor', '🗺️ SEO auditor', 'sitemap, titles, descriptions, social images'], ['herald', '📣 Herald', 'tells search engines about changed pages']]],
     ['🔎 Scouts', [['linkKeeper', '🔗 Link keeper', 'band profile links (weekly)'], ['scout', '🔎 Scout', 'new profiles with the band name (monthly)'], ['allies', '🤝 Allies scout', 'like-minded artists for collabs (weekly)']]],
     ['📣 Press desk', [['pressDesk', '📣 Press desk', '3 weekly pitches: radio, media, businesses']]],
     ['🎧 Listeners & 🎯 opportunities', [['playlistScout', '🎧 Playlist scout', 'listener playlists in our genres on Deezer (weekly)'], ['djScout', '🎚️ DJ scout', 'DJs and radio shows on Mixcloud (weekly)'], ['socialScout', '📡 Social scout', 'open calls for submissions on Bluesky (weekly)'], ['oppDesk', '🎯 Opportunity desk', 'up to 3 ready mails a day + one follow-up after 10 days (daily)'], ['contactFinder', '📇 Contact finder', 'published submission e-mails from outlets\' own pages (weekly)']]],
@@ -225,6 +225,36 @@
     if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
   });
 
+  // ---------- 📅 Autopilot posting (Promoter + Composio) ----------
+  const PLAT = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', x: 'X', tiktok: 'TikTok', youtube: 'YouTube Shorts' };
+  const loadPromo = async (body = {}) => {
+    $('promo-conn').textContent = 'Checking…';
+    const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    const c = d.composio || {};
+    $('promo-on').checked = d.on !== false;
+    $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: open 🔑 “Paste a new key” below, choose Composio, paste the API key from dashboard.composio.dev (Settings → API keys).'
+      : c.error ? `🟠 Composio: ${c.error}` : `✅ Composio connected · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}`;
+    const ul = $('promo-plat'); ul.replaceChildren();
+    for (const p of c.platforms || []) {
+      const li = el('li', `${p.connected ? '✅' : '⚪'} ${PLAT[p.platform] || p.platform} `);
+      if (!p.connected) { const a = el('a', 'Connect once in Composio →'); a.href = p.connect; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }
+      ul.append(li);
+    }
+    for (const l of c.later || []) ul.append(el('li', `⏳ ${PLAT[l.platform] || l.platform}: ${l.note}`));
+    const box = $('promo-list'); box.replaceChildren();
+    if (!(d.next || []).length) box.append(el('p', 'No autopilot posts queued yet: the Promoter writes tomorrow\'s posts at the next wake-up once an account is connected.', 'small muted'));
+    for (const it of d.next || []) {
+      const row = el('div', null, 'bot');
+      row.append(el('b', `⏳ ${new Date(it.when).toLocaleString()} · ${it.theme || ''}`), el('small', it.platforms.map((p) => PLAT[p] || p).join(' · '), 'muted'), el('span', it.text.slice(0, 220)));
+      if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.className = 'promo-thumb'; row.append(im); }
+      const del = el('button', 'Remove this post', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadPromo({ remove: it.id }));
+      row.append(del); box.append(row);
+    }
+    return d;
+  };
+  $('promo-load').addEventListener('click', () => loadPromo());
+  $('promo-on').addEventListener('change', () => loadPromo({ on: $('promo-on').checked }));
+
   // ---------- ✝️ Cross 316 Studio ----------
   $('st-check').addEventListener('click', async () => {
     $('st-conn').textContent = 'Checking…';
@@ -257,7 +287,7 @@
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
-      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
+      const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord', x: 'X' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'proposed') {
@@ -295,7 +325,7 @@
     let media = null;
     if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) || ($('st-file').files[0]?.type === 'video/mp4' && $('st-url').value.includes('/api/studio-media/')) ? 'video' : 'image' };
     else if ($('st-media').value) media = JSON.parse($('st-media').value);
-    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads', $('st-tg').checked && 'telegram', $('st-dc').checked && 'discord'].filter(Boolean);
+    const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads', $('st-tg').checked && 'telegram', $('st-dc').checked && 'discord', $('st-x').checked && 'x'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
     $('st-msg').textContent = 'Scheduling…';
     const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });
@@ -600,7 +630,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadHookRule(); loadKb(); loadOpps();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

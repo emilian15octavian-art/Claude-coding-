@@ -8,7 +8,8 @@ import { result, root } from './lib.mjs';
 const r = result('rules', 'Platform rules: light automation only');
 const read = (f) => (fs.existsSync(path.join(root, f)) ? fs.readFileSync(path.join(root, f), 'utf8') : '');
 
-// 1) One scheduled job (the bot team's shifts), at most every 8 hours, at fixed times
+// 1) One scheduled job at fixed times. Up to 6 wake-ups a day: 5 are the Promoter's posting slots (peak hours) where
+// only the Courier publishes one queued post; every other bot still rests ≥ 8 hours (cooldowns in TEAM, checked below).
 const wr = read('wrangler.jsonc');
 const crons = JSON.parse((wr.match(/"crons"\s*:\s*(\[[^\]]*\])/) || [])[1] || '[]');
 if (crons.length > 1) r.error(`wrangler.jsonc has ${crons.length} scheduled jobs`, 'Keep ONE schedule; add new bot work to worker/bots.js (TEAM) instead.');
@@ -16,8 +17,8 @@ for (const c of crons) {
   const [min, hour, dom, mon, dow] = c.trim().split(/\s+/);
   const fixed = (v) => /^\d+$/.test(v ?? '');
   const hours = (hour ?? '').split(',');
-  const ok = fixed(min) && hours.every(fixed) && hours.length <= 3 && dom === '*' && mon === '*' && (dow === '*' || fixed(dow));
-  if (!ok) r.error(`Schedule "${c}" runs more often than every 8 hours`, 'Use fixed minutes and at most 3 fixed hours a day (e.g. "17 2,10,18 * * *").');
+  const ok = fixed(min) && hours.every(fixed) && hours.length <= 6 && dom === '*' && mon === '*' && (dow === '*' || fixed(dow));
+  if (!ok) r.error(`Schedule "${c}" is not a light fixed schedule`, 'Use one fixed minute and at most 6 fixed hours a day (e.g. "37 2,6,10,13,16,19 * * *").');
 }
 
 // 1b) Bot team: request budget per shift, and bots that touch other websites rest at least a week

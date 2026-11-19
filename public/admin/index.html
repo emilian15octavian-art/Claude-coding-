@@ -49,6 +49,16 @@
       <a class="button" href="/tools/clipper/">Open the Clipper →</a>
     </div>
 
+    <h2>📅 Autopilot posting (5 posts a day)</h2>
+    <div class="post" id="promo">
+      <p class="small muted">The 📅 Promoter writes tomorrow's 5 posts every day (song, faith, site feature, band, community) and the 📮 Courier publishes them at peak hours: 08:30, 12:30, 15:30, 18:30 and 21:30 Romania time (winter; one hour later in summer). Accounts connect once in Composio, which keeps them logged in.</p>
+      <label class="row"><input id="promo-on" type="checkbox"> <span><b>Autopilot on</b>: posts go out by themselves. Off: nothing new is written or queued.</span></label>
+      <div class="row"><button id="promo-load" type="button" class="ghost">🔄 Check connections and schedule</button></div>
+      <p id="promo-conn" class="small" role="status"></p>
+      <ul id="promo-plat" class="small"></ul>
+      <div id="promo-list"></div>
+    </div>
+
     <h2>✝️ Cross 316 Studio (Facebook + Instagram)</h2>
     <div class="post">
       <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check connected accounts</button><button id="conn-meta" type="button">🔗 Connect Facebook + Instagram</button><button id="conn-threads" type="button">🔗 Connect Threads</button></div>
@@ -58,7 +68,7 @@
       <details id="keys-box"><summary>🔑 Paste a new key (fix or add an account)</summary>
         <p class="small muted">Paste the key here, not in any chat. The hive tests it first; a Facebook/Instagram key is turned into the band Page's permanent key automatically. Saved keys are never shown again.</p>
         <label for="key-plat">Account</label>
-        <select id="key-plat"><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option><option value="groq">🧠 AI backup: Groq API key (free)</option><option value="gemini">🧠 AI backup: Gemini API key (free tier)</option><option value="openrouter">🧠 AI backup: OpenRouter API key (free models)</option><option value="deepseek">🧠 AI backup: DeepSeek API key (paid)</option><option value="grok">🧠 AI backup: Grok (xAI) API key (paid)</option></select>
+        <select id="key-plat"><option value="composio">🔌 Composio API key (connects every social app once)</option><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option><option value="groq">🧠 AI backup: Groq API key (free)</option><option value="gemini">🧠 AI backup: Gemini API key (free tier)</option><option value="openrouter">🧠 AI backup: OpenRouter API key (free models)</option><option value="deepseek">🧠 AI backup: DeepSeek API key (paid)</option><option value="grok">🧠 AI backup: Grok (xAI) API key (paid)</option></select>
         <label for="key-val">Key</label><input id="key-val" type="password" autocomplete="new-password" spellcheck="false">
         <label for="key-extra" id="key-extra-l" hidden>Extra</label><input id="key-extra" type="text" hidden>
         <button id="key-save" type="button">Test and save</button>
@@ -93,6 +103,7 @@
           <label class="row"><input id="st-th" type="checkbox"> Threads (next hive shift; text, photo or video, 500 characters)</label>
           <label class="row"><input id="st-tg" type="checkbox"> Telegram channel (next hive shift)</label>
           <label class="row"><input id="st-dc" type="checkbox"> Discord server (next hive shift)</label>
+          <label class="row"><input id="st-x" type="checkbox"> X (through Composio, next hive shift)</label>
         </fieldset>
       </div>
       <button id="st-add" type="button">📅 Schedule</button>

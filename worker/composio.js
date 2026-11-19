@@ -1,0 +1,109 @@
+// 🔌 Composio: one connection layer for the band's social accounts. The band connects each platform ONCE in Composio
+// (dashboard.composio.dev → Connect apps); Composio keeps the logins alive and renews them, so nobody re-pastes keys.
+// The worker only needs the Composio API key (admin page → 🔑 key box → "Composio"). Posting goes through Composio's
+// tool API with public media links (the site's own photos and Studio uploads).
+//
+// Verified tool names and inputs (Composio catalogue, Nov 2026): INSTAGRAM_GET_USER_INFO, INSTAGRAM_POST_IG_USER_MEDIA
+// (+ _PUBLISH), FACEBOOK_LIST_MANAGED_PAGES, FACEBOOK_CREATE_PHOTO_POST, FACEBOOK_CREATE_VIDEO_POST, FACEBOOK_CREATE_POST,
+// THREADS_CREATE_AND_SHARE_POST, TWITTER_CREATION_OF_A_POST. TikTok and YouTube need files uploaded into Composio's own
+// storage (and TikTok only allows private posts from unaudited apps), so they are not posted to from here yet.
+const BASE = 'https://backend.composio.dev/api/v3.1';
+export const COMPOSIO_PLATFORMS = { instagram: 'instagram', facebook: 'facebook', threads: 'threads', x: 'twitter' };
+export const CONNECT_URL = (toolkit) => `https://dashboard.composio.dev/~/org/connect/apps/${toolkit}`;
+export const composioOn = (env) => !!env.COMPOSIO_API_KEY;
+
+const call = async (env, method, path, body) => {
+  const r = await fetch(`${BASE}${path}`, { method, headers: { 'x-api-key': env.COMPOSIO_API_KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(90000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`Composio ${r.status}: ${String(j?.error?.message || j?.message || j?.error || '').slice(0, 140) || 'request failed'}`);
+  return j;
+};
+
+// Active connected accounts per toolkit, cached 6 hours in KV (one request per few shifts)
+export const accounts = async (env, fresh = false) => {
+  if (!fresh) { const c = await env.WALL?.get('composio-accounts', 'json'); if (c && Date.now() - c.t < 6 * 36e5) return c.byToolkit; }
+  const j = await call(env, 'GET', '/connected_accounts?statuses=ACTIVE&limit=100');
+  const byToolkit = {};
+  for (const a of j.items ?? j.data ?? []) {
+    const slug = String(a.toolkit?.slug || a.toolkit_slug || a.appName || '').toLowerCase();
+    if (slug && (a.status ?? 'ACTIVE') === 'ACTIVE' && !byToolkit[slug]) byToolkit[slug] = { id: a.id, user_id: a.user_id ?? a.userId ?? null };
+  }
+  await env.WALL?.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit }));
+  return byToolkit;
+};
+export const connectedPlatforms = async (env) => {
+  if (!composioOn(env)) return [];
+  try { const acc = await accounts(env); return Object.entries(COMPOSIO_PLATFORMS).filter(([, tk]) => acc[tk]).map(([p]) => p); } catch { return []; }
+};
+
+export const run = async (env, slug, args, toolkit) => {
+  const acc = (await accounts(env))[toolkit];
+  if (!acc) throw new Error(`${toolkit} is not connected in Composio (connect it once: ${CONNECT_URL(toolkit)})`);
+  const j = await call(env, 'POST', `/tools/execute/${slug}`, { connected_account_id: acc.id, ...(acc.user_id ? { user_id: acc.user_id } : {}), arguments: args });
+  if (j.successful === false || (j.error && !j.data)) throw new Error(`${slug}: ${String(j.error?.message || j.error || 'failed').slice(0, 160)}`);
+  return j.data ?? j;
+};
+
+// IDs that rarely change (Instagram account, Facebook Page), cached 1 week
+const cachedId = async (env, key, fetchId) => {
+  const c = await env.WALL?.get(`composio-id:${key}`); if (c) return c;
+  const id = await fetchId(); if (!id) throw new Error(`Could not find the ${key} ID in Composio`);
+  await env.WALL?.put(`composio-id:${key}`, String(id), { expirationTtl: 7 * 864e5 / 1000 }); return String(id);
+};
+const pick = (o, ...paths) => { for (const p of paths) { const v = p.split('.').reduce((x, k) => x?.[k], o); if (v != null && v !== '') return v; } return null; };
+
+const igUser = (env) => cachedId(env, 'instagram', async () => pick(await run(env, 'INSTAGRAM_GET_USER_INFO', { ig_user_id: 'me', fields: 'id,username' }, 'instagram'), 'id', 'data.id', 'response_data.id'));
+const fbPage = (env) => cachedId(env, 'facebook-page', async () => {
+  const d = await run(env, 'FACEBOOK_LIST_MANAGED_PAGES', { fields: 'id,name' }, 'facebook');
+  const pages = pick(d, 'data', 'data.data', 'response_data.data') ?? [];
+  const list = Array.isArray(pages) ? pages : [];
+  return (list.find((p) => /bleeding|debts|316/i.test(p.name || '')) ?? list[0])?.id;
+});
+
+const isVideo = (item) => item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '');
+const textFor = (item, p) => String(item.captions?.[p] || item.text || '').trim();
+
+// Publish one Studio item to one platform through Composio. Returns { id } of the created post.
+export const publishVia = async (env, platform, item) => {
+  const media = item.media?.url || '', video = isVideo(item), text = textFor(item, platform);
+  if (platform === 'instagram') {
+    if (!media) throw new Error('Instagram needs a photo or a video');
+    const ig = await igUser(env);
+    // Composio's Instagram tool expects hashtags URL-encoded in the caption (# → %23)
+    const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
+    const creation = pick(box, 'id', 'data.id', 'response_data.id');
+    if (!creation) throw new Error('Instagram did not return a media container');
+    const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 120 : 45 }, 'instagram');
+    return { id: pick(pub, 'id', 'data.id', 'response_data.id') };
+  }
+  if (platform === 'facebook') {
+    const page = await fbPage(env);
+    const r = video ? await run(env, 'FACEBOOK_CREATE_VIDEO_POST', { page_id: page, file_url: media, description: text, published: true }, 'facebook')
+      : media ? await run(env, 'FACEBOOK_CREATE_PHOTO_POST', { page_id: page, url: media, message: text, published: true }, 'facebook')
+        : await run(env, 'FACEBOOK_CREATE_POST', { page_id: page, message: text }, 'facebook');
+    return { id: pick(r, 'id', 'post_id', 'data.id', 'data.post_id') };
+  }
+  if (platform === 'threads') {
+    const enc = new TextEncoder(); let t = text; while (enc.encode(t).length > 500) t = t.slice(0, -2); // 500-byte limit
+    const r = await run(env, 'THREADS_CREATE_AND_SHARE_POST', { user_id: 'me', text: t, media_type: video ? 'VIDEO' : media ? 'IMAGE' : 'TEXT', ...(video ? { video_url: media } : media ? { image_url: media } : {}) }, 'threads');
+    return { id: pick(r, 'id', 'data.id') };
+  }
+  if (platform === 'x') {
+    // X: text with the site link (media uploads need files in Composio's storage: not used here)
+    const link = 'claude-coding.bleedingdebts316.workers.dev';
+    let t = text.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
+    if (!t.includes(link)) t = `${t}\n${link}`;
+    if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`;
+    const r = await run(env, 'TWITTER_CREATION_OF_A_POST', { text: t }, 'twitter');
+    return { id: pick(r, 'id', 'data.id') };
+  }
+  throw new Error(`${platform} is not posted through Composio`);
+};
+
+// Status for the admin page: key present, which platforms are connected, links to connect the rest
+export const composioStatus = async (env) => {
+  if (!composioOn(env)) return { key: false, platforms: Object.keys(COMPOSIO_PLATFORMS).map((p) => ({ platform: p, connected: false, connect: CONNECT_URL(COMPOSIO_PLATFORMS[p]) })) };
+  let acc = {}, error = null;
+  try { acc = await accounts(env, true); } catch (e) { error = String(e?.message || e).slice(0, 160); }
+  return { key: true, error, platforms: Object.entries(COMPOSIO_PLATFORMS).map(([p, tk]) => ({ platform: p, connected: !!acc[tk], connect: CONNECT_URL(tk) })), later: [{ platform: 'tiktok', note: 'TikTok only allows private posts from apps it has not audited, and needs files uploaded to Composio first' }, { platform: 'youtube', note: 'YouTube needs the video uploaded to Composio\'s storage first: next step' }] };
+};

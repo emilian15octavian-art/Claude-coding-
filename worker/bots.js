@@ -684,6 +684,70 @@ const medic = async (env) => {
   return { ok: !serious.length, summary: `${errors.length} error type(s) (${serious.length} repeating), ${repaired} automatic repair(s) on visitors' phones, ${stuck} stuck control(s) freed${lines.length ? '; filed on the Claude desk' : ''}` };
 };
 
+// 📅 Promoter (daily): writes TOMORROW's 5 promotion posts for the band's socials and queues them for the Courier,
+// one per peak-engagement slot (UTC 06:30, 10:30, 13:30, 16:30, 19:30 = Romania 08:30 … 21:30 in winter; the cron in
+// wrangler.jsonc wakes the hive 7 minutes later to publish). Themes rotate so the feed never repeats itself: faith,
+// a song, a site feature, the band, the community. Every caption passes postGuard (band rules) or is replaced by a
+// plain true template, so autopilot never publishes Spotify links, invented numbers, outside links or bait.
+export const PROMO_SLOTS = [6, 10, 13, 16, 19]; // UTC hours; publish at :30, the cron runs at :37
+export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
+const SITE = 'claude-coding.bleedingdebts316.workers.dev';
+export const postGuard = (text) => {
+  let t = String(text || '').replace(/\*\*|__|^["“]|["”]$/g, '').replace(/\r/g, '').trim();
+  const bad = [/spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b/i,
+    /follow\s*(for|4)\s*follow|f4f|giveaway|win an?\b|free (iphone|money|gift)|dm (me|us) to win|link in (my|our) dms/i, /\b(guaranteed|#1 (band|in the world)|number one band)\b/i];
+  if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t))) return null;
+  if (!/#bleedingdebts316/i.test(t)) t += `${/\n#\w/.test(t) ? ' ' : '\n\n'}#bleedingdebts316`;
+  return t;
+};
+const promoTemplate = (theme, f) => ({
+  faith: `${f.verse}\n\nHeavy music, honest faith. Two guys from Romania writing through the doubt.\nListen free: link in bio\n\n#bleedingdebts316 #christianmetal #faith #metal #romania`,
+  song: `🎵 ${f.song}: out now.\nOriginal metal from Romania, made after our day jobs.\nHear it free on the site (link in bio) and tell us your favourite part.\n\n#bleedingdebts316 #metal #newmusic #christianmetal #romania`,
+  feature: `🎮 ${f.feature}\nAll free on our site: link in bio.\n\n#bleedingdebts316 #metal #indieband #romania #fanzone`,
+  band: `Two guys, no label, a lot of riffs. This is Bleeding Debts 316.\nThe scars don't get the final word.\nEverything we make is on the site: link in bio.\n\n#bleedingdebts316 #metalband #christianmetal #romania #behindthescenes`,
+  community: `🔥 Want the next song first? Join the newsletter or become a founder for €5 on Ko-fi: your name goes on the wall.\nLink in bio.\n\n#bleedingdebts316 #supportindiemusic #metal #romania #christianmetal`,
+})[theme];
+const promoter = async (env, health, origin) => {
+  const cfg = (await env.WALL.get('promo', 'json')) ?? {};
+  if (cfg.on === false) return { ok: true, summary: 'Autopilot posting is switched off on the admin page' };
+  const { connectedPlatforms } = await import('./composio.js');
+  const viaComposio = await connectedPlatforms(env);
+  const legacy = [...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT ? ['telegram'] : []), ...(env.DISCORD_WEBHOOK ? ['discord'] : [])];
+  const platforms = [...new Set([...viaComposio, ...legacy])];
+  if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
+  const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
+  const list = (await env.WALL.get('studio', 'json')) ?? [];
+  if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's ${PROMO_SLOTS.length} posts are already queued` };
+  const photos = health.studioPhotos ?? [], songs = health.songs ?? [];
+  const n = Math.floor(day.getTime() / 864e5);
+  const verses = ['"For God so loved the world…" (John 3:16)', '"The light shines in the darkness, and the darkness has not overcome it." (John 1:5)', '"Come to me, all who are weary and burdened, and I will give you rest." (Matthew 11:28)', '"He heals the brokenhearted and binds up their wounds." (Psalm 147:3)', '"Be strong and courageous. Do not be afraid." (Joshua 1:9)'];
+  let made = 0, fallbacks = 0;
+  for (let i = 0; i < PROMO_SLOTS.length; i++) {
+    const theme = PROMO_THEMES[(i + n) % PROMO_THEMES.length];
+    const song = songs.length ? songs[(n + i) % songs.length] : null;
+    const facts = { verse: verses[n % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
+    const photo = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : photos[(n * 5 + i) % Math.max(1, photos.length)];
+    if (!photo) continue;
+    let text = null;
+    if (env.AI) {
+      try {
+        const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+          { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nWrite ONE social post for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label). Theme: ${theme}. Line 1: a short scroll-stopping hook (max 10 words). Then 1-2 honest lines. Then ONE call to action that sends people to the website ("link in bio"). Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 60 words before the hashtags. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
+          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ` (on the site)` : ''}; verse ${facts.verse}; site feature: ${facts.feature}; photo: ${photo.alt}. Hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.` },
+        ], max_tokens: 200, temperature: 0.8 });
+        text = postGuard(String(out?.response ?? ''));
+      } catch { text = null; }
+    }
+    if (!text) { text = postGuard(promoTemplate(theme, facts)); fallbacks++; }
+    if (!text) continue;
+    const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, slot: i, text, captions: {}, media: { url: new URL(photo.url, origin).toString(), type: 'image' }, platforms, when, status: 'queued', results: {} });
+    made++;
+  }
+  await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}` };
+};
+
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
 // Collaborate messages marked replied over 30 days ago (privacy promise), a launch that ended over 30 days ago,
 // reaction counters of deleted posts, old bot-report history. Never touches posts, founders or photos.
@@ -835,6 +899,7 @@ const showrunner = async (env, health, origin) => {
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   const day = Math.floor(Date.now() / 864e5);
   if (list.some((x) => x.by === 'showrunner' && Math.floor(Date.parse(x.created) / 864e5) === day)) return { ok: true, summary: 'Today\'s post is already prepared' };
+  if ((await env.WALL.get('promo', 'json'))?.on !== false && env.COMPOSIO_API_KEY) return { ok: true, summary: 'The Promoter runs the daily posts (5 a day): no extra Showrunner post' };
   const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
   const photo = photos[(day * 7) % photos.length];
   const week = Math.floor(Date.now() / 6048e5);
@@ -866,7 +931,7 @@ const showrunner = async (env, health, origin) => {
     } catch (e) { item.results.facebook = { ok: false, error: String(e?.message || e).slice(0, 160), tries: 1 }; }
   }
   list.push(item);
-  await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+  await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   return { ok: true, summary: auto ? 'Autopilot: tomorrow\'s post is scheduled (Facebook 19:17, Instagram ~20:17)' : 'Tomorrow\'s post is ready: approve it in the Studio' };
 };
 
@@ -1238,7 +1303,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1257,7 +1322,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
@@ -1276,7 +1341,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     const last = r?.date ? Date.parse(r.date) : 0;
     const rest = restHours(name, base, ext);
     const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
-    const due = !paused && (force || now - last >= (rest - 0.5) * 36e5); // half an hour of slack so 8-hour bots never skip
+    const due = !paused && (force || name === 'courier' || now - last >= (rest - 0.5) * 36e5); // the Courier publishes at every wake-up (posting slots); others rest; half an hour of slack so 8-hour bots never skip
     return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
   }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || ((y.name === 'connector') - (x.name === 'connector')) || ((y.name === 'supportDesk') - (x.name === 'supportDesk')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
   for (const { name, cost, rest } of queue) {

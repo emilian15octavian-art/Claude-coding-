@@ -53,8 +53,9 @@ them immediately, at most every 10 minutes).
 | 🪝 Hook Lab | scores the week's hooks (clarity, curiosity, logic) and writes an improved Absolute Hook Rule; on Autopilot it is applied automatically (10 older versions kept, revert on the admin page) | 1 week |
 | 🧠 Prompt coach | suggests one improvement to the Playbook each week; you apply it with one tap | 1 week |
 | 🐝 Worker bee | does up to 2 writing jobs from the hive queue per shift (left by Claude or the band on the admin page) | 8 h |
-| 🎬 Showrunner | prepares tomorrow's Studio post (one of the 51 photos + a Playbook caption with genre bridge, feature spotlight and countdown); Autopilot off = proposal to approve, on = scheduled (max 1/day) | 24 h |
-| 📮 Courier | publishes due Cross 316 Studio posts (Instagram, and Facebook posts too close to schedule natively), 1 per shift | 8 h |
+| 🎬 Showrunner | prepares tomorrow's Studio post (one of the 51 photos + a Playbook caption with genre bridge, feature spotlight and countdown); Autopilot off = proposal to approve, on = scheduled (max 1/day); steps aside while the Promoter + Composio run the feed | 24 h |
+| 📅 Promoter | writes tomorrow's 5 promotion posts (themes rotate: faith, song, site feature, band, community; AI caption checked by `postGuard`, safe template otherwise) and queues them at 06:30, 10:30, 13:30, 16:30, 19:30 UTC on every connected account. Switch: admin page → 📅 Autopilot posting | 24 h |
+| 📮 Courier | publishes 1 due Studio post per wake-up (the cron wakes the hive at 02:37 and at the 5 posting slots + 7 min); Instagram, Facebook, Threads and X go through Composio when connected, otherwise the old keys | every wake-up |
 | 🧽 Purifier | the weekly cleanse: replied Collaborate messages after 30 days, ended launches, orphan reaction counters, old report history | 1 week |
 | ✍️ Copywriter | social captions (EN + RO + hashtags) when you tap *Captions* | on demand |
 
@@ -220,3 +221,14 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
 - **Fans can only react and comment.** Every comment is checked before it appears: word filter (8 languages, disguised spellings too), Cloudflare's Llama Guard safety model, a toxicity check and a link filter; one comment per 30 seconds per visitor. Rejected comments are never saved.
 - **Free limits:** Cloudflare KV allows 1,000 writes a day (each comment or reaction is one write). If the wall ever gets that busy, tell Claude and it will batch reactions.
 - **Support box:** links to Ko-fi (`settings/site.json` → `services.kofiUrl`). Remove the link there to hide it.
+
+## 🔌 Composio (social connections, autopilot posting)
+- One key: create an API key at dashboard.composio.dev (Settings → API keys) and paste it in the admin page's 🔑 box
+  ("Composio"). Never in chat or code. Connect each app once in Composio (the admin panel links to each one).
+- Code: `worker/composio.js` (REST v3.1 `tools/execute`), used by the Courier (`worker/meta.js`) and the Promoter
+  (`worker/bots.js`). Tool names were checked against Composio's catalogue in Nov 2026; if Composio renames a tool the
+  Courier marks that platform's post failed after 3 tries and the Support desk shows it.
+- Not yet: TikTok (unaudited apps can only post privately) and YouTube Shorts (need the video uploaded into Composio's
+  storage first). Bluesky, Telegram and Discord keep their own keys.
+- Kill switch: admin page → 📅 Autopilot posting → untick "Autopilot on" (KV `promo`). Queued posts can be removed there.
+

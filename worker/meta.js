@@ -86,7 +86,9 @@ export const courier = async (env) => {
   const { threadsConnected, publishThreads, refreshThreads } = await import('./threads.js');
   if (threadsConnected(env)) { try { await refreshThreads(env); } catch { /* the old token still works for weeks */ } }
   const ch = await import('./channels.js');
-  if (!env.META_PAGE_TOKEN && !bskyConnected(env) && !threadsConnected(env) && !ch.telegramConnected(env) && !ch.discordConnected(env)) return { ok: true, summary: 'No social account connected: skipped' };
+  const cz = await import('./composio.js');
+  const viaComposio = new Set(await cz.connectedPlatforms(env)); // platforms Composio keeps connected (no keys to re-paste)
+  if (!viaComposio.size && !env.META_PAGE_TOKEN && !bskyConnected(env) && !threadsConnected(env) && !ch.telegramConnected(env) && !ch.discordConnected(env)) return { ok: true, summary: 'No social account connected: skipped' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
@@ -103,9 +105,9 @@ export const courier = async (env) => {
     for (const p of item.platforms) {
       if (item.results[p]?.ok || item.results[p]?.skipped) continue;
       try {
-        const r = p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
+        const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (() => { throw new Error('X is not connected: connect it once in Composio'); })() : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
-        if (p === 'facebook') await crossPages(env, item);
+        if (p === 'facebook' && !viaComposio.has(p)) await crossPages(env, item);
       } catch (e) {
         fails++;
         const error = String(e?.message || e).slice(0, 160);
@@ -120,7 +122,7 @@ export const courier = async (env) => {
     const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
     item.status = allDone ? 'published' : gaveUp ? 'failed' : 'queued';
   }
-  await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+  await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   return { ok: !fails, summary: fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.length} Studio post(s)` };
 };
 

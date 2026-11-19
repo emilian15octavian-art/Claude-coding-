@@ -11,6 +11,8 @@ export const GET: APIRoute = async () => {
   const [releases, shows, merch, videos, gallery, links, band] = await Promise.all([getReleases(), getShows(), getMerch(), getVideos(), getGallery(), getLinks(), getBand()]);
   // Instagram-ready JPEG versions of the gallery photos (4:5, 1080 px), for the Showrunner bot's Studio posts
   const studioPhotos = await Promise.all(gallery.map(async (g) => ({ url: (await getImage({ src: g.data.image, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src, set: g.data.set ?? null, alt: g.data.alt.en })));
+  // Songs for the Promoter bot: title, page on the site, and a 4:5 cover ready for Instagram/Facebook/Threads
+  const songs = await Promise.all(releases.slice(0, 12).filter((x) => x.data.cover).map(async (x) => ({ title: x.data.title, url: `/en/music/${x.id}/`, cover: (await getImage({ src: x.data.cover, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src })));
   const indexNowKey = fs.readdirSync('public').find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace('.txt', '') ?? null;
   const body = {
     status: 'ok',
@@ -25,6 +27,7 @@ export const GET: APIRoute = async () => {
     profiles: Object.values(band.profiles ?? {}).filter((u): u is string => typeof u === 'string' && u.startsWith('https://')),
     indexNowKey,
     studioPhotos,
+    songs,
     // Latest titles for the weekly marketing planner bot (worker/bots.js)
     latest: { releases: releases.slice(0, 4).map((x) => x.data.title), videos: videos.slice(0, 3).map((x) => x.data.title) },
     // For the show-reminder and anniversary bots

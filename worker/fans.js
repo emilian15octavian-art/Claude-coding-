@@ -403,6 +403,16 @@ export const fans = async (request, env, pathname) => {
       if (bskyConnected(env)) { try { out.bluesky = { connected: true, ...(await bskyInfo(env)) }; } catch (e) { out.bluesky = { connected: false, error: String(e?.message || e).slice(0, 200) }; } } else out.bluesky.error = 'not connected yet';
       return json(out);
     }
+    // 📅 Promoter autopilot: Composio connections, on/off, the next posts it queued
+    if (pathname === '/api/fans/admin/promo') {
+      const { composioStatus } = await import('./composio.js');
+      if (typeof body.on === 'boolean') await env.WALL.put('promo', JSON.stringify({ on: body.on, at: new Date().toISOString() }));
+      let list = (await env.WALL.get('studio', 'json')) ?? [];
+      if (typeof body.remove === 'string') { list = list.filter((x) => !(x.id === body.remove && x.by === 'promoter')); await env.WALL.put('studio', JSON.stringify(list)); }
+      const bots = (await env.WALL.get('bots', 'json'))?.results ?? {};
+      return json({ on: (await env.WALL.get('promo', 'json'))?.on !== false, composio: await composioStatus(env), slots: ['06:30', '10:30', '13:30', '16:30', '19:30'], last: bots.promoter ?? null, courier: bots.courier ?? null,
+        next: list.filter((x) => x.by === 'promoter' && x.status === 'queued').sort((a, b) => Date.parse(a.when) - Date.parse(b.when)).slice(0, 10) });
+    }
     if (pathname === '/api/fans/admin/studio') {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
@@ -424,7 +434,7 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.add) {
         const a = body.add;
-        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord'].includes(p));
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x'].includes(p));
         const text = String(a.text || '').trim().slice(0, 2200);
         const when = Date.parse(a.when);
         let media = null;
@@ -442,7 +452,7 @@ export const fans = async (request, env, pathname) => {
         }
         if (platforms.every((p) => item.results[p]?.ok)) item.status = 'published';
         list.push(item);
-        await env.WALL.put('studio', JSON.stringify(list.slice(-100)));
+        await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
         return json({ ok: true, item, list });
       }
       return json({ list, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });

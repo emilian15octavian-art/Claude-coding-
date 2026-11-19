@@ -45,3 +45,4 @@ progress { inline-size: 100%; block-size: 0.8rem; accent-color: #e5383b; }
 .caste { font-size: 1rem; margin: 0.8rem 0 0.2rem; color: #ffb3b5; }
 .kit-list { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
 .kit-list a { color: #f2f2f2; }
+.promo-thumb { max-width: 9rem; border-radius: .5rem; }
