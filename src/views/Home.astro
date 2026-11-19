@@ -316,6 +316,13 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
                 radial-gradient(90% 40% at 50% 105%, color-mix(in srgb, var(--amb1) 14%, transparent), transparent 70%); }
   :global([data-theme='light']) .ambient { opacity: 0.7; }
   @media (prefers-reduced-motion: reduce) { .ambient { transition: none; } }
+  /* phones: the colour layer gets its own graphics layer (no repaint while scrolling), the hero glow drops its blend mode
+     and the drawer tab its blur: together these caused visible flicker on some phones */
+  @media (pointer: coarse) {
+    .ambient { transform: translateZ(0); backface-visibility: hidden; }
+    .hero-glow { mix-blend-mode: normal; opacity: 0.55; }
+    .drawer-tab { backdrop-filter: none; }
+  }
   /* a calmer page: more air between the homepage's own sections */
   .section { padding-block: clamp(2.75rem, 2rem + 4vw, 5.5rem); }
   .section + .section { padding-block-start: 0; }

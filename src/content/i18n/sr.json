@@ -459,7 +459,9 @@
   "app": {
     "install": "Инсталирај апликацију",
     "ios": "На iPhone-у: додирни Подели, па „Додај на почетни екран“.",
-    "done": "Апликација инсталирана ✓"
+    "done": "Апликација инсталирана ✓",
+    "menu": "Otvori meni pregledača (⋮) i izaberi „Instaliraj aplikaciju” ili „Dodaj na početni ekran”.",
+    "inapp": "Ovo je pregledač Instagrama/Facebooka, koji ne može da instalira aplikacije. Dodirni ⋯, izaberi „Otvori u pregledaču”, pa instaliraj."
   },
   "weather": {
     "title": "Mr. D.O.M.-ова прогноза пропасти",

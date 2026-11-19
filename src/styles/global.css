@@ -68,7 +68,14 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block-start: calc(var(--header-h) + 1rem); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+}
+/* page-to-page fade only on desktop: on phones it showed as a flash/flicker between pages */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   @view-transition { navigation: auto; }
+}
+/* phones: no see-through blur over moving content (a common cause of screen flicker on mobile graphics chips) */
+@media (pointer: coarse) {
+  .site-header { backdrop-filter: none !important; background: var(--bg) !important; }
 }
 body {
   min-block-size: 100dvh; display: flex; flex-direction: column;

@@ -459,7 +459,9 @@
   "app": {
     "install": "Install the app",
     "ios": "On iPhone: tap Share, then “Add to Home Screen”.",
-    "done": "App installed ✓"
+    "done": "App installed ✓",
+    "menu": "Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.",
+    "inapp": "This is the Instagram/Facebook browser, which cannot install apps. Tap ⋯ and choose “Open in browser”, then install."
   },
   "weather": {
     "title": "Mr. D.O.M.'s doom forecast",

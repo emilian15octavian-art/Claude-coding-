@@ -459,7 +459,9 @@
   "app": {
     "install": "Instalează aplicația",
     "ios": "Pe iPhone: apasă Distribuie, apoi „Adaugă pe ecranul principal”.",
-    "done": "Aplicație instalată ✓"
+    "done": "Aplicație instalată ✓",
+    "menu": "Deschide meniul browserului (⋮) și alege „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.",
+    "inapp": "Ești în browserul Instagram/Facebook, care nu poate instala aplicații. Apasă ⋯, alege „Deschide în browser”, apoi instalează."
   },
   "weather": {
     "title": "Prognoza apocaliptică a lui Mr. D.O.M.",

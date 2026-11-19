@@ -138,6 +138,40 @@ try {
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open /play/ with the console.');
     await p.close();
   }
+  // phones (touch): every game's controls fit the smallest common screen (320 px), are at least 44 px, and the
+  // notifications never sit on top of them
+  {
+    const { devices } = await import('playwright');
+    const ctx = await b.newContext(devices['iPhone SE']); const pp = await ctx.newPage();
+    await pp.route('**/api/games**', (q) => q.fulfill({ json: { week: [], all: [] } }));
+    await pp.goto('http://localhost:4440/play/', { waitUntil: 'networkidle' });
+    for (const g of ['platform', 'runner', 'blocks', 'rhythm', 'squad', 'sling', 'brawl']) {
+      await pp.evaluate((g) => document.querySelector(`[data-tab="${g}"]`).click(), g);
+      await pp.evaluate((g) => document.querySelector(`[data-game="${g}"] [data-start]`).click(), g); await pp.waitForTimeout(250);
+      await pp.evaluate(() => window.__play.lib.awardAny()); await pp.waitForTimeout(80);
+      const r = await pp.evaluate((g) => {
+        const vw = innerWidth, vh = innerHeight, pad = document.querySelector(`[data-game="${g}"] [data-pad]`);
+        const ctrls = pad ? [...pad.querySelectorAll('button, .stick')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()) : [];
+        const t = document.querySelector('[data-toast]:not([hidden])')?.getBoundingClientRect();
+        return { cut: ctrls.filter((c) => c.left < -1 || c.right > vw + 1 || c.bottom > vh + 1 || c.width < 44 || c.height < 44).length, hit: !!t && ctrls.some((c) => t.left < c.right && c.left < t.right && t.top < c.bottom && c.top < t.bottom) };
+      }, g);
+      ok(!r.cut, `phone: ${r.cut} control(s) of ${g} are cut off or smaller than 44 px on a 320 px screen`);
+      ok(!r.hit, `phone: a notification covers the ${g} controls`);
+      await pp.evaluate((g) => { window.__play.GAMES[g].stop(); document.body.classList.remove('playing'); }, g);
+    }
+    // the Install button always answers: in-app browsers, iPhone, and when the one install prompt is used up
+    for (const [label, dev, extraUa, want] of [['Instagram in-app', devices['Pixel 7'], ' Instagram 300.0 Android', 'installInapp'], ['iPhone', devices['iPhone 13'], '', 'installIos'], ['Android, prompt used up', devices['Pixel 7'], '', 'installMenu']]) {
+      const c2 = await b.newContext({ ...dev, userAgent: dev.userAgent + extraUa }); const ip2 = await c2.newPage();
+      await ip2.goto('http://localhost:4440/en/', { waitUntil: 'domcontentloaded' });
+      const btn = ip2.locator('[data-install-btn]').first(); await btn.scrollIntoViewIfNeeded().catch(() => {});
+      ok(await btn.isVisible(), `Install button hidden on ${label}`);
+      await btn.click().catch(() => {}); await ip2.waitForTimeout(100);
+      const shown = await ip2.evaluate(() => [...document.querySelectorAll('[data-install] .install-hint')].filter((h) => !h.hidden).map((h) => Object.keys(h.dataset)[0]));
+      ok(shown.length === 1 && shown[0] === want, `Install on ${label} shows ${JSON.stringify(shown)} instead of ${want}`);
+      await c2.close();
+    }
+    await ctx.close();
+  }
   // home hero: the photos keep changing, also for phones with "reduce motion" or Data Saver switched on
   for (const [label, opts, saveData] of [['reduce motion', { reducedMotion: 'reduce' }, false], ['Data Saver', {}, true]]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, ...opts }); const hp = await ctx.newPage();

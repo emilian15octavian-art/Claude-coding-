@@ -459,7 +459,9 @@
   "app": {
     "install": "App installieren",
     "ios": "Auf dem iPhone: Tippe auf Teilen und dann „Zum Home-Bildschirm“.",
-    "done": "App installiert ✓"
+    "done": "App installiert ✓",
+    "menu": "Öffne das Browsermenü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
+    "inapp": "Du bist im Instagram/Facebook-Browser, der keine Apps installieren kann. Tippe auf ⋯, wähle „Im Browser öffnen“ und installiere dann."
   },
   "weather": {
     "title": "Mr. D.O.M.s Weltuntergangs-Vorhersage",

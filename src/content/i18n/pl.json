@@ -459,7 +459,9 @@
   "app": {
     "install": "Zainstaluj aplikację",
     "ios": "Na iPhonie: dotknij Udostępnij, a potem „Dodaj do ekranu początkowego”.",
-    "done": "Aplikacja zainstalowana ✓"
+    "done": "Aplikacja zainstalowana ✓",
+    "menu": "Otwórz menu przeglądarki (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.",
+    "inapp": "To przeglądarka Instagrama/Facebooka, która nie instaluje aplikacji. Stuknij ⋯, wybierz „Otwórz w przeglądarce”, a potem zainstaluj."
   },
   "weather": {
     "title": "Prognoza zagłady Mr. D.O.M.",

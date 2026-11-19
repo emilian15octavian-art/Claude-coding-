@@ -459,7 +459,9 @@
   "app": {
     "install": "Instalar la app",
     "ios": "En iPhone: toca Compartir y luego “Añadir a pantalla de inicio”.",
-    "done": "App instalada ✓"
+    "done": "App instalada ✓",
+    "menu": "Abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
+    "inapp": "Estás en el navegador de Instagram/Facebook, que no puede instalar aplicaciones. Toca ⋯, elige «Abrir en el navegador» y luego instala."
   },
   "weather": {
     "title": "El pronóstico apocalíptico de Mr. D.O.M.",

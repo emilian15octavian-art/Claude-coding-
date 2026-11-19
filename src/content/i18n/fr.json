@@ -459,7 +459,9 @@
   "app": {
     "install": "Installer l’app",
     "ios": "Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
-    "done": "App installée ✓"
+    "done": "App installée ✓",
+    "menu": "Ouvrez le menu du navigateur (⋮) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+    "inapp": "Vous êtes dans le navigateur d’Instagram/Facebook, qui ne peut pas installer d’applications. Touchez ⋯ puis « Ouvrir dans le navigateur », puis installez."
   },
   "weather": {
     "title": "La météo apocalyptique de Mr. D.O.M.",

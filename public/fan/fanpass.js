@@ -34,6 +34,8 @@
       toastEl.style.cssText = 'position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;gap:.5rem;align-items:center;max-width:min(92vw,26rem);padding:.55rem 1rem;border-radius:999px;background:#fff;color:#000;font:800 14px/1.3 Nunito,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px rgb(0 0 0 / .45)';
       document.body.append(toastEl);
     }
+    const playing = document.body.classList.contains('playing'); // in a game: small, tap-through, never over the controls
+    toastEl.style.pointerEvents = playing ? 'none' : ''; toastEl.style.fontSize = playing ? '12px' : '14px'; toastEl.style.maxWidth = playing ? 'calc(100vw - 6rem)' : 'min(92vw,26rem)';
     toastEl.textContent = html; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 3800);
   };
 
@@ -62,15 +64,15 @@
 
   // ---- the one gentle install card ----
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let deferred = null;
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
+  // one install prompt per page, shared with the footer's Install button (window.__bip)
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bip = e; });
   addEventListener('appinstalled', () => earn('pocket'));
   const installCard = () => {
     const d = load(), now = Date.now();
     if (standalone() || /^\/(admin|tools)\//.test(location.pathname)) return;
     if ((d.days || 0) < 2 || (d.installAsked && now - d.installAsked < 30 * 864e5)) return;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (!deferred && !ios) return;
+    if (!window.__bip && !ios) return;
     if (document.querySelector('[data-blogpop]:not([hidden]), dialog[open], [popover]:popover-open')) return; // never on top of something else
     d.installAsked = now; save(d);
     const card = document.createElement('aside'); card.setAttribute('aria-label', 'Install the app');
@@ -83,7 +85,8 @@
     const btn = (label, primary) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = `min-height:44px;padding:.4rem 1rem;border-radius:999px;font:900 14px Nunito,system-ui,sans-serif;cursor:pointer;${primary ? 'background:#e5383b;color:#fff;border:0' : 'background:transparent;color:#fff;border:1px solid #2e2e36'}`; return b; };
     const yes = btn(ios ? 'Show me how' : 'Install', true), no = btn('Not now', false);
     yes.addEventListener('click', async () => {
-      if (deferred) { deferred.prompt(); const c = await deferred.userChoice.catch(() => ({})); if (c.outcome === 'accepted') earn('pocket'); deferred = null; card.remove(); }
+      const bip = window.__bip;
+      if (bip) { window.__bip = null; try { await bip.prompt(); const c = await bip.userChoice; if (c.outcome === 'accepted') earn('pocket'); } catch { /* already used */ } card.remove(); }
       else p.textContent = 'On iPhone / iPad: tap Share (the square with the arrow), then Add to Home Screen.';
     });
     no.addEventListener('click', () => card.remove());

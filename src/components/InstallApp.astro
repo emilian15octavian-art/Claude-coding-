@@ -12,23 +12,39 @@ const { lang } = Astro.props;
 <div class="install" data-install hidden>
   <button type="button" class="btn btn-small" data-install-btn><Icon name="install" size={18} />{t(lang, 'app.install')}</button>
   <p class="muted install-hint" data-install-ios hidden>{t(lang, 'app.ios')}</p>
+  <p class="muted install-hint" data-install-menu hidden>{t(lang, 'app.menu')}</p>
+  <p class="muted install-hint" data-install-inapp hidden>{t(lang, 'app.inapp')}</p>
   <p class="muted install-hint" data-install-done hidden>{t(lang, 'app.done')}</p>
 </div>
 <script>
+  // The browser hands a page ONE install prompt (beforeinstallprompt), shared with the fan pass card through
+  // window.__bip. When there is no prompt (already used, dismissed, iPhone, or an in-app browser like Instagram's)
+  // the button explains the one step that works there instead of silently doing nothing.
   type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+  const w = window as Window & { __bip?: BIP | null };
   const box = document.querySelector<HTMLElement>('[data-install]');
   const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone;
   if (box && !standalone) {
     const btn = box.querySelector<HTMLButtonElement>('[data-install-btn]')!;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    let deferred: BIP | null = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as BIP; box.hidden = false; });
-    if (ios) box.hidden = false;
+    const hint = (name: string) => box.querySelectorAll<HTMLElement>('.install-hint').forEach((h) => { h.hidden = h.dataset[`install${name[0].toUpperCase()}${name.slice(1)}` as keyof DOMStringMap] === undefined; });
+    const ua = navigator.userAgent;
+    const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat/i.test(ua);
+    const mobile = ios || /android/i.test(ua) || matchMedia('(pointer: coarse)').matches;
+    const done = () => { btn.hidden = true; hint('done'); (window as any).FanPass?.earn('pocket'); };
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); w.__bip = e as BIP; box.hidden = false; });
+    if (w.__bip || mobile) box.hidden = false; // on phones the button is always there: it either installs or explains how
     btn.addEventListener('click', async () => {
-      if (deferred) { await deferred.prompt(); const c = await deferred.userChoice; if (c.outcome === 'accepted') { btn.hidden = true; box.querySelector<HTMLElement>('[data-install-done]')!.hidden = false; } deferred = null; return; }
-      if (ios) box.querySelector<HTMLElement>('[data-install-ios]')!.hidden = false;
+      if (inApp) return hint('inapp');
+      const bip = w.__bip;
+      if (bip) {
+        w.__bip = null;
+        try { await bip.prompt(); const c = await bip.userChoice; if (c.outcome === 'accepted') return done(); } catch { /* prompt already used */ }
+        return hint('menu');
+      }
+      hint(ios ? 'ios' : 'menu');
     });
-    window.addEventListener('appinstalled', () => { btn.hidden = true; box.querySelector<HTMLElement>('[data-install-done]')!.hidden = false; });
+    addEventListener('appinstalled', done);
   }
 </script>
 <style>

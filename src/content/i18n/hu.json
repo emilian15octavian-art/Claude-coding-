@@ -459,7 +459,9 @@
   "app": {
     "install": "Alkalmazás telepítése",
     "ios": "iPhone-on: koppints a Megosztásra, majd „Hozzáadás a kezdőképernyőhöz”.",
-    "done": "Alkalmazás telepítve ✓"
+    "done": "Alkalmazás telepítve ✓",
+    "menu": "Nyisd meg a böngésző menüjét (⋮), és válaszd az „Alkalmazás telepítése” vagy a „Hozzáadás a kezdőképernyőhöz” lehetőséget.",
+    "inapp": "Ez az Instagram/Facebook böngészője, amely nem tud alkalmazást telepíteni. Koppints a ⋯ ikonra, válaszd a „Megnyitás böngészőben” lehetőséget, majd telepíts."
   },
   "weather": {
     "title": "Mr. D.O.M. végítélet-előrejelzése",
