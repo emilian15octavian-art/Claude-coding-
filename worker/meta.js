@@ -93,6 +93,10 @@ export const courier = async (env) => {
   // An autopilot post more than 2 hours past its peak slot is dropped (the next slot has its own post): no backlog,
   // no 4 a.m. posts. Platforms it already reached keep their result.
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Date.now() - Date.parse(x.when) > 2 * 36e5) { x.status = x.platforms.some((p) => x.results?.[p]?.ok) ? 'published' : 'skipped'; x.stale = true; }
+  // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
+  // Promoter's platform list is "everything the band has connected", resolved again at publish time.
+  const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : [])]);
+  for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
   if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };

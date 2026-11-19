@@ -662,7 +662,7 @@ await t('composio autopilot', async () => {
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
     // the Courier publishes through Composio: Instagram in 2 steps, the band's Facebook Page, Threads, X with the site link
-    list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`;
+    list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`; list[0].platforms = ['instagram']; // written before the other accounts were connected: the Courier must add them
     await e.WALL.put('studio', JSON.stringify(list));
     const { courier } = await import(path.join(root, 'worker/meta.js'));
     const c = await courier(e);
