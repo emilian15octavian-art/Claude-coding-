@@ -5,7 +5,7 @@
    All original designs. Each one wins puzzle pieces for the library and sends scores to the weekly leaderboard. */
 (() => {
   const K = window.PlayKit; if (!K) return;
-  const { $, $$, store, lib, finish, sfx, music, buzz, burst, stepFx, drawFx, drawHero, runFrame, toast, swipe, end, RED, RED2, GOLD, FONT } = K;
+  const { $, $$, store, lib, finish, sfx, music, buzz, burst, stepFx, drawFx, drawHero, runFrame, toast, end, RED, RED2, GOLD, FONT } = K;
   const S = window.Sprites;
   const text = (g, s, x, y, size = 16, color = '#fff', align = 'center', weight = 900) => { g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
   const piece = () => { if (lib.awardAny() != null) { sfx('piece'); buzz([20, 40, 20]); return 1; } return 0; };

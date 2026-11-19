@@ -232,3 +232,14 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
   storage first). Bluesky, Telegram and Discord keep their own keys.
 - Kill switch: admin page → 📅 Autopilot posting → untick "Autopilot on" (KV `promo`). Queued posts can be removed there.
 
+## 🧰 CI and the weekly maintenance round
+- `.gitlab-ci.yml` (GitLab, checks only, never deploys):
+  - merge requests and pushes to branches other than `main`: `npm run check:deploy` + `npm run hive:sim`.
+  - scheduled pipeline: the full `npm run check` plus `npm run maintain`. Create the schedule once in GitLab →
+    Build → Pipeline schedules → New (weekly, target branch `main`).
+- Failures: red pipeline on the merge request or in Build → Pipelines; GitLab e-mails the pusher / schedule owner.
+  The `reports/` folder is attached to every job as an artifact (30 days).
+- Run it locally: `npm run build && npm run maintain` (`SMOKE=0` skips the live smoke test).
+- Dependency updates are proposed, never applied automatically: `maintain` lists outdated packages (majors marked
+  "needs approval"); update them on a branch and let the merge-request pipeline check them.
+

@@ -167,7 +167,6 @@
   const burst = (list, x, y, color, n = 8, speed = 90) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = speed * (0.4 + Math.random()); list.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.5 + Math.random() * 0.3, color }); } };
   const stepFx = (list, dt, grav = 300) => { for (const p of list) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += grav * dt; } return list.filter((p) => p.life > 0); };
   const drawFx = (g, list, ox = 0) => { for (const p of list) { g.globalAlpha = Math.min(1, p.life * 2); g.fillStyle = p.color; g.fillRect(Math.round(p.x - ox), Math.round(p.y), 3, 3); } g.globalAlpha = 1; };
-  const drawDom = (g, x, y, size, flip = false) => { if (!DOM.complete) { g.fillStyle = '#151515'; g.beginPath(); g.arc(x, y, size / 2, 0, Math.PI * 2); g.fill(); return; } g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.drawImage(DOM, -size / 2, -size / 2, size, size); g.restore(); };
 
   // =====================================================================================
   // 🐒 D.O.M.'S CLIMB — run, jump, stomp the debt collectors, reach the amp

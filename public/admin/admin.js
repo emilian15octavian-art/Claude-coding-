@@ -412,7 +412,7 @@
     } catch { $('ai-by').textContent = '❌ Could not reach the AI'; }
     $('ai-go').disabled = false; aiShow();
   });
-  $('ai-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ai-a').textContent); $('ai-by').textContent = '✓ Copied'; } catch {} });
+  $('ai-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ai-a').textContent); $('ai-by').textContent = '✓ Copied'; } catch { $('ai-by').textContent = 'Copy failed: select the text and copy it by hand'; } });
   $('ai-new').addEventListener('click', () => { aiHist = []; $('ai-a').textContent = ''; $('ai-by').textContent = 'New chat started'; });
 
   // ---------- 🔗 one-tap connect ----------

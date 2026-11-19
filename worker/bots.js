@@ -691,7 +691,6 @@ const medic = async (env) => {
 // plain true template, so autopilot never publishes Spotify links, invented numbers, outside links or bait.
 export const PROMO_SLOTS = [6, 10, 13, 16, 19]; // UTC hours; publish at :30, the cron runs at :37
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
-const SITE = 'claude-coding.bleedingdebts316.workers.dev';
 export const postGuard = (text) => {
   let t = String(text || '').replace(/\*\*|__|^["“]|["”]$/g, '').replace(/\r/g, '').trim();
   const bad = [/spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b|\b(thousands|millions|hundreds) of (fans|followers|listeners|streams|views)\b/i,

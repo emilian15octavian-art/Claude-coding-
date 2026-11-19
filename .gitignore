@@ -10,3 +10,4 @@ reports/
 .wrangler/
 .DS_Store
 *.zip
+__pycache__/

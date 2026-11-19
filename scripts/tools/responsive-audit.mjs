@@ -2,7 +2,6 @@
 // text overflowing its box, and images without width/height. Saves screenshots of chosen pages.
 // Usage: OUT_DIR=dist-examples node scripts/tools/responsive-audit.mjs [screenshotDir]
 import { createRequire } from 'node:module';
-import fs from 'node:fs';
 import { htmlFiles, urlOf } from '../checks/lib.mjs';
 import { startServer } from '../checks/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');

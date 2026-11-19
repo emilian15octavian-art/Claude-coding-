@@ -50,7 +50,6 @@ for (const f of htmlFiles()) {
   fs.writeFileSync(path.join(tmp, lang, `${page.replace(/\//g, '_') || 'root'}.txt`), text);
 }
 
-let total = 0;
 fs.rmSync(path.join(reportDir, 'spelling-words.txt'), { force: true });
 for (const l of langs) {
   if (NOSPELL.has(l)) continue;
@@ -61,7 +60,6 @@ for (const l of langs) {
     if (m) words.set(m[2], (words.get(m[2]) ?? new Set()).add(m[1].replace(/^_/, '/').replace(/_/g, '/')));
   }
   for (const [w, pages] of words) {
-    total++;
     fs.appendFileSync(path.join(reportDir, 'spelling-words.txt'), `${l}\t${w}\n`);
     r.error(`${l}: "${w}" looks misspelled (${[...pages].slice(0, 3).join(', ')}${pages.size > 3 ? ', …' : ''})`, `If it is a typo, fix it in src/content/i18n/${l}.json or the content file. If it is correct (a name or special word), add it to src/content/i18n/spelling-allowed.txt.`);
   }

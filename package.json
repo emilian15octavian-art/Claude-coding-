@@ -42,11 +42,11 @@
     "check:play": "node --no-warnings scripts/checks/play.mjs",
     "check:runtime": "node --no-warnings scripts/checks/runtime.mjs",
     "test:clipper": "node scripts/tools/clipper-e2e.mjs",
-    "hive:sim": "node scripts/tools/hive-sim.mjs"
+    "hive:sim": "node scripts/tools/hive-sim.mjs",
+    "maintain": "node scripts/tools/maintain.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",
-    "@fontsource-variable/noto-sans-arabic": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
     "@fontsource/noto-sans": "^5.3.0",
     "@fontsource/noto-sans-arabic": "^5.3.0",
