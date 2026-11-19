@@ -595,11 +595,12 @@ await t('composio autopilot', async () => {
   const calls = [];
   globalThis.fetch = async (u, o = {}) => {
     u = String(u);
+    if (u.includes('public.api.bsky.app')) return Response.json({ posts: [{ record: { text: 'When the pit opens during the worship song\nmore text' }, likeCount: 300 }] });
     if (!u.includes('backend.composio.dev')) return realFetch(u, o);
     ok(o.headers?.['x-api-key'] === 'cmp-test', 'Composio is called without the API key header');
-    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
     const slug = u.split('/tools/execute/')[1]; const b = JSON.parse(o.body); calls.push({ slug, ...b });
-    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, INSTAGRAM_CREATE_CAROUSEL_CONTAINER: { id: 'CAR1' }, YOUTUBE_SEARCH_YOU_TUBE: { items: [{ id: { videoId: 'v1' } }, { id: { videoId: 'v2' } }] }, YOUTUBE_GET_VIDEO_DETAILS_BATCH: { items: [{ snippet: { title: 'When the drummer misses the breakdown' }, statistics: { viewCount: '900000' } }, { snippet: { title: 'POV: first gig in a basement' }, statistics: { viewCount: '50000' } }] }, INSTAGRAM_GET_IG_MEDIA_INSIGHTS: { data: [{ name: 'reach', values: [{ value: 200 }] }, { name: 'likes', values: [{ value: 20 }] }, { name: 'comments', values: [{ value: 4 }] }, { name: 'saved', values: [{ value: 2 }] }, { name: 'shares', values: [{ value: 1 }] }] }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
+    const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, INSTAGRAM_CREATE_CAROUSEL_CONTAINER: { id: 'CAR1' }, NOTION_SEARCH_NOTION_PAGE: { results: [{ id: 'aaaa', properties: { title: { type: 'title', title: [{ plain_text: 'Shopping list' }] } } }, { id: '11111111-2222-3333-4444-555555555555', properties: { Name: { type: 'title', title: [{ plain_text: 'Hive Learning' }] } } }] }, NOTION_GET_PAGE_MARKDOWN: { markdown: b.arguments?.page_id === 'abcdefabcdefabcdefabcdefabcdefab' ? 'Sub page notes: carousels with a question on slide 1 got the most saves. Text on screen in big white letters, three words max.' : 'Reel 1: hook said nobody tells you this about recording at home. Loop ending returned to the first frame. <page url="https://app.notion.com/p/abcdefabcdefabcdefabcdefabcdefab">Carousel notes</page>' }, YOUTUBE_SEARCH_YOU_TUBE: { items: [{ id: { videoId: 'v1' } }, { id: { videoId: 'v2' } }] }, YOUTUBE_GET_VIDEO_DETAILS_BATCH: { items: [{ snippet: { title: 'When the drummer misses the breakdown' }, statistics: { viewCount: '900000' } }, { snippet: { title: 'POV: first gig in a basement' }, statistics: { viewCount: '50000' } }] }, INSTAGRAM_GET_IG_MEDIA_INSIGHTS: { data: [{ name: 'reach', values: [{ value: 200 }] }, { name: 'likes', values: [{ value: 20 }] }, { name: 'comments', values: [{ value: 4 }] }, { name: 'saved', values: [{ value: 2 }] }, { name: 'shares', values: [{ value: 1 }] }] }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
@@ -663,7 +664,7 @@ await t('composio autopilot', async () => {
     const realAI = e.AI; e.AI = { run: async () => ({ response: 'nobody: / me: [doing X at 2am]\n- POV: [first time Y]\nwhen the [band member] [fails at Z]' }) };
     const so = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     const tn = await e.WALL.get('trend-notes', 'json');
-    ok(/Studied the top 2 Shorts/.test(so.results.trendScout?.summary || '') && tn?.length === 3 && /^POV: \[first time Y\]$/.test(tn[1].p), `The Trend Scout did not keep hook patterns (${so.results.trendScout?.summary})`);
+    ok(/Studied the top 2 Shorts \+ 1 Bluesky posts/.test(so.results.trendScout?.summary || '') && tn?.length === 3 && /^POV: \[first time Y\]$/.test(tn[1].p), `The Trend Scout did not keep hook patterns (${so.results.trendScout?.summary})`);
     ok(calls.some((x) => x.slug === 'YOUTUBE_SEARCH_YOU_TUBE' && x.arguments.order === 'viewCount' && x.arguments.videoDuration === 'short'), 'The Trend Scout does not search the most-viewed Shorts');
     let seen = ''; e.AI = { run: async (_m, o) => { seen += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
@@ -671,6 +672,17 @@ await t('composio autopilot', async () => {
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(seen.includes('trending this week') && seen.includes('POV: [first time Y]'), 'The Promoter does not use the trend patterns');
     e.AI = realAI;
+    // the Notion Reader learns from the band's "Hive Learning" page tree once, and only again when it changes
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    const realAI2 = e.AI; e.AI = { run: async () => ({ response: '1. Put a question on the first carousel slide\n2. Keep on-screen text to three words in big letters\n3. End the reel on the first frame so it loops' }) };
+    let nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    const kbx = (await e.WALL.get('kb', 'json')) ?? [];
+    ok(/Learned from 2 changed Notion page/.test(nr.results.notionReader?.summary || '') && kbx.filter((x) => x.source === 'notion').length === 2 && ((await e.WALL.get('kb-insights', 'json')) ?? [])[0] === 'Put a question on the first carousel slide', `The Notion Reader did not learn from the Hive Learning pages (${nr.results.notionReader?.summary})`);
+    ok(calls.filter((x) => x.slug === 'NOTION_GET_PAGE_MARKDOWN').every((x) => ['11111111222233334444555555555555', 'abcdefabcdefabcdefabcdefabcdefab'].includes(x.arguments.page_id)), 'The Notion Reader read pages outside the Hive Learning tree');
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(/nothing new/.test(nr.results.notionReader?.summary || ''), `The Notion Reader re-learns unchanged pages (${nr.results.notionReader?.summary})`);
+    e.AI = realAI2;
     // admin panel: status, switch off, remove one post
     let res = await F(e, '/api/fans/admin/promo', 'POST', '{}', admin); let d = await res.json();
     ok(d.on === true && d.composio.key && d.composio.platforms.every((p) => p.connected) && d.next.length >= 3 && d.learn?.posts === 2, `The autopilot panel does not show the connections and the schedule (${JSON.stringify(d).slice(0, 200)})`);

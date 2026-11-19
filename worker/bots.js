@@ -820,6 +820,14 @@ const trendScout = async (env) => {
   if (!ids.length) return { ok: true, summary: `No Shorts found for "${topic}" this week` };
   const d = await run(env, 'YOUTUBE_GET_VIDEO_DETAILS_BATCH', { id: ids, parts: ['snippet', 'statistics'] }, 'youtube');
   const vids = (d?.items ?? d?.response_data?.items ?? []).map((v) => ({ title: String(v.snippet?.title ?? '').slice(0, 120), views: Number(v.statistics?.viewCount ?? 0) })).filter((v) => v.title).sort((a, b) => b.views - a.views).slice(0, 8);
+  // second open source: Bluesky's public search (top posts of the week). If Bluesky refuses or changes, it is skipped.
+  let sky = [];
+  try {
+    const q = topic.replace(/\s*shorts$/, '');
+    const r = await fetch(`https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&sort=top&limit=15&since=${new Date(Date.now() - 7 * 864e5).toISOString()}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+    if (r.ok) sky = ((await r.json())?.posts ?? []).map((p) => ({ title: String(p.record?.text ?? '').split('\n')[0].slice(0, 120), views: Number(p.likeCount ?? 0) * 20 })).filter((p) => p.title.length > 12).slice(0, 5);
+  } catch { sky = []; }
+  vids.push(...sky);
   if (!vids.length) return { ok: true, summary: `No video details for "${topic}"` };
   let patterns = [];
   if (env.AI) {
@@ -834,7 +842,59 @@ const trendScout = async (env) => {
   const notes = (await env.WALL.get('trend-notes', 'json')) ?? [];
   notes.unshift(...patterns.map((p) => ({ p, topic, at: new Date().toISOString() })));
   await env.WALL.put('trend-notes', JSON.stringify(notes.slice(0, 30)));
-  return { ok: true, summary: `Studied the top ${vids.length} Shorts for "${topic}" (best: ${vids[0].views.toLocaleString('en')} views); ${patterns.length} new hook pattern(s)` };
+  return { ok: true, summary: `Studied the top ${vids.length - sky.length} Shorts${sky.length ? ` + ${sky.length} Bluesky posts` : ''} for "${topic}" (best: ${vids[0].views.toLocaleString('en')} views); ${patterns.length} new hook pattern(s)` };
+};
+
+// 📓 Notion Reader (daily): the band's phone-friendly inbox for the hive. In Notion, a page titled "Hive Learning"
+// (and all its sub-pages) holds pasted captions, on-screen text and notes on posts that worked. Through Composio the
+// bot reads ONLY that page tree (never the rest of the workspace), and when a page changed it turns the notes into
+// 5 concrete insights in the 🧠 Knowledge, which travel with the Playbook to every writer bot (Promoter included).
+const notionTitle = (pg) => Object.values(pg?.properties ?? {}).find((p) => p?.type === 'title')?.title?.map((t) => t.plain_text).join('') ?? '';
+const notionReader = async (env) => {
+  const { accounts, run } = await import('./composio.js');
+  if (!env.COMPOSIO_API_KEY || !(await accounts(env).catch(() => ({}))).notion) return { ok: true, summary: 'Notion is not connected in Composio: nothing to read' };
+  let root = await env.WALL.get('notion-learn-id');
+  if (!root) {
+    const r = await run(env, 'NOTION_SEARCH_NOTION_PAGE', { query: 'Hive Learning', filter_value: 'page', page_size: 25 }, 'notion');
+    const hit = (r?.results ?? r?.data?.results ?? []).find((pg) => /^\s*hive learning\s*$/i.test(notionTitle(pg)));
+    if (!hit) return { ok: true, summary: 'No Notion page titled "Hive Learning" yet (create it and share it with Composio)' };
+    root = String(hit.id).replace(/-/g, ''); await env.WALL.put('notion-learn-id', root);
+  }
+  const md = async (id) => { const d = await run(env, 'NOTION_GET_PAGE_MARKDOWN', { page_id: id }, 'notion'); return { text: String(d?.markdown ?? d?.data?.markdown ?? ''), title: '' }; };
+  const top = await md(root);
+  const kids = [...top.text.matchAll(/<page url="[^"]*?([0-9a-f]{32})[^"]*">([^<]*)<\/page>/gi)].map((m) => ({ id: m[1], title: m[2] })).slice(0, 5);
+  const pages = [{ id: root, title: 'Hive Learning', text: top.text }];
+  for (const k of kids) { try { pages.push({ ...k, text: (await md(k.id)).text }); } catch { /* skip an unreadable sub-page */ } }
+  const kb = (await env.WALL.get('kb', 'json')) ?? [];
+  let learned = 0, changed = 0;
+  for (const pg of pages) {
+    const clean = pg.text.replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim();
+    if (clean.length < 60) continue;
+    const hash = String([...clean].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7));
+    if ((await env.WALL.get(`notion-hash:${pg.id}`)) === hash) continue;
+    changed++;
+    let insights = [];
+    if (env.AI) {
+      try {
+        const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
+          { role: 'system', content: 'These are notes the band collected about social posts and reels that worked (captions, on-screen text, observations). Extract the 5 most useful, concrete rules for writing hooks, captions, carousels or short videos for an independent old-school/Christian metal band. One per line, max 25 words each, imperative. Never copy anyone\'s exact words, names or numbers. No links.' },
+          { role: 'user', content: clean.slice(0, 12000) },
+        ], max_tokens: 400, temperature: 0.3 });
+        insights = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter((l) => l.length > 15 && l.length < 220 && !/https?:|spotify/i.test(l)).slice(0, 5);
+      } catch { insights = []; }
+    }
+    if (!insights.length) continue;
+    const kid = `${Date.now().toString(36)}n${learned}`;
+    await env.WALL.put(`kbtext:${kid}`, clean.slice(0, 200000));
+    kb.unshift({ id: kid, title: `Notion: ${pg.title || 'Hive Learning'}`.slice(0, 120), source: 'notion', chars: clean.length, date: new Date().toISOString(), insights });
+    await env.WALL.put(`notion-hash:${pg.id}`, hash);
+    learned++;
+  }
+  if (learned) {
+    await env.WALL.put('kb', JSON.stringify(kb.slice(0, 100)));
+    await env.WALL.put('kb-insights', JSON.stringify([...new Set(kb.flatMap((x) => x.insights || []))].slice(0, 30))); // newest first: they reach the writers
+  }
+  return { ok: true, summary: learned ? `Learned from ${learned} changed Notion page(s) (${pages.length} read): ${kb[0].insights[0]}` : `Read ${pages.length} Notion page(s): ${changed ? 'no usable notes' : 'nothing new'}` };
 };
 
 // 🧽 Purifier (weekly): the cleanse. Removes data the site promised not to keep and leftovers nothing uses any more:
@@ -1392,7 +1452,7 @@ export const TEAM = [
   ['planner', 168, 1, false], ['analyst', 24, 0, false], ['showWatcher', 24, 0, false], ['anniversary', 24, 0, false],
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
-  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 3, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
+  ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 4, true], ['notionReader', 24, 8, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
@@ -1416,7 +1476,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     examiner: () => examiner(domChat, origin), domLab: () => domLab(env, domChat, origin), planner: () => planner(env, health, ids), analyst: () => analyst(env, ids),
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
-    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), trendScout: () => trendScout(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
+    updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), trendScout: () => trendScout(env), notionReader: () => notionReader(env), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
     playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
