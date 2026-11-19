@@ -685,14 +685,14 @@ const medic = async (env) => {
 };
 
 // 📅 Promoter (daily): writes TOMORROW's 5 promotion posts and queues them for the Courier, one per peak slot:
-// UTC 06:30, 10:30 (single posts) and 16:30, 18:30, 20:30 (carousels, evening/night) = Romania 08:30, 12:30, 18:30,
-// 20:30, 22:30 in winter. The cron in wrangler.jsonc wakes the hive 7 minutes later to publish.
+// UTC 08:30, 11:30 (single posts) and 16:30, 18:30, 20:30 (carousels, evening/night) = Romania 10:30, 13:30, 18:30,
+// 20:30, 22:30 in winter (band rule: nothing before 10:00 Romania time; summer time is one hour later). The cron in wrangler.jsonc wakes the hive 7 minutes later to publish.
 // Format rules (band brief, Nov 2026): raw old-school/underground metal voice, not polished "AI" marketing; THREE
 // STACKED HOOKS in the first three lines; at least one of the 3 E's (entertain, e.g. a meme format; educate, one
 // true fact; emotion, honest struggle/faith); the last line loops back to the first. Themes rotate, and the 🧠
 // Learner's scores (real Instagram results) swap the weakest theme for the strongest and feed the best hooks back in.
 // Every caption passes postGuard (band rules) or is replaced by a plain true template.
-export const PROMO_SLOTS = [6, 10, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37
+export const PROMO_SLOTS = [8, 11, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
 export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
 // 🧪 Content methods under test (research/presold): the "Pre Sold" book's ideas in HONEST versions, next to the viral baseline.

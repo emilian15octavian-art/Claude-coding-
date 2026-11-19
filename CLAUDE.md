@@ -14,7 +14,7 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
   `tools/clipper/`, `admin/`, plus `heal.js` (self-healing safeguard on every page).
 - **Worker** `worker/index.js` (Cloudflare Workers, `wrangler.jsonc`): `/api/*`, KV `WALL`, D1 `DB`, Workers AI.
   `worker/bots.js` = the **hive** (`TEAM` = source of truth for bots, cooldowns, request cost; `BUDGET` per shift),
-  run by the cron `37 2,6,10,16,18,20 * * *`. Other modules: `wall.js` (fan wall, admin gate), `fans.js` (admin API),
+  run by the cron `37 2,8,11,16,18,20 * * *`. Other modules: `wall.js` (fan wall, admin gate), `fans.js` (admin API),
   `games.js`, `survey.js`, `heal.js`, `desk.js` (Claude desk), `airouter.js` (AI switchboard), `meta.js` (posting).
 - **Deploy:** push to GitLab `main` → Cloudflare Workers Builds deploys (observed 5–25 min). Codeberg is a mirror.
   Whether Cloudflare's build command is `npm run check:deploy` (as MAINTENANCE.md says) is set in the Cloudflare

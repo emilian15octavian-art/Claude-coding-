@@ -650,6 +650,7 @@ await t('composio autopilot', async () => {
     ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === 'instagram,facebook,threads,x' && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
     ok(new Set(promo.map((x) => x.theme)).size === 5 && new Set(promo.map((x) => new Date(x.when).getUTCHours())).size === 5, 'The Promoter does not rotate themes or spread posts over the 5 slots');
     ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
+    ok(promo.every((x) => new Date(x.when).getUTCHours() >= 8), 'The Promoter schedules posts before 10:00 Romania time');
     const cars = promo.filter((x) => x.kind === 'carousel');
     ok(cars.length === 3 && cars.every((x) => x.media.type === 'carousel' && x.media.urls.length >= 2 && new Date(x.when).getUTCHours() >= 16), `The Promoter does not make 3 evening carousels (${cars.length})`);
     ok(cars.every((x) => ['facebook', 'threads', 'x', 'bluesky'].every((p) => x.captions[p] && !/swipe/i.test(x.captions[p]))), 'Single-image platforms get a carousel caption that says swipe');
@@ -663,10 +664,12 @@ await t('composio autopilot', async () => {
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
     // the Courier publishes through Composio: Instagram in 2 steps, the band's Facebook Page, Threads, X with the site link
     list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`; list[0].platforms = ['instagram']; // written before the other accounts were connected: the Courier must add them
+    const moved = list.find((x) => x.by === 'promoter' && x.status === 'queued' && x !== list[0]); const oldWhen = moved.when; moved.when = new Date(Date.parse(moved.when) - 2 * 36e5).toISOString(); // written under an older, earlier schedule
     await e.WALL.put('studio', JSON.stringify(list));
     const { courier } = await import(path.join(root, 'worker/meta.js'));
     const c = await courier(e);
     const it = (await e.WALL.get('studio', 'json')).find((x) => x.id === list[0].id);
+    ok((await e.WALL.get('studio', 'json')).find((x) => x.id === moved.id).when === oldWhen, 'Queued autopilot posts do not follow a schedule change');
     ok(it.status === 'published' && ['instagram', 'facebook', 'threads', 'x'].every((p) => it.results[p]?.ok), `The Courier did not publish through Composio (${c.summary}: ${JSON.stringify(it.results)})`);
     const pub = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH'), box = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA');
     ok(box?.arguments.ig_user_id === 'IG9' && box.arguments.image_url === it.media.url && pub?.arguments.creation_id === 'CONT1', 'Instagram is not published as container + publish');

@@ -18,7 +18,7 @@ for (const c of crons) {
   const fixed = (v) => /^\d+$/.test(v ?? '');
   const hours = (hour ?? '').split(',');
   const ok = fixed(min) && hours.every(fixed) && hours.length <= 6 && dom === '*' && mon === '*' && (dow === '*' || fixed(dow));
-  if (!ok) r.error(`Schedule "${c}" is not a light fixed schedule`, 'Use one fixed minute and at most 6 fixed hours a day (e.g. "37 2,6,10,16,18,20 * * *").');
+  if (!ok) r.error(`Schedule "${c}" is not a light fixed schedule`, 'Use one fixed minute and at most 6 fixed hours a day (e.g. "37 2,8,11,16,18,20 * * *").');
 }
 
 // 1b) Bot team: request budget per shift, and bots that touch other websites rest at least a week

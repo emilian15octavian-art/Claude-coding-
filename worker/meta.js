@@ -96,6 +96,8 @@ export const courier = async (env) => {
   // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
   // Promoter's platform list is "everything the band has connected", resolved again at publish time.
   const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : [])]);
+  const { PROMO_SLOTS } = await import('./bots.js');
+  for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
