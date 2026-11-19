@@ -694,7 +694,7 @@ export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
 const SITE = 'claude-coding.bleedingdebts316.workers.dev';
 export const postGuard = (text) => {
   let t = String(text || '').replace(/\*\*|__|^["“]|["”]$/g, '').replace(/\r/g, '').trim();
-  const bad = [/spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b/i,
+  const bad = [/spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b|\b(thousands|millions|hundreds) of (fans|followers|listeners|streams|views)\b/i,
     /follow\s*(for|4)\s*follow|f4f|giveaway|win an?\b|free (iphone|money|gift)|dm (me|us) to win|link in (my|our) dms/i, /\b(guaranteed|#1 (band|in the world)|number one band)\b/i];
   if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t))) return null;
   if (!/#bleedingdebts316/i.test(t)) t += `${/\n#\w/.test(t) ? ' ' : '\n\n'}#bleedingdebts316`;
@@ -712,7 +712,7 @@ const promoter = async (env, health, origin) => {
   if (cfg.on === false) return { ok: true, summary: 'Autopilot posting is switched off on the admin page' };
   const { connectedPlatforms } = await import('./composio.js');
   const viaComposio = await connectedPlatforms(env);
-  const legacy = [...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT ? ['telegram'] : []), ...(env.DISCORD_WEBHOOK ? ['discord'] : [])];
+  const legacy = env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []; // the band chose: Instagram, Facebook, Threads, X (+ TikTok/YouTube later) and Bluesky; never the fan Telegram/Discord channels
   const platforms = [...new Set([...viaComposio, ...legacy])];
   if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
   const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
@@ -899,7 +899,7 @@ const showrunner = async (env, health, origin) => {
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   const day = Math.floor(Date.now() / 864e5);
   if (list.some((x) => x.by === 'showrunner' && Math.floor(Date.parse(x.created) / 864e5) === day)) return { ok: true, summary: 'Today\'s post is already prepared' };
-  if ((await env.WALL.get('promo', 'json'))?.on !== false && env.COMPOSIO_API_KEY) return { ok: true, summary: 'The Promoter runs the daily posts (5 a day): no extra Showrunner post' };
+  if ((await env.WALL.get('promo', 'json'))?.on !== false && (await (await import('./composio.js')).connectedPlatforms(env)).length) return { ok: true, summary: 'The Promoter runs the daily posts (5 a day): no extra Showrunner post' };
   const auto = (await env.WALL.get('autopilot', 'json'))?.on === true;
   const photo = photos[(day * 7) % photos.length];
   const week = Math.floor(Date.now() / 6048e5);

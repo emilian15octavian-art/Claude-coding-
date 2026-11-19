@@ -69,7 +69,7 @@ export const publishInstagram = async (env, item) => {
 
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
-export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook/i;
+export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected/i;
 // Cross-post a Facebook item to the band's other Pages (saved with the key). A failing extra Page never blocks anything.
 const crossPages = async (env, item) => {
   const pages = (await env.WALL.get('keys', 'json'))?.metaPages ?? [];
@@ -90,6 +90,9 @@ export const courier = async (env) => {
   const viaComposio = new Set(await cz.connectedPlatforms(env)); // platforms Composio keeps connected (no keys to re-paste)
   if (!viaComposio.size && !env.META_PAGE_TOKEN && !bskyConnected(env) && !threadsConnected(env) && !ch.telegramConnected(env) && !ch.discordConnected(env)) return { ok: true, summary: 'No social account connected: skipped' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
+  // An autopilot post more than 2 hours past its peak slot is dropped (the next slot has its own post): no backlog,
+  // no 4 a.m. posts. Platforms it already reached keep their result.
+  for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Date.now() - Date.parse(x.when) > 2 * 36e5) { x.status = x.platforms.some((p) => x.results?.[p]?.ok) ? 'published' : 'skipped'; x.stale = true; }
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
   if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };

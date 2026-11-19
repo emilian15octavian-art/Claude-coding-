@@ -41,10 +41,16 @@ for (const f of ['.gitlab-ci.yml', '.github/workflows', '.github/dependabot.yml'
 const worker = fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js')).map((f) => [f, read(`worker/${f}`)]);
 for (const [f, src] of worker) {
   if (/\bsetInterval\s*\(/.test(src)) r.error(`worker/${f} uses setInterval`, 'No timers: work runs on requests or in the one weekly job.');
-  const posting = src.match(/graph\.(facebook|instagram)\.com|api\.(twitter|x)\.com|open\.tiktokapis\.com|business-api\.tiktok\.com|api\.linkedin\.com/);
-  // The one exception: worker/meta.js, the Studio publisher, which only publishes posts the band approved in the Studio
-  if (posting && f !== 'meta.js') r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
+  const posting = src.match(/backend\.composio\.dev|graph\.(facebook|instagram)\.com|api\.(twitter|x)\.com|open\.tiktokapis\.com|business-api\.tiktok\.com|api\.linkedin\.com/);
+  // The exceptions: worker/meta.js (the Studio publisher) and worker/composio.js (its Composio connection). They publish
+  // only the band's own Studio queue: posts the band queued, and the Promoter's daily posts the band switched on
+  // (admin page → 📅 Autopilot posting; band decision, Nov 2026).
+  if (posting && !['meta.js', 'composio.js'].includes(f)) r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
 }
+// The Courier is the only bot allowed to skip its rest (it publishes the band's queue at each posting slot, one post
+// per wake-up); any other name-based bypass of the cooldowns is an error.
+const bypass = [...botsSrc.matchAll(/name === '(\w+)' \|\| now - last/g)].map((m) => m[1]);
+for (const n of bypass) if (n !== 'courier') r.error(`Bot ${n} skips its cooldown`, 'Only the Courier publishes at every wake-up; every other bot rests at least 8 hours.');
 const bots = botsSrc;
 if (!/User-Agent': UA/.test(bots) || !/const UA = '[^']*https?:\/\//.test(bots)) r.error('worker/bots.js: bots must send a User-Agent with the site address', 'Keep `const UA = \'…(+https://…)\'` and send it on every request.');
 

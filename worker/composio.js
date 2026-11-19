@@ -70,10 +70,14 @@ export const publishVia = async (env, platform, item) => {
     if (!media) throw new Error('Instagram needs a photo or a video');
     const ig = await igUser(env);
     // Composio's Instagram tool expects hashtags URL-encoded in the caption (# → %23)
+    let creation = item.igContainer; // a retry publishes the same container instead of making a second post
+    if (!creation) {
     const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
-    const creation = pick(box, 'id', 'data.id', 'response_data.id');
+    creation = pick(box, 'id', 'data.id', 'response_data.id');
     if (!creation) throw new Error('Instagram did not return a media container');
-    const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 120 : 45 }, 'instagram');
+    item.igContainer = String(creation);
+    }
+    const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 60 : 30 }, 'instagram');
     return { id: pick(pub, 'id', 'data.id', 'response_data.id') };
   }
   if (platform === 'facebook') {
