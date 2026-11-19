@@ -50,4 +50,5 @@ const { lang } = Astro.props;
 <style>
   .install { display: grid; gap: var(--space-2xs); justify-items: start; }
   .install-hint { font-size: var(--step--1); max-inline-size: 30ch; }
+  .install[hidden], .install [hidden] { display: none; } /* the grid/btn display rules would otherwise override hidden */
 </style>

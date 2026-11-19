@@ -35,7 +35,7 @@
       document.body.append(toastEl);
     }
     const playing = document.body.classList.contains('playing'); // in a game: small, tap-through, never over the controls
-    toastEl.style.pointerEvents = playing ? 'none' : ''; toastEl.style.fontSize = playing ? '12px' : '14px'; toastEl.style.maxWidth = playing ? 'calc(100vw - 6rem)' : 'min(92vw,26rem)';
+    toastEl.style.pointerEvents = playing ? 'none' : ''; toastEl.style.fontSize = playing ? '12px' : '14px'; toastEl.style.maxWidth = playing ? 'calc(100vw - 7rem)' : 'min(92vw,26rem)'; toastEl.style.top = playing ? 'calc(env(safe-area-inset-top) + 3.4rem)' : 'max(12px,env(safe-area-inset-top))'; // below the game's own notice
     toastEl.textContent = html; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, 3800);
   };
 
@@ -71,7 +71,7 @@
     const d = load(), now = Date.now();
     if (standalone() || /^\/(admin|tools)\//.test(location.pathname)) return;
     if ((d.days || 0) < 2 || (d.installAsked && now - d.installAsked < 30 * 864e5)) return;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPadOS reports a Mac
     if (!window.__bip && !ios) return;
     if (document.querySelector('[data-blogpop]:not([hidden]), dialog[open], [popover]:popover-open')) return; // never on top of something else
     d.installAsked = now; save(d);

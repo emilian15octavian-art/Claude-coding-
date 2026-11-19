@@ -170,6 +170,11 @@ try {
       ok(shown.length === 1 && shown[0] === want, `Install on ${label} shows ${JSON.stringify(shown)} instead of ${want}`);
       await c2.close();
     }
+    // desktop without an install prompt (Safari, Firefox): no Install box with menu steps that do not exist there
+    const c3 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const dp = await c3.newPage();
+    await dp.goto('http://localhost:4440/en/', { waitUntil: 'domcontentloaded' });
+    ok(!(await dp.locator('[data-install]').first().isVisible()), 'The Install box shows on a desktop that cannot install');
+    await c3.close();
     await ctx.close();
   }
   // home hero: the photos keep changing, also for phones with "reduce motion" or Data Saver switched on
