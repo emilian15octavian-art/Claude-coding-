@@ -28,13 +28,14 @@
     square: { w: 1080, h: 1080, marginV: 0.08, name: 'Square' },
     wide:   { w: 1920, h: 1080, marginV: 0.07, name: 'Landscape' },
   };
-  // Caption looks. size is a share of the frame width; words/chars set how much text is on screen at once.
+  // Caption looks. size is a share of the frame width; words/chars set how much text is on screen at once: never more
+  // than 3 words (rule from the video-captions skill: 2-3 words a screen read best on a phone).
   const CAPS = {
     karaoke: { size: 0.068, upper: true,  words: 3, chars: 18, hi: '#ffe14d', stroke: 0.011, perWord: true },
     box:     { size: 0.062, upper: true,  words: 3, chars: 18, hi: '#ffffff', box: '#e5383b', stroke: 0.009, perWord: true },
     pop:     { size: 0.11,  upper: true,  words: 1, chars: 14, hi: '#ffe14d', stroke: 0.014, perWord: true },
-    clean:   { size: 0.05,  upper: false, words: 6, chars: 34, band: true, stroke: 0, perWord: false },
-    lyric:   { size: 0.075, upper: true,  words: 5, chars: 24, stroke: 0.011, perWord: false },
+    clean:   { size: 0.05,  upper: false, words: 3, chars: 22, band: true, stroke: 0, perWord: false },
+    lyric:   { size: 0.075, upper: true,  words: 3, chars: 20, stroke: 0.011, perWord: false },
   };
   const FONT = (px, w = 900) => `${w} ${px}px Inter, "Arial Black", "Helvetica Neue", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 
