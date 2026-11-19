@@ -20,6 +20,23 @@
   </section>
   <section id="panel" hidden>
     <div id="alerts" class="alerts" role="alert" hidden></div>
+    <nav id="jump" class="jump" aria-label="Sections"></nav>
+    <h2 id="keys">🔑 Connections and keys</h2>
+    <div class="post keys-section">
+      <p class="small muted">Composio first: one key connects Instagram, Facebook, Threads and X. The other slots fix or add single accounts and the free AI backups.</p>
+      <details id="keys-box" open><summary>Paste a key here (never in a chat)</summary>
+        <p class="small muted">Paste the key here, not in any chat. The hive tests it first; a Facebook/Instagram key is turned into the band Page's permanent key automatically. Saved keys are never shown again.</p>
+        <label for="key-plat">Account</label>
+        <select id="key-plat"><option value="composio">🔌 Composio API key (connects every social app once)</option><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option><option value="groq">🧠 AI backup: Groq API key (free)</option><option value="gemini">🧠 AI backup: Gemini API key (free tier)</option><option value="openrouter">🧠 AI backup: OpenRouter API key (free models)</option><option value="deepseek">🧠 AI backup: DeepSeek API key (paid)</option><option value="grok">🧠 AI backup: Grok (xAI) API key (paid)</option></select>
+        <label for="key-val">Key</label><input id="key-val" type="password" autocomplete="new-password" spellcheck="false">
+        <label for="key-extra" id="key-extra-l" hidden>Extra</label><input id="key-extra" type="text" hidden>
+        <button id="key-save" type="button">Test and save</button>
+        <p id="key-msg" class="small" role="status"></p>
+        <p id="key-have" class="small muted"></p>
+        <p id="key-redirects" class="small muted"></p>
+      </details>
+    </div>
+
     <h2>To do</h2>
     <div id="todo" class="post">
       <label class="row"><input id="todo-kofi" type="checkbox"> <span><b>Ko-fi setup</b>: connect PayPal or Stripe, currency EUR, 1 coffee = €5, add your thank-you message.
@@ -63,19 +80,9 @@
     <div class="post">
       <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check connected accounts</button><button id="conn-meta" type="button">🔗 Connect Facebook + Instagram</button><button id="conn-threads" type="button">🔗 Connect Threads</button></div>
       <p id="conn-msg" class="small" role="status"></p>
-      <label class="row"><input id="st-auto" type="checkbox"> <span><b>🎬 Autopilot</b>: the hive schedules its daily post by itself (max 1 a day). Off: it waits for your ✅ approval.</span></label>
+      <label class="row"><input id="st-auto" type="checkbox"> <span><b>🎬 Showrunner photo post</b> (1 a day, only while the 5-a-day Autopilot above is off or has no account): on = scheduled by itself; off = waits for your ✅ approval.</span></label>
       <p id="st-conn" class="small" role="status"></p>
-      <details id="keys-box"><summary>🔑 Paste a new key (fix or add an account)</summary>
-        <p class="small muted">Paste the key here, not in any chat. The hive tests it first; a Facebook/Instagram key is turned into the band Page's permanent key automatically. Saved keys are never shown again.</p>
-        <label for="key-plat">Account</label>
-        <select id="key-plat"><option value="composio">🔌 Composio API key (connects every social app once)</option><option value="meta">Facebook + Instagram (any Meta key from Graph API Explorer)</option><option value="threads">Threads (starts with TH)</option><option value="bsky">Bluesky app password</option><option value="telegram">Telegram bot token</option><option value="discord">Discord webhook link</option><option value="metaAppId">Meta App ID (one time, for 🔗 Connect)</option><option value="metaAppSecret">Meta App secret (one time, for 🔗 Connect)</option><option value="threadsAppId">Threads App ID (one time, for 🔗 Connect)</option><option value="threadsAppSecret">Threads App secret (one time, for 🔗 Connect)</option><option value="metaLoginConfig">Facebook Login Config ID (for one-tap 🔗 Connect)</option><option value="groq">🧠 AI backup: Groq API key (free)</option><option value="gemini">🧠 AI backup: Gemini API key (free tier)</option><option value="openrouter">🧠 AI backup: OpenRouter API key (free models)</option><option value="deepseek">🧠 AI backup: DeepSeek API key (paid)</option><option value="grok">🧠 AI backup: Grok (xAI) API key (paid)</option></select>
-        <label for="key-val">Key</label><input id="key-val" type="password" autocomplete="new-password" spellcheck="false">
-        <label for="key-extra" id="key-extra-l" hidden>Extra</label><input id="key-extra" type="text" hidden>
-        <button id="key-save" type="button">Test and save</button>
-        <p id="key-msg" class="small" role="status"></p>
-        <p id="key-have" class="small muted"></p>
-        <p id="key-redirects" class="small muted"></p>
-      </details>
+
       <details id="ai-box"><summary>🧠 AI switchboard (auto-switch before a limit)</summary>
         <p class="small muted">The hive uses the first AI in this list and moves to the next one by itself when today's allowance reaches 80%, or the moment a provider says "limit reached". Add backup AIs in the 🔑 box above.</p>
         <div id="ai-list" class="small" role="status">Open to load…</div>

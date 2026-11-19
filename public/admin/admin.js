@@ -225,6 +225,13 @@
     if (r.ok) { $('f-name').value = ''; $('f-msg').value = ''; loadFounders(); }
   });
 
+  // ---------- jump menu: one chip per section (the page is long on a phone) ----------
+  const jump = $('jump');
+  document.querySelectorAll('#panel h2').forEach((h, i) => {
+    if (!h.id) h.id = `sec-${i}`;
+    const link = el('a', h.textContent.replace(/\s*\(.*\)\s*$/, '').trim()); link.href = `#${h.id}`; jump.append(link);
+  });
+
   // ---------- 📅 Autopilot posting (Promoter + Composio) ----------
   const PLAT = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', x: 'X', tiktok: 'TikTok', youtube: 'YouTube Shorts' };
   const loadPromo = async (body = {}) => {
@@ -232,7 +239,7 @@
     const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     const c = d.composio || {};
     $('promo-on').checked = d.on !== false;
-    $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: open 🔑 “Paste a new key” below, choose Composio, paste the API key from dashboard.composio.dev (Settings → API keys).'
+    $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: paste it in 🔑 Connections and keys (top of the page): choose Composio, paste the project API key from dashboard.composio.dev (Settings → API keys).'
       : c.error ? `🟠 Composio: ${c.error}` : `✅ Composio connected · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}`;
     const ul = $('promo-plat'); ul.replaceChildren();
     for (const p of c.platforms || []) {

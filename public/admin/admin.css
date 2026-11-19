@@ -1,5 +1,7 @@
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b0b0b; color: #f2f2f2; }
 body { margin: 0; }
+/* the hidden attribute always wins (a class with display:grid/flex used to show empty boxes, e.g. the red alert bar) */
+[hidden] { display: none !important; }
 main { max-inline-size: 44rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 /* minmax(0, 1fr): a long line inside (a link, a key name, a select) may not push the page wider than the phone */
 main pre, main p, main small, main b { overflow-wrap: anywhere; }
@@ -7,7 +9,9 @@ main img, main video, main canvas, main select { max-inline-size: 100%; }
 h1 { font-size: 1.6rem; margin: 0; } h2 { font-size: 1.2rem; margin: 1.5rem 0 0; }
 .muted { color: #b3b3b3; }
 label { font-weight: 700; }
-.row { display: flex; gap: 0.5rem; align-items: center; font-weight: 400; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-weight: 400; }
+.row > span { flex: 1 1 0; min-inline-size: 0; } /* a checkbox label's text stays beside the box */
+.row > button, .row > a { flex: 0 1 auto; max-inline-size: 100%; }
 input[type='password'], textarea, input[type='file'] { inline-size: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #444; border-radius: 8px; background: #161616; color: inherit; font: inherit; }
 button { min-block-size: 44px; padding: 0.6rem 1.2rem; border: 0; border-radius: 999px; background: #e5383b; color: #fff; font: inherit; font-weight: 800; cursor: pointer; justify-self: start; }
 a.button { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0.4rem 0.9rem; border-radius: 999px; background: #e5383b; color: #fff; font-weight: 800; text-decoration: none; justify-self: start; }
@@ -16,7 +20,8 @@ button.ghost { background: transparent; border: 1px solid #555; color: #f2f2f2; 
 .post { border: 1px solid #333; border-radius: 12px; padding: 0.9rem; display: grid; gap: 0.5rem; background: #121212; }
 .post img { max-inline-size: 100%; border-radius: 8px; }
 .comment { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; background: #1c1c1c; border-radius: 8px; padding: 0.4rem 0.6rem; }
-[role='status'] { font-weight: 700; min-block-size: 1.2em; }
+[role='status'] { font-weight: 700; }
+[role='status']:empty { display: none; }
 .small { font-size: 0.9rem; }
 input[type='url'], input[type='text'], select { inline-size: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #444; border-radius: 8px; background: #161616; color: inherit; font: inherit; }
 input[type='range'] { inline-size: 100%; accent-color: #e5383b; }
@@ -46,3 +51,8 @@ progress { inline-size: 100%; block-size: 0.8rem; accent-color: #e5383b; }
 .kit-list { list-style: none; padding: 0; display: grid; gap: 0.2rem; }
 .kit-list a { color: #f2f2f2; }
 .promo-thumb { max-width: 9rem; border-radius: .5rem; }
+.jump { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.4rem; overflow-x: auto; margin: 0 -1rem; padding: 0.5rem 1rem; background: #0b0b0b; border-block-end: 1px solid #262626; scrollbar-width: thin; }
+.jump a { flex: none; display: inline-flex; align-items: center; min-block-size: 44px; padding: 0 0.8rem; border: 1px solid #444; border-radius: 999px; color: #f2f2f2; text-decoration: none; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+.jump a:hover, .jump a:focus-visible { border-color: #e5383b; }
+h2 { scroll-margin-block-start: 4.5rem; }
+.keys-section summary { cursor: pointer; font-weight: 800; min-block-size: 44px; display: flex; align-items: center; }
