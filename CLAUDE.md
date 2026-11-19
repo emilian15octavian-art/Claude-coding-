@@ -28,8 +28,8 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
   there is no separate type-check step (TypeScript is checked by the Astro build).
 - **Hive simulation (required before push): `npm run hive:sim`** (Guard squad on the built `dist/`).
 - **Maintenance round: `npm run maintain`** (dependency review, external + ticket links, live smoke test of key
-  routes; read-only, writes `reports/maintenance.md`). CI: `.gitlab-ci.yml` runs `check:deploy` + `hive:sim` on merge
-  requests/branches and the full check + maintain on a weekly schedule (the schedule is created in GitLab's UI).
+  routes; read-only, writes `reports/maintenance.md`).
+  No code-host CI by design (`check:rules` forbids it): Cloudflare's build gate and the hive are the automation.
 - After a deploy: compare `/version.json` with `git rev-parse --short HEAD`; run the Merge watcher
   (`POST /api/fans/admin/merge-watch`, see hive-desk skill) and `node scripts/tools/live-audit.mjs`.
 - This cloud machine's proxy injects the real admin key into requests to the live site; never print or store it.

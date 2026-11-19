@@ -1,4 +1,4 @@
-// `npm run maintain`: the scheduled maintenance round (GitLab CI schedule, or by hand). Read-only: it changes no code,
+// `npm run maintain`: the maintenance round, run by hand (no code-host CI by design). Read-only: it changes no code,
 // installs nothing and touches no live data. It reports:
 //   1. dependency review: npm audit (high/critical = failure) and outdated packages (report only; updates are made
 //      by a person on a branch and go through the normal checks, never automatically)
