@@ -1310,6 +1310,11 @@ export const TEAM = [
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
   if (!env.WALL) return null;
+  // One copy of the Studio queue per run: the Courier, Promoter and Showrunner all rewrite it, and KV may serve a read
+  // from before this run's own write, which would undo the Courier's results and post again. Reads of 'studio' see the
+  // last write of this run.
+  const kv = env.WALL, mem = new Map();
+  env = { ...env, WALL: { ...kv, get: (k, t) => (mem.has(k) ? Promise.resolve(t === 'json' ? JSON.parse(mem.get(k)) : mem.get(k)) : kv.get(k, t)), put: (k, v, o) => { if (k === 'studio') mem.set(k, v); return kv.put(k, v, o); }, delete: kv.delete.bind(kv), list: kv.list.bind(kv), getWithMetadata: kv.getWithMetadata.bind(kv) } };
   const asset = (p) => env.ASSETS.fetch(new Request(new URL(p, origin)));
   const ids = (await env.WALL.get('index', 'json')) ?? [];
   const prev = (await env.WALL.get('bots', 'json')) ?? { results: {} };
