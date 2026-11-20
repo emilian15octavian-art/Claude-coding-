@@ -266,6 +266,14 @@ What the 📅 Promoter posts each day, and what makes it:
 - **Clipper (`/tools/clipper/`) for the band by hand:** "Look: Lo-fi camcorder" (grain, scanlines, colour fringe: the
   low-quality trend, which also hides compression), and word-by-word captions with the timestamped Whisper base model on
   WebGPU (falls back to the small model on phones without it).
+- **Toolbox for editing by hand** (free; checked 20 Nov 2026, linked on the Clipper page):
+  [OpenCut](https://github.com/OpenCut-app/OpenCut) (MIT, open-source CapCut-style timeline in the browser; being rewritten,
+  so use it, don't build on it) · [OpenReel](https://github.com/Augani/openreel-video) (same idea, fully in the browser).
+  Talking clips (interviews, livestreams; they rank moments by the spoken words, so they don't suit songs, where our
+  Clipper's music scoring wins): [OpenShorts](https://openalternative.co/openshorts), [ClippedAI](https://shaarav4795.github.io/ClippedAI) (clipsai),
+  [OpenClip](https://github.com/aionixos/openclip). Trending sounds (no open-source source exists): Instagram's Edits app,
+  TikTok Commercial Music Library. Canva (connected through Composio, free plan: AI designs and imports; template autofill
+  needs Pro). Not adopted: self-hosted Canva clones (our build-time cards already fill templates).
 - **Optional bigger tools** (checked Nov 2026; run them in a Claude session or on a computer, never in the Cloudflare build):
   [Revideo](https://github.com/redotvideo/revideo) (MIT, code-made videos with animated text, a Motion Canvas fork),
   [captacity](https://github.com/unconv/captacity) or [AI Video Captions](https://github.com/nicolaigaina/ai-video-captions)
