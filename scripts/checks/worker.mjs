@@ -431,6 +431,19 @@ await t('studio', async () => {
     const dc = await courier(e);
     const dup = (await e.WALL.get('studio', 'json')).filter((x) => x.platforms[0] === 'bluesky').at(-1);
     ok(dup?.status === 'skipped' && dup.duplicate?.of && !dup.results?.bluesky?.ok && /duplicate/.test(dc.summary), `The Courier posts a duplicate (${dc.summary})`);
+    // the 6th "flex" post rides along with another due post in the same wake-up (6 wake-ups a day is the limit)
+    {
+      const e3 = env(); e3.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e3.BSKY_APP_PASSWORD = 'app-pass';
+      const past = new Date(Date.now() - 6e4).toISOString();
+      await e3.WALL.put('studio', JSON.stringify([
+        { id: 'fx-a', by: 'promoter', text: 'Flex test one: a carousel about the riff we wrote after work', platforms: ['bluesky'], when: past, status: 'queued', results: {} },
+        { id: 'fx-b', by: 'promoter', slot: 5, text: 'Flex test two: the extra reel in the format that works best', platforms: ['bluesky'], when: past, status: 'queued', results: {} },
+        { id: 'fx-c', by: 'promoter', text: 'Flex test three: a regular post that must wait for its own wake-up', platforms: ['bluesky'], when: past, status: 'queued', results: {} },
+      ]));
+      await courier(e3);
+      const st = Object.fromEntries((await e3.WALL.get("studio", "json")).map((x) => [x.id, `${x.status}:${JSON.stringify(x.results)}`.slice(0, 160)]));
+      ok(st["fx-a"].startsWith("published") && st["fx-b"].startsWith("published") && st["fx-c"].startsWith("queued"), `The flex post does not ride along with exactly one other post (${JSON.stringify(st)})`);
+    }
     const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
     ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
     const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };
@@ -652,7 +665,7 @@ await t('composio autopilot', async () => {
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
-    const { postGuard, PROMO_SLOTS, scorePost, pickComic, pickFormat, pickWhy } = await import(path.join(root, 'worker/bots.js'));
+    const { postGuard, PROMO_SLOTS, scorePost, pickComic, pickFormat, pickWhy, weekVolume, daySlots } = await import(path.join(root, 'worker/bots.js'));
     ok(postGuard('Listen to the new song on https://open.spotify.com/track/x now, friends!') === null, 'The post guard lets a Spotify link through');
     ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
     ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
@@ -668,6 +681,11 @@ await t('composio autopilot', async () => {
     const whys = ['whyjob', 'whyfree', 'whylabel'].map((theme) => ({ theme, says: 'q / a / b / c', variants: [[`/slides/${theme}-1-1.jpg`]] })).concat([{ theme: 'faith', says: 'x', variants: [[]] }]);
     const mon = new Date(Date.UTC(2026, 10, 23)), wed2 = new Date(Date.UTC(2026, 10, 25)), mon2 = new Date(Date.UTC(2026, 10, 30));
     ok(pickWhy(whys, mon, 2, 'carousel')?.theme === 'whyjob' && pickWhy(whys, wed2, 2, 'carousel')?.theme === 'whyfree' && pickWhy(whys, mon2, 2, 'carousel')?.theme === 'whylabel' && pickWhy(whys, mon, 3, 'carousel') === null && pickWhy(whys, new Date(Date.UTC(2026, 10, 24)), 2, 'carousel') === null, 'THE WHYS do not post Monday/Wednesday 18:30 in order');
+    // 📈 4-6 posts a day from real results
+    const kinds = (o) => ({ posts: 20, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
+    ok(weekVolume({ posts: 3, kinds: {} }).posts === 5 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).posts === 6 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).flex === 'reel'
+      && weekVolume(kinds({ reel: 20, carousel: 21, text: 8 })).posts === 4 && weekVolume(kinds({ reel: 20, carousel: 21, text: 19 })).posts === 5, 'The daily volume does not follow the results (4/5/6)');
+    ok(daySlots({ posts: 5 }).length === 5 && daySlots({ posts: 6, flex: 'reel' }).at(-1)?.i === 5 && daySlots({ posts: 4, weak: 'text' }).every((s) => s.i !== 1) && daySlots({ posts: 4, weak: 'single' }).every((s) => s.i !== 0) && daySlots({ posts: 4, weak: 'carousel' }).some((s) => s.i === 2), 'The 4-6 slot plan is wrong (flex slot, or a carousel/WHYS/comic slot dropped)');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };

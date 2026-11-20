@@ -161,7 +161,11 @@ export const courier = async (env) => {
     if (x.platforms.every((p) => x.results[p]?.ok || x.results[p]?.skipped)) x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'skipped';
   }
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
-    .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
+    .sort((a, b) => blocked(a) - blocked(b))
+    // one post per wake-up, plus the Promoter's 6th "flex" post (slot 5) when it shares the wake-up with another
+    // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
+    .filter((x, k, all) => k === 0 || (x.by === 'promoter' && x.slot === 5 && all[0].slot !== 5)).slice(0, 2);
+  // posts only waiting on a disconnected account never block the next one
   const dupNote = dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : '';
   if (!due.length) { if (dupes) await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
   let fails = 0;

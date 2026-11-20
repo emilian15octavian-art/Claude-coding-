@@ -706,12 +706,12 @@ export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
   const n = Math.floor(day.getTime() / 864e5), dow = day.getUTCDay();
   const fresh = (xs) => xs.filter((x) => !used.has(x.id));
   const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
-  if (i === 4 && kind === 'carousel' && (dow === 2 || dow === 4) && reels.length) {
+  if (((i === 4 && kind === 'carousel' && (dow === 2 || dow === 4)) || (i === 5 && kind === 'reel')) && reels.length) {
     const own = fresh(reels.filter((r) => r.theme === theme)), any = fresh(reels);
     const pool = own.length ? own : any;
     return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;
   }
-  if (i === 1 && kind === 'single' && cards.length) {
+  if ((i === 1 && kind === 'single' || i === 5 && kind === 'text') && cards.length) {
     const own = cards.filter((c) => c.theme === theme);
     const pool = fresh(own).length ? fresh(own) : fresh(cards).length ? fresh(cards) : own.length ? own : cards;
     return { format: 'text', item: pool[n % pool.length] };
@@ -728,7 +728,31 @@ export const pickWhy = (carousels, day, i, kind) => {
   const week = Math.max(0, Math.floor((day.getTime() - COMIC_EPOCH) / 6048e5));
   return whys[(week * 2 + (dow === 3 ? 1 : 0)) % whys.length];
 };
-export const PROMO_SLOTS = [8, 11, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
+export const PROMO_SLOTS = [8, 11, 16, 18, 20];
+// 📈 4-6 posts a day, decided by the Season Planner for each week of the 6-month plan from the Learner's real results:
+// - 6 when one format clearly beats the average (≥ 15%): a 6th "flex" post in that best format (17:30 Romania; with only 6
+//   wake-ups a day it goes out with the 18:30 post, the evening peak);
+// - 4 when a format clearly loses (< 60% of the average, 3+ scored posts): the weakest everyday slot is dropped
+//   (never THE WHYS, the comic or a reel);
+// - 5 otherwise, and always until 10 posts have been scored.
+export const FLEX_HOUR = 15; // 17:30 Romania (UTC+2), published by the 16:37 UTC wake-up
+export const weekVolume = (learn) => {
+  const k = Object.entries(learn?.kinds ?? {}).filter(([, v]) => v.n >= 3);
+  if ((learn?.posts ?? 0) < 10 || k.length < 2) return { posts: 5, flex: null, weak: null };
+  const mean = k.reduce((s, [, v]) => s + v.avg, 0) / k.length;
+  const best = k.slice().sort((a, b) => b[1].avg - a[1].avg)[0], worst = k.slice().sort((a, b) => a[1].avg - b[1].avg)[0];
+  if (worst[1].avg < mean * 0.6) return { posts: 4, flex: null, weak: worst[0] }; // quality first: cut what clearly loses
+  if (best[1].avg >= mean * 1.15) return { posts: 6, flex: best[0], weak: null };
+  return { posts: 5, flex: null, weak: null };
+};
+// The slots tomorrow uses: [{ i, hour, kind, flex }]. Slot kinds: 0-1 single (photo / text card), 2-4 carousel (WHYS,
+// comic and reels live there), 5 = flex. A 4-post day drops slot 0 or 1, whichever format scores worse ('text' is slot 1).
+export const daySlots = (vol = { posts: 5 }) => {
+  const slots = PROMO_SLOTS.map((hour, i) => ({ i, hour, kind: PROMO_KINDS[i], flex: false }));
+  if (vol.posts === 6 && vol.flex) slots.push({ i: 5, hour: FLEX_HOUR, kind: vol.flex, flex: true });
+  if (vol.posts === 4) { const drop = vol.weak === 'text' ? 1 : 0; return slots.filter((s) => s.i !== drop); }
+  return slots;
+}; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
 export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
 // 🧪 Content methods under test (research/presold): the "Pre Sold" book's ideas in HONEST versions, next to the viral baseline.
@@ -776,7 +800,7 @@ const promoter = async (env, health, origin) => {
   if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
   const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
   const list = (await env.WALL.get('studio', 'json')) ?? [];
-  if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's ${PROMO_SLOTS.length} posts are already queued` };
+  if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's posts are already queued` };
   const photos = health.studioPhotos ?? [], songs = health.songs ?? [];
   const n = Math.floor(day.getTime() / 864e5);
   const verses = ['"For God so loved the world…" (John 3:16)', '"The light shines in the darkness, and the darkness has not overcome it." (John 1:5)', '"Come to me, all you who are weary and burdened, and I will give you rest." (Matthew 11:28, NIV)', '"He heals the brokenhearted and binds up their wounds." (Psalm 147:3)', '"Be strong and courageous. Do not be afraid." (Joshua 1:9)'];
@@ -798,10 +822,13 @@ const promoter = async (env, health, origin) => {
   const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
   const { samePost } = await import('./meta.js');
   const repeatsHistory = (t) => recent.some((x) => samePost(t, x.text));
-  for (let i = 0; i < PROMO_SLOTS.length; i++) {
-    const comic = pickComic(health.comics, day, i, PROMO_KINDS[i]); const why = comic ? null : pickWhy(health.carousels, day, i, PROMO_KINDS[i]); const theme = comic ? 'comic' : why ? why.theme : themes[i];
-    const fmt = comic || why ? null : pickFormat(health, day, i, PROMO_KINDS[i], theme, used); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
-    const kind = reel ? 'reel' : PROMO_KINDS[i];
+  const vol = weekVolume(learn); // today's results (the 6-month plan shows the same rule week by week)
+  const slots = daySlots(vol);
+  for (const { i, hour, kind: slotKind } of slots) {
+    const PROMO_KINDS_I = slotKind === 'reel' || slotKind === 'text' ? 'single' : slotKind; // flex reel/text go through pickFormat
+    const comic = pickComic(health.comics, day, i, PROMO_KINDS_I); const why = comic ? null : pickWhy(health.carousels, day, i, PROMO_KINDS_I); const theme = comic ? 'comic' : why ? why.theme : themes[i];
+    const fmt = comic || why ? null : pickFormat(health, day, i, slotKind, theme, used); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
+    const kind = reel ? 'reel' : PROMO_KINDS_I;
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
     const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
@@ -829,7 +856,7 @@ const promoter = async (env, health, origin) => {
     if (!text) continue;
     if (repeatsHistory(text)) { repeats++; continue; } // never queue a caption that already went out this month
     if (reel) used.add(reel.id); if (card) used.add(card.id);
-    const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
+    const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour, 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
     const media = reel ? { url: abs(reel.url), type: 'video' } : isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
@@ -839,7 +866,7 @@ const promoter = async (env, health, origin) => {
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (${PROMO_KINDS.filter((k) => k === 'carousel').length} carousels in the evening) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,
@@ -1035,7 +1062,7 @@ const seasonPlanner = async (env, health) => {
     const pair = (top.length && w % 3 !== 2) ? [top[w % top.length], rot] : [rot, rot2];
     const lean = themesRanked.length && w % 2 === 0 ? themesRanked[0] : PROMO_THEMES[n % PROMO_THEMES.length];
     const focus = key ? `Build up to ${key[1]} (${key[0]}): count down, tell why it matters to the band, invite fans in.` : ({ faith: 'Faith in the struggle: honest lines, verses, why two guys keep playing.', song: 'One song all week: the riff, the story behind it, where to hear it free.', feature: 'Show the free site: the arcade, the fan pass, the puzzles.', band: 'The people: Mr. D.I.P. and RUSH, the DIY way, day jobs and riffs.', community: 'Grow the inner circle: newsletter first, founders wall, ask fans questions.' })[lean];
-    weeks.push({ week: start.toISOString().slice(0, 10), focus, lean, formulas: pair.map((f) => ({ name: f.name, formula: f.formula })), keyDate: key ? { date: key[0], what: key[1] } : null });
+    weeks.push({ week: start.toISOString().slice(0, 10), focus, lean, volume: weekVolume(learn), formulas: pair.map((f) => ({ name: f.name, formula: f.formula })), keyDate: key ? { date: key[0], what: key[1] } : null });
   }
   await env.WALL.put('season-plan', JSON.stringify({ at: new Date().toISOString(), weeks }));
   return { ok: true, summary: `26-week plan from ${weeks[0].week}: this week "${weeks[0].focus.slice(0, 70)}" with ${weeks[0].formulas.map((f) => f.name).join(' + ')}${learnedNow > 0 ? `; learned ${learnedNow} new formula(s) from the web` : ''}` };

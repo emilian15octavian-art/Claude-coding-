@@ -239,6 +239,14 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
 
 ## 🎨 Content generators (all free, open source)
 
+**How many posts:** 4–6 a day, decided from real results (the 🧠 Learner scores every post from Instagram insights;
+the 📆 Season Planner writes the same rule into each week of the 26-week plan). 5 until 10 posts are scored; then 6 when
+one format beats the average by 15%+ (a 6th "flex" post in that format, going out with the 18:30 post because the hive
+wakes 6 times a day), 4 when a format scores under 60% of the average (its everyday slot is dropped; THE WHYS, the comic
+and reels never are). Formats also rotate by results: weakest theme swapped for the strongest, proven hook formulas reused,
+fresh ones tested every 3rd week.
+
+
 What the 📅 Promoter posts each day, and what makes it:
 
 | Format | Made by | When it posts |
@@ -246,6 +254,7 @@ What the 📅 Promoter posts each day, and what makes it:
 | Photo post | band photos (`health.json` → `studioPhotos`) | 10:30 Romania time |
 | **Text post** | typographic cards, `src/lib/posts.ts` → `/posts/<id>.jpg` (satori + resvg + sharp at build time) | 13:30 every day |
 | Carousel | `src/lib/slides.ts` → `/slides/…jpg` (same pipeline) | 18:30, 20:30, 22:30 |
+| **THE WHYS** (education) | `src/lib/slides.ts`, themes `why…` | Monday and Wednesday 18:30 |
 | Comic sneak peek | `src/lib/comics.ts` → `/comics/…jpg` | Friday 18:30 |
 | **Reel** | `scripts/tools/make-reels.mjs` (ffmpeg): slides and comic peeks → 9:16 MP4 in `public/reels/`, index in `src/lib/reels.json` | Tuesday and Thursday 22:30 |
 | **Song clips** | `scripts/tools/make-clips.mjs`: the band's 4 official videos → 4 story reels + 1 compilation (`public/reels/song-*.mp4`) | Tuesday and Thursday 22:30, with the other reels |
