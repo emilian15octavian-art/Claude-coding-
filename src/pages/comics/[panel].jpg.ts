@@ -52,6 +52,41 @@ const ink = async (file: string, darker = false) => {
 };
 // speed lines radiating from the centre (action panels)
 const speed = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${Array.from({ length: 72 }, (_, k) => { const a = (k / 72) * Math.PI * 2, r1 = 330 + (k % 3) * 40; return `<line x1="${W / 2 + Math.cos(a) * r1}" y1="${H / 2 + Math.sin(a) * r1}" x2="${W / 2 + Math.cos(a) * 1200}" y2="${H / 2 + Math.sin(a) * 1200}" stroke="#000" stroke-width="${k % 2 ? 3 : 6}"/>`; }).join('')}</svg>`);
+// 🔥 Shonen staging for Mr. D.I.P. (generic manga technique, not any one series): radial focus lines that leave the
+// face clear, a dutch-angle tilt, and the universal manga marks (anger vein, sweat drop).
+const focus = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${Array.from({ length: 140 }, (_, k) => {
+  const a = (k / 140) * Math.PI * 2 + (k % 2) * 0.011, rIn = 360 + ((k * 37) % 90), rOut = 1100, w = 3 + ((k * 13) % 7);
+  const cx = W / 2, cy = H * 0.42, x1 = cx + Math.cos(a) * rIn, y1 = cy + Math.sin(a) * rIn * 1.15;
+  const xo = cx + Math.cos(a) * rOut, yo = cy + Math.sin(a) * rOut * 1.15, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+  return `<polygon points="${x1},${y1} ${xo + nx},${yo + ny} ${xo - nx},${yo - ny}" fill="#fff"/>`;
+}).join('')}</svg>`);
+const vein = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="-50 -50 100 100"><g stroke="#000" stroke-width="13" fill="none" stroke-linecap="round">${[0, 90, 180, 270].map((r) => `<path transform="rotate(${r})" d="M8 -32 Q8 -8 32 -8"/>`).join('')}</g><g stroke="#e5383b" stroke-width="7" fill="none" stroke-linecap="round">${[0, 90, 180, 270].map((r) => `<path transform="rotate(${r})" d="M8 -32 Q8 -8 32 -8"/>`).join('')}</g></svg>`);
+const sweat = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="170" viewBox="0 0 120 170"><path d="M60 8 C 92 62 108 92 108 118 A 48 48 0 0 1 12 118 C 12 92 28 62 60 8 Z" fill="#fff" stroke="#000" stroke-width="9"/><path d="M40 108 Q 42 132 62 138" stroke="#000" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`);
+const tilt = async (b: Buffer) => { // dutch angle: rotate, then crop back to the panel
+  const r = await sharp(b).rotate(-6, { background: '#fff' }).toBuffer();
+  const m = await sharp(r).metadata();
+  return sharp(r).extract({ left: Math.round(((m.width ?? W) - W) / 2), top: Math.round(((m.height ?? H) - H) / 2), width: W, height: H }).png().toBuffer();
+};
+const fxFor = (p: { bubble?: string; fx?: string }) => p.fx ?? (/!/.test(p.bubble ?? '') || /[A-Z]{4,}/.test(p.bubble ?? '') ? 'focus' : 'none');
+const dipArt = async (p: { photo: string; bubble?: string; caption?: string; fx?: string; cameo?: string }) => {
+  const fx = fxFor(p);
+  let b = await ink(p.photo, fx === 'focus');
+  if (fx === 'focus') b = await sharp(await tilt(b)).composite([{ input: focus, blend: 'screen' }]).png().toBuffer(); // white lines read on dark ink
+  const marks: OverlayOptions[] = [];
+  // marks sit at the speech bubble's corner (a common manga placement; no face detection needed)
+  // (just above the bubble's top-right corner, so the bubble drawn on top never hides them)
+  if (fx === 'vein') marks.push({ input: await sharp(vein).resize(120).png().toBuffer(), top: 52, left: W - 200 });
+  if (fx === 'sweat') marks.push({ input: await sharp(sweat).resize(84).png().toBuffer(), top: 46, left: W - 180 });
+  if (p.cameo) marks.push({ input: await domCameo(p.cameo), top: H - 560, left: W - 380 });
+  return marks.length ? sharp(b).composite(marks).png().toBuffer() : b;
+};
+// Mr. D.O.M. as the manga sidekick: small, in the corner of a D.I.P. panel, with a reaction mark above his head
+const domCameo = async (react: string) => {
+  const body = new Resvg(fs.readFileSync(path.join(process.cwd(), 'public/play/dom-full.svg')), { fitTo: { mode: 'width', value: 250 } }).render().asPng();
+  const bub = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="330" height="440"><ellipse cx="225" cy="62" rx="92" ry="54" fill="#fff" stroke="#000" stroke-width="7"/><path d="M190 108 L170 150 L215 112 Z" fill="#fff" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M186 106 L214 106" stroke="#fff" stroke-width="9"/><text x="225" y="82" font-size="58" font-family="sans-serif" font-weight="900" text-anchor="middle" fill="#000">${react.replace(/[<&]/g, '')}</text></svg>`);
+  return sharp({ create: { width: 330, height: 440, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: Buffer.from(body), top: 150, left: 20 }, { input: await sharp(bub).png().toBuffer(), top: 0, left: 0 }]).png().toBuffer();
+};
 // RUSH stays mysterious: a pure black silhouette cut from his avatar (members/rush-silhouette.png) against the red glow
 // of the mixing desk. When he gets emotional his "face" is a cat-meme neko reaction (original drawings, below).
 const stage = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><radialGradient id="r" cx="50%" cy="70%" r="75%"><stop offset="0%" stop-color="#7a1416"/><stop offset="55%" stop-color="#2a0708"/><stop offset="100%" stop-color="#060202"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#r)"/></svg>`);
@@ -119,7 +154,7 @@ export const GET: APIRoute = async ({ params }) => {
     ])]);
   } else {
     const p = e.panels[Number(idx) - 1];
-    const base0 = p.kind === 'rush' ? await rushArt(p.cat) : p.kind === 'dom' ? await domArt() : await ink(p.photo);
+    const base0 = p.kind === 'rush' ? await rushArt(p.cat) : p.kind === 'dom' ? await domArt() : p.kind === 'photo' ? await dipArt(p) : await ink(p.photo);
     const base = p.kind === 'sfx' ? await sharp(base0).composite([{ input: speed, blend: 'multiply' }]).png().toBuffer() : base0;
     const layers: El[] = [];
     if (p.caption) layers.push(captionBox(p.caption));
