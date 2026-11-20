@@ -164,6 +164,18 @@
     "sound": "song:gray-gats-be"
   },
   {
+    "id": "motlab-launch",
+    "theme": "community",
+    "url": "/reels/motlab-launch.mp4",
+    "seconds": 12,
+    "from": [
+      "/reels/motlab-launch.jpg"
+    ],
+    "says": "launch teaser: two guys, day jobs, no label; 4 songs, 8 games, 1 monkey, all free; our own app and site on 10 December",
+    "sound": "song:gray-gats-be",
+    "made": "motlab"
+  },
+  {
     "id": "song-1",
     "theme": "song",
     "url": "/reels/song-1.mp4",
@@ -185,7 +197,7 @@
     "from": [
       "/reels/song-cornucopium.jpg"
     ],
-    "says": "CORNUCOPIUM (official video clip): my face when someone says metal can’t be Christian",
+    "says": "CORNUCOPIUM (official video clip): my face when someone says metal can\u2019t be Christian",
     "sound": "song",
     "source": {
       "start": 78.98

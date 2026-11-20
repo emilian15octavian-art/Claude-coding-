@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>03 launch</title></head><body style="margin:0"><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+// The date: "OUR OWN APP" then "10 DECEMBER" slams in gold with a flash, then "link in bio".
+scene(4, (t) => {
+  ctx.fillStyle = BLACK; ctx.fillRect(0, 0, W, H);
+  words(['OUR OWN', 'APP & SITE'], t, 620, 110, 150, WHITE, 0.1, 0.45);
+  const p = back(prog(t, 1.2, 1.55));
+  if (p > 0) { ctx.save(); ctx.translate(W / 2, 1060); ctx.scale(0.3 + 0.7 * p, 0.3 + 0.7 * p); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = GOLD; ctx.font = `900 190px ${FONT}`; ctx.fillText('10', 0, -120); ctx.font = `900 120px ${FONT}`; ctx.fillText('DECEMBER', 0, 60); ctx.restore(); }
+  const flash = Math.max(0, 1 - (t - 1.2) * 6); if (t > 1.2 && flash > 0) { ctx.globalAlpha = flash * 0.7; ctx.fillStyle = WHITE; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  ctx.globalAlpha = ease(prog(t, 2.2, 2.7)); ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.font = `900 60px ${FONT}`; ctx.fillText('link in bio', W / 2, 1480);
+});
+</script></body></html>

@@ -159,3 +159,14 @@ body.playing .songs { display: none; }
   body.playing .pad:has(> button:only-child) { justify-content: center; }
   body.playing .turn-hint { position: fixed; left: 0; right: 0; bottom: calc(6.8rem + env(safe-area-inset-bottom)); z-index: 21; pointer-events: none; }
 }
+
+/* 🖥️ Desktop (mouse + wide screen): bigger games that keep their proportions, every game one click away, keycaps */
+@media (pointer: fine) and (min-width: 64rem) {
+  .wrap { max-width: 72rem; }
+  .tabs { flex-wrap: wrap; overflow-x: visible; }
+  .stage, .stage.wide { width: 100%; display: grid; justify-items: center; }
+  canvas[data-canvas], .stage.wide canvas[data-canvas] { width: min(100%, calc((100dvh - 11rem) * var(--ar, 1.6))); height: auto; max-height: none; image-rendering: pixelated; }
+  body.playing canvas[data-canvas], body.playing .stage.wide canvas[data-canvas] { width: min(100%, calc((100dvh - 8rem) * var(--ar, 1.6))); max-height: none; }
+  .pc-keys { margin: 0; font-size: 0.95rem; color: var(--t); display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+  .pc-keys kbd { display: inline-block; min-width: 1.9em; padding: 0.1em 0.45em; border: 1px solid var(--b); border-bottom-width: 3px; border-radius: 6px; background: var(--s2); font: 700 0.9rem/1.4 Nunito, system-ui, sans-serif; text-align: center; }
+}

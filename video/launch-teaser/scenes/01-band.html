@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><title>01 band</title></head><body style="margin:0"><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+// "TWO GUYS. / DAY JOBS. / NO LABEL." slam in on the beat; a red bar sweeps under; slow push-in so nothing is still.
+scene(4, (t) => {
+  ctx.fillStyle = BLACK; ctx.fillRect(0, 0, W, H);
+  const push = 1 + 0.04 * t / 4; ctx.translate(W / 2, H / 2); ctx.scale(push, push); ctx.translate(-W / 2, -H / 2);
+  words(['TWO GUYS.', 'DAY JOBS.', 'NO LABEL.'], t, 700, 132, 240, WHITE, 0.2, 0.75);
+  const bar = ease(prog(t, 2.6, 3.1)); ctx.fillStyle = RED; ctx.fillRect(W / 2 - 330 * bar, 1300, 660 * bar, 18);
+  ctx.globalAlpha = ease(prog(t, 2.9, 3.4)); ctx.fillStyle = GOLD; ctx.font = `900 46px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('BLEEDING DEBTS 316', W / 2, 1400);
+});
+</script></body></html>

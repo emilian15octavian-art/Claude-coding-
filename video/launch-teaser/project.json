@@ -1,0 +1,5 @@
+{
+  "fps": 30,
+  "scenes": ["scenes/01-band.html", "scenes/02-count.html", "scenes/03-launch.html"],
+  "audio": [{ "file": "audio/song.wav", "start": 0, "volume": 1 }]
+}

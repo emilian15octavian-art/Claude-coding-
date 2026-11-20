@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><title>02 count</title></head><body style="margin:0"><canvas id="c"></canvas>
+<script src="lib.js"></script>
+<script>
+// What is waiting: numbers count up and lock (4 songs, 8 games, 1 monkey). True facts from the site.
+const ROWS = [[4, 'SONGS'], [8, 'GAMES'], [1, 'MONKEY']];
+scene(4, (t) => {
+  ctx.fillStyle = BLACK; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'middle';
+  ROWS.forEach(([n, label], i) => {
+    const a = 0.2 + i * 0.8, p = ease(prog(t, a, a + 0.5)); if (p <= 0) return;
+    const y = 640 + i * 300, shown = Math.round(n * p);
+    ctx.globalAlpha = clamp(p * 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = i === 2 ? GOLD : RED; ctx.font = `900 230px ${FONT}`; ctx.fillText(String(shown), W / 2 - 20, y + (1 - p) * 60);
+    ctx.textAlign = 'left'; ctx.fillStyle = WHITE; ctx.font = `900 96px ${FONT}`; ctx.fillText(label, W / 2 + 10, y + (1 - p) * 60);
+  });
+  ctx.globalAlpha = ease(prog(t, 2.8, 3.3)); ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.font = `900 54px ${FONT}`; ctx.fillText('ALL FREE.', W / 2, 1600);
+});
+</script></body></html>

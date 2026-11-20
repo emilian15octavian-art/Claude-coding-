@@ -290,6 +290,13 @@ What the 📅 Promoter posts each day, and what makes it:
   in every bank sound (AudioSet tagger, 527 classes) and checks it matches its name, writes down any words (Whisper), and
   checks each reel's loudness (-16.5 to -12.5 LUFS), peaks and that song clips have their song. It caught a "crickets"
   that was a bang and a "boing" that was a burp (replaced). A person still listens once on a phone.
+- **🎞️ motlab** ([staryone/motlab](https://github.com/staryone/motlab), MIT): video as code. Each scene is a canvas page
+  (`renderAt(t)`), rendered to MP4 in headless Chrome with WebCodecs, music mixed in; skills in `.claude/skills/motlab` and
+  `motlab-assets` (Claude writes the scenes from a brief). Band projects live in `video/<name>/` (portrait 1080x1920,
+  band colours, Nunito, lo-fi grain: see `video/launch-teaser/scenes/lib.js`). Render in a Claude session (motlab needs
+  Node 24): `git clone --depth 1 https://github.com/staryone/motlab ~/motlab && cd ~/motlab && npm ci --engine-strict=false`
+  then `npx -y -p node@24 node bin/motlab.js render <repo>/video/<name> --scale 1`; compress the result into
+  `public/reels/` (`ffmpeg -crf 23`, files must stay under 25 MB) and add it to `src/lib/reels.json`.
 - **Toolbox for editing by hand** (free; checked 20 Nov 2026, linked on the Clipper page):
   [OpenCut](https://github.com/OpenCut-app/OpenCut) (MIT, open-source CapCut-style timeline in the browser; being rewritten,
   so use it, don't build on it) · [OpenReel](https://github.com/Augani/openreel-video) (same idea, fully in the browser).

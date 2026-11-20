@@ -12,3 +12,4 @@ reports/
 *.zip
 __pycache__/
 .venv/
+video/*/out/
