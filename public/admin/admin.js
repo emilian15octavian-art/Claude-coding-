@@ -233,7 +233,7 @@
   });
 
   // ---------- 📅 Autopilot posting (Promoter + Composio) ----------
-  const PLAT = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', x: 'X', tiktok: 'TikTok', youtube: 'YouTube Shorts' };
+  const PLAT = { instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', x: 'X', tiktok: 'TikTok', youtube: 'YouTube Shorts', linkedin: 'LinkedIn', pinterest: 'Pinterest' };
   const loadPromo = async (body = {}) => {
     $('promo-conn').textContent = 'Checking…';
     const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
@@ -245,6 +245,11 @@
     $('promo-conn').textContent = !c.key ? '⚪ No Composio key yet: paste it in 🔑 Connections and keys (top of the page): choose Composio and paste your key (ck_… from Composio Connect → Settings → Sessions & API Key, or an ak_… project key).'
       : c.error ? `🟠 Composio: ${c.error}` : `✅ ${c.route || 'Composio'} · last Promoter run: ${d.last?.summary || 'not yet'} · Courier: ${d.courier?.summary || 'not yet'}${learnTxt}${trTxt}`;
     const ul = $('promo-plat'); ul.replaceChildren();
+    // 🔁 the one-click hub: every network connected in Metricool gets every post (connect more there, one click each)
+    if (c.hub) {
+      const li = el('li', `🔁 Cross-posting through Metricool: ${(c.hub.networks || []).map((n) => `✅ ${PLAT[n] || n}`).join(' · ') || 'no extra networks yet'} `);
+      const a = el('a', 'Connect more with one click in Metricool (X, Threads, LinkedIn, YouTube, TikTok…) →'); a.href = c.hub.connect; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ul.append(li);
+    }
     for (const p of c.platforms || []) {
       const li = el('li', `${p.connected ? '✅' : '⚪'} ${PLAT[p.platform] || p.platform} `);
       if (!p.connected) { const a = el('a', 'Connect once in Composio →'); a.href = p.connect; a.target = '_blank'; a.rel = 'noopener'; li.append(a); }

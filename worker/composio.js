@@ -66,7 +66,55 @@ export const accounts = async (env, fresh = false) => {
 };
 export const connectedPlatforms = async (env) => {
   if (!composioOn(env)) return [];
-  try { const acc = await accounts(env); return Object.entries(COMPOSIO_PLATFORMS).filter(([, tk]) => acc[tk]).map(([p]) => p); } catch { return []; }
+  try {
+    const acc = await accounts(env);
+    const direct = Object.entries(COMPOSIO_PLATFORMS).filter(([, tk]) => acc[tk]).map(([p]) => p);
+    const viaMetricool = acc.metricool_mcp ? (await metricoolBrand(env).catch(() => null))?.networks ?? [] : [];
+    return [...new Set([...direct, ...viaMetricool.filter((p) => !direct.includes(p))])];
+  } catch { return []; }
+};
+
+// 🔁 Cross-posting hub: Metricool (connected once through Composio). Every network the band connected in its Metricool
+// brand with Metricool's own one-click login (TikTok, YouTube, X, Threads, LinkedIn, Pinterest…) is posted through
+// Metricool; Instagram and Facebook keep their direct route (never twice), Bluesky its own. A network connected in
+// Metricool later is picked up by itself (brand read every hour).
+export const METRICOOL_NETWORKS = { tiktokData: 'tiktok', youtubeData: 'youtube', twitterData: 'x', threadsData: 'threads', linkedinData: 'linkedin', linkedInData: 'linkedin', pinterestData: 'pinterest' };
+export const metricoolBrand = async (env) => {
+  const c = await env.WALL?.get('metricool-brand', 'json'); if (c) return c;
+  const d = await run(env, 'METRICOOL_MCP_GET_BRAND_SETTINGS', {}, 'metricool_mcp');
+  const brands = pick(d, 'data', 'data.data') ?? [];
+  const b = (Array.isArray(brands) ? brands : []).find((x) => /bleeding|debts|316/i.test(x.label || '')) ?? (Array.isArray(brands) ? brands[0] : null);
+  if (!b) throw new Error('No Metricool brand found');
+  const networks = Object.entries(b.networksData ?? {}).filter(([k, v]) => v && METRICOOL_NETWORKS[k]).map(([k]) => METRICOOL_NETWORKS[k]);
+  const out = { blogId: String(b.id), timezone: b.timezone || 'Europe/Bucharest', networks: [...new Set(networks)] };
+  await env.WALL?.put('metricool-brand', JSON.stringify(out), { expirationTtl: 3600 }); // a network connected in Metricool shows up within the hour
+  return out;
+};
+const localTime = (ms, tz) => { const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`; };
+export const metricoolPost = async (env, platform, item, text) => {
+  const brand = await metricoolBrand(env);
+  const media = item.media?.type === 'carousel' ? (item.media.urls ?? []).slice(0, 10) : item.media?.url ? [item.media.url] : [];
+  const video = isVideo(item);
+  if (platform === 'youtube' && !video) return { skipped: 'YouTube takes videos only' };
+  if (platform === 'pinterest') return { skipped: 'Pinterest needs a board: not set up yet' };
+  if (platform === 'tiktok' && !media.length) return { skipped: 'TikTok needs a photo or a video' };
+  let t = text;
+  if (platform === 'x') { const link = 'claude-coding.bleedingdebts316.workers.dev'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
+  if (platform === 'threads') { const enc = new TextEncoder(); while (enc.encode(t).length > 500) t = t.slice(0, -2); }
+  const when = Date.now() + 3 * 60e3; // Metricool publishes it 3 minutes from now (it refuses times in the past)
+  const network = platform === 'x' ? 'twitter' : platform;
+  const title = String(item.text || '').split('\n')[0].replace(/#\S+/g, '').trim().slice(0, 95) || 'Bleeding Debts 316';
+  const info = {
+    autoPublish: true, draft: false, descendants: [], firstCommentText: '', hasNotReadNotes: false, shortener: false, smartLinkData: { ids: [] },
+    text: t, media, mediaAltText: [], providers: [{ network }], publicationDate: { dateTime: localTime(when, brand.timezone), timezone: brand.timezone },
+    ...(network === 'tiktok' ? { tiktokData: { disableComment: false, disableDuet: false, disableStitch: false, privacyOption: 'PUBLIC_TO_EVERYONE', commercialContentThirdParty: false, commercialContentOwnBrand: false, title, autoAddMusic: false, photoCoverIndex: 0, isAigc: false } } : {}),
+    ...(network === 'youtube' ? { youtubeData: { title, type: 'short', privacy: 'public', tags: ['bleedingdebts316', 'christianmetal', 'metal'], madeForKids: false, isAiGeneratedContent: false } } : {}),
+    ...(network === 'twitter' ? { twitterData: { tags: [] } } : {}),
+    ...(network === 'threads' ? { threadsData: { allowedCountryCodes: [] } } : {}),
+    ...(network === 'linkedin' ? { linkedinData: { type: 'post', previewIncluded: true, publishImagesAsPDF: false } } : {}),
+  };
+  const r = await run(env, 'METRICOOL_MCP_CREATE_SCHEDULED_POST', { blogId: brand.blogId, date: new Date(when).toISOString().replace(/\.\d+Z$/, '+00:00'), info: JSON.stringify(info) }, 'metricool_mcp');
+  return { id: pick(r, 'id', 'data.id', 'data.0.id', 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool' };
 };
 
 export const run = async (env, slug, args, toolkit) => {
@@ -143,12 +191,12 @@ export const publishVia = async (env, platform, item) => {
         : await run(env, 'FACEBOOK_CREATE_POST', { page_id: page, message: text }, 'facebook');
     return { id: pick(r, 'id', 'post_id', 'data.id', 'data.post_id') };
   }
-  if (platform === 'threads') {
+  if (platform === 'threads' && (await accounts(env)).threads) {
     const enc = new TextEncoder(); let t = text; while (enc.encode(t).length > 500) t = t.slice(0, -2); // 500-byte limit
     const r = await run(env, 'THREADS_CREATE_AND_SHARE_POST', { user_id: 'me', text: t, media_type: video ? 'VIDEO' : media ? 'IMAGE' : 'TEXT', ...(video ? { video_url: media } : media ? { image_url: media } : {}) }, 'threads');
     return { id: pick(r, 'id', 'data.id') };
   }
-  if (platform === 'x') {
+  if (platform === 'x' && (await accounts(env)).twitter) {
     // X: text with the site link (media uploads need files in Composio's storage: not used here)
     const link = 'claude-coding.bleedingdebts316.workers.dev';
     let t = text.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
@@ -157,6 +205,9 @@ export const publishVia = async (env, platform, item) => {
     const r = await run(env, 'TWITTER_CREATION_OF_A_POST', { text: t }, 'twitter');
     return { id: pick(r, 'id', 'data.id') };
   }
+  // everything else the band connected in Metricool (TikTok, YouTube, LinkedIn…; X and Threads when not connected directly)
+  const viaMc = (await accounts(env)).metricool_mcp ? (await metricoolBrand(env).catch(() => null))?.networks ?? [] : [];
+  if (viaMc.includes(platform)) return metricoolPost(env, platform, item, text);
   throw new Error(`${platform} is not posted through Composio`);
 };
 
@@ -165,5 +216,7 @@ export const composioStatus = async (env) => {
   if (!composioOn(env)) return { key: false, platforms: Object.keys(COMPOSIO_PLATFORMS).map((p) => ({ platform: p, connected: false, connect: CONNECT_URL(COMPOSIO_PLATFORMS[p]) })) };
   let acc = {}, error = null;
   try { acc = await accounts(env, true); } catch (e) { error = String(e?.message || e).slice(0, 160); }
-  return { key: true, route: isConnectKey(env) ? 'Composio Connect (ck_ key)' : 'Composio project API (ak_ key)', error, platforms: Object.entries(COMPOSIO_PLATFORMS).map(([p, tk]) => ({ platform: p, connected: !!acc[tk], connect: CONNECT_URL(tk) })), later: [{ platform: 'tiktok', note: 'TikTok only allows private posts from apps it has not audited, and needs files uploaded to Composio first' }, { platform: 'youtube', note: 'YouTube needs the video uploaded to Composio\'s storage first: next step' }] };
+  let hub = null;
+  if (acc.metricool_mcp) { try { const b = await metricoolBrand(env); hub = { networks: b.networks, connect: 'https://app.metricool.com/' }; } catch (e) { hub = { networks: [], error: String(e?.message || e).slice(0, 120), connect: 'https://app.metricool.com/' }; } }
+  return { key: true, route: isConnectKey(env) ? 'Composio Connect (ck_ key)' : 'Composio project API (ak_ key)', error, hub, platforms: Object.entries(COMPOSIO_PLATFORMS).map(([p, tk]) => ({ platform: p, connected: !!acc[tk], connect: CONNECT_URL(tk) })), later: [{ platform: 'tiktok', note: 'TikTok only allows private posts from apps it has not audited, and needs files uploaded to Composio first' }, { platform: 'youtube', note: 'YouTube needs the video uploaded to Composio\'s storage first: next step' }] };
 };

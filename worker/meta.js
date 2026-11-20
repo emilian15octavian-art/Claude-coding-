@@ -266,7 +266,8 @@ export const courier = async (env) => {
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       try {
         const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (xConnected(env) ? await publishX(env, item) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
-        item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
+        if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post
+        item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), ...(r.via ? { via: r.via } : {}) };
         // ✅ verify what actually went live (the band: "you didn't verify"): read the Instagram post back
         if (p === 'instagram' && viaComposio.has(p) && r.id) {
           try {
