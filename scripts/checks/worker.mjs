@@ -727,6 +727,18 @@ await t('composio autopilot', async () => {
     const whys = ['whyjob', 'whyfree', 'whylabel'].map((theme) => ({ theme, says: 'q / a / b / c', variants: [[`/slides/${theme}-1-1.jpg`]] })).concat([{ theme: 'faith', says: 'x', variants: [[]] }]);
     const mon = new Date(Date.UTC(2026, 10, 23)), wed2 = new Date(Date.UTC(2026, 10, 25)), mon2 = new Date(Date.UTC(2026, 10, 30));
     ok(pickWhy(whys, mon, 2, 'carousel')?.theme === 'whyjob' && pickWhy(whys, wed2, 2, 'carousel')?.theme === 'whyfree' && pickWhy(whys, mon2, 2, 'carousel')?.theme === 'whylabel' && pickWhy(whys, mon, 3, 'carousel') === null && pickWhy(whys, new Date(Date.UTC(2026, 10, 24)), 2, 'carousel') === null, 'THE WHYS do not post Monday/Wednesday 18:30 in order');
+    // 𝕏 direct X posting: OAuth 1.0a signature matches X's documented example; post text fits 280 with the site link
+    {
+      const X = await import(path.join(root, 'worker/x.js'));
+      const xe = { X_API_KEY: 'xvz1evFS4wEEPTGEFPHBog', X_API_SECRET: 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw', X_ACCESS_TOKEN: '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', X_ACCESS_SECRET: 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE' };
+      const hdr = await X.oauthHeader(xe, 'POST', 'https://api.twitter.com/1.1/statuses/update.json?include_entities=true', { nonce: 'kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg', timestamp: 1318622958, form: { status: 'Hello Ladies + Gentlemen, a signed OAuth request!' } });
+      ok(decodeURIComponent(hdr.match(/oauth_signature="([^"]+)"/)[1]) === 'hCtSmYh+iHYCEqBWrE7C7hYmtUk=', 'The X request signature does not match X\'s documented example');
+      const xt = X.xText({ text: `${'Long line about the band. '.repeat(20)}link in bio` });
+      ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt) && X.xConnected(xe) && !X.xConnected({ X_API_KEY: 'a' }), 'The X post text or the X connection check is wrong');
+      const { saveKey } = await import(path.join(root, 'worker/keys.js'));
+      let msg = ''; try { await saveKey(env(), 'x', 'one two three'); } catch (er) { msg = er.message; }
+      ok(/all 4 X keys/.test(msg), 'The Keys box accepts an incomplete set of X keys');
+    }
     // ✅ post check: what went live is compared with what was sent
     {
       const { verifyLive } = await import(path.join(root, 'worker/meta.js'));

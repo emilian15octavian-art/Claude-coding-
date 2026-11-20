@@ -133,7 +133,7 @@ export const publishVia = async (env, platform, item) => {
     if (!creation) throw new Error('Instagram did not return a media container');
     item.igContainer = String(creation);
     }
-    const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 60 : 30 }, 'instagram');
+    const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 180 : 30 }, 'instagram');
     return { id: pick(pub, 'id', 'data.id', 'response_data.id') };
   }
   if (platform === 'facebook') {

@@ -197,7 +197,8 @@ export const courier = async (env) => {
   }
   // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
   // Promoter's platform list is "everything the band has connected", resolved again at publish time.
-  const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : [])]);
+  const { xConnected, publishX } = await import('./x.js');
+  const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : []), ...(xConnected(env) ? ['x'] : [])]);
   const { PROMO_SLOTS } = await import('./bots.js');
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
@@ -264,7 +265,7 @@ export const courier = async (env) => {
       if (item.results[p]?.ok || item.results[p]?.skipped) continue;
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       try {
-        const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (() => { throw new Error('X is not connected: connect it once in Composio'); })() : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
+        const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (xConnected(env) ? await publishX(env, item) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
         // ✅ verify what actually went live (the band: "you didn't verify"): read the Instagram post back
         if (p === 'instagram' && viaComposio.has(p) && r.id) {

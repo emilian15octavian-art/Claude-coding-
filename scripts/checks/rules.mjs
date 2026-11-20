@@ -44,8 +44,9 @@ for (const [f, src] of worker) {
   const posting = src.match(/backend\.composio\.dev|graph\.(facebook|instagram)\.com|api\.(twitter|x)\.com|open\.tiktokapis\.com|business-api\.tiktok\.com|api\.linkedin\.com/);
   // The exceptions: worker/meta.js (the Studio publisher) and worker/composio.js (its Composio connection). They publish
   // only the band's own Studio queue: posts the band queued, and the Promoter's daily posts the band switched on
-  // (admin page → 📅 Autopilot posting; band decision, Nov 2026).
-  if (posting && !['meta.js', 'composio.js'].includes(f)) r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
+  // (admin page → 📅 Autopilot posting; band decision, Nov 2026). worker/x.js: the same publisher's direct X connection
+  // (band decision, 20 Nov 2026: Composio's X login failed repeatedly; the band's own X app keys, Keys box).
+  if (posting && !['meta.js', 'composio.js', 'x.js'].includes(f)) r.error(`worker/${f} calls ${posting[0]}`, 'The site never posts to social networks automatically; the band posts by hand (captions are only suggested).');
 }
 // The Courier is the only bot allowed to skip its rest (it publishes the band's queue at each posting slot, one post
 // per wake-up); any other name-based bypass of the cooldowns is an error.

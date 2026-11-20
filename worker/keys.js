@@ -4,7 +4,7 @@
 import { cleanToken } from './threads.js';
 import { AI_KEY_SLOTS, testAIKey } from './airouter.js';
 
-export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', composio: 'COMPOSIO_API_KEY', ...AI_KEY_SLOTS };
+export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', composio: 'COMPOSIO_API_KEY', xApiKey: 'X_API_KEY', xApiSecret: 'X_API_SECRET', xAccessToken: 'X_ACCESS_TOKEN', xAccessSecret: 'X_ACCESS_SECRET', ...AI_KEY_SLOTS };
 
 // Returns env with the saved keys filled in (bindings are kept as they are)
 export const withKeys = async (env) => {
@@ -31,6 +31,17 @@ export const saveKey = async (env, platform, value, extra = '') => {
     const acc = await accounts({ ...test, COMPOSIO_API_KEY: v }, true);
     const on = Object.entries(COMPOSIO_PLATFORMS).filter(([, tk]) => acc[tk]).map(([p]) => p);
     saved.composio = v; status = `✅ Composio · connected: ${on.join(', ') || 'none yet (connect the apps once in Composio)'}`;
+  } else if (platform === 'x') {
+    // 𝕏 the 4 keys from developer.x.com → the app → Keys and tokens, pasted together (any spaces/new lines between them),
+    // in the order X shows them: API Key, API Key Secret, Access Token, Access Token Secret
+    const parts = v.split(/[\s,;]+/).filter(Boolean);
+    if (parts.length !== 4) throw new Error(`Paste all 4 X keys together (API Key, API Key Secret, Access Token, Access Token Secret): got ${parts.length}`);
+    const [xApiKey, xApiSecret, xAccessToken, xAccessSecret] = parts;
+    if (!/^\d+-/.test(xAccessToken)) throw new Error('The 3rd value should be the Access Token (it starts with digits and a dash). Order: API Key, API Key Secret, Access Token, Access Token Secret');
+    const { xInfo } = await import('./x.js');
+    const i = await xInfo({ X_API_KEY: xApiKey, X_API_SECRET: xApiSecret, X_ACCESS_TOKEN: xAccessToken, X_ACCESS_SECRET: xAccessSecret });
+    Object.assign(saved, { xApiKey, xApiSecret, xAccessToken, xAccessSecret });
+    status = `✅ X @${i.username}: the hive now posts there (text + site link)`;
   } else if (platform === 'threads') {
     test.THREADS_TOKEN = cleanToken(v);
     const { threadsInfo } = await import('./threads.js');

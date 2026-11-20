@@ -227,6 +227,14 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
 - **Free limits:** Cloudflare KV allows 1,000 writes a day (each comment or reaction is one write). If the wall ever gets that busy, tell Claude and it will batch reactions.
 - **Support box:** links to Ko-fi (`settings/site.json` → `services.kofiUrl`). Remove the link there to hide it.
 
+## 𝕏 X (Twitter), direct (no Composio)
+
+X's login through Composio loops on phones, so the hive posts to X itself (`worker/x.js`, OAuth 1.0a request signing,
+free X API plan, text + site link). Setup once: developer.x.com → your app → User authentication settings: **Read and
+write** → Keys and tokens: copy **API Key**, **API Key Secret**, then generate **Access Token** and **Access Token Secret**
+(after setting Read and write). Admin page → 🔑 Keys box → "𝕏 X (Twitter)" → paste all 4 together in that order → Test
+and save (it answers with the account name). The Promoter and Courier pick X up automatically.
+
 ## 🔌 Composio (social connections, autopilot posting)
 - One key, either kind, pasted in the admin page's 🔑 box ("Composio"): a `ck_` Composio Connect consumer key (Connect →
   Settings → Sessions & API Key; used through `https://connect.composio.dev/mcp`, header `x-consumer-api-key`) or an `ak_`
