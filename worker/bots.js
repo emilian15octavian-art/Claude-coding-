@@ -795,7 +795,7 @@ const promoter = async (env, health, origin) => {
   if (cfg.on === false) return { ok: true, summary: 'Autopilot posting is switched off on the admin page' };
   const { connectedPlatforms } = await import('./composio.js');
   const viaComposio = await connectedPlatforms(env);
-  const legacy = [...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET ? ['x'] : [])]; // the band chose: Instagram, Facebook, Threads, X (+ TikTok/YouTube later) and Bluesky; never the fan Telegram/Discord channels
+  const legacy = env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []; // the band chose: Instagram, Facebook, Threads, X (+ TikTok/YouTube later) and Bluesky; never the fan Telegram/Discord channels
   const platforms = [...new Set([...viaComposio, ...legacy])];
   if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
   const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
