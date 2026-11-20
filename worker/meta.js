@@ -160,8 +160,18 @@ export const courier = async (env) => {
     dupes += hits.length;
     if (x.platforms.every((p) => x.results[p]?.ok || x.results[p]?.skipped)) x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'skipped';
   }
+  // Retries never starve fresh posts: a post more than a day late that already went out somewhere (or keeps failing)
+  // is closed with what it reached; never-tried posts go before retries (old retries were eating every wake-up).
+  for (const x of list) {
+    if (x.status !== 'queued' || Date.now() - Date.parse(x.when) < 24 * 36e5) continue;
+    const tried = x.platforms.some((p) => x.results?.[p] && !x.results[p].scheduled);
+    if (!tried) continue;
+    for (const p of x.platforms) if (!x.results?.[p]?.ok) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: `${x.results?.[p]?.error ?? 'not reached'} (gave up after a day)` };
+    x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'failed';
+  }
+  const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped) ? 1 : 0); // failed somewhere before
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
-    .sort((a, b) => blocked(a) - blocked(b))
+    .sort((a, b) => blocked(a) - blocked(b) || triedBefore(a) - triedBefore(b))
     // one post per wake-up, plus the Promoter's 6th "flex" post (slot 5) when it shares the wake-up with another
     // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
     .filter((x, k, all) => k === 0 || (x.by === 'promoter' && x.slot === 5 && all[0].slot !== 5)).slice(0, 2);

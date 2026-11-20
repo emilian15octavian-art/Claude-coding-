@@ -444,6 +444,19 @@ await t('studio', async () => {
       const st = Object.fromEntries((await e3.WALL.get("studio", "json")).map((x) => [x.id, `${x.status}:${JSON.stringify(x.results)}`.slice(0, 160)]));
       ok(st["fx-a"].startsWith("published") && st["fx-b"].startsWith("published") && st["fx-c"].startsWith("queued"), `The flex post does not ride along with exactly one other post (${JSON.stringify(st)})`);
     }
+    // retries never starve fresh posts; a day-old retry is closed with what it reached
+    {
+      const e4 = env(); e4.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e4.BSKY_APP_PASSWORD = 'app-pass';
+      const old = new Date(Date.now() - 30 * 36e5).toISOString(), past = new Date(Date.now() - 6e4).toISOString();
+      await e4.WALL.put('studio', JSON.stringify([
+        { id: 'old', by: 'marketing-series', text: 'An old post that keeps failing on one platform', platforms: ['bluesky', 'threads'], when: old, status: 'queued', results: { bluesky: { ok: true, at: old }, threads: { ok: false, error: 'boom', tries: 1 } } },
+        { id: 'retry', by: 'marketing-series', text: 'A recent retry that failed once on threads already', platforms: ['bluesky', 'threads'], when: past, status: 'queued', results: { threads: { ok: false, error: 'boom', tries: 1 } } },
+        { id: 'fresh', by: 'promoter', text: 'A fresh autopilot post that has never been tried yet', platforms: ['bluesky'], when: past, status: 'queued', results: {} },
+      ]));
+      await courier(e4);
+      const st = Object.fromEntries((await e4.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
+      ok(st.old === 'published' && st.fresh === 'published' && st.retry === 'queued', `Old retries still block fresh posts (${JSON.stringify(st)})`);
+    }
     const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
     ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
     const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };
