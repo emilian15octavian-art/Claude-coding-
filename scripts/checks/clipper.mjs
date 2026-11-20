@@ -28,6 +28,24 @@ let a = B.argsFor({ start: 0, len: 15, P, out: 'c1.mp4' });
 noQuotes(a, 'argsFor(no overlays)');
 if (!a[a.indexOf('-filter_complex') + 1]?.endsWith('[vout]')) r.error('argsFor(no overlays): graph must end in [vout]');
 
+// 2b) lo-fi camcorder look: inserted after the base picture, before overlays, shell-free, and accepted by real ffmpeg
+{
+  const lf = B.argsFor({ start: 0, len: 2, P: { w: 270, h: 480 }, look: 'lofi', fit: 'blur', out: 'lofi.mp4' });
+  noQuotes(lf, 'argsFor(lofi)');
+  const g = lf[lf.indexOf('-filter_complex') + 1];
+  if (!/\[b0\]eq=.*rgbashift.*noise.*drawgrid.*vignette[^;]*\[bl\]/.test(g)) r.error('argsFor(lofi): the lo-fi look is not applied to the base picture');
+  if (B.argsFor({ start: 0, len: 2, P, out: 'x.mp4' })[3 + 2]?.includes?.('rgbashift')) r.error('argsFor(clean): the lo-fi look leaks into clean clips');
+  const { spawnSync } = await import('node:child_process');
+  const os = await import('node:os'), fs = await import('node:fs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-lofi-'));
+  const src = path.join(dir, 'in.mp4'), out = path.join(dir, 'out.mp4');
+  let ff = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=30:duration=2', '-f', 'lavfi', '-i', 'sine=d=2', '-shortest', '-pix_fmt', 'yuv420p', src], { encoding: 'utf8' });
+  if (!ff.error && ff.status === 0) ff = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...B.argsFor({ start: 0, len: 2, P: { w: 270, h: 480 }, look: 'lofi', fit: 'blur', src, out })], { encoding: 'utf8' });
+  fs.rmSync(dir, { recursive: true, force: true });
+  if (ff.error) r.note('ffmpeg not installed: the lo-fi filter graph was not run');
+  else if (ff.status !== 0) r.error(`argsFor(lofi): ffmpeg rejects the lo-fi graph (${String(ff.stderr).trim().split('\n').pop()})`);
+}
+
 // 3) overlays + punch (hook + 3 captions)
 const ov = [
   { from: 0, to: 20, x: '(main_w-overlay_w)/2', y: 'main_h*0.10' },

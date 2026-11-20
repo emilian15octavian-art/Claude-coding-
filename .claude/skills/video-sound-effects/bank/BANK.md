@@ -114,3 +114,9 @@
 | # | Sound | What it sounds like | Best job | Length |
 |---|---|---|---|---|
 | 200 | Glitch crackle | A tiny digital crackle with a faint pitch. | A single terminal line glitching in. Never on a list, where repeated crackles sound broken. | 0.02s |
+
+## Impacts (1)
+
+| # | Sound | What it sounds like | Best job | Length |
+|---|---|---|---|---|
+| 300 | Bass boom | A deep pitched-down boom with a short click on the attack. Original, synthesized with ffmpeg for this project. | The hit on a reel's drop or punchline, once per reel. Listening PENDING. | 1.00s |

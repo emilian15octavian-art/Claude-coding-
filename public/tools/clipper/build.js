@@ -9,6 +9,14 @@
   // fps is fixed at 30 before and inside zoompan: zoompan otherwise re-times every frame to 25 fps, which slows the picture against the sound.
   const zoom = (P) => `fps=30,zoompan=z=min(zoom+0.0006\\,1.08):d=1:x=iw/2-(iw/zoom/2):y=ih/2-(ih/zoom/2):s=${P.w}x${P.h}:fps=30`;
   const even = (n) => Math.max(2, Math.round(n / 2) * 2);
+  // Looks. 'lofi' = the camcorder / phone-footage trend: crushed colour, slight RGB fringe and softness, moving film
+  // grain, faint scanlines and a vignette. It turns compression artefacts into style instead of fighting them.
+  // (The fast engine in fast.js draws the same look on a canvas.) Every filter is in ffmpeg and in ffmpeg.wasm.
+  const LOOKS = {
+    clean: '',
+    lofi: 'eq=contrast=1.1:saturation=0.85:gamma=0.96,rgbashift=rh=-3:bh=3:edge=smear,gblur=sigma=0.5,noise=alls=12:allf=t+u,drawgrid=w=iw:h=4:t=1:c=black@0.16,vignette=angle=PI/4.5',
+  };
+  const lookChain = (look) => LOOKS[look] || '';
 
   // The base picture, ending in label [b0]. fit: 'fill' (crop) or 'blur' (whole picture over a blurred copy of itself).
   function baseChain(P, { fit = 'fill', fx = 0.5, punch = false } = {}) {
@@ -28,6 +36,7 @@
     if (typeof opts === 'boolean') opts = { punch: opts };
     const parts = [baseChain(P, opts)];
     let label = 'b0', n = 0;
+    if (lookChain(opts.look)) { parts.push(`[b0]${lookChain(opts.look)}[bl]`); label = 'bl'; }
     overlays.forEach((o, i) => {
       const out = `b${++n}`;
       const en = `enable=between(t\\,${(+o.from).toFixed(2)}\\,${(+o.to).toFixed(2)})`;
@@ -51,8 +60,8 @@
   };
 
   // Full exec args. overlayFiles: array of filenames already written to the ffmpeg FS (PNG).
-  function argsFor({ start, len, P, overlays = [], overlayFiles = [], punch = false, bar = false, fit = 'fill', fx = 0.5, crf, out, src = 'in' }) {
-    const fc = filterComplex(P, overlays, { punch, bar, fit, fx, len });
+  function argsFor({ start, len, P, overlays = [], overlayFiles = [], punch = false, bar = false, fit = 'fill', fx = 0.5, look = 'clean', crf, out, src = 'in' }) {
+    const fc = filterComplex(P, overlays, { punch, bar, fit, fx, len, look });
     const a = ['-ss', String(start), '-t', String(len), '-i', src]; // -t before -i: it limits THIS input, not the next one
     for (const f of overlayFiles) a.push('-i', f);
     a.push('-filter_complex', fc.complex, '-map', `[${fc.out}]`, '-map', '0:a?', ...ENC(crf, len), '-t', String(len), out);
@@ -154,7 +163,7 @@
     return phr.map((p, pi) => ({ phrase: pi, active: -1, from: Math.max(0, p.start), to: Math.min(len, Math.max(p.end, p.start + 0.4)) })).filter((s) => s.to > s.from).slice(0, max);
   }
 
-  const api = { reframe, baseChain, filterComplex, argsFor, baseArgs, scoreMoments, phrases, spreadWords, karaokeSteps };
+  const api = { LOOKS, lookChain, reframe, baseChain, filterComplex, argsFor, baseArgs, scoreMoments, phrases, spreadWords, karaokeSteps };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ClipBuild = api;
 })(typeof window !== 'undefined' ? window : globalThis);

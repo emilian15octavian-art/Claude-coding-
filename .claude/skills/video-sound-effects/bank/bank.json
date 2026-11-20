@@ -450,6 +450,16 @@
    "audibleSec": 0.02,
    "description": "A tiny digital crackle with a faint pitch.",
    "bestJob": "A single terminal line glitching in. Never on a list, where repeated crackles sound broken."
+  },
+  {
+   "n": 300,
+   "name": "Bass boom",
+   "file": "sounds/300-bass-boom.wav",
+   "sha256": "998108163f146276daf76893d5bc9f0771986c06ee00530dcddef7632e848dab",
+   "type": "impact",
+   "audibleSec": 1.0,
+   "description": "A deep pitched-down boom with a short click on the attack. Original: synthesized with ffmpeg (aevalsrc) for this project, no third-party rights.",
+   "bestJob": "The comedic or dramatic hit on a reel's drop or punchline. Once per reel. Listening: PENDING (added without a human listen)."
   }
  ]
 }

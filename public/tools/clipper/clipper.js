@@ -193,7 +193,13 @@
     if (transcriber) return transcriber;
     setPhase('Loading the speech model (one time)…');
     const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/dist/transformers.min.js');
-    transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { progress_callback: (p) => { if (p.progress) log(`Speech model ${Math.round(p.progress)}%`); } });
+    const progress_callback = (p) => { if (p.progress) log(`Speech model ${Math.round(p.progress)}%`); };
+    // With WebGPU (most new desktops and phones): the bigger "timestamped" Whisper export (onnx-community, open source),
+    // which gives real word-by-word timing and fewer wrong words. Otherwise the small model on the CPU, as before.
+    let gpu = false;
+    try { gpu = !!(navigator.gpu && (await navigator.gpu.requestAdapter())); } catch { gpu = false; }
+    if (gpu) { try { transcriber = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { device: 'webgpu', dtype: 'fp32', progress_callback }); log('Speech model: Whisper base on the graphics chip'); } catch { transcriber = null; } }
+    transcriber ??= await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { progress_callback });
     return transcriber;
   }
   async function clipAudio(blob) {
@@ -303,7 +309,7 @@
     const base = PRESETS[$('platform').value] || PRESETS.reel, q = +$('quality').value / 1080;
     const P = { w: even(base.w * q), h: even(base.h * q) }, marginV = Math.round(P.h * base.marginV);
     const S = CAPS[$('capstyle').value] || null, fitSel = $('fit').value, mid = $('cappos').value === 'mid';
-    const punch = $('punch').checked, bar = $('bar').checked, hook = $('hook').value.trim();
+    const punch = $('punch').checked, bar = $('bar').checked, hook = $('hook').value.trim(), look = $('look')?.value === 'lofi' ? 'lofi' : 'clean';
     $('progress').hidden = false; $('results').hidden = false; $('grid').replaceChildren(); $('count').textContent = '0';
     for (const c of clips) { try { URL.revokeObjectURL(c.url); } catch {} }
     clips = []; slot = 0; $('go').disabled = true; cancelled = false; step(4);
@@ -344,7 +350,7 @@
         if (h) {
           try {
             log('Rendering…'); cancelRef = {};
-            blob = await ClipFast.render(h, { start: m.start, len: m.len, P, fit, fx, punch, bar, hook: hookCv, hookSecs: 4, captions: caps, kbps, cancelRef,
+            blob = await ClipFast.render(h, { start: m.start, len: m.len, P, fit, fx, punch, bar, look, hook: hookCv, hookSecs: 4, captions: caps, kbps, cancelRef,
               capY: (ch) => (mid ? (P.h - ch) / 2 + P.h * 0.12 : P.h - ch - marginV), onProgress: (p) => { log(`Rendering ${Math.round(p * 100)}%`); setFill((done + p) / chosen.length); } });
           } catch (e) {
             if (cancelled) break;
@@ -363,7 +369,7 @@
           // Render the full version; if anything fails, fall back to a plain reframed cut so a clip always comes out.
           let data;
           try {
-            await f.exec(B.argsFor({ start: m.start, len: m.len, P, overlays, overlayFiles: files, punch, bar, fit, fx, out, src }));
+            await f.exec(B.argsFor({ start: m.start, len: m.len, P, overlays, overlayFiles: files, punch, bar, fit, fx, look, out, src }));
             data = await f.readFile(out);
             if (!data || data.length < 2000) throw new Error('empty output');
           } catch {

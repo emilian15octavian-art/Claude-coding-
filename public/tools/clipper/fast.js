@@ -68,6 +68,24 @@
     return (await ctx.startRendering()).getChannelData(0);
   }
 
+  // Pre-drawn layers for the lo-fi look: 3 grain frames (cycled), scanlines every 4 px, a dark vignette.
+  function lofiLayers(W, H) {
+    const gw = Math.max(2, W >> 1), gh = Math.max(2, H >> 1);
+    const grain = [0, 1, 2].map((k) => {
+      const c = new OffscreenCanvas(gw, gh), x = c.getContext('2d'), im = x.createImageData(gw, gh);
+      let r = 2463534242 + k * 977;
+      for (let i = 0; i < im.data.length; i += 4) { r ^= r << 13; r ^= r >>> 17; r ^= r << 5; const v = 128 + (((r >>> 0) % 70) - 35); im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+      x.putImageData(im, 0, 0); return c;
+    });
+    const lines = new OffscreenCanvas(W, H), lx = lines.getContext('2d');
+    lx.fillStyle = '#fff'; lx.fillRect(0, 0, W, H); lx.fillStyle = 'rgba(0,0,0,0.16)';
+    for (let y = 0; y < H; y += 4) lx.fillRect(0, y, W, 1);
+    const vignette = new OffscreenCanvas(W, H), vx = vignette.getContext('2d');
+    const gr = vx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.55)'); vx.fillStyle = gr; vx.fillRect(0, 0, W, H);
+    return { grain, lines, vignette };
+  }
+
   /* Render one clip. o = { start, len, P:{w,h}, fit:'fill'|'blur', fx, punch, bar, hook:canvas|null, hookSecs,
      captions:[{ from, to, canvas }], capY:(canvasHeight)=>y, kbps, onProgress }. Returns an MP4 Blob. */
   async function render(h, o) {
@@ -77,6 +95,7 @@
     const small = o.fit === 'blur' ? new OffscreenCanvas(Math.max(2, W >> 4), Math.max(2, H >> 4)) : null, sg = small?.getContext('2d', { alpha: false });
     let t0 = null, ci = 0;
     const caps = o.captions || [];
+    const lofi = o.look === 'lofi' ? lofiLayers(W, H) : null;
     const process = (sample) => {
       if (t0 == null) t0 = sample.timestamp;
       const t = Math.max(0, sample.timestamp - t0), sw = sample.displayWidth, sh = sample.displayHeight;
@@ -91,6 +110,12 @@
       } else {
         const s = Math.max(W / sw, H / sh) * zoom, dw = sw * s, dh = sh * s;
         g.imageSmoothingQuality = 'high'; sample.draw(g, -(dw - W) * Math.min(1, Math.max(0, o.fx ?? 0.5)), -(dh - H) / 2, dw, dh);
+      }
+      if (lofi) { // the camcorder look (same idea as LOOKS.lofi in build.js): fringe, grain, scanlines, vignette
+        g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.16; g.drawImage(cv, 3, 0); g.drawImage(cv, -3, 0);
+        g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.5; g.drawImage(lofi.grain[Math.floor(t * 24) % lofi.grain.length], 0, 0, W, H);
+        g.globalCompositeOperation = 'multiply'; g.globalAlpha = 1; g.drawImage(lofi.lines, 0, 0);
+        g.globalCompositeOperation = 'source-over'; g.drawImage(lofi.vignette, 0, 0);
       }
       if (o.hook && t < (o.hookSecs ?? 4)) g.drawImage(o.hook, (W - o.hook.width) / 2, H * 0.09);
       while (ci < caps.length && t >= caps[ci].to) ci++;

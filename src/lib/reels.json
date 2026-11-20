@@ -175,5 +175,77 @@
       "/slides/song-1-4.jpg"
     ],
     "sound": "silent"
+  },
+  {
+    "id": "song-cornucopium",
+    "theme": "song",
+    "song": "CORNUCOPIUM",
+    "url": "/reels/song-cornucopium.mp4",
+    "seconds": 14,
+    "from": [
+      "/reels/song-cornucopium.jpg"
+    ],
+    "says": "CORNUCOPIUM (official video clip): my face when someone says metal can’t be Christian",
+    "sound": "song",
+    "source": {
+      "start": 78.98
+    }
+  },
+  {
+    "id": "song-gray-gats-be",
+    "theme": "song",
+    "song": "GRAY GATS BE",
+    "url": "/reels/song-gray-gats-be.mp4",
+    "seconds": 14,
+    "from": [
+      "/reels/song-gray-gats-be.jpg"
+    ],
+    "says": "GRAY GATS BE (official video clip): turn the sound up. then tell us what you felt.",
+    "sound": "song",
+    "source": {
+      "start": 45.58
+    }
+  },
+  {
+    "id": "song-insurrexion-mania",
+    "theme": "song",
+    "song": "INSURREXION MANIA",
+    "url": "/reels/song-insurrexion-mania.mp4",
+    "seconds": 14,
+    "from": [
+      "/reels/song-insurrexion-mania.jpg"
+    ],
+    "says": "INSURREXION MANIA (official video clip): when the riff hits at 2 AM and you work at 8",
+    "sound": "song",
+    "source": {
+      "start": 37.38
+    }
+  },
+  {
+    "id": "song-killer-maze",
+    "theme": "song",
+    "song": "KILLER MAZE",
+    "url": "/reels/song-killer-maze.mp4",
+    "seconds": 14,
+    "from": [
+      "/reels/song-killer-maze.jpg"
+    ],
+    "says": "KILLER MAZE (official video clip): me trying to find the exit at IKEA",
+    "sound": "song",
+    "source": {
+      "start": 153.38
+    }
+  },
+  {
+    "id": "song-mix",
+    "theme": "song",
+    "song": "compilation",
+    "url": "/reels/song-mix.mp4",
+    "seconds": 18,
+    "from": [
+      "/reels/song-mix.jpg"
+    ],
+    "says": "compilation of our 4 official videos: which one is yours, 1, 2, 3 or 4?",
+    "sound": "song"
   }
 ]

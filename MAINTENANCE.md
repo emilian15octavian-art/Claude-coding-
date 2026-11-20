@@ -248,12 +248,24 @@ What the 📅 Promoter posts each day, and what makes it:
 | Carousel | `src/lib/slides.ts` → `/slides/…jpg` (same pipeline) | 18:30, 20:30, 22:30 |
 | Comic sneak peek | `src/lib/comics.ts` → `/comics/…jpg` | Friday 18:30 |
 | **Reel** | `scripts/tools/make-reels.mjs` (ffmpeg): slides and comic peeks → 9:16 MP4 in `public/reels/`, index in `src/lib/reels.json` | Tuesday and Thursday 22:30 |
+| **Song clips** | `scripts/tools/make-clips.mjs`: the band's 4 official videos → 4 story reels + 1 compilation (`public/reels/song-*.mp4`) | Tuesday and Thursday 22:30, with the other reels |
 | Clips from long videos | `public/tools/clipper/` (browser, ffmpeg.wasm) · `.claude/skills/video-cut` (auto-editor, PySceneDetect) | by hand |
 
 - **New text post:** add an entry to `TEXT_POSTS` (true facts or Bible verses only), then build and look at `/posts/<id>.jpg`.
 - **New or updated reels** (after changing slides or adding a comic episode): `npm run build && node scripts/tools/make-reels.mjs`
   (add `--force` to remake existing reels; `--audio song.mp3 --at 42` lays a band song under them). Commit `public/reels/`
   and `src/lib/reels.json`. Reels go out with a silent track unless a song is given. Instagram lets you add audio in the app.
+- **Song clips from the music videos** (internal tools only):
+  1. *Enhance once* (keep the masters, never re-enhance): for each video
+     `ffmpeg -i in.mp4 -vf "deblock=filter=weak:block=4,hqdn3d=1.5:1.2:3:3,scale=-2:1080:flags=lanczos,cas=strength=0.45,eq=saturation=1.05" -c:v libx264 -preset medium -crf 17 -c:a copy <id>.mp4`
+     (`filter=strong` for a heavily compressed upload). Masters are large (30–95 MB): keep them outside git (your drive).
+  2. `node scripts/tools/make-clips.mjs --masters <dir>` (`--only <id>`, `--force`). It reuses the Clipper's moment
+     scoring (cuts ON the hit) and lo-fi look, the approved sound bank (riser into the drop, #300 boom on it, swooshes on
+     punch-ins, pop on the end card), hook lines in the file (true and in good taste; Gray Gats Be stays serious), and
+     levels the band's song to -14 LUFS. Commit `public/reels/song-*` and `src/lib/reels.json`.
+- **Clipper (`/tools/clipper/`) for the band by hand:** "Look: Lo-fi camcorder" (grain, scanlines, colour fringe: the
+  low-quality trend, which also hides compression), and word-by-word captions with the timestamped Whisper base model on
+  WebGPU (falls back to the small model on phones without it).
 - **Optional bigger tools** (checked Nov 2026; run them in a Claude session or on a computer, never in the Cloudflare build):
   [Revideo](https://github.com/redotvideo/revideo) (MIT, code-made videos with animated text, a Motion Canvas fork),
   [captacity](https://github.com/unconv/captacity) or [AI Video Captions](https://github.com/nicolaigaina/ai-video-captions)
