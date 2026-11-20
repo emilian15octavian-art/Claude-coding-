@@ -297,6 +297,11 @@
   const loadStudio = async (body = {}) => {
     const d = await (await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     $('st-auto').checked = !!d.autopilot;
+    const bar = $('st-barrier'); bar.replaceChildren();
+    for (const [p, v] of Object.entries(d.barrier ?? {})) {
+      const row = el('p', `🚧 Barrier closed for ${p}: ${v.reason}. Nothing posts there until the fix is live (reopens by itself after the next release). `, 'warn');
+      const re = el('button', `Reopen ${p}`, 'ghost'); re.type = 'button'; re.addEventListener('click', () => loadStudio({ reopen: p })); row.append(re); bar.append(row);
+    }
     if (d.courier) $('st-now-msg').textContent = `${d.courier.ok ? '✅' : '⚠️'} ${d.courier.summary}`;
     const box = $('st-list');
     box.replaceChildren();

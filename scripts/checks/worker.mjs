@@ -734,6 +734,17 @@ await t('composio autopilot', async () => {
       ok(verifyLive(sent, { caption: 'why do we keep our day jobs?\n\n%23bleedingdebts316 %23metal', type: 'VIDEO' }).some((x) => /%23/.test(x)) && !verifyLive(sent, { caption: sent.text, type: 'VIDEO' }).length
         && verifyLive(sent, { caption: sent.text, type: 'IMAGE' }).length, 'The post check misses "%23" hashtags or a video posted as a photo');
     }
+    // 🚧 Barrier: encoding junk is held before posting; a failed live check closes the platform
+    {
+      const { editorCheck, courier: courier7 } = await import(path.join(root, 'worker/meta.js'));
+      ok(editorCheck({ text: 'new reel %23bleedingdebts316', media: { type: 'video' } }).some((x) => /encoding/.test(x)), 'The Barrier lets an encoded caption (%23) through');
+      const e7 = env(); e7.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e7.BSKY_APP_PASSWORD = 'app-pass';
+      await e7.WALL.put('barrier', JSON.stringify({ bluesky: { reason: 'test', at: new Date().toISOString(), release: '' } }));
+      await e7.WALL.put('studio', JSON.stringify([{ id: 'b1', by: 'studio', text: 'A post that must wait behind the barrier', platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
+      await courier7(e7);
+      const b1 = (await e7.WALL.get('studio', 'json'))[0];
+      ok(!b1.results.bluesky?.ok && /Barrier/.test(b1.results.bluesky?.error || ''), `A closed platform still gets posts (${JSON.stringify(b1.results)})`);
+    }
     // 🩺 Healer: diagnosis and treatment
     {
       const { diagnose } = await import(path.join(root, 'worker/bots.js'));

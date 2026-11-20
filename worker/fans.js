@@ -417,11 +417,13 @@ export const fans = async (request, env, pathname) => {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
       if (typeof body.autopilot === 'boolean') await env.WALL.put('autopilot', JSON.stringify({ on: body.autopilot, at: new Date().toISOString() }));
+      // 🚧 Reopen a platform the Barrier closed (the band checked the fix)
+      if (typeof body.reopen === 'string') { const b = (await env.WALL.get('barrier', 'json')) ?? {}; delete b[body.reopen]; await env.WALL.put('barrier', JSON.stringify(b)); }
       // 📮 Post now: run the Courier immediately, outside the 6 fixed wake-ups (missed posts first)
       if (body.publishNow === true) {
         const { courier } = await import('./meta.js');
         const r = await courier(env).catch((e) => ({ ok: false, summary: String(e?.message || e).slice(0, 200) }));
-        return json({ list: (await env.WALL.get('studio', 'json')) ?? [], courier: r });
+        return json({ list: (await env.WALL.get('studio', 'json')) ?? [], barrier: (await env.WALL.get('barrier', 'json')) ?? {}, courier: r });
       }
       if (body.approve) {
         const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
@@ -462,7 +464,7 @@ export const fans = async (request, env, pathname) => {
         await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
         return json({ ok: true, item, list });
       }
-      return json({ list, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });
+      return json({ list, barrier: (await env.WALL.get('barrier', 'json')) ?? {}, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });
     }
     // 🪝 Hook rule: view, edit (new version), revert
     if (pathname === '/api/fans/admin/hookrule') {

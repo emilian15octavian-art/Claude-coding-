@@ -143,6 +143,7 @@ export const editorCheck = (item, now = Date.now()) => {
   if (item.approved) return [];
   const t = [item.text, ...Object.values(item.captions ?? {})].filter(Boolean).join('\n');
   const issues = INVENTED.filter(([re]) => re.test(t)).map(([, why]) => why);
+  if (/%2[0-9a-f]|%3[a-f]|&amp;|&#\d+;|\\u[0-9a-f]{4}/i.test(t)) issues.push('encoding junk in the caption (%23, &amp;…): it would show literally');
   if (/matthew 11:28/i.test(t) && /all who are weary/i.test(t)) issues.push('misquotes Matthew 11:28 (NIV: "all you who are weary")');
   if (/(watch|wait) (till|until|to) the end/i.test(t) && item.media?.type !== 'video') issues.push('says "watch till the end" but the post is not a video');
   // countdowns must match the real days left to the 10 December launch on the day it goes out
@@ -150,6 +151,17 @@ export const editorCheck = (item, now = Date.now()) => {
   const left = Math.round((LAUNCH - day) / 864e5);
   for (const m of t.matchAll(/\(?(\d{1,3}) days?\)?(?= until| to go| left|\))/gi)) if (+m[1] !== left && left >= 0) { issues.push(`countdown says ${m[1]} days but ${left} are left`); break; }
   return [...new Set(issues)];
+};
+// 🚧 Barrier: a platform where a published post failed the live check is CLOSED: nothing more posts there until the
+// fix is live (it reopens by itself when a new release is deployed) or the band reopens it in the Studio.
+const releaseOf = async (env) => { try { return (await (await env.ASSETS.fetch(new Request('https://x/version.json'))).json()).commit || ''; } catch { return ''; } };
+export const barrierState = async (env) => {
+  const b = (await env.WALL.get('barrier', 'json')) ?? {};
+  const rel = await releaseOf(env);
+  let changed = false;
+  for (const [p, v] of Object.entries(b)) if (v?.release && rel && v.release !== rel) { delete b[p]; changed = true; } // a new release: the fix is live
+  if (changed) await env.WALL.put('barrier', JSON.stringify(b));
+  return { b, rel };
 };
 // What went live must match what was sent: real hashtags (no "%23"), the caption's first line, and a reel for videos.
 export const verifyLive = (item, live) => {
@@ -234,9 +246,15 @@ export const courier = async (env) => {
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
   if (!due.length) { await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
   let fails = 0;
+  const { b: barrier, rel } = await barrierState(env);
   for (const item of due) {
     item.results ??= {};
     // Preflight: a video/photo post needs its media really reachable, or we wait instead of half-posting.
+    // our own files (reels, text cards, slides, comics) must really exist before anything is posted
+    const own = [item.media?.url, ...(item.media?.urls ?? [])].filter((u) => /^https:\/\/claude-coding\.bleedingdebts316\.workers\.dev\/(reels|posts|slides|comics)\//.test(String(u || '')));
+    let missing = null;
+    for (const u of own) { try { const r0 = await env.ASSETS.fetch(new Request(u, { method: 'HEAD' })); if (!r0.ok) { missing = u; break; } } catch { /* assets not reachable here: the platform will tell */ } }
+    if (missing) { item.status = 'held'; item.held = { issues: [`media missing on the site: ${missing.split('/').pop()}`], at: new Date().toISOString() }; continue; }
     const mid = String(item.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
     if (mid && !(await env.WALL.getWithMetadata(`smedia:${mid}`)).metadata) {
       for (const p of item.platforms) if (!item.results[p]?.ok) item.results[p] = { ok: false, error: 'Media not found yet: waiting', at: new Date().toISOString(), auth: true };
@@ -244,6 +262,7 @@ export const courier = async (env) => {
     }
     for (const p of item.platforms) {
       if (item.results[p]?.ok || item.results[p]?.skipped) continue;
+      if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       try {
         const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (() => { throw new Error('X is not connected: connect it once in Composio'); })() : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
@@ -254,6 +273,8 @@ export const courier = async (env) => {
             const issues = live ? verifyLive(item, live) : [];
             if (issues.length) {
               item.results[p].verify = { ok: false, issues };
+              barrier[p] = { reason: issues.join('; '), at: new Date().toISOString(), post: live.permalink, release: rel };
+              await env.WALL.put('barrier', JSON.stringify(barrier));
               const { deskAdd } = await import('./desk.js');
               await deskAdd(env, `✅ Post check: the Instagram post "${String(item.text).split('\n')[0].slice(0, 60)}" went live with problems: ${issues.join('; ')}. Link: ${live.permalink}. Fix the cause, then repost (and delete the bad one in the app).`, 'courier', `verify-${r.id}`);
             } else if (live) item.results[p].verify = { ok: true };
