@@ -700,17 +700,20 @@ export const pickComic = (comics, day, i, kind) => (kind === 'carousel' && i ===
 // - a REEL (9:16 video made by scripts/tools/make-reels.mjs with ffmpeg from the designed slides and comic peeks) on
 //   Tuesday and Thursday in the 22:30 Romania slot (clear of Metricool's 10/13/16 reels), rotating week by week;
 // - a TEXT POST (typographic card, src/lib/posts.ts) every day in the 13:30 single slot instead of a plain photo.
-export const pickFormat = (health, day, i, kind, theme) => {
+// `used` = reel/card ids the Promoter posted in the last 30 days: the same video or card is not reposted within a month
+// (a reel with nothing fresh left falls back to the normal carousel; cards fall back to the least-recent theme card).
+export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
   const n = Math.floor(day.getTime() / 864e5), dow = day.getUTCDay();
+  const fresh = (xs) => xs.filter((x) => !used.has(x.id));
   const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
   if (i === 4 && kind === 'carousel' && (dow === 2 || dow === 4) && reels.length) {
-    const own = reels.filter((r) => r.theme === theme);
-    const pool = own.length ? own : reels;
-    return { format: 'reel', item: pool[Math.floor(n / 7) % pool.length] };
+    const own = fresh(reels.filter((r) => r.theme === theme)), any = fresh(reels);
+    const pool = own.length ? own : any;
+    return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;
   }
   if (i === 1 && kind === 'single' && cards.length) {
     const own = cards.filter((c) => c.theme === theme);
-    const pool = own.length ? own : cards;
+    const pool = fresh(own).length ? fresh(own) : fresh(cards).length ? fresh(cards) : own.length ? own : cards;
     return { format: 'text', item: pool[n % pool.length] };
   }
   return null;
@@ -766,7 +769,7 @@ const promoter = async (env, health, origin) => {
   if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's ${PROMO_SLOTS.length} posts are already queued` };
   const photos = health.studioPhotos ?? [], songs = health.songs ?? [];
   const n = Math.floor(day.getTime() / 864e5);
-  const verses = ['"For God so loved the world…" (John 3:16)', '"The light shines in the darkness, and the darkness has not overcome it." (John 1:5)', '"Come to me, all who are weary and burdened, and I will give you rest." (Matthew 11:28)', '"He heals the brokenhearted and binds up their wounds." (Psalm 147:3)', '"Be strong and courageous. Do not be afraid." (Joshua 1:9)'];
+  const verses = ['"For God so loved the world…" (John 3:16)', '"The light shines in the darkness, and the darkness has not overcome it." (John 1:5)', '"Come to me, all you who are weary and burdened, and I will give you rest." (Matthew 11:28, NIV)', '"He heals the brokenhearted and binds up their wounds." (Psalm 147:3)', '"Be strong and courageous. Do not be afraid." (Joshua 1:9)'];
   // 🧠 what the Learner found: the weakest theme (after 3+ scored posts each) is replaced by the strongest today
   const learn = (await env.WALL.get('promo-learn', 'json')) ?? {};
   const themes = PROMO_THEMES.map((_, i) => PROMO_THEMES[(i + n) % PROMO_THEMES.length]);
@@ -779,10 +782,15 @@ const promoter = async (env, health, origin) => {
   const wk = plan.filter((x) => Date.parse(x.week) <= day.getTime()).at(-1) ?? null;
   if (wk?.lean && !themes.includes(wk.lean)) themes[0] = wk.lean;
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
-  let made = 0, fallbacks = 0;
+  let made = 0, fallbacks = 0, repeats = 0;
+  const monthAgo = Date.now() - 30 * 864e5;
+  const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
+  const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
+  const { samePost } = await import('./meta.js');
+  const repeatsHistory = (t) => recent.some((x) => samePost(t, x.text));
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
     const comic = pickComic(health.comics, day, i, PROMO_KINDS[i]); const theme = comic ? 'comic' : themes[i];
-    const fmt = comic ? null : pickFormat(health, day, i, PROMO_KINDS[i], theme); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
+    const fmt = comic ? null : pickFormat(health, day, i, PROMO_KINDS[i], theme, used); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
     const kind = reel ? 'reel' : PROMO_KINDS[i];
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
     const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
@@ -806,8 +814,11 @@ const promoter = async (env, health, origin) => {
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
     }
+    if (text && repeatsHistory(text)) text = null; // the AI echoed an earlier post: use the template instead
     if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
+    if (repeatsHistory(text)) { repeats++; continue; } // never queue a caption that already went out this month
+    if (reel) used.add(reel.id); if (card) used.add(card.id);
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
     const media = reel ? { url: abs(reel.url), type: 'video' } : isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
@@ -818,7 +829,7 @@ const promoter = async (env, health, origin) => {
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (${PROMO_KINDS.filter((k) => k === 'carousel').length} carousels in the evening) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (${PROMO_KINDS.filter((k) => k === 'carousel').length} carousels in the evening) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,

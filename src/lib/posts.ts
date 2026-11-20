@@ -16,11 +16,11 @@ export type TextPost = {
 };
 
 export const TEXT_POSTS: TextPost[] = [
-  { id: 'faith-1', theme: 'faith', layout: 'verse', kicker: 'WHAT KEEPS US GOING', text: 'The light shines\nin the darkness,\nand the darkness\nhas not overcome it.', foot: 'JOHN 1:5' },
+  { id: 'faith-1', theme: 'faith', layout: 'verse', kicker: 'WHAT KEEPS US GOING', text: 'The light shines\nin the darkness,\nand the darkness\nhas not overcome it.', foot: 'JOHN 1:5 (ESV)' },
   { id: 'faith-2', theme: 'faith', layout: 'statement', kicker: 'HEAVY MUSIC. HONEST FAITH.', text: 'We write\nthrough the doubt,\nnot around it.', foot: 'BLEEDING DEBTS 316' },
-  { id: 'faith-3', theme: 'faith', layout: 'verse', kicker: 'FOR THE TIRED ONES', text: 'Come to me,\nall who are weary\nand burdened,\nand I will give you rest.', foot: 'MATTHEW 11:28' },
+  { id: 'faith-3', theme: 'faith', layout: 'verse', kicker: 'FOR THE TIRED ONES', text: 'Come to me,\nall you who are weary\nand burdened,\nand I will give you rest.', foot: 'MATTHEW 11:28 (NIV)' },
   { id: 'song-1', theme: 'song', layout: 'statement', kicker: 'HOW OUR SONGS GET MADE', text: 'After the day job.\nBefore the sleep.\nEvery single one.', foot: 'HEAR THEM FREE · LINK IN BIO' },
-  { id: 'song-2', theme: 'song', layout: 'list', kicker: 'OUR STUDIO', text: 'What it takes:', items: ['Two guys', 'One laptop', 'Way too many late nights'], foot: 'ORIGINAL METAL FROM ROMANIA' },
+  { id: 'song-2', theme: 'song', layout: 'list', kicker: 'OUR STUDIO', text: 'What it takes:', items: ['Two guys', 'Day jobs first', 'Way too many late nights'], foot: 'ORIGINAL METAL FROM ROMANIA' },
   { id: 'song-3', theme: 'song', layout: 'question', kicker: 'SETTLE THIS', text: 'Last note of\nthe chorus:\nup or down?', foot: 'TELL US IN THE COMMENTS' },
   { id: 'feature-1', theme: 'feature', layout: 'list', kicker: 'OUR WEBSITE, FREE', text: 'Not just songs:', items: ['8 metal arcade games', 'A leaderboard', 'A fan pass'], foot: 'LINK IN BIO' },
   { id: 'feature-2', theme: 'feature', layout: 'statement', kicker: 'YES, REALLY', text: 'Our band website\nhas a metal arcade.', foot: '8 GAMES · ZERO COST · LINK IN BIO' },

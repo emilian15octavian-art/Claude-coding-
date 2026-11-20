@@ -80,34 +80,51 @@ const crossPages = async (env, item) => {
     catch (e) { item.pages[pg.id] = { ok: false, name: pg.name, error: String(e?.message || e).slice(0, 120) }; }
   }
 };
-// 🔁 Duplicate guard: the same text must never go out twice (20 Nov 2026: a post Metricool published at 10:31 was also
-// waiting in the hive queue). Two texts are "the same post" when their opening line matches or most of their words do,
-// ignoring links, hashtags, mentions, emoji and punctuation. Checked against the last 30 days of Studio posts and the
-// account's latest Instagram captions, before anything is published. `allowRepeat: true` on an item opts out.
+// 🔁 Duplicate guard: the same text must never go out twice on the same platform (20 Nov 2026: a post Metricool
+// published at 10:31 was also waiting in the hive queue). Two texts are "the same post" when, ignoring links, hashtags,
+// mentions, emoji and punctuation: they carry the same numbers (so countdowns, episodes and dates stay different posts)
+// AND most of their words match (75%), or their opening line is identical and at least half the words match.
+// Checked per platform, before anything is published: against the last 30 days of Studio posts on that platform and,
+// for Instagram, the account's latest captions (whatever posted them). A match skips only that platform.
+// `allowRepeat: true` on an item (Studio checkbox) opts out.
 export const normPost = (t) => String(t || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
-const opening = (t) => normPost(String(t || '').trim().split(/\n/)[0]);
-const words = (t) => new Set(normPost(t).split(' ').filter((w) => w.length > 2));
-export const samePost = (a, b) => {
-  const oa = opening(a), ob = opening(b);
-  if (oa.length >= 20 && oa === ob) return true;
-  const A = words(a), B = words(b);
-  if (A.size < 6 || B.size < 6) return false;
-  let both = 0; for (const w of A) if (B.has(w)) both++;
-  return both / (A.size + B.size - both) >= 0.75;
+let preps = new Map(); // each text is normalised once per Courier run (CPU budget)
+const prep = (t) => {
+  let r = preps.get(t); if (r) return r;
+  const n = normPost(t);
+  r = { all: n, first: normPost(String(t || '').trim().split(/\n/)[0]), words: new Set(n.split(' ').filter((w) => w.length > 2 || /\d/.test(w))), nums: (n.match(/\d+/g) ?? []).join(' ') };
+  preps.set(t, r); return r;
 };
-const texts = (x) => [x.text, ...Object.values(x.captions ?? {})].filter(Boolean);
+export const samePost = (a, b) => {
+  const A = prep(a), B = prep(b);
+  if (!A.all || !B.all || A.nums !== B.nums) return false;
+  if (A.all === B.all) return true;
+  if (A.words.size < 6 || B.words.size < 6) return false;
+  let both = 0; for (const w of A.words) if (B.words.has(w)) both++;
+  const j = both / (A.words.size + B.words.size - both);
+  return j >= 0.75 || (A.first.length >= 20 && A.first === B.first && j >= 0.5);
+};
+const textOn = (x, p) => String(x.captions?.[p] || x.text || '');
+// → { platform: { of, where } } for the item's platforms that would repeat a post already out there
 export const findDuplicate = (item, list, igRecent = []) => {
-  if (item.allowRepeat || item.platforms.some((p) => item.results?.[p]?.ok)) return null; // already partly out: it is the original
+  const hits = {};
+  if (item.allowRepeat) return hits;
   const since = Date.now() - 30 * 864e5;
-  const mine = texts(item);
-  for (const x of list) {
-    if (x === item || x.id === item.id || !x.platforms?.some((p) => x.results?.[p]?.ok)) continue;
-    const at = Math.max(...Object.values(x.results ?? {}).map((r) => Date.parse(r?.at) || 0));
-    if (at < since) continue;
-    if (texts(x).some((t) => mine.some((m) => samePost(m, t)))) return { of: x.id, where: 'studio' };
+  for (const p of item.platforms) {
+    if (item.results?.[p]?.ok || item.results?.[p]?.skipped) continue;
+    const mine = textOn(item, p);
+    if (!mine.trim()) continue;
+    for (const x of list) {
+      const r = x.results?.[p];
+      if (x === item || x.id === item.id || !r?.ok || (Date.parse(r.at) || 0) < since) continue;
+      if (samePost(mine, textOn(x, p))) { hits[p] = { of: x.id, where: 'studio' }; break; }
+    }
+    if (p === 'instagram' && !hits[p]) {
+      const m = igRecent.find((c) => (Date.parse(c.at) || Date.now()) >= since && samePost(mine, c.caption));
+      if (m) hits[p] = { of: m.permalink || m.id, where: 'instagram' };
+    }
   }
-  for (const m of igRecent) if ((Date.parse(m.at) || Date.now()) >= since && mine.some((t) => samePost(t, m.caption))) return { of: m.permalink || m.id, where: 'instagram' };
-  return null;
+  return hits;
 };
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
@@ -132,15 +149,20 @@ export const courier = async (env) => {
   // items can never both go out (the first one published becomes history for the second).
   let igRecent = [];
   if (viaComposio.has('instagram')) { try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
-  let dupes = 0;
+  let dupes = 0; preps = new Map();
   for (const x of list) {
     if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
-    const d = findDuplicate(x, list, igRecent);
-    if (d) { x.status = 'skipped'; x.duplicate = { ...d, at: new Date().toISOString() }; dupes++; }
+    const hits = Object.entries(findDuplicate(x, list, igRecent));
+    if (!hits.length) continue;
+    x.results ??= {};
+    for (const [p, d] of hits) x.results[p] = { ok: false, skipped: true, duplicate: d, error: `Already posted (${d.where}: ${d.of}): not repeated`, at: new Date().toISOString() };
+    x.duplicate = { ...hits[0][1], platforms: hits.map(([p]) => p), at: new Date().toISOString() };
+    dupes += hits.length;
+    if (x.platforms.every((p) => x.results[p]?.ok || x.results[p]?.skipped)) x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'skipped';
   }
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
-  const dupNote = dupes ? `; skipped ${dupes} duplicate(s)` : '';
+  const dupNote = dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : '';
   if (!due.length) { if (dupes) await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
   let fails = 0;
   for (const item of due) {

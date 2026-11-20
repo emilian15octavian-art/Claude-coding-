@@ -434,7 +434,18 @@ await t('studio', async () => {
     const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
     ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
     const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };
-    ok(findDuplicate(q, [], [{ id: '1', caption: 'Bands are stronger together. Tag the band you love. #metal', permalink: 'https://www.instagram.com/p/x/', at: new Date().toISOString() }])?.where === 'instagram' && findDuplicate({ ...q, allowRepeat: true }, [], [{ id: '1', caption: q.text, at: new Date().toISOString() }]) === null, 'The duplicate guard misses a caption already on Instagram');
+    const igc = [{ id: '1', caption: 'Bands are stronger together. Tag the band you love. #metal', permalink: 'https://www.instagram.com/p/x/', at: new Date().toISOString() }];
+    ok(findDuplicate(q, [], igc).instagram?.where === 'instagram' && !Object.keys(findDuplicate({ ...q, allowRepeat: true }, [], igc)).length, 'The duplicate guard misses a caption already on Instagram');
+    // only the platform that already has it is skipped (Metricool posted to Instagram: Facebook still gets the post)
+    const both = findDuplicate({ ...q, platforms: ['instagram', 'facebook'] }, [], igc);
+    ok(both.instagram && !both.facebook, 'An Instagram-only repeat stops the post on every platform');
+    // countdowns and episode numbers are different posts; a shared hook line with a different body is a different post
+    ok(!samePost('20 days until our app goes live. Install it free and join the fan wall today.', '19 days until our app goes live. Install it free and join the fan wall today.'), 'A countdown is treated as a duplicate');
+    ok(!samePost('Christian metal sounds like this now.\nwritten after a ten hour shift, recorded at night, mixed until the ears quit.', 'Christian metal sounds like this now.\nour arcade has eight free games, a leaderboard and a fan pass for you.'), 'A shared hook line alone counts as a duplicate');
+    // same text already published on Facebook from the Studio: only Facebook is skipped for the new item
+    const hist = [{ id: 'h', text: q.text, platforms: ['facebook'], results: { facebook: { ok: true, at: new Date().toISOString() } } }];
+    const fb = findDuplicate({ ...q, platforms: ['facebook', 'bluesky'] }, hist, []);
+    ok(fb.facebook?.of === 'h' && !fb.bluesky, 'The Studio history check is not per platform');
     // Threads: photo post through the Courier, token kept fresh in KV
     e.THREADS_TOKEN = 'threads-token';
     ok((await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json()).threads?.username === 'd.i.p.8one.official', 'The Threads connection check is broken');
@@ -653,6 +664,7 @@ await t('composio autopilot', async () => {
     const tue = new Date(Date.UTC(2026, 10, 24)), wed = new Date(Date.UTC(2026, 10, 25));
     ok(pickFormat(hf, tue, 4, 'carousel', 'band')?.item.id === 'band-1' && pickFormat(hf, wed, 4, 'carousel', 'band') === null && pickFormat(hf, tue, 3, 'carousel', 'band') === null, 'Reels are not posted on Tuesday/Thursday 22:30 only, or not by theme');
     ok(pickFormat(hf, wed, 1, 'single', 'faith')?.item.id === 'faith-1' && pickFormat(hf, wed, 0, 'single', 'faith') === null && pickFormat({}, wed, 1, 'single', 'faith') === null, 'The 13:30 text post is not picked by theme');
+    ok(pickFormat(hf, tue, 4, 'carousel', 'band', new Set(['band-1']))?.item.id === 'comic-1' && pickFormat(hf, tue, 4, 'carousel', 'band', new Set(['band-1', 'comic-1'])) === null, 'A reel is reposted within a month');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };

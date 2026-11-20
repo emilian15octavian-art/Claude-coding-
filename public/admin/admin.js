@@ -341,7 +341,7 @@
     const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads', $('st-tg').checked && 'telegram', $('st-dc').checked && 'discord', $('st-x').checked && 'x'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
     $('st-msg').textContent = 'Scheduling…';
-    const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when } }) });
+    const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when, allowRepeat: $('st-repeat').checked } }) });
     const d = await r.json().catch(() => ({}));
     $('st-msg').textContent = r.ok ? 'Scheduled ✅' : d.error || 'Could not schedule.';
     if (r.ok) { $('st-text').value = ''; $('st-url').value = ''; $('st-file').value = ''; $('st-up').textContent = ''; loadStudio(); }
