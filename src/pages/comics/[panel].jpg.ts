@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
+import type { Sharp, OverlayOptions } from 'sharp';
 import { EPISODES, SERIES, panelIds } from '../../lib/comics';
 
 const require = createRequire(import.meta.url);
@@ -39,7 +40,7 @@ const dots = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" h
 const ink = async (file: string, darker = false) => {
   const g = await sharp(img(file)).resize(W, H, { fit: 'cover', position: 'attention' }).grayscale().normalise().toBuffer();
   const mean = (await sharp(g).stats()).channels[0].mean; // thresholds follow each photo's brightness
-  const rgb = (b: sharp.Sharp) => b.toColourspace('srgb').removeAlpha().png().toBuffer();
+  const rgb = (b: Sharp) => b.toColourspace('srgb').removeAlpha().png().toBuffer();
   const light = await rgb(sharp(g).threshold(Math.round(Math.min(200, mean * (darker ? 1.5 : 1.25) + 20)))); // white where light
   const shadow = await rgb(sharp(g).threshold(Math.round(Math.max(18, mean * (darker ? 0.7 : 0.45))))); // black only in the deepest shadows
   // sharp runs operations in a fixed order, so edge detection and negation are separate steps
@@ -67,7 +68,7 @@ const catSvg = (mood: string) => {
 };
 const rushArt = async (cat?: string) => {
   const sil = await sharp(img('members/rush-silhouette.png')).resize(W, H, { fit: 'cover', position: 'top' }).png().toBuffer();
-  const layers: sharp.OverlayOptions[] = [{ input: sil }];
+  const layers: OverlayOptions[] = [{ input: sil }];
   if (cat) layers.push({ input: new Resvg(catSvg(cat), { fitTo: { mode: 'width', value: 470 } }).render().asPng(), top: 210, left: 270 });
   return sharp(stage).composite(layers).png().toBuffer();
 };
@@ -123,7 +124,7 @@ export const GET: APIRoute = async ({ params }) => {
     const layers: El[] = [];
     if (p.caption) layers.push(captionBox(p.caption));
     if (p.kind === 'sfx') layers.push(h('div', { display: 'flex', position: 'absolute', left: 60, right: 60, top: 520, justifyContent: 'center', fontSize: 150, color: '#ffd166', transform: 'rotate(-8deg)', textShadow: '8px 8px 0 #000, -4px -4px 0 #000' }, p.sfx));
-    else layers.push(bubble(p.bubble, p.kind === 'rush' || p.kind === 'dom' ? false : !p.caption));
+    else layers.push(bubble(p.bubble ?? '', p.kind === 'rush' || p.kind === 'dom' ? false : !p.caption));
     if (p.kind === 'dom') layers.push(h('div', { display: 'flex', position: 'absolute', top: p.caption ? 170 : 70, right: 70, fontSize: 30, letterSpacing: 6, color: '#ffd166' }, 'MR. D.O.M.'));
     if (p.kind === 'rush') layers.push(h('div', { display: 'flex', position: 'absolute', top: p.caption ? 170 : 70, right: 70, fontSize: 30, letterSpacing: 6, color: '#e5383b' }, 'RUSH'));
     layers.push(tag(`EP ${e.n} · ${idx}/${e.panels.length}`));

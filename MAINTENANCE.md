@@ -237,6 +237,31 @@ npm run check:all                 # including Lighthouse (uses your Chrome; set 
   storage first). Bluesky, Telegram and Discord keep their own keys.
 - Kill switch: admin page → 📅 Autopilot posting → untick "Autopilot on" (KV `promo`). Queued posts can be removed there.
 
+## 🎨 Content generators (all free, open source)
+
+What the 📅 Promoter posts each day, and what makes it:
+
+| Format | Made by | When it posts |
+|---|---|---|
+| Photo post | band photos (`health.json` → `studioPhotos`) | 10:30 Romania time |
+| **Text post** | typographic cards, `src/lib/posts.ts` → `/posts/<id>.jpg` (satori + resvg + sharp at build time) | 13:30 every day |
+| Carousel | `src/lib/slides.ts` → `/slides/…jpg` (same pipeline) | 18:30, 20:30, 22:30 |
+| Comic sneak peek | `src/lib/comics.ts` → `/comics/…jpg` | Friday 18:30 |
+| **Reel** | `scripts/tools/make-reels.mjs` (ffmpeg): slides and comic peeks → 9:16 MP4 in `public/reels/`, index in `src/lib/reels.json` | Tuesday and Thursday 22:30 |
+| Clips from long videos | `public/tools/clipper/` (browser, ffmpeg.wasm) · `.claude/skills/video-cut` (auto-editor, PySceneDetect) | by hand |
+
+- **New text post:** add an entry to `TEXT_POSTS` (true facts or Bible verses only), then build and look at `/posts/<id>.jpg`.
+- **New or updated reels** (after changing slides or adding a comic episode): `npm run build && node scripts/tools/make-reels.mjs`
+  (add `--force` to remake existing reels; `--audio song.mp3 --at 42` lays a band song under them). Commit `public/reels/`
+  and `src/lib/reels.json`. Reels go out with a silent track unless a song is given. Instagram lets you add audio in the app.
+- **Optional bigger tools** (checked Nov 2026; run them in a Claude session or on a computer, never in the Cloudflare build):
+  [Revideo](https://github.com/redotvideo/revideo) (MIT, code-made videos with animated text, a Motion Canvas fork),
+  [captacity](https://github.com/unconv/captacity) or [AI Video Captions](https://github.com/nicolaigaina/ai-video-captions)
+  (MIT, Whisper word-by-word burned-in captions for talking clips),
+  [OpenShorts](https://github.com/mutonby/openshorts) (MIT, long video → shorts),
+  [Open Carrusel](https://github.com/Hainrixz/open-carrusel) (MIT, chat-designed carousels).
+  Read each repo's LICENSE before adding code from it. Remotion (in `.claude/skills`) is free for teams of up to 3 people only.
+
 ## 🧰 Maintenance round (by hand)
 - `npm run build && npm run maintain`: dependency review (npm audit fails on high/critical; outdated packages are
   listed, majors marked "needs approval"), external + ticket links, and a live smoke test of 9 key routes

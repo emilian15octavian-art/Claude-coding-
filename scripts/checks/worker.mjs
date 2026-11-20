@@ -641,7 +641,7 @@ await t('composio autopilot', async () => {
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
-    const { postGuard, PROMO_SLOTS, scorePost, pickComic } = await import(path.join(root, 'worker/bots.js'));
+    const { postGuard, PROMO_SLOTS, scorePost, pickComic, pickFormat } = await import(path.join(root, 'worker/bots.js'));
     ok(postGuard('Listen to the new song on https://open.spotify.com/track/x now, friends!') === null, 'The post guard lets a Spotify link through');
     ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
     ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
@@ -649,6 +649,10 @@ await t('composio autopilot', async () => {
     ok(scorePost({ reach: 200, likes: 20, comments: 4, saved: 2, shares: 1 }) === 18.5, 'The Learner scores posts wrongly');
     const eps = [1, 2, 3].map((k) => ({ n: k, title: `T${k}`, logline: 'x', peek: [`/comics/ep${k}-0.jpg`] }));
     ok(pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 2, 'carousel')?.n === 1 && pickComic(eps, new Date(Date.UTC(2026, 10, 27)), 2, 'carousel')?.n === 2 && pickComic(eps, new Date(Date.UTC(2026, 10, 21)), 2, 'carousel') === null && pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 3, 'carousel') === null, 'The comic sneak peek is not on Friday 18:30 or does not advance one episode a week');
+    const hf = { reels: [{ id: 'band-1', theme: 'band', url: '/reels/band-1.mp4', from: ['/slides/band-1-1.jpg'] }, { id: 'comic-1', theme: 'comic', url: '/reels/comic-1.mp4', from: ['/comics/ep1-0.jpg'] }], textPosts: [{ id: 'band-2', theme: 'band', url: '/posts/band-2.jpg', says: 'x' }, { id: 'faith-1', theme: 'faith', url: '/posts/faith-1.jpg', says: 'y' }] };
+    const tue = new Date(Date.UTC(2026, 10, 24)), wed = new Date(Date.UTC(2026, 10, 25));
+    ok(pickFormat(hf, tue, 4, 'carousel', 'band')?.item.id === 'band-1' && pickFormat(hf, wed, 4, 'carousel', 'band') === null && pickFormat(hf, tue, 3, 'carousel', 'band') === null, 'Reels are not posted on Tuesday/Thursday 22:30 only, or not by theme');
+    ok(pickFormat(hf, wed, 1, 'single', 'faith')?.item.id === 'faith-1' && pickFormat(hf, wed, 0, 'single', 'faith') === null && pickFormat({}, wed, 1, 'single', 'faith') === null, 'The 13:30 text post is not picked by theme');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };

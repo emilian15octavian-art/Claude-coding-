@@ -696,6 +696,25 @@ const medic = async (env) => {
 // number advances one per week. The full episode lives on the site (/comic/ep-N/).
 export const COMIC_EPOCH = Date.UTC(2026, 10, 20); // Friday 20 Nov 2026 = episode 1
 export const pickComic = (comics, day, i, kind) => (kind === 'carousel' && i === 2 && day.getUTCDay() === 5 && comics?.length ? comics[Math.max(0, Math.floor((day.getTime() - COMIC_EPOCH) / 6048e5)) % comics.length] : null);
+// 🎬📝 Formats beyond photo + carousel (both free, open source, made at build time / in a Claude session):
+// - a REEL (9:16 video made by scripts/tools/make-reels.mjs with ffmpeg from the designed slides and comic peeks) on
+//   Tuesday and Thursday in the 22:30 Romania slot (clear of Metricool's 10/13/16 reels), rotating week by week;
+// - a TEXT POST (typographic card, src/lib/posts.ts) every day in the 13:30 single slot instead of a plain photo.
+export const pickFormat = (health, day, i, kind, theme) => {
+  const n = Math.floor(day.getTime() / 864e5), dow = day.getUTCDay();
+  const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
+  if (i === 4 && kind === 'carousel' && (dow === 2 || dow === 4) && reels.length) {
+    const own = reels.filter((r) => r.theme === theme);
+    const pool = own.length ? own : reels;
+    return { format: 'reel', item: pool[Math.floor(n / 7) % pool.length] };
+  }
+  if (i === 1 && kind === 'single' && cards.length) {
+    const own = cards.filter((c) => c.theme === theme);
+    const pool = own.length ? own : cards;
+    return { format: 'text', item: pool[n % pool.length] };
+  }
+  return null;
+};
 export const PROMO_SLOTS = [8, 11, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
 export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
@@ -762,13 +781,15 @@ const promoter = async (env, health, origin) => {
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
   let made = 0, fallbacks = 0;
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
-    const kind = PROMO_KINDS[i]; const comic = pickComic(health.comics, day, i, kind); const theme = comic ? 'comic' : themes[i];
+    const comic = pickComic(health.comics, day, i, PROMO_KINDS[i]); const theme = comic ? 'comic' : themes[i];
+    const fmt = comic ? null : pickFormat(health, day, i, PROMO_KINDS[i], theme); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
+    const kind = reel ? 'reel' : PROMO_KINDS[i];
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
     const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
     const facts = { comic: comic ? `Episode ${comic.n}: "${comic.title}". ${comic.logline} The full episode is free on our site (link in bio).` : '', verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
     const pick = (k) => photos[(n * 7 + i * 4 + k) % Math.max(1, photos.length)];
-    const first = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
+    const first = card ? { url: card.url, alt: `Text post: ${card.says}` } : reel ? { url: reel.from[0], alt: `Reel cover: ${reel.theme}` } : theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
     if (!first) continue;
     // carousels: 4 slides (the song cover or a photo first, then different band photos), all 4:5 JPEGs from the site
     const designed = comic ? { says: `comic episode ${comic.n}, "${comic.title}": ${comic.logline}`, variants: [comic.peek] } : kind === 'carousel' ? (health.carousels ?? []).find((c) => c.theme === theme) : null;
@@ -780,7 +801,7 @@ const promoter = async (env, health, origin) => {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nWrite ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
-          { role: 'user', content: `${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
+          { role: 'user', content: `${reel ? `THIS IS A REEL (a ${reel.seconds}-second video of the ${reel.theme} slides; ${(health.carousels ?? []).find((c) => c.theme === reel.theme)?.says ?? ''}). Hook in the first line, short. ` : ''}${card ? `THE IMAGE IS A TEXT CARD that says: ${card.says}. Do not repeat it word for word; add the story behind it and one question. ` : ''}${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
         ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
@@ -789,11 +810,11 @@ const promoter = async (env, health, origin) => {
     if (!text) continue;
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), PROMO_SLOTS[i], 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
-    const media = isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
+    const media = reel ? { url: abs(reel.url), type: 'video' } : isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
     const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
     const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: isCarousel ? 'carousel' : 'single', formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
