@@ -475,6 +475,21 @@ await t('studio', async () => {
       const st5 = Object.fromEntries((await e5.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
       ok(st5.inv === 'held' && st5.late === 'skipped', `The Courier posts invented facts or a two-day-late post (${JSON.stringify(st5)})`);
     }
+    // ⏰ missed = priority: a promoter post that missed its slot today goes out first (and may ride along)
+    {
+      const e6 = env(); e6.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e6.BSKY_APP_PASSWORD = 'app-pass';
+      const now = new Date(); const sameDay = (h) => { const d = new Date(now); d.setUTCHours(h, 0, 0, 0); return d.toISOString(); };
+      const missedWhen = now.getUTCHours() >= 3 ? new Date(Math.max(Date.parse(sameDay(0)) + 6e4, Date.now() - 3 * 36e5)).toISOString() : null;
+      if (missedWhen) {
+        await e6.WALL.put('studio', JSON.stringify([
+          { id: 'now', by: 'studio', text: 'A regular post due right now from the band', platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} },
+          { id: 'miss', by: 'promoter', text: 'An autopilot post that missed its slot earlier today', platforms: ['bluesky'], when: missedWhen, status: 'queued', results: {} },
+        ]));
+        await courier(e6);
+        const st6 = Object.fromEntries((await e6.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
+        ok(st6.miss === 'published' && st6.now === 'published', `A missed post is not rescued with priority (${JSON.stringify(st6)})`);
+      }
+    }
     const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
     ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
     const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };

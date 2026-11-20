@@ -417,6 +417,12 @@ export const fans = async (request, env, pathname) => {
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
       if (typeof body.autopilot === 'boolean') await env.WALL.put('autopilot', JSON.stringify({ on: body.autopilot, at: new Date().toISOString() }));
+      // 📮 Post now: run the Courier immediately, outside the 6 fixed wake-ups (missed posts first)
+      if (body.publishNow === true) {
+        const { courier } = await import('./meta.js');
+        const r = await courier(env).catch((e) => ({ ok: false, summary: String(e?.message || e).slice(0, 200) }));
+        return json({ list: (await env.WALL.get('studio', 'json')) ?? [], courier: r });
+      }
       if (body.approve) {
         const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
         if (item) {

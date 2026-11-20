@@ -293,9 +293,11 @@
     }
     sel.value = keep;
   };
+  document.getElementById('st-now')?.addEventListener('click', () => { $('st-now-msg').textContent = 'Posting…'; loadStudio({ publishNow: true }); });
   const loadStudio = async (body = {}) => {
     const d = await (await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     $('st-auto').checked = !!d.autopilot;
+    if (d.courier) $('st-now-msg').textContent = `${d.courier.ok ? '✅' : '⚠️'} ${d.courier.summary}`;
     const box = $('st-list');
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {

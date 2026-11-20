@@ -163,12 +163,20 @@ export const courier = async (env) => {
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   // An autopilot post more than 2 hours past its peak slot is dropped (the next slot has its own post): no backlog,
   // no 4 a.m. posts. Platforms it already reached keep their result.
-  for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Date.now() - Date.parse(x.when) > 2 * 36e5) { x.status = x.platforms.some((p) => x.results?.[p]?.ok) ? 'published' : 'skipped'; x.stale = true; }
+  // ⏰ Missed = priority (the band's rule): an autopilot post that missed its slot TODAY (up to 12 h late, never reached
+  // any platform) is rescued and goes first; it may also ride along as a second post. Older than that: dropped.
+  for (const x of list) {
+    if (x.by !== 'promoter' || x.status !== 'queued') continue;
+    const late = Date.now() - Date.parse(x.when), reached = x.platforms.some((p) => x.results?.[p]?.ok);
+    if (late <= 2 * 36e5) continue;
+    if (!reached && late <= 12 * 36e5 && new Date(x.when).getUTCDate() === new Date().getUTCDate()) { x.missed = true; continue; }
+    x.status = reached ? 'published' : 'skipped'; x.stale = true;
+  }
   // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
   // Promoter's platform list is "everything the band has connected", resolved again at publish time.
   const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : [])]);
   const { PROMO_SLOTS } = await import('./bots.js');
-  for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
+  for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
   // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
   // items can never both go out (the first one published becomes history for the second).
@@ -206,10 +214,10 @@ export const courier = async (env) => {
   }
   const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped) ? 1 : 0); // failed somewhere before
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
-    .sort((a, b) => blocked(a) - blocked(b) || triedBefore(a) - triedBefore(b))
+    .sort((a, b) => blocked(a) - blocked(b) || (b.missed ? 1 : 0) - (a.missed ? 1 : 0) || triedBefore(a) - triedBefore(b))
     // one post per wake-up, plus the Promoter's 6th "flex" post (slot 5) when it shares the wake-up with another
     // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
-    .filter((x, k, all) => k === 0 || (x.by === 'promoter' && x.slot === 5 && all[0].slot !== 5)).slice(0, 2);
+    .filter((x, k, all) => k === 0 || (x !== all[0] && ((x.by === 'promoter' && (x.slot === 5 || x.missed)) || all[0].missed))).slice(0, 2); // + the flex post or a missed one (a rescued post never takes a regular post's place)
   // posts only waiting on a disconnected account never block the next one
   const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
