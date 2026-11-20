@@ -266,6 +266,12 @@ What the 📅 Promoter posts each day, and what makes it:
 - **Clipper (`/tools/clipper/`) for the band by hand:** "Look: Lo-fi camcorder" (grain, scanlines, colour fringe: the
   low-quality trend, which also hides compression), and word-by-word captions with the timestamped Whisper base model on
   WebGPU (falls back to the small model on phones without it).
+- **👂 Listener (machine listening, before a new sound or reel goes out):**
+  `python3 -m venv .venv && .venv/bin/pip install onnxruntime transformers faster-whisper librosa pyloudnorm soundfile huggingface_hub`
+  then `HF_HUB_DISABLE_XET=1 .venv/bin/python scripts/tools/listen.py bank reels` → `reports/listen.md`. It names what is
+  in every bank sound (AudioSet tagger, 527 classes) and checks it matches its name, writes down any words (Whisper), and
+  checks each reel's loudness (-16.5 to -12.5 LUFS), peaks and that song clips have their song. It caught a "crickets"
+  that was a bang and a "boing" that was a burp (replaced). A person still listens once on a phone.
 - **Toolbox for editing by hand** (free; checked 20 Nov 2026, linked on the Clipper page):
   [OpenCut](https://github.com/OpenCut-app/OpenCut) (MIT, open-source CapCut-style timeline in the browser; being rewritten,
   so use it, don't build on it) · [OpenReel](https://github.com/Augani/openreel-video) (same idea, fully in the browser).

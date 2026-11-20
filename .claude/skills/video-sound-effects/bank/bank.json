@@ -489,13 +489,13 @@
    "n": 303,
    "name": "Crickets",
    "file": "sounds/303-crickets.wav",
-   "sha256": "72474573390b4d460305cdf5b205b85145009c4fa3c03779c32d6b66683a386a",
+   "sha256": "92c0d94ab5a471a411ce541fbc826b5e2fbdb488a1b7be11503ebd5516fad522",
    "type": "meme",
-   "audibleSec": 0.57,
-   "description": "Classic \"crickets\" effect. Source: Freesound - indiana-jones-style-punch.wav by thebondman by thebondman, https://freesound.org/people/thebondman/sounds/111739/ (CC0 public domain: free for any use, no attribution, safe on every platform).",
+   "audibleSec": 1.96,
+   "description": "Classic \"crickets night\" effect. Source: Freesound - Cricket - Grillo by Lunevix by Lunevix, https://freesound.org/people/Lunevix/sounds/543965/ (CC0 public domain: free for any use, no attribution, safe on every platform). Heard by the listener as: Insect, Cricket, Fly, housefly.",
    "bestJob": "Awkward silence after a joke falls flat or a question nobody answers. Listening: PENDING.",
    "license": "CC0",
-   "source": "https://freesound.org/people/thebondman/sounds/111739/"
+   "source": "https://freesound.org/people/Lunevix/sounds/543965/"
   },
   {
    "n": 304,
@@ -528,7 +528,7 @@
    "sha256": "d1a567fac1cba9c1ad6afeb57be7c8399b8206250de07955ba69bd7992bd5f77",
    "type": "meme",
    "audibleSec": 2.84,
-   "description": "Classic \"crowd ooh\" effect. Source: Freesound - Group Ooh 2 by CHallSmith by CHallSmith, https://freesound.org/people/CHallSmith/sounds/870651/ (CC0 public domain: free for any use, no attribution, safe on every platform).",
+   "description": "Classic \"crowd ooh\" effect. Source: Freesound - Group Ooh 2 by CHallSmith by CHallSmith, https://freesound.org/people/CHallSmith/sounds/870651/ (CC0 public domain: free for any use, no attribution, safe on every platform). Heard by the listener as: Roar, Sound effect, Animal.",
    "bestJob": "A crowd going \"ooh\" at a burn, a big riff or a bold claim. Listening: PENDING.",
    "license": "CC0",
    "source": "https://freesound.org/people/CHallSmith/sounds/870651/"
@@ -549,13 +549,13 @@
    "n": 308,
    "name": "Gong",
    "file": "sounds/308-gong.wav",
-   "sha256": "8fb3d91e64a932a7d699e5ed9e0f7fcb60d9155a876c07f89aeaf4bfa93a85c5",
+   "sha256": "d8e7895449f628e1e305c2e191aae5ced5a0af119312b85b918e8add070109fd",
    "type": "meme",
-   "audibleSec": 1.62,
-   "description": "Classic \"gong hit\" effect. Source: Freesound - Very low frequency impact.wav by AudioPapkin by AudioPapkin, https://freesound.org/people/AudioPapkin/sounds/541029/ (CC0 public domain: free for any use, no attribution, safe on every platform).",
+   "audibleSec": 3.43,
+   "description": "Classic \"gong\" effect. Source: Freesound - Old Church Bell (no noise) by igroglaz by igroglaz, https://freesound.org/people/igroglaz/sounds/633208/ (CC0 public domain: free for any use, no attribution, safe on every platform). Heard by the listener as: Gong, Bell, Church bell.",
    "bestJob": "A gong hit on a title card or a dramatic pause. Listening: PENDING.",
    "license": "CC0",
-   "source": "https://freesound.org/people/AudioPapkin/sounds/541029/"
+   "source": "https://freesound.org/people/igroglaz/sounds/633208/"
   },
   {
    "n": 309,
@@ -669,13 +669,13 @@
    "n": 319,
    "name": "Boing",
    "file": "sounds/319-boing.wav",
-   "sha256": "32a59d85ac46b52ce26cefe5fc18f7fbcd30ff11d9994781f0e12f1d0a7ee187",
+   "sha256": "a5850cd25838d736e60981589224320a527abd2a3c586d3e3869ece4f35beea0",
    "type": "meme",
-   "audibleSec": 0.47,
-   "description": "Classic \"boing\" effect. Source: Freesound - Boink_v3.wav by simon.rue by simon.rue, https://freesound.org/people/simon.rue/sounds/61847/ (CC0 public domain: free for any use, no attribution, safe on every platform).",
+   "audibleSec": 0.88,
+   "description": "Classic \"boing spring\" effect. Source: Freesound - Boing 2 by magnuswaker by magnuswaker, https://freesound.org/people/magnuswaker/sounds/540790/ (CC0 public domain: free for any use, no attribution, safe on every platform). Heard by the listener as: Boing, Music, Sound effect.",
    "bestJob": "A boing on a bounce, a jump or a silly reaction. Listening: PENDING.",
    "license": "CC0",
-   "source": "https://freesound.org/people/simon.rue/sounds/61847/"
+   "source": "https://freesound.org/people/magnuswaker/sounds/540790/"
   },
   {
    "n": 320,
