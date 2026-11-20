@@ -321,6 +321,18 @@
         const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));
         row.append(ok);
       }
+      // 𝕏 / Threads share buttons: open the app with the caption filled in (free, no API): the band taps Post
+      if (it.status !== 'held' && it.text) {
+        const link = 'claude-coding.bleedingdebts316.workers.dev';
+        let xt = String(it.captions?.x || it.text).trim().replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
+        if (!xt.includes(link)) xt = `${xt}\n${link}`;
+        if (xt.length > 280) xt = `${xt.slice(0, 280 - link.length - 2).trim()}…\n${link}`;
+        const th = String(it.captions?.threads || it.text).trim().replace(/link in bio/gi, link).slice(0, 480);
+        const share = el('p', '', 'small');
+        const ax = el('a', '𝕏 Post on X'); ax.href = `https://x.com/intent/post?text=${encodeURIComponent(xt)}`; ax.target = '_blank'; ax.rel = 'noopener';
+        const at = el('a', ' · Post on Threads'); at.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(th)}`; at.target = '_blank'; at.rel = 'noopener';
+        share.append(ax, at); row.append(share);
+      }
       const del = el('button', it.status === 'proposed' || it.status === 'held' ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
       row.append(del); box.append(row);
     }
