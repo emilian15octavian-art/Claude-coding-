@@ -1546,6 +1546,47 @@ const connector = async (env) => {
 // step in, repairs what it can by itself, and turns the rest into short step-by-step cards (admin page, top).
 // Prevention list: broken accounts, failed or stuck posts, missing media, an empty queue, paused bots, storage,
 // expiring keys, the launch date. Claude reads the same cards ("fix what support found").
+// 🩺 Healer (last in every shift, no outside requests): examines every bot that reported a problem and treats it.
+// - temporary (timeout, rate limit, quota, network): the bot re-runs at the very next shift (at most 2 tries in a row);
+// - connection (expired/invalid key, not connected): left to the 🛟 Support desk's one-tap fix cards;
+// - code crash (a real bug): one repair job on the 🤖 Claude desk with the error (once per distinct error);
+// - quality (a bot below its standard 3 shifts running): a desk job to improve it.
+// It keeps a record (KV "healer") of patients and of bots healed since the last shift: shown on the admin page.
+export const diagnose = (r = {}) => {
+  const t = String(r.summary || '');
+  if (/timeout|timed out|\b429\b|rate.?limit|quota|\b50[234]\b|network|fetch failed|temporar|unavailable|try again|tools failed|econn|socket|overloaded/i.test(t)) return 'temporary';
+  if (/expired|invalid|not connected|disconnected|\bkey\b|token|permission|unauthori[sz]ed|\b40[13]\b|reconnect|missing:/i.test(t)) return 'connection';
+  if ((r.crashes ?? 0) > 0 || /typeerror|referenceerror|syntaxerror|is not a function|cannot read prop|undefined/i.test(t)) return 'code';
+  return 'quality';
+};
+const healer = async (env, results) => {
+  const before = (await env.WALL.get('healer', 'json')) ?? { patients: [] };
+  const sick = Object.entries(results).filter(([name, r]) => name !== 'healer' && r && r.ok === false);
+  const patients = [];
+  const { deskAdd } = await import('./desk.js');
+  for (const [name, r] of sick) {
+    const kind = diagnose(r);
+    let action;
+    if (kind === 'temporary') {
+      const tries = r.retries ?? 0;
+      if (tries < 2) { results[name] = { ...r, retryNow: true, retries: tries + 1 }; action = `re-runs next shift (try ${tries + 1} of 2)`; }
+      else { action = 'still failing after 2 retries: sent to the Claude desk'; await deskAdd(env, `🩺 Healer: the ${name} bot keeps failing with a temporary-looking error after 2 retries: "${String(r.summary).slice(0, 200)}". Check the cause (quota, outside service), fix and ship.`, 'healer', `healer-${name}-${new Date().toISOString().slice(0, 10)}`); }
+    } else if (kind === 'connection') action = 'needs the band: one-tap fix card on the Support desk';
+    else if (kind === 'code') { action = 'code repair job filed on the Claude desk'; await deskAdd(env, `🩺 Healer: the ${name} bot crashed: "${String(r.summary).slice(0, 240)}". Reproduce with npm run check:worker, fix at the source, add a check, ship.`, 'healer', `healer-${name}-${String(r.summary).replace(/[^a-z]/gi, '').slice(0, 40)}`); }
+    else {
+      const was = before.patients.find((p) => p.bot === name);
+      const shifts = (was?.shifts ?? 0) + 1;
+      action = shifts >= 3 ? 'below standard 3 shifts in a row: improvement job on the Claude desk' : `watching (shift ${shifts} of 3)`;
+      if (shifts === 3) await deskAdd(env, `🩺 Healer: the ${name} bot has been below its standard for 3 shifts: "${String(r.summary).slice(0, 200)}". Improve it, add a check, ship.`, 'healer', `healer-${name}-quality`);
+      patients.push({ bot: name, kind, action, shifts, summary: String(r.summary).slice(0, 140) }); continue;
+    }
+    patients.push({ bot: name, kind, action, summary: String(r.summary).slice(0, 140) });
+  }
+  const healed = before.patients.map((p) => p.bot).filter((b0) => results[b0]?.ok);
+  await env.WALL.put('healer', JSON.stringify({ at: new Date().toISOString(), patients, healed }));
+  const count = (k) => patients.filter((p) => p.kind === k).length;
+  return { ok: true, summary: patients.length ? `🩺 ${patients.length} patient(s): ${count('temporary')} retried, ${count('connection')} need a key, ${count('code')} code job(s), ${count('quality')} watched${healed.length ? `; healed since last shift: ${healed.join(', ')}` : ''}` : `🩺 All bots healthy${healed.length ? `; healed since last shift: ${healed.join(', ')}` : ''}`, patients: patients.length };
+};
 const supportDesk = async (env, results) => {
   const cards = []; const fixed = [];
   const add = (level, title, steps, link) => cards.push({ level, title, steps, ...(link ? { link } : {}) });
@@ -1637,7 +1678,7 @@ export const TEAM = [
   ['trainer', 168, 0, false], ['sentry', 24, 2, false], ['seoAuditor', 24, 3, false], ['backup', 168, 0, false],
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 4, true], ['notionReader', 24, 8, true], ['seasonPlanner', 168, 3, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
-  ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
+  ['healer', 8, 0, false], ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
   ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
 ];
 
@@ -1661,7 +1702,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), trendScout: () => trendScout(env), notionReader: () => notionReader(env), seasonPlanner: () => seasonPlanner(env, health), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
-    playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
+    healer: () => healer(env, results), playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
@@ -1679,16 +1720,17 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     const last = r?.date ? Date.parse(r.date) : 0;
     const rest = restHours(name, base, ext);
     const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
-    const due = !paused && (force || name === 'courier' || now - last >= (rest - 0.5) * 36e5); // the Courier publishes at every wake-up (posting slots); others rest; half an hour of slack so 8-hour bots never skip
+    const due = !paused && (force || name === 'courier' || r?.retryNow || now - last >= (rest - 0.5) * 36e5); // retryNow: the 🩺 Healer asked for a re-run // the Courier publishes at every wake-up (posting slots); others rest; half an hour of slack so 8-hour bots never skip
     return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
   }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || ((y.name === 'connector') - (x.name === 'connector')) || ((y.name === 'supportDesk') - (x.name === 'supportDesk')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
+  queue.sort((x, y) => (x.name === 'healer') - (y.name === 'healer')); // the Healer goes last: it examines this shift's results
   for (const { name, cost, rest } of queue) {
     if (spent + cost > BUDGET) continue; // over budget: this bot waits for the next shift
     spent += cost;
     const prev = results[name] ?? {};
     try {
       const res = await jobs[name]();
-      results[name] = { date: new Date().toISOString(), ...res, crashes: 0, calm: res.ok ? (prev.calm ?? 0) + 1 : 0, rest };
+      results[name] = { date: new Date().toISOString(), ...res, crashes: 0, calm: res.ok ? (prev.calm ?? 0) + 1 : 0, rest, ...(res.ok ? {} : { retries: prev.retries ?? 0 }) };
     } catch (e) {
       const crashes = (prev.crashes ?? 0) + 1;
       results[name] = {

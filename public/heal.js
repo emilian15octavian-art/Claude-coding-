@@ -45,8 +45,12 @@
   addEventListener('unhandledrejection', (e) => {
     const m = String(e.reason?.message || e.reason || 'promise rejected');
     if (/dynamically imported module|Loading chunk|Importing a module script failed/i.test(m)) return healReload(m);
+    // the browser skips the page-change animation on quick taps or hidden tabs: harmless, not a crash
+    if (e.reason?.name === 'AbortError' && /transition was skipped/i.test(m)) { e.preventDefault(); return; }
     report('rejection', m);
   });
+  // page-change animation (CSS @view-transition): handle its promises so a skipped animation is never an error
+  for (const ev of ['pagereveal', 'pageswap']) addEventListener(ev, (e) => { const vt = e.viewTransition; if (vt) for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch?.(() => {}); });
 
   // 3. stuck game controls the stabiliser had to free (games page)
   addEventListener('pagehide', () => { const s = window.__stab; if (s?.stuck > 0) report('input-stuck', `freed ${s.stuck} stuck control(s)`, { n: s.stuck }); });

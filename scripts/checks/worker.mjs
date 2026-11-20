@@ -727,6 +727,22 @@ await t('composio autopilot', async () => {
     const whys = ['whyjob', 'whyfree', 'whylabel'].map((theme) => ({ theme, says: 'q / a / b / c', variants: [[`/slides/${theme}-1-1.jpg`]] })).concat([{ theme: 'faith', says: 'x', variants: [[]] }]);
     const mon = new Date(Date.UTC(2026, 10, 23)), wed2 = new Date(Date.UTC(2026, 10, 25)), mon2 = new Date(Date.UTC(2026, 10, 30));
     ok(pickWhy(whys, mon, 2, 'carousel')?.theme === 'whyjob' && pickWhy(whys, wed2, 2, 'carousel')?.theme === 'whyfree' && pickWhy(whys, mon2, 2, 'carousel')?.theme === 'whylabel' && pickWhy(whys, mon, 3, 'carousel') === null && pickWhy(whys, new Date(Date.UTC(2026, 10, 24)), 2, 'carousel') === null, 'THE WHYS do not post Monday/Wednesday 18:30 in order');
+    // 🩺 Healer: diagnosis and treatment
+    {
+      const { diagnose } = await import(path.join(root, 'worker/bots.js'));
+      ok(diagnose({ summary: 'Error: Composio Connect: quota exceeded' }) === 'temporary' && diagnose({ summary: 'Facebook key expired or invalid' }) === 'connection'
+        && diagnose({ summary: "Error: Cannot read properties of undefined (reading 'x')", crashes: 1 }) === 'code' && diagnose({ summary: 'Mr. D.O.M. quality 50% today' }) === 'quality', 'The Healer misdiagnoses bot problems');
+    }
+    // 🩹 retest fixes: a skipped page-change animation is not reported as a crash; Mr. D.O.M.'s FAQ answers guide too
+    {
+      const healJs = fs.readFileSync(path.join(root, 'public/heal.js'), 'utf8');
+      ok(/pagereveal/.test(healJs) && /transition was skipped/i.test(healJs), 'heal.js reports skipped page animations as crashes');
+      const { domChat } = await import(path.join(root, 'worker/index.js'));
+      const de = await (await domChat(new Request('https://claude-coding.bleedingdebts316.workers.dev/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'de', messages: [{ role: 'user', content: 'Wo kann ich euch hören?' }] }) }), { ...env(), AI: undefined })).json();
+      ok(/\/[a-z]{2}\//.test(de.reply || '') || /ko-fi|soundcloud|youtube/i.test(de.reply || ''), `Mr. D.O.M.'s answer without AI does not guide anywhere (${String(de.reply).slice(0, 80)})`); // the D.O.M. Lab's own rule
+      const { withGuide } = await import(path.join(root, 'worker/index.js'));
+      ok(/\/de\/musik\//.test(withGuide('Hier ist unsere Musik.', 'Wo kann ich euch hören?', 'de')), 'Mr. D.O.M. does not add the music page to a German "where can I listen" answer');
+    }
     // 📈 4-6 posts a day from real results
     const kinds = (o) => ({ posts: 20, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
     ok(weekVolume({ posts: 3, kinds: {} }).posts === 5 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).posts === 6 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).flex === 'reel'

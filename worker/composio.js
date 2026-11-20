@@ -23,7 +23,13 @@ const mcp = async (env, name, args) => {
   if (msg.error) throw new Error(`Composio Connect: ${String(msg.error.message || msg.error).slice(0, 160)}`);
   const text = msg.result?.content?.find?.((c) => c.type === 'text')?.text ?? '';
   let out; try { out = JSON.parse(text); } catch { out = { successful: !msg.result?.isError, data: text }; }
-  if (msg.result?.isError || out.successful === false) throw new Error(`Composio Connect: ${String(out.error || text).slice(0, 160)}`);
+  if (msg.result?.isError || out.successful === false) {
+    // multi-execute wraps each tool's own error: surface it (e.g. "quota exceeded", "not connected") so the Doctor can
+    // tell a passing hiccup from a real break
+    const inner = out.data?.results?.find?.((x) => x?.error || x?.response?.error);
+    const why = inner ? (inner.error || inner.response?.error) : (out.error || text);
+    throw new Error(`Composio Connect: ${String(typeof why === 'string' ? why : JSON.stringify(why)).slice(0, 160)}`);
+  }
   return out.data ?? out;
 };
 export const COMPOSIO_PLATFORMS = { instagram: 'instagram', facebook: 'facebook', threads: 'threads', x: 'twitter' };

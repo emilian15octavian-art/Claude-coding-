@@ -23,9 +23,11 @@ items.forEach((p) => {
   g.photos.push(p);
 });
 const indexOf = new Map(items.map((p, i) => [p.id, i]));
-const schema = items.map((p) => ({
+// Search-engine data for the photos: the first 20 (enough for Google's image metadata; the page stays under the
+// phone weight budget), with the fields Google needs (contentUrl + creator/creditText).
+const schema = items.slice(0, 20).map((p) => ({
   '@type': 'ImageObject', contentUrl: `${site}${p.full}`, caption: p.alt,
-  creator: p.data.photographer === 'Bleeding Debts 316' ? { '@id': `${site}/#band` } : { '@type': 'Person', name: p.data.photographer }, creditText: p.data.photographer, copyrightNotice: p.data.photographer,
+  creator: p.data.photographer === 'Bleeding Debts 316' ? { '@id': `${site}/#band` } : { '@type': 'Person', name: p.data.photographer }, creditText: p.data.photographer,
 }));
 ---
 <Base lang={lang} pageKey="gallery" pageType="CollectionPage" schema={schema}>

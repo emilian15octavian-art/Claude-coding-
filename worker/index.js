@@ -127,7 +127,8 @@ export const domChat = async (request, env) => {
   // One question every 3 seconds per visitor keeps the free AI allowance for everyone
   if (await limited(env, request, 'dom', 3)) return json({ reply: '🐒 Easy, tiger! Give the monkey 3 seconds to peel his banana, then ask again.', source: 'faq', unknown: false }, 429);
 
-  if (!env.AI) { const reply = fallback(last.content, lang); if (unknownDefault(reply)) await logUnknown(env, last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(reply), aiError: 'no AI binding' }); }
+  // (FAQ answers guide to a page too)
+  if (!env.AI) { const faq = fallback(last.content, lang), reply = withGuide(faq, last.content, lang); if (unknownDefault(faq)) await logUnknown(env, last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(faq), aiError: 'no AI binding' }); }
   let facts = '';
   for (const file of [`/dom/${lang}.txt`, '/llms.txt']) {
     try {
@@ -182,8 +183,9 @@ export const domChat = async (request, env) => {
     }
   }
   console.log('Mr. D.O.M. AI failed', errors);
-  const reply = fallback(last.content, lang);
-  return json({ reply, source: 'faq', unknown: unknownDefault(reply), aiError: errors.join(' | ') });
+  const faq = fallback(last.content, lang);
+  const reply = withGuide(faq, last.content, lang); // the AI was busy: the FAQ answer still points to the right page
+  return json({ reply, source: 'faq', unknown: unknownDefault(faq), aiError: errors.join(' | ') });
 };
 
 // Links page address in each language (must match src/i18n/routes.ts; checked by scripts/checks/links.mjs).
