@@ -126,6 +126,31 @@ export const findDuplicate = (item, list, igRecent = []) => {
   }
   return hits;
 };
+// ✍️ Editor gate (the band: "verify posts yourself, always"): before a post goes out, it must not invent band facts,
+// misquote a verse, carry a wrong countdown, promise video on a photo, or use off-brand hashtags. A post that fails is
+// HELD (status 'held', reasons listed in the Studio) for the band to fix or approve, never posted as it is.
+// `approved: true` on an item (the band OK'd it in the Studio) skips the gate.
+export const LAUNCH = Date.UTC(2026, 11, 10);
+const INVENTED = [
+  [/\b(carpenter|electrician|plumber|mechanic|car repair|repair shop|fix(es|ing)? cars|accountant|nurse|teacher|programmer|truck driver|warehouse)\b/i, 'invents a day job for a band member'],
+  [/\b(mr\.? d\.?i\.?p\.?|rush) and i\b/i, 'speaks as one band member ("… and I"): the band speaks as "we"'],
+  [/church services?|our (tour|label|manager|record deal|album sales|million|grammy)/i, 'states something the band never said (church services, tour, label, sales…)'],
+  [/latest blog post|new blog post/i, 'points to a blog post that may not exist'],
+  [/#(thedebtcollectors|debtcollectors|bleedingdebts)\b/i, 'off-brand hashtag (use #bleedingdebts316)'],
+  [/spotify/i, 'mentions Spotify (band rule: no Spotify)'],
+];
+export const editorCheck = (item, now = Date.now()) => {
+  if (item.approved) return [];
+  const t = [item.text, ...Object.values(item.captions ?? {})].filter(Boolean).join('\n');
+  const issues = INVENTED.filter(([re]) => re.test(t)).map(([, why]) => why);
+  if (/matthew 11:28/i.test(t) && /all who are weary/i.test(t)) issues.push('misquotes Matthew 11:28 (NIV: "all you who are weary")');
+  if (/(watch|wait) (till|until|to) the end/i.test(t) && item.media?.type !== 'video') issues.push('says "watch till the end" but the post is not a video');
+  // countdowns must match the real days left to the 10 December launch on the day it goes out
+  const day = Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate());
+  const left = Math.round((LAUNCH - day) / 864e5);
+  for (const m of t.matchAll(/\(?(\d{1,3}) days?\)?(?= until| to go| left|\))/gi)) if (+m[1] !== left && left >= 0) { issues.push(`countdown says ${m[1]} days but ${left} are left`); break; }
+  return [...new Set(issues)];
+};
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -160,6 +185,16 @@ export const courier = async (env) => {
     dupes += hits.length;
     if (x.platforms.every((p) => x.results[p]?.ok || x.results[p]?.skipped)) x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'skipped';
   }
+  // Editor gate + no late posts: anything more than a day late that never went out is dropped (its moment passed);
+  // posts that fail the editor are held for the band.
+  let held = 0;
+  for (const x of list) {
+    if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
+    const reached = x.platforms.some((p) => x.results?.[p]?.ok);
+    if (!reached && x.by !== 'promoter' && Date.now() - Date.parse(x.when) > 24 * 36e5) { x.results ??= {}; for (const p of x.platforms) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: 'More than a day late: not posted (its moment passed)' }; x.status = 'skipped'; x.stale = true; continue; }
+    const issues = reached ? [] : editorCheck(x);
+    if (issues.length) { x.status = 'held'; x.held = { issues, at: new Date().toISOString() }; held++; }
+  }
   // Retries never starve fresh posts: a post more than a day late that already went out somewhere (or keeps failing)
   // is closed with what it reached; never-tried posts go before retries (old retries were eating every wake-up).
   for (const x of list) {
@@ -176,8 +211,9 @@ export const courier = async (env) => {
     // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
     .filter((x, k, all) => k === 0 || (x.by === 'promoter' && x.slot === 5 && all[0].slot !== 5)).slice(0, 2);
   // posts only waiting on a disconnected account never block the next one
-  const dupNote = dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : '';
-  if (!due.length) { if (dupes) await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
+  const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
+  // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
+  if (!due.length) { await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
   let fails = 0;
   for (const item of due) {
     item.results ??= {};

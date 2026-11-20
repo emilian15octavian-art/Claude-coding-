@@ -457,6 +457,24 @@ await t('studio', async () => {
       const st = Object.fromEntries((await e4.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
       ok(st.old === 'published' && st.fresh === 'published' && st.retry === 'queued', `Old retries still block fresh posts (${JSON.stringify(st)})`);
     }
+    // ✍️ editor gate: invented facts, misquoted verse, wrong countdown, "watch till the end" on a photo are held
+    {
+      const { editorCheck } = await import(path.join(root, 'worker/meta.js'));
+      const nov20 = Date.UTC(2026, 10, 20, 12);
+      const bad = (text, media = { type: 'image' }) => editorCheck({ text, media }, nov20);
+      ok(bad('Mr. D.I.P. runs a car repair shop, RUSH is an electrician').length && bad('Mr. D.I.P. and I write after work').length && bad('Matthew 11:28 - "Come to me, all who are weary"').length
+        && bad('Watch till the end for the last line.').length && bad('33 days until our heavy sounds take over').length && bad('#debtcollectors').length, 'The editor misses invented facts, a misquote, a wrong countdown or a bad hashtag');
+      ok(!bad('Our own app launches 10 December (20 days). Link in bio. #bleedingdebts316').length && !bad('Watch till the end.', { type: 'video' }).length && !editorCheck({ text: 'Mr. D.I.P. runs a car repair shop', approved: true }, nov20).length, 'The editor holds a correct post (or ignores the band\'s approval)');
+      const e5 = env(); e5.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e5.BSKY_APP_PASSWORD = 'app-pass';
+      const past = new Date(Date.now() - 6e4).toISOString(), old = new Date(Date.now() - 50 * 36e5).toISOString();
+      await e5.WALL.put('studio', JSON.stringify([
+        { id: 'inv', by: 'studio', text: 'RUSH fixes cars by day and writes riffs by night', platforms: ['bluesky'], when: past, status: 'queued', results: {} },
+        { id: 'late', by: 'showrunner', text: 'A post whose moment passed two days ago', platforms: ['bluesky'], when: old, status: 'queued', results: {} },
+      ]));
+      await courier(e5);
+      const st5 = Object.fromEntries((await e5.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
+      ok(st5.inv === 'held' && st5.late === 'skipped', `The Courier posts invented facts or a two-day-late post (${JSON.stringify(st5)})`);
+    }
     const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
     ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
     const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };

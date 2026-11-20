@@ -418,9 +418,10 @@ export const fans = async (request, env, pathname) => {
       if (body.remove) { list = list.filter((x) => x.id !== body.remove); await env.WALL.put('studio', JSON.stringify(list)); }
       if (typeof body.autopilot === 'boolean') await env.WALL.put('autopilot', JSON.stringify({ on: body.autopilot, at: new Date().toISOString() }));
       if (body.approve) {
-        const item = list.find((x) => x.id === body.approve && x.status === 'proposed');
+        const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
         if (item) {
           if (typeof body.text === 'string' && body.text.trim()) item.text = body.text.trim().slice(0, 2200);
+          if (item.status === 'held') { item.approved = true; delete item.held; if (Date.parse(item.when) < Date.now()) item.when = new Date().toISOString(); } // the band checked it: the editor lets it through
           item.status = 'queued';
           if (item.platforms.includes('facebook') && env.META_PAGE_TOKEN && Date.parse(item.when) - Date.now() > 720000) {
             try {

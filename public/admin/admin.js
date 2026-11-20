@@ -301,14 +301,15 @@
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
       const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord', x: 'X' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
-      row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
+      row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·', held: '✋ Held by the editor ·', skipped: '⏭️' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
-      if (it.status === 'proposed') {
+      if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
+      if (it.status === 'proposed' || it.status === 'held') {
         const ta = el('textarea'); ta.value = it.text; ta.rows = 5; row.append(ta);
-        const ok = el('button', '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));
+        const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));
         row.append(ok);
       }
-      const del = el('button', it.status === 'proposed' ? 'Delete proposal' : 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
+      const del = el('button', it.status === 'proposed' || it.status === 'held' ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
       row.append(del); box.append(row);
     }
     return d;
