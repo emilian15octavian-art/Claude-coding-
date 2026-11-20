@@ -46,6 +46,24 @@ if (!a[a.indexOf('-filter_complex') + 1]?.endsWith('[vout]')) r.error('argsFor(n
   else if (ff.status !== 0) r.error(`argsFor(lofi): ffmpeg rejects the lo-fi graph (${String(ff.stderr).trim().split('\n').pop()})`);
 }
 
+// 2c) clip count, repeated choruses and lyrics (the band: "asked for 10, got 6, and 2 were the same")
+{
+  const seg = (f, n) => Array.from({ length: n }, (_, i) => f(i));
+  const chorus = seg((i) => 0.8 + 0.2 * Math.sin(i / 3), 80), verse = seg((i) => 0.3 + 0.1 * Math.sin(i / 7) + ((i * 37) % 11) / 40, 80);
+  const env = new Float32Array([...verse, ...chorus, ...verse.map((v) => v * 1.1), ...chorus, ...verse.map((v) => v * 0.9), ...chorus, ...seg((i) => 0.5 + ((i * 13) % 7) / 20, 80)]);
+  const dur = env.length * 0.25;
+  const ten = B.scoreMoments(env, 0.25, dur, 15, 10);
+  if (ten.length !== 10) r.error(`scoreMoments: asked for 10 clips, got ${ten.length}`);
+  if (new Set(ten.map((m) => m.start)).size !== ten.length) r.error('scoreMoments: two clips start at the same time');
+  const six = B.scoreMoments(env, 0.25, dur, 15, 6).filter((m) => !m.repeat);
+  const chorusStarts = six.filter((m) => [20, 60, 100].some((c) => Math.abs(m.start - c) < 1.5)).length;
+  if (chorusStarts > 1) r.error(`scoreMoments: the same chorus was picked ${chorusStarts} times (repeats are not detected)`);
+  const heard = [{ text: 'got', start: 0, end: 0.3 }, { text: 'you', start: 0.3, end: 0.5 }, { text: 'in', start: 0.5, end: 0.6 }, { text: 'my', start: 0.6, end: 0.8 }, { text: 'sight', start: 0.8, end: 1.2 }, { text: 'your', start: 1.5, end: 1.7 }, { text: 'a', start: 1.7, end: 1.8 }, { text: 'blind', start: 1.8, end: 2 }, { text: 'man', start: 2, end: 2.4 }];
+  const phr = B.phrases(B.alignLyrics(heard, "Got you in my sight\nYou're a blind man"), { maxWords: 5, maxChars: 30 }).map((p) => p.words.map((w) => w.text).join(' '));
+  if (phr.join(' | ') !== "Got you in my sight | You're a blind man") r.error(`alignLyrics/phrases: lyric captions are wrong (${phr.join(' | ')})`);
+  if (B.alignLyrics(heard, '').length !== heard.length) r.error('alignLyrics: without lyrics the heard words must stay');
+}
+
 // 3) overlays + punch (hook + 3 captions)
 const ov = [
   { from: 0, to: 20, x: '(main_w-overlay_w)/2', y: 'main_h*0.10' },

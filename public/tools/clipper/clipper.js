@@ -44,7 +44,7 @@
   function captionCanvas(words, active, S, W) {
     const size = Math.round(W * S.size), pad = Math.round(size * 0.45), lineH = Math.round(size * 1.22), maxW = W - pad * 2;
     const c = document.createElement('canvas'); let g = c.getContext('2d'); g.font = FONT(size);
-    const toks = words.map((w) => (S.upper ? w.toUpperCase() : w));
+    const toks = words.map((w) => String(w).trim()).filter(Boolean).map((w) => (S.upper ? w.toUpperCase() : w));
     const sp = g.measureText(' ').width;
     const lines = []; let cur = [], cw = 0;
     toks.forEach((t, i) => { const w = g.measureText(t).width; if (cur.length && cw + sp + w > maxW) { lines.push({ items: cur, w: cw }); cur = []; cw = 0; } cw += (cur.length ? sp : 0) + w; cur.push({ t, i, w }); });
@@ -52,7 +52,10 @@
     c.width = W; c.height = lines.length * lineH + pad * 2;
     g = c.getContext('2d'); g.font = FONT(size); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     lines.forEach((ln, li) => {
-      const y = pad + li * lineH + lineH / 2; let x = (W - ln.w) / 2;
+      // centre on the visible ink (the measured advance width includes side bearings and stray spaces/punctuation)
+      const m = g.measureText(ln.items.map((it) => it.t).join(' '));
+      const inkL = Number.isFinite(m.actualBoundingBoxLeft) ? m.actualBoundingBoxLeft : 0, inkR = Number.isFinite(m.actualBoundingBoxRight) ? m.actualBoundingBoxRight : ln.w;
+      const y = pad + li * lineH + lineH / 2; let x = (W - (inkL + inkR)) / 2 + inkL;
       if (S.band) { g.fillStyle = 'rgba(0,0,0,0.6)'; rr(g, x - pad * 0.6, y - lineH / 2 + 3, ln.w + pad * 1.2, lineH - 6, size * 0.25); }
       for (const it of ln.items) {
         const on = it.i === active;
@@ -157,6 +160,10 @@
     finally { btn.disabled = false; btn.textContent = 'Find the moments'; }
   }
   $('analyze').addEventListener('click', analyze);
+  // language: remember the band's choice (default English: the songs are in English; "Detect" guesses per chunk and
+  // often guesses wrong on sung or screamed vocals)
+  try { const saved = localStorage.getItem('clipper-lang'); $('caplang').value = saved || 'en'; } catch { $('caplang').value = 'en'; }
+  $('caplang').addEventListener('change', () => { try { localStorage.setItem('clipper-lang', $('caplang').value); } catch { /* private mode */ } });
 
   const pct = (score) => (score == null ? null : Math.round(40 + 59 * Math.min(1, score)));
   let stopAt = null;
@@ -169,7 +176,7 @@
       cb.addEventListener('change', () => { m.on = cb.checked; row.classList.toggle('off', !m.on); count(); });
       const ring = el('div', 'ring'); const p = pct(m.score); ring.style.setProperty('--p', p ?? 0); ring.append(el('span', '', p == null ? '–' : String(p)));
       const info = el('div', 'info');
-      const t = el('div', 't', `${fmt(m.start)} – ${fmt(m.start + m.len)} · ${Math.round(m.len)}s`);
+      const t = el('div', 't', `${fmt(m.start)} – ${fmt(m.start + m.len)} · ${Math.round(m.len)}s${m.repeat ? ' · 🔁 repeat of another section' : ''}`);
       info.append(t);
       if (m.parts) {
         const meters = el('div', 'meters');
@@ -219,15 +226,17 @@
       try { await f.deleteFile('a.wav'); } catch {}
     }
     const lang = $('caplang').value === 'auto' ? null : $('caplang').value;
+    const lyrics = ($('lyrics')?.value || '').trim();
+    const fit = (ws) => (lyrics ? B.alignLyrics(ws, lyrics) : ws); // real lyrics, the model's timing
     const junk = (t) => /^\s*[\[(♪].*[\])♪]\s*$/.test(t) || !t.trim(); // [Music], (applause), ♪
     try {
       const tr = await transcriber(pcm, { return_timestamps: 'word', chunk_length_s: 30, language: lang });
       const ws = (tr.chunks || []).filter((c) => !junk(c.text || '')).map((c) => ({ text: c.text.trim(), start: +c.timestamp[0] || 0, end: +(c.timestamp[1] ?? (+c.timestamp[0] + 0.3)) }));
-      if (ws.length) return ws;
+      if (ws.length) return fit(ws);
     } catch { /* this model build has no word timing: fall through */ }
     const tr = await transcriber(pcm, { return_timestamps: true, chunk_length_s: 30, language: lang });
     const chunks = (tr.chunks && tr.chunks.length ? tr.chunks : [{ timestamp: [0, m.len], text: tr.text || '' }]).filter((c) => !junk(c.text || ''));
-    return B.spreadWords(chunks.map((c) => ({ text: c.text, start: +c.timestamp[0] || 0, end: +(c.timestamp[1] ?? m.len) })));
+    return fit(B.spreadWords(chunks.map((c) => ({ text: c.text, start: +c.timestamp[0] || 0, end: +(c.timestamp[1] ?? m.len) }))));
   }
 
   // ---------- 3. ffmpeg ----------
