@@ -426,6 +426,15 @@ await t('studio', async () => {
     await courier(e);
     const bs = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'bluesky');
     ok(bs?.results?.bluesky?.id?.startsWith('at://'), 'The Courier does not publish to Bluesky');
+    // 🔁 Duplicate guard: the same text queued again (e.g. also scheduled elsewhere) is skipped, not posted twice
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'NEW SONG out now!! link in bio 🤘', platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    const dc = await courier(e);
+    const dup = (await e.WALL.get('studio', 'json')).filter((x) => x.platforms[0] === 'bluesky').at(-1);
+    ok(dup?.status === 'skipped' && dup.duplicate?.of && !dup.results?.bluesky?.ok && /duplicate/.test(dc.summary), `The Courier posts a duplicate (${dc.summary})`);
+    const { samePost, findDuplicate } = await import(path.join(root, 'worker/meta.js'));
+    ok(samePost('Bands are stronger together.\nWe met at a show. #metal', 'bands are STRONGER together!! 🤘\nother text') && !samePost('Episode 1: The Riff After the Shift. Ten hours.\nnew episode every friday', 'Episode 2: Vocals at Midnight. Neighbours asleep.\nnew episode every friday'), 'The duplicate matcher is wrong');
+    const q = { id: 'q', text: 'Bands are stronger together. Tag the band you love.', platforms: ['instagram'], results: {} };
+    ok(findDuplicate(q, [], [{ id: '1', caption: 'Bands are stronger together. Tag the band you love. #metal', permalink: 'https://www.instagram.com/p/x/', at: new Date().toISOString() }])?.where === 'instagram' && findDuplicate({ ...q, allowRepeat: true }, [], [{ id: '1', caption: q.text, at: new Date().toISOString() }]) === null, 'The duplicate guard misses a caption already on Instagram');
     // Threads: photo post through the Courier, token kept fresh in KV
     e.THREADS_TOKEN = 'threads-token';
     ok((await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json()).threads?.username === 'd.i.p.8one.official', 'The Threads connection check is broken');
@@ -632,12 +641,14 @@ await t('composio autopilot', async () => {
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
-    const { postGuard, PROMO_SLOTS, scorePost } = await import(path.join(root, 'worker/bots.js'));
+    const { postGuard, PROMO_SLOTS, scorePost, pickComic } = await import(path.join(root, 'worker/bots.js'));
     ok(postGuard('Listen to the new song on https://open.spotify.com/track/x now, friends!') === null, 'The post guard lets a Spotify link through');
     ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
     ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
     ok(postGuard('We are so excited to announce our new journey of a lifetime, friends!') === null, 'The post guard lets the polished AI-marketing voice through');
     ok(scorePost({ reach: 200, likes: 20, comments: 4, saved: 2, shares: 1 }) === 18.5, 'The Learner scores posts wrongly');
+    const eps = [1, 2, 3].map((k) => ({ n: k, title: `T${k}`, logline: 'x', peek: [`/comics/ep${k}-0.jpg`] }));
+    ok(pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 2, 'carousel')?.n === 1 && pickComic(eps, new Date(Date.UTC(2026, 10, 27)), 2, 'carousel')?.n === 2 && pickComic(eps, new Date(Date.UTC(2026, 10, 21)), 2, 'carousel') === null && pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 3, 'carousel') === null, 'The comic sneak peek is not on Friday 18:30 or does not advance one episode a week');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
@@ -678,7 +689,7 @@ await t('composio autopilot', async () => {
     ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt), `The X post is too long or has no site link (${xt.length})`);
     ok(calls.every((x) => x.connected_account_id?.startsWith('ca_')), 'Composio calls do not name the connected account');
     // a carousel goes out as ONE Instagram carousel container with every slide, then publish
-    list = (await e.WALL.get('studio', 'json')); const car = list.find((x) => x.kind === 'carousel' && x.status === 'queued'); car.when = new Date(Date.now() - 6e4).toISOString();
+    list = (await e.WALL.get('studio', 'json')); const car = list.find((x) => x.kind === 'carousel' && x.status === 'queued'); car.when = new Date(Date.now() - 6e4).toISOString(); delete car.slot; // due now at any hour (the Courier re-snaps slotted posts to their evening slot)
     await e.WALL.put('studio', JSON.stringify(list)); calls.length = 0;
     await courier(e);
     const cc = calls.find((x) => x.slug === 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER');
@@ -731,6 +742,12 @@ await t('composio autopilot', async () => {
     ok(seen2.includes('METHOD UNDER TEST'), 'The Promoter does not tell the writer which content method is being tested');
     ok(learned.methods && Object.keys(learned.methods).length >= 1, 'The Learner does not score content methods');
     e.AI = realAI3;
+    // the Connection doctor checks Composio and does not raise false alarms from the old Meta key
+    e.META_PAGE_TOKEN = 'expired-old-key';
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, connector: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    let cd = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(cd.results.connector?.ok === true && cd.results.connector.report?.instagram?.who === 'via Composio' && !cd.results.connector.report?.facebook?.error, `The Connection doctor raises a false alarm when Composio covers Facebook/Instagram (${cd.results.connector?.summary})`);
+    delete e.META_PAGE_TOKEN;
     // admin panel: status, switch off, remove one post
     let res = await F(e, '/api/fans/admin/promo', 'POST', '{}', admin); let d = await res.json();
     ok(d.on === true && d.composio.key && d.composio.platforms.every((p) => p.connected) && d.next.length >= 3 && d.learn?.posts === 2, `The autopilot panel does not show the connections and the schedule (${JSON.stringify(d).slice(0, 200)})`);

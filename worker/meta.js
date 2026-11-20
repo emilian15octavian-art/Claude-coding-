@@ -80,6 +80,35 @@ const crossPages = async (env, item) => {
     catch (e) { item.pages[pg.id] = { ok: false, name: pg.name, error: String(e?.message || e).slice(0, 120) }; }
   }
 };
+// 🔁 Duplicate guard: the same text must never go out twice (20 Nov 2026: a post Metricool published at 10:31 was also
+// waiting in the hive queue). Two texts are "the same post" when their opening line matches or most of their words do,
+// ignoring links, hashtags, mentions, emoji and punctuation. Checked against the last 30 days of Studio posts and the
+// account's latest Instagram captions, before anything is published. `allowRepeat: true` on an item opts out.
+export const normPost = (t) => String(t || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+const opening = (t) => normPost(String(t || '').trim().split(/\n/)[0]);
+const words = (t) => new Set(normPost(t).split(' ').filter((w) => w.length > 2));
+export const samePost = (a, b) => {
+  const oa = opening(a), ob = opening(b);
+  if (oa.length >= 20 && oa === ob) return true;
+  const A = words(a), B = words(b);
+  if (A.size < 6 || B.size < 6) return false;
+  let both = 0; for (const w of A) if (B.has(w)) both++;
+  return both / (A.size + B.size - both) >= 0.75;
+};
+const texts = (x) => [x.text, ...Object.values(x.captions ?? {})].filter(Boolean);
+export const findDuplicate = (item, list, igRecent = []) => {
+  if (item.allowRepeat || item.platforms.some((p) => item.results?.[p]?.ok)) return null; // already partly out: it is the original
+  const since = Date.now() - 30 * 864e5;
+  const mine = texts(item);
+  for (const x of list) {
+    if (x === item || x.id === item.id || !x.platforms?.some((p) => x.results?.[p]?.ok)) continue;
+    const at = Math.max(...Object.values(x.results ?? {}).map((r) => Date.parse(r?.at) || 0));
+    if (at < since) continue;
+    if (texts(x).some((t) => mine.some((m) => samePost(m, t)))) return { of: x.id, where: 'studio' };
+  }
+  for (const m of igRecent) if ((Date.parse(m.at) || Date.now()) >= since && mine.some((t) => samePost(t, m.caption))) return { of: m.permalink || m.id, where: 'instagram' };
+  return null;
+};
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -99,9 +128,20 @@ export const courier = async (env) => {
   const { PROMO_SLOTS } = await import('./bots.js');
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
+  // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
+  // items can never both go out (the first one published becomes history for the second).
+  let igRecent = [];
+  if (viaComposio.has('instagram')) { try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
+  let dupes = 0;
+  for (const x of list) {
+    if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
+    const d = findDuplicate(x, list, igRecent);
+    if (d) { x.status = 'skipped'; x.duplicate = { ...d, at: new Date().toISOString() }; dupes++; }
+  }
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     .sort((a, b) => blocked(a) - blocked(b)).slice(0, 1); // posts only waiting on a disconnected account never block the next one
-  if (!due.length) return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)` };
+  const dupNote = dupes ? `; skipped ${dupes} duplicate(s)` : '';
+  if (!due.length) { if (dupes) await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
   let fails = 0;
   for (const item of due) {
     item.results ??= {};
@@ -132,7 +172,7 @@ export const courier = async (env) => {
     item.status = allDone ? 'published' : gaveUp ? 'failed' : 'queued';
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: !fails, summary: fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.length} Studio post(s)` };
+  return { ok: !fails, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.length} Studio post(s)`) + dupNote };
 };
 
 // 🔑 Keys box helper (worker/keys.js): only this file talks to Meta

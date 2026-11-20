@@ -108,3 +108,10 @@ Save a receipt with every version:
 - Joins at 3x motion or more get frames back to 2x or less. No dissolves.
 - Scan and repair mic dropouts on the source before cutting.
 - Never speed up or synthesize the voice. Never upload footage.
+
+## Bleeding Debts 316 addition: fast first pass for long videos (optional)
+Not part of the original skill. For a long rehearsal, gig or vlog, two open-source tools make a quick rough cut before the careful work above:
+- **auto-editor** (`pip install auto-editor`): removes silent / low-motion stretches; `auto-editor long.mp4 --margin 0.2s --export clip-sequence` writes one file per kept part.
+- **PySceneDetect** (`pip install scenedetect`, BSD-3): `scenedetect -i long.mp4 detect-adaptive split-video` splits at shot changes.
+Then pick the best 15-60 s moments, and continue with Step 1 of this skill on each one. Check timestamps after each tool; never upload footage.
+

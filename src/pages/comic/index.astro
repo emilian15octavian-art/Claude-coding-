@@ -1,0 +1,55 @@
+---
+/**
+ * /comic/: "Bleeding Debts 316: The Struggle", the weekly photo-comic (episodes in src/lib/comics.ts, panels rendered by
+ * src/pages/comics/[panel].jpg.ts). Full episodes live here; socials get a Friday sneak peek that links back.
+ */
+import { EPISODES, SERIES } from '../../lib/comics';
+const eps = [...EPISODES].reverse();
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="A weekly photo-comic about two guys with day jobs making metal: writing, recording, mixing, filming, arguing. Starring Mr. D.I.P., the mysterious RUSH and Mr. D.O.M.">
+<title>The Struggle: a weekly comic · Bleeding Debts 316</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="The Struggle: a weekly comic by Bleeding Debts 316">
+<meta property="og:image" content={`https://claude-coding.bleedingdebts316.workers.dev/comics/ep${eps[0].n}-0.jpg`}>
+<script is:inline src="/heal.js"></script>
+</head>
+<body>
+<main class="comic">
+  <p class="back"><a href="/en/">← Bleeding Debts 316</a></p>
+  <h1>{SERIES}</h1>
+  <p class="lead">A weekly photo-comic about what it takes two guys with day jobs to make metal. Starring Mr. D.I.P., the mysterious RUSH and Mr. D.O.M. A new episode every Friday.</p>
+  <ul class="eps">
+    {eps.map((e) => (
+      <li>
+        <a href={`/comic/ep-${e.n}/`}>
+          <img src={`/comics/ep${e.n}-0.jpg`} width="540" height="675" loading="lazy" decoding="async" alt={`Cover of episode ${e.n}: ${e.title}`}>
+          <span class="t">Episode {e.n}: {e.title}</span>
+          <span class="l">{e.logline}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="cta">Want the next episode first? <a href="/en/newsletter/">Join the newsletter</a>.</p>
+</main>
+<style>
+  :global(body) { margin: 0; background: #0b0b0b; color: #f2f2f2; font-family: Nunito, system-ui, sans-serif; }
+  .comic { max-inline-size: 60rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  .back a, .cta a { color: #ffd166; }
+  .back a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.6rem); letter-spacing: 0.04em; margin: 0.5rem 0; }
+  .lead { color: #cfcfcf; max-inline-size: 40rem; }
+  .eps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+  .eps a { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
+  .eps img { inline-size: 100%; block-size: auto; border-radius: 6px; }
+  .t { font-weight: 900; color: #fff; }
+  .l { color: #b3b3b3; font-size: 0.95rem; }
+</style>
+</body>
+</html>

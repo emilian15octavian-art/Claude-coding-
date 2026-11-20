@@ -1,0 +1,53 @@
+---
+/** /comic/ep-N/: one full episode of the weekly photo-comic, panel by panel (manga-style reading, one column). */
+import { EPISODES, SERIES, panelAlt } from '../../lib/comics';
+export const getStaticPaths = () => EPISODES.map((e) => ({ params: { ep: `ep-${e.n}` }, props: { n: e.n } }));
+const { n } = Astro.props as { n: number };
+const e = EPISODES.find((x) => x.n === n)!;
+const prev = EPISODES.find((x) => x.n === n - 1);
+const next = EPISODES.find((x) => x.n === n + 1);
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content={`Episode ${e.n}: ${e.title}. ${e.logline}`}>
+<title>{`Episode ${e.n}: ${e.title} · The Struggle · Bleeding Debts 316`}</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content={`The Struggle, episode ${e.n}: ${e.title}`}>
+<meta property="og:image" content={`https://claude-coding.bleedingdebts316.workers.dev/comics/ep${e.n}-0.jpg`}>
+<script is:inline src="/heal.js"></script>
+</head>
+<body>
+<main class="ep">
+  <p class="back"><a href="/comic/">← All episodes</a></p>
+  <p class="series">{SERIES}</p>
+  <h1>Episode {e.n}: {e.title}</h1>
+  <p class="lead">{e.logline}</p>
+  <div class="panels">
+    <img src={`/comics/ep${e.n}-0.jpg`} width="1080" height="1350" alt={`Cover: episode ${e.n}, ${e.title}`}>
+    {e.panels.map((_, i) => <img src={`/comics/ep${e.n}-${i + 1}.jpg`} width="1080" height="1350" loading="lazy" decoding="async" alt={panelAlt(e, i)}>)}
+  </div>
+  <nav class="nav" aria-label="Episodes">
+    {prev ? <a href={`/comic/ep-${prev.n}/`}>← Episode {prev.n}</a> : <span></span>}
+    {next ? <a href={`/comic/ep-${next.n}/`}>Episode {next.n} →</a> : <span class="soon">Next episode: Friday</span>}
+  </nav>
+  <p class="cta">Like it? <a href="/en/newsletter/">Get new episodes and songs first</a> · <a href="/play/">Play our free metal arcade</a></p>
+</main>
+<style>
+  :global(body) { margin: 0; background: #0b0b0b; color: #f2f2f2; font-family: Nunito, system-ui, sans-serif; }
+  .ep { max-inline-size: 40rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  .back a, .cta a, .nav a { color: #ffd166; display: inline-flex; align-items: center; min-block-size: 44px; }
+  .series { color: #e5383b; letter-spacing: 0.12em; font-weight: 900; font-size: 0.85rem; margin: 0.5rem 0 0; }
+  h1 { font-size: clamp(1.5rem, 6vw, 2.2rem); margin: 0.25rem 0; }
+  .lead { color: #cfcfcf; }
+  .panels { display: grid; gap: 0.6rem; }
+  .panels img { inline-size: 100%; block-size: auto; border-radius: 4px; }
+  .nav { display: flex; justify-content: space-between; margin-block: 1.5rem; }
+  .soon { color: #b3b3b3; align-self: center; }
+</style>
+</body>
+</html>

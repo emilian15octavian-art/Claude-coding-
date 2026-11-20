@@ -96,6 +96,17 @@ const fbPage = (env) => cachedId(env, 'facebook-page', async () => {
 const isVideo = (item) => item.media?.type !== 'carousel' && (item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || ''));
 const textFor = (item, p) => String(item.captions?.[p] || item.text || '').trim();
 
+// 🔁 The Courier's duplicate guard: the account's latest Instagram captions (whatever posted them: the hive, Metricool,
+// the band by hand), cached 30 min in KV so one run costs at most one Composio call. Fails soft (empty list).
+export const recentInstagram = async (env) => {
+  const c = await env.WALL?.get('ig-recent', 'json'); if (c) return c;
+  const d = await run(env, 'INSTAGRAM_GET_IG_USER_MEDIA', { ig_user_id: 'me', limit: 30, fields: 'id,caption,permalink,timestamp' }, 'instagram');
+  const rows = pick(d, 'data', 'data.data', 'response_data.data') ?? [];
+  const list = (Array.isArray(rows) ? rows : []).map((m) => ({ id: String(m.id), caption: String(m.caption || ''), permalink: m.permalink || '', at: m.timestamp || '' }));
+  await env.WALL?.put('ig-recent', JSON.stringify(list), { expirationTtl: 1800 });
+  return list;
+};
+
 // Publish one Studio item to one platform through Composio. Returns { id } of the created post.
 export const publishVia = async (env, platform, item) => {
   const media = item.media?.url || '', video = isVideo(item), text = textFor(item, platform);

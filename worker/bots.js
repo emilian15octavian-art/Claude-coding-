@@ -692,6 +692,10 @@ const medic = async (env) => {
 // true fact; emotion, honest struggle/faith); the last line loops back to the first. Themes rotate, and the 🧠
 // Learner's scores (real Instagram results) swap the weakest theme for the strongest and feed the best hooks back in.
 // Every caption passes postGuard (band rules) or is replaced by a plain true template.
+// 📖 Friday evening (first carousel slot): the weekly comic sneak peek, cover + 2 panels + "read the full episode"; the episode
+// number advances one per week. The full episode lives on the site (/comic/ep-N/).
+export const COMIC_EPOCH = Date.UTC(2026, 10, 20); // Friday 20 Nov 2026 = episode 1
+export const pickComic = (comics, day, i, kind) => (kind === 'carousel' && i === 2 && day.getUTCDay() === 5 && comics?.length ? comics[Math.max(0, Math.floor((day.getTime() - COMIC_EPOCH) / 6048e5)) % comics.length] : null);
 export const PROMO_SLOTS = [8, 11, 16, 18, 20]; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
 export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
@@ -726,6 +730,7 @@ const promoTemplate = (theme, f, kind) => {
     song: `made after the day job.\nno label, no filter.\n"${f.song}". turn it up.${swipe}\n\nPOV: the breakdown hits and the work week disappears.\n\nafter the day job. every time.\nwhich part hits harder for you: the riff or the vocals?\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
     feature: `our website has a metal arcade.\nyes, really.\n8 games and it costs nothing.${swipe}\n\n${f.feature}\n\nstill don't believe the arcade part? go check.\nwhat game should we build next?\nlink in bio\n\n#bleedingdebts316 #metal #indieband #retrogaming #romania`,
     band: `two guys. zero label.\nmr. d.i.p. on vocals, rush on production.\nthis is how underground metal still gets made.${swipe}\n\nnobody: / us: making metal after the day job\n\ntwo guys. zero label. still going.\nwhat was the first metal band you ever heard?\nlink in bio\n\n#bleedingdebts316 #metalband #diy #oldschoolmetal #christianmetal`,
+    comic: `${f.comic}\nnew episode every friday.${swipe}\n\ntwo guys, a mysterious producer and a chatbot mascot vs. making metal.\n\nwho wins? read the full episode: link in bio\n\n#bleedingdebts316 #metalcomic #webcomic #bandlife #undergroundmetal`,
     community: `the next song drops on our newsletter first.\nnot on any app. not on any algorithm.\njust your inbox.${swipe}\n\nfounders get their name on the wall for €5 on Ko-fi.\n\nfirst in line. no algorithm.\nwould you rather get songs early or behind-the-scenes first?\nlink in bio\n\n#bleedingdebts316 #supportindiemusic #undergroundmetal #metal #romania`,
   })[theme];
 };
@@ -757,16 +762,16 @@ const promoter = async (env, health, origin) => {
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
   let made = 0, fallbacks = 0;
   for (let i = 0; i < PROMO_SLOTS.length; i++) {
-    const theme = themes[i], kind = PROMO_KINDS[i];
+    const kind = PROMO_KINDS[i]; const comic = pickComic(health.comics, day, i, kind); const theme = comic ? 'comic' : themes[i];
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
     const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
-    const facts = { verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
+    const facts = { comic: comic ? `Episode ${comic.n}: "${comic.title}". ${comic.logline} The full episode is free on our site (link in bio).` : '', verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
     const pick = (k) => photos[(n * 7 + i * 4 + k) % Math.max(1, photos.length)];
     const first = theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
     if (!first) continue;
     // carousels: 4 slides (the song cover or a photo first, then different band photos), all 4:5 JPEGs from the site
-    const designed = kind === 'carousel' ? (health.carousels ?? []).find((c) => c.theme === theme) : null;
+    const designed = comic ? { says: `comic episode ${comic.n}, "${comic.title}": ${comic.logline}`, variants: [comic.peek] } : kind === 'carousel' ? (health.carousels ?? []).find((c) => c.theme === theme) : null;
     const slides = designed ? designed.variants[(n + i) % designed.variants.length].map((url, k) => ({ url, alt: `${theme} slide ${k + 1}: ${designed.says.split(' / ')[k] ?? ''}` }))
       : kind === 'carousel' ? [first, ...[1, 2, 3].map(pick)].filter((p, j, a) => p && a.findIndex((q) => q.url === p.url) === j).slice(0, 4) : [first];
     const isCarousel = kind === 'carousel' && slides.length >= 2;
@@ -775,7 +780,7 @@ const promoter = async (env, health, origin) => {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nWrite ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
-          { role: 'user', content: `Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
+          { role: 'user', content: `${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
         ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
@@ -788,7 +793,7 @@ const promoter = async (env, health, origin) => {
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
     const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
     const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, kind: isCarousel ? 'carousel' : 'single', formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
+    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: isCarousel ? 'carousel' : 'single', formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
@@ -1440,6 +1445,18 @@ const connector = async (env) => {
     discord: ch.discordConnected(env) && (async () => (await ch.discordInfo(env)).name),
   };
   const report = {};
+  // 🔌 Composio first: the platforms it keeps connected are checked there, not with the old per-platform keys
+  const cz = await import('./composio.js');
+  if (cz.composioOn(env)) {
+    try {
+      const acc = await cz.accounts(env, true);
+      for (const [p, tk] of Object.entries(cz.COMPOSIO_PLATFORMS)) {
+        if (acc[tk]) { report[p] = { ok: true, who: 'via Composio' }; checks[p] = null; if (p === 'instagram') checks.facebook = acc.facebook ? null : checks.facebook; }
+        else report[p] = { ok: false, error: `${p} is not connected in Composio`, fix: `Connect ${p} once in Composio: ${cz.CONNECT_URL(tk)} (then it stays connected)` };
+      }
+      if (acc.facebook) checks.facebook = null;
+    } catch (e) { report.composio = { ok: false, error: String(e?.message || e).slice(0, 160), fix: 'The Composio key stopped working: paste a new one in 🔑 Connections and keys (admin page, top).' }; }
+  }
   for (const [p, fn] of Object.entries(checks)) {
     if (!fn) continue;
     try { report[p] = { ok: true, who: await fn() }; } catch (e) { report[p] = { ok: false, error: String(e?.message || e).slice(0, 160), fix: FIXES[p] }; }
@@ -1449,9 +1466,10 @@ const connector = async (env) => {
   const studio = (await env.WALL.get('studio', 'json')) ?? [];
   const soon = studio.filter((x) => x.status === 'queued' && Date.parse(x.when) < Date.now() + 48 * 36e5);
   const broken = Object.keys(report).filter((p) => !report[p].ok);
-  const atRisk = broken.filter((p) => soon.some((x) => x.platforms.includes(p) || (p === 'facebook' && x.platforms.includes('instagram'))));
+  const viaC = Object.keys((await import('./composio.js')).COMPOSIO_PLATFORMS);
+  const atRisk = broken.filter((p) => soon.some((x) => x.platforms.includes(p) || (p === 'facebook' && x.platforms.includes('instagram') && !report.instagram?.ok) || (p === 'composio' && x.platforms.some((q) => viaC.includes(q)))));
   const okList = Object.keys(report).filter((p) => report[p].ok);
-  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)`, report };
+  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)`, report };
   return { ok: true, summary: `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
 };
 
