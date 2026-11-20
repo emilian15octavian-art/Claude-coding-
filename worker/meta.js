@@ -151,6 +151,17 @@ export const editorCheck = (item, now = Date.now()) => {
   for (const m of t.matchAll(/\(?(\d{1,3}) days?\)?(?= until| to go| left|\))/gi)) if (+m[1] !== left && left >= 0) { issues.push(`countdown says ${m[1]} days but ${left} are left`); break; }
   return [...new Set(issues)];
 };
+// What went live must match what was sent: real hashtags (no "%23"), the caption's first line, and a reel for videos.
+export const verifyLive = (item, live) => {
+  const sent = String(item.captions?.instagram || item.text || ''), got = String(live.caption || '');
+  const issues = [];
+  if (/%23/.test(got)) issues.push('hashtags arrived as "%23" (not clickable)');
+  if (/#\w/.test(sent) && !/#\w/.test(got)) issues.push('hashtags missing');
+  const first = sent.trim().split('\n')[0].slice(0, 30).toLowerCase();
+  if (first && !got.toLowerCase().includes(first)) issues.push('caption does not match what was sent');
+  if (item.media?.type === 'video' && live.type && live.type !== 'VIDEO') issues.push(`posted as ${live.type}, not as a video/reel`);
+  return issues;
+};
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -236,6 +247,18 @@ export const courier = async (env) => {
       try {
         const r = viaComposio.has(p) ? await cz.publishVia(env, p, item) : p === 'x' ? (() => { throw new Error('X is not connected: connect it once in Composio'); })() : p === 'instagram' ? await publishInstagram(env, item) : p === 'bluesky' ? await publishBluesky(env, item) : p === 'threads' ? await publishThreads(env, item) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : await publishFacebook(env, item);
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString() };
+        // ✅ verify what actually went live (the band: "you didn't verify"): read the Instagram post back
+        if (p === 'instagram' && viaComposio.has(p) && r.id) {
+          try {
+            const live = (await cz.recentInstagram(env, true)).find((x) => x.id === String(r.id));
+            const issues = live ? verifyLive(item, live) : [];
+            if (issues.length) {
+              item.results[p].verify = { ok: false, issues };
+              const { deskAdd } = await import('./desk.js');
+              await deskAdd(env, `✅ Post check: the Instagram post "${String(item.text).split('\n')[0].slice(0, 60)}" went live with problems: ${issues.join('; ')}. Link: ${live.permalink}. Fix the cause, then repost (and delete the bad one in the app).`, 'courier', `verify-${r.id}`);
+            } else if (live) item.results[p].verify = { ok: true };
+          } catch { /* the post itself is out; the check runs again on the next post */ }
+        }
         if (p === 'facebook' && !viaComposio.has(p)) await crossPages(env, item);
       } catch (e) {
         fails++;

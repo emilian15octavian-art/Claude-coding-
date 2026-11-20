@@ -104,11 +104,11 @@ const textFor = (item, p) => String(item.captions?.[p] || item.text || '').trim(
 
 // 🔁 The Courier's duplicate guard: the account's latest Instagram captions (whatever posted them: the hive, Metricool,
 // the band by hand), cached 30 min in KV so one run costs at most one Composio call. Fails soft (empty list).
-export const recentInstagram = async (env) => {
-  const c = await env.WALL?.get('ig-recent', 'json'); if (c) return c;
-  const d = await run(env, 'INSTAGRAM_GET_IG_USER_MEDIA', { ig_user_id: 'me', limit: 30, fields: 'id,caption,permalink,timestamp' }, 'instagram');
+export const recentInstagram = async (env, fresh = false) => {
+  const c = fresh ? null : await env.WALL?.get('ig-recent', 'json'); if (c) return c;
+  const d = await run(env, 'INSTAGRAM_GET_IG_USER_MEDIA', { ig_user_id: 'me', limit: 30, fields: 'id,caption,permalink,timestamp,media_type,media_product_type' }, 'instagram');
   const rows = pick(d, 'data', 'data.data', 'response_data.data') ?? [];
-  const list = (Array.isArray(rows) ? rows : []).map((m) => ({ id: String(m.id), caption: String(m.caption || ''), permalink: m.permalink || '', at: m.timestamp || '' }));
+  const list = (Array.isArray(rows) ? rows : []).map((m) => ({ id: String(m.id), caption: String(m.caption || ''), permalink: m.permalink || '', at: m.timestamp || '', type: m.media_type || '', product: m.media_product_type || '' }));
   await env.WALL?.put('ig-recent', JSON.stringify(list), { expirationTtl: 1800 });
   return list;
 };
@@ -119,16 +119,16 @@ export const publishVia = async (env, platform, item) => {
   if (platform === 'instagram') {
     if (!media) throw new Error('Instagram needs a photo or a video');
     const ig = await igUser(env);
-    // Composio's Instagram tool expects hashtags URL-encoded in the caption (# → %23)
+    // Captions go as plain text (the request is JSON). Encoding # as %23 put a literal "%23" on Instagram (20 Nov 2026).
     let creation = item.igContainer; // a retry publishes the same container instead of making a second post
     if (!creation && item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) {
-      const car = await run(env, 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), child_image_urls: item.media.urls.slice(0, 10) }, 'instagram');
+      const car = await run(env, 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER', { ig_user_id: ig, caption: text, child_image_urls: item.media.urls.slice(0, 10) }, 'instagram');
       creation = pick(car, 'id', 'data.id', 'response_data.id');
       if (!creation) throw new Error('Instagram did not return a carousel container');
       item.igContainer = String(creation);
     }
     if (!creation) {
-    const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text.replace(/#/g, '%23'), ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
+    const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text, ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
     creation = pick(box, 'id', 'data.id', 'response_data.id');
     if (!creation) throw new Error('Instagram did not return a media container');
     item.igContainer = String(creation);

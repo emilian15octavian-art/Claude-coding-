@@ -10,7 +10,7 @@
       "/slides/band-1-3.jpg",
       "/slides/band-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   },
   {
     "id": "comic-1",
@@ -24,7 +24,7 @@
       "/comics/ep1-2.jpg",
       "/comics/ep1-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:insurrexion-mania"
   },
   {
     "id": "comic-2",
@@ -38,7 +38,7 @@
       "/comics/ep2-2.jpg",
       "/comics/ep2-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:cornucopium"
   },
   {
     "id": "comic-3",
@@ -52,7 +52,7 @@
       "/comics/ep3-2.jpg",
       "/comics/ep3-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:gray-gats-be"
   },
   {
     "id": "comic-4",
@@ -66,7 +66,7 @@
       "/comics/ep4-2.jpg",
       "/comics/ep4-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   },
   {
     "id": "comic-5",
@@ -80,7 +80,7 @@
       "/comics/ep5-2.jpg",
       "/comics/ep5-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:insurrexion-mania"
   },
   {
     "id": "comic-6",
@@ -94,7 +94,7 @@
       "/comics/ep6-2.jpg",
       "/comics/ep6-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:cornucopium"
   },
   {
     "id": "comic-7",
@@ -108,7 +108,7 @@
       "/comics/ep7-2.jpg",
       "/comics/ep7-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:gray-gats-be"
   },
   {
     "id": "comic-8",
@@ -122,7 +122,7 @@
       "/comics/ep8-2.jpg",
       "/comics/ep8-peek.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   },
   {
     "id": "community-1",
@@ -135,7 +135,7 @@
       "/slides/community-1-3.jpg",
       "/slides/community-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:insurrexion-mania"
   },
   {
     "id": "faith-1",
@@ -148,7 +148,7 @@
       "/slides/faith-1-3.jpg",
       "/slides/faith-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:cornucopium"
   },
   {
     "id": "feature-1",
@@ -161,7 +161,7 @@
       "/slides/feature-1-3.jpg",
       "/slides/feature-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:gray-gats-be"
   },
   {
     "id": "song-1",
@@ -174,7 +174,7 @@
       "/slides/song-1-3.jpg",
       "/slides/song-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   },
   {
     "id": "song-cornucopium",
@@ -259,7 +259,7 @@
       "/slides/whyfaith-1-3.jpg",
       "/slides/whyfaith-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:insurrexion-mania"
   },
   {
     "id": "whyfree-1",
@@ -272,7 +272,7 @@
       "/slides/whyfree-1-3.jpg",
       "/slides/whyfree-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:cornucopium"
   },
   {
     "id": "whygames-1",
@@ -285,7 +285,7 @@
       "/slides/whygames-1-3.jpg",
       "/slides/whygames-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:gray-gats-be"
   },
   {
     "id": "whyjob-1",
@@ -298,7 +298,7 @@
       "/slides/whyjob-1-3.jpg",
       "/slides/whyjob-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   },
   {
     "id": "whylabel-1",
@@ -311,7 +311,7 @@
       "/slides/whylabel-1-3.jpg",
       "/slides/whylabel-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:insurrexion-mania"
   },
   {
     "id": "whypost-1",
@@ -324,7 +324,7 @@
       "/slides/whypost-1-3.jpg",
       "/slides/whypost-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:cornucopium"
   },
   {
     "id": "whyshare-1",
@@ -337,7 +337,7 @@
       "/slides/whyshare-1-3.jpg",
       "/slides/whyshare-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:gray-gats-be"
   },
   {
     "id": "whyslow-1",
@@ -350,6 +350,6 @@
       "/slides/whyslow-1-3.jpg",
       "/slides/whyslow-1-4.jpg"
     ],
-    "sound": "silent"
+    "sound": "song:killer-maze"
   }
 ]

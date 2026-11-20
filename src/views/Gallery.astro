@@ -51,7 +51,7 @@ const schema = items.slice(0, 20).map((p) => ({
                   <figure>
                     <a href={p.full} data-index={i} data-full={p.full} data-alt={p.alt} data-credit={p.data.photographer === 'Bleeding Debts 316' ? '' : t(lang, 'gallery.photoBy', { name: p.data.photographer })}>
                       <span class="visually-hidden">{t(lang, 'gallery.open', { alt: '' })}</span>
-                      <Picture src={p.data.image} alt={p.alt} formats={['avif', 'webp']} widths={[320, 480, 720, 960]} sizes="(min-width: 72rem) 23rem, (min-width: 40rem) 45vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+                      <Picture src={p.data.image} alt={p.alt} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 72rem) 23rem, (min-width: 40rem) 45vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
                     </a>
                     {p.data.photographer !== 'Bleeding Debts 316' && <figcaption class="muted">
                       {p.data.photographerUrl ? <a href={p.data.photographerUrl} rel="noopener noreferrer">{t(lang, 'gallery.photoBy', { name: p.data.photographer })}</a> : t(lang, 'gallery.photoBy', { name: p.data.photographer })}

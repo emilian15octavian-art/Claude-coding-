@@ -727,6 +727,13 @@ await t('composio autopilot', async () => {
     const whys = ['whyjob', 'whyfree', 'whylabel'].map((theme) => ({ theme, says: 'q / a / b / c', variants: [[`/slides/${theme}-1-1.jpg`]] })).concat([{ theme: 'faith', says: 'x', variants: [[]] }]);
     const mon = new Date(Date.UTC(2026, 10, 23)), wed2 = new Date(Date.UTC(2026, 10, 25)), mon2 = new Date(Date.UTC(2026, 10, 30));
     ok(pickWhy(whys, mon, 2, 'carousel')?.theme === 'whyjob' && pickWhy(whys, wed2, 2, 'carousel')?.theme === 'whyfree' && pickWhy(whys, mon2, 2, 'carousel')?.theme === 'whylabel' && pickWhy(whys, mon, 3, 'carousel') === null && pickWhy(whys, new Date(Date.UTC(2026, 10, 24)), 2, 'carousel') === null, 'THE WHYS do not post Monday/Wednesday 18:30 in order');
+    // ✅ post check: what went live is compared with what was sent
+    {
+      const { verifyLive } = await import(path.join(root, 'worker/meta.js'));
+      const sent = { text: 'why do we keep our day jobs?\n\n#bleedingdebts316 #metal', media: { type: 'video' } };
+      ok(verifyLive(sent, { caption: 'why do we keep our day jobs?\n\n%23bleedingdebts316 %23metal', type: 'VIDEO' }).some((x) => /%23/.test(x)) && !verifyLive(sent, { caption: sent.text, type: 'VIDEO' }).length
+        && verifyLive(sent, { caption: sent.text, type: 'IMAGE' }).length, 'The post check misses "%23" hashtags or a video posted as a photo');
+    }
     // 🩺 Healer: diagnosis and treatment
     {
       const { diagnose } = await import(path.join(root, 'worker/bots.js'));
@@ -783,6 +790,7 @@ await t('composio autopilot', async () => {
     ok(it.status === 'published' && ['instagram', 'facebook', 'threads', 'x'].every((p) => it.results[p]?.ok), `The Courier did not publish through Composio (${c.summary}: ${JSON.stringify(it.results)})`);
     const pub = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH'), box = calls.find((x) => x.slug === 'INSTAGRAM_POST_IG_USER_MEDIA');
     ok(box?.arguments.ig_user_id === 'IG9' && box.arguments.image_url === it.media.url && pub?.arguments.creation_id === 'CONT1', 'Instagram is not published as container + publish');
+    ok(!/%23/.test(box?.arguments.caption || '') && /#bleedingdebts316/.test(box?.arguments.caption || ''), `Instagram captions lose their hashtags (sent as "${String(box?.arguments.caption).slice(-60)}")`);
     ok(calls.find((x) => x.slug === 'FACEBOOK_CREATE_PHOTO_POST')?.arguments.page_id === 'P1', 'Facebook posts to the wrong Page');
     const xt = calls.find((x) => x.slug === 'TWITTER_CREATION_OF_A_POST')?.arguments.text || '';
     ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt), `The X post is too long or has no site link (${xt.length})`);
