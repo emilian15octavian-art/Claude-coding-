@@ -39,9 +39,10 @@ fs.mkdirSync(out, { recursive: true });
 // Hooks: relatable or honest lines (true facts only; nothing about real people). Gray Gats Be stays serious: its video
 // has a cemetery and crosses, and faith imagery is never the joke.
 const SONGS = [
-  { id: 'killer-maze', title: 'KILLER MAZE', hook: 'me trying to find\nthe exit at IKEA' },
-  { id: 'insurrexion-mania', title: 'INSURREXION MANIA', hook: 'when the riff hits at 2 AM\nand you work at 8' },
-  { id: 'cornucopium', title: 'CORNUCOPIUM', hook: 'my face when someone says\nmetal can’t be Christian' },
+  // meme: one short CC0 meme hit (≤ 1.2 s) where the joke lands; never on the serious one
+  { id: 'killer-maze', title: 'KILLER MAZE', hook: 'me trying to find\nthe exit at IKEA', meme: { n: 315, at: 0.5 } },
+  { id: 'insurrexion-mania', title: 'INSURREXION MANIA', hook: 'when the riff hits at 2 AM\nand you work at 8', meme: { n: 301, at: 1.2 } },
+  { id: 'cornucopium', title: 'CORNUCOPIUM', hook: 'my face when someone says\nmetal can’t be Christian', meme: { n: 311, at: 1.4 } },
   { id: 'gray-gats-be', title: 'GRAY GATS BE', hook: 'turn the sound up.\nthen tell us what you felt.' },
 ];
 const W = 1080, H = 1920, FW = 1080, FH = 864, FY = Math.round((H - FH) / 2); // 5:4 video band in the middle
@@ -56,7 +57,8 @@ const sfx = (n) => {
   if (createHash('sha256').update(fs.readFileSync(f)).digest('hex') !== e.sha256) throw new Error(`Sound #${n} does not match its sha256`);
   return f;
 };
-const S = { riser: 41, boom: 300, swooshA: 24, swooshB: 26, pop: 16, shutter: 55 };
+const S = { riser: 41, boom: 300, swooshA: 24, swooshB: 26, pop: 16, shutter: 55, ooh: 306 };
+const MEME_MAX = 1.2; // meme hits stay short: about a second
 
 // ---- text layers (satori → transparent PNG, full frame)
 const font = (p) => fs.readFileSync(require.resolve(p));
@@ -137,7 +139,7 @@ const pictureChain = (input, cuts, drop, label) => [
 // ---- sound: the song (faded, levelled) + bank effects at exact times
 const mixChain = (songLabel, cues, firstSfxInput, len) => {
   const parts = [`[${songLabel}]afade=t=in:d=0.25,afade=t=out:st=${(len - 1.2).toFixed(2)}:d=1.2,aresample=48000,aformat=channel_layouts=stereo[song]`];
-  cues.forEach((c, k) => parts.push(`[${firstSfxInput + k}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(c.at * 1000)}|${Math.round(c.at * 1000)},volume=${c.vol}[x${k}]`));
+  cues.forEach((c, k) => parts.push(`[${firstSfxInput + k}:a]aresample=48000,aformat=channel_layouts=stereo,${c.max ? `atrim=0:${c.max},afade=t=out:st=${Math.max(0, c.max - 0.15)}:d=0.15,` : ''}adelay=${Math.round(c.at * 1000)}|${Math.round(c.at * 1000)},volume=${c.vol}[x${k}]`));
   parts.push(`[song]${cues.map((_, k) => `[x${k}]`).join('')}amix=inputs=${cues.length + 1}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]`);
   return parts.join(';');
 };
@@ -153,8 +155,9 @@ const encode = (inputs, complex, vout, file, len) => execFileSync('ffmpeg', ['-y
 
 // sound plan: one riser into the drop, the boom ON the drop, alternating swooshes on punch-ins (never the same sound twice
 // in a row), a pop when the end card appears. Times are seconds in the reel.
-const plan = (drop, cuts, len) => {
+const plan = (drop, cuts, len, meme) => {
   const cues = [];
+  if (meme) cues.push({ n: meme.n, at: meme.at, vol: 1.1, max: MEME_MAX });
   if (drop >= 2) cues.push({ n: S.riser, at: drop - 2.0, vol: 0.9 }); // its build peaks ~2 s in
   cues.push({ n: S.boom, at: drop, vol: 1.5 });
   cuts.forEach((c, k) => cues.push({ n: k % 2 ? S.swooshB : S.swooshA, at: Math.max(0, c - 0.08), vol: 0.9 }));
@@ -179,7 +182,7 @@ for (const s of songs) {
     const hits = onsets(m.env, m.hop, start + drop + 0.8, start + LEN - 3).map((t) => t - start).filter(inWin);
     const cuts = [...sceneCuts, ...hits].sort((a, b) => a - b).reduce((a, c) => (a.length < 6 && (!a.length || c - a.at(-1) >= 1.2) ? [...a, c] : a), []);
     const [hook, label, end] = [await hookPng(s.hook), await labelPng(s.title), await endPng('full song free on our site', 'link in bio')];
-    const cues = plan(drop, cuts, LEN);
+    const cues = plan(drop, cuts, LEN, s.meme);
     const inputs = ['-ss', String(start), '-t', String(LEN), '-i', src, '-loop', '1', '-i', rec, '-loop', '1', '-i', hook, '-loop', '1', '-i', label, '-loop', '1', '-i', end, ...cues.flatMap((c) => ['-i', sfx(c.n)])];
     const ov = overlayChain('v0', [{ input: 1, from: 0, to: LEN }, { input: 2, from: 0, to: drop + 1.5 }, { input: 3, from: drop + 1.5, to: LEN - 2.6 }, { input: 4, from: LEN - 2.6, to: LEN }]);
     encode(inputs, [pictureChain(0, cuts, drop, '0'), ov.chain, mixChain('0:a', cues, 5, LEN)].join(';'), ov.out, file, LEN);
@@ -208,7 +211,7 @@ if (songs.length === 4 && (!only || only === 'mix')) {
     const ov = overlayChain('vc', [{ input: base, from: 0, to: len }, { input: base + 1, from: 0, to: 2.2 }, ...songs.map((_, k) => ({ input: base + 2 + k, from: at[k] + (k ? 0 : 2.2), to: at[k] + SEG })), { input: base + 6, from: len - 2.6, to: len }]);
     // sounds: boom on the first hit, a swoosh on each cut (alternating), a shutter as each new number lands is NOT added
     // (one sound per movement: the cut is the movement), pop on the end card
-    const cues = [{ n: S.boom, at: 0, vol: 1.3 }, ...[1, 2, 3].map((k) => ({ n: k % 2 ? S.swooshA : S.swooshB, at: at[k] - 0.08, vol: 0.9 })), { n: S.pop, at: len - 2.6, vol: 0.8 }];
+    const cues = [{ n: S.boom, at: 0, vol: 1.3 }, ...[1, 2, 3].map((k) => ({ n: k % 2 ? S.swooshA : S.swooshB, at: at[k] - 0.08, vol: 0.9 })), { n: S.ooh, at: len - 2.6, vol: 1.0, max: MEME_MAX }];
     const sfxStart = base + pngs.length;
     cues.forEach((c) => inputs.push('-i', sfx(c.n)));
     encode(inputs, [...parts, ov.chain, mixChain('ac', cues, sfxStart, len)].join(';'), ov.out, file, len);

@@ -652,7 +652,7 @@ await t('composio autopilot', async () => {
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
   try {
-    const { postGuard, PROMO_SLOTS, scorePost, pickComic, pickFormat } = await import(path.join(root, 'worker/bots.js'));
+    const { postGuard, PROMO_SLOTS, scorePost, pickComic, pickFormat, pickWhy } = await import(path.join(root, 'worker/bots.js'));
     ok(postGuard('Listen to the new song on https://open.spotify.com/track/x now, friends!') === null, 'The post guard lets a Spotify link through');
     ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
     ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
@@ -665,6 +665,9 @@ await t('composio autopilot', async () => {
     ok(pickFormat(hf, tue, 4, 'carousel', 'band')?.item.id === 'band-1' && pickFormat(hf, wed, 4, 'carousel', 'band') === null && pickFormat(hf, tue, 3, 'carousel', 'band') === null, 'Reels are not posted on Tuesday/Thursday 22:30 only, or not by theme');
     ok(pickFormat(hf, wed, 1, 'single', 'faith')?.item.id === 'faith-1' && pickFormat(hf, wed, 0, 'single', 'faith') === null && pickFormat({}, wed, 1, 'single', 'faith') === null, 'The 13:30 text post is not picked by theme');
     ok(pickFormat(hf, tue, 4, 'carousel', 'band', new Set(['band-1']))?.item.id === 'comic-1' && pickFormat(hf, tue, 4, 'carousel', 'band', new Set(['band-1', 'comic-1'])) === null, 'A reel is reposted within a month');
+    const whys = ['whyjob', 'whyfree', 'whylabel'].map((theme) => ({ theme, says: 'q / a / b / c', variants: [[`/slides/${theme}-1-1.jpg`]] })).concat([{ theme: 'faith', says: 'x', variants: [[]] }]);
+    const mon = new Date(Date.UTC(2026, 10, 23)), wed2 = new Date(Date.UTC(2026, 10, 25)), mon2 = new Date(Date.UTC(2026, 10, 30));
+    ok(pickWhy(whys, mon, 2, 'carousel')?.theme === 'whyjob' && pickWhy(whys, wed2, 2, 'carousel')?.theme === 'whyfree' && pickWhy(whys, mon2, 2, 'carousel')?.theme === 'whylabel' && pickWhy(whys, mon, 3, 'carousel') === null && pickWhy(whys, new Date(Date.UTC(2026, 10, 24)), 2, 'carousel') === null, 'THE WHYS do not post Monday/Wednesday 18:30 in order');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };

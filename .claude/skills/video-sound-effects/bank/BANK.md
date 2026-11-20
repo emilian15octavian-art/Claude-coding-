@@ -120,3 +120,39 @@
 | # | Sound | What it sounds like | Best job | Length |
 |---|---|---|---|---|
 | 300 | Bass boom | A deep pitched-down boom with a short click on the attack. Original, synthesized with ffmpeg for this project. | The hit on a reel's drop or punchline, once per reel. Listening PENDING. | 1.00s |
+
+## Meme and comedy hits (25, all CC0 from Freesound; source and author in bank.json)
+
+Short hits for jokes: keep each to about a second (the clip maker trims them to 1.2 s), one or two per reel, never on
+serious or faith moments. Listening for all of them: PENDING.
+
+| # | Sound | Best job |
+|---|---|---|
+| 301 | Record scratch | A sudden stop or "wait, what?" before a twist. |
+| 302 | Air horn | Hype on a big hit or reveal. Once per reel at most. |
+| 303 | Crickets | Awkward silence after a joke or an unanswered question. |
+| 304 | Sad trombone | The "wah wah" after a fail. |
+| 305 | Dramatic sting | "Dun dun dun" on a reveal or cliffhanger. |
+| 306 | Crowd ooh | A crowd "ooh" at a burn, a big riff or a bold claim. |
+| 307 | Crowd cheer | A short cheer on a win. |
+| 308 | Gong | A title card or dramatic pause. |
+| 309 | Tape stop | The music cuts out for a punchline. |
+| 310 | Audience laugh | After a punchline, sparingly. |
+| 311 | Bruh | The "bruh" reaction to something silly. |
+| 312 | Meme boom | The meme-style boom on a deadpan reveal. |
+| 313 | Oof | A small fail or painful truth. |
+| 314 | Wow | A big riff or surprise. |
+| 315 | Huh | A confused "huh?" before a twist. |
+| 316 | Bonk | A cartoon bonk on a silly mistake. |
+| 317 | Drum roll | Before a reveal or a ranking. |
+| 319 | Boing | A bounce or silly reaction. |
+| 320 | Slide whistle | Something falling or rising comically. |
+| 321 | Ka-ching | Money jokes (debts, the band name, merch). |
+| 322 | Heartbeat | Under a tense pause before the drop. |
+| 323 | Thunder | A heavy riff landing or a dark title. |
+| 324 | Wrong buzzer | A bad take or a wrong guess. |
+| 325 | Correct ding | A fan gets it right. Sparingly. |
+| 326 | Clock tick | Under a countdown or a waiting joke. |
+
+Pitch: small shifts for variety (so a repeated hit doesn't sound identical) are fine. Never pitch-shift or disguise a
+copyrighted recording to avoid detection: use a CC0 version instead (that is why every meme hit here is CC0).

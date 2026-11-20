@@ -26,7 +26,8 @@ export const getStaticPaths: GetStaticPaths = () => TEXT_POSTS.map((p) => ({ par
 
 type El = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown): El => ({ type, props: { style, children } });
-const gallery = () => fs.readdirSync(path.join(process.cwd(), 'src/assets/images/gallery')).filter((f) => /\.jpe?g$/i.test(f)).sort();
+// gallery photos for backgrounds, never the example-*.jpg placeholders
+const gallery = () => fs.readdirSync(path.join(process.cwd(), 'src/assets/images/gallery')).filter((f) => /\.jpe?g$/i.test(f) && !/^example-/.test(f)).sort();
 
 // faint photo: each card gets a different band photo (stable per card), almost black so the text carries the post
 const backdrop = async (i: number) => {

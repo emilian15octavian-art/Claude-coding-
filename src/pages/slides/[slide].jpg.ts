@@ -25,7 +25,8 @@ const W = 1080, H = 1350;
 
 export const getStaticPaths: GetStaticPaths = () =>
   SLIDE_SETS.flatMap((set) => Array.from({ length: SLIDE_VARIANTS }, (_, v) => set.slides.map((_s, n) => ({ params: { slide: `${set.theme}-${v + 1}-${n + 1}` } }))).flat());
-const gallery = () => fs.readdirSync(path.join(process.cwd(), 'src/assets/images/gallery')).filter((f) => /\.jpe?g$/i.test(f)).sort().map((f) => `gallery/${f}`);
+// gallery photos for backgrounds, never the example-*.jpg placeholders
+const gallery = () => fs.readdirSync(path.join(process.cwd(), 'src/assets/images/gallery')).filter((f) => /\.jpe?g$/i.test(f) && !/^example-/.test(f)).sort().map((f) => `gallery/${f}`);
 
 type El = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown): El => ({ type, props: { style, children } });

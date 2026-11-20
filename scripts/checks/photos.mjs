@@ -34,5 +34,11 @@ for (let i = 0; i < hashes.length; i++) {
     if (d <= LIMIT) r.error(`${hashes[i][0]} and ${hashes[j][0]} look like the same photo (difference ${d}/256)`, 'Delete one of them (the image and its JSON file in src/content/gallery/).');
   }
 }
+// Generated posts (carousel slides, text cards) read the gallery folder directly: they must skip the example-*.jpg
+// placeholders, or a post goes out with "EXAMPLE PHOTO" on it (happened on 20 Nov 2026).
+for (const f of ['src/pages/slides/[slide].jpg.ts', 'src/pages/posts/[post].jpg.ts']) {
+  const src = fs.readFileSync(path.join(root, f), 'utf8');
+  if (/images\/gallery/.test(src) && !/example-/.test(src)) r.error(`${f} reads the gallery without skipping the example-*.jpg placeholders`);
+}
 r.note(`${files.length} photos compared; the two most alike differ by ${closest}/256 (duplicates are ≤ ${LIMIT}).`);
 r.finish();
