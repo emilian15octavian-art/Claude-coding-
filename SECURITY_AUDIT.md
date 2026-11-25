@@ -1,0 +1,58 @@
+# Security audit: external code (Rule 0)
+
+Every outside repository, package, model or Docker image is checked here **before** it is installed or run.
+The `PreToolUse` guard (`.claude/hooks/guard.mjs`) blocks `npm install <pkg>` / `pip install <pkg>` for names that are
+not in the table **Approved** below. Add a row (with the checks) first, then install.
+
+How each row was checked (25 Nov 2026): GitHub metadata through the GitHub search API (owner type, stars, last push,
+archived flag, license as GitHub detects it). "Lockfile" = `npm audit` / `pip-audit` on what we actually install.
+Code was **not** read line by line unless the row says so. Re-check before upgrading a major version.
+
+Site dependencies today: `npm audit` → **0 vulnerabilities** (all and production-only, 25 Nov 2026).
+
+## Approved
+
+| Name | Official source | Owner | Stars | Last push | License | Use here | Status |
+|---|---|---|---|---|---|---|---|
+| ollama | github.com/ollama/ollama | org | 188k | 2026-11-24 | MIT | Local LLM on the band's PC (copy, hooks) | ✅ approved, PC only, official image `ollama/ollama` |
+| LiteLLM | github.com/BerriAI/litellm | org | 64k | 2026-11-25 | MIT core (enterprise folder has its own license: do not use it) | OpenAI-compatible router on the PC, falls back to Ollama | ✅ approved, core only, official image `ghcr.io/berriai/litellm` pinned by digest |
+| ioredis | github.com/redis/ioredis | org | 15k | 2026-11-25 | MIT | Redis client for the PC queue | ✅ approved |
+| opossum | github.com/nodeshift/opossum | org (Red Hat nodeshift) | 1.7k | 2026-08-21 | Apache-2.0 | Circuit breaker on the PC | ✅ approved |
+| bullmq | npm `bullmq` (taskforcesh) | org | (check on install) | | MIT | Priority queue on the PC | ⏳ check stars/advisories on install |
+| tenacity | github.com/jd/tenacity | user (long-time maintainer) | 8.8k | 2026-11-01 | Apache-2.0 | Python retries | ✅ approved |
+| Postiz | github.com/gitroomhq/postiz-app | org | 42k | 2026-11-24 | AGPL-3.0 | Self-hosted scheduler on the PC (Docker) | ✅ approved, unmodified, PC only (AGPL: share changes if we modify and expose it) |
+| whisperX | github.com/m-bain/whisperX | user | 26k | 2026-11-21 | BSD-2-Clause | Word-level lyric timing on the PC | ✅ approved (pulls PyTorch + pyannote models: pin versions, pip-audit) |
+| faster-whisper | github.com/SYSTRAN/faster-whisper | org | 27k | 2026-11-23 | MIT | Already used by `scripts/tools/listen.py` | ✅ in use |
+| whisper.cpp | github.com/ggml-org/whisper.cpp | org | 56k | 2026-11-25 | MIT | CPU fallback for captions | ✅ approved |
+| librosa | github.com/librosa/librosa | org | 9.2k | 2026-11-24 | ISC | BPM, key, onset/energy for hook finding | ✅ approved |
+| pedalboard | github.com/spotify/pedalboard | org (Spotify) | 6.5k | 2026-11-09 | GPL-3.0 | Normalise/EQ/fade for sample packs (local tool only) | ✅ approved, local only (GPL; not linked into the site) |
+| python-audio-separator | github.com/nomadkaraoke/python-audio-separator | org | 1.5k | 2026-10-29 | MIT | Stem separation (replaces archived Demucs repo; runs Demucs/MDX models) | ✅ approved |
+| ComfyUI | github.com/Comfy-Org/ComfyUI | org | 149k | 2026-11-25 | GPL-3.0 | Image/video workflows on the PC (needs a GPU) | ✅ approved; **no custom nodes** unless each is audited here |
+| Wan2.1 | github.com/Wan-Video/Wan2.1 | org | 17k | 2026-03-05 | Apache-2.0 | Looping video backgrounds (GPU) | ✅ approved |
+| LTX-Video | github.com/Lightricks/LTX-Video | org | 11k | 2026-11-02 | Apache-2.0 (code) | Faster video model (GPU) | ✅ approved; check the weights' own license before use |
+| FLUX.1-schnell | github.com/black-forest-labs/flux | org | 26k | 2025-07-31 | Apache-2.0 (schnell weights) | Cover art | ✅ **schnell only** |
+| VTracer | github.com/visioncortex/vtracer | org | 7.6k | 2026-11-23 | MIT | Bitmap → SVG logos | ✅ approved |
+| Remotion | github.com/remotion-dev/remotion | org | 76k | 2026-11-25 | Remotion License (free for individuals and companies of up to 3 people) | Motion templates (motlab already uses it) | ✅ approved: the band is 2 people; re-check if that changes |
+| lottie-web / dotlottie-web | github.com/airbnb/lottie-web, github.com/LottieFiles/dotlottie-web | org | 33k / 1k | 2025-09-01 / 2026-11-21 | MIT | Animated "Out now" cards | ✅ approved (lottie-web is quiet: prefer dotlottie-web) |
+| cinematic-skill | github.com/Moh4696/cinematic-skill | user | 1k | 2026-11-09 | MIT | Prompt/skill text for cinematic shots | ⏳ allowed **after** reading every file (it is instructions for an agent: check for hidden commands) |
+
+Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
+listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnorm`, `soundfile`, `numpy`.
+
+## Rejected or limited
+
+| Name | Why |
+|---|---|
+| FLUX.1-dev weights | Non-commercial license: the band promotes itself commercially. Use schnell. |
+| facebookresearch/demucs | Repository archived (last push 2024-04): use python-audio-separator. |
+| UseSuno/UseSunoMVStudio | 6 stars, no track record: not enough trust to run. Revisit if it grows. |
+| trypostit/trypost | AGPL-3.0, 1.5k stars, young: Postiz chosen instead (larger, longer track record). |
+| MTG/essentia | AGPL-3.0 and heavy: librosa covers what we need. |
+| Hive blockchain SDKs (dhive, beem, wax), Hive RPC nodes | Not needed: "Hive" on this site is the band's bot team, not the Hive blockchain (decided 25 Nov 2026). |
+| Spotify playlist pitch templates | Band rule: no Spotify. Pitches target SoundCloud/Bandcamp/YouTube curators, radio and blogs (drafts only). |
+
+## Keys and secrets
+
+- Real keys live in Cloudflare Worker secrets (site) or a gitignored `.env` on the PC; never in the repo, chat or logs.
+- `.env.example` files list names only. The guard hook blocks reading `.env` files and committing them.
+- Social posting always goes through the site's editor gate and barrier; PC services start in dry-run mode.
