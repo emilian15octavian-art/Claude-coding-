@@ -25,7 +25,10 @@ if ((tool === 'Write' || tool === 'Edit')) {
 }
 if (tool === 'Bash') {
   const cmd = String(ti.command || '');
-  if (/\b(cat|less|more|head|tail|bat|strings|xxd|od|nl|grep|rg|awk|sed|cp|scp|curl\s.*-d\s*@|base64)\b[^|;&]*\.env(?!\.example)(\b|$)/.test(cmd) && !/\.env\.example/.test(cmd.match(/\.env[\w.]*/)?.[0] || '')) block('reading or copying a .env file. Secrets stay out of the chat.');
+  // a .env FILE path (start, space, slash, quote or = before it; end, space, quote or a shell separator after it), so
+  // `process.env.X` inside a script or heredoc is not mistaken for one
+  const envPath = /(^|[\s/'"=])\.env(\.(?!example\b)[\w-]+)?(?=$|[\s'"|;&)<>])/m;
+  if (/\b(cat|less|more|head|tail|bat|strings|xxd|od|nl|grep|rg|awk|sed|cp|scp|base64|source)\b/.test(cmd) && envPath.test(cmd.replace(/<<'?(\w+)'?[\s\S]*?\n\1\b/g, ''))) block('reading or copying a .env file. Secrets stay out of the chat.');
   if (/\bgit\s+add\b[^|;&]*(\s|\/)\.env(?!\.example)\b/.test(cmd)) block('committing a .env file.');
   if (WIF.test(cmd)) block('this command contains what looks like a private key (WIF format).');
   // package installs must be in SECURITY_AUDIT.md

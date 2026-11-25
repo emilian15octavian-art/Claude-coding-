@@ -5,7 +5,7 @@
   "name": "claude-coding",
   "main": "./worker/index.js",
   "compatibility_date": "2025-09-01",
-  "build": { "command": "npm run build" },
+  "build": { "command": "node scripts/build-once.mjs" },
   // Needed by `wrangler preview`, which Cloudflare runs for pull-request preview builds.
   "previews": {},
   // Mr. D.O.M. 🐒 uses Cloudflare Workers AI (free daily allowance; on the free plan it never bills).
