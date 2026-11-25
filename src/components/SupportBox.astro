@@ -25,7 +25,7 @@ const v = (k: string) => t(lang, `support.${k}`);
         <summary>🔑 {v('vaultAsk')}</summary>
         <form class="vault-form" data-vault-form>
           <label class="visually-hidden" for={`vault-code-${lang}`}>{v('vaultCode')}</label>
-          <input id={`vault-code-${lang}`} name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required placeholder={v('vaultCode')} />
+          <input id={`vault-code-${lang}`} type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required placeholder={v('vaultCode')} />
           <button class="btn btn-primary" type="submit">{v('vaultOpen')}</button>
         </form>
         <p class="vault-msg" data-vault-msg role="status"></p>
