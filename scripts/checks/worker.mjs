@@ -510,6 +510,13 @@ await t('studio', async () => {
       await (await import(path.join(root, 'worker/meta.js'))).courier(ev);
       const ve = (await ev.WALL.get('studio', 'json'))[0];
       ok(ve.status === 'held' && ve.held?.issues?.some((i) => /viral exam/.test(i)), `A post that fails the viral exam is not held (${ve.status})`);
+      // an unknown / disconnected platform never falls back to the Facebook route (25 Nov 2026: TikTok went to Facebook)
+      const ef = env(); ef.META_PAGE_TOKEN = 'page-token';
+      await ef.WALL.put('studio', JSON.stringify([{ id: 'tk1', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/a.mp4', type: 'video' }, platforms: ['tiktok'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
+      const fbCalls = []; const rf = globalThis.fetch; globalThis.fetch = async (u, o) => { if (/graph\.facebook\.com/.test(String(u))) fbCalls.push(String(u)); return rf(u, o); };
+      try { await (await import(path.join(root, 'worker/meta.js'))).courier(ef); } finally { globalThis.fetch = rf; }
+      const tk = (await ef.WALL.get('studio', 'json'))[0];
+      ok(!fbCalls.some((u) => /\/videos|\/photos|\/feed/.test(u)) && !tk.results?.tiktok?.ok, `A TikTok post fell back to the Facebook route (${JSON.stringify(tk.results)})`);
       const e5 = env(); e5.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e5.BSKY_APP_PASSWORD = 'app-pass';
       const past = new Date(Date.now() - 6e4).toISOString(), old = new Date(Date.now() - 50 * 36e5).toISOString();
       await e5.WALL.put('studio', JSON.stringify([
