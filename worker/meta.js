@@ -1,3 +1,4 @@
+import { examAndFix } from './viral.js';
 import { cleanToken } from './threads.js';
 // Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
 // Meta's official Graph API with the Page key in the META_PAGE_TOKEN secret (never in code or chat).
@@ -227,6 +228,9 @@ export const courier = async (env) => {
     const reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (!reached && x.by !== 'promoter' && Date.now() - Date.parse(x.when) > 24 * 36e5) { x.results ??= {}; for (const p of x.platforms) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: 'More than a day late: not posted (its moment passed)' }; x.status = 'skipped'; x.stale = true; continue; }
     const issues = reached ? [] : editorCheck(x);
+    // 🔥 the viral exam (visual, audio, text hook, description, captions): a post that fails is held, not posted
+    // (VIRAL_EXAM=off exists only for the mechanics tests; production always runs the exam)
+    if (!reached && !issues.length && env.VIRAL_EXAM !== 'off') { const ex = examAndFix(x, list.indexOf(x)); if (!ex.passed) issues.push(...ex.issues); }
     if (issues.length) { x.status = 'held'; x.held = { issues, at: new Date().toISOString() }; held++; }
   }
   // Retries never starve fresh posts: a post more than a day late that already went out somewhere (or keeps failing)

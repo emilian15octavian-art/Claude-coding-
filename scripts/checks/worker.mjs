@@ -58,7 +58,8 @@ globalThis.fetch = async (u, o = {}) => {
   if (u.includes('osv.dev')) return Response.json({ results: JSON.parse(o.body).queries.map(() => ({})) });
   return Response.json({});
 };
-const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token' });
+// VIRAL_EXAM off for the posting-mechanics tests (bare test posts); the exam has its own tests with it on
+const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off' });
 const ip = (n) => ({ 'CF-Connecting-IP': `10.0.0.${n}` });
 const req = (url, method = 'GET', body, headers = {}) => new Request(`https://claude-coding.bleedingdebts316.workers.dev${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
 const admin = { Authorization: 'Bearer secret-key-123' };
@@ -491,6 +492,24 @@ await t('studio', async () => {
       const { CAPTION_BANK, bankCaption, pickBank } = await import(path.join(root, 'worker/captionbank.js'));
       ok(CAPTION_BANK.length >= 25 && CAPTION_BANK.every((b) => !bad(bankCaption(b), { type: 'video' }).length), 'A caption-bank block fails the editor');
       ok(pickBank(0, [CAPTION_BANK[0].id]).id !== CAPTION_BANK[0].id, 'The caption bank repeats a block that was just used');
+      // 🔥 viral exam (switched ON here): visual, audio, text hook, description, captions
+      const { viralExam, examAndFix } = await import(path.join(root, 'worker/viral.js'));
+      const goodCap = 'nobody tells you how lonely a two-man band is.\ngroove metal from romania, made after our day jobs.\nSend this to the friend who still believes in heavy music.\n#groovemetal #rapmetal #romanianmetal #bleedingdebts316';
+      ok(viralExam({ text: goodCap, media: { type: 'video', url: 'https://x/reels/a.mp4' } }).passed, 'A strong reel fails the viral exam');
+      ok(!viralExam({ text: goodCap, media: { type: 'image', url: 'https://x/a.jpg' } }).passed, 'A single photo passes the viral exam (no motion, no sound)');
+      ok(viralExam({ text: goodCap, media: { type: 'carousel', urls: ['a', 'b'] } }).passed, 'A strong carousel fails the viral exam');
+      ok(!viralExam({ text: goodCap.replace(/^[^\n]+/, 'Bleeding Debts 316 is an independent metal band from Romania'), media: { type: 'video' } }).passed, 'A generic opener passes the viral exam');
+      ok(!viralExam({ text: goodCap.replace(/^[^\n]+/, 'this is a very long opening line that goes on and on and never lands in two seconds at all'), media: { type: 'video' } }).passed, 'A 19-word opener passes the viral exam');
+      const fixMe = { text: goodCap.replace(/Send this[^\n]+\n/, ''), media: { type: 'video' }, captions: { facebook: 'heavy riff\n#metal #a #b' } };
+      ok(examAndFix(fixMe, 0).passed && /send this|share this|tag the/i.test(fixMe.text) && /send this|share this|tag the/i.test(fixMe.captions.facebook), 'The exam does not add a missing share ask (caption and per-platform captions)');
+      ok(examAndFix({ text: 'x', media: { type: 'image' }, approved: true }).passed, 'The band\'s approval does not override the exam');
+      const bankFails = CAPTION_BANK.filter((b) => !examAndFix({ text: bankCaption(b), media: { drive: '1abcdefghijk', type: 'video' } }, 0).passed).map((b) => b.id);
+      ok(!bankFails.length, `A caption-bank block fails the exam on a reel: ${bankFails.join(',')}`);
+      const ev = env(); delete ev.VIRAL_EXAM; ev.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ev.BSKY_APP_PASSWORD = 'app-pass';
+      await ev.WALL.put('studio', JSON.stringify([{ id: 've1', text: 'New song out now, link in bio', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
+      await (await import(path.join(root, 'worker/meta.js'))).courier(ev);
+      const ve = (await ev.WALL.get('studio', 'json'))[0];
+      ok(ve.status === 'held' && ve.held?.issues?.some((i) => /viral exam/.test(i)), `A post that fails the viral exam is not held (${ve.status})`);
       const e5 = env(); e5.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e5.BSKY_APP_PASSWORD = 'app-pass';
       const past = new Date(Date.now() - 6e4).toISOString(), old = new Date(Date.now() - 50 * 36e5).toISOString();
       await e5.WALL.put('studio', JSON.stringify([
@@ -824,7 +843,7 @@ await t('composio autopilot', async () => {
     ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
     ok(promo.every((x) => new Date(x.when).getUTCHours() >= 8), 'The Promoter schedules posts before 10:00 Romania time');
     const cars = promo.filter((x) => x.kind === 'carousel');
-    ok(cars.length === 3 && cars.every((x) => x.media.type === 'carousel' && x.media.urls.length >= 2 && new Date(x.when).getUTCHours() >= 16), `The Promoter does not make 3 evening carousels (${cars.length})`);
+    ok(cars.length >= 3 && cars.every((x) => x.media.type === 'carousel' && x.media.urls.length >= 2) && !promo.some((x) => x.kind === 'single' || x.kind === 'text'), `The Promoter still makes single photos/text cards (they cannot pass the viral exam) or too few carousels (${cars.length})`);
     ok(cars.every((x) => ['facebook', 'threads', 'x', 'bluesky'].every((p) => x.captions[p] && !/swipe/i.test(x.captions[p]))), 'Single-image platforms get a carousel caption that says swipe');
     ok(cars.every((x) => x.media.urls.length === 4 && x.media.urls.every((u) => new RegExp(`/slides/${x.theme}-[12]-[1-4]\\.jpg$`).test(u))), 'Carousels do not use the designed slides for their theme');
     ok(out.results.courier && out.results.courier.summary !== 'x', 'The Courier did not run at a wake-up (it must publish at every posting slot)');
@@ -835,7 +854,7 @@ await t('composio autopilot', async () => {
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
     // the Courier publishes through Composio: Instagram in 2 steps, the band's Facebook Page, Threads, X with the site link
-    list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`; list[0].platforms = ['instagram']; // written before the other accounts were connected: the Courier must add them
+    list = (await e.WALL.get('studio', 'json')); list[0].when = new Date(Date.now() - 6e4).toISOString(); list[0].text = `${'Long line about the band. '.repeat(14)}link in bio\n\n#bleedingdebts316 #metal`; list[0].platforms = ['instagram']; list[0].media = { url: list[0].media.url, type: 'image' }; // a single photo (the Promoter now makes carousels; a band post can still be one) // written before the other accounts were connected: the Courier must add them
     const moved = list.find((x) => x.by === 'promoter' && x.status === 'queued' && x !== list[0]); const oldWhen = moved.when; moved.when = new Date(Date.parse(moved.when) - 2 * 36e5).toISOString(); // written under an older, earlier schedule
     await e.WALL.put('studio', JSON.stringify(list));
     const { courier } = await import(path.join(root, 'worker/meta.js'));

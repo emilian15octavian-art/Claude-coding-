@@ -754,7 +754,8 @@ export const daySlots = (vol = { posts: 5 }) => {
   if (vol.posts === 4) { const drop = vol.weak === 'text' ? 1 : 0; return slots.filter((s) => s.i !== drop); }
   return slots;
 }; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
-export const PROMO_KINDS = ['single', 'single', 'carousel', 'carousel', 'carousel'];
+// all carousels or reels (25 Nov 2026): single photos and text cards cannot pass the viral exam (no motion, no sound)
+export const PROMO_KINDS = ['carousel', 'carousel', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
 // 🧪 Content methods under test (research/presold): the "Pre Sold" book's ideas in HONEST versions, next to the viral baseline.
 // Every post carries one method; the 🧠 Learner scores methods on real Instagram results, so the data decides what stays.

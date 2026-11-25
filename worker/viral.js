@@ -1,0 +1,50 @@
+// 🔥 Viral exam: every post must pass before the Courier publishes it (band request 25 Nov 2026, after 60 posts got
+// 83 views on average and 0 shares). Five parts, each a "hook" a cold viewer meets:
+//   visual   - a video (reel) or a carousel; a single photo or text card loses cold viewers (11-21 views on the band's
+//              account vs 150-210 for real footage)
+//   audio    - a video with sound (every site reel carries a band song; Drive reels are the band's own edits)
+//   text     - the opening line: 3-14 words, not a generic opener ("Bleeding Debts 316 is…", "Check out…", "New post")
+//   description - a body that says what this is in searchable words (metal, groove, rap metal, christian…), 2+ lines
+//   captions - one ask to send/share/tag (Instagram ranks by sends) and 3-6 hashtags
+// Pass = text AND captions pass, and at least 4 of the 5. What can be fixed safely is fixed first (a missing share ask is
+// added). A failing post is held for the band with the reasons; the band's own approval overrides, as with the editor.
+import { withShareAsk } from './bots.js';
+
+const GENERIC = /^(bleeding debts 316 is|bleedingdebts316 is|check out|new post|hey (guys|everyone)|hello|link in bio|follow us|we are bleeding debts)/i;
+const SEARCHABLE = /\b(metal|groove|rap ?metal|nu ?metal|christian|heavy|riff|underground|romania|romanian|rock|band|song|music)\b/i;
+
+const lines = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
+const words = (l) => l.replace(/#\S+/g, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+
+export const viralExam = (item) => {
+  const text = String(item.text || '');
+  const ls = lines(text);
+  const body = ls.filter((l) => !/^#/.test(l));
+  const first = body[0] ?? '';
+  const tags = (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length;
+  const video = item.media?.type === 'video' || !!item.media?.drive || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '');
+  const carousel = item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2;
+  const n = words(first).length;
+  const checks = [
+    { part: 'visual', ok: video || carousel, why: video || carousel ? '' : 'a single photo or text card: cold viewers scroll past (use a reel or a carousel)' },
+    { part: 'audio', ok: video && item.sound !== 'silent', why: video ? (item.sound === 'silent' ? 'the video is silent' : '') : 'no sound (not a video)' },
+    { part: 'text', ok: n >= 3 && n <= 14 && !GENERIC.test(first), why: n < 3 ? 'the opening line is too short to be a hook' : n > 14 ? `the opening line is ${n} words (max 14: it must land in 2 seconds)` : GENERIC.test(first) ? `generic opener ("${first.slice(0, 40)}")` : '' },
+    { part: 'description', ok: body.length >= 2 && SEARCHABLE.test(body.slice(1).join(' ') || first), why: body.length < 2 ? 'no body under the hook' : 'the caption never says what this is in searchable words (metal, groove, christian…)' },
+    { part: 'captions', ok: /\b(send|share|tag)\b/i.test(text) && tags >= 3 && tags <= 6, why: !/\b(send|share|tag)\b/i.test(text) ? 'no ask to send/share/tag' : tags < 3 ? `only ${tags} hashtag(s) (3-6)` : tags > 6 ? `${tags} hashtags (max 6)` : '' },
+  ];
+  const score = checks.filter((c) => c.ok).length;
+  const must = checks.filter((c) => (c.part === 'text' || c.part === 'captions') && !c.ok);
+  const passed = !must.length && score >= 4;
+  return { passed, score, checks, issues: checks.filter((c) => !c.ok).map((c) => `viral exam · ${c.part}: ${c.why}`) };
+};
+
+// Fix what can be fixed without inventing anything (the share ask), then examine. Mutates item.text when fixed.
+export const examAndFix = (item, k = 0) => {
+  if (item.approved) return { passed: true, score: 5, checks: [], issues: [], approved: true };
+  const fixedText = withShareAsk(item.text, k);
+  if (fixedText !== item.text) { item.text = fixedText; item.examFixed = 'added a share ask'; }
+  for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(c, k); // per-platform captions too
+  const r = viralExam(item);
+  item.exam = { score: r.score, passed: r.passed, at: new Date().toISOString() };
+  return r;
+};
