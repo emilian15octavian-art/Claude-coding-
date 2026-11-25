@@ -1,0 +1,37 @@
+# Band PC studio (see CREATOR-SUITE.md). Started by the band on its own computer: `docker compose up -d`.
+# Phase 1: Postiz, the self-hosted social scheduler (AGPL-3.0, approved in SECURITY_AUDIT.md): unlimited accounts,
+# no plan limits. Nothing here is reachable from the internet unless the band opens it; it listens on localhost:5000.
+# Check against https://docs.postiz.com/installation/docker-compose before the first start (Postiz moves fast).
+services:
+  postiz:
+    image: ghcr.io/gitroomhq/postiz-app:latest   # pin to a release tag after the first successful start
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MAIN_URL: http://localhost:5000
+      FRONTEND_URL: http://localhost:5000
+      NEXT_PUBLIC_BACKEND_URL: http://localhost:5000/api
+      BACKEND_INTERNAL_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postiz:${POSTGRES_PASSWORD}@postiz-postgres:5432/postiz
+      REDIS_URL: redis://postiz-redis:6379
+      IS_GENERAL: "true"
+      STORAGE_PROVIDER: local
+      UPLOAD_DIRECTORY: /uploads
+      NEXT_PUBLIC_UPLOAD_DIRECTORY: /uploads
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [postiz-config:/config, postiz-uploads:/uploads]
+    depends_on:
+      postiz-postgres: { condition: service_healthy }
+      postiz-redis: { condition: service_healthy }
+  postiz-postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: postiz, POSTGRES_DB: postiz, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [postiz-db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postiz -d postiz"], interval: 10s, retries: 5 }
+  postiz-redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 10s, retries: 5 }
+    volumes: [postiz-redis:/data]
+volumes: { postiz-config: {}, postiz-uploads: {}, postiz-db: {}, postiz-redis: {} }
