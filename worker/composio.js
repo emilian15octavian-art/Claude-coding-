@@ -13,7 +13,7 @@ const BASE = 'https://backend.composio.dev/api/v3.1';
 const CONNECT = 'https://connect.composio.dev/mcp';
 // Two key types: an ak_ project key uses the REST API; a ck_ Composio Connect consumer key uses Composio Connect (MCP)
 export const isConnectKey = (env) => /^ck_/.test(String(env.COMPOSIO_API_KEY || '').trim());
-export const CONNECT_TOOLKITS = ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion'];
+export const CONNECT_TOOLKITS = ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion', 'googledrive'];
 const mcp = async (env, name, args) => {
   const r = await fetch(CONNECT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'x-consumer-api-key': String(env.COMPOSIO_API_KEY).trim() }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }), signal: AbortSignal.timeout(90000) });
   const raw = await r.text();
@@ -129,6 +129,16 @@ export const run = async (env, slug, args, toolkit) => {
   const j = await call(env, 'POST', `/tools/execute/${slug}`, { connected_account_id: acc.id, ...(acc.user_id ? { user_id: acc.user_id } : {}), arguments: args });
   if (j.successful === false || (j.error && !j.data)) throw new Error(`${slug}: ${String(j.error?.message || j.error || 'failed').slice(0, 160)}`);
   return j.data ?? j;
+};
+
+// 📁 A reel the band keeps in Google Drive: a fresh one-hour download link from Composio, fetched just before posting
+// (nothing is made public and nothing is copied to the site). The platforms fetch the video from that link.
+export const driveUrl = async (env, fileId) => {
+  if (!/^[A-Za-z0-9_-]{10,80}$/.test(String(fileId || ''))) throw new Error('Not a Google Drive file id');
+  const d = await run(env, 'GOOGLEDRIVE_DOWNLOAD_FILE', { fileId: String(fileId) }, 'googledrive');
+  const u = pick(d, 'downloaded_file_content.s3url', 'data.downloaded_file_content.s3url');
+  if (!u || !/^https:\/\//.test(u)) throw new Error('Google Drive did not give a download link (temporary): retry next shift');
+  return u;
 };
 
 // IDs that rarely change (Instagram account, Facebook Page), cached 1 week

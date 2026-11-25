@@ -426,6 +426,15 @@ await t('studio', async () => {
     ok(item?.results?.facebook?.scheduled === true, 'Facebook is not scheduled natively at the exact time');
     res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'No media', platforms: ['instagram'], when: soon } }), admin);
     ok(res.status === 400, 'An Instagram post without media is accepted');
+    // 📁 a reel from the band's Google Drive: stored by file id (no public link), never pre-scheduled on Facebook
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Drive reel', media: { drive: '1ASo-W9cIYWH3_oIaR6avg8QAFKSl_Zqi', name: 'reel 1.mp4' }, platforms: ['facebook', 'instagram', 'tiktok'], when: soon } }), admin);
+    const dItem = (await res.json()).item;
+    ok(dItem?.media?.drive === '1ASo-W9cIYWH3_oIaR6avg8QAFKSl_Zqi' && dItem.media.type === 'video' && !dItem.media.url, 'A Google Drive reel is not stored by file id');
+    ok(!dItem?.results?.facebook, 'A Drive reel was pre-scheduled on Facebook without its video');
+    ok(dItem?.platforms.includes('tiktok'), 'TikTok cannot be chosen for a Studio post');
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Bad drive id', media: { drive: '../../etc' }, platforms: ['instagram'], when: soon } }), admin);
+    ok(res.status === 400, 'A bad Drive file id is accepted');
+    await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.id !== dItem?.id)));
     const list = await e.WALL.get('studio', 'json'); list[0].when = new Date(Date.now() - 6e4).toISOString(); await e.WALL.put('studio', JSON.stringify(list));
     // Bluesky text post through the Courier
     e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
@@ -476,6 +485,12 @@ await t('studio', async () => {
       ok(bad('Mr. D.I.P. runs a car repair shop, RUSH is an electrician').length && bad('Mr. D.I.P. and I write after work').length && bad('Matthew 11:28 - "Come to me, all who are weary"').length
         && bad('Watch till the end for the last line.').length && bad('33 days until our heavy sounds take over').length && bad('#debtcollectors').length, 'The editor misses invented facts, a misquote, a wrong countdown or a bad hashtag');
       ok(!bad('Our own app launches 10 December (20 days). Link in bio. #bleedingdebts316').length && !bad('Watch till the end.', { type: 'video' }).length && !editorCheck({ text: 'Mr. D.I.P. runs a car repair shop', approved: true }, nov20).length, 'The editor holds a correct post (or ignores the band\'s approval)');
+      // Spotify: the band's stance may be said, but nobody is sent there (band decision 25 Nov 2026)
+      ok(bad('Listen on Spotify now!').length && bad('Pre-save it: https://open.spotify.com/track/x').length, 'The editor lets a Spotify link or "listen on Spotify" through');
+      ok(!bad('We are on every store except Spotify, on purpose: small artists deserve better. #bleedingdebts316').length, 'The editor blocks the band\'s honest Spotify stance');
+      const { CAPTION_BANK, bankCaption, pickBank } = await import(path.join(root, 'worker/captionbank.js'));
+      ok(CAPTION_BANK.length >= 25 && CAPTION_BANK.every((b) => !bad(bankCaption(b), { type: 'video' }).length), 'A caption-bank block fails the editor');
+      ok(pickBank(0, [CAPTION_BANK[0].id]).id !== CAPTION_BANK[0].id, 'The caption bank repeats a block that was just used');
       const e5 = env(); e5.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e5.BSKY_APP_PASSWORD = 'app-pass';
       const past = new Date(Date.now() - 6e4).toISOString(), old = new Date(Date.now() - 50 * 36e5).toISOString();
       await e5.WALL.put('studio', JSON.stringify([

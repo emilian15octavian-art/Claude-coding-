@@ -463,16 +463,18 @@ export const fans = async (request, env, pathname) => {
       }
       if (body.add) {
         const a = body.add;
-        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x'].includes(p));
+        const platforms = (Array.isArray(a.platforms) ? a.platforms : []).filter((p) => ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x', 'tiktok', 'youtube'].includes(p));
         const text = String(a.text || '').trim().slice(0, 2200);
         const when = Date.parse(a.when);
         let media = null;
         try { if (a.media?.url) { const u = new URL(a.media.url); if (u.protocol === 'https:') media = { url: u.toString(), type: a.media.type === 'video' ? 'video' : 'image' }; } } catch { media = null; }
+        // a reel from the band's Google Drive: stored by file id, the Courier fetches a fresh link when it posts
+        if (!media && /^[A-Za-z0-9_-]{10,80}$/.test(String(a.media?.drive || ''))) media = { drive: String(a.media.drive), type: 'video', name: String(a.media.name || '').slice(0, 80) };
         if (!platforms.length || !text || !when) return json({ error: 'Choose at least one platform, write the text and pick a time' }, 400);
         if (platforms.includes('instagram') && !media) return json({ error: 'Instagram needs a photo or a video' }, 400);
         const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, ...(a.allowRepeat === true ? { allowRepeat: true } : {}), captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
         // Facebook: schedule natively right away when the time is at least 12 minutes ahead (exact time on Facebook)
-        if (platforms.includes('facebook') && env.META_PAGE_TOKEN && when - Date.now() > 720000) {
+        if (platforms.includes('facebook') && env.META_PAGE_TOKEN && !media?.drive && when - Date.now() > 720000) { // (Drive reels get their link at posting time)
           try {
             const { publishFacebook } = await import('./meta.js');
             const r = await publishFacebook(env, item);

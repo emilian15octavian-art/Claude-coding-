@@ -137,7 +137,9 @@ const INVENTED = [
   [/church services?|our (tour|label|manager|record deal|album sales|million|grammy)/i, 'states something the band never said (church services, tour, label, sales…)'],
   [/latest blog post|new blog post/i, 'points to a blog post that may not exist'],
   [/#(thedebtcollectors|debtcollectors|bleedingdebts)\b/i, 'off-brand hashtag (use #bleedingdebts316)'],
-  [/spotify/i, 'mentions Spotify (band rule: no Spotify)'],
+  // band decision 25 Nov 2026: the songs are on every store through RouteNote except Spotify, on purpose; posts may
+  // say so (the band disagrees with how Spotify treats small independent artists) but never send people there
+  [/open\.spotify\.com|spotify\.link|spoti\.fi|pre-?save|(listen|stream|find|follow|add) (us |it |this )?on spotify|on spotify now|spotify (link|playlist)/i, 'sends people to Spotify (band rule: no Spotify links or calls to listen there)'],
 ];
 export const editorCheck = (item, now = Date.now()) => {
   if (item.approved) return [];
@@ -250,6 +252,14 @@ export const courier = async (env) => {
   const { b: barrier, rel } = await barrierState(env);
   for (const item of due) {
     item.results ??= {};
+    // 📁 Reels kept in the band's Google Drive: get a fresh link right before posting (links last one hour)
+    if (item.media?.drive) {
+      try { item.media.url = await cz.driveUrl(env, item.media.drive); item.media.type = 'video'; }
+      catch (e) {
+        for (const p of item.platforms) if (!item.results[p]?.ok) item.results[p] = { ok: false, error: `Drive: ${String(e?.message || e).slice(0, 120)}`, at: new Date().toISOString(), temporary: true };
+        continue;
+      }
+    }
     // Preflight: a video/photo post needs its media really reachable, or we wait instead of half-posting.
     // our own files (reels, text cards, slides, comics) must really exist before anything is posted
     const own = [item.media?.url, ...(item.media?.urls ?? [])].filter((u) => /^https:\/\/claude-coding\.bleedingdebts316\.workers\.dev\/(reels|posts|slides|comics)\//.test(String(u || '')));
