@@ -233,7 +233,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   .hero-loop :global(.s4) { --from: scale(1.14) translate3d(-1%, 2%, 0); --to: scale(1.14) translate3d(1%, -2%, 0); }
   .hero-loop :global(.s5) { --from: scale(1.18) translate3d(-2%, -1%, 0); --to: scale(1.07) translate3d(1.5%, 1%, 0); }
   .hero-loop :global(.s6) { --from: scale(1.06) translate3d(0, 1%, 0); --to: scale(1.17) translate3d(0, -1.5%, 0); }
-  .hero-loop.go :global(.slide) { animation: loop-fade 60s infinite, loop-drift 60s linear infinite; will-change: opacity, transform; }
+  /* no will-change: six full-size photos kept as graphics layers at all times overloaded phone GPUs (flicker) */
+  .hero-loop.go :global(.slide) { animation: loop-fade 60s infinite, loop-drift 60s linear infinite; }
   .hero-loop.go :global(.s2) { animation-delay: 10s; }
   .hero-loop.go :global(.s3) { animation-delay: 20s; }
   .hero-loop.go :global(.s4) { animation-delay: 30s; }
@@ -256,7 +257,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   @media (prefers-reduced-motion: reduce) {
     .logo-wrap :global(.hero-logo), .logo-shine { animation: none !important; }
     .logo-shine { display: none; }
-    .hero-loop.go :global(.slide) { animation-name: loop-fade; transform: none; will-change: opacity; }
+    .hero-loop.go :global(.slide) { animation-name: loop-fade; transform: none; }
   }
   .logo-wrap :global(.hero-logo) { inline-size: 100%; block-size: auto; }
   .tagline { font-size: var(--step-2); font-weight: 900; line-height: 1.2; }
@@ -319,8 +320,11 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   /* phones: the colour layer gets its own graphics layer (no repaint while scrolling), the hero glow drops its blend mode
      and the drawer tab its blur: together these caused visible flicker on some phones */
   @media (pointer: coarse) {
-    .ambient { transform: translateZ(0); backface-visibility: hidden; }
-    .hero-glow { mix-blend-mode: normal; opacity: 0.55; }
+    /* phones: the page-wide colour light stays still (no 3-second full-screen colour fades every 10 s, the screen
+       repainted every frame), and the six extra glow layers over the photos are left out (the photos keep their
+       own colours). Fewer moving layers = no flicker on phone graphics chips. */
+    .ambient { transform: translateZ(0); backface-visibility: hidden; transition: none; }
+    .hero-glow { display: none; }
     .drawer-tab { backdrop-filter: none; }
   }
   /* a calmer page: more air between the homepage's own sections */
@@ -382,7 +386,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
       let best = 0, bi = 0; slides.forEach((sl, i) => { const o = Number(getComputedStyle(sl).opacity); if (o > best) { best = o; bi = i; } });
       if (bi !== shown && best > 0.5) { shown = bi; amb.style.setProperty('--amb1', COLS[bi][0]); amb.style.setProperty('--amb2', COLS[bi][1]); }
     };
-    if (amb) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
+    // (phones keep one still colour: see the CSS note on .ambient; desktops follow the photos)
+    if (amb && !matchMedia('(pointer: coarse)').matches) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
   }
 
   // Explore drawer: drag the side tab inwards to open, drag the drawer back to close; picking a tile closes it

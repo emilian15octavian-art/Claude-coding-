@@ -51,11 +51,13 @@ items.splice(3, 0, { key: 'today', href: '/today/', label: `📟 ${t(lang, 'home
 <style>
   .site-header {
     position: sticky; inset-block-start: 0; z-index: 50;
-    background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px);
+    background: var(--bg);
     border-block-end: 1px solid var(--border);
     transition: box-shadow 0.3s var(--ease);
     &[data-scrolled] { box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); }
   }
+  /* see-through blur only with a mouse (computers): over scrolling content it made phone screens flicker */
+  @media (hover: hover) and (pointer: fine) { .site-header { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); } }
   .bar { display: flex; align-items: center; gap: var(--space-m); min-block-size: var(--header-h); }
   .brand { display: flex; align-items: center; min-block-size: 44px; color: var(--text); flex: none; }
   .logo { inline-size: 96px; block-size: auto; }
