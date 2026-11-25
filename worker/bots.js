@@ -703,10 +703,11 @@ export const pickComic = (comics, day, i, kind) => (kind === 'carousel' && i ===
 // `used` = reel/card ids the Promoter posted in the last 30 days: the same video or card is not reposted within a month
 // (a reel with nothing fresh left falls back to the normal carousel; cards fall back to the least-recent theme card).
 export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
-  const n = Math.floor(day.getTime() / 864e5), dow = day.getUTCDay();
+  const n = Math.floor(day.getTime() / 864e5);
   const fresh = (xs) => xs.filter((x) => !used.has(x.id));
   const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
-  if (((i === 4 && kind === 'carousel' && (dow === 2 || dow === 4)) || (i === 5 && kind === 'reel')) && reels.length) {
+  // reels every evening (25 Nov 2026: video got 5-10x the views of photos, text cards and carousels on the band's account)
+  if (((i === 4 && kind === 'carousel') || (i === 5 && kind === 'reel')) && reels.length) {
     const own = fresh(reels.filter((r) => r.theme === theme)), any = fresh(reels);
     const pool = own.length ? own : any;
     return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;
@@ -784,6 +785,23 @@ export const postGuard = (text) => {
   return t;
 };
 // Safe templates: same structure (3 stacked hooks, one E, loop back), raw voice, only true facts
+// 📤 The share ask: Instagram now ranks by sends/shares; the band's posts had none. One honest "send this to…" line,
+// rotating, placed before the hashtags unless the caption already asks to send/share/tag.
+export const SHARE_ASKS = [
+  'Send this to the friend who still believes in real, heavy music.',
+  'Send this to someone who needs to hear it today.',
+  'Share this with the one friend who gets it.',
+  'Send this to the person who keeps you going.',
+  'Tag the friend you would take to our first show.',
+];
+export const withShareAsk = (text, k = 0) => {
+  const t = String(text || '');
+  if (/\b(send|share|tag)\b/i.test(t)) return t;
+  const ask = SHARE_ASKS[((k % SHARE_ASKS.length) + SHARE_ASKS.length) % SHARE_ASKS.length];
+  const lines = t.split('\n'); const h = lines.findIndex((l) => /^\s*#/.test(l));
+  if (h < 0) return `${t.trim()}\n${ask}`;
+  lines.splice(h, 0, ask, ...(lines[h - 1]?.trim() ? [] : [])); return lines.join('\n');
+};
 const promoTemplate = (theme, f, kind) => {
   const swipe = kind === 'carousel' ? '\nswipe →' : '';
   return ({
@@ -827,6 +845,9 @@ const promoter = async (env, health, origin) => {
   const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
   const { samePost } = await import('./meta.js');
   const repeatsHistory = (t) => recent.some((x) => samePost(t, x.text));
+  const opening = (t) => String(t || '').split('\n').find((l) => l.trim())?.toLowerCase().replace(/[^a-z0-9ăâîșțşţ ]+/g, '').replace(/\s+/g, ' ').trim() ?? '';
+  const openings = new Set(recent.map((x) => opening(x.text)).filter((o) => o.length > 8));
+  const repeatsOpening = (t) => openings.has(opening(t));
   const vol = weekVolume(learn); // today's results (the 6-month plan shows the same rule week by week)
   const slots = daySlots(vol);
   for (const { i, hour, kind: slotKind } of slots) {
@@ -850,16 +871,18 @@ const promoter = async (env, health, origin) => {
     if (env.AI) {
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
-          { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nNEVER invent facts about the band: no jobs, places, history, churches, tours, labels, numbers or quotes that are not given below; the band speaks as "we"; quote Bible verses exactly as given. Write ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: a pattern-breaking statement, 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 70 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. No Spotify, no links, no markdown.` },
+          { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nNEVER invent facts about the band: no jobs, places, history, churches, tours, labels, numbers or quotes that are not given below; the band speaks as "we"; quote Bible verses exactly as given. Write ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: an EDUCATIONAL or TRIGGERING truth built only from the facts, for example "[something] didn't happen for us. the real reason: [honest cause]", "nobody tells you [hard truth about indie music, faith or day jobs]", "unpopular opinion: [honest stance]" or "what people think an indie band looks like vs what it really is"; 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then ONE line asking people to send or share it with a specific kind of friend ("send this to the friend who…"). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 75 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. Never link to Spotify or tell people to listen there (saying the band skips Spotify on purpose is fine), no links, no markdown.` },
           { role: 'user', content: `${reel ? `THIS IS A REEL (a ${reel.seconds}-second video: ${reel.says ?? `the ${reel.theme} slides; ${(health.carousels ?? []).find((c) => c.theme === reel.theme)?.says ?? ''}`}). Hook in the first line, short. ` : ''}${card ? `THE IMAGE IS A TEXT CARD that says: ${card.says}. Do not repeat it word for word; add the story behind it and one question. ` : ''}${why ? `THIS IS AN EDUCATION CAROUSEL from the series "THE WHYS" (honest answers about being an indie band with day jobs; the slides say: ${why.says}). Open with the question, answer it in our own voice, relatable and a little self-deprecating, no statistics, end with a question to the reader. ` : ''}${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} Whatever the method, line 1 must interrupt the scroll. ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
         ], max_tokens: 240, temperature: 0.85 });
         text = postGuard(String(out?.response ?? ''));
       } catch { text = null; }
     }
     if (text && repeatsHistory(text)) text = null; // the AI echoed an earlier post: use the template instead
+    if (text && repeatsOpening(text)) text = null; // same first line as a post this month (e.g. 5 posts opened identically)
     if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
-    if (repeatsHistory(text)) { repeats++; continue; } // never queue a caption that already went out this month
+    if (repeatsHistory(text) || repeatsOpening(text)) { repeats++; continue; } // never queue a caption (or opening line) that already went out this month
+    text = withShareAsk(text, n + i); // every post asks to be sent/shared (0 shares in 60 posts, 16-25 Nov)
     if (reel) used.add(reel.id); if (card) used.add(card.id);
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour, 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
@@ -1001,6 +1024,14 @@ const notionReader = async (env) => {
 // © Carlos Araujo), minus Shocking Stat, Bold Claim, Proof and Urgency (they need numbers or claims the band would
 // have to invent, or fake urgency). The 📆 Season Planner gives every week 2 of them; the 🧠 Learner scores them.
 export const HOOK_FORMULAS = [
+  // band request 25 Nov 2026 (engagement fell: 83 views avg, 0 shares in 60 posts): educational, triggering, "why X
+  // didn't happen because Y". Honest versions only: the X and Y come from the band's real story and facts.
+  {"name": "Why Not Because", "formula": "[Thing that didn't happen for us] didn't happen. The real reason: [honest cause]."},
+  {"name": "Nobody Tells You", "formula": "Nobody tells you [hard truth about indie music, faith or day jobs]. Here's why."},
+  {"name": "Real Reason", "formula": "The real reason [common outcome] — and it's not [what people assume]."},
+  {"name": "Unpopular Opinion", "formula": "Unpopular opinion: [honest stance]. Here's why we still stand by it."},
+  {"name": "Expectation vs Reality", "formula": "What people think [being an indie band] looks like vs. what it actually is."},
+  {"name": "Lesson Learned", "formula": "We [did something] for [time] and it [didn't work]. What we'd do instead:"},
   {"name": "Curiosity Gap", "formula": "[Unexpected outcome] — and [surprising detail] is why."},
   {"name": "Pattern Interrupt", "formula": "Stop [what they're doing]. [Unexpected command or statement]."},
   {"name": "Contrarian Take", "formula": "[Common belief] is wrong. Here's what actually works."},
