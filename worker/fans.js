@@ -2,6 +2,7 @@
 //  - POST /api/kofi                Ko-fi webhook (Ko-fi → Settings → API → Webhook URL); checked with the KOFI_TOKEN secret
 //  - GET  /api/founders            public Hall of Founders (only supporters who chose "public" on Ko-fi)
 //  - GET  /api/launch              next release / video / merch drop (set on the admin page)
+//  - POST /api/vault               🎟️ supporters-only vault: Patreon supporters unlock it with this month's code
 //  - GET  /n/<post id>             share page for a news post: preview for WhatsApp/Facebook/X, then opens the News page
 //  - POST /api/fans/admin/...      admin: founders list + thank-you drafts, add a founder by hand, set the launch
 // Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
@@ -222,6 +223,25 @@ export const fans = async (request, env, pathname) => {
   // 🏆 Community milestones (set on the admin page): progress the whole community reaches together, each with a reward
   if (pathname === '/api/milestones' && method === 'GET') {
     return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+
+  // 🎟️ Supporters vault: the band posts this month's code on Patreon (patrons-only post); the code opens extra links
+  // here (early songs, demos, behind the scenes). A shared code is a soft gate: change it every month on the admin page.
+  if (pathname === '/api/vault' && method === 'GET') {
+    const v = await env.WALL.get('vault', 'json');
+    return json({ open: !!(v?.code && v.items?.length) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+  if (pathname === '/api/vault' && method === 'POST') {
+    const v = await env.WALL.get('vault', 'json');
+    if (!v?.code || !v.items?.length) return json({ error: 'closed' }, 404);
+    if (await limited(env, request, 'vault', 4)) return json({ error: 'slow' }, 429);
+    const b = await request.json().catch(() => ({}));
+    const norm = (x) => String(x || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, 40);
+    const a = norm(b.code), c = norm(v.code);
+    let diff = a.length ^ c.length;
+    for (let i = 0; i < c.length; i++) diff |= (a.charCodeAt(i) || 0) ^ c.charCodeAt(i);
+    if (diff) return json({ error: 'wrong' }, 403);
+    return json({ items: v.items }, 200, { 'Cache-Control': 'no-store' });
   }
 
   if (pathname === '/api/launch' && method === 'GET') {
@@ -524,6 +544,22 @@ export const fans = async (request, env, pathname) => {
         await env.WALL.put('milestones', JSON.stringify(list));
       }
       return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] });
+    }
+    if (pathname === '/api/fans/admin/vault') {
+      const cur = (await env.WALL.get('vault', 'json')) ?? { code: '', items: [] };
+      if (typeof body.code === 'string' || Array.isArray(body.items)) {
+        if (typeof body.code === 'string') cur.code = clean(body.code, 40).replace(/\s+/g, '');
+        if (Array.isArray(body.items)) {
+          cur.items = body.items.slice(0, 20).map((it) => {
+            let url = '';
+            try { const u = new URL(String(it.url || '')); if (u.protocol === 'https:' || u.protocol === 'http:') url = u.toString(); } catch { url = ''; }
+            return { title: clean(it.title, 100), url, note: clean(it.note, 200) };
+          }).filter((it) => it.title && it.url);
+        }
+        if (cur.code && cur.code.length < 4) return json({ error: 'Use a code of at least 4 characters' }, 400);
+        await env.WALL.put('vault', JSON.stringify(cur));
+      }
+      return json(cur);
     }
     if (pathname === '/api/fans/admin/launch') {
       if (body.clear) { await env.WALL.delete('launch'); return json({ ok: true, launch: null }); }

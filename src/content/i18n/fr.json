@@ -384,7 +384,13 @@
     "note": "Chaque soutien reçoit un merci personnel et une place sur le Mur des Fondateurs. On vous doit une fière chandelle. 🖤",
     "secure": "Paiement sécurisé via Ko-fi · PayPal ou carte · le montant de votre choix",
     "wall": "Le Mur des Fondateurs",
-    "wallThanks": "Nous avons envers eux une dette que nous ne finirons jamais de rembourser. Ils font vivre Bleeding Debts 316 :"
+    "wallThanks": "Nous avons envers eux une dette que nous ne finirons jamais de rembourser. Ils font vivre Bleeding Debts 316 :",
+    "patreon": "Rejoindre sur Patreon",
+    "vaultAsk": "Soutien Patreon ? Entre le code du mois",
+    "vaultCode": "Code Patreon",
+    "vaultOpen": "Débloquer",
+    "vaultWrong": "Ce code ne fonctionne pas. Le code du mois est dans le dernier post réservé aux membres sur Patreon.",
+    "vaultTitle": "Coffre réservé aux soutiens"
   },
   "dom": {
     "chip1": "Où écouter ?",

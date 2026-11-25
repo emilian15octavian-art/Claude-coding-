@@ -95,6 +95,8 @@ const settings = defineCollection({
       bingSiteVerification: z.string().nullable(),
       /** Ko-fi page for the Support box (https://ko-fi.com/yourname). The box stays hidden until this is set. */
       kofiUrl: optionalUrl,
+      /** Patreon page: a "Join on Patreon" button in the Support box; patrons unlock the supporters vault with a monthly code. */
+      patreonUrl: optionalUrl.optional(),
     }),
     shipping: z.object({
       romaniaRON: z.number().nonnegative(), europeEUR: z.number().nonnegative(),
@@ -240,7 +242,7 @@ const links = defineCollection({
   schema: z.object({
     label: localized,
     url: url.nullable(),
-    icon: z.enum(['spotify', 'appleMusic', 'youtube', 'instagram', 'facebook', 'tiktok', 'bandcamp', 'linktree', 'shop', 'shows', 'mail', 'link', 'newsletter', 'soundcloud', 'deezer', 'x', 'threads']),
+    icon: z.enum(['spotify', 'appleMusic', 'youtube', 'instagram', 'facebook', 'tiktok', 'bandcamp', 'linktree', 'shop', 'shows', 'mail', 'link', 'newsletter', 'soundcloud', 'deezer', 'x', 'threads', 'patreon']),
     order: z.number().int(),
     featured: z.boolean().default(false),
     /** Internal links (to this site) use a page key instead of a url. */

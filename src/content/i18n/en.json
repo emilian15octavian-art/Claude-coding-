@@ -384,7 +384,13 @@
     "note": "Every supporter gets a personal thank-you and a place in the Hall of Founders. We owe you one. 🖤",
     "secure": "Secure via Ko-fi · PayPal or card · any amount",
     "wall": "Hall of Founders",
-    "wallThanks": "We owe these people a debt we will never stop paying back. They keep Bleeding Debts 316 alive:"
+    "wallThanks": "We owe these people a debt we will never stop paying back. They keep Bleeding Debts 316 alive:",
+    "patreon": "Join on Patreon",
+    "vaultAsk": "Patreon supporter? Enter this month's code",
+    "vaultCode": "Code from Patreon",
+    "vaultOpen": "Unlock",
+    "vaultWrong": "That code didn't work. Find this month's code in the latest patrons-only post on Patreon.",
+    "vaultTitle": "Supporters-only vault"
   },
   "dom": {
     "chip1": "Where can I listen?",

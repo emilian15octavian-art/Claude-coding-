@@ -9,15 +9,32 @@ import { t } from '../i18n/t';
 import { getSettings } from '../lib/data';
 interface Props { lang: Locale; compact?: boolean; wrap?: boolean }
 const { lang, compact = false, wrap = false } = Astro.props;
-const url = (await getSettings()).services.kofiUrl;
+const { kofiUrl: url, patreonUrl: patreon } = (await getSettings()).services;
+const v = (k: string) => t(lang, `support.${k}`);
 ---
 {url && (
   <div class:list={{ 'section container': wrap }}><aside class:list={['support', { compact }]} aria-labelledby={compact ? undefined : 'support-title'}>
     {!compact && <h2 id="support-title" class="support-title"><span aria-hidden="true">🔥</span> {t(lang, 'support.title')}</h2>}
     {!compact && <p class="support-text">{t(lang, 'support.text')}</p>}
-    <p><a class="btn btn-primary support-btn" href={url} target="_blank" rel="noopener noreferrer">☕ {t(lang, 'support.button')}</a></p>
+    <p class="support-btns"><a class="btn btn-primary support-btn" href={url} target="_blank" rel="noopener noreferrer">☕ {t(lang, 'support.button')}</a>
+      {patreon && <a class="btn support-btn" href={patreon} target="_blank" rel="noopener noreferrer">🎟️ {v('patreon')}</a>}</p>
     <p class="support-note">{t(lang, 'support.note')}</p>
     {!compact && <p class="support-secure muted">🔒 {t(lang, 'support.secure')}</p>}
+    {!compact && patreon && (
+      <details class="vault" data-vault hidden data-wrong={v('vaultWrong')}>
+        <summary>🔑 {v('vaultAsk')}</summary>
+        <form class="vault-form" data-vault-form>
+          <label class="visually-hidden" for={`vault-code-${lang}`}>{v('vaultCode')}</label>
+          <input id={`vault-code-${lang}`} name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required placeholder={v('vaultCode')} />
+          <button class="btn btn-primary" type="submit">{v('vaultOpen')}</button>
+        </form>
+        <p class="vault-msg" data-vault-msg role="status"></p>
+        <div data-vault-items hidden>
+          <h3 class="founders-title">🎟️ {v('vaultTitle')}</h3>
+          <ul class="vault-list" role="list" data-vault-list></ul>
+        </div>
+      </details>
+    )}
     {!compact && (
       <div class="founders" data-founders hidden>
         <h3 class="founders-title">🏛️ {t(lang, 'support.wall')}</h3>
@@ -28,6 +45,35 @@ const url = (await getSettings()).services.kofiUrl;
   </aside></div>
 )}
 <script>
+  // 🎟️ Supporters vault (worker/fans.js /api/vault): patrons type this month's code from Patreon; remembered on this device
+  document.querySelectorAll<HTMLDetailsElement>('[data-vault]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-vault-form]')!, msg = box.querySelector<HTMLElement>('[data-vault-msg]')!;
+    const show = (items: { title: string; url: string; note: string }[]) => {
+      box.querySelector('[data-vault-list]')!.replaceChildren(...items.map((it) => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = it.url; a.textContent = it.title; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        li.append(a);
+        if (it.note) { const n = document.createElement('span'); n.className = 'muted'; n.textContent = ` ${it.note}`; li.append(n); }
+        return li;
+      }));
+      box.querySelector<HTMLElement>('[data-vault-items]')!.hidden = false;
+      form.hidden = true; msg.textContent = ''; box.open = true;
+    };
+    const unlock = async (code: string, quiet = false) => {
+      const r = await fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) }).catch(() => null);
+      const d = r?.ok ? await r.json() : null;
+      if (d?.items) { try { localStorage.setItem('bd316vault', code); } catch { /* private mode */ } show(d.items); return; }
+      if (r?.status === 403) try { localStorage.removeItem('bd316vault'); } catch { /* private mode */ }
+      if (!quiet) msg.textContent = box.dataset.wrong!;
+    };
+    fetch('/api/vault').then((r) => (r.ok ? r.json() : {})).then(({ open }: { open?: boolean }) => {
+      if (!open) return;
+      box.hidden = false;
+      let saved = ''; try { saved = localStorage.getItem('bd316vault') || ''; } catch { /* private mode */ }
+      if (saved) unlock(saved, true);
+    }).catch(() => { /* offline */ });
+    form.addEventListener('submit', (e) => { e.preventDefault(); unlock(String(new FormData(form).get('code') || '')); });
+  });
   // Hall of Founders: Ko-fi supporters who chose to be public (worker/fans.js). Hidden while empty.
   document.querySelectorAll<HTMLElement>('[data-founders]').forEach((box) => {
     fetch('/api/founders').then((r) => (r.ok ? r.json() : {})).then(({ founders }: { founders?: { name: string; message: string }[] }) => {
@@ -43,6 +89,14 @@ const url = (await getSettings()).services.kofiUrl;
   });
 </script>
 <style>
+  .support-btns { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+  .vault { margin-block-start: var(--space-2xs); }
+  .vault summary { cursor: pointer; font-weight: 800; min-block-size: 44px; display: flex; align-items: center; }
+  .vault-form { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-block: var(--space-2xs); }
+  .vault-form input { flex: 1 1 10rem; min-block-size: 44px; padding: 0.5rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); text-transform: uppercase; }
+  .vault-form[hidden], .vault-msg:empty { display: none; }
+  .vault-list { padding-inline-start: 1.1rem; display: grid; gap: 0.4rem; }
+  .vault-list a { font-weight: 800; }
   .founders { display: grid; gap: var(--space-2xs); margin-block-start: var(--space-s); padding-block-start: var(--space-s); border-block-start: 1px solid var(--border); }
   .founders-title { font-size: var(--step-0); }
   .founders-thanks { font-size: var(--step--1); }

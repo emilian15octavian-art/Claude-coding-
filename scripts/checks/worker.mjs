@@ -146,6 +146,17 @@ await t('fans', async () => {
   ok(pub.length === 1 && pub[0].name === 'Maria', 'Private supporters appear in the Hall of Founders');
   res = await F(e, '/api/fans/admin/launch', 'POST', JSON.stringify({ title: 'Launch', date: new Date(Date.now() + 864e5).toISOString(), kind: 'single' }), admin);
   ok(res.status === 200 && (await (await F(e, '/api/launch')).json()).launch?.title === 'Launch', 'The launch countdown cannot be set');
+  // 🎟️ Patreon supporters vault: hidden until set, wrong code refused, right code opens it, admin only
+  ok((await (await F(e, '/api/vault')).json()).open === false, 'The supporters vault shows before it is set');
+  res = await F(e, '/api/fans/admin/vault', 'POST', JSON.stringify({ code: 'debt dec26', items: [{ title: 'Demo', url: 'https://example.com/demo', note: 'early' }, { title: 'No link', url: 'javascript:alert(1)' }] }));
+  ok(res.status === 401 || res.status === 403, 'Anyone can change the supporters vault');
+  res = await F(e, '/api/fans/admin/vault', 'POST', JSON.stringify({ code: 'debt dec26', items: [{ title: 'Demo', url: 'https://example.com/demo', note: 'early' }, { title: 'No link', url: 'javascript:alert(1)' }] }), admin);
+  ok(res.status === 200 && (await res.json()).items.length === 1, 'The vault keeps unsafe links');
+  ok((await (await F(e, '/api/vault')).json()).open === true, 'The vault stays hidden after it is set');
+  res = await F(e, '/api/vault', 'POST', JSON.stringify({ code: 'wrong' }), ip(11));
+  ok(res.status === 403, 'A wrong vault code opens the vault');
+  res = await F(e, '/api/vault', 'POST', JSON.stringify({ code: 'DEBTDEC26' }), ip(12));
+  ok(res.status === 200 && (await res.json()).items?.[0]?.title === 'Demo', 'The right vault code does not open the vault');
   await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'First 10 founders', current: 2, goal: 10, reward: 'Credits' }] }), admin);
   ok((await (await F(e, '/api/milestones')).json()).milestones[0]?.goal === 10, 'Milestones cannot be saved');
   res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Ion', email: 'ion@example.ro', message: 'We play Christian rock in Cluj, let us collaborate!' }), ip(5));

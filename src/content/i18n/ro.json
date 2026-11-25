@@ -384,7 +384,13 @@
     "note": "Fiecare susținător primește un mulțumesc personal și un loc pe Zidul Fondatorilor. Îți rămânem datori. 🖤",
     "secure": "Plată sigură prin Ko-fi · PayPal sau card · orice sumă",
     "wall": "Zidul Fondatorilor",
-    "wallThanks": "Le datorăm ceva ce nu vom termina niciodată de plătit. Ei țin Bleeding Debts 316 în viață:"
+    "wallThanks": "Le datorăm ceva ce nu vom termina niciodată de plătit. Ei țin Bleeding Debts 316 în viață:",
+    "patreon": "Alătură-te pe Patreon",
+    "vaultAsk": "Susții pe Patreon? Scrie codul lunii",
+    "vaultCode": "Codul de pe Patreon",
+    "vaultOpen": "Deblochează",
+    "vaultWrong": "Codul nu a mers. Găsești codul lunii în ultima postare doar pentru susținători de pe Patreon.",
+    "vaultTitle": "Seiful susținătorilor"
   },
   "dom": {
     "chip1": "Unde pot asculta?",

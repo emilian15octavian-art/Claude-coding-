@@ -384,7 +384,13 @@
     "note": "Сваки подржавалац добија лично хвала и место у Дворани оснивача. Дугујемо ти. 🖤",
     "secure": "Безбедно преко Ko-fi · PayPal или картица · било који износ",
     "wall": "Дворана оснивача",
-    "wallThanks": "Овим људима дугујемо дуг који никада нећемо престати да отплаћујемо. Они одржавају Bleeding Debts 316 у животу:"
+    "wallThanks": "Овим људима дугујемо дуг који никада нећемо престати да отплаћујемо. Они одржавају Bleeding Debts 316 у животу:",
+    "patreon": "Pridruži se na Patreonu",
+    "vaultAsk": "Podržavaš nas na Patreonu? Unesi kod meseca",
+    "vaultCode": "Kod sa Patreona",
+    "vaultOpen": "Otključaj",
+    "vaultWrong": "Kod nije prošao. Kod meseca je u poslednjoj objavi samo za podržavaoce na Patreonu.",
+    "vaultTitle": "Sef za podržavaoce"
   },
   "dom": {
     "chip1": "Где могу да слушам?",

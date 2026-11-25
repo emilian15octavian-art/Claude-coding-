@@ -384,7 +384,13 @@
     "note": "Elke supporter krijgt een persoonlijk bedankje en een plek in de Hall of Founders. We zijn je er eentje schuldig. 🖤",
     "secure": "Veilig via Ko-fi · PayPal of kaart · elk bedrag",
     "wall": "Hall of Founders",
-    "wallThanks": "Aan deze mensen hebben we een schuld die we nooit zullen ophouden af te lossen. Zij houden Bleeding Debts 316 in leven:"
+    "wallThanks": "Aan deze mensen hebben we een schuld die we nooit zullen ophouden af te lossen. Zij houden Bleeding Debts 316 in leven:",
+    "patreon": "Doe mee op Patreon",
+    "vaultAsk": "Steun je ons op Patreon? Vul de code van deze maand in",
+    "vaultCode": "Code van Patreon",
+    "vaultOpen": "Ontgrendelen",
+    "vaultWrong": "Die code werkte niet. De code van deze maand staat in de nieuwste post alleen voor supporters op Patreon.",
+    "vaultTitle": "Kluis voor supporters"
   },
   "dom": {
     "chip1": "Waar kan ik luisteren?",

@@ -185,6 +185,20 @@
   });
   $('l-clear').addEventListener('click', async () => { await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ clear: true }) }); $('l-msg').textContent = 'Removed.'; });
 
+  // ---------- 🎟️ Patreon supporters vault ----------
+  const vaultLines = (items) => (items || []).map((it) => [it.title, it.url, it.note].filter(Boolean).join(' | ')).join('\n');
+  const loadVault = async () => {
+    const d = await (await api('/api/fans/admin/vault', { method: 'POST', body: '{}' })).json().catch(() => ({}));
+    $('v-code').value = d.code || ''; $('v-items').value = vaultLines(d.items);
+  };
+  $('v-save').addEventListener('click', async () => {
+    const items = $('v-items').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0]).map(([title, url, note]) => ({ title, url, note: note || '' }));
+    const r = await api('/api/fans/admin/vault', { method: 'POST', body: JSON.stringify({ code: $('v-code').value, items }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) $('v-items').value = vaultLines(d.items);
+    $('v-msg').textContent = r.ok ? (d.code && d.items?.length ? `Saved ✅ ${d.items.length} link(s) behind the code.` : 'Saved. The vault stays hidden until it has a code and at least one link.') : d.error || 'Could not save.';
+  });
+
   // ---------- Hall of Founders: every supporter + the thank-you the bot wrote for you to send ----------
   const loadFounders = async () => {
     const d = await (await api('/api/fans/admin/founders', { method: 'POST', body: '{}' })).json().catch(() => ({}));
@@ -668,7 +682,7 @@
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadVault(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
     } else {
       const d = await r.json().catch(() => ({}));
       $('login-msg').textContent = d.error || 'Could not log in.';

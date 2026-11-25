@@ -384,7 +384,13 @@
     "note": "Minden támogató kap egy személyes köszönetet és egy helyet az Alapítók Csarnokában. Tartozunk neked eggyel. 🖤",
     "secure": "Biztonságosan a Ko-fin keresztül · PayPal vagy kártya · bármekkora összeg",
     "wall": "Alapítók Csarnoka",
-    "wallThanks": "Ezeknek az embereknek olyan tartozással tartozunk, amit sosem hagyunk abba törleszteni. Ők tartják életben a Bleeding Debts 316-ot:"
+    "wallThanks": "Ezeknek az embereknek olyan tartozással tartozunk, amit sosem hagyunk abba törleszteni. Ők tartják életben a Bleeding Debts 316-ot:",
+    "patreon": "Csatlakozz a Patreonon",
+    "vaultAsk": "Támogatsz a Patreonon? Írd be a hónap kódját",
+    "vaultCode": "Kód a Patreonról",
+    "vaultOpen": "Feloldás",
+    "vaultWrong": "Ez a kód nem működött. A hónap kódját a legutóbbi, csak támogatóknak szóló Patreon-bejegyzésben találod.",
+    "vaultTitle": "Támogatói széf"
   },
   "dom": {
     "chip1": "Hol hallgathatom?",

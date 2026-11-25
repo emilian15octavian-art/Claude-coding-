@@ -1,0 +1,15 @@
+{
+  "label": {
+    "en": "Patreon",
+    "fr": "Patreon",
+    "ro": "Patreon",
+    "it": "Patreon",
+    "es": "Patreon",
+    "ar": "Patreon",
+    "ru": "Patreon",
+    "el": "Patreon"
+  },
+  "url": "https://www.patreon.com/c/BleedingDebts316",
+  "icon": "patreon",
+  "order": 15
+}

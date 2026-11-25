@@ -384,7 +384,13 @@
     "note": "Każdy wspierający dostaje osobiste podziękowanie i miejsce w Hall of Founders. Jesteśmy Ci winni. 🖤",
     "secure": "Bezpiecznie przez Ko-fi · PayPal lub karta · dowolna kwota",
     "wall": "Hall of Founders",
-    "wallThanks": "Tym ludziom jesteśmy winni dług, którego nigdy nie przestaniemy spłacać. To oni utrzymują Bleeding Debts 316 przy życiu:"
+    "wallThanks": "Tym ludziom jesteśmy winni dług, którego nigdy nie przestaniemy spłacać. To oni utrzymują Bleeding Debts 316 przy życiu:",
+    "patreon": "Dołącz na Patreonie",
+    "vaultAsk": "Wspierasz nas na Patreonie? Wpisz kod miesiąca",
+    "vaultCode": "Kod z Patreona",
+    "vaultOpen": "Odblokuj",
+    "vaultWrong": "Ten kod nie działa. Kod miesiąca znajdziesz w najnowszym poście tylko dla patronów na Patreonie.",
+    "vaultTitle": "Skarbiec wspierających"
   },
   "dom": {
     "chip1": "Gdzie mogę słuchać?",

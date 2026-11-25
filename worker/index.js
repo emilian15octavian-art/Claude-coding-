@@ -223,7 +223,7 @@ export default {
     if (pathname === '/api/games') return games(request, env);
     if (pathname === '/api/survey') return survey(request, env);
     if (pathname === '/api/heal') return heal(request, env);
-    if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
+    if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/vault' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
     return env.ASSETS.fetch(request);
   },

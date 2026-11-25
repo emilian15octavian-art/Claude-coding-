@@ -384,7 +384,13 @@
     "note": "Cada persona que nos apoya recibe un agradecimiento personal y un sitio en el Muro de los Fundadores. Te debemos una. 🖤",
     "secure": "Pago seguro con Ko-fi · PayPal o tarjeta · cualquier cantidad",
     "wall": "Muro de los Fundadores",
-    "wallThanks": "Tenemos con ellos una deuda que nunca dejaremos de pagar. Mantienen vivo a Bleeding Debts 316:"
+    "wallThanks": "Tenemos con ellos una deuda que nunca dejaremos de pagar. Mantienen vivo a Bleeding Debts 316:",
+    "patreon": "Únete en Patreon",
+    "vaultAsk": "¿Apoyas en Patreon? Escribe el código del mes",
+    "vaultCode": "Código de Patreon",
+    "vaultOpen": "Desbloquear",
+    "vaultWrong": "Ese código no funcionó. Encuentra el código del mes en la última publicación solo para mecenas en Patreon.",
+    "vaultTitle": "Bóveda para quienes apoyan"
   },
   "dom": {
     "chip1": "¿Dónde escuchar?",

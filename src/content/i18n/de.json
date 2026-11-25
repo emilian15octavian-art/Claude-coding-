@@ -384,7 +384,13 @@
     "note": "Jeder Unterstützer bekommt ein persönliches Dankeschön und einen Platz in der Hall of Founders. Wir schulden dir was. 🖤",
     "secure": "Sicher über Ko-fi · PayPal oder Karte · jeder Betrag",
     "wall": "Hall of Founders",
-    "wallThanks": "Diesen Menschen schulden wir eine Schuld, die wir nie aufhören zu begleichen. Sie halten Bleeding Debts 316 am Leben:"
+    "wallThanks": "Diesen Menschen schulden wir eine Schuld, die wir nie aufhören zu begleichen. Sie halten Bleeding Debts 316 am Leben:",
+    "patreon": "Auf Patreon mitmachen",
+    "vaultAsk": "Unterstützt du uns auf Patreon? Gib den Code des Monats ein",
+    "vaultCode": "Code von Patreon",
+    "vaultOpen": "Freischalten",
+    "vaultWrong": "Der Code hat nicht funktioniert. Den Code des Monats findest du im neuesten Beitrag nur für Unterstützer auf Patreon.",
+    "vaultTitle": "Tresor für Unterstützer"
   },
   "dom": {
     "chip1": "Wo kann ich hören?",
