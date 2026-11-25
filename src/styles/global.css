@@ -181,10 +181,7 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 .notice { background: var(--surface); border: 1px solid var(--border); border-inline-start: 4px solid var(--accent); padding: var(--space-m); border-radius: var(--radius); }
 
 /* ---------- motion ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .reveal { animation: rise 0.6s var(--ease) both; }
-  @keyframes rise { from { opacity: 0; translate: 0 0.75rem; } }
-}
+/* (the old .reveal keyframe animation ran on top of the scroll transition below: two fades at once, removed) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   /* the hero photos keep changing, as a slow fade without movement (the hero styles keep only the fade) */

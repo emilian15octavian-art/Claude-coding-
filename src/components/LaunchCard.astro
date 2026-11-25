@@ -18,12 +18,16 @@ const msgs = { cal: t(lang, 'launch.calendar'), soon: t(lang, 'launch.soon'), ou
     <p class="launch-cta"><a class="btn btn-primary" data-l-btn href="#"></a> <a class="btn launch-cal" data-l-cal href="#" download="bleedingdebts316-launch.ics" hidden>📅 <span data-l-cal-label></span></a></p>
   </div>
 </section>
+<script is:inline>try{var c=JSON.parse(localStorage.getItem('bd316launch')||'null'),b=document.currentScript.previousElementSibling;if(c&&c.title&&Date.parse(c.date)+12096e5>Date.now()){b.querySelector('[data-l-title]').textContent=c.title;if(Date.parse(c.date)>Date.now())b.querySelector('[data-l-cal]').hidden=false;b.hidden=false}}catch(e){}</script>
 <script>
   const box = document.querySelector<HTMLElement>('[data-launch]');
   if (box) {
     const m = JSON.parse(box.dataset.msgs!) as Record<string, string>;
-    fetch('/api/launch').then((r) => (r.ok ? r.json() : {})).then(({ launch }: { launch?: { title: string; date: string; url: string } }) => {
-      if (!launch) return;
+    type Launch = { title: string; date: string; url: string };
+    // Show the last known launch at once (no card popping in and pushing the page down a moment after it loads),
+    // then refresh it from the server; a first visit fades the card in gently instead of jumping.
+    let shown = false, timer = 0;
+    const show = (launch: Launch) => {
       const when = Date.parse(launch.date);
       const kicker = box.querySelector('[data-l-kicker]')!, count = box.querySelector('[data-l-count]')!, btn = box.querySelector<HTMLAnchorElement>('[data-l-btn]')!;
       box.querySelector('[data-l-title]')!.textContent = launch.title;
@@ -38,6 +42,7 @@ const msgs = { cal: t(lang, 'launch.calendar'), soon: t(lang, 'launch.soon'), ou
         box.querySelector('[data-l-cal-label]')!.textContent = m.cal;
         cal.hidden = false;
       }
+      clearTimeout(timer);
       const tick = () => {
         const left = when - Date.now();
         if (left <= 0) {
@@ -49,18 +54,27 @@ const msgs = { cal: t(lang, 'launch.calendar'), soon: t(lang, 'launch.soon'), ou
         kicker.textContent = `⏳ ${m.soon}`;
         count.textContent = `${d}${m.d} ${h}${m.h} ${mi}${m.m}`;
         btn.textContent = `🔔 ${m.notify}`; btn.href = box.dataset.notify!;
-        setTimeout(tick, 30000);
+        timer = window.setTimeout(tick, 30000);
       };
       tick();
-      box.hidden = false;
+      if (box.hidden) { if (!shown) box.classList.add('launch-new'); box.hidden = false; }
+      shown = true;
+    };
+    try { const c = JSON.parse(localStorage.getItem('bd316launch') || 'null'); if (c?.title && Date.parse(c.date) + 14 * 864e5 > Date.now()) show(c); } catch { /* private mode */ }
+    fetch('/api/launch').then((r) => (r.ok ? r.json() : {})).then(({ launch }: { launch?: Launch }) => {
+      try { if (launch) localStorage.setItem('bd316launch', JSON.stringify(launch)); else localStorage.removeItem('bd316launch'); } catch { /* private mode */ }
+      if (!launch) { box.hidden = true; return; }
+      show(launch);
     }).catch(() => { /* no launch */ });
   }
 </script>
 <style>
   .launch-wrap { margin-block: var(--space-l); }
+  @media (prefers-reduced-motion: no-preference) { .launch-wrap.launch-new { animation: launch-in 0.45s ease-out both; } }
+  @keyframes launch-in { from { opacity: 0; } }
   .launch { display: grid; gap: var(--space-2xs); justify-items: start; padding: var(--space-l); border-radius: calc(var(--radius) * 2); background: linear-gradient(135deg, #1a0405, #3b0f12 60%, #6b1215); color: #fff; }
   .launch-kicker { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--step--1); color: #ffb3b5; }
   .launch-title { font-size: var(--step-3); line-height: 1.05; }
   .launch-cal { margin-inline-start: var(--space-2xs); }
-  .launch-count { font-size: var(--step-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .launch-count { min-block-size: 1lh; font-size: var(--step-2); font-weight: 800; font-variant-numeric: tabular-nums; }
 </style>
