@@ -34,6 +34,15 @@ Site dependencies today: `npm audit` → **0 vulnerabilities** (all and producti
 | VTracer | github.com/visioncortex/vtracer | org | 7.6k | 2026-11-23 | MIT | Bitmap → SVG logos | ✅ approved |
 | Remotion | github.com/remotion-dev/remotion | org | 76k | 2026-11-25 | Remotion License (free for individuals and companies of up to 3 people) | Motion templates (motlab already uses it) | ✅ approved: the band is 2 people; re-check if that changes |
 | lottie-web / dotlottie-web | github.com/airbnb/lottie-web, github.com/LottieFiles/dotlottie-web | org | 33k / 1k | 2025-09-01 / 2026-11-21 | MIT | Animated "Out now" cards | ✅ approved (lottie-web is quiet: prefer dotlottie-web) |
+| Crawl4AI | github.com/unclecode/crawl4ai | user | 88k | 2026-11-23 | Apache-2.0 | Growth brain: reads trusted pages on the PC | ✅ approved, PC only, allow-listed domains, honours robots.txt |
+| Playwright | github.com/microsoft/playwright | org (Microsoft) | 101k | 2026-11-25 | Apache-2.0 | Already preinstalled; browser checks | ✅ in use |
+| Mem0 | github.com/mem0ai/mem0 | org | 69k | 2026-11-25 | Apache-2.0 | Growth memory (format → result), self-hosted, local LLM + local embeddings | ✅ approved, self-hosted only (no Mem0 cloud) |
+| Qdrant | github.com/qdrant/qdrant | org | 36k | 2026-11-25 | Apache-2.0 | Vector store for Mem0 on the PC | ✅ approved, official image `qdrant/qdrant` |
+| Ghidra | github.com/NationalSecurityAgency/ghidra | org (NSA) | 101k | 2026-11-25 | Apache-2.0 | RE lab, headless, offline container | ✅ approved, isolated container only |
+| radare2 + r2pipe | github.com/radareorg/radare2 | org | 26k / 0.5k | 2026-11-25 | LGPL-3.0 (GitHub shows NOASSERTION; r2pipe MIT per its own files: verify on install) | RE lab | ✅ approved, isolated container only |
+| binwalk | github.com/ReFirmLabs/binwalk | org | 15k | 2026-08-11 | MIT | Find structure in preset/sample files | ✅ approved, isolated container only |
+| Kaitai Struct | github.com/kaitai-io/kaitai_struct | org | 4.7k | 2026-11-23 | GPL-3.0 compiler / MIT runtimes (GitHub shows none: verify on install) | Parsers for open preset formats | ✅ approved, isolated container only |
+| Frida | github.com/frida/frida | org | 23k | 2026-11-23 | wxWindows Library Licence (GitHub NOASSERTION) | Dynamic analysis | ⏳ allowed only inside the offline lab container, only on open-source or the band's own files |
 | cinematic-skill | github.com/Moh4696/cinematic-skill | user | 1k | 2026-11-09 | MIT | Prompt/skill text for cinematic shots | ⏳ allowed **after** reading every file (it is instructions for an agent: check for hidden commands) |
 
 Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
@@ -48,6 +57,9 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | UseSuno/UseSunoMVStudio | 6 stars, no track record: not enough trust to run. Revisit if it grows. |
 | trypostit/trypost | AGPL-3.0, 1.5k stars, young: Postiz chosen instead (larger, longer track record). |
 | MTG/essentia | AGPL-3.0 and heavy: librosa covers what we need. |
+| julianbrandt/MemePy | 18 stars, last push 2025-06: too small to trust. Memes use our own satori/sharp templates (already used for cards and comics). |
+| AnimateDiff | Last push 2024-07, stale: use Wan2.1 / LTX-Video instead. |
+| youtube-dl / yt-dlp for other people's videos | Downloading others' clips to repost breaks platform terms and copyright. Only the band's own uploads. |
 | Hive blockchain SDKs (dhive, beem, wax), Hive RPC nodes | Not needed: "Hive" on this site is the band's bot team, not the Hive blockchain (decided 25 Nov 2026). |
 | Spotify playlist pitch templates | Band rule: no Spotify. Pitches target SoundCloud/Bandcamp/YouTube curators, radio and blogs (drafts only). |
 

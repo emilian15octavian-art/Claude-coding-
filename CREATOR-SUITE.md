@@ -94,9 +94,36 @@ separate, revocable "PC key" that can only claim and finish jobs. It is not the 
    - the sound-bank packager (Freesound CC0 only, with license and attribution in the manifest).
 4. **Phase D:** ComfyUI (if there's a GPU) and Postiz (optional).
 
+### Later briefs (25 Nov 2026), on the same PC stack
+- **Growth brain** (`services/growth-brain`):
+  - Crawl4AI reads an allow-list of trusted sources (Instagram/Meta creator pages, YouTube Creators/Official blog,
+    TikTok Newsroom, verified GitHub releases). Every 12 h it writes dated findings. Each finding keeps its source link
+    and a confidence score; nothing is invented.
+  - A daily open-source radar lists new MIT/Apache tools in `DISCOVERED_TOOLS.md`. The security-auditor checks each
+    one; integrating stays a one-click choice by the band.
+  - The blind-spot advisor compares our settings with the findings and shows suggestions on the admin page. It builds
+    on the existing Learner, Strategist and knowledge base.
+  - Mem0 + Qdrant (self-hosted) store "hook style + tempo + format + keywords → result". The results come from real
+    metrics the platforms give us (Instagram insights through Composio, Metricool analytics). Nothing is guessed.
+- **Viral factory** (`services/viral-factory`):
+  - 3–5 variants per song: pattern interrupt, POV/meme loop, lyric breakdown. Built from make-reels, the Clipper's
+    scoring and motlab, with librosa beat grids for zooms and cuts.
+  - Memes use our own satori/sharp templates; MemePy was rejected as too small.
+  - 1080×1920 at 30 fps: 60 fps doubles file size with no gain for slideshow-style reels.
+  - Only the band's own footage, so there are no watermarks to strip.
+  - Split tests stagger variants over days, not all at once: identical-looking posts can be flagged as duplicates.
+    After 24–48 h of real metrics, the winner gets cross-posted. Promotion to new platforms needs the band's approval
+    the first time.
+- **RE lab** (`services/re-lab`): Ghidra headless, radare2, binwalk and Kaitai in a container with
+  `network_mode: none`, a non-root user, a read-only root, all capabilities dropped and no `.env` mounted. It is only
+  for open-source plugins, open formats and the band's own files, to write parsers for open preset and soundbank
+  formats. It is not for cracking or bypassing licenses of commercial plugins or apps. Lowest priority.
+
 Things the briefs ask for that we won't do, and why:
 - Hive blockchain bots and RPC rotation: not used.
 - Spotify pitches: band rule.
 - Auto-upvoting and auto-replies that pose as fans: fake engagement.
 - FLUX.1-dev: non-commercial license.
 - Copyrighted footage clips: takedowns and strikes on the band's accounts.
+- Hive blockchain cross-posting: not used.
+- Reverse-engineering closed commercial apps or plugins to copy or bypass them: license and legal risk.

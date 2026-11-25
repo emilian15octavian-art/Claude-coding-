@@ -33,3 +33,6 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [ ] Radio/playlist/blog outreach: research + drafts only (no automatic sending) `[provider: ai]`
 - [ ] Drop-links-so-the-hive-learns in admin `[provider: local]`
 - [ ] CapCut-style editor in admin (staged) `[provider: local]`
+- [ ] Growth brain: trusted-source crawler, open-source radar → DISCOVERED_TOOLS.md, blind-spot advisor, Mem0 memory `[provider: pc]` ⛔ needs: PC specs
+- [ ] Viral factory: 3–5 variants per song (interrupt / POV loop / lyric breakdown), staggered split tests `[provider: local]` first, `[provider: pc]` for GPU visuals
+- [ ] RE lab (offline container; open formats only) `[provider: pc]` — lowest priority
