@@ -13,7 +13,9 @@ const BASE = 'https://backend.composio.dev/api/v3.1';
 const CONNECT = 'https://connect.composio.dev/mcp';
 // Two key types: an ak_ project key uses the REST API; a ck_ Composio Connect consumer key uses Composio Connect (MCP)
 export const isConnectKey = (env) => /^ck_/.test(String(env.COMPOSIO_API_KEY || '').trim());
-export const CONNECT_TOOLKITS = ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion', 'googledrive'];
+// metricool_mcp: the cross-posting hub (TikTok, YouTube); googledrive: the band's reels. Connect mode only sees what is
+// listed here (missing metricool_mcp meant TikTok/YouTube were never offered to the Promoter, found 25 Nov 2026).
+export const CONNECT_TOOLKITS = ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion', 'googledrive', 'metricool_mcp'];
 const mcp = async (env, name, args) => {
   const r = await fetch(CONNECT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'x-consumer-api-key': String(env.COMPOSIO_API_KEY).trim() }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }), signal: AbortSignal.timeout(90000) });
   const raw = await r.text();
@@ -118,7 +120,8 @@ export const metricoolPost = async (env, platform, item, text) => {
 };
 
 export const run = async (env, slug, args, toolkit) => {
-  const acc = (await accounts(env))[toolkit];
+  // a toolkit missing from the 6-hour cache (e.g. connected after the last refresh): look again once before failing
+  const acc = (await accounts(env))[toolkit] ?? (await accounts(env, true))[toolkit];
   if (!acc) throw new Error(`${toolkit} is not connected in Composio (connect it once: ${CONNECT_URL(toolkit)})`);
   if (isConnectKey(env)) {
     const d = await mcp(env, 'COMPOSIO_MULTI_EXECUTE_TOOL', { tools: [{ tool_slug: slug, arguments: args, ...(acc.id ? { account: acc.id } : {}) }], sync_response_to_workbench: false, thought: 'Bleeding Debts 316 hive' });

@@ -711,6 +711,8 @@ await t('composio connect key', async () => {
   try {
     const cz = await import(path.join(root, 'worker/composio.js'));
     ok(cz.isConnectKey(e) && (await cz.connectedPlatforms(e)).join() === 'instagram,facebook', 'Connect mode does not read the connected accounts (initiated ones must not count)');
+    const asked = seen.find((x) => x.name === 'COMPOSIO_MANAGE_CONNECTIONS')?.arguments?.toolkits?.map((x) => x.name) ?? [];
+    ok(asked.includes('metricool_mcp') && asked.includes('googledrive'), `Connect mode never asks for Metricool (TikTok/YouTube) or Google Drive (${asked.join(',')})`);
     const item = { text: 'Riff at 2am #bleedingdebts316', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/a.jpg', type: 'image' }, captions: {} };
     const ig = await cz.publishVia(e, 'instagram', item); const fb = await cz.publishVia(e, 'facebook', item);
     ok(ig.id === 'P7' && fb.id === 'F7', `Connect mode does not publish (${JSON.stringify([ig, fb])})`);
