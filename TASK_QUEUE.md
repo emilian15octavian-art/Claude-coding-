@@ -12,6 +12,8 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [x] Flicker fix on the site (deployed 70955f0) `[provider: local]`
 - [ ] Deploy the Patreon area (approved, waits for 22/22) `[provider: gitlab]`
 - [ ] Verify flicker fix live (version.json + filmstrip test) `[provider: live-site]`
+- [x] Deploy timeout found (Cloudflare built the site twice, ~19 min each): wrangler now reuses the checked build `[provider: local]`
+- [ ] Faster Cloudflare builds: comic/slide/card images take ~7 s each there (build ~19 min of a ~30 min limit); pre-render or cache them `[provider: local]`
 
 ## P1 · Bot hive and its routing
 - [ ] Studio "share mode" panel for X/Threads (free, intent links) `[provider: local]`
