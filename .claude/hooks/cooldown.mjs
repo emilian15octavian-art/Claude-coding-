@@ -7,8 +7,11 @@ import path from 'node:path';
 
 const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
 const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-const text = JSON.stringify([input.error, input.tool_response, input.message, input.reason, input.error_details].filter(Boolean)).slice(0, 4000);
-if (!/\b(429|503|529)\b|rate.?limit|too many requests|retry-after|overloaded|cooldown|quota|ETIMEDOUT|timed? ?out/i.test(text)) process.exit(0);
+// the network proxy appends a routine note ("[agent-proxy] … HTTP 408, 429 or 5xx means …") to failed shell commands:
+// it is not a rate limit, so it is cut off before matching (it made Bash look rate-limited on 25 Nov 2026)
+const text = JSON.stringify([input.error, input.tool_response, input.message, input.reason, input.error_details].filter(Boolean))
+  .replace(/\[agent-proxy\][\s\S]*/g, '').slice(0, 4000);
+if (!/\b(HTTP|status|code)[ :=]*(429|503|529)\b|too many requests|rate.?limit(ed)?\b|retry-after|overloaded|quota exceeded|ETIMEDOUT|timed out after/i.test(text)) process.exit(0);
 
 const after = Number(text.match(/retry-after["'\s:=]+(\d+)/i)?.[1] || 60);
 const host = text.match(/https?:\/\/([a-z0-9.-]+)/i)?.[1]
