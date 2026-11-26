@@ -67,6 +67,21 @@ by the session.
 desktop width); a separate read-only review for nontrivial changes; report what was verified, what was not and why,
 and the rollback (revert the commit on `main` → Cloudflare redeploys the previous version).
 
+## Working style (band's orchestrator + hub prompts, 26 Nov 2026)
+- **Tiers:** bulk work (code scans, log/doc summaries, boilerplate, first drafts) goes to cheap subagents (`model: haiku`)
+  or, on the band's machine, to free models via `claude-auto` (tools/claude-stack: OpenRouter `:free` → Gemini free →
+  Ollama, failover on 429/5xx). Keep the main model for architecture, multi-file debugging, final verification.
+  Never retry a rate-limited model more than once: move to the next.
+- **Checkpoint:** after each finished subtask update `STATE.md` (done, model chain, next action) so work resumes after
+  a reset or model switch.
+- **Self-improvement:** log repeated mistakes and missing tools in `STATE.md` → "Lessons"; propose a skill/hook change
+  with the evidence; reversible, approval where the rules above require it.
+- **Clean-room rebuilds:** `.claude/skills/replica-*` (recon → architect → design → build → test → brand sweep): map flows
+  and tokens from public behaviour only; no decompiling, no copied code, names, logos or media.
+- **Notebooks & media:** transcripts with faster-whisper (`scripts/tools/listen.py`, `lyric-align.py`); notebooks in Open
+  Notebook on the band's PC; motion with Remotion (social) and Manim (explainers); lyric reels with
+  `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
