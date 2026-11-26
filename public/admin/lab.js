@@ -197,7 +197,7 @@
 
   // ---------- prompt box: words -> slider moves (deterministic, no AI) ----------
   const RULES = [ // specific phrases first; a matched phrase is removed so "darker edges" does not also mean "darker"
-    [/\b(reset|start over|undo all|original)\b/, { reset: 1 }],
+    [/\b(reset|start over|undo all|undo everything)\b/, { reset: 1 }],
     [/\b(fix|correct|repair|auto)\b( the)?( lighting| light| colou?rs?| exposure| white balance)?/, { auto: 1 }],
     [/\b(dystopian|dystopia|apocalyptic|post-apocalyptic|killer maze|cold blue|bleak)\b/, { look: 'killer-maze' }],
     [/\b(dark green|cornucopium|green night|forest)\b/, { look: 'cornucopium' }],
@@ -262,7 +262,7 @@
     }
     if (r.vigOff) { P.vignette = 0; parts.push('vignette off'); }
     if (r.look) { P.look = r.look; P.lookAmt = r.lookAmt; parts.push(`look ${lookName(r.look)} ${r.lookAmt}%`); }
-    syncUI(); schedule();
+    syncUI(); if (r.reset) rebuildBefore(); schedule();
     const un = [...new Set(r.unknown)];
     out.textContent = parts.length
       ? `Understood: ${parts.join(', ')}.${un.length ? ` Not understood: ${un.join(', ')}.` : ''}`
@@ -284,7 +284,9 @@
       const r = await fetch('/api/fans/admin/ai-ask', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${k}` }, body: JSON.stringify({ prompt: `Rewrite this photo edit request using ONLY these words, comma separated, nothing else: warmer, cooler, brighter, darker, more contrast, less contrast, more saturated, less saturated, sharper, soft, moody, punchy, cinematic, vintage, black and white, vignette, lift shadows, brighten faces, recover highlights, a bit, very. Request: "${text.slice(0, 200).replace(/"/g, "'")}"` }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.text) { out.textContent = `The free AI did not answer (${d.error || r.status}). ${HINT}`; return; }
-      const words = String(d.text).split('\n')[0].slice(0, 200);
+      const lines = String(d.text).split('\n').map((l) => l.replace(/^[^:]{0,40}:\s*/, '').trim()).filter(Boolean);
+      const known = (l) => { const q = parsePrompt(l); return Object.keys(q.delta).length + (q.look ? 1 : 0) + (q.auto ? 1 : 0); };
+      const words = (lines.sort((a, b) => known(b) - known(a))[0] || '').slice(0, 200);
       $('lab-prompt').value = words; const n = applyPrompt(); $('lab-prompt').value = text;
       if (n) out.textContent = `${out.textContent} (AI read it as: “${words}”)`;
     } catch { out.textContent = 'Could not reach the free AI. The word list above still works offline.'; } finally { b.disabled = false; }
@@ -353,14 +355,18 @@
     const keep = { look: P.look, lookAmt: P.lookAmt };
     P = { ...fresh(), ...keep }; syncUI();
     if (media?.url) URL.revokeObjectURL(media.url);
+    try { media?.src?.close?.(); } catch { /* not a bitmap */ }
+    $('lab-ai').hidden = true;
     await dropInput();
     media = null; before = beforeData = null;
     try {
       if (isImage(f)) {
         phase('Opening the photo…');
         let src;
-        try { src = await createImageBitmap(f); } catch {
-          src = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`This photo cannot be opened in this browser: ${f.name}`)); i.src = URL.createObjectURL(f); });
+        const dims = await new Promise((ok) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => { URL.revokeObjectURL(u); ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = () => { URL.revokeObjectURL(u); ok([0, 0]); }; i.src = u; });
+        const px = dims[0] * dims[1], k = px > MAX_PIXELS ? Math.sqrt(MAX_PIXELS / px) : 1; // huge photo: decode straight to 16 MP (export is capped there anyway)
+        try { src = k < 1 ? await createImageBitmap(f, { resizeWidth: Math.round(dims[0] * k), resizeHeight: Math.round(dims[1] * k), resizeQuality: 'high' }) : await createImageBitmap(f); } catch {
+          src = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(f); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); no(new Error(`This photo cannot be opened in this browser: ${f.name}`)); }; i.src = u; });
         }
         media = { kind: 'image', file: f, src, w: src.width || src.naturalWidth, h: src.height || src.naturalHeight };
       } else {
