@@ -32,8 +32,11 @@ Solve problems cleanly, stop repeating mistakes, and add capabilities only when 
 
 ## 3. Daily cycle (scheduled task "Daily autonomous growth", 03:13 UTC)
 ### A. Retrospect and repair (last 24 h)
-- Sources: `STATE.md` (Lessons, Next actions), `git log --since=24.hours --stat`, `.claude/runtime/progress.jsonl`,
-  `.claude/runtime/cooldowns.json`, the Claude desk (hive-desk skill), bot results (hive Healer/Medic), failed checks.
+- Sources: the hive's 🌱 Growth history (read-only: `POST /api/fans/admin/promo` → `growth`, last 7 days: posts out,
+  failed, held, repaired, bots failing) and its desk cards (`by: growth` = a problem that repeated 3 days), `STATE.md`
+  (Lessons, Next actions), `git log --since=24.hours --stat`, `.claude/runtime/progress.jsonl`,
+  `.claude/runtime/cooldowns.json`, the Claude desk (hive-desk skill), bot results (Healer/Medic), failed checks.
+- Answer each `growth` desk card with the root-cause fix (desk replies are live writes: follow the approval rules).
 - For each repeated error, user correction or high-token retry loop: fix the root cause and add a deterministic guard
   (a test in `scripts/checks/`, a hook rule + case in `.claude/hooks/test-hooks.mjs`, or a skill step).
 - Run `node .claude/hooks/test-hooks.mjs` after touching a hook.
