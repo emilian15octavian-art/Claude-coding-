@@ -43,6 +43,7 @@ Site dependencies today: `npm audit` → **0 vulnerabilities** (all and producti
 | binwalk | github.com/ReFirmLabs/binwalk | org | 15k | 2026-08-11 | MIT | Find structure in preset/sample files | ✅ approved, isolated container only |
 | Kaitai Struct | github.com/kaitai-io/kaitai_struct | org | 4.7k | 2026-11-23 | GPL-3.0 compiler / MIT runtimes (GitHub shows none: verify on install) | Parsers for open preset formats | ✅ approved, isolated container only |
 | Frida | github.com/frida/frida | org | 23k | 2026-11-23 | wxWindows Library Licence (GitHub NOASSERTION) | Dynamic analysis | ⏳ allowed only inside the offline lab container, only on open-source or the band's own files |
+| cross-platform-llm-client | github.com/orailnoor/cross-platform-llm-client | user (personal account) | 2.7k | 2026-11-04 | MIT | A desktop/phone chat app for local or cloud AI models, for the band's own devices (private brainstorming, captions offline) | ⏳ allowed as a personal app on the band's devices only, not part of the site or the bots; check the release download matches the repo before installing |
 | cinematic-skill | github.com/Moh4696/cinematic-skill | user | 1k | 2026-11-09 | MIT | Prompt/skill text for cinematic shots | ⏳ allowed **after** reading every file (it is instructions for an agent: check for hidden commands) |
 
 Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
