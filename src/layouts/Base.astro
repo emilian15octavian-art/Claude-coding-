@@ -130,6 +130,9 @@ const sv = settings.services;
     <TabBar lang={lang} pageKey={pageKey} />
     <DomChat lang={lang} />
     <script>
+      // Remember the chosen site language (read by /today and other hand-written pages).
+      try { localStorage.setItem('bd316lang', document.documentElement.lang.split('-')[0]); } catch { /* private mode */ }
+
       // Offline support (public/sw.js): pages you opened keep working without internet.
       if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
