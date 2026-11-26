@@ -90,7 +90,7 @@ const crossPages = async (env, item) => {
 // Checked per platform, before anything is published: against the last 30 days of Studio posts on that platform and,
 // for Instagram, the account's latest captions (whatever posted them). A match skips only that platform.
 // `allowRepeat: true` on an item (Studio checkbox) opts out.
-export const normPost = (t) => String(t || '').toLowerCase().replace(/\blink in (?:the |our )?bio\b/g, ' ') /* the Fixer removes it: same post with or without */.replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+export const normPost = (t) => String(t || '').toLowerCase().replace(/\blinks?(?:'s| is)? in (?:the |my |our )?(?:bio|profile)\b|\bon our site\b/g, ' ') /* the Fixer turns one into the other: same post */.replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 let preps = new Map(); // each text is normalised once per Courier run (CPU budget)
 const prep = (t) => {
   let r = preps.get(t); if (r) return r;
@@ -212,6 +212,9 @@ export const courier = async (env) => {
   // items can never both go out (the first one published becomes history for the second).
   let igRecent = [];
   if (viaComposio.has('instagram')) { try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
+  // 🧯 the Fixer first (before the duplicate guard, so a repaired caption is checked too): bot posts with broken words
+  // get one of the band's unused caption blocks; time, platforms and media never change
+  { const used = usedBank(list); list.forEach((x, k) => { if (x.status === 'queued' && Date.parse(x.when) <= Date.now() + 36e5) repairPost(x, k, used); }); }
   let dupes = 0; preps = new Map();
   for (const x of list) {
     if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
@@ -226,12 +229,10 @@ export const courier = async (env) => {
   // Editor gate + no late posts: anything more than a day late that never went out is dropped (its moment passed);
   // posts that fail the editor are held for the band.
   let held = 0;
-  const fixerBank = usedBank(list);
   for (const x of list) {
     if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
     const reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (!reached && x.by !== 'promoter' && Date.now() - Date.parse(x.when) > 24 * 36e5) { x.results ??= {}; for (const p of x.platforms) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: 'More than a day late: not posted (its moment passed)' }; x.status = 'skipped'; x.stale = true; continue; }
-    if (!reached) repairPost(x, list.indexOf(x), fixerBank); // 🧯 the Fixer: broken words replaced, time and platforms kept
     const issues = reached ? [] : editorCheck(x);
     // 🔥 the viral exam (visual, audio, text hook, description, captions): a post that fails is held, not posted
     // (VIRAL_EXAM=off exists only for the mechanics tests; production always runs the exam)
