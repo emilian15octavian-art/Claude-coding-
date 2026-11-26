@@ -17,6 +17,7 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
   run by the cron `37 2,8,11,16,18,20 * * *`. Other modules: `wall.js` (fan wall, admin gate), `fans.js` (admin API),
   `games.js`, `survey.js`, `heal.js`, `desk.js` (Claude desk), `airouter.js` (AI switchboard), `meta.js` (posting).
 - **Deploy:** push to GitLab `main` → Cloudflare Workers Builds deploys (observed 5–25 min). Codeberg is a mirror.
+  Remotes are `gitlab` and `codeberg` (there is no `origin`): the work branch goes to `git push -u gitlab ccr-31f08bec-3on9cf`.
   Whether Cloudflare's build command is `npm run check:deploy` (as MAINTENANCE.md says) is set in the Cloudflare
   dashboard and is NOT verifiable from here; `wrangler.jsonc` itself only says `npm run build`.
 

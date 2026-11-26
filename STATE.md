@@ -28,3 +28,7 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 - FIXED 26 Nov: cooldown hook fired on "may be rate-limited" next to a 403; guard matched installs inside heredoc prose (tests: .claude/hooks/test-hooks.mjs).
 - A partly-posted retry must never outrank a fresh post (Courier ordering, regression test in check:worker).
 - Don't commit a coding partner's unfinished files to a branch that is about to be deployed.
+- 26 Nov: `git push origin` fails here (remotes are `gitlab`/`codeberg`); rule now in CLAUDE.md → Deploy.
+- 26 Nov: a subagent prompt went out with an unfilled placeholder (`LANGS`); reread a templated prompt before sending.
+- 26 Nov: TS data files are read with plain node (strip `export`), not the unaudited tsx runner (the guard blocks it, even in prose inside a shell command; write such text with a script file).
+- 26 Nov: Bible verses differ in numbering per translation (Russian Synodal = LXX psalms; fr/hu/nl/pl count psalm headings): check the text, not just the reference.
