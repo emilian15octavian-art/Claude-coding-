@@ -17,3 +17,4 @@ video/*/out/
 # Claude Code runtime state (cooldowns, progress log)
 .claude/runtime/
 .claude/settings.local.json
+graphify-out/

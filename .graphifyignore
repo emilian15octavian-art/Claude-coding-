@@ -1,0 +1,9 @@
+# graphify: index the site, worker and tools, not vendored or reference material
+.claude/skills/
+.claude/agents/
+public/tools/clipper/vendor/
+public/play/fonts/
+content-lyrics/timing/
+services/
+reports/
+dist/
