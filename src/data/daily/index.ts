@@ -8,7 +8,7 @@ import bible from './verses.json';
 type Pair = [string, string];
 interface Pack { thoughts: Pair[]; voices: Pair[]; legends: string[] }
 const packs = import.meta.glob<Pack>('./[a-z][a-z].json', { eager: true, import: 'default' });
-const bibles = (bible as { verses: Partial<Record<string, Pair[]>> }).verses;
+const bibles = (bible as unknown as { verses: Partial<Record<string, Pair[]>> }).verses;
 
 export function daily(lang: Locale) {
   const pack = packs[`./${lang}.json`];
