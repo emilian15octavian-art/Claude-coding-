@@ -29,10 +29,13 @@ export const repairPost = (x, k = 0, recentBank = []) => {
   return why;
 };
 
+// Caption blocks already used anywhere in the queue (the daily Drive reels use them too): a repair never repeats one.
+export const usedBank = (list) => CAPTION_BANK.filter((b) => list.some((x) => String(x.text || '').includes(b.hook))).map((b) => b.id);
+
 // Repair every not-yet-posted post due within `horizonH` hours. Held posts whose time has not come yet are
 // re-queued after a repair only if the hold was about the broken text; a late post is never pushed out by the Fixer.
 export const fixQueue = (list, now = Date.now(), horizonH = 48) => {
-  const recentBank = list.filter((x) => x.fixed?.bank && now - Date.parse(x.fixed.at) < 7 * 864e5).map((x) => x.fixed.bank);
+  const recentBank = usedBank(list);
   const fixed = [];
   list.forEach((x, k) => {
     if (!['queued', 'held'].includes(x.status) || Date.parse(x.when) > now + horizonH * 36e5) return;

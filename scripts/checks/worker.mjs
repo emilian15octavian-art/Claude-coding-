@@ -533,6 +533,8 @@ await t('studio', async () => {
       ok(lib.text === 'Two guys, no label.\nGroove metal from Romania. #metal' && !lib.fixed, `The Fixer does not just remove "link in bio" (${JSON.stringify(lib.text)})`);
       ok(fq[5].text === leaky[0] && fq[6].text === leaky[1], 'The Fixer touched a post that already went out, or one more than 48 h away');
       ok(new Set(fq.slice(0, 4).map((x) => x.fixed.bank)).size === 4, 'The Fixer gave two posts the same caption');
+      const reelQ = [{ id: 'r1', text: bankCaption(CAPTION_BANK[0]), status: 'queued', when: new Date(fNow + 36e5).toISOString(), platforms: ['instagram'], media: { drive: '1abcdefghijk', type: 'video' }, results: {} }, { id: 'r2', text: leaky[1], status: 'queued', when: new Date(fNow + 2 * 36e5).toISOString(), platforms: ['instagram'], media: { type: 'video' }, results: {} }];
+      fixQueue(reelQ, fNow); ok(reelQ[1].fixed && reelQ[1].fixed.bank !== CAPTION_BANK[0].id, 'The Fixer reused a caption block a queued reel already uses (duplicate guard would skip it)');
       ok(fq.slice(0, 4).every((x) => examAndFix(x, 0).passed), 'A repaired reel fails the viral exam');
       const fHeld = { id: 'fh', text: leaky[1], media: { type: 'image' }, platforms: ['instagram'], when: new Date(fNow + 36e5).toISOString(), status: 'held', held: { issues: ['viral exam · visual: a single photo'] }, results: {} };
       fixQueue([fHeld], fNow); ok(fHeld.status === 'held', 'The Fixer released a post held for a reason it cannot fix (a single photo)');

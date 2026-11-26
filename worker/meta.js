@@ -1,5 +1,5 @@
 import { examAndFix } from './viral.js';
-import { repairPost } from './fixer.js';
+import { repairPost, usedBank } from './fixer.js';
 import { leaksIn } from './leaks.js';
 import { cleanToken } from './threads.js';
 // Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
@@ -226,7 +226,7 @@ export const courier = async (env) => {
   // Editor gate + no late posts: anything more than a day late that never went out is dropped (its moment passed);
   // posts that fail the editor are held for the band.
   let held = 0;
-  const fixerBank = [];
+  const fixerBank = usedBank(list);
   for (const x of list) {
     if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
     const reached = x.platforms.some((p) => x.results?.[p]?.ok);
