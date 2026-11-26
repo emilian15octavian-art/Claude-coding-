@@ -23,6 +23,11 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 3. Lyric timing for Gray Gatz Be after 1:13 and the insurREXtion ending (vocal separation first).
 4. Pixabay search caching (429s); Pexels/NASA/Internet Archive sources.
 
+## Done 26 Nov (late)
+- Live 8b64c2b: PC hero flicker fix, Courier pre-schedule fix (Killer Maze reel posts at next shift), Growth bot, daily quotes + Today in 14 languages, new Mini Mr. D.I.P. avatar. Live audit clean; merge watcher OK.
+- Branch only: 9694a54 merge-watcher title regex (false "no title" on /today/); ship with the Photo & Video Lab.
+- Next: resume Photo & Video Lab partner (public/admin/lab.js unfinished), Omega review of Growth bot (round 4 was cut off), native review of translations, Bulgarian public-domain Bible.
+
 ## Lessons
 - Read EVERY attachment the band sends (missed the Killer Maze PDF once).
 - FIXED 26 Nov: cooldown hook fired on "may be rate-limited" next to a 403; guard matched installs inside heredoc prose (tests: .claude/hooks/test-hooks.mjs).
