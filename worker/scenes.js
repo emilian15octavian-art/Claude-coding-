@@ -6,9 +6,9 @@ export const BAND_SCENES = ['dystopian city', 'abandoned ruins', 'apocalypse sky
 
 export const SONG_SCENES = {
   'killer-maze': ['storm clouds', 'labyrinth', 'warning siren', 'empty city', 'apocalypse sky', 'tornado', 'nuclear cooling tower'],
-  'insurrexion-mania': ['marching boots', 'breaking chains', 'industrial machine', 'fire embers', 'army drums', 'riot smoke'],
-  'cornucopium': ['tv static', 'glitch abstract', 'surveillance camera', 'propaganda', 'shattered glass', 'microphone dark'],
-  'gray-gatz-be': ['spiral abstract', 'dark fog', 'rain window night', 'falling slow motion', 'abandoned house', 'light in darkness'],
+  'insurrexion-mania': ['breaking chains', 'rabbit hole tunnel', 'old oak tree storm', 'ancient ruins', 'dna helix abstract', 'fire embers', 'industrial machine'],
+  'cornucopium': ['tv static', 'glitch abstract', 'surveillance camera', 'sinking ship', 'shattered glass', 'scrap metal', 'microphone dark'],
+  'gray-gatz-be': ['burning wardrobe', 'raven', 'crystal abstract', 'dead leaves wind', 'tunnel light', 'spiral abstract', 'dark fog'],
 };
 
 // tags that break the mood: never used for the band

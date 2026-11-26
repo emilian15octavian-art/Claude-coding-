@@ -39,11 +39,12 @@ export const CAPTION_BANK = [
 ];
 
 // What each song is about, from the band's own notes (message.txt), for captions that name a song
+// The band's own meaning of each song (26 Nov 2026): captions and scene choices follow these
 export const SONG_THEMES = {
-  'killer-maze': 'a world that keeps ignoring its own warnings',
-  'insurrexion-mania': 'breaking the cycles that keep pulling you back, honouring the lessons of those before us',
-  'cornucopium': 'speaking openly when systems try to shut you up',
-  'gray-gatz-be': 'past wounds, searching for meaning and climbing out of a spiral',
+  'killer-maze': 'prophecies of coming global tragedies, the perils of humanity, the downward spiral we keep ignoring',
+  'insurrexion-mania': 'breaking the loops of sin and bad habits, looking back and honouring our ancestors, carrying their lessons into the present',
+  'cornucopium': 'breakthroughs, speaking your mind, blasting through censorship, mocking the current system of thought',
+  'gray-gatz-be': 'coming to terms with the past, finding meaning in suffering, climbing through the hole to reach the good',
 };
 
 // The full caption for one block (hook, body, hashtags)
