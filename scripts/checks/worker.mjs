@@ -162,8 +162,8 @@ await t('fans', async () => {
   res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm' }), admin);
   ok(res.status === 400, 'Stock search runs without a Pixabay key');
   await e.WALL.put('keys', JSON.stringify({ pixabay: 'pxkey' }));
-  { const rf = globalThis.fetch; globalThis.fetch = async (u, o) => (/pixabay\.com\/api\/videos/.test(String(u)) ? Response.json({ totalHits: 1, hits: [{ id: 7, tags: 'storm, sky', duration: 12, pageURL: 'https://pixabay.com/videos/id-7/', videos: { large: { url: 'https://cdn.pixabay.com/video/7.mp4', width: 1920, height: 1080 } } }] }) : rf(u, o));
-    try { res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm <script>' }), admin); const st = await res.json(); ok(st.hits?.[0]?.url === 'https://cdn.pixabay.com/video/7.mp4' && st.q === 'storm script', 'Stock search does not return clean Pixabay video links'); } finally { globalThis.fetch = rf; } }
+  { const rf = globalThis.fetch; globalThis.fetch = async (u, o) => (/pixabay\.com\/api\/videos/.test(String(u)) ? Response.json({ totalHits: 1, hits: [{ id: 7, tags: 'storm, sky', duration: 12, pageURL: 'https://pixabay.com/videos/id-7/', videos: { large: { url: 'https://cdn.pixabay.com/video/7.mp4', width: 1920, height: 1080 } } }, { id: 8, tags: 'beach, happy, summer', duration: 9, pageURL: 'x', videos: { large: { url: 'https://cdn.pixabay.com/video/8.mp4' } } }] }) : rf(u, o));
+    try { res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm <script>' }), admin); const st = await res.json(); ok(st.hits?.[0]?.url === 'https://cdn.pixabay.com/video/7.mp4' && st.q === 'storm script' && st.hits.length === 1, 'Stock search does not return clean, on-theme Pixabay video links (a beach clip got through)'); } finally { globalThis.fetch = rf; } }
   res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm' }));
   ok(res.status === 401 || res.status === 403, 'Anyone can use the stock search');
   await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'First 10 founders', current: 2, goal: 10, reward: 'Credits' }] }), admin);
