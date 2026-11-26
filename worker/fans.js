@@ -547,6 +547,19 @@ export const fans = async (request, env, pathname) => {
       }
       return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] });
     }
+    // 🎞️ free-use stock videos (Pixabay licence: commercial use, no attribution) for lyric reels; key from the Keys box
+    if (pathname === '/api/fans/admin/stock') {
+      const { withKeys } = await import('./keys.js');
+      const key = (await withKeys(env)).PIXABAY_KEY;
+      if (!key) return json({ error: 'Add the free Pixabay API key in the 🔑 Keys box first' }, 400);
+      const q = String(body.q || '').replace(/[^\p{L}\p{N} -]/gu, '').trim().slice(0, 80);
+      if (!q) return json({ error: 'Say what to search for (e.g. storm clouds)' }, 400);
+      const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&per_page=${Math.min(30, Math.max(3, Number(body.n) || 12))}&safesearch=true`, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) return json({ error: `Pixabay answered ${r.status}` }, 502);
+      const d = await r.json().catch(() => ({}));
+      const hits = (d.hits ?? []).map((h) => ({ id: h.id, tags: h.tags, seconds: h.duration, page: h.pageURL, url: (h.videos?.large?.url || h.videos?.medium?.url || h.videos?.small?.url || ''), w: h.videos?.large?.width || h.videos?.medium?.width, h: h.videos?.large?.height || h.videos?.medium?.height })).filter((h) => h.url);
+      return json({ q, total: d.totalHits ?? 0, hits, licence: 'Pixabay Content License: free for commercial use, no attribution required' });
+    }
     if (pathname === '/api/fans/admin/vault') {
       const cur = (await env.WALL.get('vault', 'json')) ?? { code: '', items: [] };
       if (typeof body.code === 'string' || Array.isArray(body.items)) {

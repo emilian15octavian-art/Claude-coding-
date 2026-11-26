@@ -4,7 +4,7 @@
 import { cleanToken } from './threads.js';
 import { AI_KEY_SLOTS, testAIKey } from './airouter.js';
 
-export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', composio: 'COMPOSIO_API_KEY', xApiKey: 'X_API_KEY', xApiSecret: 'X_API_SECRET', xAccessToken: 'X_ACCESS_TOKEN', xAccessSecret: 'X_ACCESS_SECRET', ...AI_KEY_SLOTS };
+export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky: 'BSKY_APP_PASSWORD', bskyHandle: 'BSKY_HANDLE', telegram: 'TELEGRAM_BOT_TOKEN', telegramChat: 'TELEGRAM_CHAT', discord: 'DISCORD_WEBHOOK', metaAppId: 'META_APP_ID', metaAppSecret: 'META_APP_SECRET', threadsAppId: 'THREADS_APP_ID', threadsAppSecret: 'THREADS_APP_SECRET', metaLoginConfig: 'META_LOGIN_CONFIG', composio: 'COMPOSIO_API_KEY', xApiKey: 'X_API_KEY', xApiSecret: 'X_API_SECRET', xAccessToken: 'X_ACCESS_TOKEN', xAccessSecret: 'X_ACCESS_SECRET', pixabay: 'PIXABAY_KEY', ...AI_KEY_SLOTS };
 
 // Returns env with the saved keys filled in (bindings are kept as they are)
 export const withKeys = async (env) => {
@@ -58,6 +58,12 @@ export const saveKey = async (env, platform, value, extra = '') => {
     const { telegramInfo } = await import('./channels.js');
     const i = await telegramInfo(test);
     saved.telegram = test.TELEGRAM_BOT_TOKEN; if (extra) saved.telegramChat = test.TELEGRAM_CHAT; status = `✅ Telegram “${i.channel}” via @${i.bot}`;
+  } else if (platform === 'pixabay') {
+    // 🎞️ free-use stock videos for lyric reels (Pixabay licence: commercial use, no attribution). One test search.
+    const r = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(v)}&q=storm&per_page=3`, { signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`Pixabay refused the key (${r.status}): copy it from pixabay.com/api/docs while logged in`);
+    const d = await r.json().catch(() => ({}));
+    saved.pixabay = v; status = `✅ Pixabay · ${d.totalHits ?? 0} free storm videos found in the test search`;
   } else if (platform === 'discord') {
     test.DISCORD_WEBHOOK = v;
     const { discordConnected, discordInfo } = await import('./channels.js');

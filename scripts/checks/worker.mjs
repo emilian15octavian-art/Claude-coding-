@@ -158,6 +158,14 @@ await t('fans', async () => {
   ok(res.status === 403, 'A wrong vault code opens the vault');
   res = await F(e, '/api/vault', 'POST', JSON.stringify({ code: 'DEBTDEC26' }), ip(12));
   ok(res.status === 200 && (await res.json()).items?.[0]?.title === 'Demo', 'The right vault code does not open the vault');
+  // 🎞️ stock search: needs the Pixabay key (Keys box), admin only, returns playable video links
+  res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm' }), admin);
+  ok(res.status === 400, 'Stock search runs without a Pixabay key');
+  await e.WALL.put('keys', JSON.stringify({ pixabay: 'pxkey' }));
+  { const rf = globalThis.fetch; globalThis.fetch = async (u, o) => (/pixabay\.com\/api\/videos/.test(String(u)) ? Response.json({ totalHits: 1, hits: [{ id: 7, tags: 'storm, sky', duration: 12, pageURL: 'https://pixabay.com/videos/id-7/', videos: { large: { url: 'https://cdn.pixabay.com/video/7.mp4', width: 1920, height: 1080 } } }] }) : rf(u, o));
+    try { res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm <script>' }), admin); const st = await res.json(); ok(st.hits?.[0]?.url === 'https://cdn.pixabay.com/video/7.mp4' && st.q === 'storm script', 'Stock search does not return clean Pixabay video links'); } finally { globalThis.fetch = rf; } }
+  res = await F(e, '/api/fans/admin/stock', 'POST', JSON.stringify({ q: 'storm' }));
+  ok(res.status === 401 || res.status === 403, 'Anyone can use the stock search');
   await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'First 10 founders', current: 2, goal: 10, reward: 'Credits' }] }), admin);
   ok((await (await F(e, '/api/milestones')).json()).milestones[0]?.goal === 10, 'Milestones cannot be saved');
   res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Ion', email: 'ion@example.ro', message: 'We play Christian rock in Cluj, let us collaborate!' }), ip(5));
