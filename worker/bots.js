@@ -1748,7 +1748,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
   const now = Date.now();
   const restHours = (name, base, ext) => {
     const r = results[name];
-    if (!r) return base;
+    if (!r || name === 'growth') return base; // the Growth bot scores every day (a calm back-off would skip days)
     if (r.ok === false && !ext) return Math.max(8, Math.round(base / 3));
     if ((r.calm ?? 0) >= 3) return Math.min(base * 2, base + 168);
     return base;

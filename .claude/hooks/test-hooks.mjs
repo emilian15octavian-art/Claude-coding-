@@ -5,22 +5,49 @@ const run = (hook, input) => spawnSync('node', [`${root}/.claude/hooks/${hook}.m
 import fs from 'node:fs';
 fs.mkdirSync('/tmp/hooktest-root/.claude/runtime', { recursive: true });
 fs.copyFileSync(`${root}/SECURITY_AUDIT.md`, '/tmp/hooktest-root/SECURITY_AUDIT.md');
+fs.copyFileSync(`${root}/package.json`, '/tmp/hooktest-root/package.json');
 const I = (c) => ['pip', 'install', c].join(' '); const N = (c) => ['npm', 'install', c].join(' ');
+const U = (c) => ['uv', 'pip', 'install', c].join(' '), T = (c) => ['uv', 'tool', 'install', c].join(' ');
 const guard = [
-  [`python3 - <<'EOF'\nrow = "set up on demand (${I('manim')})"\nEOF`, 0, 'heredoc note'],
+  [`cat > notes.md <<'EOF'\nrow = "set up on demand (${I('manim')})"\nEOF`, 0, 'heredoc note written to a file'],
+  [`python3 - <<'EOF'\nimport subprocess\nsubprocess.run("${I('evilpkg-zz')}", shell=True)\nEOF`, 2, 'heredoc run by python'],
+  [`bash <<EOF\n${I('evilpkg-zz')}\nEOF`, 2, 'heredoc run by bash'],
+  [`cat <<< x\n${I('evilpkg-zz')}\nx`, 2, 'here-string does not hide the next lines'],
   [I('evilpkg-zz'), 2, 'unapproved pip'],
   [`cd x && ${N('leftpad-zz')}`, 2, 'after &&'],
   [`sudo ${I('evilpkg-zz')}`, 2, 'sudo'],
-  [`python3 -m ${I('evilpkg-zz')}`, 2, 'python -m pip'],
-  [I('librosa'), 0, 'approved'],
-  [`echo later: ${I('evilpkg-zz')}`, 0, 'prose in echo'],
+  [`sudo -H ${I('evilpkg-zz')}`, 2, 'sudo -H'],
+  [`env FOO=1 ${I('evilpkg-zz')}`, 2, 'env prefix'],
+  [`time ${I('evilpkg-zz')}`, 2, 'time prefix'],
+  [`.venv/bin/${I('evilpkg-zz')}`, 2, '.venv/bin/pip'],
+  [`/usr/bin/python3 -m ${I('evilpkg-zz')}`, 2, 'python -m pip with a path'],
+  [`bash -c '${I('evilpkg-zz')}'`, 2, 'bash -c quoted'],
+  ['`' + I('evilpkg-zz') + '`', 2, 'backticks'],
+  [`echo $(${I('evilpkg-zz')})`, 2, 'command substitution'],
+  [U('evilpkg-zz'), 2, 'uv pip install'],
+  [T('evilpkg-zz'), 2, 'uv tool install'],
+  [`uvx evilpkg-zz --help`, 2, 'uvx unknown package'],
+  [`npx -y evilpkg-zz`, 2, 'npx unknown package'],
+  [`echo evilpkg-zz | xargs ${['pip', 'install'].join(' ')}`, 2, 'xargs install'],
+  [I('librosa'), 0, 'approved pip'],
+  [U('python-pptx opencv-python-headless'), 0, 'approved uv pip'],
+  [T('graphifyy'), 0, 'approved uv tool'],
+  [`uvx mcp-server-fetch`, 0, 'approved uvx'],
+  [`npx eslint worker/x.js`, 0, 'npx of a package.json dependency'],
+  [`npx --no-install eslint --quiet a.js`, 0, 'npx flags + dependency'],
 ];
 let bad = 0;
 for (const [cmd, want, name] of guard) { const r = run('guard', { tool_name: 'Bash', tool_input: { command: cmd } }); const ok = r.status === want; bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} guard ${name}: exit ${r.status} (want ${want})`); }
+const fail = (error) => ({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error });
 const cool = [
-  [{ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error: 'curl: (22) The requested URL returned error: 403 Failed to get latest version (GitHub API may be rate-limited)' }, false, '403 note'],
-  [{ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error: 'HTTP 429 Too Many Requests retry-after: 1' }, true, 'real 429'],
+  [fail('curl: (22) The requested URL returned error: 403 Failed to get latest version (GitHub API may be rate-limited)'), false, '403 note'],
+  [fail('HTTP 429 Too Many Requests retry-after: 1'), true, 'real 429'],
   [{ hook_event_name: 'StopFailure', error: 'rate_limit_error: request tokens exceeded your rate limit' }, true, 'API rate_limit_error'],
+  [fail('You are being rate limited'), true, 'being rate limited'],
+  [fail('rate limit: try again in 20s'), true, 'rate limit: try again'],
+  [fail('429 rate-limited'), true, '429 rate-limited'],
+  [fail('RESOURCE_EXHAUSTED rate limited'), true, 'RESOURCE_EXHAUSTED'],
+  [fail('Request was rate-limited'), true, 'request was rate-limited'],
 ];
 for (const [inp, want, name] of cool) { const r = run('cooldown', inp); const got = /Cooldown/.test(r.stdout); const ok = got === want; bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} cooldown ${name}: ${got ? 'cooldown' : 'none'}`); }
 process.exit(bad ? 1 : 0);

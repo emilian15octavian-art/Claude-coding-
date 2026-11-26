@@ -27,7 +27,12 @@ cap.release()
 
 with tempfile.TemporaryDirectory() as td:
     wav = os.path.join(td, 'a.wav')
-    has_audio = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-vn', '-ac', '1', '-ar', '16000', wav]).returncode == 0 and os.path.getsize(wav) > 1000
+    try:
+        has_audio = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a.video, '-vn', '-ac', '1', '-ar', '16000', wav], timeout=300).returncode == 0 and os.path.getsize(wav) > 1000
+    except FileNotFoundError:
+        raise SystemExit('ffmpeg is not installed')
+    except subprocess.TimeoutExpired:
+        raise SystemExit('ffmpeg took longer than 5 minutes extracting audio: stopped')
     peaks, words = [], []
     if has_audio:
         import librosa

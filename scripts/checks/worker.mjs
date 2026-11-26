@@ -569,7 +569,9 @@ await t('studio', async () => {
       {
         const { growth, dayStats, repeats } = await import(path.join(root, 'worker/growth.js'));
         const gNow = Date.parse('2026-11-26T20:00:00Z');
-        const st = dayStats({ courier: { ok: false }, promoter: { ok: true } }, { patients: [{ name: 'courier' }] }, [
+        const st = dayStats({ courier: { ok: false, date: '2026-11-26T16:37:00Z' }, promoter: { ok: true }, scout: { ok: false, date: '2026-11-20T02:37:00Z' } }, { patients: [{ name: 'courier' }] }, [
+          { status: 'held', when: '2026-11-29T16:30:00Z', held: { at: '2026-11-20T10:00:00Z' }, results: {} },
+          { status: 'queued', when: '2026-11-28T16:30:00Z', results: {} },
           { status: 'published', when: '2026-11-26T11:37:00Z', results: { instagram: { ok: true } } },
           { status: 'held', when: '2026-11-26T16:30:00Z', held: { at: '2026-11-26T16:37:00Z' }, fixed: { at: '2026-11-26T16:37:00Z' }, results: { facebook: { ok: false, error: 'limit', at: '2026-11-26T16:37:00Z' } } },
           { status: 'published', when: '2026-11-20T11:37:00Z', results: {} },
@@ -579,15 +581,21 @@ await t('studio', async () => {
         const rp = repeats([day('2026-11-24', ['courier']), day('2026-11-25', ['courier', 'learner']), day('2026-11-26', ['courier'])]).map((r) => r.key).sort();
         ok(rp.join() === 'bot-courier,held,platform-facebook', `The Growth bot misses or invents a repeat problem (${rp})`);
         ok(!repeats([day('2026-11-25', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls a 2-day problem a repeat');
+        ok(!repeats([day('2026-11-22', ['courier']), day('2026-11-24', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls 3 records with gaps "3 days in a row"');
         const eg = env();
         await eg.WALL.put('growth', JSON.stringify([day('2026-11-24', ['courier']), day('2026-11-25', ['courier'])]));
-        await eg.WALL.put('bots', JSON.stringify({ results: { courier: { ok: false } } }));
+        await eg.WALL.put('bots', JSON.stringify({ results: { courier: { ok: false, date: '2026-11-26T16:37:00Z' } } }));
         await eg.WALL.put('studio', JSON.stringify([{ status: 'held', when: '2026-11-26T16:30:00Z', held: { at: '2026-11-26T16:37:00Z' }, results: { facebook: { ok: false, at: '2026-11-26T16:37:00Z' } } }]));
         const g1 = await growth(eg, gNow); await growth(eg, gNow);
         const desk = (await (await import(path.join(root, 'worker/desk.js'))).deskList(eg)).filter((j) => j.by === 'growth');
         const hist = await eg.WALL.get('growth', 'json');
         ok(g1.ok && hist.length === 3 && hist.at(-1).filed.includes('bot-courier'), `The Growth bot does not keep its history (${JSON.stringify(hist?.map((h) => h.date))})`);
         ok(desk.length === 3 && desk.every((j) => /root cause/.test(j.text)), `The Growth bot does not file each repeat problem exactly once on the Claude desk (${desk.length})`);
+        const { deskReply } = await import(path.join(root, 'worker/desk.js'));
+        for (const j of desk) await deskReply(eg, j.id, 'fixed at the root, check added');
+        const g3 = await growth(eg, gNow + 864e5 * 2);
+        const desk2 = (await (await import(path.join(root, 'worker/desk.js'))).deskList(eg)).filter((j) => j.by === 'growth');
+        ok(desk2.length === 3 && (await eg.WALL.get('growth', 'json')).at(-1).filed.length === 0 && g3.ok, `The Growth bot refiles a problem within 7 days of the band answering it (${desk2.length} cards)`);
       }
       ok(crowdedDays(Array.from({ length: 7 }, (_, i) => ({ status: 'queued', when: `2026-11-27T${String(8 + i).padStart(2, '0')}:00:00Z` }))).length === 1, 'The schedule check misses a day with more than 6 posts');
       const { postGuard: pg } = await import(path.join(root, 'worker/bots.js'));

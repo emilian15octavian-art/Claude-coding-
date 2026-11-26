@@ -25,7 +25,12 @@ src = a.src
 with tempfile.TemporaryDirectory() as td:
     if src.startswith(('http://', 'https://')):
         out = os.path.join(td, 'media.%(ext)s')
-        r = subprocess.run(['yt-dlp', '-q', '-f', 'bestaudio/best', '-o', out, src])
+        try:  # one video only, capped size, time limit
+            r = subprocess.run(['yt-dlp', '-q', '--no-playlist', '--max-filesize', '800M', '-f', 'bestaudio/best', '-o', out, src], timeout=1800)
+        except FileNotFoundError:
+            sys.exit('yt-dlp is missing: see SECURITY_AUDIT.md (audited row) and the tool-registry skill')
+        except subprocess.TimeoutExpired:
+            sys.exit('yt-dlp took longer than 30 minutes: stopped')
         if r.returncode: sys.exit(f'yt-dlp could not download (exit {r.returncode}): use the page transcript instead')
         src = next(os.path.join(td, f) for f in os.listdir(td) if f.startswith('media.'))
     ext = os.path.splitext(src)[1].lower()

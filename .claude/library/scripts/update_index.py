@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
-"""Zero-token bookkeeping (PostToolUse on Write|Edit): keeps .claude/library/INDEX.md listing every skill, library
-file and media/ingest tool with its purpose, without spending model tokens. Reads the hook JSON on stdin; only acts
-when the edited file is a skill, a library file or a scripts/tools script. Never fails the tool call (always exit 0)."""
-import json, os, re, sys, datetime
+"""Zero-token bookkeeping (PostToolUse on Write|Edit): rebuilds .claude/library/INDEX.md from scratch whenever a
+skill, library file or scripts/tools script is edited - every .claude/skills/*/SKILL.md, every file in
+.claude/library/ (not INDEX.md, not caches) and every scripts/tools/* script - so new, renamed and deleted files are
+always right. Atomic write (temp file + rename). Never fails the tool call (always exit 0)."""
+import json, os, re, sys, datetime, tempfile
 
 try:
     data = json.load(sys.stdin)
 except Exception:
-    sys.exit(0)
+    data = {}
 path = (data.get("tool_input") or {}).get("file_path") or ""
 root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or os.getcwd()
+if path:  # only rebuild when a relevant file was touched (cheap no-op otherwise)
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
+    if not re.match(r"^(\.claude/(skills|library)/|scripts/tools/)", rel) or rel.endswith("INDEX.md"):
+        sys.exit(0)
 lib = os.path.join(root, ".claude", "library")
-rel = os.path.relpath(os.path.realpath(path), os.path.realpath(root)) if path else ""
-if not re.match(r"^(\.claude/(skills|library)/|scripts/tools/)", rel) or rel.endswith("INDEX.md"):
-    sys.exit(0)
 
-def purpose(file):
+def purpose(rel):
     try:
-        text = open(os.path.join(root, file), encoding="utf8", errors="ignore").read(4000)
+        text = open(os.path.join(root, rel), encoding="utf8", errors="ignore").read(4000)
     except OSError:
         return ""
     m = re.search(r"^description:\s*(.+)$", text, re.M)
     if m:
         return m.group(1).strip()
-    if file.endswith(".md"):
+    if rel.endswith(".md"):
         h = re.search(r"^#\s+(.+)$", text, re.M)
         if h:
             return h.group(1).strip()
@@ -33,30 +35,38 @@ def purpose(file):
             return line
     return ""
 
-def category(file):
-    if file.startswith(".claude/skills/"):
-        return "skill"
-    if file.startswith("scripts/tools/"):
-        return "tool"
-    return file.split("/")[2] if file.count("/") > 2 else "library"
+def mtime(rel):
+    return datetime.date.fromtimestamp(os.path.getmtime(os.path.join(root, rel))).isoformat()
 
-rows = {}
-idx = os.path.join(lib, "INDEX.md")
-if os.path.exists(idx):
-    for line in open(idx, encoding="utf8"):
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) == 5 and cells[2].startswith(("`.claude", "`scripts")):
-            rows[cells[2].strip("`")] = cells
-key = rel if not rel.startswith(".claude/skills/") else "/".join(rel.split("/")[:3]) + "/SKILL.md"
-if os.path.exists(os.path.join(root, key)):
-    name = key.split("/")[2] if key.startswith(".claude/skills/") else os.path.basename(key)
-    rows[key] = [name, category(key), f"`{key}`", purpose(key).replace("|", "/")[:160], datetime.date.today().isoformat()]
-else:
-    rows.pop(key, None)
-os.makedirs(lib, exist_ok=True)
-with open(idx, "w", encoding="utf8") as f:
-    f.write("# Library index (auto-updated by .claude/library/scripts/update_index.py)\n\n")
-    f.write("| Artifact | Category | Path | Purpose | Updated |\n|---|---|---|---|---|\n")
-    for k in sorted(rows, key=lambda k: (rows[k][1], k)):
-        f.write("| " + " | ".join(rows[k]) + " |\n")
+rows = []
+skills = os.path.join(root, ".claude", "skills")
+for name in sorted(os.listdir(skills)) if os.path.isdir(skills) else []:
+    rel = f".claude/skills/{name}/SKILL.md"
+    if os.path.isfile(os.path.join(root, rel)):
+        rows.append((name, "skill", rel))
+for dirpath, dirs, files in os.walk(lib):
+    dirs[:] = [d for d in dirs if not d.startswith((".", "__"))]
+    for f in sorted(files):
+        if f == "INDEX.md" or f.startswith(".") or f.endswith(".pyc"):
+            continue
+        rel = os.path.relpath(os.path.join(dirpath, f), root)
+        parts = rel.split(os.sep)
+        rows.append((f, parts[2] if len(parts) > 3 else "library", rel))
+tools = os.path.join(root, "scripts", "tools")
+for f in sorted(os.listdir(tools)) if os.path.isdir(tools) else []:
+    if os.path.isfile(os.path.join(tools, f)) and not f.startswith("."):
+        rows.append((f, "tool", f"scripts/tools/{f}"))
+
+out = ["# Library index (rebuilt automatically by .claude/library/scripts/update_index.py)\n",
+       "| Artifact | Category | Path | Purpose | Updated |", "|---|---|---|---|---|"]
+for name, cat, rel in sorted(rows, key=lambda r: (r[1], r[2])):
+    out.append(f"| {name} | {cat} | `{rel}` | {purpose(rel).replace('|', '/')[:160]} | {mtime(rel)} |")
+try:
+    os.makedirs(lib, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=lib, prefix=".index-", suffix=".md")
+    with os.fdopen(fd, "w", encoding="utf8") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(tmp, os.path.join(lib, "INDEX.md"))
+except OSError:
+    pass
 sys.exit(0)
