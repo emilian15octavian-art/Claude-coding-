@@ -486,6 +486,19 @@ await t('studio', async () => {
       const st = Object.fromEntries((await e4.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
       ok(st.old === 'published' && st.fresh === 'published' && st.retry === 'queued', `Old retries still block fresh posts (${JSON.stringify(st)})`);
     }
+    // 26 Nov 2026: yesterday's reel (out on 3 platforms, never tried on one) took today's wake-up from today's reel
+    {
+      const e5 = env(); e5.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e5.BSKY_APP_PASSWORD = 'app-pass';
+      const y = new Date(Date.now() - 12 * 36e5).toISOString(), t1 = new Date(Date.now() - 2 * 36e5).toISOString(), t2 = new Date(Date.now() - 36e5).toISOString();
+      await e5.WALL.put('studio', JSON.stringify([
+        { id: 'partial', text: 'Yesterday reel that went out on three platforms already', platforms: ['bluesky', 'threads'], when: y, status: 'queued', results: { threads: { ok: true, id: 'T1', at: y } } },
+        { id: 'later', text: 'A later fresh reel from today that waits its turn', platforms: ['bluesky'], when: t2, status: 'queued', results: {} },
+        { id: 'today', text: 'Today reel that reached nobody yet and is due first', platforms: ['bluesky'], when: t1, status: 'queued', results: {} },
+      ]));
+      await courier(e5);
+      const s5 = Object.fromEntries((await e5.WALL.get('studio', 'json')).map((x) => [x.id, x.results?.bluesky?.ok ? 'sent' : 'waiting']));
+      ok(s5.today === 'sent' && s5.partial === 'waiting' && s5.later === 'waiting', `A partly-posted retry or a later post took the wake-up from the post due first (${JSON.stringify(s5)})`);
+    }
     // ✍️ editor gate: invented facts, misquoted verse, wrong countdown, "watch till the end" on a photo are held
     {
       const { editorCheck } = await import(path.join(root, 'worker/meta.js'));

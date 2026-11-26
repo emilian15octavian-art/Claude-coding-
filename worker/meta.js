@@ -248,9 +248,12 @@ export const courier = async (env) => {
     for (const p of x.platforms) if (!x.results?.[p]?.ok) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: `${x.results?.[p]?.error ?? 'not reached'} (gave up after a day)` };
     x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'failed';
   }
+  const reachedSome = (x) => (x.platforms.some((p) => x.results?.[p]?.ok && !x.results[p].scheduled) ? 1 : 0); // a Facebook post only scheduled ahead has not gone out yet
   const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped) ? 1 : 0); // failed somewhere before
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
-    .sort((a, b) => blocked(a) - blocked(b) || (b.missed ? 1 : 0) - (a.missed ? 1 : 0) || triedBefore(a) - triedBefore(b))
+    // a post that already went out somewhere only retries the rest AFTER posts that reached nobody yet (26 Nov: yesterday's
+    // reel waiting on Facebook took every wake-up and today's reel never went out); fresh posts go in schedule order
+    .sort((a, b) => blocked(a) - blocked(b) || (b.missed ? 1 : 0) - (a.missed ? 1 : 0) || reachedSome(a) - reachedSome(b) || triedBefore(a) - triedBefore(b) || Date.parse(a.when) - Date.parse(b.when))
     // one post per wake-up, plus the Promoter's 6th "flex" post (slot 5) when it shares the wake-up with another
     // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
     .filter((x, k, all) => k === 0 || (x !== all[0] && ((x.by === 'promoter' && (x.slot === 5 || x.missed)) || all[0].missed))).slice(0, 2); // + the flex post or a missed one (a rescued post never takes a regular post's place)
