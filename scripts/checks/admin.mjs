@@ -15,7 +15,7 @@ const r = result('admin', 'Admin page: logs in, every section opens, no script e
 requireDist(r);
 
 // ---------- 1) static: every element the scripts reach for exists in the page ----------
-for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], ['public/admin/reel.js', 'public/admin/index.html'], ['public/tools/clipper/clipper.js', 'public/tools/clipper/index.html']]) {
+for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], ['public/admin/reel.js', 'public/admin/index.html'], ['public/admin/lab.js', 'public/admin/index.html'], ['public/tools/clipper/clipper.js', 'public/tools/clipper/index.html']]) {
   const code = fs.readFileSync(path.join(root, js), 'utf8'), page = fs.readFileSync(path.join(root, html), 'utf8');
   const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const used = new Set([...code.matchAll(/(?:\$|getElementById)\('([A-Za-z0-9_-]+)'\)/g)].map((m) => m[1]));
@@ -96,6 +96,8 @@ try {
   // (this local server sends none, so they are read from dist/_headers and added here: the admin page gets the
   // site-wide policy, the engine files under /tools/clipper/ get the Clipper's own one, as on Cloudflare).
   await hookReel(browser, problems);
+  // 🎨 Photo & Video Lab: Auto, prompt box, photo export (also hi-res), a video through Auto + export, same CSP
+  await photoLab(browser, problems);
 
   for (const p of [...new Set(problems)].slice(0, 15)) r.error(p, 'Open /admin/ with the browser console and fix the cause.');
   r.note(`Logged in, opened ${n} sections, used the Claude desk, the AI box and the key box; ${problems.length} problem(s).`);
@@ -166,5 +168,165 @@ async function hookReel(browser, problems) {
     if (!/^blob:/.test(out.href || '')) r.error('Hook Reel studio: the Download link does not point to the finished reel', 'Set #rl-download href in reel.js.');
   } catch (e) {
     r.error(`Hook Reel studio test crashed: ${String(e?.message || e).slice(0, 200)}`, 'Run npm run check:admin and fix the cause.');
+  } finally { await ctx.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+async function photoLab(browser, problems) {
+  const headers = fs.readFileSync(path.join(dist, '_headers'), 'utf8');
+  const cspAt = (block) => (new RegExp(`^${block.replace(/[*/]/g, '\\$&')}\\n(?:[ \\t]+.*\\n)*?[ \\t]+Content-Security-Policy: (.+)$`, 'm').exec(headers) || [])[1];
+  const siteCsp = cspAt('/*'), clipCsp = cspAt('/tools/clipper/*');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lab-'));
+  try {
+    await ctx.route(`${base}/**`, async (route) => {
+      const resp = await route.fetch(); const p = new URL(route.request().url()).pathname;
+      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
+      await route.fulfill({ response: resp, headers: h });
+    });
+    await ctx.addInitScript((k) => { try { localStorage.setItem('bd316-admin', k); } catch { /* none */ } }, ADMIN_KEY);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => problems.push(`Photo Lab: script error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Photo Lab: console error: ${m.text().slice(0, 200)}`); });
+    await page.goto(`${base}/admin/`);
+    await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+    if ((await page.locator('#lab-looks button').count()) < 6) r.error('Photo Lab: the band looks are not offered as buttons', 'Check /tools/clipper/looks.js and the looks loop in lab.js.');
+
+    // a neutral test scene (gray ramp + balanced colour patches) with a dark blue cast, made in the page
+    const castPng = await page.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 640; c.height = 480; const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 640, 0); gr.addColorStop(0, '#101010'); gr.addColorStop(1, '#f0f0f0'); g.fillStyle = gr; g.fillRect(0, 0, 640, 480);
+      [['#c03030', 40], ['#30c030', 200], ['#3030c0', 360], ['#c0c030', 520]].forEach(([col, x]) => { g.fillStyle = col; g.fillRect(x, 300, 80, 120); });
+      const im = g.getImageData(0, 0, 640, 480), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { d[i] *= 0.45; d[i + 1] *= 0.55; d[i + 2] *= 0.75; }
+      g.putImageData(im, 0, 0);
+      const b = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+      return [...new Uint8Array(await b.arrayBuffer())];
+    });
+    const castFile = { name: 'cast.png', mimeType: 'image/png', buffer: Buffer.from(castPng) };
+    // stats of an image ('out' = the Lab's last export, or PNG bytes): spread of the R/G/B means and median brightness,
+    // its size, file size and type. No fetch() of blob: URLs: the admin CSP (connect-src) rightly forbids that.
+    const stats = (src) => page.evaluate(async (u) => {
+      const blob = u === 'out' ? window.__lab.out() : new Blob([new Uint8Array(u)], { type: 'image/png' });
+      const b = await createImageBitmap(blob); const s = Math.min(1, 320 / b.width);
+      const c = document.createElement('canvas'); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); const g = c.getContext('2d'); g.drawImage(b, 0, 0, c.width, c.height);
+      const d = g.getImageData(0, 0, c.width, c.height).data, m = [0, 0, 0], L = []; let n = 0;
+      for (let i = 0; i < d.length; i += 4) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; L.push((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255); n++; }
+      L.sort((a, b2) => a - b2); const mm = m.map((x) => x / n / 255);
+      return { w: b.width, h: b.height, spread: Math.max(...mm) - Math.min(...mm), median: L[Math.floor(L.length / 2)], size: blob.size, type: blob.type };
+    }, src);
+    const input = await stats(castPng);
+    const exportImg = async () => {
+      await page.click('#lab-export');
+      await page.waitForFunction(() => /^Done/.test(document.getElementById('lab-phase').textContent) || document.getElementById('lab-msg').textContent, null, { timeout: 60000 }).catch(() => {});
+      const err = await page.textContent('#lab-msg'); if (err) throw new Error(`export failed: ${err}`);
+      if (!/^blob:/.test((await page.getAttribute('#lab-download', 'href')) || '')) throw new Error('the Download link does not point to the export');
+      return 'out';
+    };
+
+    // A0) a real drag-and-drop of the generated photo; the preview pixels (split line at 0 = all "after") must react
+    // to AUTO, to a slider and to the prompt "warmer" (more red, less blue)
+    await page.uncheck('#lab-autodrop');
+    await page.evaluate((bytes) => {
+      const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(bytes)], 'drop.png', { type: 'image/png' }));
+      document.getElementById('lab-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    }, castPng);
+    await page.waitForSelector('#lab-work:not([hidden])', { timeout: 15000 });
+    const preview = () => page.evaluate(async () => {
+      const s = document.getElementById('lab-split'); s.value = '0'; s.dispatchEvent(new Event('input'));
+      for (let i = 0; i < 3; i++) await new Promise((ok) => requestAnimationFrame(ok));
+      const c = document.getElementById('lab-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = [0, 0, 0]; let n = 0;
+      for (let i = 0; i < d.length; i += 16) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; n++; }
+      return m.map((x) => x / n);
+    });
+    const p0 = await preview();
+    await page.click('#lab-auto'); const p1 = await preview();
+    if (!(p1.reduce((a, v, i) => a + Math.abs(v - p0[i]), 0) > 10)) r.error(`Photo Lab: AUTO did not change the preview pixels (${p0.map(Math.round)} → ${p1.map(Math.round)})`, 'Check runAuto/drawAfter in lab.js.');
+    await page.click('#lab-reset'); const pr = await preview();
+    await page.locator('#lab-s-brightness').fill('60'); const pb = await preview();
+    if (!(pb[1] > pr[1] + 5)) r.error(`Photo Lab: the Brightness slider did not brighten the preview (G ${pr[1].toFixed(1)} → ${pb[1].toFixed(1)})`, 'Check the slider input handler and schedule() in lab.js.');
+    await page.click('#lab-reset'); const pw0 = await preview();
+    await page.fill('#lab-prompt', 'warmer'); await page.click('#lab-apply'); const pw = await preview();
+    if (!(pw[0] > pw0[0] + 1 && pw[2] < pw0[2] - 1)) r.error(`Photo Lab: the prompt "warmer" did not raise red and lower blue in the preview (R ${pw0[0].toFixed(1)} → ${pw[0].toFixed(1)}, B ${pw0[2].toFixed(1)} → ${pw[2].toFixed(1)})`, 'Check parsePrompt/gainsOf in lab.js.');
+    await page.fill('#lab-prompt', 'brighten faces'); await page.click('#lab-apply');
+    if (!/shadows \+/.test(await page.textContent('#lab-understood'))) r.error(`Photo Lab: "brighten faces" was not understood: "${await page.textContent('#lab-understood')}"`, 'Check the faces rule in lab.js.');
+    r.note(`Photo Lab: preview R/G/B ${p0.map(Math.round)} → AUTO ${p1.map(Math.round)}; brightness +60 G ${pr[1].toFixed(0)} → ${pb[1].toFixed(0)}; "warmer" R ${pw0[0].toFixed(0)} → ${pw[0].toFixed(0)}, B ${pw0[2].toFixed(0)} → ${pw[2].toFixed(0)}.`);
+    await page.click('#lab-reset');
+
+    // A) Auto on drop off, original size: press AUTO, then the prompt, then export a JPG
+    await page.selectOption('#lab-hires', 'orig');
+    await page.setInputFiles('#lab-file', castFile);
+    await page.waitForSelector('#lab-work:not([hidden])', { timeout: 15000 });
+    await page.click('#lab-auto');
+    const auto = await page.evaluate(() => window.__lab.get());
+    if (!auto.levels || !(auto.exposure > 0)) r.error(`Photo Lab: AUTO on a dark photo did not set levels and raise exposure (exposure ${auto.exposure})`, 'Check autoFrom in lab.js.');
+    const outA = await stats(await exportImg());
+    r.note(`Photo Lab: cast photo R/G/B spread ${input.spread.toFixed(3)} → ${outA.spread.toFixed(3)} after AUTO, median ${input.median.toFixed(3)} → ${outA.median.toFixed(3)} (target 0.475); AUTO chose exposure ${auto.exposure}, warmth ${auto.warmth}, tint ${auto.tint}, contrast ${auto.contrast}.`);
+    if (!(outA.spread < input.spread * 0.5)) r.error(`Photo Lab: AUTO did not reduce the colour cast enough (R/G/B spread ${input.spread.toFixed(3)} → ${outA.spread.toFixed(3)})`, 'Check the levels and white balance in lab.js.');
+    if (!(Math.abs(outA.median - 0.475) < Math.abs(input.median - 0.475) * 0.5)) r.error(`Photo Lab: AUTO did not move the median brightness toward 0.475 (${input.median.toFixed(3)} → ${outA.median.toFixed(3)})`, 'Check the auto exposure in lab.js.');
+    if (outA.w !== 640 || outA.h !== 480) r.error(`Photo Lab: "Original size" exported ${outA.w}x${outA.h}, not 640x480`, 'Check imgTarget in lab.js.');
+    await page.fill('#lab-prompt', 'warmer and a bit darker'); await page.click('#lab-apply');
+    const afterPrompt = await page.evaluate(() => window.__lab.get()), understood = await page.textContent('#lab-understood');
+    if (!(afterPrompt.warmth > auto.warmth) || !(afterPrompt.exposure < auto.exposure)) r.error(`Photo Lab: "warmer and a bit darker" gave warmth ${auto.warmth} → ${afterPrompt.warmth}, exposure ${auto.exposure} → ${afterPrompt.exposure}`, 'Check parsePrompt in lab.js.');
+    if (!/warmth \+15/.test(understood) || !/exposure −0\.15/.test(understood)) r.error(`Photo Lab: the prompt box does not say what it understood: "${understood}"`, 'applyPrompt in lab.js must list the changes.');
+    await page.fill('#lab-prompt', 'zorbify the flux'); await page.click('#lab-apply');
+    if (!/I understand:/.test(await page.textContent('#lab-understood'))) r.error('Photo Lab: unknown words give no hint of what the prompt box understands', 'Show HINT in applyPrompt.');
+    // the free AI helper (existing /api/fans/admin/ai-ask; the mock AI answers nonsense): sends only text, its answer
+    // goes back through the word parser, the typed prompt stays in the box
+    if (await page.locator('#lab-ai').isHidden()) r.error('Photo Lab: unknown words do not offer the free AI helper', 'Unhide #lab-ai in applyPrompt.');
+    else {
+      const sent = page.waitForRequest((q) => q.url().endsWith('/api/fans/admin/ai-ask'), { timeout: 10000 }).catch(() => null);
+      await page.click('#lab-ai'); const q = await sent;
+      await page.waitForFunction(() => !/^Asking/.test(document.getElementById('lab-understood').textContent), null, { timeout: 10000 }).catch(() => {});
+      const said = await page.textContent('#lab-understood'), body = q?.postData() || '';
+      if (!q || body.length > 2000 || /data:image|blob:/.test(body)) r.error(`Photo Lab: the AI helper request is missing or carries more than the words (${body.length} bytes)`, 'askAi in lab.js must send only the prompt text.');
+      if (/did not answer|Could not reach|Log in/.test(said)) r.error(`Photo Lab: the AI helper failed: "${said.slice(0, 120)}"`, 'Check askAi in lab.js.');
+      if ((await page.inputValue('#lab-prompt')) !== 'zorbify the flux') r.error('Photo Lab: the AI helper replaced what was typed', 'Restore the prompt in askAi.');
+    }
+    const jpg = await stats(await exportImg());
+    if (!(jpg.size > 1000) || jpg.type !== 'image/jpeg') r.error(`Photo Lab: the JPG export is ${jpg.size} bytes (${jpg.type})`, 'Check exportImage in lab.js.');
+
+    // B) Auto on drop + Hi-res 4K (the defaults): a 640x480 photo comes out 3840x2880 with the cast reduced
+    await page.check('#lab-autodrop'); await page.selectOption('#lab-hires', '4k');
+    await page.setInputFiles('#lab-file', castFile);
+    await page.waitForFunction(() => /Auto applied/.test(document.getElementById('lab-phase').textContent), null, { timeout: 15000 }).catch(() => r.error('Photo Lab: "Auto on drop" did not apply Auto to a dropped photo', 'Check openFile in lab.js.'));
+    const t0 = Date.now(), outB = await stats(await exportImg());
+    r.note(`Photo Lab: hi-res export ${outB.w}x${outB.h} in ${Date.now() - t0} ms, R/G/B spread ${outB.spread.toFixed(3)}, label "${await page.textContent('#lab-res')}".`);
+    if (outB.w !== 3840 || outB.h !== 2880) r.error(`Photo Lab: Hi-res 4K exported ${outB.w}x${outB.h}, not 3840x2880`, 'Check imgTarget/upscale in lab.js.');
+    if (!(outB.spread < input.spread * 0.5)) r.error(`Photo Lab: with Auto on drop the colour cast is not reduced (${input.spread.toFixed(3)} → ${outB.spread.toFixed(3)})`, 'Check openFile → runAuto in lab.js.');
+    if (!/3840×2880/.test(await page.textContent('#lab-res'))) r.error('Photo Lab: the output resolution is not shown next to Download', 'Fill #lab-res in showResult.');
+
+    // B2) WebP at "at least 2048 px": 640x480 comes out 2048x1536 as image/webp
+    await page.selectOption('#lab-hires', '2k'); await page.selectOption('#lab-format', 'webp');
+    const webp = await stats(await exportImg());
+    if (webp.w < 2048 || webp.type !== 'image/webp') r.error(`Photo Lab: WebP at 2048 px exported ${webp.w}x${webp.h} (${webp.type})`, 'Check imgTarget and exportImage in lab.js.');
+    await page.selectOption('#lab-format', 'jpg');
+
+    // phone layout: no sideways scroll, touch targets of at least 44 px
+    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));
+    if (layout.wide > 4) r.error(`Photo Lab: the page scrolls sideways on a phone (${layout.wide}px)`, 'Fix the .lab styles in public/admin/admin.css.');
+    if (layout.small.length) r.error(`Photo Lab: touch targets under 44 px: ${layout.small.slice(0, 6).join(', ')}`, 'Give them min-block-size: 44px in admin.css.');
+
+    // C) a short video (with a colour cast and sound) through Auto on drop + export: same length out, ±0.3 s
+    if (spawnSync('ffmpeg', ['-version']).status !== 0) { r.note('Photo Lab: ffmpeg is not installed here, so the video test was skipped.'); return; }
+    const vid = path.join(tmp, 'cast.mp4');
+    spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x240:r=25:d=2', '-f', 'lavfi', '-i', 'sine=f=440:d=2', '-vf', 'colorchannelmixer=rr=0.5:gg=0.6:bb=0.85', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', vid]);
+    await page.setInputFiles('#lab-file', vid);
+    await page.waitForFunction(() => /Auto applied|Ready/.test(document.getElementById('lab-phase').textContent) || document.getElementById('lab-msg').textContent, null, { timeout: 120000 }).catch(() => {});
+    const vErr = await page.textContent('#lab-msg'); if (vErr) { r.error(`Photo Lab: the video could not be opened: ${vErr}`, 'Check openVideo in lab.js.'); return; }
+    const vAuto = await page.evaluate(() => window.__lab.get());
+    if (!vAuto.levels) r.error('Photo Lab: Auto on drop did not analyse the video frames', 'Check openVideo/runAuto in lab.js.');
+    const t1 = Date.now();
+    await page.click('#lab-export');
+    await page.waitForFunction(() => /^Done/.test(document.getElementById('lab-phase').textContent) || document.getElementById('lab-msg').textContent, null, { timeout: 300000 }).catch(() => {});
+    const vMsg = await page.textContent('#lab-msg');
+    if (vMsg && !/close match/.test(vMsg)) { r.error(`Photo Lab: the video export failed: ${vMsg}`, 'Open /admin/, export a video with the console open and fix the cause in lab.js.'); return; }
+    await page.waitForFunction(() => { const v = document.getElementById('lab-out-vid'); return v.readyState >= 1 && v.duration > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const out = await page.evaluate(() => { const v = document.getElementById('lab-out-vid'); return { dur: v.duration, w: v.videoWidth, h: v.videoHeight, href: document.getElementById('lab-download').getAttribute('href') }; });
+    r.note(`Photo Lab: video exported ${out.dur?.toFixed(2)} s at ${out.w}x${out.h} in ${Math.round((Date.now() - t1) / 1000)} s${vMsg ? ` (${vMsg})` : ''}.`);
+    if (!(Math.abs(out.dur - 2) <= 0.3)) r.error(`Photo Lab: the exported video is ${out.dur} s long, not 2 s ±0.3`, 'Check -t and the trim in exportVideo (lab.js).');
+    if (out.w !== 320 || out.h !== 240) r.error(`Photo Lab: the exported video is ${out.w}x${out.h}, not the source 320x240`, 'Check vidTarget in lab.js.');
+    if (!/^blob:/.test(out.href || '')) r.error('Photo Lab: the Download link does not point to the exported video', 'Set #lab-download href in showResult.');
+  } catch (e) {
+    r.error(`Photo Lab test crashed: ${String(e?.message || e).slice(0, 200)}`, 'Run npm run check:admin and fix the cause.');
   } finally { await ctx.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }

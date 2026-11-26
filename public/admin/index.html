@@ -138,6 +138,72 @@
       <p class="small muted">Rendering runs on this device: a 15-second reel takes about 1 to 3 minutes on a computer and longer on a phone. Keep this tab open.</p>
     </div>
 
+    <h2 id="lab">🎨 Photo &amp; Video Lab</h2>
+    <div class="post lab" id="lab-box">
+      <p class="small muted">Fix light and colour of any photo or video: one-tap Auto, simple sliders, the band's looks, or describe the edit in your own words. Everything runs in your browser; nothing is uploaded.</p>
+      <label id="lab-drop" class="rl-drop" for="lab-file"><span id="lab-droptext">Tap to pick a photo (JPG, PNG, WebP) or a video (MP4, MOV, WebM), or drop it here</span></label>
+      <input id="lab-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov,.m4v">
+      <label class="row"><input id="lab-autodrop" type="checkbox" checked> <span>Auto on drop: fix light and colour as soon as a file arrives, ready for a hi-res export</span></label>
+      <p id="lab-meta" class="small muted" role="status"></p>
+      <div id="lab-work" hidden>
+        <canvas id="lab-cv" class="lab-cv" width="16" height="9" role="img" aria-label="Before and after preview: left of the gold line is before, right is after. Drag on it to move the line."></canvas>
+        <div class="field"><label for="lab-split">Before | After line</label><input id="lab-split" type="range" min="0" max="100" value="50"></div>
+        <div id="lab-vframe" class="field" hidden><label for="lab-ptime">Preview frame</label> <output id="lab-o-ptime" for="lab-ptime">0.0 s</output><input id="lab-ptime" type="range" min="0" max="1" step="0.1" value="0"></div>
+
+        <h3>Auto</h3>
+        <div class="row"><button id="lab-auto" type="button">✨ Auto fix light &amp; colour</button><button id="lab-reset" type="button" class="ghost">↺ Reset</button></div>
+        <p id="lab-auto-out" class="small muted" role="status"></p>
+        <label class="row"><input id="lab-levels" type="checkbox" disabled> <span>Auto levels (black and white point per colour, set by Auto)</span></label>
+
+        <h3>Describe the edit</h3>
+        <label for="lab-prompt">In your own words, e.g. “warmer and a bit darker”, “moody”, “cinematic teal and orange”, “apocalyptic”</label>
+        <div class="lab-prompt"><input id="lab-prompt" type="text" maxlength="200" autocomplete="off" placeholder="e.g. fix the lighting and make it a bit warmer"><button id="lab-apply" type="button">Apply</button></div>
+        <p id="lab-understood" class="small" role="status"></p>
+        <button id="lab-ai" type="button" class="ghost" hidden>🧠 Ask the free AI what I meant (sends only the words)</button>
+        <div class="lab-deep">
+          <label class="row"><input id="lab-deep" type="checkbox" disabled> <span>Deep AI edit (coming: free Workers AI image-to-image, needs approval)</span></label>
+          <p class="small muted">Off: it would send the photo to Cloudflare's free AI, so the band approves it first. Everything else here stays on this device.</p>
+        </div>
+
+        <h3>Looks</h3>
+        <div id="lab-looks" class="lab-looks" role="group" aria-label="Band looks"></div>
+        <div class="field"><label for="lab-lookamt">Look strength</label> <output id="lab-o-lookamt" for="lab-lookamt">100%</output><input id="lab-lookamt" type="range" min="0" max="100" value="100"></div>
+
+        <h3>Manual</h3>
+        <div id="lab-sliders" class="grid2"></div>
+        <div id="lab-geo">
+          <div class="field"><label for="lab-crop">Crop</label><select id="lab-crop"><option value="orig">Original shape</option><option value="1:1">Square 1:1</option><option value="4:5">Feed 4:5</option><option value="9:16">Story 9:16</option><option value="16:9">Wide 16:9</option><option value="3:2">Photo 3:2</option></select></div>
+          <div class="row"><button id="lab-rot" type="button" class="ghost">↻ Rotate</button><button id="lab-fliph" type="button" class="ghost" aria-pressed="false">⇋ Mirror</button><button id="lab-flipv" type="button" class="ghost" aria-pressed="false">⇅ Flip</button></div>
+        </div>
+        <div id="lab-trim" class="grid2" hidden>
+          <div class="field"><label for="lab-trim-a">Trim: start (seconds)</label><input id="lab-trim-a" type="number" min="0" step="0.1" value="0" inputmode="decimal"></div>
+          <div class="field"><label for="lab-trim-b">Trim: end (seconds)</label><input id="lab-trim-b" type="number" min="0" step="0.1" value="0" inputmode="decimal"></div>
+        </div>
+
+        <h3>Export</h3>
+        <div id="lab-img-out" class="grid2">
+          <div class="field"><label for="lab-hires">Hi-res</label><select id="lab-hires"><option value="4k" selected>4K long side (3840 px)</option><option value="2k">At least 2048 px long side</option><option value="2x">2x</option><option value="orig">Original size</option></select></div>
+          <div class="field"><label for="lab-format">Format</label><select id="lab-format"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>
+          <div class="field"><label for="lab-q">JPG / WebP quality</label> <output id="lab-o-q" for="lab-q">92</output><input id="lab-q" type="range" min="60" max="100" value="92"></div>
+        </div>
+        <div id="lab-vid-out" class="grid2" hidden>
+          <div class="field"><label for="lab-vres">Resolution</label><select id="lab-vres"><option value="source">Source (never smaller)</option><option value="1080">Upscale to 1080p</option><option value="2160">Upscale to 4K</option></select></div>
+        </div>
+        <p id="lab-target" class="small lab-res" role="status"></p>
+        <p id="lab-vwarn" class="small rl-err" role="status"></p>
+        <p class="small muted">Hi-res uses careful resizing in small steps plus light sharpening. AI super-resolution (Real-ESRGAN) needs the band's PC graphics card and is not used here.</p>
+        <div class="row"><button id="lab-export" type="button">⬇️ Make the file</button><button id="lab-stop" type="button" class="ghost" hidden>Stop</button></div>
+        <progress id="lab-progress" max="1" value="0" hidden></progress>
+        <p id="lab-phase" class="small" role="status"></p>
+        <p id="lab-msg" class="small rl-err" role="alert"></p>
+        <div id="lab-result" hidden>
+          <img id="lab-out-img" class="lab-out" alt="The edited photo" hidden>
+          <video id="lab-out-vid" class="rl-out" playsinline controls hidden></video>
+          <div class="row"><a id="lab-download" class="button" href="#" download="bd316-lab.jpg">⬇️ Download</a><button id="lab-share" type="button" class="ghost" hidden>🔗 Share</button><span id="lab-res" class="lab-res"></span></div>
+        </div>
+      </div>
+    </div>
+
     <h2>📅 Autopilot posting (5 posts a day)</h2>
     <div class="post" id="promo">
       <p class="small muted">The 📅 Promoter writes tomorrow's 5 posts every day (song, faith, site feature, band, community): raw old-school metal voice, three stacked hooks, a loop back to the first line. The 📮 Courier publishes them at 10:30 and 13:30 (single posts) and 18:30, 20:30, 22:30 (carousels) Romania time (winter; one hour later in summer). The 🧠 Learner scores every post from its real Instagram results and steers the next day. To teach it from your phone: in Notion, make a page called <b>Hive Learning</b>, paste captions, on-screen text or notes from posts that worked; the 📓 Notion Reader learns from it every day. Accounts connect once in Composio, which keeps them logged in.</p>
@@ -421,5 +487,6 @@
 <script src="/admin/admin.js"></script>
 <script src="/tools/clipper/looks.js"></script>
 <script src="/admin/reel.js"></script>
+<script src="/admin/lab.js"></script>
 </body>
 </html>
