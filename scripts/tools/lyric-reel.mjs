@@ -19,7 +19,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { lookFor, LYRIC_STYLE } from '../../public/tools/clipper/looks.js';
+import '../../public/tools/clipper/looks.js'; // sets globalThis.ClipLooks (same file the admin studio loads)
+const { lookFor, LYRIC_STYLE } = globalThis.ClipLooks;
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const args = process.argv.slice(2);

@@ -7,7 +7,8 @@
    - insurrexion-mania: teal sky, saturated, a little psychedelic
    Lyrics in all official videos: small yellow lines, sentence case, low and centred. On reels: the site font (Nunito),
    the same lemon yellow, a bit larger so it reads on a phone. */
-export const LOOKS = {
+(function (root) {
+  const LOOKS = {
   'killer-maze': { label: 'Killer Maze (cold blue)', vf: 'colorbalance=rs=-0.12:gs=0.02:bs=0.18:rm=-0.08:bm=0.12,eq=contrast=1.12:saturation=0.75:brightness=-0.05,vignette=PI/4.5,noise=alls=7:allf=t' },
   cornucopium: { label: 'Cornucopium (dark green)', vf: 'colorchannelmixer=rr=0.55:rg=0.25:gr=0.1:gg=0.95:br=0.05:bg=0.2:bb=0.5,eq=contrast=1.22:brightness=-0.1:saturation=0.95,vignette=PI/4,noise=alls=8:allf=t' },
   'gray-gatz-be': { label: 'Gray Gatz Be (warm contrast)', vf: 'eq=contrast=1.3:saturation=0.85:brightness=-0.06:gamma=0.9,colorbalance=rs=0.08:bs=-0.06:rh=0.05,vignette=PI/4,noise=alls=8:allf=t' },
@@ -16,6 +17,10 @@ export const LOOKS = {
   none: { label: 'No grade', vf: 'null' },
 };
 
-// Lyric text style from the official videos
-export const LYRIC_STYLE = { font: 'Nunito', weight: 900, color: '#E9F23A', size: 66, sentenceCase: true, lowMargin: 470 };
-export const lookFor = (key) => (LOOKS[key] ?? LOOKS.none).vf;
+  // Lyric text style from the official videos
+  const LYRIC_STYLE = { font: 'Nunito', weight: 900, color: '#E9F23A', size: 66, sentenceCase: true, lowMargin: 470 };
+  const lookFor = (key) => (LOOKS[key] ?? LOOKS.none).vf;
+  const api = { LOOKS, LYRIC_STYLE, lookFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.ClipLooks = api;
+})(typeof window !== 'undefined' ? window : globalThis);
