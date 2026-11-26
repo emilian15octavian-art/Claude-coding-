@@ -56,3 +56,28 @@ progress { inline-size: 100%; block-size: 0.8rem; accent-color: #e5383b; }
 .jump a:hover, .jump a:focus-visible { border-color: #e5383b; }
 h2 { scroll-margin-block-start: 4.5rem; }
 .keys-section summary { cursor: pointer; font-weight: 800; min-block-size: 44px; display: flex; align-items: center; }
+
+/* 🎬 Hook Reel studio (reel.js). Nunito is the site font the reel's lyrics are drawn in (canvas needs it loaded). */
+@font-face { font-family: 'Nunito'; src: url('/play/fonts/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215; }
+@font-face { font-family: 'Nunito'; src: url('/play/fonts/nunito-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+.rl h3 { font-size: 1rem; margin: 0.8rem 0 0; color: #ffd166; }
+.rl-drop { display: flex; align-items: center; justify-content: center; min-block-size: 5.5rem; padding: 1rem; border: 2px dashed #555; border-radius: 12px; text-align: center; cursor: pointer; font-weight: 700; }
+.rl-drop:hover, .rl-drop.over { border-color: #e5383b; background: #1c0d0e; }
+@media (prefers-reduced-motion: no-preference) { .rl-drop { transition: border-color 0.2s, background-color 0.2s; } }
+.rl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.rl-list:empty { display: none; }
+.rl-item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; padding: 0.4rem; border: 1px solid #333; border-radius: 10px; background: #181818; }
+.rl-item.drag { opacity: 0.5; }
+.rl-item.target { border-color: #e5383b; }
+.rl-thumb { inline-size: 3.5rem; block-size: 3.5rem; object-fit: cover; border-radius: 6px; background: #000; }
+.rl-info { display: grid; gap: 0.15rem; min-inline-size: 0; }
+.rl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.rl-from { display: flex; align-items: center; gap: 0.4rem; font-weight: 400; font-size: 0.85rem; }
+.rl input[type='number'] { inline-size: 5rem; min-block-size: 44px; box-sizing: border-box; padding: 0.4rem; border: 1px solid #444; border-radius: 8px; background: #161616; color: inherit; font: inherit; }
+.rl-btns { display: flex; flex-wrap: wrap; gap: 0.25rem; justify-content: flex-end; max-inline-size: 9.5rem; }
+.rl-btns button { min-inline-size: 44px; padding: 0.3rem 0.5rem; }
+.rl-btns button:disabled { opacity: 0.35; cursor: default; }
+.rl-out { inline-size: 100%; max-block-size: 70vh; background: #000; border-radius: 8px; }
+.rl-err { color: #ff8a8c; font-weight: 700; }
+.rl-err:empty { display: none; }
+.rl audio { inline-size: 100%; }
