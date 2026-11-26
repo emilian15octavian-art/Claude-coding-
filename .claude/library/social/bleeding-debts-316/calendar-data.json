@@ -1,0 +1,508 @@
+{
+ "_note": "14-day plan 27 Nov - 10 Dec 2026 (app launch). Built 26 Nov from: 22 YouTube Shorts outliers (>=3x channel average, last 14 days, official API), comment mining on the top 10, the band's own Instagram baseline (60 posts since 1 Nov: median 72 views, 0 shares, reels 150-200 vs photos 11-16) and hook-analyze on the band's 4 hook reels (pacing slow, no cut in the first 3 s). True facts only; no Spotify links; drafts until the band queues them in the Studio.",
+ "rules": [
+  "Cut on the energy peaks in the first 3 s (hook-analyze shows 3-5 peaks there and 0 cuts in 3 of 4 reels).",
+  "Frame 1 = gold hook text + the hardest part of the song; lyrics appear as sung (official-video look).",
+  "End every caption with one honest question (comment debate is what the outliers have and our posts lack).",
+  "One send/share ask per post (our 60 posts got 0 shares)."
+ ],
+ "posts": [
+  {
+   "day": "2026-11-27",
+   "time": "18:30",
+   "type": "reel",
+   "song": "killer-maze",
+   "pattern": "warning / prophecy",
+   "hook": "This riff is a warning nobody wants to hear.",
+   "script": [
+    "0-3s: storm sky, cut on the snare at 0.4 s; gold text 'THIS RIFF IS A WARNING'",
+    "3-15s: chorus 'Cutting winds approaching…' lines appear as sung; cut on each energy peak",
+    "15-21s: rooftop footage of Mr. D.I.P.; last line 'Blurry gates bewitching' then hard cut back to frame 1 (loop)"
+   ],
+   "caption": "This riff is a warning nobody wants to hear.\nKiller Maze: apocalyptic groove metal about the spiral we keep ignoring. Two brothers in faith from Romania, no label.\nWhat would you put on the warning sign?\nSend this to the friend who still says everything is fine.\n#ApocalypticMetal #GrooveMetal #RomanianMetal #ChristianMetal #KillerMaze",
+   "score": 100,
+   "tips": []
+  },
+  {
+   "day": "2026-11-27",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "opinion / debate",
+   "hook": "3 metal clichés we refuse to do. Swipe.",
+   "slides": [
+    "3 metal clichés we refuse to do",
+    "1. Cookie-cutter breakdowns in the same tuning as everyone",
+    "2. A 40-second intro before anything happens",
+    "3. Pretending faith and doubt can't share one song",
+    "Which cliché do you secretly love?"
+   ],
+   "image_prompt": "Dark dystopian concrete wall with three crossed-out spray-painted symbols, gold and red accents, grain, high contrast, square, no text",
+   "caption": "3 metal clichés we refuse to do. Swipe.\nGroove metal and nu metal from Romania, written after our day jobs.\nWhich cliché do you secretly love?\nShare this with the friend who argues about breakdowns.\n#GrooveMetal #NuMetal #MetalMemes #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-11-28",
+   "time": "18:30",
+   "type": "reel",
+   "song": "cornucopium",
+   "pattern": "chant loop",
+   "hook": "Sick man. Blind man. Can you name him?",
+   "script": [
+    "0-3s: TV static, hard cuts on the 5 peaks at 0.1/0.8/1.7/2.2/2.9 s; gold text 'SICK MAN. BLIND MAN.'",
+    "3-14s: chorus lines appear as sung over glitching tower blocks (Cornucopium green grade)",
+    "14-18s: 'Lost your fire while you brag the most' → cut back to the first static frame"
+   ],
+   "caption": "Sick man. Blind man. Can you name him?\nCornucopium: nu metal against censorship and manufactured hate, from two indie brothers in Romania.\nWho does this chorus remind you of?\nSend this to someone who refuses to shut up.\n#NuMetal #RapMetal #RomanianMetal #ChristianMetal #Cornucopium",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-11-28",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "faith short line",
+   "hook": "Scream the prayer if you can't whisper it.",
+   "image_prompt": "Single microphone in a dark empty church ruin, shaft of gold light through broken roof, ash in the air, cinematic, 4:5, no text",
+   "caption": "Scream the prayer if you can't whisper it.\nHeavy music about faith and doubt from a two-man Christian metal band in Romania.\nWhat song gets you through the hard weeks?\nShare this with someone who needs it today.\n#ChristianMetal #HeavyMusic #FaithAndDoubt #RomanianMetal",
+   "score": 60,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-11-29",
+   "time": "18:30",
+   "type": "reel",
+   "song": "gray-gatz-be",
+   "pattern": "emotional climb",
+   "hook": "For everyone still carrying something from the past.",
+   "script": [
+    "0-3s: fire close-up, cut on the peaks at 1.1 and 2.1 s; gold text 'STILL CARRYING IT?'",
+    "3-17s: 'Burning closet / Crystal bones shine' lines as sung; ravens cut on each beat (warm contrast grade)",
+    "17-22s: 'Dead wings buried' then cut to light through a tunnel, loop to the fire"
+   ],
+   "caption": "For everyone still carrying something from the past.\nGray Gatz Be: alternative and nu metal about climbing through the hole toward the good.\nWhat helped you climb out?\nSend this to the friend who is still carrying it.\n#AlternativeMetal #NuMetal #ChristianMetal #RomanianMetal #GrayGatzBe",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-11-29",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "how far can you last (challenge)",
+   "hook": "How far can you last? 4 songs, each heavier.",
+   "slides": [
+    "How far can you last?",
+    "Level 1: Gray Gatz Be (the climb)",
+    "Level 2: InsurREXtion (the march)",
+    "Level 3: Cornucopium (the riot)",
+    "Level 4: Killer Maze (the storm)",
+    "Where did you tap out?"
+   ],
+   "image_prompt": "Four stacked doorways descending into darker red light, industrial ruin, each door more damaged, cinematic, 4:5, no text",
+   "caption": "How far can you last? 4 songs, each heavier.\nGroove metal, nu metal and metalcore energy from Romania, ranked by weight.\nWhere did you tap out?\nTag the friend who thinks they can handle level 4.\n#HeavyMetal #NuMetal #GrooveMetal #MetalChallenge #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-11-30",
+   "time": "18:30",
+   "type": "reel",
+   "song": "insurrexion-mania",
+   "pattern": "break the loop",
+   "hook": "Why we stopped repeating our parents' mistakes.",
+   "script": [
+    "0-3s: dark tunnel, cut on the peaks at 2.4 and 2.9 s; gold text 'BREAK THE LOOP'",
+    "3-9s: 'Down the rabbit hole our past says hello' as sung over roots and tunnels (teal grade)",
+    "9-11s: 'and everything we love' → cut to the first tunnel frame"
+   ],
+   "caption": "Why we stopped repeating our parents' mistakes.\nInsurREXtion (MANIA): metalcore and groove metal about breaking the loop and honouring those before us.\nWhat cycle are you breaking?\nSend this to the one who broke the cycle in your family.\n#Metalcore #GrooveMetal #ChristianMetal #RomanianMetal",
+   "score": 100,
+   "tips": []
+  },
+  {
+   "day": "2026-11-30",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "POV band humour",
+   "hook": "POV: a two-man band plays a five-piece song.",
+   "slides": [
+    "POV: you're a two-man band",
+    "Drummer? A laptop and prayer",
+    "Bassist? Also the guy mixing at 2 am",
+    "Merch table? The website arcade",
+    "What would you cut first?"
+   ],
+   "image_prompt": "Comic-style panel of two silhouetted musicians surrounded by empty instrument stands, dramatic red stage light, halftone texture, 4:5, no text",
+   "caption": "POV: a two-man band plays a five-piece song.\nIndie metal from Romania: Mr. D.I.P. on vocals, RUSH on production, no label, day jobs.\nWhich job would you hand off first?\nSend this to your bandmate who does everything.\n#MetalMemes #IndieMetal #BandLife #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-01",
+   "time": "18:30",
+   "type": "reel",
+   "song": "killer-maze",
+   "pattern": "then vs now",
+   "hook": "What this rooftop looked like before the song.",
+   "script": [
+    "0-3s: empty rooftop still, cut at 0.4 s to Mr. D.I.P. singing; gold text 'BEFORE / AFTER'",
+    "3-15s: chorus over the official rooftop footage, cuts on peaks",
+    "15-21s: freeze on the grey blocks, loop to the empty rooftop"
+   ],
+   "caption": "What this rooftop looked like before the song.\nWe filmed Killer Maze between grey blocks in Romania: apocalyptic groove metal, zero budget.\nWhat would you film on your rooftop?\nShare this with someone who makes art with nothing.\n#GrooveMetal #DIYMetal #RomanianMetal #KillerMaze",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-01",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "countdown",
+   "hook": "9 days until our free app goes live.",
+   "image_prompt": "Phone glowing in a dark ruined city at night, red and gold light, the screen blank, cinematic, 4:5, no text",
+   "caption": "9 days until our free app goes live.\nFree songs, videos and a metal arcade from an indie Christian metal band in Romania.\nWhat should the first game be called?\nSend this to the friend who will play it first.\n#ChristianMetal #IndieMetal #MetalGames #RomanianMetal",
+   "score": 68,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-02",
+   "time": "18:30",
+   "type": "reel",
+   "song": "cornucopium",
+   "pattern": "they thought (underdog)",
+   "hook": "They thought we'd be quiet. Got it wrong.",
+   "script": [
+    "0-3s: shattered glass, cut on the first two peaks; gold text 'THEY THOUGHT WE'D BE QUIET'",
+    "3-14s: verse-to-chorus lines as sung",
+    "14-18s: 'Dead inside' → cut to static, loop"
+   ],
+   "caption": "They thought we'd be quiet. Got it wrong.\nCornucopium: rap metal and nu metal against silence, made by two brothers in faith with no label.\nWho told you to stay quiet?\nSend this to someone who spoke up anyway.\n#RapMetal #NuMetal #ChristianMetal #RomanianMetal",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-02",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "debate: is it real metal?",
+   "hook": "Is Christian metal real metal? Argue below.",
+   "slides": [
+    "Is Christian metal real metal?",
+    "Same tunings. Same riffs. Same volume.",
+    "Different question at the end of the song",
+    "Our answer: 4 songs, judge yourself",
+    "Real metal or not? Why?"
+   ],
+   "image_prompt": "Cracked stone cross half buried in ash under a storm sky, red lightning, apocalyptic, 4:5, no text",
+   "caption": "Is Christian metal real metal? Argue below.\nGroove metal and nu metal from a two-man Christian band in Romania.\nReal metal or not, and why?\nShare this with the friend who will start the argument.\n#ChristianMetal #MetalDebate #GrooveMetal #RomanianMetal",
+   "score": 80,
+   "tips": [
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-03",
+   "time": "18:30",
+   "type": "reel",
+   "song": "gray-gatz-be",
+   "pattern": "relatable truth",
+   "hook": "Nobody tells you healing sounds this heavy.",
+   "script": [
+    "0-3s: raven take-off, cut at 1.1 s; gold text 'HEALING SOUNDS HEAVY'",
+    "3-17s: chorus as sung, cut on every beat",
+    "17-22s: tunnel light, loop"
+   ],
+   "caption": "Nobody tells you healing sounds this heavy.\nGray Gatz Be: emotional nu metal about finding meaning in suffering.\nWhat song felt like healing to you?\nSend this to someone in a hard season.\n#NuMetal #AlternativeMetal #ChristianMetal #RomanianMetal",
+   "score": 100,
+   "tips": []
+  },
+  {
+   "day": "2026-12-03",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "behind the song",
+   "hook": "The real reason our songs take months.",
+   "slides": [
+    "The real reason our songs take months",
+    "Day jobs first",
+    "Mixing after midnight",
+    "Rewriting the lyric until it's true",
+    "What would you never rush?"
+   ],
+   "image_prompt": "Home studio desk at night, single lamp, cables, headphones, rain on window, dark cinematic, 4:5, no text",
+   "caption": "The real reason our songs take months.\nTwo indie metal musicians in Romania, recording and mixing everything ourselves.\nWhat would you never rush?\nShare this with a creator who works nights.\n#IndieMetal #HomeStudio #MetalMusician #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-04",
+   "time": "18:30",
+   "type": "reel",
+   "song": "insurrexion-mania",
+   "pattern": "oak tree vs chimpanzee",
+   "hook": "Become like the oak tree. Or else.",
+   "script": [
+    "0-3s: old oak roots, cut on peaks; gold text 'OAK TREE OR…?'",
+    "3-9s: hook lines as sung",
+    "9-11s: loop to roots"
+   ],
+   "caption": "Become like the oak tree. Or else.\nInsurREXtion (MANIA): metalcore about standing straight despite the times, from Romania.\nOak tree or chimpanzee: which are you today?\nSend this to the friend who never bends.\n#Metalcore #GrooveMetal #ChristianMetal #RomanianMetal",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-04",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "lyric card",
+   "hook": "Cutting winds approaching. Blurry gates bewitching.",
+   "image_prompt": "Wind-torn iron gates in fog, blurred motion, cold blue grade, apocalyptic, 4:5, no text",
+   "caption": "Cutting winds approaching. Blurry gates bewitching.\nA line from Killer Maze, apocalyptic groove metal from Romania.\nWhat do you think the gates are?\nSend this to someone who reads lyrics twice.\n#MetalLyrics #GrooveMetal #ChristianMetal #RomanianMetal",
+   "score": 60,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-05",
+   "time": "18:30",
+   "type": "reel",
+   "song": "killer-maze",
+   "pattern": "turn it up",
+   "hook": "Turn your speakers up before 0:01.",
+   "script": [
+    "0-1s: black, then the snare hit at 0.4 s with a white flash; gold text 'VOLUME UP'",
+    "1-15s: chorus as sung, tornado + storm cuts on peaks",
+    "15-21s: loop to black"
+   ],
+   "caption": "Turn your speakers up before 0:01.\nKiller Maze: apocalyptic groove metal from two brothers in faith in Romania.\nWhat's the heaviest song on your phone right now?\nSend this to someone who needs louder music.\n#GrooveMetal #HeavyMetal #ChristianMetal #RomanianMetal",
+   "score": 100,
+   "tips": []
+  },
+  {
+   "day": "2026-12-05",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "favourites question",
+   "hook": "Which nu metal band raised you?",
+   "slides": [
+    "Which nu metal band raised you?",
+    "The one you had on CD",
+    "The one your parents hated",
+    "The one you still blast",
+    "Tell us yours (we read every one)"
+   ],
+   "image_prompt": "Stack of scratched CDs and a broken discman on wet asphalt, neon red reflection, nostalgic, 4:5, no text",
+   "caption": "Which nu metal band raised you?\nWe grew up on nu metal and groove metal and now make our own in Romania.\nWhich band, and which song?\nShare this with the friend you shared headphones with.\n#NuMetal #MetalNostalgia #GrooveMetal #RomanianMetal",
+   "score": 80,
+   "tips": [
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-06",
+   "time": "18:30",
+   "type": "reel",
+   "song": "cornucopium",
+   "pattern": "manufactured hate",
+   "hook": "New-age template, manufactured hate.",
+   "script": [
+    "0-3s: surveillance-camera static, cuts on peaks; gold text 'MANUFACTURED HATE'",
+    "3-14s: chorus as sung",
+    "14-18s: loop"
+   ],
+   "caption": "New-age template, manufactured hate.\nCornucopium: nu metal about breaking through censorship, from an indie band in Romania.\nWhat's the most manufactured thing you see online?\nSend this to the friend who sees through it.\n#NuMetal #RapMetal #ChristianMetal #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "open with a 5-10 word hook that lands in 2 seconds",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-06",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "countdown",
+   "hook": "4 days. Free songs, games, no catch.",
+   "image_prompt": "Arcade cabinet glowing red in an abandoned factory, dust in the light beams, cinematic, 4:5, no text",
+   "caption": "4 days. Free songs, games, no catch.\nOur app launches 10 December: indie Christian metal from Romania, a free metal arcade and the fan pass.\nWhich would you open first: songs or games?\nSend this to the friend who loves free stuff.\n#ChristianMetal #IndieMetal #MetalGames #RomanianMetal",
+   "score": 68,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-07",
+   "time": "18:30",
+   "type": "reel",
+   "song": "gray-gatz-be",
+   "pattern": "burning closet",
+   "hook": "What's hiding in your burning closet?",
+   "script": [
+    "0-3s: closet door on fire, cut on peaks; gold text 'BURNING CLOSET'",
+    "3-17s: chorus as sung",
+    "17-22s: loop"
+   ],
+   "caption": "What's hiding in your burning closet?\nGray Gatz Be: nu metal about facing the past and climbing toward the good.\nOne word for what you let go of this year?\nSend this to someone who needs to let go.\n#NuMetal #AlternativeMetal #ChristianMetal #RomanianMetal",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-07",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "expectation vs reality",
+   "hook": "What people think a Christian metal band is vs us.",
+   "slides": [
+    "What people think a Christian metal band is",
+    "Expectation: soft worship with distortion",
+    "Reality: storms, riots, burning closets",
+    "Faith and doubt in the same chorus",
+    "What did you expect?"
+   ],
+   "image_prompt": "Split image: left a calm candle-lit chapel, right the same chapel in ruins under red storm light, 4:5, no text",
+   "caption": "What people think a Christian metal band is vs us.\nApocalyptic groove metal and nu metal from two brothers in faith in Romania.\nWhat did you expect before you pressed play?\nShare this with someone who thinks they know Christian music.\n#ChristianMetal #ExpectationVsReality #NuMetal #RomanianMetal",
+   "score": 88,
+   "tips": [
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-08",
+   "time": "18:30",
+   "type": "reel",
+   "song": "insurrexion-mania",
+   "pattern": "rabbit hole",
+   "hook": "Down the rabbit hole, our past says hello.",
+   "script": [
+    "0-3s: tunnel push-in, cut on peaks; gold text 'OUR PAST SAYS HELLO'",
+    "3-9s: hook as sung",
+    "9-11s: loop"
+   ],
+   "caption": "Down the rabbit hole, our past says hello.\nInsurREXtion (MANIA): metalcore about honouring our ancestors and breaking their loops.\nWhat lesson from your grandparents do you keep?\nSend this to the family member who taught you most.\n#Metalcore #GrooveMetal #ChristianMetal #RomanianMetal",
+   "score": 80,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")",
+    "say what it is in searchable words (groove metal, christian metal, romania…)"
+   ]
+  },
+  {
+   "day": "2026-12-08",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "countdown",
+   "hook": "2 days. Bring a friend who likes it heavy.",
+   "image_prompt": "Two silhouettes on a rooftop at dawn over grey apartment blocks, gold sunrise through smoke, 4:5, no text",
+   "caption": "2 days. Bring a friend who likes it heavy.\nIndie Christian metal from Romania: the free app with songs, videos and a metal arcade launches 10 December.\nWho are you bringing?\nTag them so they don't miss it.\n#ChristianMetal #IndieMetal #RomanianMetal #MetalGames",
+   "score": 68,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)"
+   ]
+  },
+  {
+   "day": "2026-12-09",
+   "time": "18:30",
+   "type": "reel",
+   "song": "cornucopium",
+   "pattern": "sound of freedom",
+   "hook": "Make way for the sound of freedom.",
+   "script": [
+    "0-3s: crowd-less concert lights flicker on, cuts on peaks; gold text 'SOUND OF FREEDOM'",
+    "3-14s: chorus as sung",
+    "14-18s: loop"
+   ],
+   "caption": "Make way for the sound of freedom.\nCornucopium: nu metal and rap metal from two indie brothers in faith in Romania. Tomorrow the app goes live.\nWhat does freedom sound like to you?\nSend this to the loudest person you know.\n#NuMetal #RapMetal #ChristianMetal #RomanianMetal",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-09",
+   "time": "12:30",
+   "type": "carousel",
+   "pattern": "launch eve: what you get",
+   "hook": "Tomorrow: everything we built, free.",
+   "slides": [
+    "Tomorrow: everything we built, free",
+    "4 songs + videos",
+    "A metal arcade with 8 games",
+    "The fan pass",
+    "What should we build next?"
+   ],
+   "image_prompt": "Collage of glowing arcade screens, a microphone and a storm sky, red and gold, 4:5, no text",
+   "caption": "Tomorrow: everything we built, free.\nAn indie Christian metal band from Romania with its own app: songs, videos, a metal arcade.\nWhat should we build next?\nShare this with someone who supports indie bands.\n#ChristianMetal #IndieMetal #MetalGames #RomanianMetal",
+   "score": 80,
+   "tips": [
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-10",
+   "time": "18:30",
+   "type": "reel",
+   "song": "killer-maze",
+   "pattern": "launch day",
+   "hook": "It's live. We built this with no label.",
+   "script": [
+    "0-3s: phone screen lights up the rooftop at night, cut on the snare; gold text 'IT'S LIVE'",
+    "3-15s: Killer Maze chorus as sung + quick cuts of the app and games",
+    "15-21s: loop"
+   ],
+   "caption": "It's live. We built this with no label.\nOur free app is out: indie Christian groove metal from Romania, songs, videos and a metal arcade.\nWhat's your high score going to be?\nSend this to the friend who should play first.\n#ChristianMetal #GrooveMetal #MetalGames #RomanianMetal",
+   "score": 92,
+   "tips": [
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  },
+  {
+   "day": "2026-12-10",
+   "time": "12:30",
+   "type": "image",
+   "pattern": "thank you",
+   "hook": "Two guys, day jobs, one app. Thank you.",
+   "image_prompt": "Two worn guitar picks on a wooden table beside a cross pendant, warm gold light, shallow depth of field, 4:5, no text",
+   "caption": "Two guys, day jobs, one app. Thank you.\nBleeding Debts 316: indie Christian metal from Romania. Everything we make is free on our site.\nWhat should we play for you next?\nShare this with the first friend who listened to us.\n#ChristianMetal #IndieMetal #RomanianMetal #ThankYou",
+   "score": 60,
+   "tips": [
+    "use a reel (best) or a carousel: single photos lose cold viewers",
+    "give the video sound (a band song hook)",
+    "make line 1 a curiosity/tension hook (\"why…\", \"nobody tells you…\", a number, \"POV\")"
+   ]
+  }
+ ]
+}

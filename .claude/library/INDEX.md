@@ -122,6 +122,11 @@
 | video-cut | skill | `.claude/skills/video-cut/SKILL.md` | "Cut raw talking-head footage into a tight spoken edit. Finds the best complete take of every line, removes every bit of dead air down to the frame, never clips | 2026-11-20 |
 | video-sound-effects | skill | `.claude/skills/video-sound-effects/SKILL.md` | "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank for what actually fits. One riser after the ho | 2026-11-19 |
 | write-a-skill | skill | `.claude/skills/write-a-skill/SKILL.md` | Decide when to save a way of working as a project skill and how to write it. Use at the end of any task that needed a procedure you had to work out, or that the | 2026-11-13 |
+| calendar-data.json | social | `.claude/library/social/bleeding-debts-316/calendar-data.json` | _note": "14-day plan 27 Nov - 10 Dec 2026 (app launch). Built 26 Nov from: 22 YouTube Shorts outliers (>=3x channel average, last 14 days, official API), commen | 2026-11-26 |
+| hook-cornucopium.json | social | `.claude/library/social/bleeding-debts-316/research/hook-cornucopium.json` | video": "cornucopium-hook.mp4", | 2026-11-26 |
+| hook-gray-gatz-be.json | social | `.claude/library/social/bleeding-debts-316/research/hook-gray-gatz-be.json` | video": "gray-gatz-be-hook.mp4", | 2026-11-26 |
+| hook-insurrexion-mania.json | social | `.claude/library/social/bleeding-debts-316/research/hook-insurrexion-mania.json` | video": "insurrexion-mania-hook.mp4", | 2026-11-26 |
+| hook-killer-maze.json | social | `.claude/library/social/bleeding-debts-316/research/hook-killer-maze.json` | video": "killer-maze-hook.mp4", | 2026-11-26 |
 | admin-wide.mjs | tool | `scripts/tools/admin-wide.mjs` | import http from 'node:http'; | 2026-11-14 |
 | ambient-shot.mjs | tool | `scripts/tools/ambient-shot.mjs` | import { chromium } from 'playwright'; | 2026-11-15 |
 | clean-stills.py | tool | `scripts/tools/clean-stills.py` | Usage: pip install opencv-python-headless && python3 scripts/tools/clean-stills.py still1.jpg still2.jpg ... | 2026-11-06 |

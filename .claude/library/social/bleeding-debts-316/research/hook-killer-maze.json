@@ -1,0 +1,59 @@
+{
+ "video": "killer-maze-hook.mp4",
+ "duration_s": 21.0,
+ "scene_cuts": [
+  0.4,
+  1.0,
+  6.3,
+  8.1,
+  9.2,
+  12.7,
+  16.2,
+  18.2,
+  20.0
+ ],
+ "cuts_per_second": 0.43,
+ "audio": true,
+ "energy_peaks": [
+  0.1,
+  1.06,
+  3.39,
+  4.1,
+  5.47,
+  6.4,
+  6.98,
+  7.9,
+  8.48,
+  9.41,
+  9.7,
+  10.11,
+  10.91,
+  12.16,
+  12.58,
+  13.15,
+  14.62,
+  18.37,
+  18.72,
+  19.1,
+  19.9
+ ],
+ "hook_window_s": 3.0,
+ "hook": {
+  "cuts": [
+   0.4,
+   1.0
+  ],
+  "energy_peaks": [
+   0.1,
+   1.06
+  ],
+  "spoken_words": [
+   "I"
+  ]
+ },
+ "verdict": [
+  "hook has motion (a cut or a beat in the first 3 s)",
+  "pacing slow: consider cuts on the energy peaks",
+  "loops cleanly if the last cut lands near the end"
+ ]
+}

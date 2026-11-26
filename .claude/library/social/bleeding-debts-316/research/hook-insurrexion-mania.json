@@ -1,0 +1,41 @@
+{
+ "video": "insurrexion-mania-hook.mp4",
+ "duration_s": 11.0,
+ "scene_cuts": [
+  3.7,
+  7.4
+ ],
+ "cuts_per_second": 0.18,
+ "audio": true,
+ "energy_peaks": [
+  0.1,
+  2.4,
+  2.91,
+  4.67,
+  5.41,
+  6.72,
+  7.23,
+  7.65,
+  9.15,
+  10.14
+ ],
+ "hook_window_s": 3.0,
+ "hook": {
+  "cuts": [],
+  "energy_peaks": [
+   0.1,
+   2.4,
+   2.91
+  ],
+  "spoken_words": [
+   "Most",
+   "Resurrection",
+   "Calls."
+  ]
+ },
+ "verdict": [
+  "hook has motion (a cut or a beat in the first 3 s)",
+  "pacing slow: consider cuts on the energy peaks",
+  "add a final cut/beat in the last 2 s so the loop feels intentional"
+ ]
+}

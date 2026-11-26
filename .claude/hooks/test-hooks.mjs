@@ -6,6 +6,7 @@ import fs from 'node:fs';
 fs.mkdirSync('/tmp/hooktest-root/.claude/runtime', { recursive: true });
 fs.copyFileSync(`${root}/SECURITY_AUDIT.md`, '/tmp/hooktest-root/SECURITY_AUDIT.md');
 fs.copyFileSync(`${root}/package.json`, '/tmp/hooktest-root/package.json');
+fs.copyFileSync(`${root}/package-lock.json`, '/tmp/hooktest-root/package-lock.json');
 const I = (c) => ['pip', 'install', c].join(' '); const N = (c) => ['npm', 'install', c].join(' ');
 const U = (c) => ['uv', 'pip', 'install', c].join(' '), T = (c) => ['uv', 'tool', 'install', c].join(' ');
 const guard = [
@@ -44,6 +45,21 @@ const guard = [
   [`uvx --from evilpkg-zz mcp-server-fetch`, 2, 'uvx --from'],
   [`pip \\\n  install evilpkg-zz`, 2, 'line continuation bypass'],
   [`${I('librosa')} \\\n  numpy`, 0, 'line continuation of approved packages'],
+  [`grep -n "${I('')}" README.md`, 0, 'grep for install docs'],
+  [`rg "${N('')}x" docs/`, 0, 'rg for npm docs'],
+  [`python3 -m${I('evilpkg-zz')}`.replace('-m pip', '-mpip'), 2, '-mpip'],
+  [`${['npm', 'in'].join(' ')} evilpkg-zz`, 2, 'npm in'],
+  [`${['npm', 'isntall'].join(' ')} evilpkg-zz`, 2, 'npm isntall'],
+  [`${['npm', 'x'].join(' ')} evilpkg-zz`, 2, 'npm x'],
+  [`pnpx evilpkg-zz`, 2, 'pnpx'],
+  [`${['uv', 'add'].join(' ')} evilpkg-zz`, 2, 'uv add'],
+  [`uv run --with evilpkg-zz s.py`, 2, 'uv run --with'],
+  [`perl <<EOF\nsystem("${I('evilpkg-zz')}")\nEOF`, 2, 'perl heredoc'],
+  [I('the'), 2, 'common word is not an approved package'],
+  [`${['npm', 'i'].join(' ')} fetch`, 2, 'common word (npm)'],
+  [`npx eslint@9.0.0-evil .`, 2, 'versioned npx of a dependency'],
+  [`${N('/tmp/evilpkg-zz.tgz')}`, 2, 'tarball outside the repo'],
+  [`${N('./vendor/local-pkg.tgz')}`, 0, 'tarball inside the repo'],
   [I('librosa'), 0, 'approved pip'],
   [U('python-pptx opencv-python-headless'), 0, 'approved uv pip'],
   [T('graphifyy'), 0, 'approved uv tool'],
