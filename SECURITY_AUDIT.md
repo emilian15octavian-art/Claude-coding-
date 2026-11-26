@@ -44,6 +44,14 @@ Site dependencies today: `npm audit` → **0 vulnerabilities** (all and producti
 | Kaitai Struct | github.com/kaitai-io/kaitai_struct | org | 4.7k | 2026-11-23 | GPL-3.0 compiler / MIT runtimes (GitHub shows none: verify on install) | Parsers for open preset formats | ✅ approved, isolated container only |
 | Frida | github.com/frida/frida | org | 23k | 2026-11-23 | wxWindows Library Licence (GitHub NOASSERTION) | Dynamic analysis | ⏳ allowed only inside the offline lab container, only on open-source or the band's own files |
 | cross-platform-llm-client | github.com/orailnoor/cross-platform-llm-client | user (personal account) | 2.7k | 2026-11-04 | MIT | A desktop/phone chat app for local or cloud AI models, for the band's own devices (private brainstorming, captions offline) | ⏳ allowed as a personal app on the band's devices only, not part of the site or the bots; check the release download matches the repo before installing |
+| OpenCut | github.com/OpenCut-app/OpenCut | org | 99k | 2026-09-24 | MIT | CapCut-style editor: code and patterns for the admin timeline editor | ✅ approved (MIT: reuse with licence notice) |
+| OpenReel | github.com/Augani/openreel-video | user | 6.5k | 2026-11-25 | MIT | Browser video editor ideas for the Clipper/editor | ✅ approved |
+| Open-Sora | github.com/hpcaitech/Open-Sora | org | 30k | 2026-04-09 | Apache-2.0 | Higgsfield-style video generation on the PC GPU | ✅ approved, PC only |
+| YuE | github.com/multimodal-art-projection/YuE | org | 14k | 2026-11-01 | Apache-2.0 | Suno-style song generation (PC GPU); for intros/stingers, never instead of the band's songs | ✅ approved, PC only |
+| ACE-Step (+ ace-step-ui) | github.com/ace-step/ACE-Step | org | 5k | 2026-02-15 | Apache-2.0 (ui: no licence file: do not copy its code) | Fast music/sound generation on the PC GPU | ✅ core approved, PC only |
+| stable-audio-tools | github.com/Stability-AI/stable-audio-tools | org | 3.9k | 2026-11-01 | MIT (code; model weights under Stability's community licence, free under $1M revenue) | Sound effects / risers | ✅ approved, PC only |
+| Fooocus | github.com/lllyasviel/Fooocus | user | 54k | 2025-12-01 | GPL-3.0 | Nano-Banana-style image generation on the PC (FLUX/SDXL) | ✅ approved, PC only, run unmodified |
+| awesome-oss-alternatives / open-source-alternatives | github.com/RunaCapital/awesome-oss-alternatives, github.com/piotrkulpinski/open-source-alternatives | org / user | 20k / 7k | 2025-09 / 2026-11 | MIT / CC0 | Lists to find open-source rebuilds of paid apps (research only) | ✅ reference |
 | cinematic-skill | github.com/Moh4696/cinematic-skill | user | 1k | 2026-11-09 | MIT | Prompt/skill text for cinematic shots | ⏳ allowed **after** reading every file (it is instructions for an agent: check for hidden commands) |
 
 Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
