@@ -1,4 +1,6 @@
 import { examAndFix } from './viral.js';
+import { repairPost } from './fixer.js';
+import { leaksIn } from './leaks.js';
 import { cleanToken } from './threads.js';
 // Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
 // Meta's official Graph API with the Page key in the META_PAGE_TOKEN secret (never in code or chat).
@@ -88,7 +90,7 @@ const crossPages = async (env, item) => {
 // Checked per platform, before anything is published: against the last 30 days of Studio posts on that platform and,
 // for Instagram, the account's latest captions (whatever posted them). A match skips only that platform.
 // `allowRepeat: true` on an item (Studio checkbox) opts out.
-export const normPost = (t) => String(t || '').toLowerCase().replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+export const normPost = (t) => String(t || '').toLowerCase().replace(/\blink in (?:the |our )?bio\b/g, ' ') /* the Fixer removes it: same post with or without */.replace(/https?:\/\/\S+/g, ' ').replace(/[#@][\p{L}\p{N}_.]+/gu, ' ').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
 let preps = new Map(); // each text is normalised once per Courier run (CPU budget)
 const prep = (t) => {
   let r = preps.get(t); if (r) return r;
@@ -146,6 +148,7 @@ export const editorCheck = (item, now = Date.now()) => {
   if (item.approved) return [];
   const t = [item.text, ...Object.values(item.captions ?? {})].filter(Boolean).join('\n');
   const issues = INVENTED.filter(([re]) => re.test(t)).map(([, why]) => why);
+  issues.push(...leaksIn(t)); // text about a post instead of the post (the Fixer repairs these first; this catches what it could not)
   if (/%2[0-9a-f]|%3[a-f]|&amp;|&#\d+;|\\u[0-9a-f]{4}/i.test(t)) issues.push('encoding junk in the caption (%23, &amp;…): it would show literally');
   if (/matthew 11:28/i.test(t) && /all who are weary/i.test(t)) issues.push('misquotes Matthew 11:28 (NIV: "all you who are weary")');
   if (/(watch|wait) (till|until|to) the end/i.test(t) && item.media?.type !== 'video') issues.push('says "watch till the end" but the post is not a video');
@@ -223,10 +226,12 @@ export const courier = async (env) => {
   // Editor gate + no late posts: anything more than a day late that never went out is dropped (its moment passed);
   // posts that fail the editor are held for the band.
   let held = 0;
+  const fixerBank = [];
   for (const x of list) {
     if (x.status !== 'queued' || Date.parse(x.when) > Date.now() + 36e5) continue;
     const reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (!reached && x.by !== 'promoter' && Date.now() - Date.parse(x.when) > 24 * 36e5) { x.results ??= {}; for (const p of x.platforms) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: 'More than a day late: not posted (its moment passed)' }; x.status = 'skipped'; x.stale = true; continue; }
+    if (!reached) repairPost(x, list.indexOf(x), fixerBank); // 🧯 the Fixer: broken words replaced, time and platforms kept
     const issues = reached ? [] : editorCheck(x);
     // 🔥 the viral exam (visual, audio, text hook, description, captions): a post that fails is held, not posted
     // (VIRAL_EXAM=off exists only for the mechanics tests; production always runs the exam)

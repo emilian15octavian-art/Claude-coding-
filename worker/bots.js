@@ -2,6 +2,7 @@
 // with the site check in health.js. Rules that keep the accounts safe: no new schedules, a handful of
 // requests per run (well under the free plan's 50 per run), nothing on the code host, nothing posted anywhere
 // automatically. Results are saved in KV ("bots") and shown on the admin page.
+import { leaksIn } from './leaks.js';
 import { wordFilter } from './wall.js';
 import { playbook, hookRule, DEFAULT_HOOK_RULE } from './fans.js';
 
@@ -780,7 +781,7 @@ export const postGuard = (text) => {
   const bad = [/open\.spotify\.com|spotify\.link|spoti\.fi|pre-?save|(listen|stream|find|follow|add) (us |it |this )?on spotify/i, /https?:\/\/(?!claude-coding\.bleedingdebts316\.workers\.dev)\S+/i, /\b\d[\d.,]*\s?(k|m|thousand|million)?\s+(fans|followers|streams|listeners|views|plays)\b|\b(thousands|millions|hundreds) of (fans|followers|listeners|streams|views)\b/i,
     /follow\s*(for|4)\s*follow|f4f|giveaway|win an?\b|free (iphone|money|gift)|dm (me|us) to win|link in (my|our) dms/i, /\b(guaranteed|#1 (band|in the world)|number one band)\b/i,
     /\b(excited to (announce|share)|thrilled|game[- ]changer|elevate your|unlock the|delve|embark on|journey of a lifetime)\b/i]; // the polished "AI marketing" voice the band does not want
-  if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t))) return null;
+  if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t)) || leaksIn(t).length) return null; // leaksIn: notes about a post ([blanks], "Hook 1:", "Blank line") never become the post
   if ((t.match(/\p{Extended_Pictographic}/gu) ?? []).length > 3) return null; // emoji spam reads as a bot
   if (!/#bleedingdebts316/i.test(t)) t += `${/\n#\w/.test(t) ? ' ' : '\n\n'}#bleedingdebts316`;
   return t;
@@ -1716,7 +1717,7 @@ export const TEAM = [
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 4, true], ['notionReader', 24, 8, true], ['seasonPlanner', 168, 3, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['healer', 8, 0, false], ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
-  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false],
+  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false], ['fixer', 8, 0, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {
@@ -1739,7 +1740,7 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     showWatcher: () => showWatcher(health), anniversary: () => anniversary(health), trainer: () => trainer(env),
     sentry: () => sentry(asset), seoAuditor: () => seoAuditor(asset, health), backup: () => backup(env, ids),
     updater: () => updater(health), sentinel: () => sentinel(asset), consul: () => council(env, results), allies: () => allies(env, health), tester: () => tester(env, origin, deps), mergeWatch: () => mergeWatch(env, origin, { lite: true }), improver: () => improver(env, origin), listener: () => listener(env), optimiser: () => optimiser(env, origin), medic: () => medic(env), promoter: () => promoter(env, health, origin), learner: () => learner(env), trendScout: () => trendScout(env), notionReader: () => notionReader(env), seasonPlanner: () => seasonPlanner(env, health), purifier: () => purifier(env, ids), pressDesk: () => pressDesk(env, health), promptCoach: () => promptCoach(env, results), workerBee: () => workerBee(env), courier: async () => (await import('./meta.js')).courier(env), showrunner: () => showrunner(env, health, origin), hookLab: () => hookLab(env), foreman: () => foreman(env),
-    healer: () => healer(env, results), playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results),
+    healer: () => healer(env, results), playlistScout: () => playlistScout(env), djScout: () => djScout(env), socialScout: () => socialScout(env), oppDesk: () => oppDesk(env), contactFinder: () => contactFinder(env), connector: () => connector(env), supportDesk: () => supportDesk(env, results), strategist: () => strategist(env, health, results), fixer: async () => (await import('./fixer.js')).fixer(env),
   };
   // Adaptive shifts: a bot that found a problem comes back sooner to verify the fix (a third of its rest, never under
   // 8 h, and never for bots that visit other websites); a bot that was calm 3 times in a row rests up to twice as long.
