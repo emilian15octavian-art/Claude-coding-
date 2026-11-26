@@ -112,7 +112,7 @@
     const W = 360, H = 560;
     const POWERS = { spread: ['🎶', 'TRIPLE NOTES'], rapid: ['⚡', 'RAPID RIFFS'], shield: ['🛡️', 'AMP SHIELD'], bomb: ['💣', '316 BOMB'] };
     const wave = (n) => { const foes = []; const rows = Math.min(5, 3 + Math.floor(n / 2)); for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) foes.push({ hx: 40 + c * 52, hy: 70 + r * 40, x: 40 + c * 52, y: -40 - r * 30, kind: r < 2 ? 'red' : 'bill', hp: r < 2 ? 2 : 1, dive: null, t: Math.random() * 6 }); return foes; };
-    const bossWave = (n) => [{ boss: true, x: W / 2, y: -60, hx: W / 2, hy: 110, hp: 40 + n * 6, max: 40 + n * 6, t: 0, kind: 'boss' }];
+    const bossWave = (n) => [{ boss: true, x: W / 2, y: -60, hx: W / 2, hy: 110, hp: 34 + n * 5, max: 34 + n * 5, t: 0, kind: 'boss' }];
     const game = make('squad', {
       reset: () => ({ alive: true, x: W / 2, target: W / 2, shots: [], bombs: [], drops: [], foes: wave(0), n: 0, score: 0, lives: 3, t: 0, fire: 0, hurt: 0, fx: [], pops: [], pieces: 0, banner: 1.5, left: false, right: false, sp: 0, special: null, spread: 0, rapid: 0, shield: false, shake: 0 }),
       step: (s, dt) => {
@@ -134,7 +134,7 @@
           } else if (f.dive) { f.dive.t += dt; const k = f.dive.t; f.x = f.dive.x0 + Math.sin(k * 2.4) * 90; f.y = f.dive.y0 + k * 210; if (f.y > H + 30) { f.y = -30; f.dive = null; } if (Math.random() < dt * 0.8) s.bombs.push({ x: f.x, y: f.y, vx: 0, vy: 230 }); }
           else { f.x += (f.hx + sway - f.x) * Math.min(1, dt * 3); f.y += (f.hy - f.y) * Math.min(1, dt * 3); if (f.t > 4 + Math.random() * 30 && Math.random() < dt * (0.15 + s.n * 0.04)) { f.dive = { t: 0, x0: f.x, y0: f.y }; f.t = 0; } }
           const rw = f.boss ? 48 : 18, rh = f.boss ? 30 : 14;
-          for (const b of s.shots) if (!b.gone && !f.dead && Math.abs(b.x - f.x) < rw && Math.abs(b.y - f.y) < rh) { b.gone = true; damage(f, 1); burst(s.fx, b.x, b.y, '#fff', 3, 60); }
+          for (const b of s.shots) if (!b.gone && !f.dead && Math.abs(b.x - f.x) < rw && Math.abs(b.y - f.y) < rh) { b.gone = true; damage(f, f.boss && (s.spread > 0 || s.rapid > 0) ? 2 : 1); burst(s.fx, b.x, b.y, '#fff', 3, 60); }
           if (!f.dead && !f.boss && s.hurt <= 0 && Math.abs(f.x - s.x) < 22 && Math.abs(f.y - (H - 50)) < 20) { f.dead = true; hit(s); }
         }
         s.foes = s.foes.filter((f) => !f.dead);
@@ -147,8 +147,8 @@
         if (sp) {
           sp.t += dt;
           if (sp.kind === 'dip') { s.bombs = s.bombs.filter((b) => Math.hypot(b.x - sp.x, b.y - sp.y) > 20 + (sp.t / sp.dur) * sp.r); for (const f of s.foes) if (!f.dead && !f.hitBy && Math.hypot(f.x - sp.x, f.y - sp.y) < 20 + (sp.t / sp.dur) * sp.r) { f.hitBy = 1; damage(f, f.boss ? 8 : 3); } }
-          if (sp.kind === 'rush' && !sp.hit) { sp.hit = true; s.bombs = []; for (const f of [...s.foes]) damage(f, f.boss ? 10 : 3); }
-          if (sp.kind === 'dom') for (const b of sp.drops) { b.y -= 420 * dt; b.x += b.vx * dt; for (const f of s.foes) if (!f.dead && Math.abs(b.x - f.x) < (f.boss ? 48 : 18) && Math.abs(b.y - f.y) < 20 && !b.used) { b.used = true; damage(f, f.boss ? 2 : 2); } }
+          if (sp.kind === 'rush' && !sp.hit) { sp.hit = true; s.bombs = []; for (const f of [...s.foes]) damage(f, f.boss ? 20 : 3); }
+          if (sp.kind === 'dom') for (const b of sp.drops) { b.y -= 420 * dt; b.x += b.vx * dt; for (const f of s.foes) if (!f.dead && Math.abs(b.x - f.x) < (f.boss ? 48 : 18) && Math.abs(b.y - f.y) < 20 && !b.used) { b.used = true; damage(f, f.boss ? 3 : 2); } }
           if (sp.t >= sp.dur) { s.special = null; for (const f of s.foes) f.hitBy = 0; }
         }
         if (!s.foes.length) { s.n++; s.foes = s.n % 3 === 2 ? bossWave(s.n) : wave(s.n); s.banner = 1.8; s.score += 300; if (s.n % 2 === 0 || s.n % 3 === 0) s.pieces += piece(); }
@@ -192,7 +192,7 @@
     const power = (s, kind) => {
       sfx('piece'); buzz(20); K.pop(s.pops, s.x, H - 90, POWERS[kind][1], '#fff');
       if (kind === 'spread') s.spread = 10; if (kind === 'rapid') s.rapid = 8; if (kind === 'shield') s.shield = true;
-      if (kind === 'bomb') { s.bombs = []; s.shake = 0.4; for (const f of s.foes) { f.hp -= f.boss ? 6 : 99; f.flash = 0.1; if (f.hp <= 0) { f.dead = true; s.score += f.boss ? 3000 : 50; burst(s.fx, f.x, f.y, GOLD, 10, 140); } } s.foes = s.foes.filter((f) => !f.dead); }
+      if (kind === 'bomb') { s.bombs = []; s.shake = 0.4; for (const f of s.foes) { f.hp -= f.boss ? 15 : 99; f.flash = 0.1; if (f.hp <= 0) { f.dead = true; s.score += f.boss ? 3000 : 50; burst(s.fx, f.x, f.y, GOLD, 10, 140); } } s.foes = s.foes.filter((f) => !f.dead); }
     };
     const special = () => {
       const s = game.st; if (!game.running() || s.sp < 1 || s.special) return;
@@ -293,7 +293,7 @@
     // weapons you find: a guitar (big swing), a mic stand (long reach), bananas (throw them)
     const WEAPONS = { guitar: { dmg: 2, reach: 70, depth: 22, uses: 14, label: '🎸 GUITAR' }, mic: { dmg: 1, reach: 96, depth: 14, uses: 18, label: '🎤 MIC STAND' }, banana: { dmg: 2, reach: 0, depth: 0, uses: 6, label: '🍌 BANANAS' } };
     const spawn = (s) => { const n = 2 + s.wave + s.stage; for (let i = 0; i < n; i++) s.foes.push({ x: s.cam + (i % 2 ? -40 : W + 40) + i * 30, y: TOP + 10 + Math.random() * (BOT - TOP - 20), hp: 3 + s.stage, max: 3 + s.stage, hurt: 0, atk: 1 + Math.random(), alive: true, kb: 0, stun: 0 }); };
-    const spawnBoss = (s) => { s.foes.push({ boss: true, x: s.cam + W + 60, y: (TOP + BOT) / 2, hp: 24 + s.stage * 8, max: 24 + s.stage * 8, hurt: 0, atk: 2, alive: true, kb: 0, stun: 0, dash: 0 }); s.banner = 1.8; s.bossNow = true; };
+    const spawnBoss = (s) => { s.foes.push({ boss: true, x: s.cam + W + 60, y: (TOP + BOT) / 2, hp: 20 + s.stage * 6, max: 20 + s.stage * 6, hurt: 0, atk: 2, alive: true, kb: 0, stun: 0, dash: 0 }); s.banner = 1.8; s.bossNow = true; };
     const game = make('brawl', {
       reset: () => { const s = { alive: true, x: 80, y: 240, face: 1, hp: 100, cam: 0, foes: [], items: [], proj: [], wave: 0, stage: 0, score: 0, t: 0, punch: 0, cool: 0, jump: 0, fx: [], pops: [], pieces: 0, go: 0, banner: 1.4, sp: 0, special: null, weapon: null, uses: 0, shake: 0, stop: 0, bossNow: false, keys: { left: false, right: false, up: false, down: false } }; spawn(s); return s; },
       step: (s, dt) => {
@@ -313,7 +313,7 @@
           if (Math.abs(dx) < (f.boss ? 52 : 40) && Math.abs(dy) < 16 && f.atk <= 0 && f.hurt <= 0 && s.jump <= 0) { f.atk = (f.boss ? 1.1 : 1.4) + Math.random() * 0.8; hurtMe(s, f.boss ? 14 : 8); }
         }
         // thrown bananas
-        for (const p of s.proj) { p.x += p.vx * dt; p.r += dt * 14; for (const f of s.foes) if (f.alive && !p.used && Math.abs(p.x - f.x) < (f.boss ? 30 : 18) && Math.abs(p.y - f.y) < 18) { p.used = true; hitFoe(s, f, WEAPONS.banana.dmg, Math.sign(p.vx)); } }
+        for (const p of s.proj) { p.x += p.vx * dt; p.r += dt * 14; for (const f of s.foes) if (f.alive && !p.used && Math.abs(p.x - f.x) < (f.boss ? 30 : 18) && Math.abs(p.y - f.y) < 18) { p.used = true; hitFoe(s, f, WEAPONS.banana.dmg * (f.boss ? 2 : 1), Math.sign(p.vx)); } }
         s.proj = s.proj.filter((p) => !p.used && p.x > s.cam - 40 && p.x < s.cam + W + 40);
         // pick-ups on the ground
         for (const it of s.items) if (!it.got && Math.abs(it.x - s.x) < 22 && Math.abs(it.y - s.y) < 18) {
@@ -400,7 +400,7 @@
       if (s.weapon === 'banana') { s.proj.push({ x: s.x + s.face * 14, y: s.y, vx: s.face * 340, r: 0 }); s.cool = 0.32; sfx('jump'); if (--s.uses <= 0) s.weapon = null; return; }
       const w = s.weapon ? WEAPONS[s.weapon] : { dmg: K.hero === 'dip' ? 1 : 1, reach: 52, depth: 16 };
       s.punch = 0.15; s.cool = s.weapon === 'guitar' ? 0.42 : 0.28; sfx('jump'); let hitAny = false;
-      for (const f of s.foes) { if (!f.alive) continue; const dx = (f.x - s.x) * s.face; if (dx > -6 && dx < w.reach + (f.boss ? 14 : 0) && Math.abs(f.y - s.y) < w.depth + (f.boss ? 8 : 0)) { hitFoe(s, f, w.dmg, s.face); hitAny = true; } }
+      for (const f of s.foes) { if (!f.alive) continue; const dx = (f.x - s.x) * s.face; if (dx > -6 && dx < w.reach + (f.boss ? 14 : 0) && Math.abs(f.y - s.y) < w.depth + (f.boss ? 8 : 0)) { hitFoe(s, f, w.dmg * (f.boss && s.weapon ? 2 : 1), s.face); hitAny = true; } }
       if (hitAny && s.weapon && --s.uses <= 0) { K.pop(s.pops, s.x, s.y - 70, 'broke!', '#9aa3ad'); s.weapon = null; }
     };
     const special = () => {
