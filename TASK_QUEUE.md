@@ -38,3 +38,18 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [ ] Growth brain: trusted-source crawler, open-source radar → DISCOVERED_TOOLS.md, blind-spot advisor, Mem0 memory `[provider: pc]` ⛔ needs: PC specs
 - [ ] Viral factory: 3–5 variants per song (interrupt / POV loop / lyric breakdown), staggered split tests `[provider: local]` first, `[provider: pc]` for GPU visuals
 - [ ] RE lab (offline container; open formats only) `[provider: pc]` — lowest priority
+
+## Open requests from the band (chat history, 25-26 Nov 2026) — nothing dropped
+- [ ] P1 Direct YouTube upload to all 4 connected channels (quota spread) `[provider: composio-youtube]`
+- [ ] P1 Viral format library from the 100 Drive docs → docs/viral-formats.json → one format per Promoter slot (formats only, never their videos) `[provider: composio-drive]`
+- [ ] P1 Cold-viewer visuals: hook text on frame 1, faces/performance first (reel maker + Clipper) `[provider: local]`
+- [ ] P1 Marketing-agency bots: trend scout (what's rising this week), format tester, comment/DM drafts (drafts only), weekly strategy review that rewrites the plan from real metrics `[provider: ai]`
+- [ ] P1 SEO for platform algorithms: keyword research for captions/titles (YouTube/TikTok/IG search), audited open-source tools only `[provider: local]`
+- [ ] P2 Creative edits from the band's own media: compilations, comic-style animations, memes, funny CC0 sounds, AI reimaginings `[provider: local]` / `[provider: pc]`
+- [ ] P2 Carousels with the band's hook music (as song-backed slide reels) `[provider: local]`
+- [ ] P2 Clipper: caption/hook position centre or low, upload your own music, music-hook detection, multi-clip a short video `[provider: local]`
+- [ ] P2 Manga: next episodes + Comic Writer bot `[provider: local]`
+- [ ] P2 Notion Content Ideas (12 "Idea" rows) into the Promoter `[provider: composio-notion]`
+- [ ] P3 Reels 22-25 ("Nov 31st" in the picture): wait for fixed versions from the band
+- [ ] P3 Bryce-style 3D band artwork (GPU, PC) · Postiz on the PC (needs PC specs) · RE lab (lowest)
+- [x] Patreon area + supporters vault (live) · flicker fix (live) · TikTok/YouTube via Metricool (live) · viral exam (live) · strategy v2 (live)
