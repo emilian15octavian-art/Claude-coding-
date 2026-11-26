@@ -1,6 +1,6 @@
 # STATE (checkpoint for the next session or model switch)
 
-Updated: 2026-11-26 13:40 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 2f960b0 (Fixer)
+Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4bdcece
 
 ## Model chain
 - This cloud session: main model for architecture/verification; cheap subagents (`model: haiku`) for bulk scans.
@@ -18,8 +18,8 @@ Updated: 2026-11-26 13:40 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 2
 - graphify, rtk, claude-code-router stack, Replica skills: installed/audited (SECURITY_AUDIT.md).
 
 ## Next actions
-1. Deploy the Courier fix before 16:37 UTC (wake-up) once checks are green and the band approves.
-2. Deploy the Hook Reel studio (df22d8b) after its own full check + approval; smoke-test /admin/ live (ffmpeg.wasm CSP).
+1. After the 16:37 UTC wake-up: confirm reel 1 posted (Courier fix a747146 live), then Killer Maze hook + evening posts.
+2. Hook Reel studio + easier bosses LIVE (4bdcece); live admin loads clean at phone width. Real-phone render not yet tried.
 3. Lyric timing for Gray Gatz Be after 1:13 and the insurREXtion ending (vocal separation first).
 4. Pixabay search caching (429s); Pexels/NASA/Internet Archive sources.
 
