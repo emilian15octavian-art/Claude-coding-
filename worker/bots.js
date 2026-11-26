@@ -498,7 +498,7 @@ export const qolRules = (html, page) => {
   const out = [];
   const tags = (re) => html.match(re) ?? [];
   if (!/<html[^>]*\slang="[a-z]/i.test(html)) out.push(`${page}: no page language (lang)`);
-  if (!/<title>[^<]{3,}<\/title>/i.test(html)) out.push(`${page}: no title`);
+  if (!/<title[^>]*>[^<]{3,}<\/title>/i.test(html)) out.push(`${page}: no title`);
   if (!/name="viewport"/i.test(html)) out.push(`${page}: no phone viewport`);
   const noAlt = tags(/<img\b[^>]*>/gi).filter((t) => !/\salt(=|[\s/>])/i.test(t)).length; // a bare alt means decorative: fine
   if (noAlt) out.push(`${page}: ${noAlt} image(s) without alt text`);
