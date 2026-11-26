@@ -25,6 +25,6 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 
 ## Lessons
 - Read EVERY attachment the band sends (missed the Killer Maze PDF once).
-- The cooldown hook can fire on words like "rate-limited" in tool output that is not a real limit (GitHub API 403).
-- The install guard matches "pip install <x>" inside prose: avoid that phrase in notes.
+- FIXED 26 Nov: cooldown hook fired on "may be rate-limited" next to a 403; guard matched installs inside heredoc prose (tests: .claude/hooks/test-hooks.mjs).
+- A partly-posted retry must never outrank a fresh post (Courier ordering, regression test in check:worker).
 - Don't commit a coding partner's unfinished files to a branch that is about to be deployed.

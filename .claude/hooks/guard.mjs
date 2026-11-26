@@ -35,8 +35,12 @@ if (tool === 'Bash') {
   const audit = (() => { try { return fs.readFileSync(path.join(root, 'SECURITY_AUDIT.md'), 'utf8').toLowerCase(); } catch { return ''; } })();
   const approved = audit.split('## rejected')[0];
   const pkgs = [];
-  for (const m of cmd.matchAll(/\b(?:npm|pnpm|yarn|bun)\s+(?:install|i|add)\b([^|;&]*)/g)) pkgs.push(...m[1].trim().split(/\s+/));
-  for (const m of cmd.matchAll(/\bpip3?\s+install\b([^|;&]*)/g)) pkgs.push(...m[1].trim().split(/\s+/));
+  // only real install COMMANDS count: heredoc bodies (notes, scripts) are ignored, and the installer must stand where a
+  // command starts (line start, after ; & | ( or sudo) - 26 Nov 2026: an audit note mentioning an install was blocked
+  const code = cmd.replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, '');
+  const at = String.raw`(?:^|[;&|(]|\bsudo)\s*`;
+  for (const m of code.matchAll(new RegExp(String.raw`${at}(?:npm|pnpm|yarn|bun)\s+(?:install|i|add)\b([^|;&\n]*)`, 'gm'))) pkgs.push(...m[1].trim().split(/\s+/));
+  for (const m of code.matchAll(new RegExp(String.raw`${at}(?:python3?\s+-m\s+)?pip3?\s+install\b([^|;&\n]*)`, 'gm'))) pkgs.push(...m[1].trim().split(/\s+/));
   const names = pkgs.filter((p) => p && !p.startsWith('-') && !/^[.\/]/.test(p) && !/^-r$/.test(p) && !/\.(txt|toml|cfg)$/.test(p))
     .map((p) => p.toLowerCase().replace(/^(@[^/]+\/[^@]+|[^@=<>~!\[]+).*$/, '$1'));
   const tokens = new Set(approved.match(/[@a-z0-9][a-z0-9._\/-]*/g) || []);

@@ -11,7 +11,8 @@ const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 // it is not a rate limit, so it is cut off before matching (it made Bash look rate-limited on 25 Nov 2026)
 const text = JSON.stringify([input.error, input.tool_response, input.message, input.reason, input.error_details].filter(Boolean))
   .replace(/\[agent-proxy\][\s\S]*/g, '').slice(0, 4000);
-if (!/\b(HTTP|status|code)[ :=]*(429|503|529)\b|too many requests|rate.?limit(ed)?\b|retry-after|overloaded|quota exceeded|ETIMEDOUT|timed out after/i.test(text)) process.exit(0);
+// real signals only: "API may be rate-limited" next to a 403 is not a cooldown (26 Nov 2026 false alarm on the rtk installer)
+if (!/\b(HTTP|status|code)[ :=]*(429|503|529)\b|too many requests|rate[ _-]?limit(?:_error| exceeded| reached| hit)\b|retry-after|overloaded|quota exceeded|ETIMEDOUT|timed out after/i.test(text)) process.exit(0);
 
 const after = Number(text.match(/retry-after["'\s:=]+(\d+)/i)?.[1] || 60);
 const host = text.match(/https?:\/\/([a-z0-9.-]+)/i)?.[1]
