@@ -1,0 +1,714 @@
+{
+ "translations": {
+  "ar": "arabicsv",
+  "de": "elberfelder1905",
+  "el": "moderngreek",
+  "es": "valera",
+  "fr": "ls1910",
+  "hu": "karoli",
+  "it": "riveduta",
+  "nl": "statenvertaling",
+  "pl": "polgdanska",
+  "ro": "cornilescu",
+  "ru": "synodal",
+  "sr": "srkdekavski"
+ },
+ "verses": {
+  "ar": [
+   [
+    "متى 6:12",
+    "وَٱغْفِرْ لَنَا ذُنُوبَنَا كَمَا نَغْفِرُ نَحْنُ أَيْضًا لِلْمُذْنِبِينَ إِلَيْنَا."
+   ],
+   [
+    "كولوسي 2:14",
+    "إِذْ مَحَا ٱلصَّكَّ ٱلَّذِي عَلَيْنَا فِي ٱلْفَرَائِضِ، ٱلَّذِي كَانَ ضِدًّا لَنَا، وَقَدْ رَفَعَهُ مِنَ ٱلْوَسَطِ مُسَمِّرًا إِيَّاهُ بِٱلصَّلِيبِ،."
+   ],
+   [
+    "رومية 13:8",
+    "لَا تَكُونُوا مَدْيُونِينَ لِأَحَدٍ بِشَيْءٍ إِلَّا بِأَنْ يُحِبَّ بَعْضُكُمْ بَعْضًا، لِأَنَّ مَنْ أَحَبَّ غَيْرَهُ فَقَدْ أَكْمَلَ ٱلنَّامُوسَ."
+   ],
+   [
+    "المزامير 34:18",
+    "قَرِيبٌ هُوَ ٱلرَّبُّ مِنَ ٱلْمُنْكَسِرِي ٱلْقُلُوبِ، وَيُخَلِّصُ ٱلْمُنْسَحِقِي ٱلرُّوحِ."
+   ],
+   [
+    "2 كورنثوس 12:9",
+    "فَقَالَ لِي: «تَكْفِيكَ نِعْمَتِي، لِأَنَّ قُوَّتِي فِي ٱلضَّعْفِ تُكْمَلُ». فَبِكُلِّ سُرُورٍ أَفْتَخِرُ بِٱلْحَرِيِّ فِي ضَعَفَاتِي، لِكَيْ تَحِلَّ عَلَيَّ قُوَّةُ ٱلْمَسِيحِ."
+   ],
+   [
+    "مرقس 9:24",
+    "فَلِلْوَقْتِ صَرَخَ أَبُو ٱلْوَلَدِ بِدُمُوعٍ وَقَالَ: «أُومِنُ يَا سَيِّدُ، فَأَعِنْ عَدَمَ إِيمَانِي»."
+   ],
+   [
+    "يوحنا 1:5",
+    "وَٱلنُّورُ يُضِيءُ فِي ٱلظُّلْمَةِ، وَٱلظُّلْمَةُ لَمْ تُدْرِكْهُ."
+   ],
+   [
+    "المزامير 23:4",
+    "أَيْضًا إِذَا سِرْتُ فِي وَادِي ظِلِّ ٱلْمَوْتِ لَا أَخَافُ شَرًّا، لِأَنَّكَ أَنْتَ مَعِي. عَصَاكَ وَعُكَّازُكَ هُمَا يُعَزِّيَانِنِي."
+   ],
+   [
+    "مراثي إرميا 3:22-23",
+    "إِنَّهُ مِنْ إِحْسَانَاتِ ٱلرَّبِّ أَنَّنَا لَمْ نَفْنَ، لِأَنَّ مَرَاحِمَهُ لَا تَزُولُ. هِيَ جَدِيدَةٌ فِي كُلِّ صَبَاحٍ. كَثِيرَةٌ أَمَانَتُكَ."
+   ],
+   [
+    "متى 11:28",
+    "تَعَالَوْا إِلَيَّ يا جَمِيعَ ٱلْمُتْعَبِينَ وَٱلثَّقِيلِي ٱلْأَحْمَالِ، وَأَنَا أُرِيحُكُمْ."
+   ],
+   [
+    "المزامير 13:1",
+    "إِلَى مَتَى يَارَبُّ تَنْسَانِي كُلَّ ٱلنِّسْيَانِ؟ إِلَى مَتَى تَحْجُبُ وَجْهَكَ عَنِّي؟"
+   ],
+   [
+    "الرؤيا 21:4",
+    "وَسَيَمْسَحُ ٱللهُ كُلَّ دَمْعَةٍ مِنْ عُيُونِهِمْ، وَٱلْمَوْتُ لَا يَكُونُ فِي مَا بَعْدُ، وَلَا يَكُونُ حُزْنٌ وَلَا صُرَاخٌ وَلَا وَجَعٌ فِي مَا بَعْدُ، لِأَنَّ ٱلْأُمُورَ ٱلْأُولَى قَدْ مَضَتْ»."
+   ],
+   [
+    "رومية 5:3-4",
+    "وَلَيْسَ ذَلِكَ فَقَطْ، بَلْ نَفْتَخِرُ أَيْضًا فِي ٱلضِّيقَاتِ، عَالِمِينَ أَنَّ ٱلضِّيقَ يُنْشِئُ صَبْرًا، وَٱلصَّبْرُ تَزْكِيَةً، وَٱلتَّزْكِيَةُ رَجَاءً،."
+   ],
+   [
+    "إشعياء 53:5",
+    "وَهُوَ مَجْرُوحٌ لِأَجْلِ مَعَاصِينَا، مَسْحُوقٌ لِأَجْلِ آثَامِنَا. تَأْدِيبُ سَلَامِنَا عَلَيْهِ، وَبِحُبُرِهِ شُفِينَا."
+   ]
+  ],
+  "de": [
+   [
+    "Matthäus 6:12",
+    "Und vergib uns unsere Schulden, wie auch wir unseren Schuldnern vergeben."
+   ],
+   [
+    "Kolosser 2:14",
+    "Als er ausgetilgt die uns entgegenstehende Handschrift in Satzungen, die wider uns war, hat er sie auch aus der Mitte weggenommen, indem er sie an das Kreuz nagelte."
+   ],
+   [
+    "Römer 13:8",
+    "Seid niemand irgend etwas schuldig, als nur einander zu lieben; denn wer den anderen liebt, hat das Gesetz erfüllt."
+   ],
+   [
+    "Psalm 34:18",
+    "Nahe ist Jehova denen, die zerbrochenen Herzens sind, und die zerschlagenen Geistes sind, rettet er."
+   ],
+   [
+    "2. Korinther 12:9",
+    "Und er hat zu mir gesagt: Meine Gnade genügt dir, denn meine Kraft wird in Schwachheit vollbracht. Daher will ich am allerliebsten mich vielmehr meiner Schwachheiten rühmen, auf daß die Kraft des Christus über mir wohne."
+   ],
+   [
+    "Markus 9:24",
+    "Und alsbald rief der Vater des Kindleins und sagte mit Tränen : Ich glaube; hilf meinem Unglauben!"
+   ],
+   [
+    "Johannes 1:5",
+    "Und das Licht scheint in der Finsternis, und die Finsternis hat es nicht erfaßt."
+   ],
+   [
+    "Psalm 23:4",
+    "Auch wenn ich wanderte im Tale des Todesschattens, fürchte ich nichts Übles, denn du bist bei mir; dein Stecken und dein Stab, sie trösten mich."
+   ],
+   [
+    "Klagelieder 3:22-23",
+    "Es sind die Gütigkeiten Jehovas, daß wir nicht aufgerieben sind; denn seine Erbarmungen sind nicht zu Ende; sie sind alle Morgen neu, deine Treue ist groß."
+   ],
+   [
+    "Matthäus 11:28",
+    "Kommet her zu mir, alle ihr Mühseligen und Beladenen, und ich werde euch Ruhe geben."
+   ],
+   [
+    "Psalm 13:1",
+    "Bis wann, Jehova, willst du meiner vergessen immerdar? Bis wann willst du dein Angesicht vor mir verbergen?"
+   ],
+   [
+    "Offenbarung 21:4",
+    "Und er wird jede Träne von ihren Augen abwischen, und der Tod wird nicht mehr sein, noch Trauer, noch Geschrei, noch Schmerz wird mehr sein; denn das Erste ist vergangen."
+   ],
+   [
+    "Römer 5:3-4",
+    "Nicht allein aber das, sondern wir rühmen uns auch der Trübsale, da wir wissen, daß die Trübsal Ausharren bewirkt, das Ausharren aber Erfahrung, die Erfahrung aber Hoffnung; die Hoffnung aber beschämt nicht."
+   ],
+   [
+    "Jesaja 53:5",
+    "Doch um unserer Übertretungen willen war er verwundet, um unserer Missetaten willen zerschlagen. Die Strafe zu unserem Frieden lag auf ihm, und durch seine Striemen ist uns Heilung geworden."
+   ]
+  ],
+  "el": [
+   [
+    "Κατά Ματθαίον 6:12",
+    "Και συγχώρησον εις ημάς τας αμαρτίας ημών, καθώς και ημείς συγχωρούμεν εις τους αμαρτάνοντας εις ημάς."
+   ],
+   [
+    "Προς Κολοσσαείς 2:14",
+    "Εξαλείψας το καθ' ημών χειρόγραφον, συνιστάμενον εις διατάγματα, το οποίον ήτο εναντίον εις ημάς, και αφήρεσεν αυτό εκ του μέσου, προσηλώσας αυτό επί του σταυρού."
+   ],
+   [
+    "Προς Ρωμαίους 13:8",
+    "Εις μηδένα μη οφείλετε μηδέν ειμή το να αγαπάτε αλλήλους· διότι ο αγαπών τον άλλον εκπληροί τον νόμον."
+   ],
+   [
+    "Ψαλμοί 34:18",
+    "Ο Κύριος είναι πλησίον των συντετριμμένων την καρδίαν, και σώζει τους ταπεινούς το πνεύμα."
+   ],
+   [
+    "Προς Κορινθίους Β' 12:9",
+    "Και μοι είπεν· Αρκεί εις σε η χάρις μου· διότι η δύναμίς μου εν αδυναμία δεικνύεται τελεία. Με άκραν λοιπόν ευχαρίστησιν θέλω καυχηθή μάλλον εις τας αδυναμίας μου, διά να κατοικήση εν εμοί η δύναμις του Χριστού."
+   ],
+   [
+    "Κατά Μάρκον 9:24",
+    "Και ευθύς κράξας ο πατήρ του παιδίου μετά δακρύων, έλεγε· Πιστεύω, Κύριε· βοήθει εις την απιστίαν μου."
+   ],
+   [
+    "Κατά Ιωάννην 1:5",
+    "Και το φως εν τη σκοτία φέγγει και η σκοτία δεν κατέλαβεν αυτό."
+   ],
+   [
+    "Ψαλμοί 23:4",
+    "Και εν κοιλάδι σκιάς θανάτου εάν περιπατήσω, δεν θέλω φοβηθή κακόν· διότι συ είσαι μετ' εμού· η ράβδος σου και η βακτηρία σου, αύται με παρηγορούσιν."
+   ],
+   [
+    "Θρήνοι 3:22-23",
+    "Έλεος του Κυρίου είναι, ότι δεν συνετελέσθημεν, επειδή δεν εξέλιπον οι οικτιρμοί αυτού. Ανανεόνονται εν ταις πρωΐαις· μεγάλη είναι η πιστότης σου."
+   ],
+   [
+    "Κατά Ματθαίον 11:28",
+    "Έλθετε προς με, πάντες οι κοπιώντες και πεφορτισμένοι, και εγώ θέλω σας αναπαύσει."
+   ],
+   [
+    "Ψαλμοί 13:1",
+    "Έως πότε, Κύριε, θέλεις με λησμονεί διαπαντός; έως πότε θέλεις κρύπτει το πρόσωπόν σου απ' εμού."
+   ],
+   [
+    "Αποκάλυψη 21:4",
+    "Και θέλει εξαλείψει ο Θεός παν δάκρυον από των οφθαλμών αυτών, και ο θάνατος δεν θέλει υπάρχει πλέον, ούτε πένθος ούτε κραυγή ούτε πόνος δεν θέλουσιν υπάρχει πλέον· διότι τα πρώτα παρήλθον."
+   ],
+   [
+    "Προς Ρωμαίους 5:3-4",
+    "Και ουχί μόνον τούτο, αλλά και καυχώμεθα εις τας θλίψεις, γινώσκοντες ότι θλίψις εργάζεται υπομονήν, η δε υπομονή δοκιμήν, η δε δοκιμή ελπίδα."
+   ],
+   [
+    "Ησαΐας 53:5",
+    "Αλλ' αυτός ετραυματίσθη διά τας παραβάσεις ημών, εταλαιπωρήθη διά τας ανομίας ημών· η τιμωρία, ήτις έφερε την ειρήνην ημών, ήτο επ' αυτόν· και διά των πληγών αυτού ημείς ιάθημεν."
+   ]
+  ],
+  "es": [
+   [
+    "Mateo 6:12",
+    "Y perdónanos nuestras deudas, como también nosotros perdonamos á nuestros deudores."
+   ],
+   [
+    "Colosenses 2:14",
+    "Rayendo la cédula de los ritos que nos era contraria, que era contra nosotros, quitándola de en medio y enclavándola en la cruz."
+   ],
+   [
+    "Romanos 13:8",
+    "No debáis á nadie nada, sino amaros unos á otros; porque el que ama al prójimo, cumplió la ley."
+   ],
+   [
+    "Salmos 34:18",
+    "Cercano está Jehová á los quebrantados de corazón; y salvará á los contritos de espíritu."
+   ],
+   [
+    "2 Corintios 12:9",
+    "Y me ha dicho: Bástate mi gracia; porque mi potencia en la flaqueza se perfecciona. Por tanto, de buena gana me gloriaré más bien en mis flaquezas, porque habite en mí la potencia de Cristo."
+   ],
+   [
+    "Marcos 9:24",
+    "Y luego el padre del muchacho dijo clamando: Creo, ayuda mi incredulidad."
+   ],
+   [
+    "Juan 1:5",
+    "Y la luz en las tinieblas resplandece; mas las tinieblas no la comprendieron."
+   ],
+   [
+    "Salmos 23:4",
+    "Aunque ande en valle de sombra de muerte, no temeré mal alguno; porque tú estarás conmigo: tu vara y tu cayado me infundirán aliento."
+   ],
+   [
+    "Lamentaciones 3:22-23",
+    "Es por la misericordia de Jehová que no somos consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad."
+   ],
+   [
+    "Mateo 11:28",
+    "Venid á mí todos los que estáis trabajados y cargados, que yo os haré descansar."
+   ],
+   [
+    "Salmos 13:1",
+    "¿HASTA cuándo, Jehová? ¿me olvidarás para siempre? ¿hasta cuándo esconderás tu rostro de mí?"
+   ],
+   [
+    "Apocalipsis 21:4",
+    "Y limpiará Dios toda lágrima de los ojos de ellos; y la muerte no será más; y no habrá más llanto, ni clamor, ni dolor: porque las primeras cosas son pasadas."
+   ],
+   [
+    "Romanos 5:3-4",
+    "Y no sólo esto, mas aun nos gloriamos en las tribulaciones, sabiendo que la tribulación produce paciencia; Y la paciencia, prueba; y la prueba, esperanza."
+   ],
+   [
+    "Isaías 53:5",
+    "Mas él herido fué por nuestras rebeliones, molido por nuestros pecados: el castigo de nuestra paz sobre él; y por su llaga fuimos nosotros curados."
+   ]
+  ],
+  "fr": [
+   [
+    "Matthieu 6:12",
+    "Pardonne-nous nos offenses, comme nous aussi nous pardonnons à ceux qui nous ont offensés."
+   ],
+   [
+    "Colossiens 2:14",
+    "Il a effacé l’acte dont les ordonnances nous condamnaient et qui subsistait contre nous, et il l’a détruit en le clouant à la croix."
+   ],
+   [
+    "Romains 13:8",
+    "Ne devez rien à personne, si ce n’est de vous aimer les uns les autres ; car celui qui aime les autres a accompli la loi."
+   ],
+   [
+    "Psaumes 34:19",
+    "L’Éternel est près de ceux qui ont le cœur brisé, Et il sauve ceux qui ont l’esprit dans l’abattement."
+   ],
+   [
+    "2 Corinthiens 12:9",
+    "Et il m’a dit : Ma grâce te suffit, car ma puissance s’accomplit dans la faiblesse. Je me glorifierai donc bien plus volontiers de mes faiblesses, afin que la puissance de Christ repose sur moi."
+   ],
+   [
+    "Marc 9:24",
+    "Aussitôt le père de l’enfant s’écria : Je crois ! viens au secours de mon incrédulité !"
+   ],
+   [
+    "Jean 1:5",
+    "La lumière luit dans les ténèbres, et les ténèbres ne l’ont point reçue."
+   ],
+   [
+    "Psaumes 23:4",
+    "Quand je marche dans la vallée de l’ombre de la mort, Je ne crains aucun mal, car tu es avec moi : Ta houlette et ton bâton me rassurent."
+   ],
+   [
+    "Lamentations 3:22-23",
+    "Les bontés de l’Éternel ne sont pas épuisées, Ses compassions ne sont pas à leur terme ; Elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !"
+   ],
+   [
+    "Matthieu 11:28",
+    "Venez à moi, vous tous qui êtes fatigués et chargés, et je vous donnerai du repos."
+   ],
+   [
+    "Psaumes 13:2",
+    "Jusques à quand, Éternel ! m’oublieras-tu sans cesse ? Jusques à quand me cacheras-tu ta face ?"
+   ],
+   [
+    "Apocalypse 21:4",
+    "Il essuiera toute larme de leurs yeux, et la mort ne sera plus, et il n’y aura plus ni deuil, ni cri, ni douleur, car les premières choses ont disparu."
+   ],
+   [
+    "Romains 5:3-4",
+    "Bien plus, nous nous glorifions même des afflictions, sachant que l’affliction produit la persévérance, la persévérance la victoire dans l’épreuve, et cette victoire l’espérance."
+   ],
+   [
+    "Ésaïe 53:5",
+    "Mais il était blessé pour nos péchés, Brisé pour nos iniquités ; Le châtiment qui nous donne la paix est tombé sur lui, Et c’est par ses meurtrissures que nous sommes guéris."
+   ]
+  ],
+  "hu": [
+   [
+    "Máté evangéliuma 6:12",
+    "És bocsásd meg a mi vétkeinket, miképen mi is megbocsátunk azoknak, a kik ellenünk vétkeztek."
+   ],
+   [
+    "Kolosséiakhoz írt levél 2:14",
+    "Az által, hogy eltörölte a parancsolatokban ellenünk szóló kézírást, a mely ellenünkre volt nekünk, és azt eltette az útból, odaszegezvén azt a keresztfára."
+   ],
+   [
+    "Rómaiakhoz írt levél 13:8",
+    "Senkinek semmivel ne tartozzatok, hanem csak azzal, hogy egymást szeressétek; mert a ki szereti a felebarátját, a törvényt betöltötte."
+   ],
+   [
+    "Zsoltárok könyve 34:19",
+    "Közel van az Úr a megtört szívekhez, és megsegíti a sebhedt lelkeket."
+   ],
+   [
+    "2 Korinthusiakhoz írt levél 12:9",
+    "És ezt mondá nékem: Elég néked az én kegyelmem; mert az én erőm erőtlenség által végeztetik el. Nagy örömest dicsekeszem azért az én erőtelenségeimmel, hogy a Krisztus ereje lakozzék én bennem."
+   ],
+   [
+    "Márk evangéliuma 9:24",
+    "A gyermek atyja pedig azonnal kiáltván, könnyhullatással monda: Hiszek Uram! Légy segítségül az én hitetlenségemnek."
+   ],
+   [
+    "János evangéliuma 1:5",
+    "És a világosság a sötétségben fénylik, de a sötétség nem fogadta be azt."
+   ],
+   [
+    "Zsoltárok könyve 23:4",
+    "Még ha a halál árnyékának völgyében járok is, nem félek a gonosztól, mert te velem vagy; a te veszsződ és botod, azok vigasztalnak engem."
+   ],
+   [
+    "Jeremiás siralmai 3:22-23",
+    "Az Úr kegyelmessége az, hogy még nincsen végünk; mivel nem fogyatkozik el az ő irgalmassága! Minden reggel meg-megújul; nagy a te hűséged!"
+   ],
+   [
+    "Máté evangéliuma 11:28",
+    "Jőjjetek én hozzám mindnyájan, a kik megfáradtatok és megterheltettetek, és én megnyugosztlak titeket."
+   ],
+   [
+    "Zsoltárok könyve 13:2",
+    "Uram, meddig felejtkezel el rólam végképen? Meddig rejted el orczádat tőlem?"
+   ],
+   [
+    "Jelenések könyve 21:4",
+    "És az Isten eltöröl minden könyet az ő szemeikről; és a halál nem lesz többé; sem gyász, sem kiáltás, sem fájdalom nem lesz többé, mert az elsők elmúltak."
+   ],
+   [
+    "Rómaiakhoz írt levél 5:3-4",
+    "Nemcsak pedig, hanem dicsekedünk a háborúságokban is, tudván, hogy a háborúság békességes tűrést nemz, A békességes tűrés pedig próbatételt, a próbatétel pedig reménységet."
+   ],
+   [
+    "Ézsaiás könyve 53:5",
+    "És ő megsebesíttetett bűneinkért, megrontatott a mi vétkeinkért, békességünknek büntetése rajta van, és az ő sebeivel gyógyulánk meg."
+   ]
+  ],
+  "it": [
+   [
+    "Matteo 6:12",
+    "E rimettici i nostri debiti come anche noi li abbiamo rimessi ai nostri debitori."
+   ],
+   [
+    "Colossesi 2:14",
+    "Avendo cancellato l’atto accusatore scritto in precetti, il quale ci era contrario; e quell’atto ha tolto di mezzo, inchiodandolo sulla croce."
+   ],
+   [
+    "Romani 13:8",
+    "Non abbiate altro debito con alcuno se non d’amarvi gli uni gli altri; perché chi ama il prossimo ha adempiuto la legge."
+   ],
+   [
+    "Salmi 34:18",
+    "L’Eterno e vicino a quelli che hanno il cuor rotto, e salva quelli che hanno lo spirito contrito."
+   ],
+   [
+    "2 Corinzi 12:9",
+    "Ed egli mi ha detto: La mia grazia ti basta, perché la mia potenza si dimostra perfetta nella debolezza. Perciò molto volentieri mi glorierò piuttosto delle mie debolezze, onde la potenza di Cristo riposi su me."
+   ],
+   [
+    "Marco 9:24",
+    "E subito il padre del fanciullo esclamò: Io credo; sovvieni alla mia incredulità."
+   ],
+   [
+    "Giovanni 1:5",
+    "E la luce splende nelle tenebre, e le tenebre non l’hanno ricevuta."
+   ],
+   [
+    "Salmi 23:4",
+    "Quand’anche camminassi nella valle dell’ombra della morte, io non temerei male alcuno, perché tu sei meco; il tuo bastone e la tua verga son quelli che mi consolano."
+   ],
+   [
+    "Lamentazioni 3:22-23",
+    "E’ una grazia dell’Eterno che non siamo stati interamente distrutti; poiché le sue compassioni non sono esaurite; si rinnovano ogni mattina. Grande è la tua fedeltà!"
+   ],
+   [
+    "Matteo 11:28",
+    "Venite a me, voi tutti che siete travagliati ed aggravati, e io vi darò riposo."
+   ],
+   [
+    "Salmi 13:1",
+    "Fino a quando, o Eterno, mi dimenticherai tu? Sarà egli per sempre? Fino a quando mi nasconderai la tua faccia?"
+   ],
+   [
+    "Apocalisse 21:4",
+    "E asciugherà ogni lagrima dagli occhi loro e la morte non sarà più; né ci saran più cordoglio, né grido, né dolore, poiché le cose di prima sono passate."
+   ],
+   [
+    "Romani 5:3-4",
+    "E non soltanto questo, ma ci gloriamo anche nelle afflizioni, sapendo che l’afflizione produce pazienza, la pazienza esperienza, e la esperienza speranza."
+   ],
+   [
+    "Isaia 53:5",
+    "Ma egli è stato trafitto a motivo delle nostre trasgressioni, fiaccato a motivo delle nostre iniquità; il castigo, per cui abbiam pace, è stato su lui, e per le sue lividure noi abbiamo avuto guarigione."
+   ]
+  ],
+  "nl": [
+   [
+    "Mattheüs 6:12",
+    "En vergeef ons onze schulden, gelijk ook wij vergeven onzen schuldenaren."
+   ],
+   [
+    "Kolossenzen 2:14",
+    "Uitgewist hebbende het handschrift, dat tegen ons was, in inzettingen bestaande, hetwelk, zeg ik, enigerwijze ons tegen was, en heeft datzelve uit het midden weggenomen, hetzelve aan het kruis genageld hebbende."
+   ],
+   [
+    "Romeinen 13:8",
+    "Zijt niemand iets schuldig, dan elkander lief te hebben; want die den ander liefheeft, die heeft de wet vervuld."
+   ],
+   [
+    "Psalmen 34:19",
+    "De HEERE is nabij de gebrokenen van harte, en Hij behoudt de verslagenen van geest."
+   ],
+   [
+    "2 Korintiërs 12:9",
+    "En Hij heeft tot mij gezegd: Mijn genade is u genoeg; want Mijn kracht wordt in zwakheid volbracht. Zo zal ik dan veel liever roemen in mijn zwakheden, opdat de kracht van Christus in mij wone."
+   ],
+   [
+    "Marcus 9:24",
+    "En terstond de vader des kinds, roepende met tranen, zeide: Ik geloof, Heere! kom mijn ongelovigheid te hulp."
+   ],
+   [
+    "Johannes 1:5",
+    "En het Licht schijnt in de duisternis, en de duisternis heeft hetzelve niet begrepen."
+   ],
+   [
+    "Psalmen 23:4",
+    "Al ging ik ook in een dal der schaduw des doods, ik zou geen kwaad vrezen, want Gij zijt met mij; Uw stok en Uw staf, die vertroosten mij."
+   ],
+   [
+    "Klaagliederen 3:22-23",
+    "Het zijn de goedertierenheden des HEEREN, dat wij niet vernield zijn, dat Zijn barmhartigheden geen einde hebben; Zij zijn allen morgen nieuw, Uw trouw is groot."
+   ],
+   [
+    "Mattheüs 11:28",
+    "Komt herwaarts tot Mij, allen die vermoeid en belast zijt, en Ik zal u rust geven."
+   ],
+   [
+    "Psalmen 13:2",
+    "Hoe lang, HEERE, zult Gij mij steeds vergeten? Hoe lang zult Gij Uw aangezicht voor mij verbergen?"
+   ],
+   [
+    "Openbaring 21:4",
+    "En God zal alle tranen van hun ogen afwissen; en de dood zal niet meer zijn; noch rouw, noch gekrijt, noch moeite zal meer zijn; want de eerste dingen zijn weggegaan."
+   ],
+   [
+    "Romeinen 5:3-4",
+    "En niet alleenlijk dit, maar wij roemen ook in de verdrukkingen, wetende, dat de verdrukking lijdzaamheid werkt; En de lijdzaamheid bevinding, en de bevinding hoop."
+   ],
+   [
+    "Jesaja 53:5",
+    "Maar Hij is om onze overtredingen verwond, om onze ongerechtigheden is Hij verbrijzeld; de straf, die ons den vrede aanbrengt, was op Hem, en door Zijn striemen is ons genezing geworden."
+   ]
+  ],
+  "pl": [
+   [
+    "Mateusza 6:12",
+    "I odpuść nam nasze winy, jako i my odpuszczamy naszym winowajcom."
+   ],
+   [
+    "Kolosan 2:14",
+    "Zmazawszy on, który był przeciwko nam, cyrograf w ustawach zależący, który nam był przeciwny, zniósł go z pośrodku, przybiwszy go do krzyża."
+   ],
+   [
+    "Rzymian 13:8",
+    "Nikomu nic winni nie bądźcie, tylko abyście się społecznie miłowali; bo kto miłuje bliźniego, zakon wypełnił."
+   ],
+   [
+    "Psalm 34:19",
+    "Bliski jest Pan tym, którzy są skruszonego serca, a utrapionych w duchu zachowuje."
+   ],
+   [
+    "2 Koryntian 12:9",
+    "Ale mi rzekł: Dosyć masz na łasce mojej; albowiem moc moja wykonywa się w słabości. Raczej się tedy więcej chlubić będę z krewkości moich, aby we mnie mieszkała moc Chrystusowa."
+   ],
+   [
+    "Marka 9:24",
+    "A zarazem zawoławszy ojciec onego młodzieńca, ze łzami rzekł: Wierzę, Panie! ty ratuj niedowiarstwa mego."
+   ],
+   [
+    "Jana 1:5",
+    "A ta światłość w ciemnościach świeci, ale ciemności jej nie ogarnęły."
+   ],
+   [
+    "Psalm 23:4",
+    "Choćbym też chodził w dolinie cienia śmierci, nie będę się bał złego, albowiemeś ty ze mną; laska twoja, i kij twój, te mię cieszą."
+   ],
+   [
+    "Treny 3:22-23",
+    "Wielkie jest miłosierdzie Pańskie, żeśmy do szczętu nie zginęli; nie ustawają zaiste litości jego. Ale się na każdy poranek odnawiają; wielka jest prawda twoja."
+   ],
+   [
+    "Mateusza 11:28",
+    "Pójdźcie do mnie wszyscy, którzyście spracowani i obciążeni, a Ja wam sprawię odpocznienie."
+   ],
+   [
+    "Psalm 13:2",
+    "Dokądże Panie? Zapomniszże mię na wieki? dokądże ukrywać będziesz oblicza twego przedemną?"
+   ],
+   [
+    "Objawienie 21:4",
+    "I otrze Bóg wszelką łzę z oczów ich; a śmierci więcej nie będzie, ani smutku, ani krzyku, ani boleści nie będzie; albowiem pierwsze rzeczy pominęły."
+   ],
+   [
+    "Rzymian 5:3-4",
+    "A nie tylko to, ale się też chlubimy z ucisków, wiedząc, iż ucisk cierpliwość sprawuje, A cierpliwość doświadczenie, a doświadczenie nadzieję."
+   ],
+   [
+    "Izajasza 53:5",
+    "Lecz on zraniony jest dla występków naszych, starty jest dla nieprawości naszych; kaźń pokoju naszego jest na nim, a sinością jego jesteśmy uzdrowieni."
+   ]
+  ],
+  "ro": [
+   [
+    "Matei 6:12",
+    "Și ne iartă nouă greșelile noastre, precum și noi iertăm greșiților noștri."
+   ],
+   [
+    "Coloseni 2:14",
+    "A șters zapisul cu poruncile lui, care stătea împotriva noastră și ne era potrivnic, și l-a nimicit pironindu-l pe cruce."
+   ],
+   [
+    "Romani 13:8",
+    "Să nu datorați nimănui nimic, decât să vă iubiți unii pe alții, căci cine iubește pe alții a împlinit Legea."
+   ],
+   [
+    "Psalmii 34:18",
+    "Domnul este aproape de cei cu inima înfrântă și mântuiește pe cei cu duhul zdrobit."
+   ],
+   [
+    "2 Corinteni 12:9",
+    "Și El mi-a zis: „Harul Meu îți este de ajuns, căci puterea Mea în slăbiciune este făcută desăvârșită”. Deci mă voi lăuda mult mai bucuros cu slăbiciunile mele, pentru ca puterea lui Hristos să rămână în mine."
+   ],
+   [
+    "Marcu 9:24",
+    "Îndată, tatăl copilului a strigat cu lacrimi: „Cred, Doamne! Ajută necredinței mele!”"
+   ],
+   [
+    "Ioan 1:5",
+    "Lumina luminează în întuneric, și întunericul n-a biruit-o."
+   ],
+   [
+    "Psalmii 23:4",
+    "Chiar dacă ar fi să umblu prin valea umbrei morții, nu mă tem de niciun rău, căci Tu ești cu mine. Toiagul și nuiaua Ta mă mângâie."
+   ],
+   [
+    "Plângerile lui Ieremia 3:22-23",
+    "Bunătățile Domnului nu s-au sfârșit, îndurările Lui nu sunt la capăt, ci se înnoiesc în fiecare dimineață. Și credincioșia Ta este atât de mare!"
+   ],
+   [
+    "Matei 11:28",
+    "Veniți la Mine, toți cei trudiți și împovărați, și Eu vă voi da odihnă."
+   ],
+   [
+    "Psalmii 13:1",
+    "Până când, Doamne, mă vei uita neîncetat? Până când Îți vei ascunde Fața de mine?"
+   ],
+   [
+    "Apocalipsa 21:4",
+    "El va șterge orice lacrimă din ochii lor. Și moartea nu va mai fi. Nu va mai fi nici tânguire, nici țipăt, nici durere, pentru că lucrurile dintâi au trecut.”"
+   ],
+   [
+    "Romani 5:3-4",
+    "Ba mai mult, ne bucurăm chiar și în necazurile noastre, căci știm că necazul aduce răbdare, răbdarea aduce biruință în încercare, iar biruința aceasta aduce nădejdea."
+   ],
+   [
+    "Isaia 53:5",
+    "Dar El era străpuns pentru păcatele noastre, zdrobit pentru fărădelegile noastre. Pedeapsa, care ne dă pacea, a căzut peste El și, prin rănile Lui, suntem tămăduiți."
+   ]
+  ],
+  "ru": [
+   [
+    "Матфей 6:12",
+    "И прости нам долги наши, как и мы прощаем должникам нашим."
+   ],
+   [
+    "Колоссянам 2:14",
+    "Истребив учением бывшее о нас рукописание, которое было против нас, и Он взял его от среды и пригвоздил ко кресту."
+   ],
+   [
+    "Римлянам 13:8",
+    "Не оставайтесь должными никому ничем, кроме взаимной любви; ибо любящий другого исполнил закон."
+   ],
+   [
+    "Псалтирь 33:19",
+    "Близок Господь к сокрушенным сердцем и смиренных духом спасет."
+   ],
+   [
+    "2-е Коринфянам 12:9",
+    "Но Господь сказал мне: \"довольно для тебя благодати Моей, ибо сила Моя совершается в немощи\". И потому я гораздо охотнее буду хвалиться своими немощами, чтобы обитала во мне сила Христова."
+   ],
+   [
+    "Марк 9:24",
+    "И тотчас отец отрока воскликнул со слезами: верую, Господи! помоги моему неверию."
+   ],
+   [
+    "Иоанн 1:5",
+    "И свет во тьме светит, и тьма не объяла его."
+   ],
+   [
+    "Псалтирь 22:4",
+    "Если я пойду и долиною смертной тени, не убоюсь зла, потому что Ты со мной; Твой жезл и Твой посох - они успокаивают меня."
+   ],
+   [
+    "Плач Иеремии 3:22-23",
+    "По милости Господа мы не исчезли, ибо милосердие Его не истощилось. Оно обновляется каждое утро; велика верность Твоя!"
+   ],
+   [
+    "Матфей 11:28",
+    "Придите ко Мне все труждающиеся и обремененные, и Я успокою вас."
+   ],
+   [
+    "Псалтирь 12:2",
+    "Доколе, Господи, будешь забывать меня вконец, доколе будешь скрывать лице Твое от меня?"
+   ],
+   [
+    "Откровение 21:4",
+    "И отрет Бог всякую слезу с очей их, и смерти не будет уже; ни плача, ни вопля, ни болезни уже не будет, ибо прежнее прошло."
+   ],
+   [
+    "Римлянам 5:3-4",
+    "И не сим только, но хвалимся и скорбями, зная, что от скорби происходит терпение, от терпения опытность, от опытности надежда."
+   ],
+   [
+    "Исаия 53:5",
+    "Но Он изъязвлен был за грехи наши и мучим за беззакония наши; наказание мира нашего было на Нем, и ранами Его мы исцелились."
+   ]
+  ],
+  "sr": [
+   [
+    "Матеј 6:12",
+    "И опрости нам дугове наше као и ми што опраштамо дужницима својим."
+   ],
+   [
+    "Колошанима 2:14",
+    "И избрисавши писмо уредбе која беше против нас, и то узевши са среде прикова га на крсту."
+   ],
+   [
+    "Римљанима 13:8",
+    "И не будите никоме ништа дужни осим да љубите један другог; јер који љуби другог закон испуни."
+   ],
+   [
+    "Псалам 34:18",
+    "Господ је близу оних који су скрушеног срца, и помаже онима који су смерног духа."
+   ],
+   [
+    "2. Коринћанима 12:9",
+    "И рече ми: Доста ти је моја благодат; јер се моја сила у слабости показује сасвим. Дакле ћу се најслађе хвалити својим слабостима, да се усели у мене сила Христова."
+   ],
+   [
+    "Марко 9:24",
+    "И одмах повикавши отац детињи са сузама говораше: Верујем, Господе! Помози мом неверју."
+   ],
+   [
+    "Јован 1:5",
+    "И Видело се светли у тами, и тама Га не обузе."
+   ],
+   [
+    "Псалам 23:4",
+    "Да пођем и долином сена смртнога, нећу се бојати зла; јер си Ти са мном; штап Твој и палица Твоја теши ме."
+   ],
+   [
+    "Плач Јеремијин 3:22-23",
+    "Милост је Господња што не изгибосмо сасвим, јер милосрђа Његовог није нестало. Понавља се свако јутро; велика је вера твоја."
+   ],
+   [
+    "Матеј 11:28",
+    "Ходите к мени сви који сте уморни и натоварени, и ја ћу вас одморити."
+   ],
+   [
+    "Псалам 13:1",
+    "Докле ћеш ме, Господе, сасвим заборављати? Докле ћеш одвраћати лице своје од мене?"
+   ],
+   [
+    "Откривење 21:4",
+    "И Бог ће отрти сваку сузу од очију њихових, и смрти неће бити више, ни плача, ни вике, ни болести неће бити више; јер прво прође."
+   ],
+   [
+    "Римљанима 5:3-4",
+    "Не само, пак, то него се хвалимо и невољама, знајући да невоља трпљење гради; А трпљење искуство, а искуство надање."
+   ],
+   [
+    "Исаија 53:5",
+    "Али Он би рањен за наше преступе, избијен за наша безакоња; кар беше на Њему нашег мира ради, и раном Његовом ми се исцелисмо."
+   ]
+  ]
+ }
+}

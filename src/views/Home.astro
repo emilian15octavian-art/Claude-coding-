@@ -23,10 +23,11 @@ import { formatDate } from '../lib/format';
 import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
 import Community from '../components/Community.astro';
-import { verses, thoughts, voices } from '../data/daily';
+import { daily } from '../data/daily/index';
 
 interface Props { lang: Locale; isRoot?: boolean }
 const { lang, isRoot = false } = Astro.props;
+const { verses, versesLang, thoughts, thoughtsLang, voices, voicesLang } = daily(lang);
 const [band, releases, shows, videos, gallery] = await Promise.all([getBand(), getReleases(), getShows(), getVideos(), getGallery()]);
 // Slider images are only fetched when the visitor scrolls near them (Carousel script), so the top photo loads first.
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
@@ -102,17 +103,17 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     <h2 id="faith-title">☦️ {t(lang, 'faith.title')}</h2>
     <p>{t(lang, 'faith.text')}</p>
     <div class="daily" tabindex="0" role="region" aria-label={t(lang, 'faith.title')} data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
-      <figure class="daily-card" lang="en">
+      <figure class="daily-card" lang={versesLang}>
         <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
         <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-verse-ref>{verses[0][0]}</p>
       </figure>
-      <figure class="daily-card" lang="en">
+      <figure class="daily-card" lang={thoughtsLang}>
         <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
         <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
       </figure>
-      <figure class="daily-card" lang="en">
+      <figure class="daily-card" lang={voicesLang}>
         <figcaption class="daily-label" lang={lang}>🎙️ {t(lang, 'faith.voice')}</figcaption>
         <blockquote><p data-voice-text>{voices[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>

@@ -9,10 +9,11 @@ import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
 import { getBand, getMembers, getPage, getPress, isPlaceholder } from '../lib/data';
 import { countryName, formatDate } from '../lib/format';
-import { legends } from '../data/daily';
+import { daily } from '../data/daily/index';
 import pressPhoto from '../assets/images/press/press-photo-1.jpg';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
+const { legends, legendsLang } = daily(lang);
 const [band, members, quotes, bio] = await Promise.all([getBand(), getMembers(), getPress(), getPage(lang, 'bio')]);
 const { Content } = await render(bio.entry);
 // One download only: the press-kit zip (photo, logos, QR codes, bios, facts), built by scripts/postbuild.mjs.
@@ -28,7 +29,7 @@ const qrShort = `${Astro.site!.host}/qr`;
     </section>
     <aside class="legend block" aria-labelledby="legend-title" data-legends={JSON.stringify(legends)}>
       <h2 id="legend-title">🐉 {t(lang, 'press.legend')}</h2>
-      <p class="legend-text" lang="en" data-legend>{legends[0]}</p>
+      <p class="legend-text" lang={legendsLang} data-legend>{legends[0]}</p>
       <p class="muted small">{t(lang, 'press.legendNote')}</p>
     </aside>
     <section aria-labelledby="short" class="block">
