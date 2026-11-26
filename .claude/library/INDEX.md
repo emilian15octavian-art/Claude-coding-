@@ -6,6 +6,7 @@
 | hive-nodes.md | library | `.claude/library/hive-nodes.md` | Hive nodes | 2026-11-26 |
 | update_index.py | scripts | `.claude/library/scripts/update_index.py` | Zero-token bookkeeping (PostToolUse on Write/Edit): rebuilds .claude/library/INDEX.md from scratch whenever a | 2026-11-26 |
 | verify_before_stop.py | scripts | `.claude/library/scripts/verify_before_stop.py` | Zero-token verify gate (Stop hook): before a turn ends, lint the files changed but not yet committed (ESLint for | 2026-11-26 |
+| autonomous-core | skill | `.claude/skills/autonomous-core/SKILL.md` | Entry point for the band's autonomous protocol - routes to the right engine: social swarm (outliers, hooks, comments, virality score, 14-day calendar), course i | 2026-11-26 |
 | autonomous-growth | skill | `.claude/skills/autonomous-growth/SKILL.md` | Daily self-improvement and capability scouting for this workspace - retrospect the last 24 h (repeated errors, corrections, retry loops) and fix their root caus | 2026-11-26 |
 | clipper-e2e | skill | `.claude/skills/clipper-e2e/SKILL.md` | Test Clipper Studio (public/tools/clipper) in a real headless browser, from dropping a video to finished clips. Use after any change to the Clipper's JS, HTML o | 2026-11-14 |
 | clone-partner | skill | `.claude/skills/clone-partner/SKILL.md` | Pair or triple up on hard work - x2 couple (Alpha builds, Beta adversarially verifies) or x3 triad (+ Gamma harvests data/heavy jobs) in isolated git worktrees, | 2026-11-26 |
@@ -123,6 +124,7 @@
 | video-sound-effects | skill | `.claude/skills/video-sound-effects/SKILL.md` | "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank for what actually fits. One riser after the ho | 2026-11-19 |
 | write-a-skill | skill | `.claude/skills/write-a-skill/SKILL.md` | Decide when to save a way of working as a project skill and how to write it. Use at the end of any task that needed a procedure you had to work out, or that the | 2026-11-13 |
 | calendar-data.json | social | `.claude/library/social/bleeding-debts-316/calendar-data.json` | _note": "14-day plan 27 Nov - 10 Dec 2026 (app launch). Built 26 Nov from: 22 YouTube Shorts outliers (>=3x channel average, last 14 days, official API), commen | 2026-11-26 |
+| calendar.md | social | `.claude/library/social/bleeding-debts-316/calendar.md` | 14-day content calendar: 27 Nov - 10 Dec 2026 (launch) | 2026-11-26 |
 | hook-cornucopium.json | social | `.claude/library/social/bleeding-debts-316/research/hook-cornucopium.json` | video": "cornucopium-hook.mp4", | 2026-11-26 |
 | hook-gray-gatz-be.json | social | `.claude/library/social/bleeding-debts-316/research/hook-gray-gatz-be.json` | video": "gray-gatz-be-hook.mp4", | 2026-11-26 |
 | hook-insurrexion-mania.json | social | `.claude/library/social/bleeding-debts-316/research/hook-insurrexion-mania.json` | video": "insurrexion-mania-hook.mp4", | 2026-11-26 |
