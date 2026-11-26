@@ -60,7 +60,10 @@ for f in sorted(os.listdir(tools)) if os.path.isdir(tools) else []:
 out = ["# Library index (rebuilt automatically by .claude/library/scripts/update_index.py)\n",
        "| Artifact | Category | Path | Purpose | Updated |", "|---|---|---|---|---|"]
 for name, cat, rel in sorted(rows, key=lambda r: (r[1], r[2])):
-    out.append(f"| {name} | {cat} | `{rel}` | {purpose(rel).replace('|', '/')[:160]} | {mtime(rel)} |")
+    try:
+        out.append(f"| {name} | {cat} | `{rel}` | {purpose(rel).replace('|', '/')[:160]} | {mtime(rel)} |")
+    except OSError:
+        continue  # deleted while the index was being built
 try:
     os.makedirs(lib, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=lib, prefix=".index-", suffix=".md")

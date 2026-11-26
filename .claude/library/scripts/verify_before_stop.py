@@ -50,7 +50,7 @@ for f in files:
     except subprocess.TimeoutExpired:
         pass
     except (ValueError, OSError) as e:
-        errors.append(f"JSON: {f}: {e}")
+        errors.append(f"{'JSON' if f.endswith('.json') else 'File'}: {f}: {e}")
 if errors:
     print("Verify before stop: uncommitted changes are broken. Fix them (or revert) before finishing:\n" + "\n".join(errors), file=sys.stderr)
     sys.exit(2)

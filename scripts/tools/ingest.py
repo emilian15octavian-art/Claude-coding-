@@ -32,7 +32,8 @@ with tempfile.TemporaryDirectory() as td:
         except subprocess.TimeoutExpired:
             sys.exit('yt-dlp took longer than 30 minutes: stopped')
         if r.returncode: sys.exit(f'yt-dlp could not download (exit {r.returncode}): use the page transcript instead')
-        src = next(os.path.join(td, f) for f in os.listdir(td) if f.startswith('media.'))
+        src = next((os.path.join(td, f) for f in os.listdir(td) if f.startswith('media.')), None)
+        if not src: sys.exit('nothing was downloaded (over 800 MB, or no audio/video found)')
     ext = os.path.splitext(src)[1].lower()
     if ext == '.pptx':
         from pptx import Presentation

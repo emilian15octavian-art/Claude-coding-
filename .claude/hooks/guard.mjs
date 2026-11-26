@@ -42,19 +42,29 @@ if (tool === 'Bash') {
   // Here-strings (<<<) are never treated as heredocs. (Omega audit 26 Nov 2026: the start-of-command rule let installs
   // slip through.)
   const RUNNERS = /\b(bash|sh|zsh|dash|ksh|python3?(\.\d+)?|node|deno|bun|xargs|sudo|env|ssh|eval|source)\b/;
-  const code = cmd.replace(/^([^\n]*?)(?<!<)<<(?!<)-?\s*['"]?(\w+)['"]?[^\n]*\n([\s\S]*?)\n\s*\2\b/gm, (all, head) => (RUNNERS.test(head) ? all : head));
+  // line continuations are joined first; the heredoc check looks at the whole delimiter line (`cat <<EOF | bash` runs it)
+  const joined = cmd.replace(/\\\r?\n\s*/g, ' ');
+  const code = joined.replace(/^([^\n]*?)(?<!<)<<(?!<)-?\s*['"]?(\w+)['"]?([^\n]*)\n([\s\S]*?)\n\s*\2\b/gm, (all, head, _d, tail) => (RUNNERS.test(`${head} ${tail}`) ? all : `${head} ${tail}`));
+  // argument capture keeps quotes ("pkg>=1" is the usual pip form); quotes are stripped per token below
+  const ARGS = '([^|;&\\n`)]*)';
   const grab = (re) => { for (const m of code.matchAll(re)) pkgs.push(...m[1].trim().split(/\s+/)); };
-  grab(/\b(?:npm|pnpm|yarn|bun)\s+(?:install|i|add)\b([^|;&\n`)'"]*)/g);
-  grab(/(?:^|[^\w.-])(?:\S*\/)?pip(?:3(?:\.\d+)?)?\s+install\b([^|;&\n`)'"]*)/g);
-  grab(/\buv\s+(?:pip|tool)\s+install\b([^|;&\n`)'"]*)/g);
-  for (const m of code.matchAll(/\buvx\s+((?:--?[\w-]+(?:[ =]\S+)?\s+)*)([^\s-][^\s|;&`)'"]*)/g)) pkgs.push(m[2]);
-  // npx runs a package; one already in package.json (eslint, astro, wrangler…) is fine
+  grab(new RegExp(String.raw`\b(?:npm|pnpm|yarn|bun)\s+(?:global\s+)?(?:install|i|add)\b${ARGS}`, 'g'));
+  grab(new RegExp(String.raw`(?:^|[^\w.-])(?:\S*\/)?pip(?:3(?:\.\d+)?)?\s+install\b${ARGS}`, 'g'));
+  grab(new RegExp(String.raw`\buv\s+(?:pip|tool)\s+install\b${ARGS}`, 'g'));
+  grab(new RegExp(String.raw`\bpipx\s+(?:install|run|inject)\b${ARGS}`, 'g'));
+  // package runners: npx / npm exec / pnpm dlx / yarn dlx / bunx / uvx; a package.json dependency is fine
   const deps = (() => { try { const j = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); return new Set(Object.keys({ ...j.dependencies, ...j.devDependencies })); } catch { return new Set(); } })();
-  for (const m of code.matchAll(/\bnpx\s+((?:--?[\w-]+\s+)*)([^\s-][^\s|;&`)'"]*)/g)) { const n = m[2].replace(/^(@[^/]+\/[^@]+|[^@]+).*$/, '$1'); if (!deps.has(n)) pkgs.push(m[2]); }
+  const unq = (t) => String(t).replace(/^['"]+|['"]+$/g, '');
+  const base = (t) => unq(t).replace(/^(@[^/]+\/[^@]+|[^@=<>~!]+).*$/, '$1');
+  for (const m of code.matchAll(/\b(npx|npm\s+exec|pnpm\s+dlx|yarn\s+dlx|bunx|uvx)\s+((?:--?[\w-]+(?:=[^\s|;&`)]+)?\s+)*)([^\s-][^\s|;&`)]*)?/g)) {
+    const flagged = [...m[2].matchAll(/--(?:package|from|with)=([^\s|;&`)]+)/g)].map((x) => x[1]); // the =value form; the space form leaves the package as the next word
+    const named = flagged.length ? flagged : (m[3] ? [m[3]] : []);
+    for (const t of named) if (!(m[1] !== 'uvx' && deps.has(base(t)))) pkgs.push(t);
+  }
   // packages fed in from stdin or a variable cannot be checked: block them
   if (/\bxargs\b[^|;&\n]*\b(?:pip3?|npm|pnpm|yarn|uv)\b[^|;&\n]*\binstall\b/.test(code)) block('installing packages through xargs: the package names cannot be checked against SECURITY_AUDIT.md. Install each audited package by name.');
-  const names = pkgs.filter((p) => p && !p.startsWith('-') && !/^[.\/]/.test(p) && !/^-r$/.test(p) && !/\.(txt|toml|cfg)$/.test(p))
-    .map((p) => p.toLowerCase().replace(/[),.;:]+$/, '').replace(/^(@[^/]+\/[^@]+|[^@=<>~!\[]+).*$/, '$1'));
+  const names = pkgs.map((p) => String(p).replace(/^['"]+|['"]+$/g, '')).filter((p) => p && !p.startsWith('-') && !/^[.\/]/.test(p) && !/^-r$/.test(p) && !/\.(txt|toml|cfg)$/.test(p))
+    .map((p) => p.toLowerCase().replace(/^['"]+|['"]+$/g, '').replace(/[),.;:]+$/, '').replace(/^(@[^/]+\/[^@]+|[^@=<>~!\[]+).*$/, '$1')).filter((n) => n && n !== '\\');
   const tokens = new Set(approved.match(/[@a-z0-9][a-z0-9._\/-]*/g) || []);
   const missing = names.filter((n) => !tokens.has(n));
   if (missing.length) block(`installing ${missing.join(', ')}: not approved in SECURITY_AUDIT.md. Check it first (owner, stars, last commit, license, advisories), add a row, then install.`);
