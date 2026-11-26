@@ -62,3 +62,15 @@ Read `CLAUDE.md` first. This file holds what the band's own numbers taught us; u
 `npm run check` 22/22 + `npm run hive:sim`, then ask. Cloudflare's gate runs at any hour: tests must not depend on
 the time of day (test with a shifted clock: `SHIFT_H=<hours> NODE_OPTIONS=--import <shim>` as on 26 Nov 2026).
 Watch the build with the Cloudflare API (token saved on the environment) and read logs on failure.
+
+## Lyric hook reels (band decisions, 26 Nov 2026)
+- Only the songs' **hooks** go on reels, to build an earworm (short loops replay automatically). Hook windows, band lyric
+  lines and word timings: `content-lyrics/hooks.json` (from the band's own sheets in `content-lyrics/*.txt`; these
+  are the only correct lyrics; never transcriptions, captions or old Drive notes).
+- Lyrics simply **appear on screen** line by line as they are sung: no karaoke fill (only with `--karaoke`).
+- Look = the **official videos**: lemon-yellow (#E9F23A) sentence-case lines, low and centred, in the site font
+  (Nunito 900); each song graded like its video (`public/tools/clipper/looks.js`: Killer Maze cold blue, Cornucopium
+  dark green, Gray Gatz Be warm contrast, insurREXtion teal/psychedelic). Prefer the band's own official footage
+  (already graded: use `--look none`), then free-use stock that fits dystopian / apocalyptic / abstract.
+- Tool: `node scripts/tools/lyric-reel.mjs --video … --audio master.flac --at <hook.at> --dur <hook.dur>
+  --lyrics lines.txt --look <song> --out reel.mp4`. Manual version: admin 🎬 Hook Reel studio (in progress).
