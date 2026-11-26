@@ -523,6 +523,10 @@ await t('studio', async () => {
       ok(!viralExam({ text: goodCap.replace(/^[^\n]+/, 'this is a very long opening line that goes on and on and never lands in two seconds at all'), media: { type: 'video' } }).passed, 'A 19-word opener passes the viral exam');
       const fixMe = { text: goodCap.replace(/Send this[^\n]+\n/, ''), media: { type: 'video' }, captions: { facebook: 'heavy riff\n#metal #a #b' } };
       ok(examAndFix(fixMe, 0).passed && /send this|share this|tag the/i.test(fixMe.text) && /send this|share this|tag the/i.test(fixMe.captions.facebook), 'The exam does not add a missing share ask (caption and per-platform captions)');
+      const { viralScore } = await import(path.join(root, 'worker/viral.js'));
+      const strong = viralScore({ text: 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal', media: { type: 'video', url: 'https://x/r.mp4' } });
+      const weak = viralScore({ text: 'New post', media: { type: 'image', url: 'https://x/a.jpg' } });
+      ok(strong.score >= 90 && weak.score <= 20 && weak.tips.length >= 5 && strong.exam, `The virality score does not separate a strong reel from a weak photo post (${strong.score} vs ${weak.score})`);
       ok(examAndFix({ text: 'x', media: { type: 'image' }, approved: true }).passed, 'The band\'s approval does not override the exam');
       const bankFails = CAPTION_BANK.filter((b) => !examAndFix({ text: bankCaption(b), media: { drive: '1abcdefghijk', type: 'video' } }, 0).passed).map((b) => b.id);
       ok(!bankFails.length, `A caption-bank block fails the exam on a reel: ${bankFails.join(',')}`);

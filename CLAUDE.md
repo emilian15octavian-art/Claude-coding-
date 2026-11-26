@@ -82,6 +82,17 @@ and the rollback (revert the commit on `main` → Cloudflare redeploys the previ
   Notebook on the band's PC; motion with Remotion (social) and Manim (explainers); lyric reels with
   `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
 
+## Execution contract (band, 26 Nov 2026)
+- **Proof before "can't":** never call an action, URL, file or node inaccessible without a live probe and its exit code;
+  a missing tool gets audited and installed (SECURITY_AUDIT.md), not given up on.
+- **4 gates:** (1) Recall: `.claude/library/INDEX.md`, past chats (`hive-evolution`), `ListAgents`; (2) Offload: heavy
+  jobs to a node in `.claude/library/cloud-nodes.md` (background here until the band sets one up); (3) Verify: tests,
+  linters or smoke checks after every edit until exit 0, official doc URLs for external APIs; (4) Bookkeep: skills
+  < 150 lines in `.claude/skills/`, scripts in `.claude/library/scripts/` or `scripts/tools/`, commit, tell peers.
+- **Squad:** non-trivial work uses `clone-partner` (Alpha/Beta/Gamma) and ends with the **Omega** supervisor audit
+  (veto until 0 defects). Domain skills: `social-swarm`, `course-ingest`, `hive-evolution`, `autonomous-growth`.
+- **Phone:** in Remote Control sessions keep updates short, with clickable paths/links.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

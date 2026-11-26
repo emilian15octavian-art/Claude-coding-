@@ -45,6 +45,33 @@ export const examAndFix = (item, k = 0) => {
   if (fixedText !== item.text) { item.text = fixedText; item.examFixed = 'added a share ask'; }
   for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(c, k); // per-platform captions too
   const r = viralExam(item);
-  item.exam = { score: r.score, passed: r.passed, at: new Date().toISOString() };
+  item.exam = { score: r.score, passed: r.passed, viral: viralScore(item).score, at: new Date().toISOString() };
   return r;
+};
+
+// 💯 Virality score 0-100 with rewrite tips (band protocol 26 Nov 2026: score every draft before it is posted).
+// Weights follow the platforms' public ranking signals: watch/loop (video + sound), the 0-2 s hook, searchability,
+// sends/shares and comments. A score, not a gate: the exam above still decides what may be posted.
+const HOOKY = /\b(why|nobody|real reason|didn'?t|unpopular|pov|vs|stop|never|secret|truth|mistake|wait)\b|\d/i;
+export const viralScore = (item) => {
+  const ex = viralExam(item);
+  const ok = Object.fromEntries(ex.checks.map((c) => [c.part, c.ok]));
+  const text = String(item.text || '');
+  const body = text.split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const first = body[0] ?? '';
+  const n = first.replace(/#\S+/g, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  const tags = (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).length;
+  const parts = [
+    [ok.visual ? 20 : 0, 20, 'use a reel (best) or a carousel: single photos lose cold viewers'],
+    [ok.audio ? 12 : 0, 12, 'give the video sound (a band song hook)'],
+    [ok.text ? (n >= 5 && n <= 10 ? 14 : 10) : 0, 14, n > 10 ? `cut the opening line to 5-10 words (now ${n})` : 'open with a 5-10 word hook that lands in 2 seconds'],
+    [HOOKY.test(first) ? 8 : 0, 8, 'make line 1 a curiosity/tension hook ("why…", "nobody tells you…", a number, "POV")'],
+    [ok.description ? 12 : 0, 12, 'say what it is in searchable words (groove metal, christian metal, romania…)'],
+    [/\b(send|share|tag)\b/i.test(text) ? 12 : 0, 12, 'ask for one send/share ("send this to the friend who…")'],
+    [tags >= 3 && tags <= 6 ? 8 : 0, 8, `use 3-6 hashtags (now ${tags})`],
+    [/\?\s*$/m.test(body.slice(1).join('\n')) ? 8 : 0, 8, 'end with one honest question fans want to answer (comments)'],
+    [body.length >= 3 && body.length <= 8 ? 6 : 0, 6, 'keep it to 3-8 short lines'],
+  ];
+  const score = parts.reduce((s, [got]) => s + got, 0);
+  return { score, tips: parts.filter(([got, max]) => got < max).map(([, , tip]) => tip), exam: ex.passed };
 };

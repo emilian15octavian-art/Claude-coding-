@@ -59,6 +59,12 @@ Site dependencies today: `npm audit` → **0 vulnerabilities** (all and producti
 | Open Notebook | github.com/lfnovo/open-notebook | user | 42k | 2026-11-18 | MIT | Self-hosted NotebookLM-style notebooks (sources, cited notes, podcasts) | ✅ approved, band's PC only (Docker); local or free-tier models only |
 | Manim Community (PyPI package manim) | github.com/ManimCommunity/manim | org | 43k | 2026-11-26 | MIT | Explainer/conceptual animations (with Remotion for social motion) | ✅ approved, set up on demand (needs the cairo/pango system libraries) |
 | awesome-agent-skills | github.com/VoltAgent/awesome-agent-skills | org | 38k | 2026-11-15 | MIT | Directory of agent skills to mine for patterns | ✅ reference only: each skill taken from it is audited on its own (read every file) |
+| yt-dlp | github.com/yt-dlp/yt-dlp | org | 140k+ | active | Unlicense | Download the band's OWN uploads (YouTube channels, Drive links) for reels and transcripts (band request 26 Nov 2026) | ✅ limited: installed with `uv tool`; only the band's own videos or footage they have rights to; never other creators' clips to repost or copy |
+| python-pptx | github.com/scanny/python-pptx | user (long-time maintainer) | 3k | active | MIT | Read .pptx slides and speaker notes (course/deck ingestion) | ✅ approved, project .venv |
+| PyMuPDF (pymupdf) | github.com/pymupdf/PyMuPDF | org (Artifex) | 7k | active | AGPL-3.0 | Read PDFs (lyric sheets, decks, courses) | ✅ approved, local tool only (AGPL: not linked into the site or worker) |
+| opencv-python-headless | github.com/opencv/opencv-python | org | 5k | active | Apache-2.0 (MIT wrapper) | Scene-cut / visual hook timing in the band's own reels | ✅ approved, project .venv |
+| mcp-server-fetch (uvx) | github.com/modelcontextprotocol/servers (fetch) | org (MCP reference servers) | 75k+ | active | MIT | Fetch web pages as markdown for research | ✅ approved, project MCP (.mcp.json) |
+| @playwright/mcp | github.com/microsoft/playwright-mcp | org (Microsoft) | 20k+ | active | Apache-2.0 | Browser automation for checks and research | ✅ approved, project MCP; uses the preinstalled Chromium (no second browser download); never logs into the band's social accounts |
 | cinematic-skill | github.com/Moh4696/cinematic-skill | user | 1k | 2026-11-09 | MIT | Prompt/skill text for cinematic shots | ⏳ allowed **after** reading every file (it is instructions for an agent: check for hidden commands) |
 
 Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
@@ -79,6 +85,7 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | smallnest/notex | 245 stars, young: Open Notebook chosen instead. |
 | run-llama/notebookllama | Needs LlamaCloud (paid service): band rule stay free. |
 | opencode-ai/opencode | Archived: reference only. |
+| ScrapeCreators/social-media-research-skills | ⏸ on hold: every skill needs SCRAPECREATORS_API_KEY, a PAID scraping service for TikTok/Instagram/YouTube data (band rule: paid services need approval; platform terms). Methods (outlier = 3-10x the account's baseline, comment mining) are reused with official APIs instead. |
 | 9j/claude-code-mux | Archived (last push 2025-11): use claude-code-router instead. |
 | youtube-dl / yt-dlp for other people's videos | Downloading others' clips to repost breaks platform terms and copyright. Only the band's own uploads. |
 | Hive blockchain SDKs (dhive, beem, wax), Hive RPC nodes | Not needed: "Hive" on this site is the band's bot team, not the Hive blockchain (decided 25 Nov 2026). |
