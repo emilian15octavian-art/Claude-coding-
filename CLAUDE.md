@@ -48,6 +48,9 @@ honour reduced motion with a gentler version, not by hiding features. Bots: cool
 or reordering = approval).
 
 ## Band rules (non-negotiable)
+**Priority, always:** read EVERYTHING the band sends, in full, before acting: every attachment (PDF pages, all images,
+files, links), not just the first one or the screenshots. Their lyric sheets in `content-lyrics/` are the only
+correct lyrics; captions, transcriptions or older Drive notes are unfinished drafts and are never used instead.
 No Spotify links · no fake engagement or bots posing as fans · no automatic cold e-mails or AI voice calls (drafts
 only) · stay free · don't copy existing games' names/characters/art · user's e-mail and secrets never in output,
 commits or third-party requests · no model identifiers in commits or pushed files · commit trailers as instructed
