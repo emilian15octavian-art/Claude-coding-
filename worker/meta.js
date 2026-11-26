@@ -249,7 +249,7 @@ export const courier = async (env) => {
     x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'failed';
   }
   const reachedSome = (x) => (x.platforms.some((p) => x.results?.[p]?.ok && !x.results[p].scheduled) ? 1 : 0); // a Facebook post only scheduled ahead has not gone out yet
-  const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped) ? 1 : 0); // failed somewhere before
+  const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped && !x.results[p].pre) ? 1 : 0); // failed at posting time before (a failed pre-schedule at queue time is not a retry: 26 Nov, the Killer Maze reel waited behind every newer post)
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
     // a post that already went out somewhere only retries the rest AFTER posts that reached nobody yet (26 Nov: yesterday's
     // reel waiting on Facebook took every wake-up and today's reel never went out); fresh posts go in schedule order

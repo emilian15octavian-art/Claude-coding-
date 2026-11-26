@@ -430,9 +430,13 @@ await t('studio', async () => {
     const info = await res.json();
     ok(info.meta?.connected && info.meta.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
     const soon = new Date(Date.now() + 864e5).toISOString();
-    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/bd316-32.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
     const item = (await res.json()).item;
     ok(item?.results?.facebook?.scheduled === true, 'Facebook is not scheduled natively at the exact time');
+    const vres = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'A video reel for later', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
+    const vitem = (await vres.json()).item;
+    ok(vitem && !vitem.results?.facebook, 'A video was pre-scheduled natively on Facebook (the Page token has no video rights; Composio posts videos at posting time)');
+    await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.id !== vitem?.id)));
     res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'No media', platforms: ['instagram'], when: soon } }), admin);
     ok(res.status === 400, 'An Instagram post without media is accepted');
     // 📁 a reel from the band's Google Drive: stored by file id (no public link), never pre-scheduled on Facebook
@@ -485,6 +489,18 @@ await t('studio', async () => {
       await courier(e4);
       const st = Object.fromEntries((await e4.WALL.get('studio', 'json')).map((x) => [x.id, x.status]));
       ok(st.old === 'published' && st.fresh === 'published' && st.retry === 'queued', `Old retries still block fresh posts (${JSON.stringify(st)})`);
+    }
+    // 26 Nov 2026 (2): a video whose Facebook PRE-schedule failed at queue time must not wait behind newer posts
+    {
+      const e6 = env(); e6.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e6.BSKY_APP_PASSWORD = 'app-pass';
+      const t0 = new Date(Date.now() - 3 * 36e5).toISOString(), t1 = new Date(Date.now() - 36e5).toISOString();
+      await e6.WALL.put('studio', JSON.stringify([
+        { id: 'newer', text: 'A newer fresh post that is due later in the day', platforms: ['bluesky'], when: t1, status: 'queued', results: {} },
+        { id: 'hook', text: 'The hook reel queued earlier whose pre-schedule failed', platforms: ['bluesky'], when: t0, status: 'queued', results: { facebook: { ok: false, error: '(#100) No permission to publish the video', tries: 1 } } },
+      ]));
+      await courier(e6);
+      const s6 = Object.fromEntries((await e6.WALL.get('studio', 'json')).map((x) => [x.id, x.results?.bluesky?.ok ? 'sent' : 'waiting']));
+      ok(s6.hook === 'sent' && s6.newer === 'waiting', `A failed Facebook pre-schedule pushed a due post behind a newer one (${JSON.stringify(s6)})`);
     }
     // 26 Nov 2026: yesterday's reel (out on 3 platforms, never tried on one) took today's wake-up from today's reel
     {
