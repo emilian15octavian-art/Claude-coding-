@@ -1,5 +1,9 @@
 {
   "fallbackModel": ["sonnet", "haiku"],
+  "permissions": {
+    "allow": ["Bash", "Read", "Edit", "Write", "Glob", "Grep", "WebFetch", "WebSearch", "Agent", "Skill", "mcp__Composio", "mcp__Google_Drive", "mcp__claude-code-remote"],
+    "deny": ["Read(**/.env)", "Read(**/.env.local)", "Read(**/.env.production)", "Edit(**/.env)", "Bash(git push --force*)", "Bash(git push -f*)", "Bash(rm -rf /*)", "Bash(git reset --hard*)"]
+  },
   "hooks": {
     "PreToolUse": [
       {
