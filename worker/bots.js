@@ -1748,7 +1748,9 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
   const now = Date.now();
   const restHours = (name, base, ext) => {
     const r = results[name];
-    if (!r || name === 'growth') return base; // the Growth bot scores every day (a calm back-off would skip days)
+    // daily bots never back off when calm: the Growth bot scores every day, and the Promoter plans each day's posts
+    // (27 Nov: a calm back-off doubled the Promoter to 48 h, so every other day had no posts at all, TikTok included)
+    if (!r || name === 'growth' || name === 'promoter') return base;
     if (r.ok === false && !ext) return Math.max(8, Math.round(base / 3));
     if ((r.calm ?? 0) >= 3) return Math.min(base * 2, base + 168);
     return base;
