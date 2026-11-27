@@ -30,6 +30,8 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 - Next: Lab on real phones (4K memory, HEIC not accepted), Omega review of Growth bot (round 4 was cut off), native review of translations, Bulgarian public-domain Bible.
 
 ## Lessons
+- 27 Nov: Dom Lab failed 10 shifts because its questions all share one spam-guard key ('local', no CF-Connecting-IP) and got 429s; now waits and retries (askDom, regression test in check:worker). Internal calls to rate-limited routes must pace or retry.
+- 26-27 Nov: the full check failed 3 times on things a 30 s single check catches (build type error, spelling, HTML). After content/markup edits run `npm run build` + check:spelling + check:html before the 8-min full run.
 - Read EVERY attachment the band sends (missed the Killer Maze PDF once).
 - FIXED 26 Nov: cooldown hook fired on "may be rate-limited" next to a 403; guard matched installs inside heredoc prose (tests: .claude/hooks/test-hooks.mjs).
 - A partly-posted retry must never outrank a fresh post (Courier ordering, regression test in check:worker).

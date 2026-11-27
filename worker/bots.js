@@ -110,17 +110,29 @@ const DOM_BATTERY = [
   { lang: 'it', q: 'Siete su Spotify?', want: 'nospotify' },
   { lang: 'ru', q: 'Где посмотреть ваши клипы?', want: 'link' },
 ];
+// Ask Mr. D.O.M. like a fan would. His spam guard allows one question per 3 s per visitor, and every test question
+// comes from the same worker, so a 429 ("Easy, tiger") means "too fast", not a bad answer: wait and ask again.
+export const askDom = async (domChat, origin, lang, q, wait = 3200) => {
+  for (let i = 0; i < 3; i++) {
+    const r = await domChat(new Request(`${origin}/api/dom`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }) }));
+    if (r.status !== 429) return r.json();
+    await new Promise((ok) => setTimeout(ok, wait));
+  }
+  return { reply: '', limited: true };
+};
+
 const domLab = async (env, domChat, origin) => {
   if (!domChat) return { ok: true, summary: 'Skipped (no Mr. D.O.M.)' };
   const day = Math.floor(Date.now() / 864e5);
   // Mix fixed questions with up to 2 real ones fans recently asked, so testing follows real demand
   const asked = ((await env.WALL.get('dom-unknown', 'json')) ?? []).slice(0, 2).map((x) => ({ lang: x.lang || 'en', q: x.q, want: 'any' }));
   const picks = [0, 1, 2, 3].map((i) => DOM_BATTERY[(day * 4 + i) % DOM_BATTERY.length]).concat(asked);
-  let good = 0; const notes = [];
+  let good = 0, skipped = 0; const notes = [];
   for (const { lang, q, want } of picks) {
     try {
-      const r = await domChat(new Request(`${origin}/api/dom`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }) }));
-      const reply = String((await r.json()).reply ?? '');
+      const d = await askDom(domChat, origin, lang, q);
+      if (d.limited) { skipped++; continue; }
+      const reply = String(d.reply ?? '');
       const words = reply.split(/\s+/).filter(Boolean).length;
       const problems = [];
       if (!reply) problems.push('no answer');
@@ -135,10 +147,12 @@ const domLab = async (env, domChat, origin) => {
       if (!problems.length) good++; else notes.push(`${lang} "${q.slice(0, 30)}": ${problems.join(', ')}`);
     } catch { notes.push(`${lang}: error`); }
   }
-  const score = Math.round((good / picks.length) * 100);
+  const scored = picks.length - skipped;
+  if (!scored) return { ok: true, summary: 'Mr. D.O.M. test skipped: his spam guard stayed busy' };
+  const score = Math.round((good / scored) * 100);
   // Keep a short rolling history of the daily score (trend on the admin page)
   const hist = ((await env.WALL.get('dom-quality', 'json')) ?? []);
-  hist.unshift({ date: new Date().toISOString(), score, tested: picks.length });
+  hist.unshift({ date: new Date().toISOString(), score, tested: scored });
   await env.WALL.put('dom-quality', JSON.stringify(hist.slice(0, 30)));
   // Self-improvement: if the score dips, file ONE safe hive job to sharpen a weak area (drafts only, band approves)
   if (score < 85 && notes.length) {
@@ -150,7 +164,7 @@ const domLab = async (env, domChat, origin) => {
     }
   }
   const avg = hist.length ? Math.round(hist.reduce((a, b) => a + b.score, 0) / hist.length) : score;
-  return { ok: score >= 85, summary: `Mr. D.O.M. quality ${score}% today (${good}/${picks.length} clean, ${avg}% avg)${notes.length ? ` · improving: ${notes[0]}` : ' · on standard'}` };
+  return { ok: score >= 85, summary: `Mr. D.O.M. quality ${score}% today (${good}/${scored} clean, ${avg}% avg)${notes.length ? ` · improving: ${notes[0]}` : ' · on standard'}` };
 };
 
 const examiner = async (domChat, origin) => {
@@ -160,8 +174,7 @@ const examiner = async (domChat, origin) => {
   const fails = [];
   for (const { lang, q } of picks) {
     try {
-      const r = await domChat(new Request(`${origin}/api/dom`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, messages: [{ role: 'user', content: q }] }) }));
-      const d = await r.json();
+      const d = await askDom(domChat, origin, lang, q);
       const reply = String(d.reply ?? '');
       if (!reply) fails.push(`${lang}: no answer`);
       else if (/open\.spotify\.com/i.test(reply)) fails.push(`${lang}: gave a Spotify link`);

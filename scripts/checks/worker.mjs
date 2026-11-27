@@ -216,6 +216,17 @@ await t('dom lab', async () => {
   const q = await e.WALL.get('dom-quality', 'json');
   ok(Array.isArray(q) && typeof q[0]?.score === 'number', 'The Dom Lab does not record a daily quality score');
   if (q[0].score < 85) ok(((await e.WALL.get('hive-tasks', 'json')) ?? []).some((x) => x.by === 'domLab'), 'A weak Mr. D.O.M. score did not file an improvement job');
+  // Regression (27 Nov): the Dom Lab asks several questions in a row from one worker; Mr. D.O.M.'s spam guard answered
+  // the later ones with a 429 "Easy, tiger" (no link) and the lab scored that as a bad answer for 10 shifts.
+  {
+    const { askDom } = await import(path.join(root, 'worker/bots.js'));
+    let calls = 0;
+    const stub = async () => (++calls === 1 ? new Response(JSON.stringify({ reply: 'Easy, tiger!' }), { status: 429 }) : new Response(JSON.stringify({ reply: 'Listen here 👉 /de/musik/' })));
+    const d = await askDom(stub, 'https://x.test', 'de', 'Wo kann ich euch hören?', 1);
+    ok(calls === 2 && /\/de\/musik\//.test(d.reply), 'The Dom Lab scores a spam-guard 429 as an answer instead of waiting and asking again');
+    const busy = await askDom(async () => new Response('{}', { status: 429 }), 'https://x.test', 'en', 'q', 1);
+    ok(busy.limited === true, 'The Dom Lab does not mark a still-busy spam guard as not scored');
+  }
 });
 
 await t('purifier', async () => {
