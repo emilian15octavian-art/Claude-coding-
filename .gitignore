@@ -18,3 +18,4 @@ video/*/out/
 .claude/runtime/
 .claude/settings.local.json
 graphify-out/
+.claude/worktrees/
