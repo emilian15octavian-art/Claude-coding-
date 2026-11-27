@@ -508,9 +508,18 @@ export const fans = async (request, env, pathname) => {
     if (pathname === '/api/fans/admin/knowledge') {
       let kb = (await env.WALL.get('kb', 'json')) ?? [];
       if (body.remove) { kb = kb.filter((x) => x.id !== body.remove); await env.WALL.delete(`kbtext:${body.remove}`); }
-      if (typeof body.text === 'string' && body.text.trim().length > 200) {
+      // 🔗 Link only: no transcript (or a short one) + an https link → read that one public page (worker/linkreader.js)
+      let fromLink = null; let link = null;
+      const pasted = typeof body.text === 'string' ? body.text.trim() : '';
+      const src = String(body.source || '').trim();
+      if (pasted.length <= 200 && src) {
+        const { readLink } = await import('./linkreader.js');
+        const got = await readLink(src);
+        if (got.ok) fromLink = got; else link = { ok: false, error: got.error };
+      } else if (pasted && pasted.length <= 200) link = { ok: false, error: 'Paste the whole transcript (over 200 characters) or give a link to a public article.' };
+      if (pasted.length > 200 || fromLink) {
         const kid = `${Date.now().toString(36)}k`;
-        const text = body.text.trim().slice(0, 200000);
+        const text = (fromLink ? fromLink.text : pasted).slice(0, 200000);
         await env.WALL.put(`kbtext:${kid}`, text);
         let insights = [];
         if (env.AI) {
@@ -518,19 +527,20 @@ export const fans = async (request, env, pathname) => {
             const sample = text.length > 12000 ? `${text.slice(0, 6000)}\n…\n${text.slice(-6000)}` : text;
             const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
               messages: [
-                { role: 'system', content: 'From this video transcript, extract the 5 most useful, concrete techniques for writing hooks, captions or short-form video that grows an audience (for an independent metal band). One per line, max 25 words each, no numbering, no fluff, no invented facts.' },
+                { role: 'system', content: 'From this transcript or article, extract the 5 most useful, concrete techniques for writing hooks, captions or short-form video that grows an audience (for an independent metal band). One per line, max 25 words each, no numbering, no fluff, no invented facts.' },
                 { role: 'user', content: sample },
               ], max_tokens: 400, temperature: 0.3,
             });
             insights = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter((l) => l.length > 15).slice(0, 5);
           } catch { insights = []; }
         }
-        kb.unshift({ id: kid, title: String(body.title || 'Transcript').slice(0, 120), source: String(body.source || '').slice(0, 300), chars: text.length, date: new Date().toISOString(), insights });
+        kb.unshift({ id: kid, title: String(body.title || fromLink?.title || (fromLink ? fromLink.host : 'Transcript')).slice(0, 120), source: (fromLink ? fromLink.url : src).slice(0, 300), chars: text.length, date: new Date().toISOString(), insights, ...(fromLink ? { via: 'link' } : {}) });
+        if (fromLink) link = { ok: true, host: fromLink.host, chars: text.length, insights: insights.length };
         const all = [...new Set(kb.flatMap((x) => x.insights || []))].slice(0, 30);
         await env.WALL.put('kb-insights', JSON.stringify(all));
       }
       await env.WALL.put('kb', JSON.stringify(kb.slice(0, 100)));
-      return json({ kb, insights: (await env.WALL.get('kb-insights', 'json')) ?? [] });
+      return json({ kb, insights: (await env.WALL.get('kb-insights', 'json')) ?? [], ...(link ? { link } : {}) });
     }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {

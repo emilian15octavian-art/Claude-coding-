@@ -580,6 +580,7 @@
   $('hr-revert').addEventListener('click', async () => { if (confirm('Go back to the previous version of the Hook Rule?')) { await loadHookRule({ revert: true }); $('hr-msg').textContent = 'Reverted ✅'; } });
   const loadKb = async (body = {}) => {
     const d = await (await api('/api/fans/admin/knowledge', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
+    if (d.link) $('kb-msg').textContent = d.link.ok ? `Learned ${d.link.insights} insight${d.link.insights === 1 ? '' : 's'} from ${d.link.host} ✅ (${Math.round(d.link.chars / 1000)}k characters read)` : `Not learned: ${d.link.error}`;
     const box = $('kb-list');
     box.replaceChildren();
     if (d.insights?.length) { box.append(el('b', '✨ What the hive learned (used in every post):')); const ul = el('ul'); d.insights.slice(0, 10).forEach((x) => ul.append(el('li', x))); box.append(ul); }
@@ -589,11 +590,16 @@
       const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadKb({ remove: k.id }));
       row.append(del); box.append(row);
     }
+    return d;
   };
   $('kb-add').addEventListener('click', async () => {
-    $('kb-msg').textContent = 'Reading and learning… (up to a minute)';
-    await loadKb({ title: $('kb-title').value, source: $('kb-src').value, text: $('kb-text').value });
-    $('kb-msg').textContent = 'Learned ✅ The insights now guide every post.';
+    const text = $('kb-text').value.trim(); const source = $('kb-src').value.trim();
+    if (text.length <= 200 && !source) { $('kb-msg').textContent = 'Paste the whole transcript (over 200 characters) or give a link to a public article.'; return; }
+    $('kb-add').disabled = true;
+    $('kb-msg').textContent = text.length > 200 ? 'Reading and learning… (up to a minute)' : 'Reading the page and learning… (up to a minute)';
+    const d = await loadKb({ title: $('kb-title').value, source, text }).finally(() => { $('kb-add').disabled = false; });
+    if (d?.link && !d.link.ok) return; // the reason stays on screen; the fields stay filled so the band can paste the text
+    if (!d?.link) $('kb-msg').textContent = 'Learned ✅ The insights now guide every post.';
     $('kb-text').value = ''; $('kb-title').value = ''; $('kb-src').value = '';
   });
 

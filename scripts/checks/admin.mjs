@@ -77,6 +77,14 @@ try {
   // 🔑 key box: an empty key is refused with a message (and nothing crashes)
   await page.selectOption('#key-plat', 'groq'); await page.fill('#key-val', ''); await page.click('#key-save');
   await page.waitForFunction(() => document.getElementById('key-msg').textContent.startsWith('❌'), null, { timeout: 10000 }).catch(() => r.error('Saving an empty key shows no error', 'Check the key box handler.'));
+  // 🧠 Knowledge: a link alone is accepted (no transcript); a YouTube link is refused with the transcript hint, the
+  // fields stay filled; the add button is a real touch target
+  await page.fill('#kb-text', ''); await page.fill('#kb-src', 'https://www.youtube.com/watch?v=abc'); await page.click('#kb-add');
+  await page.waitForFunction(() => /^Not learned: .*tactiq/.test(document.getElementById('kb-msg').textContent), null, { timeout: 10000 }).catch(() => r.error('A link-only YouTube entry in 🧠 Knowledge gives no "paste the transcript" reason', 'Check the kb-add handler in admin.js and readLink in worker/linkreader.js.'));
+  if ((await page.inputValue('#kb-src')) !== 'https://www.youtube.com/watch?v=abc') r.error('A refused 🧠 Knowledge link is wiped from the field', 'Keep the fields filled when d.link.ok is false.');
+  if (((await page.locator('#kb-add').boundingBox())?.height ?? 0) < 44) r.error('The 🧠 Learn button is smaller than 44 px', 'Keep it a .ghost button (min-block-size: 44px).');
+  await page.fill('#kb-src', ''); await page.click('#kb-add');
+  await page.waitForFunction(() => /over 200 characters/.test(document.getElementById('kb-msg').textContent), null, { timeout: 5000 }).catch(() => r.error('An empty 🧠 Knowledge entry gives no hint', 'Check the kb-add handler in admin.js.'));
   await settle();
 
   await page.reload(); await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => r.error('“Remember” does not log in again after a reload', 'Check the localStorage login in admin.js.'));

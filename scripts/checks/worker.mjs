@@ -596,13 +596,14 @@ await t('studio', async () => {
       {
         const { growth, dayStats, repeats } = await import(path.join(root, 'worker/growth.js'));
         const gNow = Date.parse('2026-11-26T20:00:00Z');
-        const st = dayStats({ courier: { ok: false, date: '2026-11-26T16:37:00Z' }, promoter: { ok: true }, scout: { ok: false, date: '2026-11-20T02:37:00Z' } }, { patients: [{ name: 'courier' }] }, [
+        const st = dayStats({ courier: { ok: false, date: '2026-11-26T16:37:00Z' }, promoter: { ok: true }, scout: { ok: false, date: '2026-11-20T02:37:00Z' } }, { patients: [{ bot: 'courier', kind: 'quality', summary: 'long text' }] }, [
           { status: 'held', when: '2026-11-29T16:30:00Z', held: { at: '2026-11-20T10:00:00Z' }, results: {} },
           { status: 'queued', when: '2026-11-28T16:30:00Z', results: {} },
           { status: 'published', when: '2026-11-26T11:37:00Z', results: { instagram: { ok: true } } },
           { status: 'held', when: '2026-11-26T16:30:00Z', held: { at: '2026-11-26T16:37:00Z' }, fixed: { at: '2026-11-26T16:37:00Z' }, results: { facebook: { ok: false, error: 'limit', at: '2026-11-26T16:37:00Z' } } },
           { status: 'published', when: '2026-11-20T11:37:00Z', results: {} },
         ], gNow);
+        ok(st.patients.join() === 'courier', `The Growth bot stores whole Healer patients instead of bot names (${JSON.stringify(st.patients)})`);
         ok(st.posts.published === 1 && st.posts.held === 1 && st.posts.repaired === 1 && st.failing.join() === 'courier' && st.platformFails.facebook === 1, `The Growth bot scores the day wrong (${JSON.stringify(st)})`);
         const day = (d, f) => ({ date: d, failing: f, posts: { held: 1 }, platformFails: { facebook: 1 } });
         const rp = repeats([day('2026-11-24', ['courier']), day('2026-11-25', ['courier', 'learner']), day('2026-11-26', ['courier'])]).map((r) => r.key).sort();
@@ -620,7 +621,10 @@ await t('studio', async () => {
         ok(desk.length === 3 && desk.every((j) => /root cause/.test(j.text)), `The Growth bot does not file each repeat problem exactly once on the Claude desk (${desk.length})`);
         const { deskReply } = await import(path.join(root, 'worker/desk.js'));
         for (const j of desk) await deskReply(eg, j.id, 'fixed at the root, check added');
-        const g3 = await growth(eg, gNow + 864e5 * 2);
+        await eg.WALL.put('bots', JSON.stringify({ results: { courier: { ok: false, date: new Date(gNow + 864e5 - 36e5).toISOString() } } }));
+        await eg.WALL.put('studio', JSON.stringify([{ status: 'held', when: new Date(gNow + 864e5 - 36e5).toISOString(), held: { at: new Date(gNow + 864e5 - 36e5).toISOString() }, results: { facebook: { ok: false, at: new Date(gNow + 864e5 - 36e5).toISOString() } } }]));
+        const g3 = await growth(eg, gNow + 864e5);
+        ok(repeats(await eg.WALL.get('growth', 'json')).length > 0, 'Test setup: the 7-day refile guard is not exercised (no repeat found)');
         const desk2 = (await (await import(path.join(root, 'worker/desk.js'))).deskList(eg)).filter((j) => j.by === 'growth');
         ok(desk2.length === 3 && (await eg.WALL.get('growth', 'json')).at(-1).filed.length === 0 && g3.ok, `The Growth bot refiles a problem within 7 days of the band answering it (${desk2.length} cards)`);
       }
@@ -717,6 +721,78 @@ await t('hook rule and knowledge', async () => {
   ok((await res.json()).rule.startsWith('1. One idea, plain everyday words'), 'Hook rule revert does not restore the previous version');
   const { playbook } = await import(path.join(root, 'worker/fans.js'));
   ok((await playbook(e)).includes('ABSOLUTE HOOK RULE'), 'Writer bots do not receive the Absolute Hook Rule');
+});
+
+await t('knowledge from a link only', async () => {
+  const e = env();
+  const article = `<html><head><title>How to write hooks &amp; captions</title><script>var tracker = "NOPE-SCRIPT";</script><style>.x{color:red}</style></head><body><nav>Home | NOPE-NAV</nav><main><article><h1>Hooks that work</h1><p>${'Open with one surprising, concrete idea that a viewer understands in two seconds. '.repeat(6)}</p><p>Tom &amp; Jerry&#39;s rule &#8212; close the loop.</p></article></main><footer>NOPE-FOOTER</footer></body></html>`;
+  const seen = []; const rf = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); seen.push({ u, ua: new Headers(o.headers).get('user-agent') || '', redirect: o.redirect });
+    if (u === 'https://blog.example.org/robots.txt') return new Response('User-agent: *\nDisallow: /private/\nAllow: /private/ok\n', { headers: { 'content-type': 'text/plain' } });
+    if (u === 'https://blog.example.org/hooks') return new Response(article, { headers: { 'content-type': 'text/html; charset=utf-8' } });
+    if (u === 'https://blog.example.org/old') return new Response('', { status: 301, headers: { location: '/hooks' } });
+    if (u === 'https://blog.example.org/to-local') return new Response('', { status: 302, headers: { location: 'https://192.168.1.1/admin' } });
+    if (u === 'https://blog.example.org/loop') return new Response('', { status: 302, headers: { location: '/loop' } });
+    if (u === 'https://blog.example.org/huge') return new Response('x', { headers: { 'content-type': 'text/html', 'content-length': String(3 * 1024 * 1024) } });
+    if (u === 'https://blog.example.org/stream') return new Response(new ReadableStream({ start(c) { const chunk = new Uint8Array(512 * 1024).fill(97); for (let i = 0; i < 5; i++) c.enqueue(chunk); c.close(); } }), { headers: { 'content-type': 'text/plain' } });
+    if (u === 'https://blog.example.org/file.pdf') return new Response('%PDF-1.7', { headers: { 'content-type': 'application/pdf' } });
+    if (u === 'https://blog.example.org/thin') return new Response('<html><body><div id="app"></div></body></html>', { headers: { 'content-type': 'text/html' } });
+    if (u.endsWith('/robots.txt')) return new Response('', { status: 404 });
+    return new Response('unexpected', { status: 599 });
+  };
+  const learn = async (body) => (await F(e, '/api/fans/admin/knowledge', 'POST', JSON.stringify(body), admin)).json();
+  try {
+    let d = await learn({ source: 'https://blog.example.org/hooks' });
+    ok(d.link?.ok === true && d.link.host === 'blog.example.org' && d.link.insights > 0, `A link-only article is not learned: ${JSON.stringify(d.link)}`);
+    ok(d.kb.length === 1 && d.kb[0].title === 'How to write hooks & captions' && d.kb[0].source === 'https://blog.example.org/hooks', 'A learned link does not keep the page title and address');
+    const stored = await e.WALL.get(`kbtext:${d.kb[0].id}`);
+    ok(/Open with one surprising/.test(stored) && /Tom & Jerry's rule — close the loop/.test(stored), 'Article text or its entities are not decoded');
+    ok(!/NOPE-(SCRIPT|NAV|FOOTER)|color:red/.test(stored), 'Scripts, styles, navigation or footers leak into the learned text');
+    ok(seen.some((x) => x.u === 'https://blog.example.org/robots.txt'), 'robots.txt is not checked before reading a page');
+    ok(seen.every((x) => /BleedingDebts316/.test(x.ua) && x.redirect === 'manual'), 'The link reader does not name the site in its User-Agent or follows redirects blindly');
+    d = await learn({ source: 'https://blog.example.org/old' });
+    ok(d.link?.ok === true && d.kb.length === 2, 'A redirect to an article on the same public site is not followed');
+    d = await learn({ title: 'Pasted', text: 'y'.repeat(300), source: 'https://blog.example.org/private/x' });
+    ok(!d.link && d.kb.length === 3 && d.kb[0].title === 'Pasted', 'A pasted transcript with a link no longer learns from the transcript');
+    const n = seen.length;
+    for (const [src, re, why] of [
+      ['https://www.youtube.com/watch?v=abc', /tactiq/, 'YouTube link is scraped instead of asking for the transcript'],
+      ['https://youtu.be/abc', /Paste the transcript/, 'youtu.be link is not refused'],
+      ['https://www.instagram.com/p/abc/', /Paste the transcript/, 'Instagram link is not refused'],
+      ['https://vm.tiktok.com/abc', /Paste the transcript/, 'TikTok link is not refused'],
+      ['https://x.com/band/status/1', /Paste the transcript/, 'X link is not refused'],
+      ['https://10.0.0.5/notes', /private or internal/, 'private IP link is not refused'],
+      ['https://127.0.0.1/', /private or internal/, 'loopback link is not refused'],
+      ['https://[::1]/', /private or internal/, 'IPv6 loopback link is not refused'],
+      ['https://169.254.169.254/latest/meta-data', /private or internal/, 'cloud metadata address is not refused'],
+      ['https://localhost/', /private or internal/, 'localhost is not refused'],
+      ['http://blog.example.org/hooks', /Only https/, 'plain http link is not refused'],
+      ['https://blog.example.org:8443/hooks', /unusual port/, 'unusual port is not refused'],
+    ]) {
+      d = await learn({ source: src });
+      ok(d.link?.ok === false && re.test(d.link.error), `${why}: ${JSON.stringify(d.link)}`);
+    }
+    ok(seen.length === n, 'Refused links (social, private, http) still caused outgoing requests');
+    for (const [src, re, why] of [
+      ['https://blog.example.org/private/notes', /robots/, 'robots.txt Disallow for all agents is not respected'],
+      ['https://blog.example.org/to-local', /private or internal/, 'a redirect to a private address is followed'],
+      ['https://blog.example.org/loop', /more than 3 times/, 'a redirect loop is not stopped after 3 redirects'],
+      ['https://blog.example.org/huge', /larger than 2 MB/, 'a page announced over 2 MB is not refused'],
+      ['https://blog.example.org/stream', /larger than 2 MB/, 'a page streaming over 2 MB is not cut off'],
+      ['https://blog.example.org/file.pdf', /not a web page/, 'a non-HTML link is not refused'],
+      ['https://blog.example.org/thin', /too little readable text/, 'a page with almost no text is learned'],
+    ]) {
+      d = await learn({ source: src });
+      ok(d.link?.ok === false && re.test(d.link.error), `${why}: ${JSON.stringify(d.link)}`);
+    }
+    ok(seen.filter((x) => x.u.includes('/loop')).length === 4, 'The redirect limit is not exactly 3 hops');
+    ok(d.kb.length === 3, 'A refused link still adds an entry to the knowledge base');
+    d = await learn({ text: 'too short' });
+    ok(d.link?.ok === false && /over 200 characters/.test(d.link.error), 'A short transcript without a link gives no reason');
+    const { robotsAllows } = await import(path.join(root, 'worker/linkreader.js'));
+    ok(robotsAllows('User-agent: *\nDisallow: /private/\nAllow: /private/ok', '/private/ok') && !robotsAllows('User-agent: *\nDisallow: /', '/a') && robotsAllows('User-agent: Googlebot\nDisallow: /', '/a') && robotsAllows('User-agent: *\nDisallow:', '/a'), 'robots.txt rules are read wrongly');
+  } finally { globalThis.fetch = rf; }
 });
 
 await t('AI switchboard', async () => {

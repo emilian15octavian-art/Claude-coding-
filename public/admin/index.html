@@ -371,12 +371,12 @@
       <p id="hr-msg" role="status"></p>
     </div>
 
-    <h2>🧠 Knowledge (transcripts the hive learns from)</h2>
+    <h2>🧠 Knowledge (transcripts and links the hive learns from)</h2>
     <div class="post">
-      <p class="small muted">Get a YouTube transcript for free at <a href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">tactiq.io/tools/youtube-transcript</a> (paste the link, copy the text), or on YouTube: description → Show transcript. Paste it here: the hive extracts the techniques and uses them in everything it writes.</p>
+      <p class="small muted">Get a YouTube transcript for free at <a href="https://tactiq.io/tools/youtube-transcript" target="_blank" rel="noopener">tactiq.io/tools/youtube-transcript</a> (paste the link, copy the text), or on YouTube: description → Show transcript. Paste it here: the hive extracts the techniques and uses them in everything it writes. For a public article or blog post, the link alone is enough: the site reads that one page (YouTube, Instagram, TikTok, Facebook and X links still need the pasted transcript).</p>
       <label for="kb-title">Title</label><input id="kb-title" type="text" maxlength="120" placeholder="e.g. Hormozi: how to write hooks">
-      <label for="kb-src">Link (optional)</label><input id="kb-src" type="url" placeholder="https://www.youtube.com/watch?v=…">
-      <label for="kb-text">Transcript</label><textarea id="kb-text" rows="6" placeholder="Paste the whole transcript here (even very long ones)"></textarea>
+      <label for="kb-src">Link (an article alone is enough)</label><input id="kb-src" type="url" inputmode="url" placeholder="https://example.com/how-to-write-hooks">
+      <label for="kb-text">Transcript (optional when you give an article link)</label><textarea id="kb-text" rows="6" placeholder="Paste the whole transcript here (even very long ones)"></textarea>
       <button id="kb-add" type="button" class="ghost">🧠 Learn from this</button>
       <p id="kb-msg" role="status"></p>
       <div id="kb-list"></div>
