@@ -10,6 +10,13 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { reportDir, root } from '../checks/lib.mjs';
 
+// Behind an HTTPS proxy (cloud sessions), Node's built-in fetch ignores HTTPS_PROXY and every request fails with
+// "fetch failed". Route fetch through the proxy here, and let the child checks do the same. No proxy: nothing changes.
+if (process.env.HTTPS_PROXY || process.env.https_proxy) {
+  process.env.NODE_USE_ENV_PROXY = '1';
+  try { const { EnvHttpProxyAgent, setGlobalDispatcher } = await import('undici'); setGlobalDispatcher(new EnvHttpProxyAgent()); } catch { /* older setup: checks report the failure */ }
+}
+
 const lines = ['# Maintenance round', '', `Run: ${new Date().toISOString()}`, ''];
 let failed = false;
 const sh = (cmd, args) => spawnSync(cmd, args, { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' });
@@ -47,7 +54,7 @@ if (process.env.SMOKE !== '0') {
     try {
       const res = await fetch(site + r, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'BD316-maintenance (+https://claude-coding.bleedingdebts316.workers.dev)' } });
       const body = await res.text();
-      const okBody = r.endsWith('.json') ? (() => { try { JSON.parse(body); return true; } catch { return false; } })() : /<title>[^<]+<\/title>/i.test(body);
+      const okBody = r.endsWith('.json') ? (() => { try { JSON.parse(body); return true; } catch { return false; } })() : /<title[^>]*>[^<]+<\/title>/i.test(body);
       const good = res.ok && okBody;
       if (!good) failed = true;
       lines.push(`${good ? '✅' : '❌'} ${r}: ${res.status}${okBody ? '' : ' (unexpected content)'}`);

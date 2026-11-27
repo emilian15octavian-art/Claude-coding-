@@ -356,7 +356,7 @@ const seoAuditor = async (asset, health) => {
   const robots = await (await asset('/robots.txt')).text();
   if (!/Sitemap:/i.test(robots)) fails.push('robots.txt has no Sitemap line');
   const home = await (await asset('/en/')).text();
-  for (const [name, re] of [['title', /<title>[^<]{10,70}<\/title>/], ['description', /name="description" content="[^"]{50,170}"/], ['og:image', /property="og:image"/], ['canonical', /rel="canonical"/], ['hreflang', /hreflang="x-default"/], ['JSON-LD', /application\/ld\+json/]]) if (!re.test(home)) fails.push(`home page ${name}`);
+  for (const [name, re] of [['title', /<title[^>]*>[^<]{10,70}<\/title>/], ['description', /name="description" content="[^"]{50,170}"/], ['og:image', /property="og:image"/], ['canonical', /rel="canonical"/], ['hreflang', /hreflang="x-default"/], ['JSON-LD', /application\/ld\+json/]]) if (!re.test(home)) fails.push(`home page ${name}`);
   return { ok: !fails.length, summary: fails.length ? `SEO: check ${fails.join(', ')}` : `SEO OK: ${urls} pages in the sitemap, titles, descriptions, social images, hreflang, structured data` };
 };
 
