@@ -208,6 +208,15 @@ await t('bot team', async () => {
   r.note(`Bot shift: ${Object.keys(out.results).length}/${TEAM.length} bots ran, ${out.spent}/${BUDGET} requests.`);
 });
 
+// Regression (27 Nov): after 3 calm runs the back-off doubled the Promoter to 48 h, so every other day had no posts.
+await t('promoter runs daily', async () => {
+  const e = env();
+  const day = new Date(Date.now() - 25 * 36e5).toISOString(), fresh = new Date().toISOString();
+  await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.map(([n]) => [n, n === 'promoter' ? { date: day, ok: true, calm: 5, summary: 'x' } : { date: fresh, ok: true, summary: 'x' }])) }));
+  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', {});
+  ok(out.results.promoter && out.results.promoter.date !== day, 'The Promoter skipped a day after calm runs (back-off doubled its 24 h rest), so a whole day gets no posts');
+});
+
 await t('dom lab', async () => {
   const e = env();
   await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'domLab').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
