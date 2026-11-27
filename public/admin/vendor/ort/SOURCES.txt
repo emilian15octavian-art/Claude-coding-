@@ -1,0 +1,20 @@
+Self-hosted AI hi-res for the admin Photo & Video Lab (public/admin/sr-worker.js). Audited in SECURITY_AUDIT.md,
+row "onnxruntime-web 1.31.1" (27 Nov 2026). Do not replace these files without a new audit row; the security check
+compares every file with the sha256 below (scripts/checks/security.mjs).
+
+onnxruntime-web 1.31.1 (npm tarball, dist/), MIT, Copyright (c) Microsoft Corporation
+  ort.wasm.min.mjs                 c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234
+  ort-wasm-simd-threaded.mjs       30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3
+  ort-wasm-simd-threaded.wasm.gz   gzip -9 -n of ort-wasm-simd-threaded.wasm
+                                   4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d (unzipped)
+  LICENSE-onnxruntime.txt, ThirdPartyNotices-onnxruntime.txt: from the onnxruntime 1.31.1 PyPI wheel
+  (onnxruntime-1.31.1-cp312-cp312-manylinux_2_28_x86_64.whl, sha256 1f3dea47f2f0e5117c2404cea7d21fd253ae7836a3bf167a501cdfbb2600d536),
+  the npm package ships neither file.
+
+Real-ESRGAN General x4v3 (realesr-general-x4v3), BSD-3-Clause, Copyright (c) 2021, Xintao Wang
+ONNX export by Qualcomm AI Hub: real_esrgan_general_x4v3-onnx-float.zip
+  (sha256 4f3619c89eb0727ff9170b977578d160fa4d696680a0cac4c7f870b52973033b)
+  real_esrgan_general_x4v3.onnx    ca44c913c9669c5e656d25bc900da6856e828b98422c17f31ddec69d99b331a0
+  real_esrgan_general_x4v3.data    512d0ec9940c2e9d85d27f2952f12a0b77b7841dc22df4ce9f3ea458bc98f37f
+  input "image" 1x3x128x128 RGB 0..1 -> "upscaled_image" 1x3x512x512
+  LICENSE-Real-ESRGAN.txt: github.com/xinntao/Real-ESRGAN/blob/master/LICENSE

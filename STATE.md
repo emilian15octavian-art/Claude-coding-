@@ -16,6 +16,9 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 - Fixer bot (repairs broken bot posts, keeps schedule): LIVE (2f960b0).
 - Courier ordering fix (partly-posted retries no longer take the wake-up): a747146, full check running, deploy needs OK.
 - graphify, rtk, claude-code-router stack, Replica skills: installed/audited (SECURITY_AUDIT.md).
+- Photo Lab ✨ Hi-res (AI) (27 Nov, workspace only, not committed): Real-ESRGAN x4v3 on onnxruntime-web 1.31.1 (WASM),
+  self-hosted in `public/admin/vendor/ort/`, worker `public/admin/sr-worker.js`, /admin/* CSP + 'wasm-unsafe-eval';
+  hash check in check:security, real-browser AI test in check:admin. Next: optional WebGPU build (asyncify .wasm.gz 7.1 MB).
 
 ## Next actions
 1. After the 16:37 UTC wake-up: confirm reel 1 posted (Courier fix a747146 live), then Killer Maze hook + evening posts.

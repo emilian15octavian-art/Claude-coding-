@@ -129,7 +129,7 @@ async function hookReel(browser, problems) {
   try {
     await ctx.route(`${base}/**`, async (route) => {
       const resp = await route.fetch(); const p = new URL(route.request().url()).pathname;
-      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
+      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : p.startsWith('/admin/') ? cspAt('/admin/*') || siteCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
       await route.fulfill({ response: resp, headers: h });
     });
     await ctx.addInitScript((k) => { try { localStorage.setItem('bd316-admin', k); } catch { /* none */ } }, ADMIN_KEY);
@@ -179,6 +179,58 @@ async function hookReel(browser, problems) {
   } finally { await ctx.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
+// ✨ Hi-res (AI) on a generated 64x48 photo: the AI result must be exactly 4x, clearly different from a plain
+// high-quality (bicubic-like) 4x of the same pixels but close to it in colour, and the 2x export must be fitted from it.
+async function labAi(page, width, withStop) {
+  const where = `Photo Lab AI hi-res (${width} px)`;
+  const png = (w, h) => page.evaluate(async ([w2, h2]) => {
+    const c = document.createElement('canvas'); c.width = w2; c.height = h2; const g = c.getContext('2d');
+    g.fillStyle = '#20304a'; g.fillRect(0, 0, w2, h2); g.fillStyle = '#ffd166'; g.font = 'bold 18px sans-serif'; g.fillText('BD316', 4, 22);
+    g.fillStyle = '#e5383b'; for (let x = 0; x < w2; x += 6) g.fillRect(x, 30, 3, Math.max(4, h2 - 34));
+    const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
+  }, [w, h]);
+  const open = async (bytes, name) => { await page.setInputFiles('#lab-file', { name, mimeType: 'image/png', buffer: Buffer.from(bytes) }); await page.waitForSelector('#lab-sr-box:not([hidden])', { timeout: 15000 }); await page.selectOption('#lab-hires', '2x'); await page.selectOption('#lab-format', 'png'); };
+  const settled = () => page.waitForFunction(() => /^(Done|Stopped)/.test(document.getElementById('lab-phase').textContent) || document.getElementById('lab-msg').textContent, null, { timeout: 180000 }).catch(() => {});
+  await page.uncheck('#lab-autodrop');
+  if (withStop) { // Stop in the middle of a 9-tile run: stopped cleanly, no error, nothing kept
+    await open(await png(256, 192), 'stop.png');
+    await page.click('#lab-sr');
+    await page.waitForFunction(() => /tile \d+ of/.test(document.getElementById('lab-phase').textContent), null, { timeout: 120000 }).catch(() => {});
+    await page.click('#lab-stop'); await settled();
+    const ph = await page.textContent('#lab-phase'), m = await page.textContent('#lab-msg'), kept = await page.evaluate(() => !!window.__lab.ai());
+    if (!/^Stopped/.test(ph) || m || kept) r.error(`${where}: Stop did not cancel cleanly (phase "${ph}", message "${m}", result kept: ${kept})`, 'Check the lab-stop handler, stopAi and aiReject in lab.js.');
+    if (await page.isDisabled('#lab-export')) r.error(`${where}: after Stop the export button stays disabled`, 'working(false) must run after a stop.');
+  }
+  const bytes = await png(64, 48);
+  await open(bytes, 'tiny.png');
+  const info = await page.textContent('#lab-sr-info');
+  if (!/about \d+ (s|min)/.test(info)) r.error(`${where}: no time estimate next to the button ("${info}")`, 'Check aiInfo in lab.js.');
+  const t0 = Date.now();
+  await page.click('#lab-sr'); await settled();
+  const err = await page.textContent('#lab-msg');
+  if (err) { r.error(`${where}: ${err}`, 'Open /admin/ with the console, press ✨ Hi-res (AI) and fix the cause (sr-worker.js, /admin/* CSP, vendored files).'); return; }
+  const res = await page.evaluate(async (u) => {
+    const a = window.__lab.ai(); if (!a) return null;
+    const src = await createImageBitmap(new Blob([new Uint8Array(u)], { type: 'image/png' }));
+    const W = a.canvas.width, H = a.canvas.height, b = document.createElement('canvas'); b.width = W; b.height = H;
+    const g = b.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, W, H);
+    const A = a.canvas.getContext('2d').getImageData(0, 0, W, H).data, B = g.getImageData(0, 0, W, H).data;
+    let diff = 0, ma = 0, mb = 0, n = 0;
+    for (let i = 0; i < A.length; i += 4) for (let k = 0; k < 3; k++) { diff += Math.abs(A[i + k] - B[i + k]); ma += A[i + k]; mb += B[i + k]; n++; }
+    const out = await createImageBitmap(window.__lab.out());
+    return { sw: src.width, sh: src.height, W, H, diff: diff / n, dmean: Math.abs(ma - mb) / n, ms: a.ms, tiles: a.tiles, ow: out.width, oh: out.height, label: document.getElementById('lab-res').textContent };
+  }, bytes);
+  if (!res) { r.error(`${where}: no AI result was kept after ✨ Hi-res (AI)`, 'Check runAi in lab.js.'); return; }
+  r.note(`${where}: ${res.sw}x${res.sh} → ${res.W}x${res.H} in ${res.ms} ms for ${res.tiles} tile(s) incl. engine start (${Date.now() - t0} ms for the whole button); mean |AI − bicubic| ${res.diff.toFixed(2)}/255, colour drift ${res.dmean.toFixed(2)}; export ${res.ow}x${res.oh} "${res.label}".`);
+  if (res.W !== res.sw * 4 || res.H !== res.sh * 4) r.error(`${where}: AI result is ${res.W}x${res.H}, not 4x ${res.sw}x${res.sh}`, 'Check the tiling in sr-worker.js.');
+  if (!(res.diff > 1.5)) r.error(`${where}: the AI result is practically the plain upscale (mean difference ${res.diff.toFixed(2)})`, 'The model did not run: check sr-worker.js.');
+  if (!(res.dmean < 12)) r.error(`${where}: the AI result changed the colours (mean drift ${res.dmean.toFixed(2)})`, 'Check the RGB order and 0..1 range in sr-worker.js.');
+  if (res.ow !== 128 || res.oh !== 96 || !/AI 4x/.test(res.label)) r.error(`${where}: the 2x export is ${res.ow}x${res.oh} ("${res.label}"), expected 128x96 from the AI result`, 'Check fit/exportImage in lab.js.');
+  const small = await page.evaluate(() => [...document.querySelectorAll('#lab-sr-box button')].filter((e) => e.getBoundingClientRect().height < 43.5).length);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (small || wide > 4) r.error(`${where}: layout problem (buttons under 44 px: ${small}, sideways scroll ${wide}px)`, 'Fix .lab-sr in admin.css.');
+}
+
 async function photoLab(browser, problems) {
   const headers = fs.readFileSync(path.join(dist, '_headers'), 'utf8');
   const cspAt = (block) => (new RegExp(`^${block.replace(/[*/]/g, '\\$&')}\\n(?:[ \\t]+.*\\n)*?[ \\t]+Content-Security-Policy: (.+)$`, 'm').exec(headers) || [])[1];
@@ -188,7 +240,7 @@ async function photoLab(browser, problems) {
   try {
     await ctx.route(`${base}/**`, async (route) => {
       const resp = await route.fetch(); const p = new URL(route.request().url()).pathname;
-      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
+      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : p.startsWith('/admin/') ? cspAt('/admin/*') || siteCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
       await route.fulfill({ response: resp, headers: h });
     });
     await ctx.addInitScript((k) => { try { localStorage.setItem('bd316-admin', k); } catch { /* none */ } }, ADMIN_KEY);
@@ -308,6 +360,25 @@ async function photoLab(browser, problems) {
     const webp = await stats(await exportImg());
     if (webp.w < 2048 || webp.type !== 'image/webp') r.error(`Photo Lab: WebP at 2048 px exported ${webp.w}x${webp.h} (${webp.type})`, 'Check imgTarget and exportImage in lab.js.');
     await page.selectOption('#lab-format', 'jpg');
+
+    // B3) ✨ Hi-res (AI): Real-ESRGAN 4x in the worker, under the /admin/* CSP; Stop mid-run; then the same at 1280 px
+    if (!cspAt('/admin/*')) r.error('dist/_headers has no Content-Security-Policy for /admin/*', "The Photo Lab's AI hi-res needs 'wasm-unsafe-eval' there (scripts/postbuild.mjs).");
+    await labAi(page, 390, true);
+    const wideCtx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      await wideCtx.route(`${base}/**`, async (route) => {
+        const resp = await route.fetch(); const p = new URL(route.request().url()).pathname;
+        const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? clipCsp : p.startsWith('/admin/') ? cspAt('/admin/*') || siteCsp : siteCsp; if (csp) h['content-security-policy'] = csp;
+        await route.fulfill({ response: resp, headers: h });
+      });
+      await wideCtx.addInitScript((k) => { try { localStorage.setItem('bd316-admin', k); } catch { /* none */ } }, ADMIN_KEY);
+      const wp = await wideCtx.newPage();
+      wp.on('pageerror', (e) => problems.push(`Photo Lab (1280 px): script error: ${e.message}`));
+      wp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Photo Lab (1280 px): console error: ${m.text().slice(0, 200)}`); });
+      await wp.goto(`${base}/admin/`); await wp.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+      await labAi(wp, 1280, false);
+    } finally { await wideCtx.close(); }
+    await page.selectOption('#lab-format', 'jpg'); await page.check('#lab-autodrop'); // as the video test below expects
 
     // phone layout: no sideways scroll, touch targets of at least 44 px
     const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));

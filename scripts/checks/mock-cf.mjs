@@ -27,7 +27,7 @@ export const makeKV = () => {
     list: async (o = {}) => ({ keys: [...m.keys()].filter((n) => !o.prefix || n.startsWith(o.prefix)).map((name) => ({ name, metadata: meta.get(name) })), list_complete: true }),
   };
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.gz': 'application/gzip' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.gz': 'application/gzip' };
 export const ASSETS = { fetch: async (req) => {
   const p = decodeURIComponent(new URL(req.url).pathname);
   const f = path.join(dist, p.endsWith('/') ? `${p}index.html` : p);

@@ -1,6 +1,8 @@
 // Check 10: security. Dependency audit + the _headers file has the required headers and a valid CSP.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
 import { dist, requireDist, result, root, walk } from './lib.mjs';
 
@@ -34,6 +36,40 @@ else {
   for (const s of ['accelerometer', 'gyroscope', 'magnetometer']) if (!new RegExp(`${s}=\\(self\\)`).test(pp)) r.error(`Permissions-Policy blocks ${s}: the compass on /today/ cannot work`, `Set ${s}=(self) in public/_headers.`);
   for (const s of ['camera', 'microphone', 'payment']) if (!new RegExp(`${s}=\\(\\)`).test(pp)) r.error(`Permissions-Policy should keep ${s} switched off`, `Set ${s}=() in public/_headers.`);
 }
+if (fs.existsSync(hf)) { // /admin/ alone may run WebAssembly (the Photo Lab's AI hi-res); the rest of the site may not
+  const h = fs.readFileSync(hf, 'utf8'), site = h.match(/Content-Security-Policy: (.+)/)?.[1] ?? '';
+  const admin = (/^\/admin\/\*\n(?:[ \t]+.*\n)*?[ \t]+Content-Security-Policy: (.+)$/m.exec(h) || [])[1] ?? '';
+  if (site.includes('wasm-unsafe-eval')) r.error("The site-wide CSP allows 'wasm-unsafe-eval'", 'Only the /admin/* rule (scripts/postbuild.mjs → cspAdmin) may have it.');
+  if (!/script-src[^;]*'wasm-unsafe-eval'/.test(admin)) r.error("The /admin/* CSP is missing or has no 'wasm-unsafe-eval': the Photo Lab's AI hi-res cannot start", 'Keep the /admin/* block in public/_headers and __CSP_ADMIN__ in scripts/postbuild.mjs.');
+  if (admin.includes('__CSP_ADMIN__')) r.error('_headers still contains the __CSP_ADMIN__ placeholder', 'Use `npm run build`.');
+  if (/script-src[^;]*'unsafe-(inline|eval)'/.test(admin)) r.error("The /admin/* CSP allows 'unsafe-inline' or 'unsafe-eval' scripts");
+  for (const d of ["connect-src 'self'", "worker-src 'self'", "default-src 'self'", "frame-ancestors 'none'"]) if (admin && !admin.includes(d)) r.error(`The /admin/* CSP is missing "${d}"`);
+  if (/worker-src[^;]*blob:/.test(admin)) r.error('The /admin/* CSP allows blob: workers', 'The AI worker is a same-origin file; keep worker-src \'self\'.');
+}
+// Vendored AI hi-res files (SECURITY_AUDIT.md row "onnxruntime-web 1.31.1"): byte-for-byte the audited copies
+// (the .wasm.gz is compared after unzipping). Updating them = a new audit row first.
+const VENDOR = {
+  'ort.wasm.min.mjs': 'c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234',
+  'ort-wasm-simd-threaded.mjs': '30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3',
+  'ort-wasm-simd-threaded.wasm.gz': '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d',
+  'real_esrgan_general_x4v3.onnx': 'ca44c913c9669c5e656d25bc900da6856e828b98422c17f31ddec69d99b331a0',
+  'real_esrgan_general_x4v3.data': '512d0ec9940c2e9d85d27f2952f12a0b77b7841dc22df4ce9f3ea458bc98f37f',
+};
+const vdir = path.join(root, 'public/admin/vendor/ort');
+for (const [f, want] of Object.entries(VENDOR)) {
+  const p = path.join(vdir, f);
+  if (!fs.existsSync(p)) { r.error(`public/admin/vendor/ort/${f} is missing`, 'Restore it from the audited npm tarball / model zip (SECURITY_AUDIT.md).'); continue; }
+  let b = fs.readFileSync(p); if (f.endsWith('.gz')) b = zlib.gunzipSync(b);
+  const got = crypto.createHash('sha256').update(b).digest('hex');
+  if (got !== want) r.error(`public/admin/vendor/ort/${f} is not the audited file (sha256 ${got.slice(0, 12)}…, expected ${want.slice(0, 12)}…)`, 'Put back the audited copy, or audit the new version in SECURITY_AUDIT.md first.');
+  if (fs.statSync(p).size > 25 * 1048576) r.error(`public/admin/vendor/ort/${f} is over Cloudflare's 25 MiB per-file limit`);
+  if (fs.existsSync(path.join(dist, 'admin/vendor/ort', f)) && !fs.readFileSync(path.join(dist, 'admin/vendor/ort', f)).equals(fs.readFileSync(p))) r.error(`dist/admin/vendor/ort/${f} differs from public/`, 'Rebuild with `npm run build`.');
+}
+for (const f of ['LICENSE-onnxruntime.txt', 'ThirdPartyNotices-onnxruntime.txt', 'LICENSE-Real-ESRGAN.txt']) if (!fs.existsSync(path.join(vdir, f))) r.error(`public/admin/vendor/ort/${f} is missing (licence notice required next to the vendored files)`);
+const srw = fs.existsSync(path.join(root, 'public/admin/sr-worker.js')) ? fs.readFileSync(path.join(root, 'public/admin/sr-worker.js'), 'utf8') : '';
+for (const [f, want] of Object.entries(VENDOR)) if (!f.endsWith('.mjs') && !srw.includes(want)) r.error(`public/admin/sr-worker.js does not pin the sha256 of ${f}`, 'Keep SHA in sr-worker.js in step with the audited files.');
+if (/https?:\/\//.test(srw.replace(/\/\*[\s\S]*?\*\//g, ''))) r.error('public/admin/sr-worker.js loads something from another site', 'The AI files are self-hosted under /admin/vendor/ort/.');
+
 if (!fs.existsSync(path.join(dist, '.well-known/security.txt'))) r.error('/.well-known/security.txt is missing');
 
 const exp = fs.existsSync(path.join(dist, '.well-known/security.txt')) && fs.readFileSync(path.join(dist, '.well-known/security.txt'), 'utf8').match(/Expires: (\S+)/)?.[1];

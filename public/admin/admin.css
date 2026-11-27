@@ -97,3 +97,4 @@ h2 { scroll-margin-block-start: 4.5rem; }
 .lab-out { display: block; inline-size: 100%; block-size: auto; border-radius: 8px; background: #000; }
 .lab-res { font-weight: 700; color: #ffd166; }
 .lab-res:empty { display: none; }
+.lab-sr { border: 1px solid #444; border-radius: 10px; padding: 0.4rem 0.8rem; margin-block: 0.6rem; }

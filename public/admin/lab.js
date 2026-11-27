@@ -4,7 +4,8 @@
    - Manual sliders, the band looks (ClipLooks from /tools/clipper/looks.js) with a strength slider, and a prompt box
      with a plain word parser (no AI, no network) that moves the same sliders.
    - Export: photos as JPG/PNG at full size, optionally upscaled (steps of at most 2x, high-quality smoothing, light
-     sharpening); videos as MP4 H.264 with ffmpeg.wasm from the Clipper (/tools/clipper/vendor), audio kept.
+     sharpening) or, after ✨ Hi-res (AI), from a Real-ESRGAN 4x of the photo (sr-worker.js, self-hosted, on this device)
+     fitted to the exact size with the same resampler; any AI failure falls back to the plain upscaler. Videos as MP4 H.264 with ffmpeg.wasm from the Clipper (/tools/clipper/vendor), audio kept.
    One colour model for both: photos run it per pixel; videos get it as a 3D LUT (lut3d) generated from the same code,
    so the exported video matches the preview. Fallback if lut3d fails: colorlevels + colorchannelmixer + eq + curves.
    Rules from reel.js: ffmpeg args go without a shell (no single quotes in filters). */
@@ -357,6 +358,7 @@
     if (media?.url) URL.revokeObjectURL(media.url);
     try { media?.src?.close?.(); } catch { /* not a bitmap */ }
     $('lab-ai').hidden = true;
+    ai = null;
     await dropInput();
     media = null; before = beforeData = null;
     try {
@@ -376,7 +378,7 @@
     } catch (e) { phase(''); msg(String(e?.message || e)); $('lab-work').hidden = true; return; }
     $('lab-work').hidden = false;
     const vid = media.kind === 'video';
-    $('lab-geo').hidden = vid; $('lab-trim').hidden = !vid; $('lab-vframe').hidden = !vid; $('lab-img-out').hidden = vid; $('lab-vid-out').hidden = !vid;
+    $('lab-geo').hidden = vid; $('lab-sr-box').hidden = vid; $('lab-trim').hidden = !vid; $('lab-vframe').hidden = !vid; $('lab-img-out').hidden = vid; $('lab-vid-out').hidden = !vid;
     $('lab-meta').textContent = vid ? `🎞️ ${f.name} · ${media.w}×${media.h} · ${media.dur.toFixed(1)} s · ${(f.size / 1048576).toFixed(1)} MB` : `🖼️ ${f.name} · ${media.w}×${media.h} · ${(f.size / 1048576).toFixed(1)} MB`;
     $('lab-droptext').textContent = 'Tap or drop to open another photo or video';
     if (vid) { $('lab-trim-a').value = '0'; $('lab-trim-b').value = media.dur.toFixed(1); $('lab-trim-a').max = $('lab-trim-b').max = media.dur.toFixed(1); $('lab-ptime').max = String(Math.max(0, media.dur - 0.05)); $('lab-ptime').value = String(media.frameAt); $('lab-o-ptime').textContent = `${media.frameAt.toFixed(1)} s`; }
@@ -384,6 +386,7 @@
     let did = false;
     if ($('lab-autodrop').checked) did = runAuto();
     phase(did ? `Auto applied ✅ Ready for a ${resText()} export.` : 'Ready. Press Auto, use the sliders or describe the edit.');
+    if (!vid) { aiInfo(); autoAi(); }
   }
   $('lab-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); });
   const drop = $('lab-drop');
@@ -521,15 +524,84 @@
 
   // ---------- export ----------
   const prog = $('lab-progress'), btn = $('lab-export');
+  const resize = (c, w, h) => { const n = document.createElement('canvas'); n.width = w; n.height = h; const g = n.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); return n; };
   function upscale(c, W, H) { // steps of at most 2x with high-quality smoothing
     let cur = c;
-    while (cur.width < W || cur.height < H) {
-      const nw = Math.min(W, cur.width * 2), nh = Math.min(H, cur.height * 2), n = document.createElement('canvas'); n.width = nw; n.height = nh;
-      const g = n.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, nw, nh);
-      cur = n;
-    }
+    while (cur.width < W || cur.height < H) cur = resize(cur, Math.min(W, cur.width * 2), Math.min(H, cur.height * 2));
     return cur;
   }
+  function fit(c, W, H) { // the AI result to the exact export size: halving steps down (or the upscaler if still smaller)
+    if (c.width <= W && c.height <= H) return upscale(c, W, H);
+    let cur = c;
+    while (cur.width / 2 >= W && cur.height / 2 >= H) cur = resize(cur, Math.ceil(cur.width / 2), Math.ceil(cur.height / 2));
+    return cur.width === W && cur.height === H ? cur : resize(cur, W, H);
+  }
+
+  // ---------- ✨ AI hi-res: Real-ESRGAN 4x in sr-worker.js (128 px tiles; the result is kept for this photo) ----------
+  const AI_IN_MAX = MAX_PIXELS / 16, AI_AUTO_PX = 1e6, AI_AUTO_S = 30, AI_TILE_KEY = 'bd316-lab-tile-ms';
+  let ai = null, aiWorker = null, aiReject = null;
+  const tilesFor = (w, h) => { const n = (v) => (v <= 128 ? 1 : Math.ceil((v - 128) / 112) + 1); return n(w) * n(h); };
+  const aiDims = () => { const k = Math.min(1, Math.sqrt(AI_IN_MAX / (media.w * media.h))); return { k, w: Math.max(1, Math.round(media.w * k)), h: Math.max(1, Math.round(media.h * k)) }; };
+  const tileMs = () => { try { return clamp(+localStorage.getItem(AI_TILE_KEY) || 1600, 20, 60000); } catch { return 1600; } };
+  const aiSecs = () => { const d = aiDims(); return (tilesFor(d.w, d.h) * tileMs()) / 1000 + (aiWorker ? 0 : 3); };
+  const secs = (v) => (v < 90 ? `${Math.max(1, Math.ceil(v))} s` : `${Math.round(v / 60)} min`);
+  function aiInfo() {
+    if (media?.kind !== 'image') return;
+    const d = aiDims();
+    $('lab-sr-info').textContent = ai?.media === media ? `✨ AI 4x ready (${ai.canvas.width}×${ai.canvas.height}): every upscaled export of this photo uses it.`
+      : `Real-ESRGAN 4x on this device, about ${secs(aiSecs())}${d.k < 1 ? ` (the photo is first reduced to ${d.w}×${d.h}: 16 MP limit)` : ''}. Nothing is uploaded.`;
+  }
+  function stopAi() { try { aiWorker?.terminate(); } catch { /* gone */ } aiWorker = null; }
+  function runAi() {
+    const m = media, d = aiDims(), c = resize(m.src, d.w, d.h), px = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, d.w, d.h).data;
+    if (!aiWorker) aiWorker = new Worker('/admin/sr-worker.js', { type: 'module' });
+    const w = aiWorker;
+    return new Promise((ok, no) => {
+      aiReject = no;
+      w.onmessage = (e) => {
+        const x = e.data;
+        if (x.type === 'loading') phase('Loading the AI (one time, about 9 MB)…');
+        else if (x.type === 'progress') {
+          try { localStorage.setItem(AI_TILE_KEY, String(Math.round(x.ms))); } catch { /* private mode */ }
+          prog.value = x.done / x.total; phase(`✨ AI hi-res: tile ${x.done} of ${x.total}, about ${secs(((x.total - x.done) * x.ms) / 1000)} left…`);
+        } else if (x.type === 'done') {
+          const o = document.createElement('canvas'); o.width = x.w; o.height = x.h; o.getContext('2d').putImageData(new ImageData(x.data, x.w, x.h), 0, 0);
+          ai = { media: m, canvas: o, ms: Math.round(x.ms), tiles: tilesFor(d.w, d.h) }; ok(o);
+        } else if (x.type === 'error') { stopAi(); no(new Error(x.message)); }
+      };
+      w.onerror = (e) => { e.preventDefault?.(); stopAi(); no(new Error(e.message || 'the AI worker did not start')); };
+      w.postMessage({ type: 'run', w: d.w, h: d.h, data: px }, [px.buffer]);
+    }).finally(() => { aiReject = null; });
+  }
+  const working = (on, showStop) => {
+    busy = on; btn.disabled = on; $('lab-sr').disabled = on;
+    if (on) { stopped = false; $('lab-stop').hidden = !showStop; prog.hidden = !showStop; prog.value = 0; } else { onTime = null; $('lab-stop').hidden = true; prog.hidden = true; }
+  };
+  async function autoAi() { // on drop: only with a real graphics adapter, a small photo and a short estimate
+    const m = media;
+    if (!navigator.gpu || m.w * m.h > AI_AUTO_PX || aiSecs() > AI_AUTO_S) return;
+    let adapter = null; try { adapter = await navigator.gpu.requestAdapter(); } catch { /* none */ }
+    if (!adapter || busy || media !== m) return;
+    working(true, true);
+    try { await runAi(); phase('✨ AI hi-res ready: ⬇️ Make the file uses it for upscaled exports.'); } catch (e) {
+      if (stopped) phase('Stopped. ⬇️ Make the file still works with the normal upscaler.'); else msg(`AI hi-res did not work here (${String(e?.message || e)}); the normal upscaler is used.`);
+    } finally { working(false); aiInfo(); }
+  }
+  $('lab-sr').addEventListener('click', async () => {
+    if (busy) return;
+    msg('');
+    if (media?.kind !== 'image') { msg('Pick a photo first.'); return; }
+    if (imgTarget().s <= 1.001) { $('lab-hires').value = '4k'; updateRes(); }
+    working(true, true); $('lab-result').hidden = true;
+    try {
+      if (ai?.media !== media) {
+        try { await runAi(); } catch (e) { if (stopped) throw e; msg(`AI hi-res did not work here (${String(e?.message || e)}); the normal upscaler was used.`); }
+      }
+      if (stopped) throw new Error('stopped');
+      $('lab-stop').hidden = true; prog.hidden = true;
+      await exportImage(); $('lab-result').scrollIntoView({ block: 'nearest' });
+    } catch (e) { if (stopped) phase('Stopped.'); else { phase(''); msg(String(e?.message || e)); } } finally { working(false); aiInfo(); }
+  });
   function showResult(blob, name, kind, w, h, extra) {
     if (outUrl) URL.revokeObjectURL(outUrl);
     outBlob = blob; outUrl = URL.createObjectURL(blob);
@@ -548,19 +620,20 @@
   async function exportImage() {
     const t = imgTarget(), fmtSel = $('lab-format').value, png = fmtSel === 'png', mime = { png: 'image/png', webp: 'image/webp' }[fmtSel] || 'image/jpeg';
     phase(`Applying the edit at full size (${t.geo.w}×${t.geo.h})…`); await tick();
-    const c = geomCanvas(media.src, media.w, media.h, Infinity, MAX_PIXELS), g = c.getContext('2d', { willReadFrequently: true });
+    const useAi = t.s > 1.001 && ai?.media === media, src = useAi ? ai.canvas : media.src;
+    const c = geomCanvas(src, useAi ? src.width : media.w, useAi ? src.height : media.h, Infinity, MAX_PIXELS), g = c.getContext('2d', { willReadFrequently: true });
     let img = g.getImageData(0, 0, c.width, c.height); colourPass(img, P); g.putImageData(img, 0, 0);
     let out = c;
-    if (t.s > 1.001) { phase(`Upscaling to ${t.w}×${t.h}…`); await tick(); out = upscale(c, t.w, t.h); }
+    if (useAi) { phase(`Fitting the AI result to ${t.w}×${t.h}…`); await tick(); out = fit(c, t.w, t.h); } else if (t.s > 1.001) { phase(`Upscaling to ${t.w}×${t.h}…`); await tick(); out = upscale(c, t.w, t.h); }
     phase('Sharpening and finishing…'); await tick();
     const og = out.getContext('2d', { willReadFrequently: true });
     img = og.getImageData(0, 0, out.width, out.height);
-    sharpenPass(img, (P.sharpen / 100) * 1.5 + (t.s > 1.001 ? 0.35 : 0)); edgePass(img, P); og.putImageData(img, 0, 0);
+    sharpenPass(img, (P.sharpen / 100) * 1.5 + (t.s > 1.001 && !useAi ? 0.35 : 0)); edgePass(img, P); og.putImageData(img, 0, 0);
     phase('Saving…'); await tick();
     const blob = await new Promise((ok, no) => out.toBlob((b) => (b ? ok(b) : no(new Error('This device ran out of memory for that size. Choose a smaller Hi-res option.'))), mime, png ? undefined : +$('lab-q').value / 100));
     const ext = { 'image/png': 'png', 'image/webp': 'webp' }[blob.type] || 'jpg'; // old Safari makes PNG when asked for WebP
     if (fmtSel === 'webp' && ext !== 'webp') msg('This browser cannot save WebP, so the file is a PNG.');
-    showResult(blob, `${baseName()}-bd316.${ext}`, 'image', out.width, out.height, ` · ${ext.toUpperCase()}`);
+    showResult(blob, `${baseName()}-bd316.${ext}`, 'image', out.width, out.height, ` · ${ext.toUpperCase()}${useAi ? ' · ✨ AI 4x' : ''}`);
     phase(`Done ✅ ${out.width}×${out.height}`);
   }
   function cubeText(p) {
@@ -622,14 +695,16 @@
     if (busy) return;
     msg('');
     if (!media) { msg('Pick a photo or video first.'); return; }
-    busy = true; stopped = false; btn.disabled = true; $('lab-result').hidden = true;
-    const vid = media.kind === 'video'; $('lab-stop').hidden = !vid; prog.hidden = !vid; prog.value = 0;
+    const vid = media.kind === 'video'; working(true, vid); $('lab-result').hidden = true;
     try { await (vid ? exportVideo() : exportImage()); $('lab-result').scrollIntoView({ block: 'nearest' }); } catch (e) {
       if (stopped) phase('Stopped.'); else { phase(''); msg(String(e?.message || e)); }
-    } finally { onTime = null; busy = false; btn.disabled = false; $('lab-stop').hidden = true; prog.hidden = true; }
+    } finally { working(false); }
   });
-  $('lab-stop').addEventListener('click', () => { stopped = true; try { ffmpeg?.terminate(); } catch { /* already stopped */ } ffmpeg = null; inPath = null; phase('Stopping…'); });
+  $('lab-stop').addEventListener('click', () => {
+    stopped = true; stopAi(); aiReject?.(new Error('stopped'));
+    try { ffmpeg?.terminate(); } catch { /* already stopped */ } ffmpeg = null; inPath = null; phase('Stopping…');
+  });
 
   // for the automated check: the parser and the current settings (read-only copies)
-  window.__lab = { parse: parsePrompt, get: () => JSON.parse(JSON.stringify(P)), out: () => outBlob };
+  window.__lab = { parse: parsePrompt, get: () => JSON.parse(JSON.stringify(P)), out: () => outBlob, ai: () => ai && { canvas: ai.canvas, ms: ai.ms, tiles: ai.tiles } };
 })();

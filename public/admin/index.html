@@ -191,7 +191,11 @@
         </div>
         <p id="lab-target" class="small lab-res" role="status"></p>
         <p id="lab-vwarn" class="small rl-err" role="status"></p>
-        <p class="small muted">Hi-res uses careful resizing in small steps plus light sharpening. AI super-resolution (Real-ESRGAN) needs the band's PC graphics card and is not used here.</p>
+        <div id="lab-sr-box" class="lab-sr">
+          <button id="lab-sr" type="button">✨ Hi-res (AI)</button>
+          <p id="lab-sr-info" class="small muted" role="status"></p>
+          <p class="small muted">AI super-resolution (Real-ESRGAN 4x, self-hosted, runs on this device) makes the photo 4x sharper-looking, then fits it to the Hi-res size above. Without it, Hi-res uses careful resizing in small steps plus light sharpening. Licences: <a href="/admin/vendor/ort/LICENSE-Real-ESRGAN.txt">Real-ESRGAN (BSD-3)</a>, <a href="/admin/vendor/ort/LICENSE-onnxruntime.txt">ONNX Runtime (MIT)</a>, <a href="/admin/vendor/ort/ThirdPartyNotices-onnxruntime.txt">its notices</a>.</p>
+        </div>
         <div class="row"><button id="lab-export" type="button">⬇️ Make the file</button><button id="lab-stop" type="button" class="ghost" hidden>Stop</button></div>
         <progress id="lab-progress" max="1" value="0" hidden></progress>
         <p id="lab-phase" class="small" role="status"></p>

@@ -62,8 +62,11 @@ if (csp.length > 1900) {
   console.error(`✖ CSP is ${csp.length} characters; Cloudflare allows about 2000. Reduce inline scripts/styles.`);
   process.exit(1);
 }
+// /admin/ only: the same policy plus 'wasm-unsafe-eval' for the Photo Lab's self-hosted AI hi-res (onnxruntime-web in
+// /admin/sr-worker.js, which gets this header too). connect-src and worker-src stay 'self'.
+const cspAdmin = csp.replace(/script-src /, "script-src 'wasm-unsafe-eval' ");
 const headersFile = path.join(dist, '_headers');
-fs.writeFileSync(headersFile, fs.readFileSync(headersFile, 'utf8').replace('__CSP__', csp));
+fs.writeFileSync(headersFile, fs.readFileSync(headersFile, 'utf8').replace('__CSP_ADMIN__', cspAdmin).replace('__CSP__', csp));
 
 // 3. Per-page content hashes (for IndexNow change detection)
 const hashes = {};
