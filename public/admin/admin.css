@@ -97,3 +97,7 @@ h2 { scroll-margin-block-start: 4.5rem; }
 .lab-out { display: block; inline-size: 100%; block-size: auto; border-radius: 8px; background: #000; }
 .lab-res { font-weight: 700; color: #ffd166; }
 .lab-res:empty { display: none; }
+.warn { color: #ff8a8a; }
+#st-list details summary { cursor: pointer; font-weight: 800; min-block-size: 44px; display: flex; align-items: center; }
+#st-list details select, #st-list details input[type="text"] { min-block-size: 44px; inline-size: 100%; }
+#st-list details label.row { min-block-size: 44px; align-items: center; }

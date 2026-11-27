@@ -426,12 +426,18 @@ export const fans = async (request, env, pathname) => {
     // 📅 Promoter autopilot: Composio connections, on/off, the next posts it queued
     if (pathname === '/api/fans/admin/promo') {
       const { composioStatus } = await import('./composio.js');
-      if (typeof body.on === 'boolean') await env.WALL.put('promo', JSON.stringify({ on: body.on, at: new Date().toISOString() }));
+      // on/off + the band's Instagram feature choices (trial reels on/off and how they graduate, collaborators)
+      const cfg0 = (await env.WALL.get('promo', 'json')) ?? {};
+      if (typeof body.on === 'boolean' || typeof body.trialReels === 'boolean' || body.trialStrategy || body.collaborators != null) {
+        const { TRIAL_STRATEGIES, cleanCollaborators } = await import('./igfeatures.js');
+        await env.WALL.put('promo', JSON.stringify({ ...cfg0, ...(typeof body.on === 'boolean' ? { on: body.on } : {}), ...(typeof body.trialReels === 'boolean' ? { trialReels: body.trialReels } : {}), ...(TRIAL_STRATEGIES.includes(body.trialStrategy) ? { trialStrategy: body.trialStrategy } : {}), ...(body.collaborators != null ? { collaborators: cleanCollaborators(body.collaborators) } : {}), at: new Date().toISOString() }));
+      }
       let list = (await env.WALL.get('studio', 'json')) ?? [];
       if (typeof body.remove === 'string') { list = list.filter((x) => !(x.id === body.remove && x.by === 'promoter')); await env.WALL.put('studio', JSON.stringify(list)); }
       const bots = (await env.WALL.get('bots', 'json'))?.results ?? {};
       const growthLog = ((await env.WALL.get('growth', 'json')) ?? []).slice(-7);
-      return json({ growth: growthLog, on: (await env.WALL.get('promo', 'json'))?.on !== false, composio: await composioStatus(env), slots: ['08:30', '11:30', '16:30 carousel', '18:30 carousel', '20:30 carousel'], learn: await env.WALL.get('promo-learn', 'json'), trends: ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 5), season: ((await env.WALL.get('season-plan', 'json'))?.weeks ?? []).slice(0, 8), last: bots.promoter ?? null, courier: bots.courier ?? null,
+      const cfg = (await env.WALL.get('promo', 'json')) ?? {};
+      return json({ growth: growthLog, on: cfg.on !== false, ig: { trialReels: cfg.trialReels !== false, trialStrategy: cfg.trialStrategy || 'SS_PERFORMANCE', collaborators: cfg.collaborators ?? [], trialBlock: await env.WALL.get('ig-trial-block', 'json') }, composio: await composioStatus(env), slots: ['08:30', '11:30', '16:30 carousel', '18:30 carousel', '20:30 carousel'], learn: await env.WALL.get('promo-learn', 'json'), trends: ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 5), season: ((await env.WALL.get('season-plan', 'json'))?.weeks ?? []).slice(0, 8), last: bots.promoter ?? null, courier: bots.courier ?? null,
         next: list.filter((x) => x.by === 'promoter' && x.status === 'queued').sort((a, b) => Date.parse(a.when) - Date.parse(b.when)).slice(0, 10) });
     }
     if (pathname === '/api/fans/admin/studio') {
@@ -445,6 +451,25 @@ export const fans = async (request, env, pathname) => {
         const { courier } = await import('./meta.js');
         const r = await courier(env).catch((e) => ({ ok: false, summary: String(e?.message || e).slice(0, 200) }));
         return json({ list: (await env.WALL.get('studio', 'json')) ?? [], barrier: (await env.WALL.get('barrier', 'json')) ?? {}, courier: r });
+      }
+      // 📸 The band edits an item's Instagram features: trial reel on/off (+ how it graduates), alt text per slide,
+      // the first comment, collaborators, a story. Only before Instagram got it; a changed item makes a fresh container.
+      if (body.features && typeof body.features.id === 'string') {
+        const f = body.features, item = list.find((x) => x.id === f.id && ['queued', 'held', 'proposed'].includes(x.status) && !x.results?.instagram?.ok);
+        if (item) {
+          const { TRIAL_STRATEGIES, cleanCollaborators } = await import('./igfeatures.js');
+          const ig = { ...(item.ig ?? {}) };
+          const video = item.media?.type === 'video' || !!item.media?.drive;
+          if (typeof f.trial === 'boolean') { if (f.trial && video) ig.trial = { graduation_strategy: TRIAL_STRATEGIES.includes(f.strategy) ? f.strategy : ig.trial?.graduation_strategy || 'SS_PERFORMANCE' }; else delete ig.trial; }
+          if (Array.isArray(f.alt)) ig.alt = f.alt.map((a) => String(a || '').trim().slice(0, 1000)).filter(Boolean).slice(0, 10);
+          if (typeof f.firstComment === 'string') { if (f.firstComment.trim()) ig.firstComment = f.firstComment.trim().slice(0, 2200); else delete ig.firstComment; }
+          if (f.collaborators != null) { const co = cleanCollaborators(f.collaborators); if (co.length) ig.collaborators = co; else delete ig.collaborators; }
+          if (typeof f.story === 'boolean') { if (f.story) ig.story = true; else delete ig.story; }
+          item.ig = ig; delete item.igContainer;
+          // a trial-reel hold is lifted once the band unticks the trial (or ticks it again on purpose): it goes back to the queue
+          if (typeof f.trial === 'boolean' && item.status === 'held' && item.results?.instagram?.held) { delete item.results.instagram; delete item.held; item.status = 'queued'; if (Date.parse(item.when) < Date.now()) item.when = new Date().toISOString(); }
+          await env.WALL.put('studio', JSON.stringify(list));
+        }
       }
       if (body.approve) {
         const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
@@ -487,7 +512,8 @@ export const fans = async (request, env, pathname) => {
         await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
         return json({ ok: true, item, list });
       }
-      return json({ list, barrier: (await env.WALL.get('barrier', 'json')) ?? {}, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true });
+      const { IG_NOT_IN_API } = await import('./igfeatures.js');
+      return json({ list, barrier: (await env.WALL.get('barrier', 'json')) ?? {}, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true, health: await env.WALL.get('connections', 'json'), threadsRefresh: await env.WALL.get('threads-refresh', 'json'), igNotInApi: IG_NOT_IN_API });
     }
     // 🪝 Hook rule: view, edit (new version), revert
     if (pathname === '/api/fans/admin/hookrule') {
