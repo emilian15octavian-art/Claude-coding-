@@ -175,6 +175,7 @@ const examiner = async (domChat, origin) => {
   for (const { lang, q } of picks) {
     try {
       const d = await askDom(domChat, origin, lang, q);
+      if (d.limited) continue; // spam guard still busy: not a bad answer
       const reply = String(d.reply ?? '');
       if (!reply) fails.push(`${lang}: no answer`);
       else if (/open\.spotify\.com/i.test(reply)) fails.push(`${lang}: gave a Spotify link`);
@@ -1771,7 +1772,9 @@ export const runBots = async (env, origin, { domChat, health = {}, force = false
     const last = r?.date ? Date.parse(r.date) : 0;
     const rest = restHours(name, base, ext);
     const paused = r?.pausedUntil && Date.parse(r.pausedUntil) > now;
-    const due = !paused && (force || name === 'courier' || r?.retryNow || now - last >= (rest - 0.5) * 36e5); // retryNow: the 🩺 Healer asked for a re-run // the Courier publishes at every wake-up (posting slots); others rest; half an hour of slack so 8-hour bots never skip
+    // Growth scores one record per UTC day: due whenever it has not run today (a late forced run must not skip tomorrow)
+    const newDay = name === 'growth' && new Date(last).toISOString().slice(0, 10) !== new Date(now).toISOString().slice(0, 10);
+    const due = !paused && (force || name === 'courier' || newDay || r?.retryNow || now - last >= (rest - 0.5) * 36e5); // retryNow: the 🩺 Healer asked for a re-run // the Courier publishes at every wake-up (posting slots); others rest; half an hour of slack so 8-hour bots never skip
     return { name, cost, rest, due, urgent: r?.ok === false, overdue: now - last - rest * 36e5 };
   }).filter((q) => q.due).sort((x, y) => ((y.name === 'courier') - (x.name === 'courier')) || ((y.name === 'connector') - (x.name === 'connector')) || ((y.name === 'supportDesk') - (x.name === 'supportDesk')) || (y.urgent - x.urgent) || (y.overdue - x.overdue)); // publishing is never starved by maintenance
   queue.sort((x, y) => (x.name === 'healer') - (y.name === 'healer')); // the Healer goes last: it examines this shift's results

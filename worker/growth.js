@@ -27,7 +27,7 @@ export const dayStats = (bots = {}, healer = {}, studio = [], now = Date.now()) 
     if (recent(x.fixed?.at)) posts.repaired++;
     for (const [p, r] of Object.entries(x.results ?? {})) if (r && r.ok === false && !r.skipped && !r.auth && recent(r.at)) platformFails[p] = (platformFails[p] ?? 0) + 1;
   }
-  return { date: new Date(now).toISOString().slice(0, 10), failing, patients: (healer.patients ?? []).map((p) => p.name ?? p).filter(Boolean).slice(0, 10), posts, platformFails };
+  return { date: new Date(now).toISOString().slice(0, 10), failing, patients: (healer.patients ?? []).map((p) => (typeof p === 'string' ? p : p?.bot ?? p?.name)).filter((x) => typeof x === 'string').filter(Boolean).slice(0, 10), posts, platformFails };
 };
 
 // problems seen on each of the last `n` CONSECUTIVE days (a gap in the records breaks the streak)
