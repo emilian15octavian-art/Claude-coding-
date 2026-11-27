@@ -253,6 +253,12 @@
     const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     const c = d.composio || {};
     $('promo-on').checked = d.on !== false;
+    // 🧪 trial reels: off unless the band switches them on (the response carries the saved choice)
+    const igc = d.ig || {};
+    $('promo-trial').checked = igc.trialReels === true;
+    $('promo-trial-how').value = igc.trialStrategy === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL';
+    $('promo-trial-how').disabled = igc.trialReels !== true;
+    $('promo-ig-note').textContent = `${igc.trialBlock && Date.parse(igc.trialBlock.until) > Date.now() ? `⏸️ Trial reels paused until ${String(igc.trialBlock.until).slice(0, 10)}: ${igc.trialBlock.reason}. ` : ''}${igc.canComment ? '💬 First comments: on.' : '💬 First comment needs the comments permission (reconnect after approval).'}`;
     const lr = d.learn; const bestM = Object.entries(lr?.methods || {}).filter(([, v]) => v.n >= 3).sort((a, b) => b[1].avg - a[1].avg)[0];
     const learnTxt = lr?.posts ? ` · 🧠 learned from ${lr.posts} post(s); best hooks: ${(lr.bestHooks || []).slice(0, 2).join(' | ')}${bestM ? ` · 🧪 best method so far: ${bestM[0]} (${bestM[1].avg})` : ''}` : '';
     const trTxt = (d.trends || []).length ? ` · 🔭 trending patterns: ${d.trends.slice(0, 3).map((t) => t.p).join(' | ')}` : '';
@@ -286,6 +292,8 @@
   };
   $('promo-load').addEventListener('click', () => loadPromo());
   $('promo-on').addEventListener('change', () => loadPromo({ on: $('promo-on').checked }));
+  $('promo-trial').addEventListener('change', () => loadPromo({ trialReels: $('promo-trial').checked, trialStrategy: $('promo-trial-how').value }));
+  $('promo-trial-how').addEventListener('change', () => loadPromo({ trialStrategy: $('promo-trial-how').value }));
 
   // ---------- ✝️ Cross 316 Studio ----------
   $('st-check').addEventListener('click', async () => {
@@ -347,7 +355,8 @@
       if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
       // 📸 Instagram features the hive chose (and what each platform used or dropped)
       const ig = it.ig ?? {};
-      const chips = [ig.trial ? `🧪 Trial reel (${ig.trial.graduation_strategy === 'MANUAL' ? 'you graduate it' : 'graduates if it performs'})` : null, ig.alt?.length ? `🦯 Alt text ×${ig.alt.length}` : null, ig.firstComment ? '💬 First comment' : null, ig.collaborators?.length ? `🤝 ${ig.collaborators.map((u) => `@${u}`).join(', ')}` : null, ig.cover ? '🖼️ Reel cover' : null, ig.story ? '📲 Story' : null].filter(Boolean);
+      const fcRes = it.results?.instagram?.firstComment;
+      const chips = [ig.trial ? `🧪 Trial reel (${ig.trial.graduation_strategy === 'MANUAL' ? 'you graduate it' : 'graduates if it performs'})` : null, ig.alt?.length ? `🦯 Alt text ×${ig.alt.length}` : null, ig.firstComment ? (fcRes?.skipped || (!fcRes && d.health?.report?.facebook && d.health.report.facebook.canComment !== true) ? '💬 First comment needs the comments permission (reconnect after approval)' : '💬 First comment') : null, ig.collaborators?.length ? `🤝 ${ig.collaborators.map((u) => `@${u}`).join(', ')}` : null, ig.cover ? '🖼️ Reel cover' : null, ig.story ? '📲 Story' : null].filter(Boolean);
       if (chips.length) row.append(el('small', chips.join(' · '), 'muted'));
       const feats = Object.entries(it.results ?? {}).filter(([, v]) => v?.features?.dropped?.length).map(([p, v]) => `${p}: ${v.features.dropped.join(', ')}`);
       if (feats.length) row.append(el('small', `Not available there: ${feats.join(' · ')}`, 'muted'));
@@ -355,7 +364,7 @@
         const ed = el('details'); ed.append(el('summary', '📸 Instagram features'));
         const isVid = it.media?.type === 'video' || !!it.media?.drive;
         const tr = el('label', null, 'row'); const tc = el('input'); tc.type = 'checkbox'; tc.checked = !!ig.trial; tc.disabled = !isVid; tr.append(tc, el('span', isVid ? ' Trial reel (test with non-followers)' : ' Trial reel (reels only)'));
-        const sg = el('select'); for (const [v, l] of [['SS_PERFORMANCE', 'Instagram graduates it if it performs'], ['MANUAL', 'I graduate it myself in the app']]) { const o = el('option', l); o.value = v; sg.append(o); } sg.value = ig.trial?.graduation_strategy || 'SS_PERFORMANCE'; sg.setAttribute('aria-label', 'How the trial reel graduates');
+        const sg = el('select'); for (const [v, l] of [['MANUAL', 'I graduate it myself in the app'], ['SS_PERFORMANCE', 'Instagram graduates it if it performs']]) { const o = el('option', l); o.value = v; sg.append(o); } sg.value = ig.trial?.graduation_strategy || 'MANUAL'; sg.setAttribute('aria-label', 'How the trial reel graduates');
         const al = el('textarea'); al.rows = 3; al.value = (ig.alt ?? []).join('\n'); al.setAttribute('aria-label', 'Alt text, one line per photo or slide'); al.placeholder = 'Alt text: one line per photo/slide';
         const fc = el('textarea'); fc.rows = 2; fc.value = ig.firstComment || ''; fc.setAttribute('aria-label', 'First comment'); fc.placeholder = 'First comment (call to action + hashtags)';
         const co = el('input'); co.type = 'text'; co.value = (ig.collaborators ?? []).join(', '); co.setAttribute('aria-label', 'Collaborators (up to 3 Instagram usernames)'); co.placeholder = 'Collaborators: up to 3 usernames (only accounts that agreed)';

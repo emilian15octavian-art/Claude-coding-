@@ -71,12 +71,14 @@ export const publishThreads = async (env, item, opts = {}) => {
   const c = await call('/v1.0/me/threads', params, 'POST', tk);
   if (params.media_type !== 'TEXT') {
     // Media must finish processing on Threads' side before publishing (videos can take a while)
-    for (let i = 0; i < 12; i++) {
+    // capped status checks (4 for a video, 2 for photos: the Courier's request meter counts them as base cost)
+    const polls = params.media_type === 'VIDEO' ? 4 : 2;
+    for (let i = 0; i < polls; i++) {
       m?.spend();
       const s = await call(`/v1.0/${c.id}`, { fields: 'status,error_message' }, 'GET', tk);
       if (s.status === 'FINISHED') break;
       if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new Error(`Threads could not process the media: ${s.error_message || s.status}`);
-      if (i === 11) throw new Error('Threads is still processing the video: will retry next shift');
+      if (i === polls - 1) throw Object.assign(new Error('Threads is still processing the media: it publishes at the next wake-up'), { defer: true });
       await new Promise((ok) => setTimeout(ok, 5000));
     }
   }

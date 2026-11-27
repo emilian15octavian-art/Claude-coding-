@@ -21,10 +21,11 @@ const call = async (env, path, params = {}, method = 'GET') => {
 };
 
 // Who the key belongs to: the Page and its linked Instagram account (cached per server for an hour).
-let infoCache = { t: 0, info: null, key: '' };
+const infoCache = new Map(); // per key (the band's other Pages have their own keys: one never evicts the other)
 export const metaInfo = async (env) => {
   if (!env.META_PAGE_TOKEN) return null;
-  if (infoCache.info && infoCache.key === env.META_PAGE_TOKEN && Date.now() - infoCache.t < 36e5) return infoCache.info; // a new key is checked fresh
+  const hit = infoCache.get(env.META_PAGE_TOKEN);
+  if (hit && Date.now() - hit.t < 36e5) return hit.info; // a new key is checked fresh
   const d = await call(env, 'me', { fields: 'id,name,instagram_business_account{id,username}' });
   const info = { pageId: d.id, pageName: d.name, igId: d.instagram_business_account?.id || null, igUser: d.instagram_business_account?.username || null };
   // Safety: a key can read a Page but still lack posting rights. Check the real scopes so "connected" never lies.
@@ -34,12 +35,15 @@ export const metaInfo = async (env) => {
       const need = ['pages_manage_posts', 'instagram_content_publish'];
       info.missing = (dbg?.scopes ? need.filter((x) => !dbg.scopes.includes(x)) : []);
       info.canPost = info.missing.length === 0;
+      // the first comment needs instagram_manage_comments (not in META_SCOPES: adding it is the band's decision)
+      info.canComment = !!dbg?.scopes?.includes('instagram_manage_comments');
       // expiry (0 = never) and the 90-day data-access window, for the Connection doctor's "Reconnect" warning
       info.expires = dbg?.expires_at ? new Date(dbg.expires_at * 1000).toISOString() : dbg?.expires_at === 0 ? 'never' : null;
       info.dataExpires = dbg?.data_access_expires_at ? new Date(dbg.data_access_expires_at * 1000).toISOString() : null;
     } catch { info.canPost = undefined; }
   }
-  infoCache = { t: Date.now(), info, key: env.META_PAGE_TOKEN };
+  if (infoCache.size > 20) infoCache.clear();
+  infoCache.set(env.META_PAGE_TOKEN, { t: Date.now(), info });
   return info;
 };
 
@@ -66,15 +70,20 @@ export const publishFacebook = async (env, item, opts = {}) => {
   return call(env, `${info.pageId}/feed`, { message: text, ...(item.link ? { link: item.link } : {}), ...sched }, 'POST');
 };
 
-// Wait until Instagram has processed a container (videos, reels, carousels with video): up to about 2 minutes
+// Wait until Instagram has processed a container (videos, reels, carousels with video): at most IG_POLLS status checks
+// (about 50 s), each one only while it fits the Courier's request meter. Not ready yet: the container id stays on the
+// item and the next wake-up publishes it (no second upload, no lost post).
+export const IG_POLLS = 5;
+export const deferred = (msg) => Object.assign(new Error(msg), { defer: true });
 const ready = async (env, id, m) => {
-  for (let i = 0; i < 12; i++) {
-    m?.spend();
+  for (let i = 0; i < IG_POLLS; i++) {
+    if (m && !m.base(1)) throw deferred('Instagram is still processing the video (request budget used up): it publishes at the next wake-up');
     const s = await call(env, id, { fields: 'status_code' });
     if (s.status_code === 'FINISHED') return;
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('Instagram could not process the video');
-    await new Promise((res) => setTimeout(res, 10000));
+    if (i < IG_POLLS - 1) await new Promise((res) => setTimeout(res, 10000));
   }
+  throw deferred('Instagram is still processing the video: it publishes at the next wake-up');
 };
 
 // Instagram (official Content Publishing API): photo with alt text, carousel (2-10, alt text per slide), Reel with cover,
@@ -93,7 +102,8 @@ export const publishInstagram = async (env, item, opts = {}) => {
   if (!creation) {
     if (children) {
       const ids = [];
-      for (const c of children) { m?.spend(); ids.push((await call(env, `${info.igId}/media`, c, 'POST')).id); }
+      if (m && !m.base(children.length)) throw deferred('Not enough requests left this wake-up for the carousel: it goes at the next one');
+      for (const c of children) ids.push((await call(env, `${info.igId}/media`, c, 'POST')).id);
       main.children = ids.join(',');
     }
     m?.spend();
@@ -107,7 +117,8 @@ export const publishInstagram = async (env, item, opts = {}) => {
   // 💬 the first comment (the band's own account on its own post): the call to action + extra hashtags. A failing
   // comment never undoes the post; it is recorded on the result.
   if (item.ig?.firstComment && pub.id) {
-    if (!m || m.take(1)) {
+    if (info.canComment !== true) out.firstComment = { ok: false, skipped: true, error: FIRST_COMMENT_NEEDS }; // no request without the permission
+    else if (!m || m.take(1)) {
       try { await call(env, `${pub.id}/comments`, { message: item.ig.firstComment.slice(0, 2200) }, 'POST'); out.firstComment = { ok: true }; out.used.push('first comment'); }
       catch (e) { out.firstComment = { ok: false, error: String(e?.message || e).slice(0, 120) }; }
     } else out.firstComment = { ok: false, error: 'over the request budget this run' };
@@ -123,16 +134,34 @@ export const publishInstagram = async (env, item, opts = {}) => {
   return out;
 };
 
+export const FIRST_COMMENT_NEEDS = 'First comment needs the comments permission (reconnect after approval)';
+// Worst-case BASE requests of one platform post (no optional extras): the Courier checks it against its meter before
+// starting a platform, and a whole second item only starts when all of its platforms fit.
+export const platformCost = (item, p, route = 'direct') => {
+  const plan = crossPlan(item, p);
+  if (plan.skip) return 0;
+  if (p === 'instagram') {
+    if (route === 'composio') return 3; // container + publish + the live check
+    const n = item.media?.type === 'carousel' ? Math.min(10, (item.media.urls ?? []).length) : 0;
+    return (n >= 2 ? n : 0) + 1 + (isVideo(item.media) ? IG_POLLS : 0) + 1;
+  }
+  if (p === 'threads' && route === 'direct') return 2 + (plan.video ? 4 : plan.images.length ? 2 : 0); // create + status checks + publish
+  if (p === 'bluesky') return 2 + (plan.images.length ? 1 : 0) + (plan.images.some((im) => !/^https:\/\/claude-coding\.bleedingdebts316\.workers\.dev\//.test(im.url)) ? 1 : 0);
+  return 1;
+};
+
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
 export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected/i;
 // Cross-post a Facebook item to the band's other Pages (saved with the key). A failing extra Page never blocks anything.
-const crossPages = async (env, item) => {
+// Each extra Page costs its key check (2) + one post, and only goes while that fits the meter (else the next wake-up).
+const crossPages = async (env, item, m) => {
   const pages = (await env.WALL.get('keys', 'json'))?.metaPages ?? [];
   item.pages ??= {};
   for (const pg of pages) {
     if (pg.off || item.pages[pg.id]?.ok) continue;
-    try { const r = await publishFacebook({ ...env, META_PAGE_TOKEN: pg.token }, item); item.pages[pg.id] = { ok: true, name: pg.name, id: r.id || r.post_id || null }; }
+    if (m && !m.take(3)) { item.pages[pg.id] = { ok: false, name: pg.name, deferred: true, error: 'waiting for the next wake-up (request budget)' }; continue; }
+    try { const r = await publishFacebook({ ...env, META_PAGE_TOKEN: pg.token }, item, { meter: meter(0) }); item.pages[pg.id] = { ok: true, name: pg.name, id: r.id || r.post_id || null }; } // meter(0): a single photo, no multi-photo extras
     catch (e) { item.pages[pg.id] = { ok: false, name: pg.name, error: String(e?.message || e).slice(0, 120) }; }
   }
 };
@@ -235,14 +264,15 @@ export const verifyLive = (item, live) => {
 };
 // Does the poster photo exist? Our own files are read from the assets/KV (a Worker cannot fetch its own workers.dev
 // address); an outside link gets one HEAD request. Only a clear "not there" (404/410) counts as missing.
-const posterOk = async (env, raw) => {
+const posterOk = async (env, raw, m) => {
   let u; try { u = new URL(raw, 'https://claude-coding.bleedingdebts316.workers.dev'); } catch { return false; }
   try {
     if (u.hostname === 'claude-coding.bleedingdebts316.workers.dev') {
       const mid = u.pathname.match(/^\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
-      if (mid) return !!(await env.WALL.getWithMetadata(`smedia:${mid}`)).metadata;
+      if (mid) return ((await env.WALL.list({ prefix: `smedia:${mid}`, limit: 1 })).keys ?? []).some((k) => k.name === `smedia:${mid}`); // a metadata-only listing (the file itself is not read)
       return (await env.ASSETS.fetch(new Request(u.toString(), { method: 'HEAD' }))).ok;
     }
+    m?.spend(1);
     const r = await fetch(u.toString(), { method: 'HEAD', signal: AbortSignal.timeout(10000) });
     return ![404, 410].includes(r.status);
   } catch { return true; } // not reachable from here: the platform will tell
@@ -251,7 +281,7 @@ const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
   const { threadsConnected, publishThreads, refreshThreadsLogged } = await import('./threads.js');
-  if (threadsConnected(env)) await refreshThreadsLogged(env); // a failed renewal is recorded for the Connection doctor (the old key still works for weeks)
+  const rf = threadsConnected(env) ? await refreshThreadsLogged(env) : null; // a failed renewal is recorded for the Connection doctor (the old key still works for weeks)
   const ch = await import('./channels.js');
   const cz = await import('./composio.js');
   const viaComposio = new Set(await cz.connectedPlatforms(env)); // platforms Composio keeps connected (no keys to re-paste)
@@ -273,13 +303,18 @@ export const courier = async (env) => {
   const { xConnected, publishX } = await import('./x.js');
   const allowed = new Set([...viaComposio, ...(bskyConnected(env) ? ['bluesky'] : []), ...(xConnected(env) ? ['x'] : [])]);
   const { PROMO_SLOTS, TEAM } = await import('./bots.js');
-  const m = meter(TEAM.find(([n]) => n === 'courier')?.[2] ?? 15); // optional extras only while they fit the Courier's share
+  // 🧮 the Courier's request meter = its TEAM cost. Every outside request is counted (conservatively: cached lookups
+  // count as if they were fetched): the start-up lookups, each platform's base cost before it starts, and optional
+  // extras only while they fit. What does not fit waits for the next wake-up (never dropped).
+  const m = meter(TEAM.find(([n]) => n === 'courier')?.[2] ?? 15);
+  if (rf?.renewed || rf?.ok === false) m.spend(1);
+  if (cz.composioOn(env)) m.spend(1); // the Composio connection list (cached 6 h)
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
   // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
   // items can never both go out (the first one published becomes history for the second).
   let igRecent = [];
-  if (viaComposio.has('instagram')) { try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
+  if (viaComposio.has('instagram')) { m.spend(1); try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
   // 🧯 the Fixer first (before the duplicate guard, so a repaired caption is checked too): bot posts with broken words
   // get one of the band's unused caption blocks; time, platforms and media never change
   { const used = usedBank(list); list.forEach((x, k) => { if (x.status === 'queued' && Date.parse(x.when) <= Date.now() + 36e5) repairPost(x, k, used); }); }
@@ -329,11 +364,26 @@ export const courier = async (env) => {
   const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
   if (!due.length) { await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
-  let fails = 0;
+  let fails = 0, deferredN = 0;
   const { b: barrier, rel } = await barrierState(env);
-  for (const item of due) {
+  if (env.META_PAGE_TOKEN) m.spend(2); // the Page/Instagram lookup + key check (cached 1 h)
+  // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when its optional features
+  // (alt text, cover, collaborators, first comment) still fit this run's meter; otherwise through Composio.
+  const routeOf = (item, p, rest = 0) => {
+    if (p !== 'instagram') return viaComposio.has(p) ? 'composio' : 'direct';
+    if (!env.META_PAGE_TOKEN) return viaComposio.has(p) ? 'composio' : 'direct';
+    if (item.ig?.trial || !viaComposio.has(p)) return 'direct';
+    if (!directOnly(item).length) return 'composio';
+    return m.used + platformCost(item, p, 'direct') + rest <= m.limit ? 'direct' : 'composio';
+  };
+  const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !barrier[p]);
+  const itemCost = (item) => pending(item).reduce((sum, p) => sum + platformCost(item, p, routeOf(item, p)), 0);
+  for (const [k, item] of due.entries()) {
     item.results ??= {};
     let holdNow = null;
+    // a second item only starts when ALL its base requests fit; otherwise it waits whole for the next wake-up
+    if (k > 0 && m.used + itemCost(item) > m.limit) { item.deferred = { at: new Date().toISOString(), why: 'request budget of this wake-up used up: goes at the next one' }; deferredN++; continue; }
+    delete item.deferred;
     // 📁 Reels kept in the band's Google Drive: get a fresh link right before posting (links last one hour)
     if (item.media?.drive) {
       try { item.media.url = await cz.driveUrl(env, item.media.drive); item.media.type = 'video'; }
@@ -351,11 +401,13 @@ export const courier = async (env) => {
     // 🖼️ the reel's poster photo (Bluesky shows it in place of the video, Instagram uses it as the reel cover): checked
     // too (27 Nov 2026: a poster 404 failed Bluesky). Missing → HELD with the reason; once the band approves, the post
     // goes out without it (no cover on Instagram, Bluesky skipped).
-    if (item.poster && isVideo(item.media) && !(await posterOk(env, item.poster))) {
+    // Only checked while Bluesky still needs it; it never holds a post that is not going to Bluesky.
+    const bskyPending = item.platforms.includes('bluesky') && !item.results.bluesky?.ok && !item.results.bluesky?.skipped;
+    if (bskyPending && item.poster && isVideo(item.media) && !(await posterOk(env, item.poster, m))) {
       const why = `poster image missing: ${String(item.poster).split('/').pop()} (Bluesky shows it in place of the video; Instagram uses it as the reel cover)`;
       if (!item.approved) { item.status = 'held'; item.held = { issues: [why], at: new Date().toISOString() }; held++; continue; }
       if (item.ig?.cover) item.ig = { ...item.ig, cover: undefined };
-      if (item.platforms.includes('bluesky') && !item.results.bluesky?.ok) item.results.bluesky = { ok: false, skipped: true, error: why, at: new Date().toISOString() };
+      item.results.bluesky = { ok: false, skipped: true, error: why, at: new Date().toISOString() };
     }
     const mid = String(item.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
     if (mid && !(await env.WALL.getWithMetadata(`smedia:${mid}`)).metadata) {
@@ -365,35 +417,50 @@ export const courier = async (env) => {
     for (const p of item.platforms) {
       if (item.results[p]?.ok || item.results[p]?.skipped) continue;
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
+      const plan = crossPlan(item, p);
+      if (plan.skip) { item.results[p] = { ok: false, skipped: true, error: plan.skip, at: new Date().toISOString() }; continue; }
+      // the rest of this item's platforms after this one (so Instagram's optional extras never push them out)
+      const later = item.platforms.slice(item.platforms.indexOf(p) + 1).filter((q) => pending(item).includes(q)).reduce((sum, q) => sum + platformCost(item, q, routeOf(item, q)), 0);
+      const route = routeOf(item, p, later);
+      const cost = platformCost(item, p, route);
+      if (m.used > 0 && m.used + cost > m.limit) { item.results[p] = { ...(item.results[p] ?? {}), ok: false, deferred: true, error: 'waiting for the next wake-up (request budget of this one used up)', at: new Date().toISOString() }; deferredN++; continue; }
+      if (route === 'composio') m.spend(cost);
+      m.reserve = later; // optional extras (multi-photo, first comment, story, extra Pages) never eat the later platforms' share
       try {
-        const plan = crossPlan(item, p);
-        if (plan.skip) { item.results[p] = { ok: false, skipped: true, error: plan.skip, at: new Date().toISOString() }; continue; }
         let r;
         if (p === 'instagram') {
           // the direct Graph route carries the features (trial reel, alt text, cover, collaborators, first comment); Composio
           // carries caption + media only. A trial reel never falls back to a route that would post it as a normal reel.
           const need = directOnly(item);
-          const direct = env.META_PAGE_TOKEN && (need.length || !viaComposio.has(p));
+          const direct = route === 'direct' && env.META_PAGE_TOKEN;
           if (!direct && item.ig?.trial) { holdNow = `Trial reel not posted: only the direct Instagram connection can send trial reels (🔗 Connect Facebook + Instagram), or untick "Trial reel" in the Studio to post it as a normal reel`; item.results[p] = { ok: false, held: true, error: holdNow, at: new Date().toISOString() }; continue; }
           if (direct) {
             try { r = await publishInstagram(env, item, { meter: m }); }
             catch (e) {
-              const refusal = item.ig?.trial ? trialRefusal(e) : null;
-              if (refusal) {
-                // HOLD: never silently posted as a normal reel. Trials pause for a while so the Promoter stops choosing them.
-                holdNow = `Trial reel not posted: ${refusal.reason} (Instagram error ${refusal.code}). Untick "Trial reel" in the Studio and approve to post it as a normal reel, or wait.`;
+              if (e.defer) throw e;
+              if (item.ig?.trial) {
+                // HOLD: a trial reel is never posted as a normal reel, whatever went wrong (a known refusal, an unknown
+                // error, a processing ERROR, a broken key). Refusals and unknown errors pause trials (7 days for "not
+                // eligible", else 1 day) so the Promoter stops choosing them; a broken key only asks to reconnect.
+                const refusal = trialRefusal(e), msg = String(e?.message || e).slice(0, 120), auth = !refusal && AUTH_ERROR.test(msg);
+                holdNow = refusal ? `Trial reel not posted: ${refusal.reason} (Instagram error ${refusal.code}). Untick "Trial reel" in the Studio and approve to post it as a normal reel, or wait.`
+                  : auth ? `Trial reel not posted: the direct Instagram key does not work (${msg}). Reconnect Facebook + Instagram, or untick "Trial reel" to post it as a normal reel.`
+                    : `Trial reel not posted: Instagram answered "${msg}". Untick "Trial reel" in the Studio to post it as a normal reel, or approve to try the trial again.`;
                 delete item.igContainer;
-                await env.WALL.put('ig-trial-block', JSON.stringify({ code: refusal.code, reason: refusal.reason, at: new Date().toISOString(), until: new Date(Date.now() + (refusal.code === 2207081 ? 7 : 1) * 864e5).toISOString() }));
-                item.results[p] = { ok: false, held: true, error: holdNow, code: refusal.code, at: new Date().toISOString() };
+                if (!auth) await env.WALL.put('ig-trial-block', JSON.stringify({ code: refusal?.code ?? null, reason: refusal?.reason ?? msg, at: new Date().toISOString(), until: new Date(Date.now() + (refusal?.code === 2207081 ? 7 : 1) * 864e5).toISOString() }));
+                item.results[p] = { ok: false, held: true, error: holdNow, ...(refusal ? { code: refusal.code } : {}), at: new Date().toISOString() };
                 continue;
               }
-              // the direct key broke but Composio is connected: post there (the features it cannot carry are named)
-              if (!viaComposio.has(p) || item.ig?.trial || !AUTH_ERROR.test(String(e?.message || e))) throw e;
-              m.spend(2); r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => `${f} (direct Instagram key broken: posted through Composio)`) };
+              // the direct key broke but Composio is connected: post there. Features already inside a container the
+              // direct route made are kept; only the ones it could not carry are named.
+              if (!viaComposio.has(p) || !AUTH_ERROR.test(String(e?.message || e))) throw e;
+              const carried = !!item.igContainer;
+              m.spend(platformCost(item, p, 'composio'));
+              r = { ...(await cz.publishVia(env, p, item)), dropped: need.filter((f) => !carried || ['first comment', 'story'].includes(f)).map((f) => `${f} (direct Instagram key broken: posted through Composio)`) };
             }
-          } else { m.spend(2); r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => `${f} (needs the direct Instagram connection)`) }; }
-        } else if (viaComposio.has(p)) { m.spend(2); r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
-        else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? await ch.publishTelegram(env, item) : p === 'discord' ? await ch.publishDiscord(env, item) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
+          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
+        } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
+        else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? (m.spend(), await ch.publishTelegram(env, item)) : p === 'discord' ? (m.spend(), await ch.publishDiscord(env, item)) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
         if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post
         const used = [...(p === 'instagram' ? [] : plan.used), ...(r.used ?? [])], dropped = [...plan.dropped, ...(r.dropped ?? [])];
         item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), ...(r.via ? { via: r.via } : {}), ...(used.length || dropped.length ? { features: { used, dropped } } : {}), ...(r.firstComment ? { firstComment: r.firstComment } : {}), ...(r.story ? { story: r.story } : {}) };
@@ -411,8 +478,9 @@ export const courier = async (env) => {
             } else if (live) item.results[p].verify = { ok: true };
           } catch { /* the post itself is out; the check runs again on the next post */ }
         }
-        if (p === 'facebook' && !viaComposio.has(p)) await crossPages(env, item);
+        if (p === 'facebook' && !viaComposio.has(p)) await crossPages(env, item, m);
       } catch (e) {
+        if (e.defer) { item.results[p] = { ...(item.results[p] ?? {}), ok: false, deferred: true, error: String(e.message).slice(0, 160), at: new Date().toISOString() }; deferredN++; continue; } // not a try: the next wake-up finishes it
         fails++;
         const error = String(e?.message || e).slice(0, 160);
         // A disconnected account (expired/invalid key) is not the post's fault: wait for the fix without using up tries,
@@ -422,14 +490,17 @@ export const courier = async (env) => {
         item.results[p] = { ok: false, error, at: new Date().toISOString(), tries: (item.results[p]?.tries ?? 0) + (auth ? 0 : 1), ...(auth ? { auth: true } : {}), ...(auth && late ? { skipped: true } : {}) };
       }
     }
+    m.reserve = 0;
     const allDone = item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped);
     const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
     item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? 'failed' : 'queued';
     if (holdNow) { item.held = { issues: [holdNow], at: new Date().toISOString() }; delete item.approved; held++; }
   }
+  // extra Facebook Pages that waited for budget on an earlier wake-up (the main Page already has the post)
+  for (const x of list) if (x.pages && x.results?.facebook?.ok && Object.values(x.pages).some((v) => v.deferred) && Date.now() - Date.parse(x.when) < 864e5 && env.META_PAGE_TOKEN) await crossPages(env, x, m);
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   const heldNote = held ? `; ${held} post(s) held for the band to check (see the Studio)` : '';
-  return { ok: !fails, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held').length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + ` (~${m.used} requests)` };
+  return { ok: !fails, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + ` (~${m.used} of ${m.limit} requests)` };
 };
 
 // 🔑 Keys box helper (worker/keys.js): only this file talks to Meta

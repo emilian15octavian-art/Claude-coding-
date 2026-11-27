@@ -67,13 +67,16 @@ export const cleanCollaborators = (list) => [...new Set((Array.isArray(list) ? l
 // - a trial reel at most once a day, only for a reel with a fresh hook, only when the band left trial reels on,
 //   when the direct Instagram route exists (the only route that can send trial_params) and Instagram has not
 //   refused trials recently;
-// - collaborators only when the band set them; a first comment with the call to action and extra hashtags.
-export const planIg = (item, { slides = [], trialFree = false, trialOn = true, direct = false, blocked = false, strategy = 'SS_PERFORMANCE', collaborators = [], freshHook = true, k = 0 } = {}) => {
+// - collaborators only when the band set them; a first comment with the call to action and extra hashtags, only when
+//   the Meta key has instagram_manage_comments (`comments`: seen by the Connection doctor's debug_token check).
+// Trial reels are OFF unless the band switched them on (promo.trialReels === true); default strategy MANUAL.
+export const planIg = (item, { slides = [], trialFree = false, trialOn = false, direct = false, blocked = false, strategy = 'MANUAL', collaborators = [], freshHook = true, comments = false, k = 0 } = {}) => {
   const alt = (slides.length ? slides : [{ alt: item.alt }]).map((s) => String(s?.alt || '').trim().slice(0, 1000)).filter(Boolean);
-  const ig = { alt: alt.length ? alt : ['Bleeding Debts 316'], firstComment: firstCommentFor(item.captions?.instagram || item.text, k), shareToFeed: true };
+  const ig = { alt: alt.length ? alt : ['Bleeding Debts 316'], shareToFeed: true };
+  if (comments) ig.firstComment = firstCommentFor(item.captions?.instagram || item.text, k);
   const reel = item.kind === 'reel' || item.media?.type === 'video';
   if (reel && item.poster) ig.cover = item.poster;
-  if (reel && trialFree && trialOn && direct && !blocked && freshHook && item.platforms?.includes('instagram')) ig.trial = { graduation_strategy: TRIAL_STRATEGIES.includes(strategy) ? strategy : 'SS_PERFORMANCE' };
+  if (reel && trialFree && trialOn && direct && !blocked && freshHook && item.platforms?.includes('instagram')) ig.trial = { graduation_strategy: TRIAL_STRATEGIES.includes(strategy) ? strategy : 'MANUAL' };
   const co = cleanCollaborators(collaborators);
   if (co.length) ig.collaborators = co;
   return ig;
@@ -161,4 +164,5 @@ export const crossPlan = (item, platform) => {
 
 // A small request meter for one Courier run: base posting calls are counted; optional extras (multi-photo
 // cross-posts, the first comment, a story) only happen when they still fit the Courier's share of the shift budget.
-export const meter = (limit = Infinity) => ({ limit, used: 0, spend(n = 1) { this.used += n; }, take(n = 1) { if (this.used + n > this.limit) return false; this.used += n; return true; } });
+// `reserve`: base requests still needed by the item's later platforms, which an optional extra may never eat into.
+export const meter = (limit = Infinity) => ({ limit, used: 0, reserve: 0, spend(n = 1) { this.used += n; }, take(n = 1) { if (this.used + n + this.reserve > this.limit) return false; this.used += n; return true; }, base(n = 1) { if (this.used + n > this.limit) return false; this.used += n; return true; } }); // base(): counted base calls (polls, carousel children) up to the limit

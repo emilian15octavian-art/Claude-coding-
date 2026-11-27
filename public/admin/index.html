@@ -208,6 +208,9 @@
     <div class="post" id="promo">
       <p class="small muted">The 📅 Promoter writes tomorrow's 5 posts every day (song, faith, site feature, band, community): raw old-school metal voice, three stacked hooks, a loop back to the first line. The 📮 Courier publishes them at 10:30 and 13:30 (single posts) and 18:30, 20:30, 22:30 (carousels) Romania time (winter; one hour later in summer). The 🧠 Learner scores every post from its real Instagram results and steers the next day. To teach it from your phone: in Notion, make a page called <b>Hive Learning</b>, paste captions, on-screen text or notes from posts that worked; the 📓 Notion Reader learns from it every day. Accounts connect once in Composio, which keeps them logged in.</p>
       <label class="row"><input id="promo-on" type="checkbox"> <span><b>Autopilot on</b>: posts go out by themselves. Off: nothing new is written or queued.</span></label>
+      <label class="row promo-trial"><input id="promo-trial" type="checkbox"> <span><b>🧪 Trial reels</b> (test with non-followers): at most 1 reel a day is first shown to people who do not follow you. Off by default.</span></label>
+      <div class="field promo-trial"><label for="promo-trial-how">When a trial reel does well</label><select id="promo-trial-how"><option value="MANUAL">I share it to our followers myself, in the Instagram app</option><option value="SS_PERFORMANCE">Instagram shares it to our followers if it performs</option></select></div>
+      <p id="promo-ig-note" class="small muted" role="status"></p>
       <div class="row"><button id="promo-load" type="button" class="ghost">🔄 Check connections and schedule</button></div>
       <p id="promo-conn" class="small" role="status"></p>
       <ul id="promo-plat" class="small"></ul>

@@ -873,6 +873,7 @@ const promoter = async (env, health, origin) => {
   const trialBlocked = !!trialBlock && Date.parse(trialBlock.until) > Date.now();
   let trialUsed = list.some((x) => x.ig?.trial && String(x.when).slice(0, 10) === date);
   let trials = 0;
+  const canComment = (await env.WALL.get('connections', 'json'))?.report?.facebook?.canComment === true; // instagram_manage_comments on the key
   for (const { i, hour, kind: slotKind } of slots) {
     const PROMO_KINDS_I = slotKind === 'reel' || slotKind === 'text' ? 'single' : slotKind; // flex reel/text go through pickFormat
     const comic = pickComic(health.comics, day, i, PROMO_KINDS_I); const why = comic ? null : pickWhy(health.carousels, day, i, PROMO_KINDS_I); const theme = comic ? 'comic' : why ? why.theme : themes[i];
@@ -914,7 +915,7 @@ const promoter = async (env, health, origin) => {
     const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
     const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
     const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} };
-    post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels !== false, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, freshHook: !repeatsOpening(text), k: n + i });
+    post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
     list.push(post);
     made++;
@@ -1582,11 +1583,12 @@ const connector = async (env) => {
   const { xConnected, xInfo } = await import('./x.js');
   const ch = await import('./channels.js');
   const checks = {
-    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return { who: `${m.pageName} + @${m.igUser}`, ...expiryState([m.expires, m.dataExpires]) }; }),
+    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return { who: `${m.pageName} + @${m.igUser}`, canComment: m.canComment === true, ...expiryState([m.expires, m.dataExpires]) }; }),
     bluesky: bskyConnected(env) && (async () => (await bskyHealth(env)).who),
     // the Threads renewal is no longer swallowed: a failure is recorded (KV "threads-refresh") and shown here
     threads: threadsConnected(env) && (async () => { const rf = await refreshThreadsLogged(env); const me = await threadsInfo(env); return { who: `@${me.username}`, ...expiryState([await threadsExpiry(env)]), ...(rf.ok ? {} : { refreshError: rf.error }) }; }),
-    x: xConnected(env) && (async () => `@${(await xInfo(env)).username || 'connected'}`),
+    // X's free plan rate-limits /2/users/me hard: a 429 means "try later", not "disconnected"
+    x: xConnected(env) && (async () => { try { return `@${(await xInfo(env)).username || 'connected'}`; } catch (e) { if (e.status === 429 || /\b429\b|too many requests|rate.?limit/i.test(String(e?.message))) return { who: 'rate limited by X, try later', rateLimited: true }; throw e; } }),
     telegram: ch.telegramConnected(env) && (async () => (await ch.telegramInfo(env)).channel),
     discord: ch.discordConnected(env) && (async () => (await ch.discordInfo(env)).name),
   };
@@ -1616,8 +1618,10 @@ const connector = async (env) => {
   const atRisk = broken.filter((p) => soon.some((x) => x.platforms.includes(p) || (p === 'facebook' && x.platforms.includes('instagram') && !report.instagram?.ok) || (p === 'composio' && x.platforms.some((q) => viaC.includes(q)))));
   const okList = Object.keys(report).filter((p) => report[p].ok);
   const expiring = Object.keys(report).filter((p) => report[p].ok && report[p].reconnect);
-  if (expiring.length) return { ok: false, summary: `⏳ Reconnect soon: ${expiring.map((p) => `${p} key expires in ${report[p].daysLeft} day(s)`).join(', ')}. ${expiring.map((p) => report[p].fix || FIXES[p] || '').join(' · ')}`, report };
-  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)`, report };
+  const soonNote = expiring.length ? `⏳ Reconnect soon: ${expiring.map((p) => `${p} key expires in ${report[p].daysLeft} day(s)`).join(', ')}. ${expiring.map((p) => report[p].fix || FIXES[p] || '').join(' · ')}` : '';
+  // both are reported: posts at risk first, then keys about to expire
+  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)${soonNote ? ` ${soonNote}` : ''}`, report };
+  if (expiring.length) return { ok: false, summary: soonNote, report };
   return { ok: true, summary: `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
 };
 

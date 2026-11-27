@@ -32,7 +32,7 @@ const call = async (env, method, path, body) => {
   const url = `${API}${path}`;
   const r = await fetch(url, { method, headers: { Authorization: await oauthHeader(env, method, url), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000) });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`X: ${d.detail || d.title || d.errors?.[0]?.message || `answered ${r.status}`}${r.status === 401 ? ' (check the 4 keys and that the app has Read and write; regenerate the Access Token after changing permissions)' : ''}`.slice(0, 200));
+  if (!r.ok) throw Object.assign(new Error(`X: ${d.detail || d.title || d.errors?.[0]?.message || `answered ${r.status}`}${r.status === 401 ? ' (check the 4 keys and that the app has Read and write; regenerate the Access Token after changing permissions)' : ''}`.slice(0, 200)), { status: r.status });
   return d;
 };
 

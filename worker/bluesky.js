@@ -70,9 +70,10 @@ export const publishBluesky = async (env, item, opts = {}) => {
   const plan = crossPlan(item, 'bluesky'), m = opts.meter;
   const images = [];
   for (const [k, im] of plan.images.entries()) {
-    if (k > 0 && m && !m.take(1)) break; // extra slides only while they fit
+    const outside = !new URL(im.url, `https://${SITE}`).hostname.endsWith(SITE); // an outside photo costs one more request
+    if (k > 0 && m && !m.take(outside ? 2 : 1)) break; // extra slides only while they fit
+    if (k === 0) m?.spend(outside ? 2 : 1);
     const { bytes, type } = await loadImage(env, im.url);
-    if (k === 0) m?.spend();
     const up = await xrpc('com.atproto.repo.uploadBlob', null, s.accessJwt, { bytes, type });
     images.push({ image: up.blob, alt: String(im.alt || item.alt || 'Bleeding Debts 316').slice(0, 1000) });
   }
