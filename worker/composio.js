@@ -180,6 +180,9 @@ export const publishVia = async (env, platform, item) => {
   if (platform === 'instagram') {
     if (!media) throw new Error('Instagram needs a photo or a video');
     const ig = await igUser(env);
+    // Only caption + media go through these tools (their inputs as verified above). Trial reels, alt text, covers,
+    // collaborators and the first comment need the direct Graph route (worker/meta.js); the Courier names what this
+    // route drops on the Studio item and never sends a trial reel here (it would go out as a normal reel).
     // Captions go as plain text (the request is JSON). Encoding # as %23 put a literal "%23" on Instagram (20 Nov 2026).
     let creation = item.igContainer; // a retry publishes the same container instead of making a second post
     if (!creation && item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) {

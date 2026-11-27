@@ -253,6 +253,12 @@
     const d = await (await api('/api/fans/admin/promo', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     const c = d.composio || {};
     $('promo-on').checked = d.on !== false;
+    // 🧪 trial reels: off unless the band switches them on (the response carries the saved choice)
+    const igc = d.ig || {};
+    $('promo-trial').checked = igc.trialReels === true;
+    $('promo-trial-how').value = igc.trialStrategy === 'SS_PERFORMANCE' ? 'SS_PERFORMANCE' : 'MANUAL';
+    $('promo-trial-how').disabled = igc.trialReels !== true;
+    $('promo-ig-note').textContent = `${igc.trialBlock && Date.parse(igc.trialBlock.until) > Date.now() ? `⏸️ Trial reels paused until ${String(igc.trialBlock.until).slice(0, 10)}: ${igc.trialBlock.reason}. ` : ''}${igc.canComment ? '💬 First comments: on.' : '💬 First comment needs the comments permission (reconnect after approval).'}`;
     const lr = d.learn; const bestM = Object.entries(lr?.methods || {}).filter(([, v]) => v.n >= 3).sort((a, b) => b[1].avg - a[1].avg)[0];
     const learnTxt = lr?.posts ? ` · 🧠 learned from ${lr.posts} post(s); best hooks: ${(lr.bestHooks || []).slice(0, 2).join(' | ')}${bestM ? ` · 🧪 best method so far: ${bestM[0]} (${bestM[1].avg})` : ''}` : '';
     const trTxt = (d.trends || []).length ? ` · 🔭 trending patterns: ${d.trends.slice(0, 3).map((t) => t.p).join(' | ')}` : '';
@@ -286,6 +292,8 @@
   };
   $('promo-load').addEventListener('click', () => loadPromo());
   $('promo-on').addEventListener('change', () => loadPromo({ on: $('promo-on').checked }));
+  $('promo-trial').addEventListener('change', () => loadPromo({ trialReels: $('promo-trial').checked, trialStrategy: $('promo-trial-how').value }));
+  $('promo-trial-how').addEventListener('change', () => loadPromo({ trialStrategy: $('promo-trial-how').value }));
 
   // ---------- ✝️ Cross 316 Studio ----------
   $('st-check').addEventListener('click', async () => {
@@ -322,6 +330,21 @@
       const re = el('button', `Reopen ${p}`, 'ghost'); re.type = 'button'; re.addEventListener('click', () => loadStudio({ reopen: p })); row.append(re); bar.append(row);
     }
     if (d.courier) $('st-now-msg').textContent = `${d.courier.ok ? '✅' : '⚠️'} ${d.courier.summary}`;
+    // 🔌 Connection health (the daily read-only check): red Reconnect ~10 days before a key expires or when it broke
+    const hb = $('st-health'); hb.replaceChildren();
+    const rep0 = d.health?.report ?? {};
+    for (const [p, v] of Object.entries(rep0)) {
+      const bad = !v.ok || v.reconnect;
+      const row = el('p', v.ok ? (v.reconnect ? `⏳ ${p}: the key expires in ${v.daysLeft} day(s) (${String(v.expires).slice(0, 10)})` : `✅ ${p}${v.who ? ` (${v.who})` : ''}${v.expires ? ` · key valid until ${String(v.expires).slice(0, 10)}` : ''}`) : `❌ ${p}: ${v.error || 'not connected'}`, bad ? 'warn' : 'small muted');
+      if (bad) {
+        const b = el('button', `Reconnect ${p}`); b.type = 'button';
+        b.addEventListener('click', () => (/facebook|instagram/.test(p) ? connect('meta') : p === 'threads' ? connect('threads') : (() => { const k = document.getElementById('keys-box'); k.open = true; k.scrollIntoView({ behavior: 'smooth' }); })()));
+        row.append(' ', b);
+      }
+      hb.append(row);
+    }
+    if (d.threadsRefresh?.ok === false) hb.append(el('p', `⚠️ Threads key renewal failed (${d.threadsRefresh.error}); the hive retries daily.`, 'warn'));
+    if (d.health?.date) hb.append(el('small', `Checked ${new Date(d.health.date).toLocaleString()}. Not in Instagram's official API (the hive never pretends): ${(d.igNotInApi ?? []).join(' · ')}`, 'muted'));
     const box = $('st-list');
     box.replaceChildren();
     for (const it of (d.list || []).slice().reverse()) {
@@ -330,6 +353,25 @@
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·', held: '✋ Held by the editor ·', skipped: '⏭️' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
+      // 📸 Instagram features the hive chose (and what each platform used or dropped)
+      const ig = it.ig ?? {};
+      const fcRes = it.results?.instagram?.firstComment;
+      const chips = [ig.trial ? `🧪 Trial reel (${ig.trial.graduation_strategy === 'MANUAL' ? 'you graduate it' : 'graduates if it performs'})` : null, ig.alt?.length ? `🦯 Alt text ×${ig.alt.length}` : null, ig.firstComment ? (fcRes?.skipped || (!fcRes && d.health?.report?.facebook && d.health.report.facebook.canComment !== true) ? '💬 First comment needs the comments permission (reconnect after approval)' : '💬 First comment') : null, ig.collaborators?.length ? `🤝 ${ig.collaborators.map((u) => `@${u}`).join(', ')}` : null, ig.cover ? '🖼️ Reel cover' : null, ig.story ? '📲 Story' : null].filter(Boolean);
+      if (chips.length) row.append(el('small', chips.join(' · '), 'muted'));
+      const feats = Object.entries(it.results ?? {}).filter(([, v]) => v?.features?.dropped?.length).map(([p, v]) => `${p}: ${v.features.dropped.join(', ')}`);
+      if (feats.length) row.append(el('small', `Not available there: ${feats.join(' · ')}`, 'muted'));
+      if (it.platforms.includes('instagram') && !it.results?.instagram?.ok && ['queued', 'held', 'proposed'].includes(it.status)) {
+        const ed = el('details'); ed.append(el('summary', '📸 Instagram features'));
+        const isVid = it.media?.type === 'video' || !!it.media?.drive;
+        const tr = el('label', null, 'row'); const tc = el('input'); tc.type = 'checkbox'; tc.checked = !!ig.trial; tc.disabled = !isVid; tr.append(tc, el('span', isVid ? ' Trial reel (test with non-followers)' : ' Trial reel (reels only)'));
+        const sg = el('select'); for (const [v, l] of [['MANUAL', 'I graduate it myself in the app'], ['SS_PERFORMANCE', 'Instagram graduates it if it performs']]) { const o = el('option', l); o.value = v; sg.append(o); } sg.value = ig.trial?.graduation_strategy || 'MANUAL'; sg.setAttribute('aria-label', 'How the trial reel graduates');
+        const al = el('textarea'); al.rows = 3; al.value = (ig.alt ?? []).join('\n'); al.setAttribute('aria-label', 'Alt text, one line per photo or slide'); al.placeholder = 'Alt text: one line per photo/slide';
+        const fc = el('textarea'); fc.rows = 2; fc.value = ig.firstComment || ''; fc.setAttribute('aria-label', 'First comment'); fc.placeholder = 'First comment (call to action + hashtags)';
+        const co = el('input'); co.type = 'text'; co.value = (ig.collaborators ?? []).join(', '); co.setAttribute('aria-label', 'Collaborators (up to 3 Instagram usernames)'); co.placeholder = 'Collaborators: up to 3 usernames (only accounts that agreed)';
+        const save = el('button', '💾 Save Instagram features', 'ghost'); save.type = 'button';
+        save.addEventListener('click', () => loadStudio({ features: { id: it.id, trial: tc.checked, strategy: sg.value, alt: al.value.split('\n'), firstComment: fc.value, collaborators: co.value } }));
+        ed.append(tr, sg, al, fc, co, save); row.append(ed);
+      }
       if (it.status === 'proposed' || it.status === 'held') {
         const ta = el('textarea'); ta.value = it.text; ta.rows = 5; row.append(ta);
         const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));

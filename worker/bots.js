@@ -866,6 +866,15 @@ const promoter = async (env, health, origin) => {
   const repeatsOpening = (t) => openings.has(opening(t));
   const vol = weekVolume(learn); // today's results (the 6-month plan shows the same rule week by week)
   const slots = daySlots(vol);
+  // 📸 Instagram features per post (map: worker/igfeatures.js): alt text always, a first comment with the call to action,
+  // collaborators only when the band set them, and at most ONE trial reel a day (a reel with a fresh hook), only while the
+  // band leaves trial reels on, the direct Instagram route exists and Instagram has not refused trials recently.
+  const { planIg } = await import('./igfeatures.js');
+  const trialBlock = await env.WALL.get('ig-trial-block', 'json');
+  const trialBlocked = !!trialBlock && Date.parse(trialBlock.until) > Date.now();
+  let trialUsed = list.some((x) => x.ig?.trial && String(x.when).slice(0, 10) === date);
+  let trials = 0;
+  const canComment = (await env.WALL.get('connections', 'json'))?.report?.facebook?.canComment === true; // instagram_manage_comments on the key
   for (const { i, hour, kind: slotKind } of slots) {
     const PROMO_KINDS_I = slotKind === 'reel' || slotKind === 'text' ? 'single' : slotKind; // flex reel/text go through pickFormat
     const comic = pickComic(health.comics, day, i, PROMO_KINDS_I); const why = comic ? null : pickWhy(health.carousels, day, i, PROMO_KINDS_I); const theme = comic ? 'comic' : why ? why.theme : themes[i];
@@ -906,11 +915,14 @@ const promoter = async (env, health, origin) => {
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
     const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
     const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
-    list.push({ id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} });
+    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} };
+    post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
+    if (post.ig.trial) { trialUsed = true; trials++; }
+    list.push(post);
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,
@@ -1551,17 +1563,33 @@ export const FIXES = {
   bluesky: 'Bluesky login failed: make a new app password (Bluesky → Settings → Privacy and security → App passwords) and paste it in admin → Studio → 🔑 Paste a new key. https://bsky.app/settings/app-passwords',
   threads: 'Threads key invalid: Meta app → Use cases → Access the Threads API → Customize → Settings → User Token Generator → Generate → Copy (starts with TH), then paste it in admin → Studio → 🔑 Paste a new key. https://developers.facebook.com/apps',
   telegram: 'Telegram failed: check the bot is still an admin of the channel with "Post messages", and the secrets TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT.',
+  x: 'X keys rejected: developer.x.com → the app → Keys and tokens → regenerate the Access Token and Secret (Read and write), then paste the 4 keys in admin → 🔑 Keys box.',
   discord: 'Discord failed: the webhook was deleted; make a new one (channel → Edit → Integrations → Webhooks) and save it as DISCORD_WEBHOOK.',
+};
+// 🔌 Connection health (daily, read-only, official endpoints only): Facebook/Instagram /me (+ debug_token for the key's
+// expiry), Threads /me (after the logged renewal), Bluesky createSession + getSession, X /2/users/me, Telegram, Discord.
+// Up to 12 requests (TEAM cost). Where the API returns an expiry it is stored; within RECONNECT_DAYS of it the account
+// gets reconnect: true (red "Reconnect" in the admin Studio and a Support desk card).
+export const RECONNECT_DAYS = 10;
+export const expiryState = (dates, now = Date.now()) => {
+  const t = dates.filter((d) => d && d !== 'never').map((d) => Date.parse(d)).filter(Number.isFinite).sort((a, b) => a - b)[0];
+  if (!t) return {};
+  const daysLeft = Math.floor((t - now) / 864e5);
+  return { expires: new Date(t).toISOString(), daysLeft, ...(daysLeft <= RECONNECT_DAYS ? { reconnect: true } : {}) };
 };
 const connector = async (env) => {
   const { metaInfo } = await import('./meta.js');
-  const { bskyConnected, bskyInfo } = await import('./bluesky.js');
-  const { threadsConnected, threadsInfo, refreshThreads } = await import('./threads.js');
+  const { bskyConnected, bskyHealth } = await import('./bluesky.js');
+  const { threadsConnected, threadsInfo, refreshThreadsLogged, threadsExpiry } = await import('./threads.js');
+  const { xConnected, xInfo } = await import('./x.js');
   const ch = await import('./channels.js');
   const checks = {
-    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return `${m.pageName} + @${m.igUser}`; }),
-    bluesky: bskyConnected(env) && (async () => `@${(await bskyInfo(env)).handle}`),
-    threads: threadsConnected(env) && (async () => { try { await refreshThreads(env); } catch { /* renewal can wait */ } return `@${(await threadsInfo(env)).username}`; }),
+    facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return { who: `${m.pageName} + @${m.igUser}`, canComment: m.canComment === true, ...expiryState([m.expires, m.dataExpires]) }; }),
+    bluesky: bskyConnected(env) && (async () => (await bskyHealth(env)).who),
+    // the Threads renewal is no longer swallowed: a failure is recorded (KV "threads-refresh") and shown here
+    threads: threadsConnected(env) && (async () => { const rf = await refreshThreadsLogged(env); const me = await threadsInfo(env); return { who: `@${me.username}`, ...expiryState([await threadsExpiry(env)]), ...(rf.ok ? {} : { refreshError: rf.error }) }; }),
+    // X's free plan rate-limits /2/users/me hard: a 429 means "try later", not "disconnected"
+    x: xConnected(env) && (async () => { try { return `@${(await xInfo(env)).username || 'connected'}`; } catch (e) { if (e.status === 429 || /\b429\b|too many requests|rate.?limit/i.test(String(e?.message))) return { who: 'rate limited by X, try later', rateLimited: true }; throw e; } }),
     telegram: ch.telegramConnected(env) && (async () => (await ch.telegramInfo(env)).channel),
     discord: ch.discordConnected(env) && (async () => (await ch.discordInfo(env)).name),
   };
@@ -1580,7 +1608,7 @@ const connector = async (env) => {
   }
   for (const [p, fn] of Object.entries(checks)) {
     if (!fn) continue;
-    try { report[p] = { ok: true, who: await fn() }; } catch (e) { report[p] = { ok: false, error: String(e?.message || e).slice(0, 160), fix: FIXES[p] }; }
+    try { const v = await fn(); report[p] = { ok: true, ...(typeof v === 'string' ? { who: v } : v), ...(v?.reconnect ? { fix: FIXES[p] } : {}) }; } catch (e) { report[p] = { ok: false, error: String(e?.message || e).slice(0, 160), fix: FIXES[p] }; }
   }
   await env.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report }));
   // Posts at risk: queued items in the next 48 h (or waiting) that use a broken platform (instagram rides on facebook's key)
@@ -1590,7 +1618,11 @@ const connector = async (env) => {
   const viaC = Object.keys((await import('./composio.js')).COMPOSIO_PLATFORMS);
   const atRisk = broken.filter((p) => soon.some((x) => x.platforms.includes(p) || (p === 'facebook' && x.platforms.includes('instagram') && !report.instagram?.ok) || (p === 'composio' && x.platforms.some((q) => viaC.includes(q)))));
   const okList = Object.keys(report).filter((p) => report[p].ok);
-  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)`, report };
+  const expiring = Object.keys(report).filter((p) => report[p].ok && report[p].reconnect);
+  const soonNote = expiring.length ? `⏳ Reconnect soon: ${expiring.map((p) => `${p} key expires in ${report[p].daysLeft} day(s)`).join(', ')}. ${expiring.map((p) => report[p].fix || FIXES[p] || '').join(' · ')}` : '';
+  // both are reported: posts at risk first, then keys about to expire
+  if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)${soonNote ? ` ${soonNote}` : ''}`, report };
+  if (expiring.length) return { ok: false, summary: soonNote, report };
   return { ok: true, summary: `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
 };
 
@@ -1646,6 +1678,10 @@ const supportDesk = async (env, results) => {
   // 1) Accounts (from the Connection doctor)
   const conn = (await env.WALL.get('connections', 'json'))?.report ?? {};
   for (const [p, r] of Object.entries(conn)) if (!r.ok) add('now', `${p} is disconnected`, [FIXES[p] || 'Reconnect the account', `Error: ${r.error}`], 'admin:keys-box');
+  else if (r.reconnect) add('now', `${p} key expires in ${r.daysLeft} day(s): reconnect`, [FIXES[p] || 'Reconnect the account', `Expires: ${String(r.expires).slice(0, 10)}`], 'admin:keys-box');
+  // a Threads renewal that failed (it used to be swallowed): the old key keeps working until it expires
+  const thr = await env.WALL.get('threads-refresh', 'json');
+  if (env.THREADS_TOKEN && thr?.ok === false) add('soon', 'Threads key renewal failed', [`Error: ${thr.error}`, 'The hive retries daily; if it keeps failing, tap 🔗 Connect Threads (admin page) before the key runs out.'], 'admin:keys-box');
   // 2) Posts: re-queue failed ones once the account works again (within a day), flag stuck or media-less ones
   const studio = (await env.WALL.get('studio', 'json')) ?? [];
   let touched = false;
@@ -1731,7 +1767,7 @@ export const TEAM = [
   ['updater', 168, 4, true], ['sentinel', 24, 8, false], ['consul', 168, 1, false], ['allies', 168, 2, true],
   ['mergeWatch', 8, 8, false], ['improver', 24, 3, false], ['listener', 168, 2, false], ['optimiser', 24, 6, false], ['medic', 8, 1, false], ['promoter', 24, 6, false], ['learner', 24, 6, true], ['trendScout', 24, 4, true], ['notionReader', 24, 8, true], ['seasonPlanner', 168, 3, true], ['tester', 24, 4, false], ['purifier', 168, 0, false], ['pressDesk', 168, 3, false],
   ['healer', 8, 0, false], ['promptCoach', 168, 1, false], ['workerBee', 8, 2, false], ['courier', 8, 15, true], ['showrunner', 24, 1, false], ['hookLab', 168, 2, false], ['foreman', 24, 2, false],
-  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 6, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false], ['fixer', 8, 0, false], ['growth', 24, 0, false],
+  ['playlistScout', 168, 3, true], ['djScout', 168, 3, true], ['socialScout', 168, 3, true], ['oppDesk', 24, 3, false], ['contactFinder', 168, 6, true], ['connector', 24, 12, true], ['supportDesk', 8, 1, false], ['strategist', 24, 2, false], ['fixer', 8, 0, false], ['growth', 24, 0, false],
 ];
 
 export const runBots = async (env, origin, { domChat, health = {}, force = false, spent = 0, runChecks, deps = {} } = {}) => {

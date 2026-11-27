@@ -400,6 +400,234 @@ await t('connection doctor', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+// 📸 Instagram feature map, trial reels, carousel alt text, first comment, cross-post adapters, poster preflight,
+// connection health (all with stubbed official APIs: nothing leaves this machine)
+await t('instagram features + cross-post', async () => {
+  const igf = await import(path.join(root, 'worker/igfeatures.js'));
+  const meta = await import(path.join(root, 'worker/meta.js'));
+  ok(igf.GRAPH_VERSION === 'v25.0' && meta.metaAuthUrl({ META_APP_ID: '1' }, 'https://x/cb', 's').includes('/v25.0/dialog/oauth'), 'The Graph API version is not v25.0 in one place');
+  ok(['cover_url', 'thumb_offset', 'share_to_feed', 'audio_name', 'collaborators', 'user_tags', 'location_id', 'trial_params'].every((f) => igf.IG_FEATURES.reel.fields.includes(f)) && igf.IG_FEATURES.carousel.max === 10 && igf.IG_FEATURES.story.media_type === 'STORIES' && /comments/.test(igf.IG_FEATURES.firstComment.endpoint), 'The Instagram feature map misses official fields');
+  ok(igf.IG_NOT_IN_API.some((x) => /music library/i.test(x)) && igf.IG_NOT_IN_API.some((x) => /poll/i.test(x)) && igf.IG_NOT_IN_API.some((x) => /live/i.test(x)), 'The feature map does not say what the API cannot do (music, polls, live)');
+  // the Promoter's choice: one trial reel a day, only with the direct route, collaborators only when set, alt text always
+  const reelItem = { kind: 'reel', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://cdn.example/p.jpg', text: 'hook\n#bleedingdebts316', platforms: ['instagram', 'bluesky'] };
+  const ig = igf.planIg(reelItem, { slides: [{ alt: 'Reel cover: faith' }], trialFree: true, direct: true, trialOn: true, comments: true });
+  const ig0 = igf.planIg(reelItem, { slides: [{ alt: 'Reel cover: faith' }], trialFree: true, direct: true });
+  ok(!ig0.trial && !ig0.firstComment && ig0.alt[0] === 'Reel cover: faith', `Trial reels or the first comment are on without the band's switch / the comments permission (${JSON.stringify(ig0)})`);
+  ok(ig.trial?.graduation_strategy === 'MANUAL' && ig.alt[0] === 'Reel cover: faith' && ig.cover === reelItem.poster && /link in bio/.test(ig.firstComment) && !ig.collaborators, `The Promoter does not pick a trial reel, alt text, cover and first comment (${JSON.stringify(ig)})`);
+  ok(!igf.planIg(reelItem, { trialFree: false, direct: true, trialOn: true }).trial && !igf.planIg(reelItem, { trialFree: true, direct: false, trialOn: true }).trial && !igf.planIg(reelItem, { trialFree: true, direct: true, blocked: true, trialOn: true }).trial && !igf.planIg(reelItem, { trialFree: true, direct: true, trialOn: false }).trial, 'Trial reels are picked more than once a day, without the direct route, while blocked or switched off');
+  ok(igf.planIg(reelItem, { collaborators: ['@Friend.Band', 'bad name!'] }).collaborators?.join() === 'friend.band', 'Collaborators are not cleaned or used only when set');
+  ok(igf.trialRefusal({ subcode: 2207081 })?.code === 2207081 && igf.trialRefusal(new Error('x (2207078)'))?.code === 2207078 && !igf.trialRefusal(new Error('timeout')), 'Trial reel refusals (2207081/2207078) are not recognised');
+  // cross-post adapters: the same carousel on every platform
+  const car = { media: { type: 'carousel', url: 'https://cdn.example/1.jpg', urls: [1, 2, 3, 4, 5].map((k) => `https://cdn.example/${k}.jpg`) }, ig: { alt: ['one', 'two', 'three', 'four', 'five'], firstComment: 'c', trial: null } };
+  const fbP = igf.crossPlan(car, 'facebook'), bsP = igf.crossPlan(car, 'bluesky'), thP = igf.crossPlan(car, 'threads'), xP = igf.crossPlan(car, 'x'), ytP = igf.crossPlan(car, 'youtube');
+  ok(fbP.images.length === 5 && fbP.images[2].alt === 'three' && bsP.images.length === 4 && bsP.dropped.some((d) => /limit/.test(d)) && thP.images.length === 5 && xP.kind === 'text' && xP.dropped.some((d) => /media/.test(d)) && ytP.skip, `The cross-post adapters do not map the carousel per platform (${JSON.stringify({ fb: fbP.images.length, bs: bsP.images.length, x: xP, yt: ytP.skip })})`);
+  const vbs = igf.crossPlan({ ...reelItem, ig: { cover: reelItem.poster, alt: ['cover'], trial: { graduation_strategy: 'MANUAL' } } }, 'bluesky');
+  ok(vbs.images[0]?.url === reelItem.poster && vbs.dropped.some((d) => /trial/.test(d)) && igf.crossPlan(reelItem, 'youtube').video?.url && igf.crossPlan(reelItem, 'facebook').video, 'A reel is not mapped to poster image (Bluesky), Short (YouTube) and video (Facebook)');
+
+  // ---- stubbed official APIs ----
+  const calls = [];
+  let refuse = 0, refuseAtPublish = 0, igAuthBroken = false, igUnknown = false, threadsRefreshFails = false, fbExpiresAt = 0, xLimited = false, scopes = ['pages_manage_posts', 'instagram_content_publish', 'instagram_manage_comments'];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    const body = o.body instanceof URLSearchParams ? Object.fromEntries(o.body) : typeof o.body === 'string' ? (() => { try { return JSON.parse(o.body); } catch { return {}; } })() : {};
+    calls.push({ u: u.split('?')[0], body });
+    if (u.includes('graph.facebook.com')) {
+      if (u.includes('debug_token')) return Response.json({ data: { scopes, expires_at: fbExpiresAt, data_access_expires_at: 0 } });
+      if (igAuthBroken && /\/IG1\//.test(u)) return Response.json({ error: { message: 'Error validating access token: Session has expired', code: 190 } }, { status: 400 });
+      if (u.includes('/me?')) return Response.json({ id: 'PAGE1', name: 'Bleeding debts 316', instagram_business_account: { id: 'IG1', username: 'd.i.p.8one.official' } });
+      if (u.endsWith('/IG1/media')) {
+        if (body.trial_params && refuse) return Response.json({ error: { message: 'The user is not eligible for trial reels', code: 100, error_subcode: refuse } }, { status: 400 });
+        if (body.trial_params && igUnknown) return Response.json({ error: { message: 'An unknown error occurred', code: 1 } }, { status: 500 });
+        return Response.json({ id: body.is_carousel_item ? `CH${calls.length}` : 'CONT1' });
+      }
+      if (u.includes('/CONT1?')) return Response.json({ status_code: 'FINISHED' });
+      if (u.endsWith('/IG1/media_publish')) return refuseAtPublish ? Response.json({ error: { message: 'Trial reel limit reached', code: 100, error_subcode: refuseAtPublish } }, { status: 400 }) : Response.json({ id: 'IGPOST1' });
+      if (u.endsWith('/IGPOST1/comments')) return Response.json({ id: 'CMT1' });
+      if (u.endsWith('/PAGE1/photos')) return Response.json({ id: `PH${calls.length}` });
+      return Response.json({ id: 'FB1' });
+    }
+    if (u.includes('graph.threads.net')) {
+      if (u.includes('refresh_access_token')) return threadsRefreshFails ? Response.json({ error: { message: 'Session has been invalidated' } }, { status: 400 }) : Response.json({ access_token: 'fresh', expires_in: 5 * 86400 });
+      if (u.includes('/v1.0/me?')) return Response.json({ id: 'TH1', username: 'band' });
+      if (u.endsWith('/me/threads')) return Response.json({ id: body.is_carousel_item ? `THC${calls.length}` : 'THP' });
+      if (u.endsWith('/me/threads_publish')) return Response.json({ id: 'THPOST' });
+      return Response.json({ status: 'FINISHED' });
+    }
+    if (u.includes('bsky.social')) {
+      if (u.endsWith('createSession')) return Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'band.bsky.social' });
+      if (u.endsWith('getSession')) return Response.json({ handle: 'band.bsky.social', active: true });
+      if (u.endsWith('uploadBlob')) return Response.json({ blob: { ref: `b${calls.length}` } });
+      return Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
+    }
+    if (u.includes('cdn.example')) return new Response(new Uint8Array(10), { headers: { 'Content-Type': 'image/jpeg' } });
+    if (u.includes('api.x.com')) return xLimited ? Response.json({ title: 'Too Many Requests' }, { status: 429 }) : Response.json({ data: { id: 'X1', username: 'band' } });
+    if (u.includes('api.telegram.org')) return Response.json({ ok: true, result: u.endsWith('getMe') ? { id: 1, username: 'bot' } : u.endsWith('getChat') ? { title: 'BD' } : { status: 'administrator' } });
+    if (u.includes('discord.com')) return Response.json({ id: 'D1', name: 'hook' });
+    if (u.includes('backend.composio.dev')) return Response.json({ successful: true, data: { id: 'CZ1' } });
+    return realFetch(u, o);
+  };
+  const past = new Date(Date.now() - 6e4).toISOString();
+  try {
+    // 1) a trial reel: trial_params sent on the REELS container (no share_to_feed), then the first comment
+    const e = env(); e.META_PAGE_TOKEN = 'page-key-ig'; e.META_APP_ID = '1'; e.META_APP_SECRET = 's'; e.BSKY_HANDLE = 'band.bsky.social'; e.BSKY_APP_PASSWORD = 'pw';
+    const reel = { id: 'r1', text: 'nobody tells you this about day jobs.\nwe still play.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, platforms: ['instagram'], when: past, status: 'queued', results: {}, ig: { trial: { graduation_strategy: 'MANUAL' }, alt: ['Reel cover'], firstComment: 'free songs: link in bio\n#christianmetal' } };
+    await e.WALL.put('studio', JSON.stringify([reel]));
+    await meta.courier(e);
+    let it = (await e.WALL.get('studio', 'json'))[0];
+    const box = calls.find((c) => c.u.endsWith('/IG1/media'));
+    ok(box?.u.includes('/v25.0/') && box.body.media_type === 'REELS' && box.body.trial_params === '{"graduation_strategy":"MANUAL"}' && !('share_to_feed' in box.body), `The trial reel container is not sent with trial_params (${JSON.stringify(box)})`);
+    ok(it.status === 'published' && calls.some((c) => c.u.endsWith('/IGPOST1/comments') && /link in bio/.test(c.body.message)) && it.results.instagram.firstComment?.ok && it.results.instagram.features?.used.some((f) => /trial reel/.test(f)), `The trial reel or its first comment did not go out (${JSON.stringify(it.results)})`);
+    // 2) Instagram refuses (2207081): HELD, never posted as a normal reel; the other platform still goes out
+    calls.length = 0; refuse = 2207081;
+    await e.WALL.put('studio', JSON.stringify([{ ...reel, id: 'r2', text: 'a calm line before the heavy part.\nthen the riff.\n#bleedingdebts316', platforms: ['instagram', 'bluesky'], poster: 'https://cdn.example/poster.jpg', results: {} }]));
+    await meta.courier(e);
+    it = (await e.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && it.results.instagram?.held && /not eligible/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.endsWith('/media_publish')) && !calls.some((c) => c.u.endsWith('/IG1/media') && !c.body.trial_params), `A refused trial reel was not held, or was posted as a normal reel (${JSON.stringify({ status: it.status, r: it.results.instagram, calls: calls.map((c) => c.u) })})`);
+    ok(it.results.bluesky?.ok && (await e.WALL.get('ig-trial-block', 'json'))?.code === 2207081, 'After a trial refusal the other platforms did not post, or trials were not paused');
+    await meta.courier(e); // held stays held (no silent retry as a normal reel)
+    ok(!calls.some((c) => c.u.endsWith('/media_publish')), 'A held trial reel was retried by itself');
+    // the band unticks "Trial reel" in the Studio: back in the queue, posted as a normal reel (share_to_feed)
+    refuse = 0; calls.length = 0;
+    let d = await (await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ features: { id: 'r2', trial: false, alt: ['Reel cover: the riff'] } }), admin)).json();
+    ok(d.list[0].status === 'queued' && !d.list[0].ig.trial && d.list[0].ig.alt[0] === 'Reel cover: the riff' && Array.isArray(d.igNotInApi), 'The Studio cannot untick the trial reel or edit alt text');
+    await meta.courier(e);
+    it = (await e.WALL.get('studio', 'json'))[0];
+    const normal = calls.find((c) => c.u.endsWith('/IG1/media'));
+    ok(it.status === 'published' && normal?.body.share_to_feed === 'true' && !normal.body.trial_params, `After unticking, the reel did not post normally (${JSON.stringify(normal?.body)})`);
+    // 3) trial reel with only Composio for Instagram (no direct key): held, nothing sent to Composio
+    const ec = env(); ec.COMPOSIO_API_KEY = 'ak_test';
+    await ec.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' } } }));
+    await ec.WALL.put('studio', JSON.stringify([{ ...reel, id: 'r3', results: {} }]));
+    calls.length = 0; await meta.courier(ec);
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && /direct Instagram connection/.test(it.held?.issues?.[0] || '') && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A trial reel went to a route that would post it as a normal reel (${it.status}, ${calls.map((c) => c.u).join(' ')})`);
+    // 4) carousel: alt text on every child (Instagram), photos with alt text (Facebook, Threads, Bluesky)
+    const ek = env(); ek.META_PAGE_TOKEN = 'page-key-ig'; ek.BSKY_HANDLE = 'band.bsky.social'; ek.BSKY_APP_PASSWORD = 'pw'; ek.THREADS_TOKEN = 'th';
+    await ek.WALL.put('studio', JSON.stringify([{ id: 'c1', text: 'the whys: why no label?\nswipe →\n#bleedingdebts316', media: { type: 'carousel', url: 'https://cdn.example/1.jpg', urls: [1, 2, 3].map((k) => `https://cdn.example/${k}.jpg`) }, platforms: ['instagram', 'facebook', 'threads', 'bluesky'], when: past, status: 'queued', results: {}, ig: { alt: ['slide one', 'slide two', 'slide three'], firstComment: 'link in bio' } }]));
+    calls.length = 0; const cr = await meta.courier(ek);
+    it = (await ek.WALL.get('studio', 'json'))[0];
+    const firstRun = calls.length;
+    ok(firstRun <= TEAM.find(([n]) => n === 'courier')[2], `One Courier wake-up made ${firstRun} requests, over its TEAM cost`);
+    const cr2 = it.status === 'published' ? cr : await meta.courier(ek); // what did not fit waits for the next wake-up
+    it = (await ek.WALL.get('studio', 'json'))[0];
+    const kids = calls.filter((c) => c.u.endsWith('/IG1/media') && c.body.is_carousel_item === 'true');
+    const parent = calls.find((c) => c.u.endsWith('/IG1/media') && c.body.media_type === 'CAROUSEL');
+    ok(kids.length === 3 && kids.map((k) => k.body.alt_text).join() === 'slide one,slide two,slide three' && parent?.body.children.split(',').length === 3, `The Instagram carousel is not built with alt text per slide (${JSON.stringify(kids.map((k) => k.body))})`);
+    ok(it.status === 'published' && it.platforms.every((p) => it.results[p]?.ok), `The carousel did not reach every platform within two wake-ups (${cr.summary} / ${cr2.summary}; ${JSON.stringify(it.results)})`);
+    const fbPh = calls.filter((c) => c.u.endsWith('/PAGE1/photos')), fbFeed = calls.find((c) => c.u.endsWith('/PAGE1/feed'));
+    const thKids = calls.filter((c) => c.u.endsWith('/me/threads') && c.body.is_carousel_item === 'true');
+    const bsRec = calls.find((c) => c.u.endsWith('createRecord'))?.body.record;
+    // the Courier's request meter decides which multi-photo extras fit; whatever goes out keeps its alt text
+    ok((fbFeed ? fbPh.length === 3 && fbPh.every((c) => c.body.alt_text_custom) && fbFeed.body['attached_media[0]'] : fbPh.length === 1 && fbPh[0].body.alt_text_custom === 'slide one'), `Facebook photos are posted without alt text (${JSON.stringify(fbPh.map((c) => c.body))})`);
+    ok(thKids.every((c) => c.body.alt_text) && (thKids.length === 3 || calls.some((c) => c.u.endsWith('/me/threads') && c.body.alt_text === 'slide one')), 'Threads photos are posted without alt text');
+    ok(bsRec?.embed?.images?.length >= 1 && bsRec.embed.images.every((im, k) => im.alt === ['slide one', 'slide two', 'slide three'][k]), `Bluesky images are posted without their alt text (${JSON.stringify(bsRec?.embed)})`);
+    ok(/~\d+ of 15 requests/.test(cr.summary), `The Courier does not report its request use (${cr.summary})`);
+    // with a roomy meter every extra fits: 3 Facebook photos + 1 post, a 3-item Threads carousel, 3 Bluesky images
+    const { publishFacebook } = meta; const { publishThreads } = await import(path.join(root, 'worker/threads.js')); const { publishBluesky } = await import(path.join(root, 'worker/bluesky.js'));
+    calls.length = 0; const carItem = (await ek.WALL.get('studio', 'json'))[0];
+    await publishFacebook(ek, carItem, { meter: igf.meter(50) }); await publishThreads(ek, carItem, { meter: igf.meter(50) }); await publishBluesky(ek, carItem, { meter: igf.meter(50) });
+    ok(calls.filter((c) => c.u.endsWith('/PAGE1/photos') && c.body.published === 'false' && c.body.alt_text_custom).length === 3 && calls.find((c) => c.u.endsWith('/PAGE1/feed'))?.body['attached_media[2]'], 'Facebook does not post a carousel as a multi-photo post with alt text');
+    ok(calls.filter((c) => c.u.endsWith('/me/threads') && c.body.is_carousel_item === 'true' && c.body.alt_text).length === 3 && calls.some((c) => c.u.endsWith('/me/threads') && c.body.media_type === 'CAROUSEL'), 'Threads does not post a carousel with alt text');
+    ok(calls.filter((c) => c.u.endsWith('uploadBlob')).length === 3 && calls.filter((c) => c.u.endsWith('createRecord')).pop()?.body.record.embed.images.length === 3, 'Bluesky does not post the carousel slides');
+    // 5) poster preflight: a missing poster HOLDS the item (Bluesky would 404); once approved, Bluesky is skipped
+    const ep = env(); ep.BSKY_HANDLE = 'band.bsky.social'; ep.BSKY_APP_PASSWORD = 'pw'; ep.META_PAGE_TOKEN = 'page-key-ig';
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'p1', text: 'the riff hits at 0:03.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['bluesky', 'facebook'], when: past, status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(ep);
+    it = (await ep.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && /poster image missing: no-such-poster\.jpg/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.includes('bsky.social') || c.u.includes('PAGE1/videos')), `A missing poster did not hold the post (${it.status} ${JSON.stringify(it.held)})`);
+    await F(ep, '/api/fans/admin/studio', 'POST', JSON.stringify({ approve: 'p1' }), admin);
+    await meta.courier(ep);
+    it = (await ep.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'published' && it.results.bluesky?.skipped && /poster/.test(it.results.bluesky.error) && it.results.facebook?.ok, `After approval the post did not go out without the missing poster (${JSON.stringify(it.results)})`);
+    // 5b) the poster is only checked for Bluesky: a reel going elsewhere is never held for it
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], when: past, status: 'queued', results: {} }]));
+    await meta.courier(ep);
+    ok((await ep.WALL.get('studio', 'json'))[0].status === 'published', 'A post without Bluesky was held for a missing poster');
+    // 5c) more trial-reel holds: refused at media_publish, an unknown error, a broken direct key while Composio is connected
+    const et = env(); et.META_PAGE_TOKEN = 'page-key-ig';
+    refuseAtPublish = 2207078; calls.length = 0;
+    await et.WALL.put('studio', JSON.stringify([{ ...reel, id: 't1', results: {} }]));
+    await meta.courier(et);
+    it = (await et.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && it.results.instagram?.code === 2207078 && !it.igContainer && (await et.WALL.get('ig-trial-block', 'json'))?.code === 2207078 && Date.parse((await et.WALL.get('ig-trial-block', 'json')).until) - Date.now() < 1.1 * 864e5, `A trial reel refused at media_publish was not held with a 1-day pause (${JSON.stringify(it.results.instagram)})`);
+    refuseAtPublish = 0; igUnknown = true;
+    const eu = env(); eu.META_PAGE_TOKEN = 'page-key-ig';
+    await eu.WALL.put('studio', JSON.stringify([{ ...reel, id: 't2', results: {} }]));
+    await meta.courier(eu);
+    it = (await eu.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && !it.results.instagram?.tries && (await eu.WALL.get('ig-trial-block', 'json'))?.until, `An unknown trial-reel error was retried instead of held with a 1-day pause (${JSON.stringify(it.results.instagram)})`);
+    igUnknown = false; igAuthBroken = true;
+    const ea = env(); ea.META_PAGE_TOKEN = 'page-key-auth'; ea.COMPOSIO_API_KEY = 'ak_test';
+    await ea.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' } } }));
+    await ea.WALL.put('studio', JSON.stringify([{ ...reel, id: 't3', results: {} }]));
+    calls.length = 0; await meta.courier(ea);
+    it = (await ea.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && /key does not work/.test(it.held?.issues?.[0] || '') && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A trial reel with a broken direct key went through Composio as a normal reel (${it.status}, ${JSON.stringify(it.held)})`);
+    // a normal post with a broken direct key falls back to Composio
+    await ea.WALL.put('studio', JSON.stringify([{ ...reel, id: 't4', ig: { alt: ['cover'] }, results: {} }]));
+    calls.length = 0; await meta.courier(ea);
+    it = (await ea.WALL.get('studio', 'json'))[0];
+    ok(it.results.instagram?.ok && calls.some((c) => /INSTAGRAM_POST_IG_USER_MEDIA/.test(c.u)), `A normal post with a broken direct key did not fall back to Composio (${JSON.stringify(it.results.instagram)})`);
+    igAuthBroken = false;
+    // 5d) no comments permission: no comment request at all, the Studio says why
+    const en = env(); Object.assign(en, { META_PAGE_TOKEN: 'page-key-nocomment', META_APP_ID: '1', META_APP_SECRET: 's' }); scopes = ['pages_manage_posts', 'instagram_content_publish'];
+    await en.WALL.put('studio', JSON.stringify([{ ...reel, id: 'n1', ig: { alt: ['cover'], firstComment: 'link in bio' }, results: {} }]));
+    calls.length = 0; await meta.courier(en);
+    it = (await en.WALL.get('studio', 'json'))[0];
+    ok(it.results.instagram?.ok && it.results.instagram.firstComment?.skipped && /comments permission/.test(it.results.instagram.firstComment.error) && !calls.some((c) => c.u.endsWith('/comments')), `The first comment was sent without the comments permission (${JSON.stringify(it.results.instagram)})`);
+    scopes = ['pages_manage_posts', 'instagram_content_publish', 'instagram_manage_comments'];
+    // 5e) a shift with 2 due items (carousel + reel) and the Connector: real requests stay within 40; the second item
+    // waits for the next wake-up instead of being lost
+    const es = env(); Object.assign(es, { META_PAGE_TOKEN: 'page-key-shift', META_APP_ID: '1', META_APP_SECRET: 's', THREADS_TOKEN: 'th', BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', X_API_KEY: 'a', X_API_SECRET: 'b', X_ACCESS_TOKEN: 'c', X_ACCESS_SECRET: 'd' });
+    threadsRefreshFails = false;
+    const shiftItems = [
+      { id: 's1', text: 'why no label? the honest answer.\nswipe →\n#bleedingdebts316', media: { type: 'carousel', url: 'https://cdn.example/1.jpg', urls: [1, 2, 3, 4].map((k) => `https://cdn.example/${k}.jpg`) }, platforms: ['instagram', 'facebook', 'threads', 'bluesky', 'x'], when: past, status: 'queued', results: {}, ig: { alt: ['a', 'b', 'c', 'd'] } },
+      { id: 's2', by: 'promoter', slot: 5, text: 'the breakdown at 0:07 was written on a night shift.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://cdn.example/p.jpg', platforms: ['instagram', 'facebook', 'threads', 'bluesky', 'x'], when: new Date(Date.now() - 3e4).toISOString(), status: 'queued', results: {}, ig: { alt: ['cover'], cover: 'https://cdn.example/p.jpg' } },
+    ];
+    await es.WALL.put('studio', JSON.stringify(shiftItems));
+    await es.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => !['connector', 'courier'].includes(n)).map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    calls.length = 0;
+    const so = await runBots(es, 'https://x', {});
+    let sl = await es.WALL.get('studio', 'json');
+    r.note(`Budget shift (carousel + reel + Connector): ${calls.length} real requests of 40; Courier: ${so.results.courier?.summary}`);
+    ok(calls.length <= 40 && so.spent <= 40, `A shift with 2 posts and the Connector made ${calls.length} real requests (limit 40; ${so.results.courier?.summary})`);
+    ok(sl.find((x) => x.id === 's2').status === 'queued' && !sl.find((x) => x.id === 's2').platforms.some((p) => sl.find((x) => x.id === 's2').results[p]?.ok), `The second post was not deferred whole (${JSON.stringify(sl.find((x) => x.id === 's2').results)}; ${so.results.courier?.summary})`);
+    for (let w = 0; w < 4 && sl.some((x) => x.status === 'queued'); w++) { calls.length = 0; await meta.courier(es); ok(calls.length <= 15, `A Courier wake-up made ${calls.length} requests (limit 15)`); sl = await es.WALL.get('studio', 'json'); }
+    ok(sl.every((x) => x.status === 'published'), `Deferred posts were lost instead of going out at the next wake-ups (${JSON.stringify(sl.map((x) => [x.id, x.status, Object.fromEntries(Object.entries(x.results).map(([p, v]) => [p, v.ok || v.error]))]))})`);
+    // 6) connection health: everything connected stays within the connector's request cost; expiry → Reconnect
+    const eh = env(); Object.assign(eh, { META_PAGE_TOKEN: 'page-key-health', META_APP_ID: '1', META_APP_SECRET: 's', THREADS_TOKEN: 'th', BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', X_API_KEY: 'a', X_API_SECRET: 'b', X_ACCESS_TOKEN: 'c', X_ACCESS_SECRET: 'd', TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT: '@c', DISCORD_WEBHOOK: 'https://discord.com/api/webhooks/1/x' });
+    fbExpiresAt = Math.floor(Date.now() / 1000) + 5 * 86400; threadsRefreshFails = true;
+    await eh.WALL.put('threads-token', JSON.stringify({ token: 'th', at: new Date(Date.now() - 40 * 864e5).toISOString() }));
+    await eh.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => !['connector', 'supportDesk'].includes(n)).map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    calls.length = 0;
+    const hr = await runBots(eh, 'https://x', {});
+    const cost = TEAM.find(([n]) => n === 'connector')[2];
+    const rep = (await eh.WALL.get('connections', 'json'))?.report ?? {};
+    ok(calls.length <= cost, `The connection health check used ${calls.length} requests, over its ${cost} (${calls.map((c) => c.u.replace(/^https:\/\/[^/]+/, '')).join(' ')})`);
+    ok(['facebook', 'threads', 'bluesky', 'x'].every((p) => rep[p]?.ok) && calls.some((c) => c.u.endsWith('getSession')) && calls.some((c) => c.u.endsWith('/2/users/me')), `Not every platform got its read-only health check (${JSON.stringify(rep)})`);
+    ok(rep.facebook?.reconnect && rep.facebook.daysLeft <= 5 && /Reconnect soon/.test(hr.results.connector?.summary || ''), `A key expiring in 5 days does not ask to reconnect (${JSON.stringify(rep.facebook)})`);
+    ok(rep.threads?.refreshError && (await eh.WALL.get('threads-refresh', 'json'))?.ok === false && hr.results.supportDesk?.cards?.some((c) => /renewal failed/.test(c.title)) && hr.results.supportDesk.cards.some((c) => /facebook key expires/.test(c.title)), `A failed Threads renewal or an expiring key is not shown to the band (${JSON.stringify(hr.results.supportDesk?.cards?.map((c) => c.title))})`);
+    // X's 429 is "try later", not "disconnected"; posts at risk and an expiring key are both reported
+    xLimited = true;
+    await eh.WALL.put('studio', JSON.stringify([{ id: 'risk', text: 'x', platforms: ['telegram'], when: new Date(Date.now() + 36e5).toISOString(), status: 'queued', results: {} }]));
+    eh.TELEGRAM_BOT_TOKEN = 'broken'; const tgFetch = globalThis.fetch;
+    globalThis.fetch = async (u, o) => (String(u).includes('api.telegram.org') ? Response.json({ ok: false, description: 'Unauthorized' }, { status: 401 }) : tgFetch(u, o));
+    await eh.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'connector').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const hr2 = await runBots(eh, 'https://x', {});
+    globalThis.fetch = tgFetch; xLimited = false;
+    const rep2 = (await eh.WALL.get('connections', 'json'))?.report ?? {};
+    ok(rep2.x?.ok && rep2.x.rateLimited, `X rate limiting (429) is reported as disconnected (${JSON.stringify(rep2.x)})`);
+    ok(/Posts at risk/.test(hr2.results.connector?.summary || '') && /Reconnect soon/.test(hr2.results.connector.summary) && hr2.results.connector.summary.indexOf('at risk') < hr2.results.connector.summary.indexOf('Reconnect soon'), `Posts at risk and expiring keys are not both reported (${hr2.results.connector?.summary})`);
+    d = await (await F(eh, '/api/fans/admin/studio', 'POST', '{}', admin)).json();
+    ok(d.health?.report?.facebook?.reconnect && d.threadsRefresh?.ok === false, 'The Studio does not get the connection health for the Reconnect button');
+    // a failed renewal in the Courier is recorded too (it used to be swallowed)
+    await eh.WALL.delete('threads-refresh'); await eh.WALL.put('studio', '[]');
+    await meta.courier(eh);
+    ok((await eh.WALL.get('threads-refresh', 'json'))?.ok === false, 'The Courier still swallows a failed Threads renewal');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 await t('studio', async () => {
   const e = env(); e.META_PAGE_TOKEN = 'page-key';
   const calls = [];
@@ -1129,6 +1357,7 @@ await t('composio autopilot', async () => {
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(seen2.includes("THIS WEEK'S PLAN") && seen2.includes('HOOK FORMULA for line 1'), 'The Promoter does not follow the Season Planner');
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.formula && x.method), 'Promoter posts do not record their hook formula and method (the Learner cannot score them)');
+    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.ig?.alt?.length && !x.ig.firstComment && !x.ig.trial && !x.ig.collaborators), 'Promoter posts do not carry alt text, or carry a first comment without the comments permission, a trial reel without the band\'s switch, or collaborators the band did not set');
     ok(seen2.includes('METHOD UNDER TEST'), 'The Promoter does not tell the writer which content method is being tested');
     ok(learned.methods && Object.keys(learned.methods).length >= 1, 'The Learner does not score content methods');
     e.AI = realAI3;
