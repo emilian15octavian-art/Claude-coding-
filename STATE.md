@@ -25,8 +25,9 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 
 ## Done 26 Nov (late)
 - Live 8b64c2b: PC hero flicker fix, Courier pre-schedule fix (Killer Maze reel posts at next shift), Growth bot, daily quotes + Today in 14 languages, new Mini Mr. D.I.P. avatar. Live audit clean; merge watcher OK.
-- Branch only: 9694a54 merge-watcher title regex (false "no title" on /today/); ship with the Photo & Video Lab.
-- Next: resume Photo & Video Lab partner (public/admin/lab.js unfinished), Omega review of Growth bot (round 4 was cut off), native review of translations, Bulgarian public-domain Bible.
+- 27 Nov live 99d5211: admin Photo & Video Lab (+ review fixes) and merge-watcher title fix. Live audit clean, merge watcher 27/27.
+- Agent-Reach rejected (SECURITY_AUDIT.md): stealth browser + reused login cookies.
+- Next: Lab on real phones (4K memory, HEIC not accepted), Omega review of Growth bot (round 4 was cut off), native review of translations, Bulgarian public-domain Bible.
 
 ## Lessons
 - Read EVERY attachment the band sends (missed the Killer Maze PDF once).
