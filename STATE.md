@@ -29,6 +29,11 @@ Updated: 2026-11-26 14:10 UTC · branch `ccr-31f08bec-3on9cf` · live `main` = 4
 - Agent-Reach rejected (SECURITY_AUDIT.md): stealth browser + reused login cookies.
 - Next: Lab on real phones (4K memory, HEIC not accepted), Omega review of Growth bot (round 4 was cut off), native review of translations, Bulgarian public-domain Bible.
 
+## Band to-do (27 Nov)
+- X: x.com/bleedingdebts316 returns 404 to the site check and X shows disconnected: confirm the handle (site links in src/content/band/band.json + src/content/links/13-x.json).
+- Facebook: videos fail with (#100) No permission to publish the video (Meta app needs video publishing permission for the Page).
+- Threads: new user token (Support desk card).
+
 ## Lessons
 - 27 Nov: Dom Lab failed 10 shifts because its questions all share one spam-guard key ('local', no CF-Connecting-IP) and got 429s; now waits and retries (askDom, regression test in check:worker). Internal calls to rate-limited routes must pace or retry.
 - 26-27 Nov: the full check failed 3 times on things a 30 s single check catches (build type error, spelling, HTML). After content/markup edits run `npm run build` + check:spelling + check:html before the 8-min full run.
