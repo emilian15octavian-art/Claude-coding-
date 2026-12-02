@@ -35,6 +35,9 @@ export const metaInfo = async (env) => {
       const need = ['pages_manage_posts', 'instagram_content_publish'];
       info.missing = (dbg?.scopes ? need.filter((x) => !dbg.scopes.includes(x)) : []);
       info.canPost = info.missing.length === 0;
+      // per platform: Facebook needs pages_manage_posts, Instagram needs instagram_content_publish
+      info.canFacebook = !info.missing.includes('pages_manage_posts');
+      info.canInstagram = !info.missing.includes('instagram_content_publish');
       // Facebook videos need publish_video too (27 Nov: "(#100) No permission to publish the video" burned 3 tries)
       info.canVideo = !dbg?.scopes || dbg.scopes.includes('publish_video');
       // the first comment needs instagram_manage_comments (not in META_SCOPES: adding it is the band's decision)
@@ -53,9 +56,11 @@ const isVideo = (m) => m?.type === 'video';
 // 🔒 No request with a key that cannot post: the cached key check (metaInfo) already knows the missing permissions, so
 // the post waits as an auth problem (no tries burned) instead of Meta refusing it. The message matches AUTH_ERROR.
 export const cannotPost = (missing) => Object.assign(new Error(`Meta key cannot post: missing ${(missing ?? []).join(', ') || 'posting permissions'}`), { auth: true });
-const assertCanPost = (info, video = false) => {
-  if (info?.canPost === false) throw cannotPost(info.missing);
-  if (video && info?.canVideo === false) throw cannotPost(['publish_video']);
+export const PLATFORM_SCOPE = { facebook: 'pages_manage_posts', instagram: 'instagram_content_publish' };
+export const canPostOn = (info, p) => (Array.isArray(info?.missing) && info.canPost !== undefined ? !info.missing.includes(PLATFORM_SCOPE[p]) : undefined); // undefined = not known (no app secret / check failed)
+const assertCanPost = (info, p, video = false) => {
+  if (canPostOn(info, p) === false) throw cannotPost([PLATFORM_SCOPE[p]]);
+  if (p === 'facebook' && video && info?.canVideo === false) throw cannotPost(['publish_video']);
 };
 
 // Facebook Page: text (+ link), photo(s) with alt text or video; scheduled natively when the time is at least 12 minutes
@@ -65,7 +70,7 @@ export const publishFacebook = async (env, item, opts = {}) => {
   const info = await metaInfo(env);
   if (!info?.pageId) throw new Error('Facebook is not connected');
   const plan = crossPlan(item, 'facebook'), m = opts.meter;
-  assertCanPost(info, !!plan.video);
+  assertCanPost(info, 'facebook', !!plan.video);
   const text = item.captions?.facebook || item.text;
   const when = Math.floor(Date.parse(item.when) / 1000);
   const sched = when - Date.now() / 1000 > 720 ? { published: 'false', scheduled_publish_time: String(when) } : {};
@@ -104,7 +109,7 @@ export const publishInstagram = async (env, item, opts = {}) => {
   const info = await metaInfo(env);
   if (!info) throw new Error('Instagram is not connected (no Meta key)');
   if (!info.igId) throw new Error('No Instagram professional account is linked to the Facebook Page');
-  assertCanPost(info);
+  assertCanPost(info, 'instagram');
   if (!item.media?.url) throw new Error('Instagram needs a photo or a video');
   const caption = item.captions?.instagram || item.text;
   const m = opts.meter;
@@ -163,7 +168,7 @@ export const platformCost = (item, p, route = 'direct') => {
 
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
-export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected|meta key cannot post|\(#100\)|\(#200\)|\(#10\)|publish_video/i;
+export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected|meta key cannot post|\(#200\)|publish_video/i; // a bare (#100)/(#10) is NOT auth (invalid parameter, aspect ratio, text too long): "No permission…" matches via "permission"
 // Cross-post a Facebook item to the band's other Pages (saved with the key). A failing extra Page never blocks anything.
 // Each extra Page costs its key check (2) + one post, and only goes while that fits the meter (else the next wake-up).
 const crossPages = async (env, item, m) => {
