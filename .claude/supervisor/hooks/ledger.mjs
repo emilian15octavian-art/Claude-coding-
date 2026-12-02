@@ -64,9 +64,12 @@ function start() {
   const next = items.filter((m) => m[1] === ' ').slice(0, 3).map((m) => `${m[2]} ${m[3].trim()}`);
   out.push(cut(`in progress: ${doing.join(' | ') || '-'}`, 160));
   out.push(cut(`next: ${next.join(' | ') || '-'}`, 160));
+  try { const plans = fs.readdirSync(path.join(root, 'docs/plans')).filter((f) => f.endsWith('.md')); out.push(cut(`plans: ${plans.join(', ') || '-'}`, 160)); } catch { out.push('plans: none (docs/plans/ missing)'); }
+  const openTasks = items.filter((m) => m[1] === ' ' || m[1] === '~').length;
+  out.push(`open tasks in TASKS.md: ${openTasks}`);
   const entries = read(F.log).split(/\n(?=## )/).filter((e) => e.startsWith('## ')).slice(-2);
   out.push(...entries.map((e) => cut(`log: ${e.replace(/\s+/g, ' ')}`, 140)));
-  process.stdout.write(`[supervisor ledger: .claude/supervisor/ read TASKS.md (repo root) + .claude/supervisor/STATE.md first]\n${out.slice(0, 14).join('\n')}\n`);
+  process.stdout.write(`[supervisor ledger: .claude/supervisor/ read TASKS.md (repo root) + .claude/supervisor/STATE.md first]\n${out.slice(0, 16).join('\n')}\n`);
 }
 
 function snapshot() {

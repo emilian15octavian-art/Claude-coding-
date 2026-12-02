@@ -5,7 +5,7 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
-- [!] **T04** Deploy branch to main — files: (git) — accept: `/version.json` = branch head, live audit clean — verify: `npm run check && npm run hive:sim` then push `main` — blocked: the auto-mode safety classifier refuses pushes to `main`; band must allow it (permission rule) or push themselves. Ready: 85e8fa4 passed 22/22 + hive:sim.
+- [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
 - [x] **T00a** Promoter plans every day (no calm back-off) — 4c6d9ad (live)
 - [x] **T00b** Socials Phase A: Meta per-platform rights, one Threads token source, Bluesky preflight, doctor always writes, Metricool read-back — 63b4efd + cfcd5cb
 - [x] **T16** Viral score gate (reels 85, carousels 80), Fixer uses only blocks that clear it — 2b59491
@@ -18,6 +18,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
 ## P1 — admin hive
+- [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
 - [~] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — agent worktree — verify: `npm run check:play && npm run check:html`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
@@ -29,7 +30,13 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **T03** Supervisor suite: 3 open findings handled by A-UX1 — verify: `npm run test:supervisor`
 
 ## P2 — public site
-- [ ] **PAL** Palace ARG (warehouse → maze → backstage): redo the Phase 1 plan (lost), then build as `/palace/` keeping all existing pages + 14 languages — verify: build + real browser 390×844 / 1440×900
+- [~] **PAL** Palace hidden-object game `/palace/` — spec `docs/plans/palace-game.md` (locked in git)
+  - [ ] **PALACE-01** Engine + state store: `src/data/palaceWorld.ts`, palace client module (state, zones, save/reset) — verify: `npm run build && npm run check:lint`
+  - [ ] **PALACE-02** Rust Gate intro (skip, sessionStorage) + Warehouse yard hotspots + gate code — verify: `npm run build && npm run check:html`
+  - [ ] **PALACE-03** Killer Maze: node graph, fog, alcoves, ≥2 clues door, hint pulse, keyboard + tap — verify: build + lint
+  - [ ] **PALACE-04** Backstage hub + Control Booth (existing tracks) + Sanctum (cipher, real rewards) — verify: build + lint
+  - [ ] **PALACE-05** HUD + persistent audio deck + home Explore entry + `palace.*` keys in 14 locales — verify: `npm run check:i18n && npm run check:a11y`
+  - [ ] **PALACE-06** `scripts/checks/palace.mjs` real-browser playthrough 390×844 + 1440×900, wired into `npm run check` — verify: `npm run check:palace`
 - [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)

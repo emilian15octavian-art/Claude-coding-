@@ -1,0 +1,1 @@
+Source: https://github.com/anthropics/skills @ 6e83444 (Apache-2.0), skills/frontend-design; one added line (band constraints win). Audited in SECURITY_AUDIT.md.

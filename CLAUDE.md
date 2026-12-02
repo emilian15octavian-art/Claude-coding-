@@ -86,6 +86,9 @@ and the rollback (revert the commit on `main` → Cloudflare redeploys the previ
   `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
 
 ## Task ledger (git-tracked, 2 Dec 2026)
+0. **If it isn't committed in `docs/plans/` and `TASKS.md`, it doesn't exist.** Commit the plan before any code; commit
+   (and push the branch) after every atomic subtask; never keep plans or WIP only in chat, container memory or `/tmp/`.
+   Agent worktree branches are local: merge them into the work branch and push after each finished subtask.
 1. **Start of every session/resume:** `git status`, `git log -n 10 --oneline`, then read `TASKS.md` (root, single source
    of truth) and `.claude/supervisor/STATE.md`; the SessionStart hook prints a brief. Never ask what we were working on.
 2. **Atomic slices:** one task → `bash .claude/tools/integrity-check.sh` passes → tick `[x]` with the commit hash in
