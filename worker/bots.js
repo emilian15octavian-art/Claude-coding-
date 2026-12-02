@@ -818,16 +818,19 @@ export const withShareAsk = (text, k = 0) => {
   if (h < 0) return `${t.trim()}\n${ask}`;
   lines.splice(h, 0, ask, ...(lines[h - 1]?.trim() ? [] : [])); return lines.join('\n');
 };
-const promoTemplate = (theme, f, kind) => {
+// Safe-template captions. Each must clear the viral exam AND the score bar as a carousel (hook word in line 1, a searchable word
+// in the body, a send ask, a question, 3-8 lines): worker.mjs checks every theme, so a template can never be the reason a slot stays empty.
+export const promoTemplate = (theme, f, kind) => {
   const swipe = kind === 'carousel' ? '\nswipe →' : '';
+  const send = (who) => `send this to ${who}.`;
   return ({
-    faith: `no label. no budget. no quitting.\ntwo guys in romania singing hope over heavy riffs.\nthis is why we still play.${swipe}\n\n${f.verse}\n\nno label. no budget. still here.\nwhat song got you through your worst year?\nlink in bio\n\n#bleedingdebts316 #christianmetal #oldschoolmetal #undergroundmetal #romania`,
-    song: `made after the day job.\nno label, no filter.\n"${f.song}". turn it up.${swipe}\n\nPOV: the breakdown hits and the work week disappears.\n\nafter the day job. every time.\nwhich part hits harder for you: the riff or the vocals?\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
-    feature: `our website has a metal arcade.\nyes, really.\n8 games and it costs nothing.${swipe}\n\n${f.feature}\n\nstill don't believe the arcade part? go check.\nwhat game should we build next?\nlink in bio\n\n#bleedingdebts316 #metal #indieband #retrogaming #romania`,
-    band: `two guys. zero label.\nmr. d.i.p. on vocals, rush on production.\nthis is how underground metal still gets made.${swipe}\n\nnobody: / us: making metal after the day job\n\ntwo guys. zero label. still going.\nwhat was the first metal band you ever heard?\nlink in bio\n\n#bleedingdebts316 #metalband #diy #oldschoolmetal #christianmetal`,
-    comic: `${f.comic}\nnew episode every friday.${swipe}\n\ntwo guys, a mysterious producer and a chatbot mascot vs. making metal.\n\nwho wins? read the full episode: link in bio\n\n#bleedingdebts316 #metalcomic #webcomic #bandlife #undergroundmetal`,
-    community: `the next song drops on our newsletter first.\nnot on any app. not on any algorithm.\njust your inbox.${swipe}\n\nfounders get their name on the wall for €5 on Ko-fi.\n\nfirst in line. no algorithm.\nwould you rather get songs early or behind-the-scenes first?\nlink in bio\n\n#bleedingdebts316 #supportindiemusic #undergroundmetal #metal #romania`,
-  })[theme] ?? (/^why/.test(theme) ? `${f.why}${swipe}\n\nthe whys: honest answers from two guys making metal after the day job.\n\nwhat would you add? tell us below.\n\n#bleedingdebts316 #indiemusician #daywork #bandlife #christianmetal` : null);
+    faith: `nobody tells you faith and metal can share a stage.\ntwo guys in romania, christian metal, hope over heavy riffs.${swipe}\n\n${f.verse}\n\nwhat song got you through your worst year?\n${send('the friend who needs it today')}\nlink in bio\n\n#bleedingdebts316 #christianmetal #oldschoolmetal #undergroundmetal #romania`,
+    song: `why we still make metal after the day job.\n"${f.song}" is groove metal made after the shift. turn it up.${swipe}\n\nPOV: the breakdown hits and the work week disappears.\n\nwhich part hits harder for you: the riff or the vocals?\n${send('the friend who lives for breakdowns')}\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
+    feature: `nobody expects a metal band to build an arcade.\n8 free games on our site, made by a heavy metal band.${swipe}\n\n${f.feature}\n\nwhat game should we build next?\n${send('the friend who still plays arcade games')}\nlink in bio\n\n#bleedingdebts316 #metal #indieband #retrogaming #romania`,
+    band: `unpopular opinion: underground metal needs no label.\nmr. d.i.p. on vocals, rush on production. two guys, one christian metal band.${swipe}\n\nnobody: / us: making metal after the day job\n\nwhat was the first metal band you ever heard?\n${send('the friend who showed you yours')}\nlink in bio\n\n#bleedingdebts316 #metalband #diy #oldschoolmetal #christianmetal`,
+    comic: `new comic episode: the cliffhanger nobody saw coming.\n${f.comic}${swipe}\n\ntwo guys, a mysterious producer and a chatbot mascot vs. making metal.\n\nwho do you think wins?\n${send('a friend who reads comics')}\n\n#bleedingdebts316 #metalcomic #webcomic #bandlife #undergroundmetal`,
+    community: `why the next song hits our newsletter first.\nnew metal lands in your inbox before any app.${swipe}\n\nfounders get their name on the wall for €5 on Ko-fi.\n\nwould you rather get songs early or behind-the-scenes first?\n${send('the friend who loves early drops')}\nlink in bio\n\n#bleedingdebts316 #supportindiemusic #undergroundmetal #metal #romania`,
+  })[theme] ?? (/^why/.test(theme) ? `${f.why}${swipe}\n\nthe whys: honest answers from two guys making metal after the day job.\n\nwhat would you add? tell us below.\n${send('the friend who gets it')}\n\n#bleedingdebts316 #indiemusician #daywork #bandlife #christianmetal` : null);
 };
 const promoter = async (env, health, origin) => {
   const cfg = (await env.WALL.get('promo', 'json')) ?? {};
@@ -855,7 +858,7 @@ const promoter = async (env, health, origin) => {
   const wk = plan.filter((x) => Date.parse(x.week) <= day.getTime()).at(-1) ?? null;
   if (wk?.lean && !themes.includes(wk.lean)) themes[0] = wk.lean;
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
-  let made = 0, fallbacks = 0, repeats = 0;
+  let made = 0, fallbacks = 0, repeats = 0; const examSkips = [];
   const monthAgo = Date.now() - 30 * 864e5;
   const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
   const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
@@ -893,28 +896,44 @@ const promoter = async (env, health, origin) => {
       : kind === 'carousel' ? [first, ...[1, 2, 3].map(pick)].filter((p, j, a) => p && a.findIndex((q) => q.url === p.url) === j).slice(0, 4) : [first];
     const isCarousel = kind === 'carousel' && slides.length >= 2;
     let text = null;
-    if (env.AI) {
+    const aiDraft = async (fix = '') => {
+      if (!env.AI) return null;
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nNEVER invent facts about the band: no jobs, places, history, churches, tours, labels, numbers or quotes that are not given below; the band speaks as "we"; quote Bible verses exactly as given. Write ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: an EDUCATIONAL or TRIGGERING truth built only from the facts, for example "[something] didn't happen for us. the real reason: [honest cause]", "nobody tells you [hard truth about indie music, faith or day jobs]", "unpopular opinion: [honest stance]" or "what people think an indie band looks like vs what it really is"; 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then ONE line asking people to send or share it with a specific kind of friend ("send this to the friend who…"). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 75 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. Never link to Spotify or tell people to listen there (saying the band skips Spotify on purpose is fine), no links, no markdown.` },
-          { role: 'user', content: `${reel ? `THIS IS A REEL (a ${reel.seconds}-second video: ${reel.says ?? `the ${reel.theme} slides; ${(health.carousels ?? []).find((c) => c.theme === reel.theme)?.says ?? ''}`}). Hook in the first line, short. ` : ''}${card ? `THE IMAGE IS A TEXT CARD that says: ${card.says}. Do not repeat it word for word; add the story behind it and one question. ` : ''}${why ? `THIS IS AN EDUCATION CAROUSEL from the series "THE WHYS" (honest answers about being an indie band with day jobs; the slides say: ${why.says}). Open with the question, answer it in our own voice, relatable and a little self-deprecating, no statistics, end with a question to the reader. ` : ''}${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} Whatever the method, line 1 must interrupt the scroll. ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}` },
+          { role: 'user', content: `${reel ? `THIS IS A REEL (a ${reel.seconds}-second video: ${reel.says ?? `the ${reel.theme} slides; ${(health.carousels ?? []).find((c) => c.theme === reel.theme)?.says ?? ''}`}). Hook in the first line, short. ` : ''}${card ? `THE IMAGE IS A TEXT CARD that says: ${card.says}. Do not repeat it word for word; add the story behind it and one question. ` : ''}${why ? `THIS IS AN EDUCATION CAROUSEL from the series "THE WHYS" (honest answers about being an indie band with day jobs; the slides say: ${why.says}). Open with the question, answer it in our own voice, relatable and a little self-deprecating, no statistics, end with a question to the reader. ` : ''}${comic ? `THIS IS A COMIC SNEAK PEEK (cover + first two panels). ${facts.comic} Tease the cliffhanger, end with "read the full episode: link in bio". ` : ''}Facts: song "${facts.song}"${song?.url ? ' (free on the site)' : ''}; verse ${facts.verse}; site feature: ${facts.feature}; ${isCarousel ? `the slides say: ${designed ? designed.says : slides.map((s) => s.alt).join(' / ')}` : `photo: ${first.alt}`}. METHOD UNDER TEST (follow it): ${PROMO_METHODS[method]} Whatever the method, line 1 must interrupt the scroll. ${wk ? `THIS WEEK'S PLAN (follow it): ${wk.focus} ` : ''}HOOK FORMULA for line 1 (fill the blanks with the facts, keep the voice raw): ${formula.name}: ${formula.formula}. Other hook ideas: ${[0, 1].map((k) => HOOK_LIBRARY[(n * 5 + i * 2 + k) % HOOK_LIBRARY.length]).join(' | ')}.${provenHooks.length ? ` Hooks that worked best on our account (reuse the pattern, not the words): ${provenHooks.join(' | ')}.` : ''}${trending.length ? ` Hook patterns trending this week in metal Shorts (adapt one, never copy): ${trending.join(' | ')}.` : ''}${fix}` },
         ], max_tokens: 240, temperature: 0.85 });
-        text = postGuard(String(out?.response ?? ''));
-      } catch { text = null; }
-    }
+        return postGuard(String(out?.response ?? ''));
+      } catch { return null; }
+    };
+    text = await aiDraft();
+    const fromAi = !!text;
     if (text && repeatsHistory(text)) text = null; // the AI echoed an earlier post: use the template instead
     if (text && repeatsOpening(text)) text = null; // same first line as a post this month (e.g. 5 posts opened identically)
     if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
     if (repeatsHistory(text) || repeatsOpening(text)) { repeats++; continue; } // never queue a caption (or opening line) that already went out this month
     text = withShareAsk(text, n + i); // every post asks to be sent/shared (0 shares in 60 posts, 16-25 Nov)
-    if (reel) used.add(reel.id); if (card) used.add(card.id);
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour, 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
     const media = reel ? { url: abs(reel.url), type: 'video' } : isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
     // only Instagram shows the carousel; Facebook, Threads, X and Bluesky post the first slide, so no "swipe" there
-    const flat = isCarousel ? text.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n') : '';
-    const captions = isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, flat])) : {};
+    const capsOf = (t) => { const f = t.split('\n').filter((l) => !/\bswipe\b/i.test(l)).join('\n').replace(/\n{3,}/g, '\n\n'); return isCarousel ? Object.fromEntries(['facebook', 'threads', 'x', 'bluesky'].map((p) => [p, f])) : {}; };
+    // 🎓 the viral exam + score bar (video 85, other 80) runs BEFORE queuing (2 Dec 2026: 7 posts were queued, then held by the Courier's own exam):
+    // fails -> regenerate once with the exam's issues as instructions -> safe template -> otherwise the slot stays empty, with the reason.
+    const { examAndFix } = await import('./viral.js');
+    const tryExam = (t) => { const c = { text: t, captions: capsOf(t), media }; const r = examAndFix(c, n + i); return { r, c }; };
+    let cand = tryExam(text);
+    if (!cand.r.passed && fromAi) {
+      const again = await aiDraft(` YOUR LAST DRAFT FAILED THE VIRAL EXAM. Fix every point and keep everything else: ${cand.r.issues.join('; ')}.`);
+      const g = again && !repeatsHistory(again) && !repeatsOpening(again) ? tryExam(withShareAsk(again, n + i)) : null;
+      if (g?.r.passed) cand = g;
+      else { const tt = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); if (tt && !repeatsHistory(tt) && !repeatsOpening(tt)) { fallbacks++; cand = tryExam(withShareAsk(tt, n + i)); } }
+    }
+    if (!cand.r.passed) { examSkips.push(`slot ${i} (${theme}): ${cand.r.issues.map((x) => x.replace(/^viral exam · /, '')).join('; ').slice(0, 200)}`); continue; }
+    text = cand.c.text;
+    if (reel) used.add(reel.id); if (card) used.add(card.id);
+    const captions = cand.c.captions;
     const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} };
     post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
@@ -922,7 +941,7 @@ const promoter = async (env, health, origin) => {
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,

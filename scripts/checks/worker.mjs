@@ -1398,6 +1398,47 @@ await t('composio autopilot', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+// ---------- 🎓 D1: the Promoter runs the viral exam + score bar BEFORE queuing (2 Dec 2026) ----------
+// A failing AI draft gets ONE regeneration (with the exam's issues as instructions), then the safe template; nothing that
+// fails examAndFix is ever queued, and a slot that cannot pass stays empty with the reason in the Promoter summary.
+await t('promoter exam before queuing', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    if (!String(u).includes('backend.composio.dev')) return realFetch(u, o);
+    return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+  };
+  try {
+    const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
+    const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
+    const quiet = (e) => e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const queued = async (e) => ((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter');
+    // a) the AI always writes a failing draft: one regeneration per slot (2 draft calls), then the template; every queued post passes the exam
+    let drafts = 0, lastPrompt = '';
+    let e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM;
+    e.AI = { run: async (model, a) => { if (model.includes('guard')) return { response: 'safe' }; drafts++; lastPrompt = a.messages.at(-1).content; return { response: 'Bleeding Debts 316 is a christian metal band from romania making heavy music after work. Check out our website today.' }; } };
+    await quiet(e);
+    let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let q = await queued(e);
+    ok(q.length > 0 && q.every((x) => examAndFix(structuredClone(x), 0).passed), `A Promoter post that fails the viral exam was queued (${out.results.promoter?.summary})`);
+    ok(drafts === q.length * 2 && /FAILED THE VIRAL EXAM/.test(lastPrompt), `A failing AI draft is not regenerated exactly once with the exam's issues (${drafts} draft calls for ${q.length} posts)`);
+    ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
+    // b) the regeneration passes: its text is queued, no template
+    const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
+    e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
+    e.AI = { run: async (model) => (model.includes('guard') ? { response: 'safe' } : { response: ++calls % 2 ? 'New post' : good }) };
+    await quiet(e);
+    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    q = await queued(e);
+    ok(q.some((x) => /why nobody signs/.test(x.text)) && q.every((x) => examAndFix(structuredClone(x), 0).passed), `The regenerated draft that passes the exam is not the one queued (${out.results.promoter?.summary})`);
+    // c) nothing can pass (no site photos, so no slot has usable media beyond the failing templates): empty slots are reported, none queued
+    e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; e.AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'New post' }) };
+    await quiet(e);
+    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
+    q = await queued(e);
+    ok(q.every((x) => examAndFix(structuredClone(x), 0).passed) && (q.length === 0 ? /left empty/.test(out.results.promoter?.summary || '') : true), 'A single-photo post (cannot clear the bar) was queued or the empty slot is not explained');
+  } finally { globalThis.fetch = realFetch; }
+});
+
 // ---------- 📣 Socials Phase A (docs/plans/socials-phase1.md) ----------
 // A1 a read-only Meta key never publishes (auth wait, no tries, Composio when connected); A2 one Threads token source,
 // stale refreshed keys dropped, refresh outcomes logged, token shape never leaks a value; A3 Bluesky's real image is
