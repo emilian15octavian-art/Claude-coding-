@@ -819,13 +819,15 @@ export const withShareAsk = (text, k = 0) => {
   lines.splice(h, 0, ask, ...(lines[h - 1]?.trim() ? [] : [])); return lines.join('\n');
 };
 // Safe-template captions. Each must clear the viral exam AND the score bar as a carousel (hook word in line 1, a searchable word
-// in the body, a send ask, a question, 3-8 lines): worker.mjs checks every theme, so a template can never be the reason a slot stays empty.
+// in the body, a send ask, a question, 3-8 lines): worker.mjs checks every theme x carousel/single x image/video, so a template can never be the reason a slot stays empty.
+// the song's own genre from the release data (health.json: the release text's "sound draws from ..."), never hard-coded
+export const genreOf = (song) => String(song?.genre || '').split(/,| and /).map((x) => x.trim()).filter(Boolean).slice(0, 2).join(' and ') || 'heavy music';
 export const promoTemplate = (theme, f, kind) => {
   const swipe = kind === 'carousel' ? '\nswipe →' : '';
   const send = (who) => `send this to ${who}.`;
   return ({
     faith: `nobody tells you faith and metal can share a stage.\ntwo guys in romania, christian metal, hope over heavy riffs.${swipe}\n\n${f.verse}\n\nwhat song got you through your worst year?\n${send('the friend who needs it today')}\nlink in bio\n\n#bleedingdebts316 #christianmetal #oldschoolmetal #undergroundmetal #romania`,
-    song: `why we still make metal after the day job.\n"${f.song}" is groove metal made after the shift. turn it up.${swipe}\n\nPOV: the breakdown hits and the work week disappears.\n\nwhich part hits harder for you: the riff or the vocals?\n${send('the friend who lives for breakdowns')}\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
+    song: `why we still make metal after the day job.\n"${f.song}" is ${f.genre} made after the shift. turn it up.${swipe}\n\nPOV: the breakdown hits and the work week disappears.\n\nwhich part hits harder for you: the riff or the vocals?\n${send('the friend who lives for breakdowns')}\nlink in bio\n\n#bleedingdebts316 #metal #heavymusic #undergroundmetal #newmusic`,
     feature: `nobody expects a metal band to build an arcade.\n8 free games on our site, made by a heavy metal band.${swipe}\n\n${f.feature}\n\nwhat game should we build next?\n${send('the friend who still plays arcade games')}\nlink in bio\n\n#bleedingdebts316 #metal #indieband #retrogaming #romania`,
     band: `unpopular opinion: underground metal needs no label.\nmr. d.i.p. on vocals, rush on production. two guys, one christian metal band.${swipe}\n\nnobody: / us: making metal after the day job\n\nwhat was the first metal band you ever heard?\n${send('the friend who showed you yours')}\nlink in bio\n\n#bleedingdebts316 #metalband #diy #oldschoolmetal #christianmetal`,
     comic: `new comic episode: the cliffhanger nobody saw coming.\n${f.comic}${swipe}\n\ntwo guys, a mysterious producer and a chatbot mascot vs. making metal.\n\nwho do you think wins?\n${send('a friend who reads comics')}\n\n#bleedingdebts316 #metalcomic #webcomic #bandlife #undergroundmetal`,
@@ -859,6 +861,7 @@ const promoter = async (env, health, origin) => {
   if (wk?.lean && !themes.includes(wk.lean)) themes[0] = wk.lean;
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
   let made = 0, fallbacks = 0, repeats = 0; const examSkips = [];
+  let aiCalls = 0; const aiCap = TEAM.find(([k]) => k === 'promoter')?.[2] ?? 6; // regenerations only use what the first drafts left of this budget
   const monthAgo = Date.now() - 30 * 864e5;
   const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
   const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
@@ -886,7 +889,7 @@ const promoter = async (env, health, origin) => {
     const formula = wk?.formulas?.[i % 2] ?? HOOK_FORMULAS[(n + i) % HOOK_FORMULAS.length];
     const methodKeys = Object.keys(PROMO_METHODS); const method = methodKeys[(n * 5 + i) % methodKeys.length];
     const song = songs.length ? songs[(n + i) % songs.length] : null;
-    const facts = { why: why ? `the whys: ${why.says.split(' / ')[0].toLowerCase()}` : '', comic: comic ? `Episode ${comic.n}: "${comic.title}". ${comic.logline} The full episode is free on our site (link in bio).` : '', verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length] };
+    const facts = { why: why ? `the whys: ${why.says.split(' / ')[0].toLowerCase()}` : '', comic: comic ? `Episode ${comic.n}: "${comic.title}". ${comic.logline} The full episode is free on our site (link in bio).` : '', verse: verses[(n + i) % verses.length], song: song?.title || (health.latest?.releases ?? [])[0] || 'our new single', feature: FEATURES[(n * 5 + i) % FEATURES.length], genre: genreOf(song) };
     const pick = (k) => photos[(n * 7 + i * 4 + k) % Math.max(1, photos.length)];
     const first = card ? { url: card.url, alt: `Text post: ${card.says}` } : reel ? { url: reel.from[0], alt: `Reel cover: ${reel.theme}` } : theme === 'song' && song?.cover ? { url: song.cover, alt: `Cover art of ${song.title}` } : pick(0);
     if (!first) continue;
@@ -897,7 +900,8 @@ const promoter = async (env, health, origin) => {
     const isCarousel = kind === 'carousel' && slides.length >= 2;
     let text = null;
     const aiDraft = async (fix = '') => {
-      if (!env.AI) return null;
+      if (!env.AI || aiCalls >= aiCap) return null; // total AI calls of this run never exceed the Promoter's declared TEAM cost
+      aiCalls++;
       try {
         const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [
           { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\n${BRAND}\n\nNEVER invent facts about the band: no jobs, places, history, churches, tours, labels, numbers or quotes that are not given below; the band speaks as "we"; quote Bible verses exactly as given. Write ONE ${isCarousel ? 'carousel (swipe) post' : 'post'} caption for Bleeding Debts 316 (independent Christian metal from Romania: Mr. D.I.P. on vocals, RUSH on production; two guys, no label, DIY). VOICE: raw, gritty, underground old-school metal fanzine; short blunt lines; lowercase is fine; NO polished marketing words (never "excited", "thrilled", "journey", "elevate", "unlock"); max 1 emoji. STRUCTURE: lines 1-3 are THREE STACKED HOOKS (1: an EDUCATIONAL or TRIGGERING truth built only from the facts, for example "[something] didn't happen for us. the real reason: [honest cause]", "nobody tells you [hard truth about indie music, faith or day jobs]", "unpopular opinion: [honest stance]" or "what people think an indie band looks like vs what it really is"; 2: the tension or stake, 3: what they get if they keep reading${isCarousel ? ' and "swipe →"' : ''}). Then a blank line and 1-2 lines that ENTERTAIN (a meme format such as "POV:" or "nobody: / us:"), EDUCATE (one true fact from the facts) or hit EMOTION (honest struggle, doubt, faith: vulnerable and relatable, only from the band's real story). Then a line that echoes line 1 so the post loops. Then ONE honest question fans would genuinely want to answer in the comments (their taste, their story, the song: never "comment X to win", never bait). Then ONE line asking people to send or share it with a specific kind of friend ("send this to the friend who…"). Then "link in bio". Then a blank line and 4-5 hashtags including #bleedingdebts316. Max 75 words before the hashtags. Theme: ${theme}. English. Use ONLY the facts given; never invent numbers, dates, shows, awards or quotes. Never link to Spotify or tell people to listen there (saying the band skips Spotify on purpose is fine), no links, no markdown.` },
@@ -907,9 +911,9 @@ const promoter = async (env, health, origin) => {
       } catch { return null; }
     };
     text = await aiDraft();
-    const fromAi = !!text;
     if (text && repeatsHistory(text)) text = null; // the AI echoed an earlier post: use the template instead
     if (text && repeatsOpening(text)) text = null; // same first line as a post this month (e.g. 5 posts opened identically)
+    const fromAi = !!text; // the draft under exam is the AI's own (its issues feed the regeneration)
     if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
     if (repeatsHistory(text) || repeatsOpening(text)) { repeats++; continue; } // never queue a caption (or opening line) that already went out this month

@@ -103,5 +103,7 @@ h2 { scroll-margin-block-start: 4.5rem; }
 #st-list details select, #st-list details input[type="text"] { min-block-size: 44px; inline-size: 100%; }
 #st-list details label.row { min-block-size: 44px; align-items: center; }
 label.promo-trial { min-block-size: 44px; align-items: center; }
+label.st-fit { min-block-size: 44px; align-items: center; }
+label.st-fit input { min-inline-size: 24px; min-block-size: 24px; }
 label.promo-trial input { min-inline-size: 24px; min-block-size: 24px; }
 .promo-trial select { min-block-size: 44px; inline-size: 100%; }

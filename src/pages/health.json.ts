@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
   // Instagram-ready JPEG versions of the gallery photos (4:5, 1080 px), for the Showrunner bot's Studio posts
   const studioPhotos = await Promise.all(gallery.map(async (g) => ({ url: (await getImage({ src: g.data.image, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src, set: g.data.set ?? null, alt: g.data.alt.en })));
   // Songs for the Promoter bot: title, page on the site, and a 4:5 cover ready for Instagram/Facebook/Threads
-  const songs = await Promise.all(releases.slice(0, 12).filter((x) => x.data.cover).map(async (x) => ({ title: x.data.title, url: `/en/music/${x.id}/`, cover: (await getImage({ src: x.data.cover, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src })));
+  const songs = await Promise.all(releases.slice(0, 12).filter((x) => x.data.cover).map(async (x) => ({ title: x.data.title, genre: x.data.description?.en?.match(/sound draws from ([^.:]+)/i)?.[1]?.trim() ?? '', url: `/en/music/${x.id}/`, cover: (await getImage({ src: x.data.cover, width: 1080, height: 1350, format: 'jpg', fit: 'cover' })).src })));
   const indexNowKey = fs.readdirSync('public').find((f) => /^[0-9a-f]{32}\.txt$/.test(f))?.replace('.txt', '') ?? null;
   const body = {
     status: 'ok',

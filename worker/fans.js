@@ -10,6 +10,12 @@ import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 
 // 📘 The Playbook: one living set of writing rules every writer bot follows (captions, plans, pitches, thank-yous,
 // e-mails, the Council). The band edits it on the admin page; the Prompt coach bot suggests one improvement a week.
+// Studio targeting fields: autoTargets (boolean, default true: stored only when false) and noAuto (known platform names).
+const STUDIO_PLATFORMS = ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x', 'tiktok', 'youtube'];
+const targetFields = (a) => ({
+  ...(a?.autoTargets === false ? { autoTargets: false } : {}),
+  ...(Array.isArray(a?.noAuto) && a.noAuto.some((p) => STUDIO_PLATFORMS.includes(p)) ? { noAuto: [...new Set(a.noAuto.filter((p) => STUDIO_PLATFORMS.includes(p)))] } : {}),
+});
 export const DEFAULT_PLAYBOOK = `Voice: two real guys from Romania talking, warm, honest, a bit raw. Never corporate, never hype words.
 Truth: only facts from the website and the band; never invent shows, numbers, quotes, prices or promises. No fake urgency.
 Structure: hook in the first line, then one short story beat, then exactly one clear call to action.
@@ -476,6 +482,12 @@ export const fans = async (request, env, pathname) => {
           await env.WALL.put('studio', JSON.stringify(list));
         }
       }
+      // 🎯 per-post targeting: autoTargets (default on) lets the Courier add every connected account the media fits;
+      // noAuto lists platforms that must never be added automatically. Only before the item has gone out everywhere.
+      if (body.targets && typeof body.targets.id === 'string') {
+        const item = list.find((x) => x.id === body.targets.id && ['queued', 'held', 'proposed'].includes(x.status));
+        if (item) { delete item.autoTargets; delete item.noAuto; Object.assign(item, targetFields(body.targets)); await env.WALL.put('studio', JSON.stringify(list)); }
+      }
       if (body.approve) {
         const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
         if (item) {
@@ -503,7 +515,7 @@ export const fans = async (request, env, pathname) => {
         if (!media && /^[A-Za-z0-9_-]{10,80}$/.test(String(a.media?.drive || ''))) media = { drive: String(a.media.drive), type: 'video', name: String(a.media.name || '').slice(0, 80) };
         if (!platforms.length || !text || !when) return json({ error: 'Choose at least one platform, write the text and pick a time' }, 400);
         if (platforms.includes('instagram') && !media) return json({ error: 'Instagram needs a photo or a video' }, 400);
-        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, ...(a.allowRepeat === true ? { allowRepeat: true } : {}), captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
+        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, ...targetFields(a), ...(a.allowRepeat === true ? { allowRepeat: true } : {}), captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
         // Facebook: schedule natively right away when the time is at least 12 minutes ahead (exact time on Facebook)
         if (platforms.includes('facebook') && env.META_PAGE_TOKEN && !media?.drive && media?.type !== 'video' && when - Date.now() > 720000) { // (Drive reels get their link at posting time; videos: the Page token has no video rights, Composio posts them)
           try {

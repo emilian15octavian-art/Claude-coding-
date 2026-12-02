@@ -10,7 +10,7 @@
   if (window.__heal) return;
   const PREFIX = /^(bd316|blogpop|react:|theme$|domWelcomed)/;
   let sent = 0; const seen = new Set();
-  const TRANSITION = /transition was (skipped|aborted)|viewtransition|view transition/i;
+  const TRANSITION = /transition was (skipped|aborted)|^skipped viewtransition/i; // never a bare "viewtransition": "startViewTransition is not a function" is a real bug for the Medic
   const isTransitionNoise = (r, m) => TRANSITION.test(m) || (/^(AbortError|InvalidStateError|TimeoutError)$/.test(r?.name || '') && /transition/i.test(m));
   const report = (kind, msg, extra = {}) => {
     const key = `${kind}|${msg}`; if (seen.has(key) || sent >= 3) return; seen.add(key); sent++;

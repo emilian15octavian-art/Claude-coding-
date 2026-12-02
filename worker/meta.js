@@ -336,9 +336,9 @@ export const courier = async (env) => {
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   // 🎯 targets for ALL authors (2 Dec 2026: 33 marketing-series videos never targeted TikTok/YouTube, only Promoter posts got new accounts):
   // a queued item picks up every connected account its media fits (crossPlan's skip rules), unless the item opts out with
-  // noAuto: ['tiktok', ...]. A platform the item already carries (or already has a result for) is left alone.
+  // noAuto: ['tiktok', ...] (the Studio's unticked platforms) or autoTargets: false. A platform the item already carries (or already has a result for) is left alone.
   for (const x of list) {
-    if (x.status !== 'queued' || !x.by || x.by === 'band') continue; // an item the band composed by hand keeps the platforms they ticked
+    if (x.status !== 'queued' || x.autoTargets === false) continue; // autoTargets: false = keep exactly the platforms ticked (Studio checkbox); default on for every author, Studio posts included
     const optOut = new Set(Array.isArray(x.noAuto) ? x.noAuto : []);
     for (const p of allowed) if (!x.platforms.includes(p) && !optOut.has(p) && !x.results?.[p] && (x.by === 'promoter' || !crossPlan(x, p).skip)) x.platforms.push(p); // (Promoter items keep the old rule: a non-fitting platform is recorded as skipped at publish time)
   }
@@ -570,7 +570,10 @@ export const courier = async (env) => {
     // platform that is still missing has used up its tries (one failing account never stops the rest, 2 Dec 2026)
     const allDone = item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped);
     const gaveUp = !allDone && item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped || exhausted(item.results[p]));
-    item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? 'failed' : 'queued';
+    // an item that reached at least one platform is never "failed": published, partial, with the exhausted platforms listed
+    const reachedAny = item.platforms.some((p) => item.results[p]?.ok);
+    item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? (reachedAny ? 'published' : 'failed') : 'queued';
+    if (gaveUp && reachedAny && !holdNow) { item.partial = true; item.exhausted = item.platforms.filter((p) => exhausted(item.results[p])); }
     if (holdNow) { item.held = { issues: [holdNow], at: new Date().toISOString() }; delete item.approved; held++; }
   }
   // extra Facebook Pages that waited for budget on an earlier wake-up (the main Page already has the post)
