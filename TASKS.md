@@ -30,7 +30,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **T03** Supervisor suite: 3 open findings handled by A-UX1 — verify: `npm run test:supervisor`
 
 ## P2 — public site
-- [ ] **PAL** Palace ARG (warehouse → maze → backstage): redo the Phase 1 plan (lost), then build as `/palace/` keeping all existing pages + 14 languages — verify: build + real browser 390×844 / 1440×900
+- [~] **PAL** Palace ARG (warehouse → maze → backstage): redo the Phase 1 plan (lost), then build as `/palace/` keeping all existing pages + 14 languages — verify: build + real browser 390×844 / 1440×900
 - [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
