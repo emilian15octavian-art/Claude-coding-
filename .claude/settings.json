@@ -25,7 +25,20 @@
       "Bash(yt-dlp -J *)",
       "Bash(ffmpeg *)",
       "Bash(ffprobe *)",
-      "Bash(.claude/tools/inspect-media.sh *)"
+      "Bash(.claude/tools/inspect-media.sh *)",
+      "Bash(npm run *)",
+      "Bash(npm ci *)",
+      "Bash(node *)",
+      "Bash(python3 *)",
+      "Bash(git status*)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git merge *)",
+      "Bash(git push -q gitlab ccr-31f08bec-3on9cf*)",
+      "Bash(bash .claude/tools/integrity-check.sh*)",
+      "Bash(graphify *)"
     ],
     "deny": [
       "Read(**/.env)",

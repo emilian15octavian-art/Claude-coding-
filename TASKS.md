@@ -1,0 +1,39 @@
+# TASKS — single source of truth (git-tracked)
+
+Legend: `[ ]` open · `[~]` in progress · `[!]` blocked (reason given) · `[x]` done (commit hash).
+Rules: read this first every session; one task at a time; `bash .claude/tools/integrity-check.sh` must pass before a
+box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
+
+## P0 — posting that works every day
+- [!] **T04** Deploy branch to main — files: (git) — accept: `/version.json` = branch head, live audit clean — verify: `npm run check && npm run hive:sim` then push `main` — blocked: the auto-mode safety classifier refuses pushes to `main`; band must allow it (permission rule) or push themselves. Ready: 85e8fa4 passed 22/22 + hive:sim.
+- [x] **T00a** Promoter plans every day (no calm back-off) — 4c6d9ad (live)
+- [x] **T00b** Socials Phase A: Meta per-platform rights, one Threads token source, Bluesky preflight, doctor always writes, Metricool read-back — 63b4efd + cfcd5cb
+- [x] **T16** Viral score gate (reels 85, carousels 80), Fixer uses only blocks that clear it — 2b59491
+- [x] **T21** Drop X (no free cross-posting): dead link removed — 85e8fa4
+- [ ] **D1** Promoter runs the viral exam + score bar before queuing (regenerate once, else template) — files: `worker/bots.js`, `scripts/checks/worker.mjs` — accept: no Promoter item is queued that fails `examAndFix` — verify: `npm run check:worker`
+- [ ] **D3** Courier: stale drop writes per-platform results; one failing account never marks the whole post failed — files: `worker/meta.js`, `scripts/checks/worker.mjs` — accept: regression tests from the live cases (plan §2 causes 2 and 6) — verify: `npm run check:worker`
+- [ ] **D4** New posts target every connected account (not only Promoter posts), per-post opt-out; Growth alerts on auth waits — files: `worker/meta.js`, `worker/growth.js`, `worker/fans.js` — accept: a marketing-series video gets TikTok/YouTube rows — verify: `npm run check:worker`
+- [ ] **D2/D6** `post_deliveries` (D1) per account with lease, classified retries, dead letter + desk alert; shadow mode first — files: new `worker/deliveries.js`, `worker/meta.js` — accept: concurrent Post-now vs cron never double-posts — verify: `npm run check:worker && npm run check:rules`
+- [ ] **D8/D9** Watchdog at every wake-up + "Account coverage X/Y", per-account pills, "Re-publish to missing accounts" — files: `worker/deliveries.js`, `public/admin/admin.js`, `public/admin/admin.css` — verify: `npm run check:admin && npm run test:supervisor`
+- [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
+
+## P1 — admin hive
+- [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
+- [~] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — agent worktree — verify: `npm run check:play && npm run check:html`
+- [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
+- [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
+- [ ] **A0** Audit rows for already-shipped transformers.js, ffmpeg.wasm, mediabunny — files: `SECURITY_AUDIT.md` — verify: `npm run check:security`
+- [ ] **NB** Transcription notebook (A1–A9 in `docs/plans/notebook-and-shorts-phase1.md`) — `/tools/notebook/`, `worker/notebook.js` — verify: per task
+- [ ] **SB** Shorts batch studio (B1–B10, same plan) — `public/admin/shorts/`, ReelEngine split of `reel.js` — verify: per task
+- [ ] **SOC-B..E** Token vault (AES-GCM), OAuth 1-click for YouTube/TikTok, refresh guard, queue, accounts hub — `docs/plans/socials-phase1.md` — blocked partly: YouTube/TikTok developer apps + secrets from the band.
+- [ ] **T03** Supervisor suite: 3 open findings handled by A-UX1 — verify: `npm run test:supervisor`
+
+## P2 — public site
+- [ ] **PAL** Palace ARG (warehouse → maze → backstage): redo the Phase 1 plan (lost), then build as `/palace/` keeping all existing pages + 14 languages — verify: build + real browser 390×844 / 1440×900
+- [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
+- [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
+- [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
+- [ ] **T13** Pixabay search caching (429s)
+- [ ] **T20** Port `scripts/checks/runtime.mjs` to Miniflare 5 options format (now skips honestly) — verify: `npm run check:runtime` runs, not skips
+- [!] **T11** Lab on real phones — blocked: needs a physical phone.
+- [!] **BG** Bulgarian public-domain Bible — blocked: no free source found (getbible, eBible checked).

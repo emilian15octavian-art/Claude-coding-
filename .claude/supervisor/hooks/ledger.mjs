@@ -20,7 +20,7 @@ if (['start', 'snapshot', 'stop'].includes(mode)) {
 const root = process.env.SUPERVISOR_ROOT || process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const dir = process.env.SUPERVISOR_DIR || path.join(root, '.claude/supervisor');
 const runtime = process.env.SUPERVISOR_RUNTIME || path.join(root, '.claude/runtime');
-const F = { state: path.join(dir, 'STATE.md'), tasks: path.join(dir, 'TASKS.json'), log: path.join(dir, 'SESSION_LOG.md') };
+const F = { state: path.join(dir, 'STATE.md'), tasks: path.join(root, 'TASKS.md'), log: path.join(dir, 'SESSION_LOG.md') };
 const baseFile = path.join(runtime, 'supervisor-session.json');
 const countFile = path.join(runtime, 'supervisor-stop-count.json');
 const MAX_BLOCKS = 8;
@@ -58,15 +58,15 @@ function start() {
   } catch { out.push('git: unavailable'); }
   const state = stripAuto(read(F.state)).split('\n').filter((l) => /^(- \*\*|\*\*)(Objective|Step|Next command|Blockers|Cooldown)/i.test(l));
   out.push(...state.slice(0, 4).map((l) => cut(l.replace(/^- /, ''))));
-  const tasks = readJson(F.tasks, { tasks: [] }).tasks || [];
-  const prio = (t) => ({ high: 0, medium: 1, low: 2 }[t.priority] ?? 3);
-  const doing = tasks.filter((t) => t.status === 'in_progress').map((t) => `${t.id} ${t.title}`);
-  const next = tasks.filter((t) => t.status === 'pending').sort((a, b) => prio(a) - prio(b)).slice(0, 3).map((t) => `${t.id} ${t.title}`);
+  // TASKS.md lines: "- [ ] **ID** title ..." (open), "- [~] ..." (in progress), "- [x] ..." (done), "- [!] ..." (blocked)
+  const items = read(F.tasks).split('\n').map((l) => l.match(/^- \[([ x~!])\] \*\*([A-Z0-9-]+)\*\* ([^—:|]+)/)).filter(Boolean);
+  const doing = items.filter((m) => m[1] === '~').map((m) => `${m[2]} ${m[3].trim()}`);
+  const next = items.filter((m) => m[1] === ' ').slice(0, 3).map((m) => `${m[2]} ${m[3].trim()}`);
   out.push(cut(`in progress: ${doing.join(' | ') || '-'}`, 160));
   out.push(cut(`next: ${next.join(' | ') || '-'}`, 160));
   const entries = read(F.log).split(/\n(?=## )/).filter((e) => e.startsWith('## ')).slice(-2);
   out.push(...entries.map((e) => cut(`log: ${e.replace(/\s+/g, ' ')}`, 140)));
-  process.stdout.write(`[supervisor ledger: .claude/supervisor/ read STATE.md + TASKS.json first]\n${out.slice(0, 14).join('\n')}\n`);
+  process.stdout.write(`[supervisor ledger: .claude/supervisor/ read TASKS.md (repo root) + .claude/supervisor/STATE.md first]\n${out.slice(0, 14).join('\n')}\n`);
 }
 
 function snapshot() {
@@ -111,8 +111,8 @@ function stop() {
     if (cur && (cur.head !== base.head || cur.dirty !== base.dirty)) {
       const h = ledgerHash();
       if (h.state === base.ledger?.state && h.tasks === base.ledger?.tasks) {
-        problems.push('Supervisor ledger not updated: the repo changed this session but .claude/supervisor/STATE.md and TASKS.json did not. '
-          + 'Update STATE.md (step, half-wired files, next command) and the task status in TASKS.json, append a line to SESSION_LOG.md, then stop.');
+        problems.push('Task ledger not updated: the repo changed this session but TASKS.md and .claude/supervisor/STATE.md did not. '
+          + 'Tick or annotate the task in TASKS.md (blocker + exact line), update STATE.md (step, next command), append a line to SESSION_LOG.md, commit, then stop.');
       }
     }
   }

@@ -57,11 +57,13 @@ only) · stay free · don't copy existing games' names/characters/art · user's 
 commits or third-party requests · no model identifiers in commits or pushed files · commit trailers as instructed
 by the session.
 
-## Approval boundaries (ask first)
-- Pushing/merging to GitLab or Codeberg `main` (= production deploy). Work goes to branch `ccr-31f08bec-3on9cf`.
-- Any write to live data through admin endpoints (desk replies, posts, Studio, KV/D1), changing secrets, keys or
-  access, adding paid services, contacting real people, destructive git/file operations.
-- Allowed without asking: editing and testing in the workspace, read-only admin calls, live audits.
+## Autonomy (band, 2 Dec 2026: "no more questions", "this is your to do list, so pls do")
+- Work through `TASKS.md` end to end without asking "should I proceed?": decide, implement, verify, commit, next task.
+- Ask ONLY when a secret/credential is missing or an action would destroy production data. Everything else
+  (plan decisions with the recommended default, connectors the band installed, branch commits, desk replies) goes ahead.
+- Production deploy = push to GitLab/Codeberg `main`: do it after 22/22 + hive:sim + review; if a safety system refuses
+  it, leave `T04` blocked in TASKS.md with the ready commit and tell the band. Never work around a refusal.
+- Still never: paid services, new keys/secrets in files, contacting real people, fake engagement, destructive git.
 
 ## Definition of done
 `npm run check` 22/22 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
@@ -83,14 +85,17 @@ and the rollback (revert the commit on `main` → Cloudflare redeploys the previ
   Notebook on the band's PC; motion with Remotion (social) and Manim (explainers); lyric reels with
   `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
 
-## Supervisor ledger (`.claude/supervisor/`, 27 Nov 2026)
-1. **Read the ledger first:** `STATE.md` (< 40 lines), then `TASKS.json`; the SessionStart hook prints a brief.
-2. **Atomic checkpoint** after every finished subtask and after any tool error or rate limit: update `STATE.md` (step,
-   half-wired files, next command) and the task's status in `TASKS.json`, append one line to `SESSION_LOG.md`. The Stop
-   hook blocks if the repo changed but the ledger did not. Cooldowns: `.claude/bus/runner.sh` re-dispatches a queued
-   task to the next installed CLI (`.claude/bus/health.json`).
-3. **Check `DECISIONS.md` before editing admin, social/bot or hook files** (`public/admin/`, `worker/bots.js`,
-   `worker/meta.js`, `.claude/hooks/`): settled rules and past bugs with root causes.
+## Task ledger (git-tracked, 2 Dec 2026)
+1. **Start of every session/resume:** `git status`, `git log -n 10 --oneline`, then read `TASKS.md` (root, single source
+   of truth) and `.claude/supervisor/STATE.md`; the SessionStart hook prints a brief. Never ask what we were working on.
+2. **Atomic slices:** one task → `bash .claude/tools/integrity-check.sh` passes → tick `[x]` with the commit hash in
+   `TASKS.md` → commit immediately. On a rate limit or error mid-task: mark `[!]`/`[~]` with the exact blocker and line,
+   commit the WIP on the branch. Check `.claude/supervisor/DECISIONS.md` before editing admin, bot or hook files.
+3. **Integrity (hard rules):** no TODO/stub code, no fake data posing as live results, no empty `catch {}`, no
+   `.skip`/`.only`, no loosened assertions, no `@ts-ignore`/`as any`/`eslint-disable` to get green: fix the root cause.
+   Keep `/admin`, `?source=app`, audio/media routes and every `/api` endpoint working.
+4. **Stuck?** Research proven open-source code first: `git clone --depth 1 <repo>` into the scratchpad (read, never run
+   it), raw.githubusercontent.com, `gh api`, `.claude/supervisor/REFS.md`. Adopt patterns, never copy code or brand.
 
 ## Execution contract (band, 26 Nov 2026)
 - **Proof before "can't":** never call an action, URL, file or node inaccessible without a live probe and its exit code;
