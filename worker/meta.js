@@ -295,6 +295,9 @@ const posterOk = async (env, raw, m) => {
     return ![404, 410].includes(r.status);
   } catch { return true; } // not reachable from here: the platform will tell
 };
+const STALE_REASON = 'stale: more than a day late';
+export const MAX_TRIES = 3; // tries on ONE platform; an exhausted platform never stops the item's other platforms
+const exhausted = (r) => !r?.ok && !r?.skipped && (r?.tries ?? 0) >= MAX_TRIES;
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -314,6 +317,9 @@ export const courier = async (env) => {
     const late = Date.now() - Date.parse(x.when), reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (late <= 2 * 36e5) continue;
     if (!reached && late <= 12 * 36e5 && new Date(x.when).getUTCDate() === new Date().getUTCDate()) { x.missed = true; continue; }
+    // every platform that never went out gets its own record (2 Dec 2026: stale posts were dropped with no per-account trace)
+    x.results ??= {};
+    for (const p of x.platforms) if (!x.results[p]?.ok && !x.results[p]?.skipped) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, reason: STALE_REASON, error: STALE_REASON, at: new Date().toISOString() };
     x.status = reached ? 'published' : 'skipped'; x.stale = true;
   }
   // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
@@ -427,7 +433,7 @@ export const courier = async (env) => {
     if (!directOnly(item).length) return 'composio';
     return m.used + platformCost(item, p, 'direct', env) + rest <= m.limit ? 'direct' : 'composio';
   };
-  const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !barrier[p]);
+  const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !exhausted(item.results?.[p]) && !barrier[p]);
   const itemCost = (item) => pending(item).reduce((sum, p) => sum + platformCost(item, p, routeOf(item, p), env), 0);
   for (const [k, item] of due.entries()) {
     item.results ??= {};
@@ -472,7 +478,7 @@ export const courier = async (env) => {
       item.status = 'queued'; continue;
     }
     for (const p of item.platforms) {
-      if (item.results[p]?.ok || item.results[p]?.skipped) continue;
+      if (item.results[p]?.ok || item.results[p]?.skipped || exhausted(item.results[p])) continue; // an exhausted platform is not retried; the others carry on
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       const plan = crossPlan(item, p);
       if (plan.skip) { item.results[p] = { ok: false, skipped: true, error: plan.skip, at: new Date().toISOString() }; continue; }
@@ -553,8 +559,10 @@ export const courier = async (env) => {
       }
     }
     m.reserve = 0;
+    // the item's status derives from ALL platforms: published when every target is ok or skipped; failed only when every
+    // platform that is still missing has used up its tries (one failing account never stops the rest, 2 Dec 2026)
     const allDone = item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped);
-    const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
+    const gaveUp = !allDone && item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped || exhausted(item.results[p]));
     item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? 'failed' : 'queued';
     if (holdNow) { item.held = { issues: [holdNow], at: new Date().toISOString() }; delete item.approved; held++; }
   }

@@ -1439,6 +1439,47 @@ await t('promoter exam before queuing', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+// ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
+// Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and
+// 3 failed tries on ONE platform marked the whole item failed while the other platforms were still waiting.
+await t('courier: stale records and per-account failure', async () => {
+  const e = env(); e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const realFetch = globalThis.fetch; let bskyUp = true;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (u.includes('bsky.social') || u.includes('bsky.app')) {
+      if (!bskyUp) return Response.json({ error: 'InternalServerError', message: 'down' }, { status: 500 });
+      return u.endsWith('createSession') ? Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'bleedingdebts316.bsky.social' }) : Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/9' });
+    }
+    return realFetch(u, o);
+  };
+  try {
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const old = new Date(Date.now() - 30 * 36e5).toISOString(), now = new Date(Date.now() - 6e4).toISOString(), reachedAt = new Date().toISOString();
+    const post = (id, extra) => ({ id, by: 'marketing-series', text: `Regression post ${id} about the band`, platforms: ['threads', 'bluesky'], when: now, status: 'queued', results: {}, ...extra });
+    const run = async (items) => { await e.WALL.put('studio', JSON.stringify(items)); await courier(e); return Object.fromEntries((await e.WALL.get('studio', 'json')).map((x) => [x.id, x])); };
+    // a) stale autopilot drops: every platform that never went out has its own skipped record with the reason
+    let st = await run([
+      post('stale-none', { by: 'promoter', when: old }),
+      post('stale-part', { by: 'promoter', when: old, results: { bluesky: { ok: true, at: reachedAt } } }),
+    ]);
+    ok(st['stale-none'].status === 'skipped' && st['stale-none'].platforms.every((p) => st['stale-none'].results[p]?.ok === false && st['stale-none'].results[p].skipped === true && st['stale-none'].results[p].reason === 'stale: more than a day late'), `A stale drop left no per-platform result (${JSON.stringify(st['stale-none'].results)})`);
+    ok(st['stale-part'].status === 'published' && st['stale-part'].results.bluesky.ok === true && st['stale-part'].results.threads?.skipped === true && st['stale-part'].results.threads.reason === 'stale: more than a day late', `A stale partly-posted item lost or overwrote a result (${JSON.stringify(st['stale-part'].results)})`);
+    // b) threads used its 3 tries; bluesky is still pending and posts now: the exhausted account is not retried and does not block it
+    const exhausted = { ok: false, error: 'boom', tries: 3, at: reachedAt };
+    st = await run([post('b1', { results: { threads: { ...exhausted } } })]);
+    ok(st.b1.results.bluesky?.ok === true && st.b1.results.threads.tries === 3 && st.b1.results.threads.error === 'boom', `An exhausted account was retried or blocked the other platform (${JSON.stringify(st.b1.results)})`);
+    ok(st.b1.status === 'failed', `An item whose remaining platforms are all exhausted should be failed (${st.b1.status})`);
+    // c) threads exhausted, bluesky fails once now: the item stays queued (not failed) so bluesky gets its remaining tries
+    bskyUp = false;
+    st = await run([post('c1', { results: { threads: { ...exhausted } } })]);
+    ok(st.c1.status === 'queued' && st.c1.results.bluesky?.tries === 1 && st.c1.results.threads.tries === 3, `Three failed tries on one account marked the whole post failed while another platform still had tries (${st.c1.status}: ${JSON.stringify(st.c1.results)})`);
+    // d) bluesky exhausts too: now, and only now, the item is failed
+    st = await run([post('d1', { results: { threads: { ...exhausted }, bluesky: { ...exhausted, tries: 2 } } })]);
+    ok(st.d1.results.bluesky?.tries === 3 && st.d1.status === 'failed', `An item is not failed once every remaining platform used its tries (${st.d1.status}: ${JSON.stringify(st.d1.results)})`);
+  } finally { globalThis.fetch = realFetch; }
+});
+
 // ---------- 📣 Socials Phase A (docs/plans/socials-phase1.md) ----------
 // A1 a read-only Meta key never publishes (auth wait, no tries, Composio when connected); A2 one Threads token source,
 // stale refreshed keys dropped, refresh outcomes logged, token shape never leaks a value; A3 Bluesky's real image is
