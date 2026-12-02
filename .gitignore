@@ -19,3 +19,4 @@ video/*/out/
 .claude/settings.local.json
 graphify-out/
 .claude/worktrees/
+.claude/tools/.venv/

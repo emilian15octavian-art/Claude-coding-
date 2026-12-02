@@ -792,8 +792,14 @@ await t('studio', async () => {
       const weak = viralScore({ text: 'New post', media: { type: 'image', url: 'https://x/a.jpg' } });
       ok(strong.score >= 90 && weak.score <= 20 && weak.tips.length >= 5 && strong.exam, `The virality score does not separate a strong reel from a weak photo post (${strong.score} vs ${weak.score})`);
       ok(examAndFix({ text: 'x', media: { type: 'image' }, approved: true }).passed, 'The band\'s approval does not override the exam');
+      // Regression (2 Dec 2026): Promoter carousels scoring 62-74 passed the 4-of-5 exam and went out with no engagement.
+      const midCarousel = { text: 'two guys. zero label.\ngroove metal from romania, made after our day jobs.\nsend this to a friend.\n#groovemetal #romania #diymetal', media: { type: 'carousel', urls: ['a', 'b'] } };
+      const mc = examAndFix(midCarousel, 0);
+      ok(!mc.passed && midCarousel.exam.viral < 80 && mc.issues.some((i) => /below the bar of 80/.test(i)), `A carousel under the viral bar (${midCarousel.exam?.viral}) still passes: the score must gate posting`);
       const bankFails = CAPTION_BANK.filter((b) => !examAndFix({ text: bankCaption(b), media: { drive: '1abcdefghijk', type: 'video' } }, 0).passed).map((b) => b.id);
-      ok(!bankFails.length, `A caption-bank block fails the exam on a reel: ${bankFails.join(',')}`);
+      // the score bar (reels 85) is stricter than the exam: blocks below it are the band's to rewrite, the Fixer skips them
+      ok(CAPTION_BANK.length - bankFails.length >= 8, `Fewer than 8 caption-bank blocks clear the reel bar, the Fixer cannot repair a day of posts: ${bankFails.join(',')}`);
+      if (bankFails.length) r.note(`Caption-bank blocks below the reel bar (band to strengthen: curiosity hook in line 1, end with a question): ${bankFails.join(', ')}`);
       // 🧯 Fixer (26 Nov 2026: the Promoter queued "Here are the extracted HOOK PATTERNS with [blanks]", "Blank line")
       const { fixQueue, repairPost, crowdedDays } = await import(path.join(root, 'worker/fixer.js'));
       const { leaksIn } = await import(path.join(root, 'worker/leaks.js'));

@@ -45,9 +45,19 @@ export const examAndFix = (item, k = 0) => {
   if (fixedText !== item.text) { item.text = fixedText; item.examFixed = 'added a share ask'; }
   for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(c, k); // per-platform captions too
   const r = viralExam(item);
-  item.exam = { score: r.score, passed: r.passed, viral: viralScore(item).score, at: new Date().toISOString() };
+  const vs = viralScore(item);
+  // The score is a gate too (band, 2 Dec 2026: low-scoring posts were going out and got no engagement):
+  // reels need VIRAL_BAR.video, carousels/photos VIRAL_BAR.other. Only a band approval in the Studio skips it.
+  const bar = barFor(item);
+  if (r.passed && vs.score < bar) {
+    r.passed = false;
+    r.issues.push(`viral score ${vs.score}/100 is below the bar of ${bar}: ${vs.tips.slice(0, 3).join('; ')}`);
+  }
+  item.exam = { score: r.score, passed: r.passed, viral: vs.score, bar, at: new Date().toISOString() };
   return r;
 };
+export const VIRAL_BAR = { video: 85, other: 80 };
+export const barFor = (item) => (item.media?.type === 'video' || item.media?.drive || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '') ? VIRAL_BAR.video : VIRAL_BAR.other);
 
 // 💯 Virality score 0-100 with rewrite tips (band protocol 26 Nov 2026: score every draft before it is posted).
 // Weights follow the platforms' public ranking signals: watch/loop (video + sound), the 0-2 s hook, searchability,
