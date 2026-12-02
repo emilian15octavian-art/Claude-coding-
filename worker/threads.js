@@ -30,6 +30,8 @@ export const threadsSource = async (env) => {
   if (!kv?.token) return out;
   const kvAt = Date.parse(kv.at) || 0;
   const fromBase = kv.src ? kv.src === src : true;
+  // base.at is the newest dated key, so an unmarked (old) entry from before a rotated secret (THREADS_TOKEN_AT) or a
+  // re-saved key (keys.threadsAt) is stale here; an undated secret cannot be told apart by date (set THREADS_TOKEN_AT)
   if (fromBase && kvAt >= base.at && looksLikeKey(kv.token)) return { token: cleanToken(kv.token), raw: kv.token, source: 'kv-refreshed', at: kvAt, src, expires: kv.expires || null, renewedFrom: kv.from || null };
   return { ...out, stale: !fromBase ? 'renewed from a different key' : !looksLikeKey(kv.token) ? 'not a key' : 'older than the saved key' };
 };

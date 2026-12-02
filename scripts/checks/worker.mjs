@@ -1441,7 +1441,8 @@ await t('socials phase A', async () => {
   const graphPosts = () => calls.filter((c) => /graph\.facebook\.com\/.*\/(feed|photos|videos|media|media_publish)$/.test(c.u));
   try {
     // ---- A1: Meta key that can read but not post ----
-    ok(meta.META_SCOPES.split(',').includes('publish_video') && ['(#100) No permission to publish the video', '(#200) Permissions error', '(#10) Application does not have permission for this action', 'Meta key cannot post: missing pages_manage_posts', 'missing publish_video'].every((m) => meta.AUTH_ERROR.test(m)), 'publish_video is not asked for, or Meta permission errors (#100/#200/#10) are not treated as auth problems');
+    ok(meta.META_SCOPES.split(',').includes('publish_video') && ['(#100) No permission to publish the video', '(#200) Permissions error', '(#10) Application does not have permission for this action', 'Meta key cannot post: missing pages_manage_posts', 'missing publish_video'].every((m) => meta.AUTH_ERROR.test(m)), 'publish_video is not asked for, or Meta permission errors are not treated as auth problems');
+    ok(!['(#100) Invalid parameter', '(#100) The aspect ratio is not supported.', '(#100) Param message must be at most 63206 characters', '(#10) This content is not available'].some((m) => meta.AUTH_ERROR.test(m)), 'A plain Meta (#100)/(#10) content error is treated as an auth wait (it would end skipped and the item marked published)');
     const e1 = env(); Object.assign(e1, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     const info = await meta.metaInfo(e1); // the key check (cached for the hour, as in production)
     ok(info.canPost === false && info.missing.includes('pages_manage_posts'), `The key check does not see the missing posting permission (${JSON.stringify(info)})`);
@@ -1450,15 +1451,43 @@ await t('socials phase A', async () => {
     for (let i = 0; i < 3; i++) await meta.courier(e1);
     let it = (await e1.WALL.get('studio', 'json'))[0];
     ok(!calls.some((c) => c.u.includes('graph.facebook.com')), `A key that cannot post still called the Graph API (${calls.map((c) => c.u).join(' ')})`);
-    ok(it.status === 'queued' && ['facebook', 'instagram'].every((p) => it.results[p]?.auth && it.results[p].tries === 0 && /Meta key cannot post: missing pages_manage_posts/.test(it.results[p].error)), `A read-only Meta key burned tries or was not marked auth (${JSON.stringify(it.results)})`);
-    // a key without publish_video: photos may go, a Facebook video waits (auth) without a request
-    fbScopes = ['pages_manage_posts', 'instagram_content_publish'];
+    ok(it.status === 'queued' && ['facebook', 'instagram'].every((p) => it.results[p]?.auth && it.results[p].tries === 0 && new RegExp(`Meta key cannot post: missing ${meta.PLATFORM_SCOPE[p]}`).test(it.results[p].error)), `A read-only Meta key burned tries or was not marked auth (${JSON.stringify(it.results)})`);
+    // per platform: a key with only pages_manage_posts posts on Facebook, Instagram waits (and the other way round)
+    fbScopes = ['pages_manage_posts'];
+    const e1f = env(); Object.assign(e1f, { META_PAGE_TOKEN: 'fbonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
+    await meta.metaInfo(e1f);
+    await e1f.WALL.put('studio', JSON.stringify([{ id: 'a1f', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e1f);
+    it = (await e1f.WALL.get('studio', 'json'))[0];
+    ok(it.results.facebook?.ok && it.results.instagram?.auth && it.results.instagram.tries === 0 && /instagram_content_publish/.test(it.results.instagram.error) && !calls.some((c) => /IG9\/media/.test(c.u)) && calls.some((c) => /PAGE9\/photos$/.test(c.u)), `A Facebook-only key did not post on Facebook while Instagram waits (${JSON.stringify(it.results)})`);
+    fbScopes = ['instagram_content_publish'];
+    const e1i = env(); Object.assign(e1i, { META_PAGE_TOKEN: 'igonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
+    await meta.metaInfo(e1i);
+    await e1i.WALL.put('studio', JSON.stringify([{ id: 'a1i', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e1i);
+    it = (await e1i.WALL.get('studio', 'json'))[0];
+    ok(it.results.instagram?.ok && it.results.facebook?.auth && it.results.facebook.tries === 0 && /pages_manage_posts/.test(it.results.facebook.error) && calls.some((c) => /IG9\/media_publish$/.test(c.u)) && !calls.some((c) => /PAGE9\/(photos|feed|videos)$/.test(c.u)), `An Instagram-only key did not post on Instagram while Facebook waits (${JSON.stringify(it.results)})`);
+    // an Instagram-only key with Composio connected for Instagram: Instagram stays direct (it can post there)
+    const e1c = env(); Object.assign(e1c, { META_PAGE_TOKEN: 'igonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
+    await e1c.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' } } }));
+    await e1c.WALL.put('studio', JSON.stringify([{ id: 'a1c', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e1c);
+    it = (await e1c.WALL.get('studio', 'json'))[0];
+    ok(it.results.instagram?.ok && calls.some((c) => /IG9\/media_publish$/.test(c.u)) && !calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')), `An Instagram-capable key was routed to Composio because Facebook rights are missing (${JSON.stringify(it.results)})`);
+    // a key without publish_video is ACCEPTED (Keys box and one-tap connect); photos go, a Facebook video waits (auth) without a request
+    fbScopes = ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement', 'instagram_basic', 'instagram_content_publish'];
+    const up = await meta.upgradeMeta({ META_APP_ID: '1', META_APP_SECRET: 's' }, 'novideo-user-key');
+    ok(up.canVideo === false && up.notes.some((n) => /Facebook videos will wait until the key has publish_video/.test(n)), `A key without publish_video was refused or not warned about (${JSON.stringify({ ...up, token: '…' })})`);
+    const ekb = env(); Object.assign(ekb, { META_APP_ID: '1', META_APP_SECRET: 's' });
+    const kbr = await (await F(ekb, '/api/fans/admin/keys', 'POST', JSON.stringify({ platform: 'meta', value: 'novideo-user-key' }), admin)).json();
+    ok(!kbr.error && /publish_video/.test(kbr.status || '') && (await ekb.WALL.get('keys', 'json'))?.metaCanVideo === false, `The Keys box refuses a key without publish_video or does not keep canVideo=false (${JSON.stringify(kbr)})`);
     const e1v = env(); Object.assign(e1v, { META_PAGE_TOKEN: 'novideo-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     await meta.metaInfo(e1v);
-    await e1v.WALL.put('studio', JSON.stringify([{ id: 'a1v', text: 'The riff, in motion.', media: { url: 'https://cdn.example/r.mp4', type: 'video' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }]));
-    calls.length = 0; await meta.courier(e1v);
-    it = (await e1v.WALL.get('studio', 'json'))[0];
+    await e1v.WALL.put('studio', JSON.stringify([{ id: 'a1v', text: 'The riff, in motion.', media: { url: 'https://cdn.example/r.mp4', type: 'video' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }, { id: 'a1p', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e1v); await meta.courier(e1v);
+    const lv = await e1v.WALL.get('studio', 'json'); it = lv[0];
     ok(!calls.some((c) => /\/videos$/.test(c.u)) && it.results.facebook?.auth && it.results.facebook.tries === 0 && /publish_video/.test(it.results.facebook.error), `A Facebook video was sent without publish_video (${JSON.stringify(it.results)})`);
+    ok(lv[1].results.facebook?.ok && calls.some((c) => /PAGE9\/photos$/.test(c.u)), `A Facebook photo did not go out with a key that only lacks publish_video (${JSON.stringify(lv[1].results)})`);
     // Composio has Facebook + Instagram: both go there, even with Instagram features that normally need the direct key
     fbScopes = ['pages_show_list', 'instagram_basic'];
     const e2 = env(); Object.assign(e2, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
@@ -1495,6 +1524,15 @@ await t('socials phase A', async () => {
     ok(lr2.outcome === 'renewed' && kvt?.token === 'THrenewedKEY0000000000' && kvt.src === mark && /^[0-9a-f]{12}$/.test(kvt.src) && !JSON.stringify(kvt).includes('THsavedKEY') && (await e3.WALL.get('threads-refresh', 'json'))?.outcome === 'renewed', `The renewal does not record its source mark (or stores the source key) (${JSON.stringify(kvt && { ...kvt, token: '…' })})`);
     s = await th.threadsSource(await withKeys(e3));
     ok(s.source === 'kv-refreshed' && s.token === 'THrenewedKEY0000000000', 'The renewed key is not used next');
+    // an old unmarked refreshed key does not beat a secret rotated after it (THREADS_TOKEN_AT newer)
+    const e3l = env(); e3l.THREADS_TOKEN = 'THrotatedSECRET0000000'; e3l.THREADS_TOKEN_AT = new Date(Date.now() - 864e5).toISOString();
+    await e3l.WALL.put('keys', JSON.stringify({ threads: 'THoldSAVED000000000000' }));
+    await e3l.WALL.put('threads-token', JSON.stringify({ token: 'THlegacyREFRESHED00000', at: new Date(Date.now() - 5 * 864e5).toISOString() }));
+    s = await th.threadsSource(await withKeys(e3l));
+    ok(s.source === 'env' && s.token === 'THrotatedSECRET0000000' && s.stale, `An old unmarked refreshed key beats a rotated secret (${s.source})`);
+    delete e3l.THREADS_TOKEN_AT; await e3l.WALL.put('keys', JSON.stringify({ threads: 'THresavedKEY0000000000', threadsAt: new Date(Date.now() - 864e5).toISOString() }));
+    s = await th.threadsSource(await withKeys(e3l));
+    ok(s.source === 'keys' && s.token === 'THresavedKEY0000000000' && s.stale, `An old unmarked refreshed key beats a re-saved key (${s.source})`);
     // 🔎 token shape: source, length, prefix class, whitespace; never the value; admin only
     e3.META_PAGE_TOKEN = 'EAAmetaPAGEkey0000000';
     await e3.WALL.put('keys', JSON.stringify({ threads: 'THsavedKEY000000000000 \n', threadsAt: new Date(Date.now() - 40 * 864e5).toISOString() }));
@@ -1537,6 +1575,11 @@ await t('socials phase A', async () => {
     await meta.courier(e6);
     it = (await e6.WALL.get('studio', 'json'))[0];
     ok(it.status !== 'held' && it.results.bluesky?.ok, `A Studio upload that exists was held as missing (${it.status} ${JSON.stringify(it.held || it.results)})`);
+    // a missing EXTRA slide is dropped (named in the Studio), the post still goes with the others
+    await e6.WALL.put('studio', JSON.stringify([{ id: 'b7', text: 'A plain update from the band.', media: { type: 'carousel', urls: ['https://claude-coding.bleedingdebts316.workers.dev/reels/motlab-launch.jpg', 'https://cdn.example/gone2.jpg'] }, platforms: ['bluesky'], when: past(), status: 'queued', results: {} }]));
+    await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(it.results.bluesky?.ok && it.results.bluesky.features?.dropped?.some((d) => /slide 2 \(image missing\)/.test(d)), `A missing extra Bluesky slide skipped the whole post (${JSON.stringify(it.results)})`);
     // a photo that is gone when Bluesky loads it: Bluesky skipped with the reason, not a try, not a failure
     await e6.WALL.put('studio', JSON.stringify([{ id: 'b6', text: 'A plain update from the band.', media: { url: 'https://cdn.example/gone.jpg', type: 'image' }, platforms: ['bluesky'], when: past(), status: 'queued', results: {} }]));
     const c6 = await meta.courier(e6);
@@ -1549,6 +1592,12 @@ await t('socials phase A', async () => {
     let out7; try { out7 = await runBots(e7, 'https://x', {}); } finally { globalThis.fetch = realF7; }
     const conn7 = await e7.WALL.get('connections', 'json');
     ok(out7.results.connector?.date && out7.spent <= BUDGET && conn7?.date && conn7.report?.bluesky?.ok && conn7.report.composio?.ok === false, `A Connection doctor run did not store its report (${out7.results.connector?.summary}; ${JSON.stringify(conn7)})`);
+    // a crash recorded by the doctor is its own Support card, never "… is disconnected / Reconnect"
+    const e7c = env(); await e7c.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report: {}, crash: 'The connection check crashed midway: boom' }));
+    await e7c.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'supportDesk').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const o7c = await runBots(e7c, 'https://x', {});
+    const cards7 = o7c.results.supportDesk?.cards ?? [];
+    ok(cards7.some((c) => c.title === 'Connection check crashed') && !cards7.some((c) => /disconnected|doctor/i.test(c.title)), `A doctor crash became a "disconnected" card (${JSON.stringify(cards7.map((c) => c.title))})`);
     const e7b = env(); await runBots(e7b, 'https://x', {});
     ok((await e7b.WALL.get('connections', 'json'))?.date, 'The Connection doctor stores nothing when no account is connected (the Studio then shows no health at all)');
 

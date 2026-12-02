@@ -51,7 +51,7 @@ export const saveKey = async (env, platform, value, extra = '') => {
   if (platform === 'meta') {
     const { upgradeMeta } = await import('./meta.js');
     const m = await upgradeMeta(env, v);
-    saved.meta = m.token; saved.metaPages = m.others;
+    saved.meta = m.token; saved.metaPages = m.others; saved.metaCanVideo = m.canVideo ?? null;
     status = `✅ ${m.who} · expires: ${m.expires}${m.notes.length ? ` · ${m.notes.join(', ')}` : ''}`;
   } else if (platform === 'composio') {
     const { accounts, COMPOSIO_PLATFORMS } = await import('./composio.js');
@@ -145,7 +145,7 @@ export const finishConnect = async (env, origin, platform, code, state) => {
   const e = await withKeys(env);
   const saved = (await env.WALL.get('keys', 'json')) ?? {};
   let msg;
-  if (platform === 'meta') { const m = await (await import('./meta.js')).metaFromCode(e, OAUTH_REDIRECT(origin, 'meta'), code); saved.meta = m.token; saved.metaPages = m.others; msg = `Facebook + Instagram connected: ${m.who} (expires: ${m.expires})`; }
+  if (platform === 'meta') { const m = await (await import('./meta.js')).metaFromCode(e, OAUTH_REDIRECT(origin, 'meta'), code); saved.meta = m.token; saved.metaPages = m.others; saved.metaCanVideo = m.canVideo ?? null; msg = `Facebook + Instagram connected: ${m.who} (expires: ${m.expires})${m.canVideo === false ? ' · ⚠️ Facebook videos will wait until the key has publish_video' : ''}`; }
   else { const t = await (await import('./threads.js')).threadsFromCode(e, OAUTH_REDIRECT(origin, 'threads'), code); saved.threads = t.token; saved.threadsAt = new Date().toISOString(); await env.WALL.delete('threads-token'); msg = `Threads connected: ${t.who}`; }
   await env.WALL.put('keys', JSON.stringify(saved));
   return msg;
