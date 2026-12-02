@@ -1,0 +1,180 @@
+{
+  "updated": "2026-11-27T18:16:25Z",
+  "statuses": [
+    "pending",
+    "in_progress",
+    "blocked",
+    "verified"
+  ],
+  "tasks": [
+    {
+      "id": "T00",
+      "title": "Cross-platform connections (TikTok gap fixed in ea6b3ee: Promoter calm back-off removed); deploy pending band OK",
+      "status": "blocked",
+      "priority": "high",
+      "files": [
+        "worker/bots.js",
+        "scripts/checks/worker.mjs"
+      ],
+      "verification_cmd": "npm run check:worker && npm run hive:sim",
+      "notes": "Top priority. ea6b3ee: back-off doubled to 48 h so every other day had no posts (TikTok included). Committed on branch; live after band-approved deploy (T04)."
+    },
+    {
+      "id": "T01",
+      "title": "Socials engine Phase 1 plan: get band approval",
+      "status": "blocked",
+      "priority": "high",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "Plan written; waiting for the band's OK before any build. Official APIs only, drafts not auto cold outreach."
+    },
+    {
+      "id": "T02",
+      "title": "Lab AI review fixes: useAi target check + 6-tile seam test",
+      "status": "pending",
+      "priority": "high",
+      "files": [
+        "public/admin/sr-worker.js",
+        "scripts/checks/admin.mjs"
+      ],
+      "verification_cmd": "npm run check:admin && npm run check:security",
+      "notes": "From the Real-ESRGAN hi-res review (40b39ee). Seam test: 6 tiles must join without visible edges."
+    },
+    {
+      "id": "T03",
+      "title": "Hive-supervisor Playwright suite (npm run test:supervisor)",
+      "status": "in_progress",
+      "priority": "high",
+      "files": [
+        ".claude/agents/hive-supervisor.md"
+      ],
+      "verification_cmd": "npm run test:supervisor",
+      "notes": "Written by another agent. Runs only on demand or /verify, never from the Stop hook (quota)."
+    },
+    {
+      "id": "T04",
+      "title": "Deploy ccr-31f08bec-3on9cf to main after full check",
+      "status": "blocked",
+      "priority": "high",
+      "files": [],
+      "verification_cmd": "npm run check && npm run hive:sim",
+      "notes": "Needs band OK (push to main = production). After deploy: /version.json vs git rev-parse --short HEAD, merge watcher, live-audit."
+    },
+    {
+      "id": "T05",
+      "title": "Band: reconnect Threads (new user token)",
+      "status": "blocked",
+      "priority": "medium",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "Support desk card. Band-side only."
+    },
+    {
+      "id": "T06",
+      "title": "Band: X keys / confirm handle (x.com/bleedingdebts316 returns 404)",
+      "status": "blocked",
+      "priority": "medium",
+      "files": [
+        "src/content/band/band.json",
+        "src/content/links/13-x.json"
+      ],
+      "verification_cmd": "npm run maintain",
+      "notes": "Doctor red only because of this."
+    },
+    {
+      "id": "T07",
+      "title": "Band: Facebook Page video publishing permission ((#100) error)",
+      "status": "blocked",
+      "priority": "medium",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "Courier red because of this. Meta app needs video permission for the Page."
+    },
+    {
+      "id": "T08",
+      "title": "Band: instagram_manage_comments approval (first comment)",
+      "status": "blocked",
+      "priority": "medium",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "First-comment feature waits on Meta approval (99a7065)."
+    },
+    {
+      "id": "T09",
+      "title": "Band: trial reels switch decision",
+      "status": "blocked",
+      "priority": "low",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "Trial reels are off by default (99a7065); band decides when to switch on."
+    },
+    {
+      "id": "T10",
+      "title": "Supervisor ledger, hooks, cooldown bus, router tiers, scout/builder agents",
+      "status": "in_progress",
+      "priority": "medium",
+      "files": [
+        ".claude/supervisor/",
+        ".claude/bus/",
+        ".claude/router/",
+        ".claude/settings.json"
+      ],
+      "verification_cmd": "bash .claude/bus/test-bus.sh && node .claude/hooks/test-hooks.mjs",
+      "notes": "Uncommitted; lead reviews before commit."
+    },
+    {
+      "id": "T11",
+      "title": "Lab on real phones (4K memory, HEIC not accepted)",
+      "status": "pending",
+      "priority": "medium",
+      "files": [
+        "public/admin/"
+      ],
+      "verification_cmd": "npm run check:admin",
+      "notes": "From root STATE 27 Nov."
+    },
+    {
+      "id": "T12",
+      "title": "Lyric timing: Gray Gatz Be after 1:13 and insurREXtion ending",
+      "status": "pending",
+      "priority": "low",
+      "files": [
+        "content-lyrics/hooks.json"
+      ],
+      "verification_cmd": "",
+      "notes": "Vocal separation first; band lyric sheets are the only source."
+    },
+    {
+      "id": "T13",
+      "title": "Pixabay search caching (429s); Pexels/NASA/Internet Archive sources",
+      "status": "pending",
+      "priority": "low",
+      "files": [
+        "worker/"
+      ],
+      "verification_cmd": "npm run check:worker",
+      "notes": ""
+    },
+    {
+      "id": "T14",
+      "title": "Omega review of the Growth bot (round 4 cut off); native review of translations; Bulgarian public-domain Bible",
+      "status": "pending",
+      "priority": "low",
+      "files": [
+        "worker/bots.js",
+        "src/content/i18n/"
+      ],
+      "verification_cmd": "npm run check:worker && npm run check:i18n",
+      "notes": ""
+    },
+    {
+      "id": "T15",
+      "title": "Palace ARG site: Phase 1 plan awaiting band confirmation",
+      "status": "pending",
+      "priority": "medium",
+      "files": [],
+      "verification_cmd": "",
+      "notes": "Plan only until the band confirms."
+    }
+  ]
+}

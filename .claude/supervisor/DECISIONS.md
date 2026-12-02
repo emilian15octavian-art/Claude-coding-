@@ -1,0 +1,42 @@
+# DECISIONS: settled rules and past bugs (check before editing admin/, social/bot or hook files)
+
+Sources: CLAUDE.md, root STATE.md Lessons (archived in `archive/STATE-root-2026-11-27.md`), `.claude/growth-log.md`,
+git log to ea6b3ee. Add a line when something is settled or a bug's root cause is found. Do not reopen a settled rule
+without the band.
+
+## Settled rules
+- Push/merge to GitLab/Codeberg `main` = production deploy: band OK first. Work branch `ccr-31f08bec-3on9cf`; remotes are
+  `gitlab`/`codeberg` (no `origin`).
+- Any write to live data via admin endpoints (desk, posts, Studio, KV/D1), secrets, paid services, contacting people: ask.
+- Stay free: AI on free tiers (`worker/airouter.js` paid providers last; reorder/keys = approval). DeepSeek in the router
+  only with `CCR_ALLOW_PAID=1`.
+- Socials: official APIs only; no Spotify links; no fake engagement or bots posing as fans; no automatic cold e-mail or AI
+  voice calls (drafts only). Trial reels off by default; first comment needs `instagram_manage_comments`.
+- Bots: cooldown >= 8 h, <= 40 requests/shift (`check:rules`). `worker/bots.js` `TEAM` is the source of truth.
+- Lyrics: only the band's sheets in `content-lyrics/`; read EVERY attachment the band sends.
+- UI: Nunito, black/white/#e5383b/#ffd166, phone first, touch >= 44 px, all 14 i18n files, hash CSP (no JS-built inline style),
+  reduced motion = gentler, not hidden.
+- Done = `npm run check` 22/22 + `npm run hive:sim` + real browser phone/desktop + separate review + rollback note.
+- Stop hook stays cheap (lint + ledger gate). Browser/Playwright suites run only via `npm run test:supervisor` or /verify.
+- Packages: only what SECURITY_AUDIT.md approves (guard.mjs enforces). claude-flow: pattern reference only, not installed.
+- No model identifiers in commits or pushed files; user's e-mail and secrets never in output, commits or third-party requests.
+
+## Past bugs and root causes
+- 27 Nov (ea6b3ee) Promoter calm back-off doubled to 48 h, so every other day had no posts (TikTok too) -> plans daily, test in check:worker.
+- 27 Nov Dom Lab failed 10 shifts: all questions shared one spam-guard key ('local', no CF-Connecting-IP) -> 429s scored as bad
+  answers. askDom waits and retries (351bff6). Internal calls to rate-limited routes must pace or retry.
+- 27 Nov Doctor red = x.com/bleedingdebts316 answers 404; Courier red = Facebook (#100) no video permission. Band-side (0adeeb5).
+- 26-27 Nov full check failed 3x on things a 30 s single check catches: after content/markup edits run `npm run build` +
+  `check:spelling` + `check:html` before the 8-min full run.
+- 26 Nov Courier: a partly-posted retry outranked a fresh post and took the wake-up (a747146, regression test).
+- 26 Nov cooldown hook fired on "may be rate-limited" next to a 403, and on the proxy's routine 429 note (c3beee0);
+  guard matched installs inside heredoc prose. Tests: `.claude/hooks/test-hooks.mjs`.
+- 26 Nov guard bypasses (start-of-command rule) found by Omega, closed in 3 rounds (6181407, e0005e0, 0ca2c39).
+- 26 Nov Courier fell back to the old Facebook route for unknown/disconnected platforms (8a46bff).
+- 26 Nov Promoter leaked hook-pattern notes as captions; Fixer only rewrites bot posts, never moves them (2f960b0).
+- 26 Nov `git push origin` failed (no such remote); a subagent prompt went out with an unfilled placeholder (`LANGS`):
+  reread templated prompts.
+- 26 Nov TS data files: read with plain node (strip `export`), not the unaudited tsx runner.
+- 26 Nov Bible verse numbering differs per translation (Russian Synodal = LXX psalms; fr/hu/nl/pl count headings): check text.
+- 26 Nov PC hero flicker: blend-mode glow -> two-layer JS crossfade (c552091).
+- Don't commit a coding partner's unfinished files to a branch about to be deployed.

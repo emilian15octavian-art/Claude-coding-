@@ -1,0 +1,4 @@
+{
+  "about": "Per-CLI cooldowns written by .claude/bus/runner.sh. A CLI is skipped until cooldown_until (ISO UTC). Delete an entry to clear it.",
+  "clis": {}
+}

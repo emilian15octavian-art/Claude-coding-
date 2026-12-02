@@ -1,0 +1,5 @@
+{
+  "about": "Atomic tasks (1-3 files each) for .claude/bus/runner.sh. status: pending | in_progress | done | needs_review (ollama text output) | failed. Fields: id, title, files[], prompt, verification_cmd, allowed_tools (claude --allowedTools, optional), status, cli, attempts, history[].",
+  "example": { "id": "B01", "title": "Fix the typo in the admin Lab button label", "files": ["public/admin/lab.js"], "prompt": "Change 'Hi-res' to 'Hi-res (AI)' in the button only.", "verification_cmd": "npm run check:admin", "status": "pending" },
+  "tasks": []
+}

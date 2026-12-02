@@ -495,8 +495,8 @@
   }
 
   // ---------- output size ----------
-  function imgTarget() {
-    const geo = geomDims(), mode = $('lab-hires').value, long = Math.max(geo.w, geo.h);
+  function imgTarget(mode = $('lab-hires').value) {
+    const geo = geomDims(), long = Math.max(geo.w, geo.h);
     const goal = { '4k': HIRES_LONG, '2k': 2048 }[mode];
     let s = mode === '2x' ? 2 : goal && long < goal ? goal / long : 1;
     s = Math.max(1, Math.min(s, MAX_UP, Math.sqrt(MAX_PIXELS / (geo.w * geo.h))));
@@ -518,6 +518,7 @@
     if (!media) return;
     $('lab-target').textContent = `Output: ${resText()}${media.kind === 'image' && imgTarget().s > 1.001 ? ` (upscaled ${imgTarget().s.toFixed(1)}x)` : ''}`;
     $('lab-vwarn').textContent = media.kind === 'video' && $('lab-vres').value === '2160' ? '⚠️ 4K video takes a long time and a lot of memory: on a phone it can stop halfway. Use a computer for 4K.' : '';
+    aiInfo();
   }
   ['lab-hires', 'lab-vres'].forEach((id) => $(id).addEventListener('change', updateRes));
   $('lab-q').addEventListener('input', () => { $('lab-o-q').textContent = $('lab-q').value; });
@@ -544,10 +545,19 @@
   const aiDims = () => { const k = Math.min(1, Math.sqrt(AI_IN_MAX / (media.w * media.h))); return { k, w: Math.max(1, Math.round(media.w * k)), h: Math.max(1, Math.round(media.h * k)) }; };
   const tileMs = () => { try { return clamp(+localStorage.getItem(AI_TILE_KEY) || 1600, 20, 60000); } catch { return 1600; } };
   const aiSecs = () => { const d = aiDims(); return (tilesFor(d.w, d.h) * tileMs()) / 1000 + (aiWorker ? 0 : 3); };
+  // AI only where it adds detail. The model sees the photo reduced to <=1 MP (factor k), so it is used only when
+  // (a) it sees every real pixel (k = 1), or (b) the reduction is mild (k >= 0.5, at most 4 MP) AND its 4x output
+  // covers the export target (4k >= target scale). A bigger photo already has more real detail than the reduced AI
+  // input: the export then comes from the original with the normal upscaler.
+  const aiTarget = () => { const t = imgTarget(); return t.s > 1.001 ? t : imgTarget('4k'); }; // the button switches to 4K
+  const aiHelps = (t = aiTarget()) => { const k = aiDims().k; return t.s > 1.001 && (k >= 1 || (k >= 0.5 && 4 * k >= t.s - 1e-6)); };
+  const AI_NO_HELP = 'AI hi-res only helps photos smaller than the target; this one already has enough pixels. ⬇️ Make the file uses the original.';
   const secs = (v) => (v < 90 ? `${Math.max(1, Math.ceil(v))} s` : `${Math.round(v / 60)} min`);
   function aiInfo() {
     if (media?.kind !== 'image') return;
-    const d = aiDims();
+    const d = aiDims(), helps = aiHelps();
+    $('lab-sr').textContent = !helps ? '✨ Hi-res (AI): not needed' : ai?.media === media ? '✨ Hi-res (AI): ready' : `✨ Hi-res (AI), about ${secs(aiSecs())}`;
+    if (!helps) { $('lab-sr-info').textContent = AI_NO_HELP; return; }
     $('lab-sr-info').textContent = ai?.media === media ? `✨ AI 4x ready (${ai.canvas.width}×${ai.canvas.height}): every upscaled export of this photo uses it.`
       : `Real-ESRGAN 4x on this device, about ${secs(aiSecs())}${d.k < 1 ? ` (the photo is first reduced to ${d.w}×${d.h}: 16 MP limit)` : ''}. Nothing is uploaded.`;
   }
@@ -577,9 +587,10 @@
     busy = on; btn.disabled = on; $('lab-sr').disabled = on;
     if (on) { stopped = false; $('lab-stop').hidden = !showStop; prog.hidden = !showStop; prog.value = 0; } else { onTime = null; $('lab-stop').hidden = true; prog.hidden = true; }
   };
-  async function autoAi() { // on drop: only with a real graphics adapter, a small photo and a short estimate
+  async function autoAi() { // on drop, for small photos with a short estimate. The model runs on the CPU (wasm); a
+    // WebGPU adapter is only used as a hint that this is a capable device (phones without one are left to the button)
     const m = media;
-    if (!navigator.gpu || m.w * m.h > AI_AUTO_PX || aiSecs() > AI_AUTO_S) return;
+    if (!navigator.gpu || m.w * m.h > AI_AUTO_PX || aiSecs() > AI_AUTO_S || !aiHelps()) return;
     let adapter = null; try { adapter = await navigator.gpu.requestAdapter(); } catch { /* none */ }
     if (!adapter || busy || media !== m) return;
     working(true, true);
@@ -592,6 +603,7 @@
     msg('');
     if (media?.kind !== 'image') { msg('Pick a photo first.'); return; }
     if (imgTarget().s <= 1.001) { $('lab-hires').value = '4k'; updateRes(); }
+    if (!aiHelps()) { aiInfo(); msg(AI_NO_HELP); return; }
     working(true, true); $('lab-result').hidden = true;
     try {
       if (ai?.media !== media) {
@@ -620,7 +632,7 @@
   async function exportImage() {
     const t = imgTarget(), fmtSel = $('lab-format').value, png = fmtSel === 'png', mime = { png: 'image/png', webp: 'image/webp' }[fmtSel] || 'image/jpeg';
     phase(`Applying the edit at full size (${t.geo.w}×${t.geo.h})…`); await tick();
-    const useAi = t.s > 1.001 && ai?.media === media, src = useAi ? ai.canvas : media.src;
+    const useAi = ai?.media === media && aiHelps(t), src = useAi ? ai.canvas : media.src;
     const c = geomCanvas(src, useAi ? src.width : media.w, useAi ? src.height : media.h, Infinity, MAX_PIXELS), g = c.getContext('2d', { willReadFrequently: true });
     let img = g.getImageData(0, 0, c.width, c.height); colourPass(img, P); g.putImageData(img, 0, 0);
     let out = c;
@@ -701,8 +713,9 @@
     } finally { working(false); }
   });
   $('lab-stop').addEventListener('click', () => {
-    stopped = true; stopAi(); aiReject?.(new Error('stopped'));
-    try { ffmpeg?.terminate(); } catch { /* already stopped */ } ffmpeg = null; inPath = null; phase('Stopping…');
+    stopped = true; phase('Stopping…');
+    if (aiReject) { stopAi(); aiReject(new Error('stopped')); return; } // AI run: the loaded video engine stays
+    try { ffmpeg?.terminate(); } catch { /* already stopped */ } ffmpeg = null; inPath = null;
   });
 
   // for the automated check: the parser and the current settings (read-only copies)

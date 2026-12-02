@@ -13,7 +13,7 @@ Daily scouting and repair live in the `autonomous-growth` skill (scheduled 03:13
   `rg -o --glob '*.jsonl' -m 20 '"text":"[^"]{0,400}<topic>[^"]{0,400}' ~/.claude/projects/`. Strip anything
   secret-looking before reusing; never paste keys or the band's e-mail.
 - History is kept 3650 days (`cleanupPeriodDays` in project + user settings). In a cloud session only that container's
-  chats exist; the durable memory is the repo: `STATE.md`, `.claude/growth-log.md`, skills, `SECURITY_AUDIT.md`.
+  chats exist; the durable memory is the repo: `.claude/supervisor/` (STATE, TASKS, DECISIONS), `.claude/growth-log.md`, skills, `SECURITY_AUDIT.md`.
 - `graphify query "<question>"` for code.
 
 ## 2. Peers and the site hive

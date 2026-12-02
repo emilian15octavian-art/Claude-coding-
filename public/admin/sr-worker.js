@@ -3,6 +3,8 @@
    SECURITY_AUDIT.md). Runs here, in a module worker, so the page stays responsive; nothing leaves the device.
    The model takes a fixed 128x128 RGB tile (0..1) and returns 512x512. Tiles overlap by 16 px; each tile's outer
    4 input px (16 output px) are dropped where a neighbour exists and the rest of the overlap is cross-faded, so no seams.
+   Transparency: the model sees premultiplied colour (fully transparent pixels count as nothing, whatever RGB they hold),
+   the alpha is upscaled bilinearly and the colour is un-premultiplied with it, so cut-outs get no dark or stray fringes.
    Messages in:  { type: 'run', w, h, data: Uint8ClampedArray RGBA }   (Stop = the page terminates this worker)
    Messages out: { type: 'loading' } · { type: 'progress', done, total, ms } · { type: 'done', w, h, data, ms } ·
                  { type: 'error', message } */
@@ -43,12 +45,27 @@ function starts(n) {
 // weight of the new tile at output coordinate p, when the previous tile ended at prevEnd (output px) and this starts at s
 const ramp = (p, s, prevEnd) => (prevEnd <= s ? 1 : Math.min(1, Math.max(0, (p - s - M) / Math.max(1, prevEnd - s - 2 * M))));
 
+// bilinear 4x alpha (pixel centres aligned) and colour = premultiplied colour / alpha
+function unpremultiply(out, data, w, h) {
+  const W = w * X, H = h * X, A = (x, y) => data[(y * w + x) * 4 + 3];
+  for (let y = 0; y < H; y++) {
+    const fy = Math.min(h - 1, Math.max(0, (y + 0.5) / X - 0.5)), y0 = fy | 0, y1 = Math.min(h - 1, y0 + 1), vy = fy - y0;
+    for (let x = 0; x < W; x++) {
+      const fx = Math.min(w - 1, Math.max(0, (x + 0.5) / X - 0.5)), x0 = fx | 0, x1 = Math.min(w - 1, x0 + 1), vx = fx - x0;
+      const a = (A(x0, y0) * (1 - vx) + A(x1, y0) * vx) * (1 - vy) + (A(x0, y1) * (1 - vx) + A(x1, y1) * vx) * vy;
+      const i = (y * W + x) * 4, m = a > 0.5 ? 255 / a : 0;
+      out[i] = out[i] * m; out[i + 1] = out[i + 1] * m; out[i + 2] = out[i + 2] * m; out[i + 3] = a;
+    }
+  }
+}
+
 async function run({ w, h, data }) {
   const t0 = performance.now();
   await init();
   const W = w * X, H = h * X, out = new Uint8ClampedArray(W * H * 4);
   const xs = starts(w), ys = starts(h), total = xs.length * ys.length, inp = new Float32Array(3 * T * T), plane = T * T, oplane = (T * X) ** 2;
   const iname = session.inputNames[0], oname = session.outputNames[0];
+  let alpha = false; for (let i = 3; i < data.length; i += 4) if (data[i] < 255) { alpha = true; break; }
   let done = 0;
   for (let yi = 0; yi < ys.length; yi++) {
     for (let xi = 0; xi < xs.length; xi++) {
@@ -56,8 +73,8 @@ async function run({ w, h, data }) {
       for (let y = 0; y < T; y++) { // edge pixels repeat where the photo is smaller than a tile
         const sy = Math.min(h - 1, ty + y);
         for (let x = 0; x < T; x++) {
-          const si = (sy * w + Math.min(w - 1, tx + x)) * 4, di = y * T + x;
-          inp[di] = data[si] / 255; inp[plane + di] = data[si + 1] / 255; inp[2 * plane + di] = data[si + 2] / 255;
+          const si = (sy * w + Math.min(w - 1, tx + x)) * 4, di = y * T + x, a = alpha ? data[si + 3] / 65025 : 1 / 255;
+          inp[di] = data[si] * a; inp[plane + di] = data[si + 1] * a; inp[2 * plane + di] = data[si + 2] * a;
         }
       }
       const res = await session.run({ [iname]: new ort.Tensor('float32', inp, [1, 3, T, T]) });
@@ -74,13 +91,14 @@ async function run({ w, h, data }) {
           if (k >= 1) { out[di] = r; out[di + 1] = g; out[di + 2] = b; } else {
             out[di] = out[di] + (r - out[di]) * k; out[di + 1] = out[di + 1] + (g - out[di + 1]) * k; out[di + 2] = out[di + 2] + (b - out[di + 2]) * k;
           }
-          out[di + 3] = data[(((oy + y) / X | 0) * w + ((ox + x) / X | 0)) * 4 + 3]; // transparency: from the source pixel
         }
       }
       for (const t of Object.values(res)) t.dispose?.();
       postMessage({ type: 'progress', done: ++done, total, ms: performance.now() - ts });
     }
   }
+  if (alpha) unpremultiply(out, data, w, h);
+  else for (let i = 3; i < out.length; i += 4) out[i] = 255;
   postMessage({ type: 'done', w: W, h: H, data: out, ms: performance.now() - t0 }, [out.buffer]);
 }
 onmessage = (e) => {

@@ -42,6 +42,8 @@
     "check:play": "node --no-warnings scripts/checks/play.mjs",
     "check:runtime": "node --no-warnings scripts/checks/runtime.mjs",
     "test:clipper": "node scripts/tools/clipper-e2e.mjs",
+    "test:supervisor": "node --no-warnings tests/hive-supervisor.spec.mjs",
+    "clean": "node scripts/tools/clean.mjs",
     "hive:sim": "node scripts/tools/hive-sim.mjs",
     "maintain": "node scripts/tools/maintain.mjs"
   },
@@ -85,6 +87,7 @@
   },
   "overrides": {
     "basic-ftp": "^6.2.6",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.3",
+    "ws": "^8.23.1"
   }
 }

@@ -229,6 +229,73 @@ async function labAi(page, width, withStop) {
   const small = await page.evaluate(() => [...document.querySelectorAll('#lab-sr-box button')].filter((e) => e.getBoundingClientRect().height < 43.5).length);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (small || wide > 4) r.error(`${where}: layout problem (buttons under 44 px: ${small}, sideways scroll ${wide}px)`, 'Fix .lab-sr in admin.css.');
+  if (withStop) await labAiMore(page, where, open, settled);
+}
+
+// ✨ Hi-res (AI), the harder cases (once, phone width): a 300x200 photo (6 tiles, run to the end) must come out exactly
+// 4x with no colour step at the tile borders; a cut-out must get no dark fringe; a 12 MP photo must not run the AI.
+async function labAiMore(page, where, open, settled) {
+  const make = (w, h, kind) => page.evaluate(async ([w2, h2, k]) => {
+    const c = document.createElement('canvas'); c.width = w2; c.height = h2; const g = c.getContext('2d');
+    if (k === 'smooth') { // soft gradients only: any seam between tiles shows as a column step
+      const lg = g.createLinearGradient(0, 0, w2, h2); lg.addColorStop(0, '#203a5c'); lg.addColorStop(0.5, '#b04a4c'); lg.addColorStop(1, '#e8c070');
+      g.fillStyle = lg; g.fillRect(0, 0, w2, h2);
+    } else if (k === 'cutout') { g.fillStyle = '#ffffff'; g.fillRect(w2 / 2, 0, w2 / 2, h2); } // left half fully transparent
+    else { g.fillStyle = '#20304a'; g.fillRect(0, 0, w2, h2); g.fillStyle = '#ffd166'; g.font = 'bold 200px sans-serif'; g.fillText('BD316', 200, 400); }
+    const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); return [...new Uint8Array(await b.arrayBuffer())];
+  }, [w, h, kind]);
+  // 1. 300x200: 3x2 tiles, borders at output x 448-512 (input 112-128) and 688-960
+  await open(await make(300, 200, 'smooth'), 'tiles.png');
+  await page.click('#lab-sr'); await settled();
+  let err = await page.textContent('#lab-msg');
+  if (err) { r.error(`${where} 300x200: ${err}`, 'Check runAi in lab.js and the tiling in sr-worker.js.'); return; }
+  const t = await page.evaluate(() => {
+    const a = window.__lab.ai(); if (!a) return null;
+    const W = a.canvas.width, H = a.canvas.height, d = a.canvas.getContext('2d').getImageData(0, 0, W, H).data;
+    const step = (x) => { let s = 0; for (let y = 0; y < H; y++) { const i = (y * W + x) * 4; for (let k = 0; k < 3; k++) s += Math.abs(d[i + k] - d[i + 4 + k]); } return s / H; };
+    let border = 0, inside = 0;
+    for (let x = 440; x < 520; x++) border = Math.max(border, step(x));
+    for (let x = 300; x < 380; x++) inside = Math.max(inside, step(x));
+    return { W, H, tiles: a.tiles, border, inside, label: document.getElementById('lab-res').textContent };
+  });
+  if (!t) { r.error(`${where} 300x200: no AI result was kept`, 'Check runAi in lab.js.'); return; }
+  r.note(`${where} 300x200: ${t.W}x${t.H}, ${t.tiles} tiles, largest column step at the tile border ${t.border.toFixed(2)} vs ${t.inside.toFixed(2)} inside a tile (sum of RGB, /255).`);
+  if (t.W !== 1200 || t.H !== 800 || t.tiles !== 6) r.error(`${where} 300x200: AI result ${t.W}x${t.H} from ${t.tiles} tiles, expected 1200x800 from 6`, 'Check starts()/the tile loop in sr-worker.js.');
+  if (!(t.border < Math.max(4, 3 * t.inside))) r.error(`${where} 300x200: colour step ${t.border.toFixed(2)} at the tile border (x 448-512), inside a tile ${t.inside.toFixed(2)}`, 'Check the margin/cross-fade (ramp) in sr-worker.js.');
+  if (!/AI 4x/.test(t.label)) r.error(`${where} 300x200: export not made from the AI result ("${t.label}")`, 'Check aiHelps/exportImage in lab.js.');
+  // 2. cut-out: the opaque white next to the transparent half must stay white (no dark fringe), alpha stays 0 far left
+  await open(await make(64, 48, 'cutout'), 'cutout.png');
+  await page.click('#lab-sr'); await settled();
+  err = await page.textContent('#lab-msg');
+  if (err) r.error(`${where} cut-out: ${err}`, 'Check the alpha handling in sr-worker.js.');
+  else {
+    const f = await page.evaluate(() => {
+      const a = window.__lab.ai(); if (!a) return null;
+      const W = a.canvas.width, H = a.canvas.height, d = a.canvas.getContext('2d').getImageData(0, 0, W, H).data;
+      let dark = 255, left = 0;
+      for (let y = 8; y < H - 8; y++) for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        if (d[i + 3] >= 128) dark = Math.min(dark, d[i], d[i + 1], d[i + 2]);
+        if (x < W / 2 - 8) left = Math.max(left, d[i + 3]);
+      }
+      return { dark, left };
+    });
+    if (!f) r.error(`${where} cut-out: no AI result was kept`, 'Check runAi in lab.js.');
+    else {
+      r.note(`${where} cut-out: darkest opaque pixel ${f.dark}/255, max alpha in the transparent half ${f.left}.`);
+      if (f.dark < 200 || f.left > 8) r.error(`${where} cut-out: dark fringe or lost transparency (darkest opaque ${f.dark}, alpha in the empty half ${f.left})`, 'Premultiply the colour and upscale alpha bilinearly in sr-worker.js.');
+    }
+  }
+  // 3. 12 MP: the reduced AI input has less real detail than the photo, so no AI run for the 4K (or 2x) target
+  await page.setInputFiles('#lab-file', { name: 'big.png', mimeType: 'image/png', buffer: Buffer.from(await make(4000, 3000, 'big')) });
+  await page.waitForFunction(() => /4000×3000/.test(document.getElementById('lab-meta').textContent) && !document.getElementById('lab-sr-box').hidden, null, { timeout: 60000 });
+  for (const mode of ['4k', '2x']) {
+    await page.selectOption('#lab-hires', mode);
+    await page.click('#lab-sr'); await page.waitForTimeout(500);
+    const b = await page.evaluate(() => ({ info: document.getElementById('lab-sr-info').textContent, btn: document.getElementById('lab-sr').textContent, msg: document.getElementById('lab-msg').textContent, phase: document.getElementById('lab-phase').textContent, kept: !!window.__lab.ai() }));
+    if (b.kept || /tile \d|Loading the AI/.test(b.phase) || !/already has enough pixels/.test(b.msg + b.info) || !/not needed/.test(b.btn)) r.error(`${where} 12 MP (${mode}): the AI ran or was offered (button "${b.btn}", info "${b.info}", phase "${b.phase}", result kept: ${b.kept})`, 'Check aiHelps in lab.js.');
+  }
+  r.note(`${where} 12 MP: AI not run for the 4K and 2x targets.`);
 }
 
 async function photoLab(browser, problems) {

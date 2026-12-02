@@ -65,6 +65,10 @@ if (csp.length > 1900) {
 // /admin/ only: the same policy plus 'wasm-unsafe-eval' for the Photo Lab's self-hosted AI hi-res (onnxruntime-web in
 // /admin/sr-worker.js, which gets this header too). connect-src and worker-src stay 'self'.
 const cspAdmin = csp.replace(/script-src /, "script-src 'wasm-unsafe-eval' ");
+if (cspAdmin.length > 1900) {
+  console.error(`✖ The /admin/ CSP is ${cspAdmin.length} characters; Cloudflare allows about 2000. Reduce inline scripts/styles.`);
+  process.exit(1);
+}
 const headersFile = path.join(dist, '_headers');
 fs.writeFileSync(headersFile, fs.readFileSync(headersFile, 'utf8').replace('__CSP_ADMIN__', cspAdmin).replace('__CSP__', csp));
 

@@ -132,6 +132,7 @@
 | admin-wide.mjs | tool | `scripts/tools/admin-wide.mjs` | import http from 'node:http'; | 2026-11-14 |
 | ambient-shot.mjs | tool | `scripts/tools/ambient-shot.mjs` | import { chromium } from 'playwright'; | 2026-11-15 |
 | clean-stills.py | tool | `scripts/tools/clean-stills.py` | Usage: pip install opencv-python-headless && python3 scripts/tools/clean-stills.py still1.jpg still2.jpg ... | 2026-11-06 |
+| clean.mjs | tool | `scripts/tools/clean.mjs` | clean state. Cross-platform (Node fs, no rm -rf): dist/, .astro/, node_modules/.cache/, reports/*.png. | 2026-11-27 |
 | clipper-e2e.mjs | tool | `scripts/tools/clipper-e2e.mjs` | the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size), | 2026-11-14 |
 | compact-svg.cjs | tool | `scripts/tools/compact-svg.cjs` | const [, , input, output] = process.argv; | 2026-11-05 |
 | drawer-shot.mjs | tool | `scripts/tools/drawer-shot.mjs` | import { chromium } from 'playwright'; | 2026-11-14 |
@@ -149,7 +150,7 @@
 | live-audit.mjs | tool | `scripts/tools/live-audit.mjs` | reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling. | 2026-11-15 |
 | lyric-align.py | tool | `scripts/tools/lyric-align.py` | 🎯 Lyric aligner: the band's REAL lyrics + the song → word-by-word timings that follow the singing. | 2026-11-26 |
 | lyric-reel.mjs | tool | `scripts/tools/lyric-reel.mjs` | 🎤 Lyric reel: any free-to-use or own video + a band song + lyric lines → a 9:16 reel with big word-by-word lyric | 2026-11-26 |
-| maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-11-19 |
+| maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-11-27 |
 | make-clips.mjs | tool | `scripts/tools/make-clips.mjs` | ✂️ Song clip maker (hive edition of the Clipper): turns the band's own music videos into ready-to-post 9:16 reels. | 2026-11-20 |
 | make-covers.mjs | tool | `scripts/tools/make-covers.mjs` | black background, the logo, and the song title in a heavy rounded font, with the first letter | 2026-11-05 |
 | make-icons.mjs | tool | `scripts/tools/make-icons.mjs` | Usage: node scripts/tools/make-icons.mjs | 2026-11-05 |

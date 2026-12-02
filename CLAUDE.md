@@ -73,15 +73,24 @@ and the rollback (revert the commit on `main` → Cloudflare redeploys the previ
   or, on the band's machine, to free models via `claude-auto` (tools/claude-stack: OpenRouter `:free` → Gemini free →
   Ollama, failover on 429/5xx). Keep the main model for architecture, multi-file debugging, final verification.
   Never retry a rate-limited model more than once: move to the next.
-- **Checkpoint:** after each finished subtask update `STATE.md` (done, model chain, next action) so work resumes after
-  a reset or model switch.
-- **Self-improvement:** log repeated mistakes and missing tools in `STATE.md` → "Lessons"; propose a skill/hook change
+- **Checkpoint:** after each finished subtask update the supervisor ledger (see below) so work resumes after a reset or
+  model switch.
+- **Self-improvement:** log repeated mistakes and missing tools in `.claude/supervisor/DECISIONS.md`; propose a skill/hook change
   with the evidence; reversible, approval where the rules above require it.
 - **Clean-room rebuilds:** `.claude/skills/replica-*` (recon → architect → design → build → test → brand sweep): map flows
   and tokens from public behaviour only; no decompiling, no copied code, names, logos or media.
 - **Notebooks & media:** transcripts with faster-whisper (`scripts/tools/listen.py`, `lyric-align.py`); notebooks in Open
   Notebook on the band's PC; motion with Remotion (social) and Manim (explainers); lyric reels with
   `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
+
+## Supervisor ledger (`.claude/supervisor/`, 27 Nov 2026)
+1. **Read the ledger first:** `STATE.md` (< 40 lines), then `TASKS.json`; the SessionStart hook prints a brief.
+2. **Atomic checkpoint** after every finished subtask and after any tool error or rate limit: update `STATE.md` (step,
+   half-wired files, next command) and the task's status in `TASKS.json`, append one line to `SESSION_LOG.md`. The Stop
+   hook blocks if the repo changed but the ledger did not. Cooldowns: `.claude/bus/runner.sh` re-dispatches a queued
+   task to the next installed CLI (`.claude/bus/health.json`).
+3. **Check `DECISIONS.md` before editing admin, social/bot or hook files** (`public/admin/`, `worker/bots.js`,
+   `worker/meta.js`, `.claude/hooks/`): settled rules and past bugs with root causes.
 
 ## Execution contract (band, 26 Nov 2026)
 - **Proof before "can't":** never call an action, URL, file or node inaccessible without a live probe and its exit code;

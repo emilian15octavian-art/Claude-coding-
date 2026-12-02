@@ -1,0 +1,2 @@
+# vendored onnxruntime-web + Real-ESRGAN files are hash-checked by sr-worker.js: never touch line endings
+public/admin/vendor/ort/* binary

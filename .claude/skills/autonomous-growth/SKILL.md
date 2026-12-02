@@ -26,15 +26,15 @@ Solve problems cleanly, stop repeating mistakes, and add capabilities only when 
 
 ## 2. Token economy and memory hygiene
 - `CLAUDE.md` stays under 200 lines (universal rules only); procedures live in skills (load on demand).
-- Before adding a rule or skill: check `.claude/skills/`, `STATE.md` → Lessons and the hive-growth skill; merge
+- Before adding a rule or skill: check `.claude/skills/`, `.claude/supervisor/DECISIONS.md` and the hive-growth skill; merge
   duplicates, delete obsolete workarounds.
 - Navigate with `graphify query/explain/path`, targeted `rg`, line ranges; rtk compresses shell output.
 
 ## 3. Daily cycle (scheduled task "Daily autonomous growth", 03:13 UTC)
 ### A. Retrospect and repair (last 24 h)
 - Sources: the hive's 🌱 Growth history (read-only: `POST /api/fans/admin/promo` → `growth`, last 7 days: posts out,
-  failed, held, repaired, bots failing) and its desk cards (`by: growth` = a problem that repeated 3 days), `STATE.md`
-  (Lessons, Next actions), `git log --since=24.hours --stat`, `.claude/runtime/progress.jsonl`,
+  failed, held, repaired, bots failing) and its desk cards (`by: growth` = a problem that repeated 3 days), `.claude/supervisor/`
+  (DECISIONS, TASKS, STATE), `git log --since=24.hours --stat`, `.claude/runtime/progress.jsonl`,
   `.claude/runtime/cooldowns.json`, the Claude desk (hive-desk skill), bot results (Healer/Medic), failed checks.
 - Answer each `growth` desk card with the root-cause fix (desk replies are live writes: follow the approval rules).
 - For each repeated error, user correction or high-token retry loop: fix the root cause and add a deterministic guard
@@ -50,4 +50,4 @@ Solve problems cleanly, stop repeating mistakes, and add capabilities only when 
 ### C. Log
 Append one line to `.claude/growth-log.md`:
 `[DATE] | Errors fixed: N | Skills created/updated: … | Connectors tested/installed: … (why) | Guardrails/tokens: …`
-Then update `STATE.md` and commit to the work branch (never `main` without approval).
+Then update `.claude/supervisor/STATE.md` + `TASKS.json` and commit to the work branch (never `main` without approval).
