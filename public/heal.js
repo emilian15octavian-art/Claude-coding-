@@ -10,6 +10,8 @@
   if (window.__heal) return;
   const PREFIX = /^(bd316|blogpop|react:|theme$|domWelcomed)/;
   let sent = 0; const seen = new Set();
+  const TRANSITION = /transition was (skipped|aborted)|viewtransition|view transition/i;
+  const isTransitionNoise = (r, m) => TRANSITION.test(m) || (/^(AbortError|InvalidStateError|TimeoutError)$/.test(r?.name || '') && /transition/i.test(m));
   const report = (kind, msg, extra = {}) => {
     const key = `${kind}|${msg}`; if (seen.has(key) || sent >= 3) return; seen.add(key); sent++;
     let session = 0; try { session = Number(sessionStorage.getItem('bd316heal:n') || 0); if (session >= 10) return; sessionStorage.setItem('bd316heal:n', String(session + 1)); } catch { /* private mode */ }
@@ -40,17 +42,37 @@
       const url = t.src || t.href || ''; if (url.startsWith(location.origin)) healReload(url.replace(location.origin, ''));
       return;
     }
-    if (e.message) report('error', `${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno || 0}`);
+    if (e.message && !TRANSITION.test(e.message)) report('error', `${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno || 0}`);
   }, true);
   addEventListener('unhandledrejection', (e) => {
     const m = String(e.reason?.message || e.reason || 'promise rejected');
     if (/dynamically imported module|Loading chunk|Importing a module script failed/i.test(m)) return healReload(m);
     // the browser skips the page-change animation on quick taps or hidden tabs: harmless, not a crash
-    if (e.reason?.name === 'AbortError' && /transition was skipped/i.test(m)) { e.preventDefault(); return; }
+    // (AbortError "Transition was skipped", InvalidStateError "Transition was aborted because of invalid state",
+    // TimeoutError): the page itself is fine, so these are never reported as crashes
+    if (isTransitionNoise(e.reason, m)) { e.preventDefault(); return; }
     report('rejection', m);
   });
-  // page-change animation (CSS @view-transition): handle its promises so a skipped animation is never an error
-  for (const ev of ['pagereveal', 'pageswap']) addEventListener(ev, (e) => { const vt = e.viewTransition; if (vt) for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch?.(() => {}); });
+  // page-change animations (View Transitions API: CSS @view-transition between pages, document.startViewTransition
+  // inside a page, or one the browser starts itself): every transition's promises get a handler, so a skipped or
+  // aborted animation (quick taps, hidden tab, a page without the opt-in) never surfaces as an uncaught error. The
+  // animation still plays where supported; with reduced motion it is skipped and the new content simply appears.
+  const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+  const tame = (vt) => {
+    if (!vt || vt.__tamed) return vt;
+    try { vt.__tamed = true; } catch { /* frozen */ }
+    for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) { try { p?.catch?.(() => {}); } catch { /* not a promise */ } }
+    if (calm()) { try { vt.skipTransition?.(); } catch { /* already done */ } }
+    return vt;
+  };
+  for (const ev of ['pagereveal', 'pageswap']) addEventListener(ev, (e) => tame(e.viewTransition));
+  try {
+    const start = document.startViewTransition;
+    if (typeof start === 'function' && !start.__tamed) {
+      const wrapped = function (...args) { return tame(start.apply(this, args)); };
+      wrapped.__tamed = true; document.startViewTransition = wrapped;
+    }
+  } catch { /* read-only */ }
 
   // 3. stuck game controls the stabiliser had to free (games page)
   addEventListener('pagehide', () => { const s = window.__stab; if (s?.stuck > 0) report('input-stuck', `freed ${s.stuck} stuck control(s)`, { n: s.stuck }); });
