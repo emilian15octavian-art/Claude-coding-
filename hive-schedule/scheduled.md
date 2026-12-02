@@ -20,3 +20,12 @@ Not posted: 1128-b "Weekend plans" (old v2 format, never took the exam).
 | Sat 28 Nov | 442469928 "Why good music doesn't find its fans" (95) | 442469912 "Why support local music doesn't work" (93) | 442469933 "Why some churches ban heavy music" (96) |
 | Sun 29 Nov | 442469914 "Why your mix sounds bad on phones" (88) | 442469950 "Why Sunday is the best day for metal" (91) | 442469954 "Why Christian songs need doubt" (96) |
 | Mon 30 Nov | 442469951 "Why your day job isn't killing your dream" (91) | 442469958 "Why drop tuning sounds so heavy" (91) | 442469980 "Streaming data: metal fans don't leave" (93) |
+
+**26–30 Nov: none of the 15 posts above went out.** Metricool refused each one with "You have reached your Metricool account limit." (free plan's monthly cap).
+
+## December (media hosted on the repo's `hive-media` branch; limit reset on 1 Dec)
+| Date | 12:30 | 17:00 | 21:30 |
+|---|---|---|---|
+| Wed 2 Dec | — | 19:45 test, **published**: 451352122 "The truth about Christian metal fans" (91, your real footage) | — |
+| Thu 3 Dec | 451389301 "Why your song got 12 plays" (93) | 451389292 "Why this breakdown hits so hard" (97, footage) | 451389286 "Why my dream costs rent money" (100) |
+| Fri 4 Dec | 451389285 "Why metal singers don't lose their voice" (95) | 451389355 "Name the band this sounds like" (86, footage) | 451389378 "Why we record with one mic" (97) |

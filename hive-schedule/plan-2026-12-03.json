@@ -1,0 +1,170 @@
+[
+ {
+  "id": "1203-a",
+  "date": "2026-12-03",
+  "time": "12:30",
+  "song": "audio/song-gray-gats-be.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why your song got *12 plays*",
+   "Your song didn't flop. *Nobody* saw it.",
+   "*3 reasons* your new song got ignored"
+  ],
+  "beats": [
+   "You posted a song, not a *reason*.",
+   "Your first 2 seconds: a *logo*.",
+   "You asked before they *felt* anything."
+  ],
+  "payoff": "We made all 3 mistakes. This is the fix.",
+  "loop": "Why your song got 12 plays...",
+  "caption": "We made every one of these mistakes with our own songs, so we are fixing them in public.\n\nWhich one hit you hardest: 1, 2 or 3? Comment the number 👇\n\n#musicianlife #independentartist #metal #musicmarketing",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-01.jpg",
+   "src/assets/images/gallery/bd316-09.jpg",
+   "src/assets/images/gallery/bd316-14.jpg",
+   "src/assets/images/gallery/bd316-22.jpg",
+   "src/assets/images/gallery/bd316-30.jpg"
+  ]
+ },
+ {
+  "id": "1203-b",
+  "date": "2026-12-03",
+  "time": "17:00",
+  "song": "audio/song-insurrexion-mania.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Rate this *breakdown* 1 to 10",
+   "Why this breakdown hits *so hard*",
+   "Nobody expected *this* breakdown"
+  ],
+  "beats": [
+   "Two guys. *Zero* budget.",
+   "Recorded after the *day job*.",
+   "Your number in the *comments*."
+  ],
+  "payoff": "Be honest. We can take it.",
+  "loop": "Rate this breakdown 1 to 10",
+  "caption": "InsurREXion (MANIA), made after our day jobs. Be brutal, we can take it.\n\nYour number from 1 to 10? Comment it 👇\n\n#metal #breakdown #christianmetal #metalcore",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "audio/song-insurrexion-mania.mp4"
+ },
+ {
+  "id": "1203-c",
+  "date": "2026-12-03",
+  "time": "21:30",
+  "song": "audio/song-cornucopium.mp4",
+  "start": 1.7,
+  "hooks": [
+   "My dream has a *monthly payment*",
+   "Why my dream costs *rent* money",
+   "*3 bills* my dream pays every month"
+  ],
+  "beats": [
+   "I work to pay the *bills*.",
+   "I work extra to *afford* music.",
+   "Then I'm too *tired* to make it."
+  ],
+  "payoff": "So far, the job is winning.",
+  "loop": "My dream has a monthly payment.",
+  "caption": "Every independent musician knows this loop. We are still trying to break it, one song at a time.\n\nWho else is funding a dream? Comment one word 👇\n\n#musicianlife #independentartist #metal #bandlife",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-36.jpg",
+   "src/assets/images/gallery/bd316-05.jpg",
+   "src/assets/images/gallery/bd316-12.jpg",
+   "src/assets/images/gallery/bd316-24.jpg",
+   "src/assets/images/gallery/bd316-33.jpg"
+  ]
+ },
+ {
+  "id": "1204-a",
+  "date": "2026-12-04",
+  "time": "12:30",
+  "song": "audio/song-killer-maze.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why metal singers *don't* lose their voice",
+   "Screaming wrecks your voice? *Not if* you do this",
+   "The truth about screaming: your *voice* is fine"
+  ],
+  "beats": [
+   "Real screams use the *false* folds.",
+   "Power comes from *breath*, not your neck.",
+   "If it hurts, it's *wrong*. Stop."
+  ],
+  "payoff": "Technique, not damage.",
+  "loop": "Why screaming doesn't wreck a metal voice",
+  "caption": "Healthy screaming is a technique: false vocal folds, breath support, no pain. If it hurts, stop and see a vocal coach.\n\nScreamers: which scream did you learn first? Reply in one word 👇\n\n#metalvocals #screaming #metal #christianmetal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-04.jpg",
+   "src/assets/images/gallery/bd316-18.jpg",
+   "src/assets/images/gallery/bd316-27.jpg",
+   "src/assets/images/gallery/bd316-38.jpg",
+   "src/assets/images/gallery/bd316-41.jpg"
+  ]
+ },
+ {
+  "id": "1204-b",
+  "date": "2026-12-04",
+  "time": "17:00",
+  "song": "audio/song-killer-maze.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Which band? *Lamb of God* meets RATM",
+   "Which band does *this* remind you of?",
+   "Name the band this *sounds like*"
+  ],
+  "beats": [
+   "Down-tuned *groove*.",
+   "Rap metal *urgency*.",
+   "Faith in the *lyrics*."
+  ],
+  "payoff": "Two guys from Romania.",
+  "loop": "Which band does this remind you of?",
+  "caption": "Down-tuned groove metal weight with rap metal urgency, and lyrics about faith and doubt. Killer Maze, from two guys in Romania.\n\nWhich band does it remind you of? Comment one 👇\n\n#groovemetal #rapmetal #metal #christianmetal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "audio/song-killer-maze.mp4"
+ },
+ {
+  "id": "1204-c",
+  "date": "2026-12-04",
+  "time": "21:30",
+  "song": "audio/song-insurrexion-mania.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why we record with *one mic*",
+   "*One mic*, two day jobs, one band",
+   "The truth about our *one mic* studio"
+  ],
+  "beats": [
+   "The studio is a *bedroom*.",
+   "The mic cost less than *rent*.",
+   "The songs come out *anyway*."
+  ],
+  "payoff": "Gear doesn't make the band.",
+  "loop": "Why we record with one mic",
+  "caption": "No label, no studio budget. Everything you hear was recorded at home after work.\n\nWhat is your setup? Comment one word 👇\n\n#homestudio #bandlife #metal #independentartist",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-06.jpg",
+   "src/assets/images/gallery/bd316-13.jpg",
+   "src/assets/images/gallery/bd316-25.jpg",
+   "src/assets/images/gallery/bd316-34.jpg",
+   "src/assets/images/gallery/bd316-42.jpg"
+  ]
+ }
+]
