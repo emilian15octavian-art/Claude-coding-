@@ -5,7 +5,7 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
-- [!] **T04** Deploy branch to main — files: (git) — accept: `/version.json` = branch head, live audit clean — verify: `npm run check && npm run hive:sim` then push `main` — blocked: the auto-mode safety classifier refuses pushes to `main`; band must allow it (permission rule) or push themselves. Ready: 85e8fa4 passed 22/22 + hive:sim.
+- [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
 - [x] **T00a** Promoter plans every day (no calm back-off) — 4c6d9ad (live)
 - [x] **T00b** Socials Phase A: Meta per-platform rights, one Threads token source, Bluesky preflight, doctor always writes, Metricool read-back — 63b4efd + cfcd5cb
 - [x] **T16** Viral score gate (reels 85, carousels 80), Fixer uses only blocks that clear it — 2b59491
