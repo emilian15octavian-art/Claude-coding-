@@ -10,8 +10,35 @@ export const KEY_ENV = { meta: 'META_PAGE_TOKEN', threads: 'THREADS_TOKEN', bsky
 export const withKeys = async (env) => {
   const saved = env.WALL ? ((await env.WALL.get('keys', 'json').catch(() => null)) ?? {}) : {};
   const out = { ...env };
+  // the Cloudflare secret stays visible as THREADS_TOKEN_ENV: worker/threads.js picks the newest of the saved key, the
+  // secret and the refreshed key by date (one explicit source), instead of the saved key silently hiding the secret
+  if (!('THREADS_TOKEN_ENV' in out)) out.THREADS_TOKEN_ENV = env.THREADS_TOKEN;
   for (const [k, name] of Object.entries(KEY_ENV)) if (saved[k]) out[name] = saved[k];
   return out;
+};
+
+// 🔎 Token shape (read-only diagnostic, admin only): per platform where the key in use comes from, its length, what it
+// starts like (TH = Threads, EAA = Facebook/Meta, IG = Instagram Login) and whether it carries spaces or line breaks.
+// NEVER the value, a hash or any part of it.
+const prefixClass = (t) => (/^TH/.test(t) ? 'TH' : /^EAA/.test(t) ? 'EAA' : /^IG/.test(t) ? 'IG' : 'other');
+export const tokenShape = (raw, source) => {
+  const v = String(raw ?? '');
+  if (!v) return { source: 'none', length: 0, prefixClass: null, hasWhitespace: false };
+  const c = cleanToken(v);
+  return { source, length: v.length, prefixClass: prefixClass(c), hasWhitespace: /\s/.test(v), ...(c.length !== v.length ? { cleanedLength: c.length } : {}) };
+};
+export const tokenShapes = async (env) => {
+  const saved = (await env.WALL.get('keys', 'json').catch(() => null)) ?? {};
+  const one = (k) => tokenShape(saved[k] || env[KEY_ENV[k]], saved[k] ? 'keys' : 'env');
+  const { threadsSource } = await import('./threads.js');
+  const s = await threadsSource(env);
+  const envTok = 'THREADS_TOKEN_ENV' in env ? env.THREADS_TOKEN_ENV : env.THREADS_TOKEN;
+  const kv = await env.WALL.get('threads-token', 'json').catch(() => null);
+  return {
+    meta: one('meta'),
+    threads: { ...tokenShape(s.raw, s.source), candidates: { keys: tokenShape(saved.threads, 'keys'), env: tokenShape(envTok, 'env'), refreshed: { ...tokenShape(kv?.token, 'kv-refreshed'), ...(kv?.at ? { at: kv.at } : {}), ...(s.stale ? { stale: s.stale } : {}) } } },
+    bluesky: one('bsky'), x: one('xAccessToken'), telegram: one('telegram'),
+  };
 };
 
 // Checks a pasted key against the platform before saving it; returns a plain status (never the key)
@@ -46,8 +73,8 @@ export const saveKey = async (env, platform, value, extra = '') => {
     test.THREADS_TOKEN = cleanToken(v);
     const { threadsInfo } = await import('./threads.js');
     await env.WALL.delete('threads-token'); // start the renewal cycle from the new key
-    const i = await threadsInfo({ ...test, WALL: { get: async () => null } });
-    saved.threads = cleanToken(v); status = `✅ Threads @${i.username}`;
+    const i = await threadsInfo({ ...test, THREADS_TOKEN_ENV: test.THREADS_TOKEN, WALL: { get: async () => null } }); // only the pasted key is tested
+    saved.threads = cleanToken(v); saved.threadsAt = new Date().toISOString(); status = `✅ Threads @${i.username}`;
   } else if (platform === 'bsky') {
     test.BSKY_APP_PASSWORD = v; if (extra) test.BSKY_HANDLE = extra.replace(/^@/, '');
     const { bskyInfo } = await import('./bluesky.js');
@@ -119,7 +146,7 @@ export const finishConnect = async (env, origin, platform, code, state) => {
   const saved = (await env.WALL.get('keys', 'json')) ?? {};
   let msg;
   if (platform === 'meta') { const m = await (await import('./meta.js')).metaFromCode(e, OAUTH_REDIRECT(origin, 'meta'), code); saved.meta = m.token; saved.metaPages = m.others; msg = `Facebook + Instagram connected: ${m.who} (expires: ${m.expires})`; }
-  else { const t = await (await import('./threads.js')).threadsFromCode(e, OAUTH_REDIRECT(origin, 'threads'), code); saved.threads = t.token; await env.WALL.delete('threads-token'); msg = `Threads connected: ${t.who}`; }
+  else { const t = await (await import('./threads.js')).threadsFromCode(e, OAUTH_REDIRECT(origin, 'threads'), code); saved.threads = t.token; saved.threadsAt = new Date().toISOString(); await env.WALL.delete('threads-token'); msg = `Threads connected: ${t.who}`; }
   await env.WALL.put('keys', JSON.stringify(saved));
   return msg;
 };

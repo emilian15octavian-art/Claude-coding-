@@ -2,7 +2,7 @@ import { examAndFix } from './viral.js';
 import { repairPost, usedBank } from './fixer.js';
 import { leaksIn } from './leaks.js';
 import { cleanToken } from './threads.js';
-import { GRAPH_VERSION, igParams, crossPlan, directOnly, trialRefusal, meter } from './igfeatures.js';
+import { GRAPH_VERSION, igParams, crossPlan, directOnly, trialRefusal, meter, SITE_HOST, isOwnHost } from './igfeatures.js';
 // Cross ✝️ 316 (phase 1): the band's own publisher for its Facebook Page and Instagram professional account, through
 // Meta's official Graph API with the Page key in the META_PAGE_TOKEN secret (never in code or chat).
 // Rules: only posts the band created or approved in the Studio (admin page) are published, only to the band's own
@@ -35,6 +35,8 @@ export const metaInfo = async (env) => {
       const need = ['pages_manage_posts', 'instagram_content_publish'];
       info.missing = (dbg?.scopes ? need.filter((x) => !dbg.scopes.includes(x)) : []);
       info.canPost = info.missing.length === 0;
+      // Facebook videos need publish_video too (27 Nov: "(#100) No permission to publish the video" burned 3 tries)
+      info.canVideo = !dbg?.scopes || dbg.scopes.includes('publish_video');
       // the first comment needs instagram_manage_comments (not in META_SCOPES: adding it is the band's decision)
       info.canComment = !!dbg?.scopes?.includes('instagram_manage_comments');
       // expiry (0 = never) and the 90-day data-access window, for the Connection doctor's "Reconnect" warning
@@ -48,6 +50,13 @@ export const metaInfo = async (env) => {
 };
 
 const isVideo = (m) => m?.type === 'video';
+// 🔒 No request with a key that cannot post: the cached key check (metaInfo) already knows the missing permissions, so
+// the post waits as an auth problem (no tries burned) instead of Meta refusing it. The message matches AUTH_ERROR.
+export const cannotPost = (missing) => Object.assign(new Error(`Meta key cannot post: missing ${(missing ?? []).join(', ') || 'posting permissions'}`), { auth: true });
+const assertCanPost = (info, video = false) => {
+  if (info?.canPost === false) throw cannotPost(info.missing);
+  if (video && info?.canVideo === false) throw cannotPost(['publish_video']);
+};
 
 // Facebook Page: text (+ link), photo(s) with alt text or video; scheduled natively when the time is at least 12 minutes
 // away. A carousel becomes a multi-photo post (each photo uploaded unpublished with its alt text, then one post with
@@ -55,10 +64,11 @@ const isVideo = (m) => m?.type === 'video';
 export const publishFacebook = async (env, item, opts = {}) => {
   const info = await metaInfo(env);
   if (!info?.pageId) throw new Error('Facebook is not connected');
+  const plan = crossPlan(item, 'facebook'), m = opts.meter;
+  assertCanPost(info, !!plan.video);
   const text = item.captions?.facebook || item.text;
   const when = Math.floor(Date.parse(item.when) / 1000);
   const sched = when - Date.now() / 1000 > 720 ? { published: 'false', scheduled_publish_time: String(when) } : {};
-  const plan = crossPlan(item, 'facebook'), m = opts.meter;
   if (plan.video) { m?.spend(); return call(env, `${info.pageId}/videos`, { file_url: plan.video.url, description: text, ...sched }, 'POST'); }
   if (plan.images.length > 1 && (!m || m.take(plan.images.length + 1))) {
     const ids = [];
@@ -94,6 +104,7 @@ export const publishInstagram = async (env, item, opts = {}) => {
   const info = await metaInfo(env);
   if (!info) throw new Error('Instagram is not connected (no Meta key)');
   if (!info.igId) throw new Error('No Instagram professional account is linked to the Facebook Page');
+  assertCanPost(info);
   if (!item.media?.url) throw new Error('Instagram needs a photo or a video');
   const caption = item.captions?.instagram || item.text;
   const m = opts.meter;
@@ -152,7 +163,7 @@ export const platformCost = (item, p, route = 'direct') => {
 
 // 📮 Courier (hive bot, every shift): publishes Studio items that are due (Instagram, and Facebook items that were
 // too close to schedule natively). Max 1 item per shift (an Instagram video can need a dozen status checks). Results are written back into the Studio list.
-export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected/i;
+export const AUTH_ERROR = /no instagram professional account is linked|access token|oauth|session has expired|expired|unauthori[sz]ed|invalid.*(token|password|identifier)|authentication|permission|\b401\b|\b403\b|bot was kicked|not enough rights|unknown webhook|not connected|meta key cannot post|\(#100\)|\(#200\)|\(#10\)|publish_video/i;
 // Cross-post a Facebook item to the band's other Pages (saved with the key). A failing extra Page never blocks anything.
 // Each extra Page costs its key check (2) + one post, and only goes while that fits the meter (else the next wake-up).
 const crossPages = async (env, item, m) => {
@@ -264,13 +275,15 @@ export const verifyLive = (item, live) => {
 };
 // Does the poster photo exist? Our own files are read from the assets/KV (a Worker cannot fetch its own workers.dev
 // address); an outside link gets one HEAD request. Only a clear "not there" (404/410) counts as missing.
+// The site's own hosts (workers.dev, the custom domain from SITE_URL/SITE_ORIGIN and its www.) count as our files.
+const ownUrl = (env, raw) => { try { return isOwnHost(env, new URL(raw, `https://${SITE_HOST}`).hostname); } catch { return false; } };
 const posterOk = async (env, raw, m) => {
-  let u; try { u = new URL(raw, 'https://claude-coding.bleedingdebts316.workers.dev'); } catch { return false; }
+  let u; try { u = new URL(raw, `https://${SITE_HOST}`); } catch { return false; }
   try {
-    if (u.hostname === 'claude-coding.bleedingdebts316.workers.dev') {
+    if (isOwnHost(env, u.hostname)) {
       const mid = u.pathname.match(/^\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
       if (mid) return ((await env.WALL.list({ prefix: `smedia:${mid}`, limit: 1 })).keys ?? []).some((k) => k.name === `smedia:${mid}`); // a metadata-only listing (the file itself is not read)
-      return (await env.ASSETS.fetch(new Request(u.toString(), { method: 'HEAD' }))).ok;
+      return (await env.ASSETS.fetch(new Request(new URL(u.pathname, `https://${SITE_HOST}`).toString(), { method: 'HEAD' }))).ok;
     }
     m?.spend(1);
     const r = await fetch(u.toString(), { method: 'HEAD', signal: AbortSignal.timeout(10000) });
@@ -307,7 +320,7 @@ export const courier = async (env) => {
   // count as if they were fetched): the start-up lookups, each platform's base cost before it starts, and optional
   // extras only while they fit. What does not fit waits for the next wake-up (never dropped).
   const m = meter(TEAM.find(([n]) => n === 'courier')?.[2] ?? 15);
-  if (rf?.renewed || rf?.ok === false) m.spend(1);
+  if (rf?.renewed || rf?.ok === false) m.spend(1); // a "skipped (fresh)" renewal made no request
   if (cz.composioOn(env)) m.spend(1); // the Composio connection list (cached 6 h)
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
@@ -351,6 +364,33 @@ export const courier = async (env) => {
     for (const p of x.platforms) if (!x.results?.[p]?.ok) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, error: `${x.results?.[p]?.error ?? 'not reached'} (gave up after a day)` };
     x.status = x.platforms.some((p) => x.results[p]?.ok) ? 'published' : 'failed';
   }
+  // 📊 Metricool read-back: TikTok/YouTube posts handed to Metricool on an earlier wake-up are checked with ONE call
+  // (plus the brand lookup when its 1-hour cache is cold), inside this wake-up's meter and only after the posting work.
+  // A post Metricool could not publish is marked on the Studio item (shown in the Studio), never re-sent by itself.
+  let mcFailed = 0;
+  const readBack = async () => {
+    if (!cz.composioOn(env) || !viaComposio.size) return;
+    const pend = [];
+    for (const x of list) for (const p of cz.METRICOOL_READBACK) {
+      const r = x.results?.[p], age = Date.now() - (Date.parse(r?.metricool?.at || r?.at) || 0);
+      if (r?.ok && r.metricool?.id && !r.metricool.final && age > 5 * 60e3 && age < 7 * 864e5) pend.push({ x, p, r, age });
+    }
+    if (!pend.length) return;
+    const cold = !(await env.WALL.get('metricool-brand', 'json'));
+    if (!m.base(cold ? 2 : 1)) return; // over this wake-up's requests: the next one reads it
+    let st;
+    try { st = await cz.metricoolStatus(env, pend.map(({ r }) => ({ id: r.metricool.id, at: r.metricool.at || r.at }))); } catch { return; } // read again next time
+    const now = new Date().toISOString();
+    for (const { x, p, r, age } of pend) {
+      const s = st[String(r.metricool.id)]?.[p];
+      r.metricool = { ...r.metricool, checked: now };
+      if (!s) { if (age > 3 * 864e5) Object.assign(r.metricool, { status: 'unknown', final: true }); continue; }
+      r.metricool.status = s.status;
+      if (s.status === 'published') { r.metricool.final = true; if (s.url) r.metricool.url = s.url; }
+      if (s.status === 'failed') { x.results[p] = { ok: false, skipped: true, error: `Metricool could not publish it on ${p}: ${s.error || s.raw || 'error'} (not re-sent: repost from the Studio if needed)`, at: r.at, metricool: { ...r.metricool, final: true } }; mcFailed++; }
+    }
+  };
+  const mcNote = () => (mcFailed ? `; ${mcFailed} TikTok/YouTube post(s) Metricool could not publish (see the Studio)` : '');
   const reachedSome = (x) => (x.platforms.some((p) => x.results?.[p]?.ok && !x.results[p].scheduled) ? 1 : 0); // a Facebook post only scheduled ahead has not gone out yet
   const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped && !x.results[p].pre) ? 1 : 0); // failed at posting time before (a failed pre-schedule at queue time is not a retry: 26 Nov, the Killer Maze reel waited behind every newer post)
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))
@@ -363,16 +403,22 @@ export const courier = async (env) => {
   // posts only waiting on a disconnected account never block the next one
   const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
-  if (!due.length) { await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: true, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}` }; }
+  if (!due.length) { await readBack(); await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: !mcFailed, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}${mcNote()}` }; }
   let fails = 0, deferredN = 0;
   const { b: barrier, rel } = await barrierState(env);
-  if (env.META_PAGE_TOKEN) m.spend(2); // the Page/Instagram lookup + key check (cached 1 h)
+  // the Page/Instagram lookup + key check (cached 1 h): a key that can read but not post sends Facebook/Instagram
+  // through Composio when Composio has them, and never makes a direct publish request (see assertCanPost)
+  let metaCanPost;
+  const metaDue = due.some((x) => x.platforms.some((p) => ['facebook', 'instagram'].includes(p) && !x.results?.[p]?.ok && !x.results?.[p]?.skipped));
+  if (env.META_PAGE_TOKEN) m.spend(2);
+  if (env.META_PAGE_TOKEN && metaDue) { try { metaCanPost = (await metaInfo(env))?.canPost; } catch { /* a broken key: the publish call says why */ } }
   // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when its optional features
   // (alt text, cover, collaborators, first comment) still fit this run's meter; otherwise through Composio.
   const routeOf = (item, p, rest = 0) => {
     if (p !== 'instagram') return viaComposio.has(p) ? 'composio' : 'direct';
     if (!env.META_PAGE_TOKEN) return viaComposio.has(p) ? 'composio' : 'direct';
     if (item.ig?.trial || !viaComposio.has(p)) return 'direct';
+    if (metaCanPost === false) return 'composio'; // the direct key cannot post: the features are named as dropped
     if (!directOnly(item).length) return 'composio';
     return m.used + platformCost(item, p, 'direct') + rest <= m.limit ? 'direct' : 'composio';
   };
@@ -402,11 +448,17 @@ export const courier = async (env) => {
     // too (27 Nov 2026: a poster 404 failed Bluesky). Missing → HELD with the reason; once the band approves, the post
     // goes out without it (no cover on Instagram, Bluesky skipped).
     // Only checked while Bluesky still needs it; it never holds a post that is not going to Bluesky.
-    const bskyPending = item.platforms.includes('bluesky') && !item.results.bluesky?.ok && !item.results.bluesky?.skipped;
-    if (bskyPending && item.poster && isVideo(item.media) && !(await posterOk(env, item.poster, m))) {
-      const why = `poster image missing: ${String(item.poster).split('/').pop()} (Bluesky shows it in place of the video; Instagram uses it as the reel cover)`;
+    // The image checked is the one Bluesky really loads (crossPlan's first image: ig.cover || poster for a reel, 27 Nov:
+    // the old check looked at the poster while Bluesky loaded the cover). Photo posts are checked only on the site's own
+    // hosts (no request); a missing image is never a try.
+    const bskyPending = item.platforms.includes('bluesky') && !item.results.bluesky?.ok && !item.results.bluesky?.skipped && !barrier.bluesky;
+    const bskyImg = bskyPending ? crossPlan(item, 'bluesky').images[0]?.url : null;
+    const checkImg = bskyImg && (isVideo(item.media) || ownUrl(env, bskyImg));
+    if (checkImg && !(await posterOk(env, bskyImg, m))) {
+      const name = String(bskyImg).split('/').pop();
+      const why = isVideo(item.media) ? `poster image missing: ${name} (Bluesky shows it in place of the video; Instagram uses it as the reel cover)` : `photo missing: ${name} (Bluesky loads it first)`;
       if (!item.approved) { item.status = 'held'; item.held = { issues: [why], at: new Date().toISOString() }; held++; continue; }
-      if (item.ig?.cover) item.ig = { ...item.ig, cover: undefined };
+      if (item.ig?.cover && item.ig.cover === bskyImg) item.ig = { ...item.ig, cover: undefined };
       item.results.bluesky = { ok: false, skipped: true, error: why, at: new Date().toISOString() };
     }
     const mid = String(item.media?.url || '').match(/\/api\/studio-media\/([a-z0-9]+)$/)?.[1];
@@ -419,6 +471,10 @@ export const courier = async (env) => {
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       const plan = crossPlan(item, p);
       if (plan.skip) { item.results[p] = { ok: false, skipped: true, error: plan.skip, at: new Date().toISOString() }; continue; }
+      // no key at all for Threads / X (and no Composio/Metricool route): skipped cleanly with the auth reason, no request,
+      // no try, not counted as a failure (X gets the band's own developer app later; Threads needs its key)
+      const noKey = !viaComposio.has(p) && ((p === 'threads' && !threadsConnected(env)) || (p === 'x' && !xConnected(env)));
+      if (noKey) { item.results[p] = { ok: false, skipped: true, auth: true, error: p === 'x' ? 'X is not connected (auth): no X keys saved yet, nothing was sent' : 'Threads is not connected (auth): no Threads key saved, nothing was sent', at: new Date().toISOString() }; continue; }
       // the rest of this item's platforms after this one (so Instagram's optional extras never push them out)
       const later = item.platforms.slice(item.platforms.indexOf(p) + 1).filter((q) => pending(item).includes(q)).reduce((sum, q) => sum + platformCost(item, q, routeOf(item, q)), 0);
       const route = routeOf(item, p, later);
@@ -458,12 +514,12 @@ export const courier = async (env) => {
               m.spend(platformCost(item, p, 'composio'));
               r = { ...(await cz.publishVia(env, p, item)), dropped: need.filter((f) => !carried || ['first comment', 'story'].includes(f)).map((f) => `${f} (direct Instagram key broken: posted through Composio)`) };
             }
-          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
+          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (metaCanPost === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
         } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
         else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? (m.spend(), await ch.publishTelegram(env, item)) : p === 'discord' ? (m.spend(), await ch.publishDiscord(env, item)) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
         if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post
         const used = [...(p === 'instagram' ? [] : plan.used), ...(r.used ?? [])], dropped = [...plan.dropped, ...(r.dropped ?? [])];
-        item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), ...(r.via ? { via: r.via } : {}), ...(used.length || dropped.length ? { features: { used, dropped } } : {}), ...(r.firstComment ? { firstComment: r.firstComment } : {}), ...(r.story ? { story: r.story } : {}) };
+        item.results[p] = { ok: true, id: r.id || r.post_id || null, at: new Date().toISOString(), ...(r.via ? { via: r.via } : {}), ...(r.metricool ? { metricool: r.metricool } : {}), ...(used.length || dropped.length ? { features: { used, dropped } } : {}), ...(r.firstComment ? { firstComment: r.firstComment } : {}), ...(r.story ? { story: r.story } : {}) };
         // ✅ verify what actually went live (the band: "you didn't verify"): read the Instagram post back
         if (p === 'instagram' && viaComposio.has(p) && r.id) {
           try {
@@ -481,6 +537,7 @@ export const courier = async (env) => {
         if (p === 'facebook' && !viaComposio.has(p)) await crossPages(env, item, m);
       } catch (e) {
         if (e.defer) { item.results[p] = { ...(item.results[p] ?? {}), ok: false, deferred: true, error: String(e.message).slice(0, 160), at: new Date().toISOString() }; deferredN++; continue; } // not a try: the next wake-up finishes it
+        if (e.missingImage) { item.results[p] = { ok: false, skipped: true, error: `${String(e.message).slice(0, 140)}: skipped here, not a try`, at: new Date().toISOString() }; continue; } // Bluesky's photo is gone: the rest of the post is unaffected
         fails++;
         const error = String(e?.message || e).slice(0, 160);
         // A disconnected account (expired/invalid key) is not the post's fault: wait for the fix without using up tries,
@@ -498,9 +555,10 @@ export const courier = async (env) => {
   }
   // extra Facebook Pages that waited for budget on an earlier wake-up (the main Page already has the post)
   for (const x of list) if (x.pages && x.results?.facebook?.ok && Object.values(x.pages).some((v) => v.deferred) && Date.now() - Date.parse(x.when) < 864e5 && env.META_PAGE_TOKEN) await crossPages(env, x, m);
+  await readBack();
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   const heldNote = held ? `; ${held} post(s) held for the band to check (see the Studio)` : '';
-  return { ok: !fails, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + ` (~${m.used} of ${m.limit} requests)` };
+  return { ok: !fails && !mcFailed, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + mcNote() + ` (~${m.used} of ${m.limit} requests)` };
 };
 
 // 🔑 Keys box helper (worker/keys.js): only this file talks to Meta
@@ -550,7 +608,7 @@ export const upgradeMeta = async (env, raw) => {
 // 🔗 One-tap "Connect Facebook + Instagram" (admin page): Facebook's own login dialog, then the hive turns the code
 // into the band Page's PERMANENT key (long-lived user key → Page key). Needs META_APP_ID + META_APP_SECRET and the
 // redirect address added in the Meta app (Facebook Login → Settings → Valid OAuth Redirect URIs).
-export const META_SCOPES = 'pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish';
+export const META_SCOPES = 'pages_show_list,pages_manage_posts,pages_read_engagement,instagram_basic,instagram_content_publish,publish_video';
 // Business-type apps can use a "Facebook Login for Business" configuration (META_LOGIN_CONFIG) instead of scopes
 export const metaAuthUrl = (env, redirect, state) => `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth?${new URLSearchParams({ client_id: env.META_APP_ID, redirect_uri: redirect, state, response_type: 'code', ...(env.META_LOGIN_CONFIG ? { config_id: env.META_LOGIN_CONFIG, override_default_response_type: 'true' } : { scope: META_SCOPES }) })}`;
 export const metaFromCode = async (env, redirect, code) => {

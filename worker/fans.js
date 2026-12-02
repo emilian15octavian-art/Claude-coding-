@@ -395,6 +395,11 @@ export const fans = async (request, env, pathname) => {
       const have = Object.fromEntries(Object.entries(KEY_ENV).map(([k, n]) => [k, saved[k] ? 'saved here' : env[n] ? 'Cloudflare secret' : 'missing']));
       return json({ status, error, have, permanentMeta: !!(env.META_APP_ID && env.META_APP_SECRET), redirects: { meta: `${new URL(request.url).origin}/api/fans/oauth/meta`, threads: `${new URL(request.url).origin}/api/fans/oauth/threads` } }, error ? 400 : 200);
     }
+    // 🔎 Token shape (read-only): where each key comes from, its length and prefix class; never the value
+    if (pathname === '/api/fans/admin/token-shape') {
+      const { tokenShapes } = await import('./keys.js');
+      return json(await tokenShapes(env));
+    }
     // 🎯 Opportunities: leads from the playlist/DJ/social scouts and the research; you pitch, then mark the result
     if (pathname === '/api/fans/admin/opps') {
       const { addOpps } = await import('./bots.js');

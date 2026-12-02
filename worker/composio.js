@@ -116,7 +116,36 @@ export const metricoolPost = async (env, platform, item, text) => {
     ...(network === 'linkedin' ? { linkedinData: { type: 'post', previewIncluded: true, publishImagesAsPDF: false } } : {}),
   };
   const r = await run(env, 'METRICOOL_MCP_CREATE_SCHEDULED_POST', { blogId: brand.blogId, date: new Date(when).toISOString().replace(/\.\d+Z$/, '+00:00'), info: JSON.stringify(info) }, 'metricool_mcp');
-  return { id: pick(r, 'id', 'data.id', 'data.0.id', 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool' };
+  const mid = pick(r, 'id', 'data.id', 'data.0.id');
+  // the Metricool post id is kept on the Studio result: the next Courier wake-up reads back whether it really went out
+  return { id: mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at: new Date(when).toISOString(), status: 'scheduled' } } : {}) };
+};
+
+// 📊 Read-back (Courier, one request): Metricool's own list of the brand's scheduled posts around the given times →
+// { [metricoolId]: { [network]: { status: 'published'|'failed'|'pending', error?, url? } } }. TikTok and YouTube posts
+// that Metricool could not publish are then marked on the Studio item (27 Nov: results were never read back).
+export const METRICOOL_READBACK = ['tiktok', 'youtube'];
+const mcState = (s) => (/error|fail|reject|cancel/i.test(s) ? 'failed' : /publish|success|done|sent/i.test(s) ? 'published' : 'pending');
+export const metricoolStatus = async (env, posts) => {
+  const brand = await metricoolBrand(env);
+  const times = posts.map((p) => Date.parse(p.at)).filter(Number.isFinite);
+  if (!times.length) return {};
+  const day = (ms) => localTime(ms, brand.timezone).slice(0, 10);
+  const d = await run(env, 'METRICOOL_MCP_GET_SCHEDULED_POSTS', { blogId: brand.blogId, start: day(Math.min(...times) - 864e5), end: day(Math.max(...times) + 864e5), timezone: brand.timezone, extendedRange: true }, 'metricool_mcp');
+  const rows = pick(d, 'data', 'data.data', 'posts', 'data.posts') ?? [];
+  const out = {};
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (row?.id == null) continue;
+    const byNet = {};
+    for (const pv of Array.isArray(row.providers) ? row.providers : []) {
+      const net = String(pv?.network || '').toLowerCase();
+      if (!net) continue;
+      const raw = String(pv.status || pv.publicationStatus || row.status || '');
+      byNet[net] = { status: mcState(raw), raw: raw.slice(0, 40), ...(pv.detailedStatus || pv.error || pv.errorMessage ? { error: String(pv.detailedStatus || pv.error || pv.errorMessage).slice(0, 140) } : {}), ...(pv.publicUrl ? { url: String(pv.publicUrl).slice(0, 300) } : {}) };
+    }
+    out[String(row.id)] = byNet;
+  }
+  return out;
 };
 
 export const run = async (env, slug, args, toolkit) => {
