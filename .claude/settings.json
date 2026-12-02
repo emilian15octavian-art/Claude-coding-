@@ -17,7 +17,15 @@
       "Skill",
       "mcp__Composio",
       "mcp__Google_Drive",
-      "mcp__claude-code-remote"
+      "mcp__claude-code-remote",
+      "mcp__fetch__*",
+      "mcp__playwright__*",
+      "Bash(gh api *)",
+      "Bash(git clone --depth 1 *)",
+      "Bash(yt-dlp -J *)",
+      "Bash(ffmpeg *)",
+      "Bash(ffprobe *)",
+      "Bash(.claude/tools/inspect-media.sh *)"
     ],
     "deny": [
       "Read(**/.env)",

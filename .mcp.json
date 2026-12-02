@@ -2,18 +2,14 @@
   "mcpServers": {
     "fetch": {
       "type": "stdio",
-      "command": "uvx",
-      "args": [
-        "mcp-server-fetch==2026.11.18"
-      ],
+      "command": "mcp-server-fetch",
+      "args": [],
       "env": {}
     },
     "playwright": {
       "type": "stdio",
-      "command": "npx",
+      "command": "playwright-mcp",
       "args": [
-        "-y",
-        "@playwright/mcp@0.0.86",
         "--headless",
         "--no-sandbox",
         "--executable-path",

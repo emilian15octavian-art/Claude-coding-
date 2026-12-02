@@ -729,10 +729,13 @@
     const r = await api('/api/wall/admin/check', { method: 'POST', body: '{}' });
     if (r.ok) {
       $('login').hidden = true; $('panel').hidden = false;
-      try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); } catch { /* private mode */ }
+      // the key that just worked replaces any saved one; without "Remember" nothing (not even an old key) stays saved
+      try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); else localStorage.removeItem('bd316-admin'); } catch { /* private mode */ }
       load(); loadReport(); loadTodo(); loadLaunch(); loadVault(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
     } else {
       const d = await r.json().catch(() => ({}));
+      // a refused key is never kept: otherwise it is retried on every visit and sent by other tools (Lab AI helper)
+      if (r.status === 401 || r.status === 403) { try { localStorage.removeItem('bd316-admin'); } catch { /* private mode */ } }
       $('login-msg').textContent = d.error || 'Could not log in.';
     }
   };

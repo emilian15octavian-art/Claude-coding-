@@ -8,6 +8,7 @@
 // 48 hours ahead so the band sees the repair in the Studio before the post time. It never releases a held post.
 import { leaksIn, LINK_IN_BIO_TEST, linkInBioOut } from './leaks.js';
 import { CAPTION_BANK, bankCaption } from './captionbank.js';
+import { examAndFix } from './viral.js';
 
 export const BOT_AUTHORS = ['promoter', 'showrunner', 'foreman', 'trainer', 'domLab'];
 const reached = (x) => (x.platforms ?? []).some((p) => x.results?.[p]?.ok);
@@ -30,8 +31,10 @@ export const repairPost = (x, k = 0, used = []) => {
   }
   out.why = leaksIn(x.text);
   if (!out.why.length) return out;
-  const free = CAPTION_BANK.filter((b) => !used.includes(b.id) && (hasSound(x) || !SOUNDY.test(`${b.hook} ${b.body}`)));
-  if (!free.length) { out.why.push('no unused caption block left to repair it with'); return out; }
+  // only blocks that clear the viral exam AND the score bar for this post's media (2 Dec 2026: weak repairs got no engagement)
+  const clears = (b) => examAndFix({ text: bankCaption(b), media: x.media, sound: x.sound }, 0).passed;
+  const free = CAPTION_BANK.filter((b) => !used.includes(b.id) && (hasSound(x) || !SOUNDY.test(`${b.hook} ${b.body}`)) && clears(b));
+  if (!free.length) { out.why.push('no unused caption block that clears the viral bar left to repair it with'); return out; }
   const block = free[((k % free.length) + free.length) % free.length];
   x.fixed = { at: new Date().toISOString(), why: [...out.why], from: String(x.text || '').slice(0, 300), bank: block.id };
   x.text = bankCaption(block);
