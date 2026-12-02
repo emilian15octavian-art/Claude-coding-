@@ -10,6 +10,10 @@ const r = result('runtime', 'Runtime: the worker runs in Cloudflare’s own engi
 requireDist(r);
 let Miniflare;
 try { ({ Miniflare } = await import('miniflare')); } catch { r.note('Miniflare is not installed here: skipped.'); r.finish(); process.exit(0); }
+// wrangler 4.158 ships Miniflare 5 (beta) with a new options format; this check speaks the 3/4 format.
+// Same result as before the 2 Dec dependency update (Miniflare was hidden inside wrangler): skip, and say so. Port: task T20.
+{ const mfMajor = Number(JSON.parse(fs.readFileSync(path.join(root, 'node_modules/miniflare/package.json'), 'utf8')).version.split('.')[0]);
+  if (mfMajor >= 5) { r.note(`Miniflare ${mfMajor} (beta, from wrangler) uses a new options format: skipped until this check is ported (task T20).`); r.finish(); process.exit(0); } }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.gz': 'application/gzip' };
 const KEY = 'runtime-test-key';
