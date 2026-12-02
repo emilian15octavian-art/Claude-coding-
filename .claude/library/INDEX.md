@@ -35,5 +35,6 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | Claude Academy | courses | `.claude/library/courses/anthropic-academy/` | certificate-checklist.md + notes for 8 studied courses | 2026-11-26 |
 | certificates | folder (local only) | `.claude/library/certificates/` | Earned certificates, git-ignored (public repo) | 2026-11-26 |
 | revenue ledger | registry | `.claude/library/revenue/LEDGER.md` | Products + every artifact's income status | 2026-11-27 |
+| photon | tool (CLI/MCP builder) | `.claude/skills/tool-registry/SKILL.md` | One TypeScript file -> CLI + MCP server + web UI (`npm i -g @portel/photon@1.38.1`) | 2026-12-02 |
 | growth-log | log | `.claude/growth-log.md` | One line per daily run | 2026-11-26 |
 | daily run | scheduled task | claude.ai scheduled tasks | "Daily autonomous-core upgrade", 22:47 Europe/Bucharest | 2026-11-26 |
