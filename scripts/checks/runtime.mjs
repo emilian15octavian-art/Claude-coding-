@@ -9,17 +9,18 @@ import { result, root, dist, requireDist } from './lib.mjs';
 const r = result('runtime', 'Runtime: the worker runs in Cloudflare’s own engine (workerd), with and without AI');
 requireDist(r);
 let Miniflare;
-try { ({ Miniflare } = await import('miniflare')); } catch { r.note('Miniflare is not installed here: skipped.'); r.finish(); process.exit(0); }
-// wrangler 4.158 ships Miniflare 5 (beta) with a new options format; this check speaks the 3/4 format.
-// Same result as before the 2 Dec dependency update (Miniflare was hidden inside wrangler): skip, and say so. Port: task T20.
-{ const mfMajor = Number(JSON.parse(fs.readFileSync(path.join(root, 'node_modules/miniflare/package.json'), 'utf8')).version.split('.')[0]);
-  if (mfMajor >= 5) { r.note(`Miniflare ${mfMajor} (beta, from wrangler) uses a new options format: skipped until this check is ported (task T20).`); r.finish(); process.exit(0); } }
+let convert = (o) => o;
+try { const m = await import('miniflare'); Miniflare = m.Miniflare; if (m.convertV4MiniflareOptions) convert = m.convertV4MiniflareOptions; } catch { r.note('Miniflare is not installed here: skipped.'); r.finish(); process.exit(0); }
+// Miniflare 5 (shipped by wrangler 4.158) takes a new options format; convertV4MiniflareOptions keeps this check's 3/4-style options working
+
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.gz': 'application/gzip' };
 const KEY = 'runtime-test-key';
-const mf = new Miniflare({
-  modules: true, modulesRoot: root, scriptPath: path.join(root, 'worker/index.js'),
-  modulesRules: [{ type: 'ESModule', include: ['**/*.js'] }],
+const mf = new Miniflare(convert({
+  // every worker module listed explicitly (entry first): works on Miniflare 3/4 and through the v5 converter
+  modulesRoot: root,
+  modules: ['worker/index.js', ...fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js') && f !== 'index.js').map((f) => `worker/${f}`)]
+    .map((rel) => ({ type: 'ESModule', path: path.join(root, rel) })),
   compatibilityDate: '2025-09-01',
   kvNamespaces: ['WALL'], d1Databases: ['DB'],
   bindings: { ADMIN_KEY: KEY },
@@ -34,7 +35,7 @@ const mf = new Miniflare({
   },
   // the worker's calls to other websites must not leave this machine
   outboundService: async () => Response.json({}),
-});
+}));
 
 const O = 'https://claude-coding.bleedingdebts316.workers.dev';
 const call = (p, { method = 'GET', body, admin = false, headers = {} } = {}) => mf.dispatchFetch(`${O}${p}`, { method, body, headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.7.7.7', ...(admin ? { Authorization: `Bearer ${KEY}` } : {}), ...headers }, redirect: 'manual' });

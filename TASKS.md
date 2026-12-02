@@ -34,6 +34,6 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
 - [ ] **T13** Pixabay search caching (429s)
-- [ ] **T20** Port `scripts/checks/runtime.mjs` to Miniflare 5 options format (now skips honestly) — verify: `npm run check:runtime` runs, not skips
+- [x] **T20** Runtime check runs on Miniflare 5 (v4 converter + explicit module list; 15 features in workerd) — see commit
 - [!] **T11** Lab on real phones — blocked: needs a physical phone.
 - [!] **BG** Bulgarian public-domain Bible — blocked: no free source found (getbible, eBible checked).
