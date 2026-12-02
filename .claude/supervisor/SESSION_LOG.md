@@ -14,3 +14,4 @@
 ## 2026-12-02T17:38Z viral gate + catch-up
 - Live 4c6d9ad (Promoter daily). Branch: Phase A merged, viral score gate (2b59491), Lab fixes, ledger/bus, deps 0 vulns, admin stale-key fix, media inspector + MCP pre-install, 2 Phase 1 plans saved. Next: Phase A Omega fixes, REFS.md, then full check + deploy ask.
 - 2026-12-02T17:41Z REFS.md written (43 lines).
+- 2026-12-02T18:50Z M-1 done (837a014): heal.js tames View Transition rejections + play regression; gallery HTML 131->89 KB + html budget check. Nested-worktree build needs vite tsconfig path (not committed).
