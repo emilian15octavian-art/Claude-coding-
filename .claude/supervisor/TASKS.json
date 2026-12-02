@@ -209,13 +209,13 @@
     {
       "id": "T19",
       "title": "Reference digest .claude/supervisor/REFS.md",
-      "status": "in_progress",
+      "status": "verified",
       "priority": 1,
       "files": [
         ".claude/supervisor/REFS.md"
       ],
       "verification_cmd": "wc -l .claude/supervisor/REFS.md",
-      "notes": "Agent building it; hosts arcuspantheon/viryl allowed 2 Dec."
+      "notes": "REFS.md 43 lines, 10/10 repos cloned; Arcus hotspots are WebGL (structure only); Viryl Magic Hooks/Clarity not public."
     }
   ]
 }
