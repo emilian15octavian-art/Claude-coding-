@@ -1583,6 +1583,10 @@ const connector = async (env) => {
   const { threadsConnected, threadsInfo, refreshThreadsLogged, threadsExpiry } = await import('./threads.js');
   const { xConnected, xInfo } = await import('./x.js');
   const ch = await import('./channels.js');
+  const report = {};
+  // The report is ALWAYS stored (KV "connections": Support desk cards, the Studio's Reconnect button, canComment), even
+  // when a check or the Composio lookup crashes midway: whatever was found so far is kept, with the crash named.
+  try {
   const checks = {
     facebook: env.META_PAGE_TOKEN && (async () => { const m = await metaInfo(env); if (m?.canPost === false) throw new Error(`Cannot post. Missing: ${m.missing.join(', ')}. Generate a new key in Graph API Explorer with these ticked.`); if (!m?.igUser) throw new Error('Instagram is not linked to the Page'); return { who: `${m.pageName} + @${m.igUser}`, canComment: m.canComment === true, ...expiryState([m.expires, m.dataExpires]) }; }),
     bluesky: bskyConnected(env) && (async () => (await bskyHealth(env)).who),
@@ -1593,7 +1597,6 @@ const connector = async (env) => {
     telegram: ch.telegramConnected(env) && (async () => (await ch.telegramInfo(env)).channel),
     discord: ch.discordConnected(env) && (async () => (await ch.discordInfo(env)).name),
   };
-  const report = {};
   // 🔌 Composio first: the platforms it keeps connected are checked there, not with the old per-platform keys
   const cz = await import('./composio.js');
   if (cz.composioOn(env)) {
@@ -1610,7 +1613,8 @@ const connector = async (env) => {
     if (!fn) continue;
     try { const v = await fn(); report[p] = { ok: true, ...(typeof v === 'string' ? { who: v } : v), ...(v?.reconnect ? { fix: FIXES[p] } : {}) }; } catch (e) { report[p] = { ok: false, error: String(e?.message || e).slice(0, 160), fix: FIXES[p] }; }
   }
-  await env.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report }));
+  } catch (e) { report.doctor = { ok: false, error: `The Connection doctor stopped early: ${String(e?.message || e).slice(0, 120)}` }; }
+  finally { await env.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report })); }
   // Posts at risk: queued items in the next 48 h (or waiting) that use a broken platform (instagram rides on facebook's key)
   const studio = (await env.WALL.get('studio', 'json')) ?? [];
   const soon = studio.filter((x) => x.status === 'queued' && Date.parse(x.when) < Date.now() + 48 * 36e5);

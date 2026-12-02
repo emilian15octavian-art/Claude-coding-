@@ -8,6 +8,18 @@
 // One constant for the Graph API version (meta.js builds every Graph API and login-dialog URL from it)
 export const GRAPH_VERSION = 'v25.0';
 
+// The site's own hosts: the workers.dev address plus any custom domain set as SITE_URL / SITE_ORIGIN (and its www.
+// twin). A Worker cannot fetch its own address, so files on these hosts are read from the assets/KV instead.
+export const SITE_HOST = 'claude-coding.bleedingdebts316.workers.dev';
+export const ownHosts = (env = {}) => {
+  const set = new Set([SITE_HOST]);
+  for (const v of [env.SITE_URL, env.SITE_ORIGIN, ...String(env.SITE_HOSTS || '').split(',')]) {
+    try { const h = new URL(/^https?:\/\//.test(String(v || '').trim()) ? String(v).trim() : `https://${String(v || '').trim()}`).hostname.toLowerCase(); if (h && h.includes('.')) { set.add(h); set.add(h.startsWith('www.') ? h.slice(4) : `www.${h}`); } } catch { /* not a host */ }
+  }
+  return set;
+};
+export const isOwnHost = (env, host) => ownHosts(env).has(String(host || '').toLowerCase());
+
 // What the API supports. `fields` are the exact parameters of POST /{ig-user-id}/media (or /comments).
 export const IG_FEATURES = {
   reel: {

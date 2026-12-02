@@ -435,7 +435,7 @@ await t('instagram features + cross-post', async () => {
 
   // ---- stubbed official APIs ----
   const calls = [];
-  let refuse = 0, refuseAtPublish = 0, igAuthBroken = false, igUnknown = false, threadsRefreshFails = false, fbExpiresAt = 0, xLimited = false, scopes = ['pages_manage_posts', 'instagram_content_publish', 'instagram_manage_comments'];
+  let refuse = 0, refuseAtPublish = 0, igAuthBroken = false, igUnknown = false, threadsRefreshFails = false, fbExpiresAt = 0, xLimited = false, scopes = ['pages_manage_posts', 'instagram_content_publish', 'publish_video', 'instagram_manage_comments'];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (u, o = {}) => {
     u = String(u);
@@ -580,12 +580,12 @@ await t('instagram features + cross-post', async () => {
     ok(it.results.instagram?.ok && calls.some((c) => /INSTAGRAM_POST_IG_USER_MEDIA/.test(c.u)), `A normal post with a broken direct key did not fall back to Composio (${JSON.stringify(it.results.instagram)})`);
     igAuthBroken = false;
     // 5d) no comments permission: no comment request at all, the Studio says why
-    const en = env(); Object.assign(en, { META_PAGE_TOKEN: 'page-key-nocomment', META_APP_ID: '1', META_APP_SECRET: 's' }); scopes = ['pages_manage_posts', 'instagram_content_publish'];
+    const en = env(); Object.assign(en, { META_PAGE_TOKEN: 'page-key-nocomment', META_APP_ID: '1', META_APP_SECRET: 's' }); scopes = ['pages_manage_posts', 'instagram_content_publish', 'publish_video'];
     await en.WALL.put('studio', JSON.stringify([{ ...reel, id: 'n1', ig: { alt: ['cover'], firstComment: 'link in bio' }, results: {} }]));
     calls.length = 0; await meta.courier(en);
     it = (await en.WALL.get('studio', 'json'))[0];
     ok(it.results.instagram?.ok && it.results.instagram.firstComment?.skipped && /comments permission/.test(it.results.instagram.firstComment.error) && !calls.some((c) => c.u.endsWith('/comments')), `The first comment was sent without the comments permission (${JSON.stringify(it.results.instagram)})`);
-    scopes = ['pages_manage_posts', 'instagram_content_publish', 'instagram_manage_comments'];
+    scopes = ['pages_manage_posts', 'instagram_content_publish', 'publish_video', 'instagram_manage_comments'];
     // 5e) a shift with 2 due items (carousel + reel) and the Connector: real requests stay within 40; the second item
     // waits for the next wake-up instead of being lost
     const es = env(); Object.assign(es, { META_PAGE_TOKEN: 'page-key-shift', META_APP_ID: '1', META_APP_SECRET: 's', THREADS_TOKEN: 'th', BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', X_API_KEY: 'a', X_API_SECRET: 'b', X_ACCESS_TOKEN: 'c', X_ACCESS_SECRET: 'd' });
@@ -1389,6 +1389,180 @@ await t('composio autopilot', async () => {
     const e2 = env(); await e2.WALL.put('bots', JSON.stringify({ results: fresh }));
     out = await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(/No account connected/.test(out.results.promoter?.summary || '') && !(await e2.WALL.get('studio', 'json'))?.length, 'The Promoter queues posts with no account connected');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- 📣 Socials Phase A (docs/plans/socials-phase1.md) ----------
+// A1 a read-only Meta key never publishes (auth wait, no tries, Composio when connected); A2 one Threads token source,
+// stale refreshed keys dropped, refresh outcomes logged, token shape never leaks a value; A3 Bluesky's real image is
+// preflighted (cover first, own custom domain, studio media by KV), a missing image is a skip not a try; A4 every
+// Connection doctor run stores its report; A5 Metricool post ids are read back and failures shown. Stubbed APIs only;
+// every time is relative to now (no test depends on the hour).
+await t('socials phase A', async () => {
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  let fbScopes = ['pages_show_list', 'instagram_basic'], mcRows = [];
+  const sse = (obj) => new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(obj) }] } })}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); calls.push({ u: u.split('?')[0], body: o.body });
+    if (u.includes('graph.facebook.com')) {
+      if (u.includes('debug_token')) return Response.json({ data: { scopes: fbScopes, expires_at: 0 } });
+      if (u.includes('/me?')) return Response.json({ id: 'PAGE9', name: 'Bleeding debts 316', instagram_business_account: { id: 'IG9', username: 'd.i.p.8one.official' } });
+      return Response.json({ id: 'SHOULD-NOT-POST' });
+    }
+    if (u.includes('graph.threads.net')) return u.includes('refresh_access_token') ? Response.json({ access_token: 'THrenewedKEY0000000000', expires_in: 5184000 }) : Response.json({ id: 'TH1' });
+    if (u.includes('bsky.social')) return u.endsWith('createSession') ? Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'band.bsky.social' }) : u.endsWith('uploadBlob') ? Response.json({ blob: { ref: 'b' } }) : Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/1' });
+    if (u.includes('cdn.example/gone')) return new Response('', { status: 404 });
+    if (u.startsWith('https://backend.composio.dev')) {
+      const slug = u.split('/tools/execute/')[1];
+      const data = { INSTAGRAM_GET_USER_INFO: { id: 'IGC' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONTC' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOSTC' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBC' }, INSTAGRAM_GET_IG_USER_MEDIA: { data: [] } }[slug];
+      return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
+    }
+    if (u.startsWith('https://connect.composio.dev/mcp')) {
+      const b = JSON.parse(o.body);
+      if (b.params.name === 'COMPOSIO_MANAGE_CONNECTIONS') return sse({ successful: true, data: { results: { metricool_mcp: { accounts: [{ id: 'mc_a', status: 'ACTIVE', is_default: true }] } } } });
+      const tool = b.params.arguments.tools[0];
+      const data = { METRICOOL_MCP_GET_BRAND_SETTINGS: { data: [{ id: 8106502, label: 'Bleeding debts 316', timezone: 'Europe/Bucharest', networksData: { tiktokData: 'band', youtubeData: 'UCA4' } }] }, METRICOOL_MCP_CREATE_SCHEDULED_POST: { data: { id: 'MCX1' } }, METRICOOL_MCP_GET_SCHEDULED_POSTS: { data: mcRows } }[tool.tool_slug];
+      return sse({ successful: true, data: { results: [{ tool_slug: tool.tool_slug, response: data ? { successful: true, data } : { successful: false, error: 'unknown' } }] } });
+    }
+    return realFetch(u, o);
+  };
+  const meta = await import(path.join(root, 'worker/meta.js'));
+  const th = await import(path.join(root, 'worker/threads.js'));
+  const { withKeys } = await import(path.join(root, 'worker/keys.js'));
+  const igf = await import(path.join(root, 'worker/igfeatures.js'));
+  const past = () => new Date(Date.now() - 6e4).toISOString();
+  const graphPosts = () => calls.filter((c) => /graph\.facebook\.com\/.*\/(feed|photos|videos|media|media_publish)$/.test(c.u));
+  try {
+    // ---- A1: Meta key that can read but not post ----
+    ok(meta.META_SCOPES.split(',').includes('publish_video') && ['(#100) No permission to publish the video', '(#200) Permissions error', '(#10) Application does not have permission for this action', 'Meta key cannot post: missing pages_manage_posts', 'missing publish_video'].every((m) => meta.AUTH_ERROR.test(m)), 'publish_video is not asked for, or Meta permission errors (#100/#200/#10) are not treated as auth problems');
+    const e1 = env(); Object.assign(e1, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
+    const info = await meta.metaInfo(e1); // the key check (cached for the hour, as in production)
+    ok(info.canPost === false && info.missing.includes('pages_manage_posts'), `The key check does not see the missing posting permission (${JSON.stringify(info)})`);
+    await e1.WALL.put('studio', JSON.stringify([{ id: 'a1', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0;
+    for (let i = 0; i < 3; i++) await meta.courier(e1);
+    let it = (await e1.WALL.get('studio', 'json'))[0];
+    ok(!calls.some((c) => c.u.includes('graph.facebook.com')), `A key that cannot post still called the Graph API (${calls.map((c) => c.u).join(' ')})`);
+    ok(it.status === 'queued' && ['facebook', 'instagram'].every((p) => it.results[p]?.auth && it.results[p].tries === 0 && /Meta key cannot post: missing pages_manage_posts/.test(it.results[p].error)), `A read-only Meta key burned tries or was not marked auth (${JSON.stringify(it.results)})`);
+    // a key without publish_video: photos may go, a Facebook video waits (auth) without a request
+    fbScopes = ['pages_manage_posts', 'instagram_content_publish'];
+    const e1v = env(); Object.assign(e1v, { META_PAGE_TOKEN: 'novideo-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
+    await meta.metaInfo(e1v);
+    await e1v.WALL.put('studio', JSON.stringify([{ id: 'a1v', text: 'The riff, in motion.', media: { url: 'https://cdn.example/r.mp4', type: 'video' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e1v);
+    it = (await e1v.WALL.get('studio', 'json'))[0];
+    ok(!calls.some((c) => /\/videos$/.test(c.u)) && it.results.facebook?.auth && it.results.facebook.tries === 0 && /publish_video/.test(it.results.facebook.error), `A Facebook video was sent without publish_video (${JSON.stringify(it.results)})`);
+    // Composio has Facebook + Instagram: both go there, even with Instagram features that normally need the direct key
+    fbScopes = ['pages_show_list', 'instagram_basic'];
+    const e2 = env(); Object.assign(e2, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
+    await e2.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' }, facebook: { id: 'ca2' } } }));
+    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram', 'facebook'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e2);
+    it = (await e2.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'published' && it.results.instagram?.ok && it.results.facebook?.ok && !graphPosts().length && calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')) && calls.some((c) => c.u.endsWith('FACEBOOK_CREATE_PHOTO_POST')), `With a read-only key the Courier did not use Composio (${JSON.stringify(it.results)})`);
+    ok(it.results.instagram.features?.dropped?.some((d) => /cannot post/.test(d)), 'The Studio does not say why Instagram features were dropped (read-only direct key)');
+
+    // ---- A2: one Threads token source ----
+    const e3 = env(); e3.THREADS_TOKEN = 'THenvSECRET00000000000';
+    let s = await th.threadsSource(e3);
+    ok(s.source === 'env' && s.token === 'THenvSECRET00000000000', `The Threads secret alone is not used (${s.source})`);
+    await e3.WALL.put('keys', JSON.stringify({ threads: 'THsavedKEY000000000000', threadsAt: new Date(Date.now() - 2 * 864e5).toISOString() }));
+    s = await th.threadsSource(await withKeys(e3));
+    ok(s.source === 'keys' && s.token === 'THsavedKEY000000000000', `A saved Threads key does not beat the undated secret (${s.source})`);
+    s = await th.threadsSource({ ...(await withKeys(e3)), THREADS_TOKEN_AT: new Date(Date.now() - 864e5).toISOString() });
+    ok(s.source === 'env' && s.token === 'THenvSECRET00000000000', `A newer (dated) secret does not beat an older saved key (${s.source})`);
+    const mark = await th.tokenMark('THsavedKEY000000000000');
+    await e3.WALL.put('threads-token', JSON.stringify({ token: 'THrefreshedKEY00000000', at: new Date(Date.now() - 864e5).toISOString(), src: mark }));
+    s = await th.threadsSource(await withKeys(e3));
+    ok(s.source === 'kv-refreshed' && s.token === 'THrefreshedKEY00000000', `A key refreshed from the saved key is not used (${s.source})`);
+    await e3.WALL.put('threads-token', JSON.stringify({ token: 'THoldREFRESHED00000000', at: new Date().toISOString(), src: await th.tokenMark('THanOLDkey000000000000') }));
+    const ek = await withKeys(e3);
+    s = await th.threadsSource(ek);
+    ok(s.source === 'keys' && s.token === 'THsavedKEY000000000000' && /different key/.test(s.stale || ''), `A refreshed key from an older key still overrides the saved one (${s.source})`);
+    calls.length = 0;
+    const lr = await th.refreshThreadsLogged(ek);
+    ok(lr.outcome === 'skipped (fresh)' && (await e3.WALL.get('threads-refresh', 'json'))?.outcome === 'skipped (fresh)' && !(await e3.WALL.get('threads-token', 'json')) && !calls.some((c) => c.u.includes('threads.net')), `A fresh key is renewed, the stale refreshed key kept, or "skipped (fresh)" not recorded (${JSON.stringify(lr)})`);
+    await e3.WALL.put('keys', JSON.stringify({ threads: 'THsavedKEY000000000000', threadsAt: new Date(Date.now() - 40 * 864e5).toISOString() }));
+    const lr2 = await th.refreshThreadsLogged(await withKeys(e3));
+    const kvt = await e3.WALL.get('threads-token', 'json');
+    ok(lr2.outcome === 'renewed' && kvt?.token === 'THrenewedKEY0000000000' && kvt.src === mark && /^[0-9a-f]{12}$/.test(kvt.src) && !JSON.stringify(kvt).includes('THsavedKEY') && (await e3.WALL.get('threads-refresh', 'json'))?.outcome === 'renewed', `The renewal does not record its source mark (or stores the source key) (${JSON.stringify(kvt && { ...kvt, token: '…' })})`);
+    s = await th.threadsSource(await withKeys(e3));
+    ok(s.source === 'kv-refreshed' && s.token === 'THrenewedKEY0000000000', 'The renewed key is not used next');
+    // 🔎 token shape: source, length, prefix class, whitespace; never the value; admin only
+    e3.META_PAGE_TOKEN = 'EAAmetaPAGEkey0000000';
+    await e3.WALL.put('keys', JSON.stringify({ threads: 'THsavedKEY000000000000 \n', threadsAt: new Date(Date.now() - 40 * 864e5).toISOString() }));
+    const tsr = await F(e3, '/api/fans/admin/token-shape', 'POST', '{}', admin);
+    const tsb = await tsr.text(); const ts = JSON.parse(tsb);
+    ok(tsr.status === 200 && ts.meta?.source === 'env' && ts.meta.prefixClass === 'EAA' && ts.meta.length === 21 && ts.threads?.source === 'kv-refreshed' && ts.threads.prefixClass === 'TH' && ts.threads.candidates?.keys?.hasWhitespace === true && ts.threads.candidates.env?.source === 'env' && ts.bluesky?.source === 'none', `The token shape report is wrong (${tsb.slice(0, 300)})`);
+    ok(!['THsavedKEY', 'THrenewedKEY', 'THenvSECRET', 'EAAmetaPAGEkey', mark].some((v) => tsb.includes(v)) && !/"(token|value|raw|src)"/.test(tsb), 'The token shape report leaks a key, a part of it or its mark');
+    ok((await F(e3, '/api/fans/admin/token-shape', 'POST', '{}', {})).status === 401, 'The token shape report is open without the admin key');
+    // Courier: no Threads key and no X keys → both skipped with the auth reason, no request, not a failure
+    const e4 = env(); Object.assign(e4, { BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw' });
+    await e4.WALL.put('studio', JSON.stringify([{ id: 'a4', text: 'A plain update from the band.', media: null, platforms: ['threads', 'x', 'bluesky'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; const c4 = await meta.courier(e4);
+    it = (await e4.WALL.get('studio', 'json'))[0];
+    ok(c4.ok && ['threads', 'x'].every((p) => it.results[p]?.skipped && it.results[p].auth && /not connected/.test(it.results[p].error) && !it.results[p].tries) && it.results.bluesky?.ok && !calls.some((c) => /threads\.net|api\.x\.com|api\.twitter\.com/.test(c.u)), `Threads/X without keys were not skipped cleanly with an auth reason (${c4.summary}: ${JSON.stringify(it.results)})`);
+
+    // ---- A3: Bluesky image preflight ----
+    ok(igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'www.bleedingdebts316.com') && igf.isOwnHost({}, 'claude-coding.bleedingdebts316.workers.dev') && !igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'evil.example'), 'The site\'s own custom domain (and www.) is not recognised as its own host');
+    const e6 = env(); Object.assign(e6, { BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', SITE_URL: 'https://bleedingdebts316.com' });
+    const reelA3 = { text: 'the riff hits at 0:03.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, platforms: ['bluesky'], status: 'queued', results: {} };
+    // the poster exists but Bluesky loads the cover first, and the cover is missing → held for the COVER
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b1', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/motlab-launch.jpg', ig: { cover: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-cover.jpg' } }]));
+    calls.length = 0; await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && /no-such-cover\.jpg/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.includes('bsky.social')), `The preflight checked the poster instead of the cover Bluesky uses (${it.status} ${JSON.stringify(it.held)})`);
+    // the custom domain (www.) is read from the site's own files: no outside request, a missing file holds the post
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b2', when: past(), poster: 'https://www.bleedingdebts316.com/reels/no-such-poster2.jpg' }]));
+    calls.length = 0; await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'held' && /no-such-poster2\.jpg/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.includes('bleedingdebts316.com')), `A poster on the custom domain was fetched from outside or not checked (${it.status}; ${calls.map((c) => c.u).join(' ')})`);
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b3', when: past(), poster: 'https://www.bleedingdebts316.com/reels/motlab-launch.jpg' }]));
+    calls.length = 0; await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(it.results.bluesky?.ok && !calls.some((c) => c.u.includes('bleedingdebts316.com')), `A poster that exists on the custom domain did not go to Bluesky from the site's own files (${JSON.stringify(it.results)})`);
+    // studio media covers are checked by their KV entry
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b4', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/nocover1' }]));
+    await meta.courier(e6);
+    ok((await e6.WALL.get('studio', 'json'))[0].status === 'held', 'A missing Studio upload used as the Bluesky image did not hold the post');
+    await e6.WALL.put('smedia:okcover1', new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), { metadata: { type: 'image/jpeg', size: 4 } });
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b5', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/okcover1' }]));
+    await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(it.status !== 'held' && it.results.bluesky?.ok, `A Studio upload that exists was held as missing (${it.status} ${JSON.stringify(it.held || it.results)})`);
+    // a photo that is gone when Bluesky loads it: Bluesky skipped with the reason, not a try, not a failure
+    await e6.WALL.put('studio', JSON.stringify([{ id: 'b6', text: 'A plain update from the band.', media: { url: 'https://cdn.example/gone.jpg', type: 'image' }, platforms: ['bluesky'], when: past(), status: 'queued', results: {} }]));
+    const c6 = await meta.courier(e6);
+    it = (await e6.WALL.get('studio', 'json'))[0];
+    ok(c6.ok && it.results.bluesky?.skipped && !it.results.bluesky.tries && /image missing \(404\)/.test(it.results.bluesky.error), `A 404 Bluesky image counted as a try (${c6.summary}: ${JSON.stringify(it.results)})`);
+
+    // ---- A4: every Connection doctor run stores its report (first shift: every bot due, the budget full) ----
+    const e7 = env(); Object.assign(e7, { BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', COMPOSIO_API_KEY: 'ak_broken' });
+    const realF7 = globalThis.fetch; globalThis.fetch = async (u, o) => (String(u).startsWith('https://backend.composio.dev') ? Response.json({ error: { message: 'invalid key' } }, { status: 401 }) : realF7(u, o));
+    let out7; try { out7 = await runBots(e7, 'https://x', {}); } finally { globalThis.fetch = realF7; }
+    const conn7 = await e7.WALL.get('connections', 'json');
+    ok(out7.results.connector?.date && out7.spent <= BUDGET && conn7?.date && conn7.report?.bluesky?.ok && conn7.report.composio?.ok === false, `A Connection doctor run did not store its report (${out7.results.connector?.summary}; ${JSON.stringify(conn7)})`);
+    const e7b = env(); await runBots(e7b, 'https://x', {});
+    ok((await e7b.WALL.get('connections', 'json'))?.date, 'The Connection doctor stores nothing when no account is connected (the Studio then shows no health at all)');
+
+    // ---- A5: Metricool read-back (Composio Connect / MCP, mocked) ----
+    const e8 = env(); e8.COMPOSIO_API_KEY = 'ck_test';
+    const cz = await import(path.join(root, 'worker/composio.js'));
+    const sent = await cz.publishVia(e8, 'tiktok', { text: 'The riff, in motion.\n#bleedingdebts316', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/band-1.mp4', type: 'video' }, captions: {} });
+    ok(sent.metricool?.id === 'MCX1' && sent.metricool.network === 'tiktok', `The Metricool post id is not kept (${JSON.stringify(sent)})`);
+    const longAgo = new Date(Date.now() - 2 * 36e5).toISOString();
+    const mcItem = (id, net) => ({ id, by: 'studio', text: 'The riff, in motion.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/band-1.mp4', type: 'video' }, platforms: [net], when: longAgo, status: 'published', results: { [net]: { ok: true, id: `MC-${id}`, via: 'metricool', at: longAgo, metricool: { id: `MC-${id}`, network: net, at: longAgo, status: 'scheduled' } } } });
+    await e8.WALL.put('studio', JSON.stringify([mcItem('m1', 'tiktok'), mcItem('m2', 'youtube'), mcItem('m3', 'tiktok')]));
+    mcRows = [{ id: 'MC-m1', providers: [{ network: 'tiktok', status: 'ERROR', detailedStatus: 'Video too short for TikTok' }] }, { id: 'MC-m2', providers: [{ network: 'youtube', status: 'PUBLISHED', publicUrl: 'https://youtube.com/shorts/abc' }] }];
+    calls.length = 0;
+    const c8 = await meta.courier(e8);
+    const l8 = await e8.WALL.get('studio', 'json');
+    const reads = calls.filter((c) => c.body && /METRICOOL_MCP_GET_SCHEDULED_POSTS/.test(c.body)).length;
+    ok(reads === 1 && l8[0].results.tiktok?.ok === false && /Video too short/.test(l8[0].results.tiktok.error) && l8[0].results.tiktok.metricool?.final && l8[1].results.youtube?.ok && l8[1].results.youtube.metricool?.status === 'published' && l8[2].results.tiktok?.ok && !l8[2].results.tiktok.metricool?.final, `Metricool results are not read back with one call (${reads} reads; ${JSON.stringify(l8.map((x) => x.results))})`);
+    ok(c8.ok === false && /Metricool could not publish/.test(c8.summary), `The Courier summary does not name the Metricool failure (${c8.summary})`);
+    calls.length = 0; await meta.courier(e8);
+    ok(calls.filter((c) => c.body && /METRICOOL_MCP_GET_SCHEDULED_POSTS/.test(c.body)).length === 1 && (await e8.WALL.get('studio', 'json'))[0].results.tiktok.ok === false, 'Final Metricool results are read again, or a failure is re-sent');
   } finally { globalThis.fetch = realFetch; }
 });
 
