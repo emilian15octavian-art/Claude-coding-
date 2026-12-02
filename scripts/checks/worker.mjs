@@ -853,6 +853,11 @@ await t('studio', async () => {
         ok(rp.join() === 'bot-courier,held,platform-facebook', `The Growth bot misses or invents a repeat problem (${rp})`);
         ok(!repeats([day('2026-11-25', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls a 2-day problem a repeat');
         ok(!repeats([day('2026-11-22', ['courier']), day('2026-11-24', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls 3 records with gaps "3 days in a row"');
+        // D4: auth waits (an account waiting for a reconnect) are an alert, no longer ignored
+        const aw = dayStats({}, {}, [{ status: 'queued', when: '2026-11-26T16:30:00Z', results: { threads: { ok: false, auth: true, error: 'token expired (auth)', at: '2026-11-26T16:37:00Z' }, tiktok: { ok: false, skipped: true, auth: true, error: 'not connected (auth)', at: '2026-11-26T15:00:00Z' }, bluesky: { ok: true, at: '2026-11-26T16:37:00Z' } } }], gNow);
+        ok(aw.authWaits.threads === 1 && aw.authWaits.tiktok === 1 && !aw.authWaits.bluesky && !aw.platformFails.threads, `Growth ignores auth waits (${JSON.stringify(aw)})`);
+        const awDay = (d) => ({ date: d, failing: [], posts: { held: 0 }, platformFails: {}, authWaits: { threads: 3 } });
+        ok(repeats([awDay('2026-11-24'), awDay('2026-11-25'), awDay('2026-11-26')]).some((r) => r.key === 'auth-threads' && /reconnect/.test(r.text)), 'Growth does not raise an alert when an account waits on auth for 3 days in a row');
         const eg = env();
         await eg.WALL.put('growth', JSON.stringify([day('2026-11-24', ['courier']), day('2026-11-25', ['courier'])]));
         await eg.WALL.put('bots', JSON.stringify({ results: { courier: { ok: false, date: '2026-11-26T16:37:00Z' } } }));
@@ -1477,6 +1482,40 @@ await t('courier: stale records and per-account failure', async () => {
     // d) bluesky exhausts too: now, and only now, the item is failed
     st = await run([post('d1', { results: { threads: { ...exhausted }, bluesky: { ...exhausted, tries: 2 } } })]);
     ok(st.d1.results.bluesky?.tries === 3 && st.d1.status === 'failed', `An item is not failed once every remaining platform used its tries (${st.d1.status}: ${JSON.stringify(st.d1.results)})`);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- D4: newly connected accounts are added to queued items of EVERY author, with a per-item opt-out (2 Dec 2026) ----------
+// Live case: 33 marketing-series videos never targeted TikTok/YouTube (only Promoter posts picked up new accounts).
+await t('courier: targets for all authors', async () => {
+  const e = env(); e.COMPOSIO_API_KEY = 'cmp-test';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (!u.includes('backend.composio.dev')) return realFetch(u, o);
+    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'metricool_mcp'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+    const slug = u.split('/tools/execute/')[1];
+    return Response.json(slug === 'METRICOOL_MCP_GET_BRAND_SETTINGS' ? { successful: true, data: { data: [{ id: 8106502, label: 'Bleeding debts 316', timezone: 'Europe/Bucharest', networksData: { tiktokData: 'band', youtubeData: 'UCA4' } }] } } : { successful: false, error: 'unused' });
+  };
+  try {
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const soon = new Date(Date.now() + 5 * 36e5).toISOString(); // not due: only the targeting step runs
+    const mk = (id, by, media, extra = {}) => ({ id, by, text: `Targeting test ${id} about the band`, platforms: ['instagram'], when: soon, status: 'queued', results: {}, media, ...extra });
+    const video = { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/a.mp4', type: 'video' }, photo = { url: 'https://claude-coding.bleedingdebts316.workers.dev/posts/a.jpg', type: 'image' };
+    await e.WALL.put('studio', JSON.stringify([
+      mk('series-video', 'marketing-series', video),
+      mk('series-photo', 'marketing-series', photo),
+      mk('opted-out', 'marketing-series', video, { noAuto: ['tiktok'] }),
+      mk('promo-video', 'promoter', video),
+      mk('band-video', undefined, video),
+    ]));
+    await courier(e);
+    const st = Object.fromEntries((await e.WALL.get('studio', 'json')).map((x) => [x.id, x.platforms]));
+    ok(['tiktok', 'youtube'].every((p) => st['series-video'].includes(p)), `A marketing-series video did not get TikTok/YouTube (${st['series-video']})`);
+    ok(st['series-photo'].includes('tiktok') && !st['series-photo'].includes('youtube'), `A photo post got YouTube (needs video) or missed TikTok (${st['series-photo']})`);
+    ok(!st['opted-out'].includes('tiktok') && st['opted-out'].includes('youtube'), `An opted-out platform (noAuto) was added, or the other one missed (${st['opted-out']})`);
+    ok(['tiktok', 'youtube'].every((p) => st['promo-video'].includes(p)), `Promoter posts lost the new accounts (${st['promo-video']})`);
+    ok(st['band-video'].join() === 'instagram', `A post the band composed by hand got platforms they did not tick (${st['band-video']})`);
   } finally { globalThis.fetch = realFetch; }
 });
 

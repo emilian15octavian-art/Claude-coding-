@@ -334,7 +334,14 @@ export const courier = async (env) => {
   if (rf?.renewed || rf?.ok === false) m.spend(1); // a "skipped (fresh)" renewal made no request
   if (cz.composioOn(env)) m.spend(1); // the Composio connection list (cached 6 h)
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
-  for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
+  // 🎯 targets for ALL authors (2 Dec 2026: 33 marketing-series videos never targeted TikTok/YouTube, only Promoter posts got new accounts):
+  // a queued item picks up every connected account its media fits (crossPlan's skip rules), unless the item opts out with
+  // noAuto: ['tiktok', ...]. A platform the item already carries (or already has a result for) is left alone.
+  for (const x of list) {
+    if (x.status !== 'queued' || !x.by || x.by === 'band') continue; // an item the band composed by hand keeps the platforms they ticked
+    const optOut = new Set(Array.isArray(x.noAuto) ? x.noAuto : []);
+    for (const p of allowed) if (!x.platforms.includes(p) && !optOut.has(p) && !x.results?.[p] && (x.by === 'promoter' || !crossPlan(x, p).skip)) x.platforms.push(p); // (Promoter items keep the old rule: a non-fitting platform is recorded as skipped at publish time)
+  }
   // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
   // items can never both go out (the first one published becomes history for the second).
   let igRecent = [];
