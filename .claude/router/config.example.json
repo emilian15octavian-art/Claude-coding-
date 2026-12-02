@@ -1,0 +1,15 @@
+{
+  "_note": "Copy to ~/.claude-code-router/config.json on the band's PC. Keys come from env vars only (never commit real keys). Order = failover order on 429/529/quota.",
+  "Providers": [
+    { "name": "openrouter", "api_base_url": "https://openrouter.ai/api/v1/chat/completions", "api_key": "$OPENROUTER_API_KEY", "models": ["deepseek/deepseek-chat-v3-0324:free", "google/gemini-2.0-flash-exp:free"] },
+    { "name": "gemini", "api_base_url": "https://generativelanguage.googleapis.com/v1beta/models/", "api_key": "$GEMINI_API_KEY", "models": ["gemini-2.5-flash", "gemini-2.5-pro"] },
+    { "name": "ollama", "api_base_url": "http://localhost:11434/v1/chat/completions", "api_key": "ollama", "models": ["qwen2.5-coder:7b"] }
+  ],
+  "Router": {
+    "default": "openrouter,deepseek/deepseek-chat-v3-0324:free",
+    "background": "gemini,gemini-2.5-flash",
+    "think": "gemini,gemini-2.5-pro",
+    "longContext": "gemini,gemini-2.5-pro",
+    "fallback": "ollama,qwen2.5-coder:7b"
+  }
+}
