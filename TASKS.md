@@ -18,7 +18,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
 ## P1 — admin hive
-- [~] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
+- [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
 - [~] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — agent worktree — verify: `npm run check:play && npm run check:html`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
