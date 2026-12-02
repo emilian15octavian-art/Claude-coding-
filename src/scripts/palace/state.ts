@@ -1,0 +1,52 @@
+// The Palace: progress store. localStorage keeps progress across visits, sessionStorage remembers the intro.
+// Storage can be blocked (private mode, strict settings): the game then keeps its state in memory only.
+import { freshState, introKey, storageKey, zones, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+
+const zoneIds = new Set(zones.map((z) => z.id));
+const read = (store: Storage | undefined, key: string): string | null => {
+  try { return store ? store.getItem(key) : null; } catch { return null; }
+};
+const write = (store: Storage | undefined, key: string, value: string | null): boolean => {
+  try {
+    if (!store) return false;
+    if (value === null) store.removeItem(key); else store.setItem(key, value);
+    return true;
+  } catch { return false; }
+};
+const local = (): Storage | undefined => { try { return window.localStorage; } catch { return undefined; } };
+const session = (): Storage | undefined => { try { return window.sessionStorage; } catch { return undefined; } };
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+/** Load saved progress, keeping only well-formed fields (an edited or old save never breaks the game). */
+export const load = (fxDefault: boolean): PalaceState => {
+  const base = freshState(fxDefault);
+  const raw = read(local(), storageKey);
+  if (!raw) return base;
+  let saved: Record<string, unknown>;
+  try { saved = JSON.parse(raw) as Record<string, unknown>; } catch { return base; }
+  if (!saved || typeof saved !== 'object' || saved.v !== 1) return base;
+  const zone = typeof saved.zone === 'string' && zoneIds.has(saved.zone as ZoneId) ? (saved.zone as ZoneId) : base.zone;
+  const open = strings(saved.open).filter((z): z is ZoneId => zoneIds.has(z as ZoneId));
+  return {
+    ...base,
+    zone: zone === 'gate' ? 'yard' : zone,
+    open: [...new Set<ZoneId>([...base.open, ...open])],
+    found: strings(saved.found),
+    clues: strings(saved.clues).filter((c): c is PalaceState['clues'][number] => /^c[1-4]$/.test(c)),
+    relics: strings(saved.relics),
+    items: strings(saved.items),
+    solved: strings(saved.solved),
+    visited: strings(saved.visited).length ? strings(saved.visited) : base.visited,
+    node: typeof saved.node === 'string' ? saved.node : base.node,
+    deadEnds: typeof saved.deadEnds === 'number' ? saved.deadEnds : 0,
+    fx: typeof saved.fx === 'boolean' ? saved.fx : fxDefault,
+    text: saved.text === true,
+    ambience: saved.ambience !== false,
+  };
+};
+
+export const save = (s: PalaceState): void => { write(local(), storageKey, JSON.stringify(s)); };
+export const introSeen = (): boolean => read(session(), introKey) === '1';
+export const markIntroSeen = (): void => { write(session(), introKey, '1'); };
+/** Reset: forget progress and the intro memory. */
+export const clearAll = (): void => { write(local(), storageKey, null); write(session(), introKey, null); };
