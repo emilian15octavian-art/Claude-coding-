@@ -20,7 +20,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
-- [~] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — agent worktree — verify: `npm run check:play && npm run check:html`
+- [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
 - [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
 - [ ] **A0** Audit rows for already-shipped transformers.js, ffmpeg.wasm, mediabunny — files: `SECURITY_AUDIT.md` — verify: `npm run check:security`
