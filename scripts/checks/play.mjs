@@ -187,6 +187,41 @@ try {
     ok(first >= 0 && second >= 0 && first !== second, `The home hero photos do not change with ${label} on (${first} → ${second})`);
     await ctx.close();
   }
+  // page-change animations (View Transitions API): quick taps skip them ("Transition was skipped") and a page without
+  // the opt-in aborts them ("Transition was aborted because of invalid state"); heal.js must turn both into nothing,
+  // never an uncaught error or a Medic report, with and without "reduce motion"
+  for (const [label, opts] of [['phone', {}], ['phone, reduce motion', { reducedMotion: 'reduce' }]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, ...opts }); const vp = await ctx.newPage();
+    const bad = []; const healed = [];
+    vp.on('pageerror', (e) => bad.push(`pageerror: ${e.message}`));
+    vp.on('console', (m) => { if (m.type() === 'error' && /uncaught|transition/i.test(m.text())) bad.push(`console: ${m.text()}`); });
+    await vp.addInitScript(() => addEventListener('unhandledrejection', (e) => setTimeout(() => { if (!e.defaultPrevented) (window.__rej ??= []).push(String(e.reason?.message || e.reason)); })));
+    await vp.route('**/api/heal', (q) => { healed.push(q.request().postData() || ''); return q.fulfill({ json: { ok: true } }); });
+    await vp.route('**/api/games**', (q) => q.fulfill({ json: { week: [], all: [] } }));
+    // /play/ opts in to page-to-page animations (like an older cached copy did), the next page does not
+    await vp.route('**/play/', async (q) => { const res = await q.fetch(); return q.fulfill({ response: res, body: (await res.text()).replace('</head>', '<style>@view-transition { navigation: auto; }</style></head>') }); });
+    await vp.goto('http://localhost:4440/play/', { waitUntil: 'networkidle' });
+    const inPage = await vp.evaluate(async () => {
+      if (!document.startViewTransition) return { supported: false };
+      const vts = []; for (let i = 0; i < 5; i++) vts.push(document.startViewTransition(() => { document.body.dataset.vt = String(i); }));
+      await new Promise((res) => setTimeout(res, 600));
+      return { supported: true, last: document.body.dataset.vt, skipped: vts.length };
+    });
+    ok(!inPage.supported || inPage.last === '4', `View transitions (${label}): the page content is not updated (${JSON.stringify(inPage)})`);
+    for (let i = 0; i < 3; i++) { // rapid navigation back and forth while animations start
+      await vp.evaluate(() => { document.startViewTransition?.(() => {}); location.href = '/en/'; }).catch(() => {});
+      await vp.waitForTimeout(120);
+      await vp.goto('http://localhost:4440/play/', { waitUntil: 'commit' }).catch(() => {});
+      await vp.waitForTimeout(120);
+    }
+    await vp.goto('http://localhost:4440/play/', { waitUntil: 'networkidle' });
+    await vp.evaluate(() => { for (let i = 0; i < 3; i++) document.startViewTransition?.(() => {}); });
+    await vp.waitForTimeout(600);
+    const rej = await vp.evaluate(() => window.__rej ?? []);
+    ok(!bad.length && !rej.length, `View transitions (${label}): uncaught errors on /play/: ${[...bad, ...rej].slice(0, 3).join(' | ')}`);
+    ok(!healed.some((h) => /transition/i.test(h)), `View transitions (${label}): a skipped animation is reported to the Medic as a script error`);
+    await ctx.close();
+  }
   r.note('Worker rules and all eight games tested at 380px and 1280px.');
 } finally { await b.close(); server.close(); }
 r.finish();
