@@ -1583,7 +1583,7 @@ const connector = async (env) => {
   const { threadsConnected, threadsInfo, refreshThreadsLogged, threadsExpiry } = await import('./threads.js');
   const { xConnected, xInfo } = await import('./x.js');
   const ch = await import('./channels.js');
-  const report = {};
+  const report = {}; let crash = null;
   // The report is ALWAYS stored (KV "connections": Support desk cards, the Studio's Reconnect button, canComment), even
   // when a check or the Composio lookup crashes midway: whatever was found so far is kept, with the crash named.
   try {
@@ -1613,8 +1613,8 @@ const connector = async (env) => {
     if (!fn) continue;
     try { const v = await fn(); report[p] = { ok: true, ...(typeof v === 'string' ? { who: v } : v), ...(v?.reconnect ? { fix: FIXES[p] } : {}) }; } catch (e) { report[p] = { ok: false, error: String(e?.message || e).slice(0, 160), fix: FIXES[p] }; }
   }
-  } catch (e) { report.doctor = { ok: false, error: `The Connection doctor stopped early: ${String(e?.message || e).slice(0, 120)}` }; }
-  finally { await env.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report })); }
+  } catch (e) { crash = `The connection check crashed midway: ${String(e?.message || e).slice(0, 120)}`; } // not an account: never a "Reconnect" card
+  finally { await env.WALL.put('connections', JSON.stringify({ date: new Date().toISOString(), report, ...(crash ? { crash } : {}) })); }
   // Posts at risk: queued items in the next 48 h (or waiting) that use a broken platform (instagram rides on facebook's key)
   const studio = (await env.WALL.get('studio', 'json')) ?? [];
   const soon = studio.filter((x) => x.status === 'queued' && Date.parse(x.when) < Date.now() + 48 * 36e5);
@@ -1627,7 +1627,7 @@ const connector = async (env) => {
   // both are reported: posts at risk first, then keys about to expire
   if (atRisk.length) return { ok: false, summary: `⚠️ Posts at risk. ${atRisk.map((p) => report[p]?.fix || FIXES[p]).join(' · ')} (Waiting posts are kept and go out after the fix, up to a day late.)${soonNote ? ` ${soonNote}` : ''}`, report };
   if (expiring.length) return { ok: false, summary: soonNote, report };
-  return { ok: true, summary: `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
+  return { ok: !crash, summary: (crash ? `⚠️ ${crash} · ` : '') + `${okList.length ? `✅ ${okList.join(', ')}` : 'No accounts connected'}${broken.length ? ` · ⚪ ${broken.join(', ')} broken (no post at risk yet)` : ''}`, report };
 };
 
 // 🛟 Support desk (every shift, no outside requests): gathers every situation where the band would otherwise have to
@@ -1680,7 +1680,10 @@ const supportDesk = async (env, results) => {
   const add = (level, title, steps, link) => cards.push({ level, title, steps, ...(link ? { link } : {}) });
   const now = Date.now();
   // 1) Accounts (from the Connection doctor)
-  const conn = (await env.WALL.get('connections', 'json'))?.report ?? {};
+  const connAll = (await env.WALL.get('connections', 'json')) ?? {};
+  const conn = connAll.report ?? {};
+  // a crashed connection check is a hive problem, not a disconnected account: its own card, no "Reconnect"
+  if (connAll.crash) add('soon', 'Connection check crashed', [connAll.crash, 'The accounts it did check are listed; tell Claude "fix what support found" if it repeats.']);
   for (const [p, r] of Object.entries(conn)) if (!r.ok) add('now', `${p} is disconnected`, [FIXES[p] || 'Reconnect the account', `Error: ${r.error}`], 'admin:keys-box');
   else if (r.reconnect) add('now', `${p} key expires in ${r.daysLeft} day(s): reconnect`, [FIXES[p] || 'Reconnect the account', `Expires: ${String(r.expires).slice(0, 10)}`], 'admin:keys-box');
   // a Threads renewal that failed (it used to be swallowed): the old key keeps working until it expires

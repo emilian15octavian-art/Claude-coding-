@@ -153,7 +153,7 @@ export const publishInstagram = async (env, item, opts = {}) => {
 export const FIRST_COMMENT_NEEDS = 'First comment needs the comments permission (reconnect after approval)';
 // Worst-case BASE requests of one platform post (no optional extras): the Courier checks it against its meter before
 // starting a platform, and a whole second item only starts when all of its platforms fit.
-export const platformCost = (item, p, route = 'direct') => {
+export const platformCost = (item, p, route = 'direct', env = {}) => {
   const plan = crossPlan(item, p);
   if (plan.skip) return 0;
   if (p === 'instagram') {
@@ -162,7 +162,7 @@ export const platformCost = (item, p, route = 'direct') => {
     return (n >= 2 ? n : 0) + 1 + (isVideo(item.media) ? IG_POLLS : 0) + 1;
   }
   if (p === 'threads' && route === 'direct') return 2 + (plan.video ? 4 : plan.images.length ? 2 : 0); // create + status checks + publish
-  if (p === 'bluesky') return 2 + (plan.images.length ? 1 : 0) + (plan.images.some((im) => !/^https:\/\/claude-coding\.bleedingdebts316\.workers\.dev\//.test(im.url)) ? 1 : 0);
+  if (p === 'bluesky') return 2 + (plan.images.length ? 1 : 0) + (plan.images.some((im) => !ownUrl(env, im.url)) ? 1 : 0);
   return 1;
 };
 
@@ -413,22 +413,22 @@ export const courier = async (env) => {
   const { b: barrier, rel } = await barrierState(env);
   // the Page/Instagram lookup + key check (cached 1 h): a key that can read but not post sends Facebook/Instagram
   // through Composio when Composio has them, and never makes a direct publish request (see assertCanPost)
-  let metaCanPost;
+  let metaKey; // the cached key check: who may post where (per platform)
   const metaDue = due.some((x) => x.platforms.some((p) => ['facebook', 'instagram'].includes(p) && !x.results?.[p]?.ok && !x.results?.[p]?.skipped));
   if (env.META_PAGE_TOKEN) m.spend(2);
-  if (env.META_PAGE_TOKEN && metaDue) { try { metaCanPost = (await metaInfo(env))?.canPost; } catch { /* a broken key: the publish call says why */ } }
+  if (env.META_PAGE_TOKEN && metaDue) { try { metaKey = await metaInfo(env); } catch { /* a broken key: the publish call says why */ } }
   // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when its optional features
   // (alt text, cover, collaborators, first comment) still fit this run's meter; otherwise through Composio.
   const routeOf = (item, p, rest = 0) => {
     if (p !== 'instagram') return viaComposio.has(p) ? 'composio' : 'direct';
     if (!env.META_PAGE_TOKEN) return viaComposio.has(p) ? 'composio' : 'direct';
     if (item.ig?.trial || !viaComposio.has(p)) return 'direct';
-    if (metaCanPost === false) return 'composio'; // the direct key cannot post: the features are named as dropped
+    if (canPostOn(metaKey, p) === false) return 'composio'; // the direct key cannot post on Instagram: the features are named as dropped
     if (!directOnly(item).length) return 'composio';
-    return m.used + platformCost(item, p, 'direct') + rest <= m.limit ? 'direct' : 'composio';
+    return m.used + platformCost(item, p, 'direct', env) + rest <= m.limit ? 'direct' : 'composio';
   };
   const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !barrier[p]);
-  const itemCost = (item) => pending(item).reduce((sum, p) => sum + platformCost(item, p, routeOf(item, p)), 0);
+  const itemCost = (item) => pending(item).reduce((sum, p) => sum + platformCost(item, p, routeOf(item, p), env), 0);
   for (const [k, item] of due.entries()) {
     item.results ??= {};
     let holdNow = null;
@@ -445,9 +445,9 @@ export const courier = async (env) => {
     }
     // Preflight: a video/photo post needs its media really reachable, or we wait instead of half-posting.
     // our own files (reels, text cards, slides, comics) must really exist before anything is posted
-    const own = [item.media?.url, ...(item.media?.urls ?? [])].filter((u) => /^https:\/\/claude-coding\.bleedingdebts316\.workers\.dev\/(reels|posts|slides|comics)\//.test(String(u || '')));
+    const own = [item.media?.url, ...(item.media?.urls ?? [])].filter((u) => ownUrl(env, String(u || '')) && /^\/(reels|posts|slides|comics)\//.test(new URL(String(u), `https://${SITE_HOST}`).pathname));
     let missing = null;
-    for (const u of own) { try { const r0 = await env.ASSETS.fetch(new Request(u, { method: 'HEAD' })); if (!r0.ok) { missing = u; break; } } catch { /* assets not reachable here: the platform will tell */ } }
+    for (const u of own) { try { const r0 = await env.ASSETS.fetch(new Request(new URL(new URL(u, `https://${SITE_HOST}`).pathname, `https://${SITE_HOST}`).toString(), { method: 'HEAD' })); if (!r0.ok) { missing = u; break; } } catch { /* assets not reachable here: the platform will tell */ } }
     if (missing) { item.status = 'held'; item.held = { issues: [`media missing on the site: ${missing.split('/').pop()}`], at: new Date().toISOString() }; continue; }
     // 🖼️ the reel's poster photo (Bluesky shows it in place of the video, Instagram uses it as the reel cover): checked
     // too (27 Nov 2026: a poster 404 failed Bluesky). Missing → HELD with the reason; once the band approves, the post
@@ -481,9 +481,9 @@ export const courier = async (env) => {
       const noKey = !viaComposio.has(p) && ((p === 'threads' && !threadsConnected(env)) || (p === 'x' && !xConnected(env)));
       if (noKey) { item.results[p] = { ok: false, skipped: true, auth: true, error: p === 'x' ? 'X is not connected (auth): no X keys saved yet, nothing was sent' : 'Threads is not connected (auth): no Threads key saved, nothing was sent', at: new Date().toISOString() }; continue; }
       // the rest of this item's platforms after this one (so Instagram's optional extras never push them out)
-      const later = item.platforms.slice(item.platforms.indexOf(p) + 1).filter((q) => pending(item).includes(q)).reduce((sum, q) => sum + platformCost(item, q, routeOf(item, q)), 0);
+      const later = item.platforms.slice(item.platforms.indexOf(p) + 1).filter((q) => pending(item).includes(q)).reduce((sum, q) => sum + platformCost(item, q, routeOf(item, q), env), 0);
       const route = routeOf(item, p, later);
-      const cost = platformCost(item, p, route);
+      const cost = platformCost(item, p, route, env);
       if (m.used > 0 && m.used + cost > m.limit) { item.results[p] = { ...(item.results[p] ?? {}), ok: false, deferred: true, error: 'waiting for the next wake-up (request budget of this one used up)', at: new Date().toISOString() }; deferredN++; continue; }
       if (route === 'composio') m.spend(cost);
       m.reserve = later; // optional extras (multi-photo, first comment, story, extra Pages) never eat the later platforms' share
@@ -516,10 +516,10 @@ export const courier = async (env) => {
               // direct route made are kept; only the ones it could not carry are named.
               if (!viaComposio.has(p) || !AUTH_ERROR.test(String(e?.message || e))) throw e;
               const carried = !!item.igContainer;
-              m.spend(platformCost(item, p, 'composio'));
+              m.spend(platformCost(item, p, 'composio', env));
               r = { ...(await cz.publishVia(env, p, item)), dropped: need.filter((f) => !carried || ['first comment', 'story'].includes(f)).map((f) => `${f} (direct Instagram key broken: posted through Composio)`) };
             }
-          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (metaCanPost === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
+          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (canPostOn(metaKey, p) === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
         } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
         else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? (m.spend(), await ch.publishTelegram(env, item)) : p === 'discord' ? (m.spend(), await ch.publishDiscord(env, item)) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
         if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post
@@ -595,18 +595,20 @@ export const upgradeMeta = async (env, raw) => {
     if (others.length) notes.push(`also posting to ${others.map((p) => `“${p.name}”`).join(', ')}`);
   } catch { /* it already is a Page key */ }
   const me = await graph('me', { fields: 'id,name,instagram_business_account{username}', access_token: token });
-  let expires = 'unknown';
+  let expires = 'unknown', canVideo;
   if (env.META_APP_ID && env.META_APP_SECRET) {
     try {
       const d = (await graph('debug_token', { input_token: token, access_token: `${env.META_APP_ID}|${env.META_APP_SECRET}` })).data;
       expires = d?.expires_at === 0 ? 'never' : d?.expires_at ? new Date(d.expires_at * 1000).toISOString() : 'unknown';
       // Safety: a key without the posting permissions looks "connected" but cannot publish. Refuse it, say what to tick.
-      const missing = META_SCOPES.split(',').filter((p) => !(d?.scopes ?? []).includes(p));
+      // publish_video is asked for but never a reason to refuse: without it only Facebook videos wait (photos/text go)
+      const missing = META_SCOPES.split(',').filter((p) => p !== 'publish_video' && !(d?.scopes ?? []).includes(p));
+      if (d?.scopes) { canVideo = d.scopes.includes('publish_video'); if (!canVideo) notes.push('⚠️ Facebook videos will wait until the key has publish_video (photos and text posts go out)'); }
       if (d?.scopes && missing.length) throw Object.assign(new Error(`This key is missing permissions: ${missing.join(', ')}. In Graph API Explorer add them under Permissions, then Generate Access Token again.`), { missing });
     } catch (e) { if (e.missing) throw e; }
   }
   if (!me.instagram_business_account) throw new Error('This key cannot see Instagram. In Graph API Explorer add instagram_basic and instagram_content_publish, tick the Instagram account when Facebook asks, then generate again.');
-  return { token, others, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes };
+  return { token, others, who: `${me.name}${me.instagram_business_account?.username ? ` + Instagram @${me.instagram_business_account.username}` : ' (⚠️ no Instagram linked)'}`, expires, notes, ...(canVideo !== undefined ? { canVideo } : {}) };
 };
 
 

@@ -76,16 +76,18 @@ export const publishBluesky = async (env, item, opts = {}) => {
   // the reel's poster photo for video posts (Bluesky's video service needs its own upload service and job polling)
   const { crossPlan } = await import('./igfeatures.js');
   const plan = crossPlan(item, 'bluesky'), m = opts.meter;
-  const images = [];
+  const images = [], dropped = [];
   for (const [k, im] of plan.images.entries()) {
     const outside = !isOwnHost(env, new URL(im.url, `https://${SITE}`).hostname); // an outside photo costs one more request
     if (k > 0 && m && !m.take(outside ? 2 : 1)) break; // extra slides only while they fit
     if (k === 0) m?.spend(outside ? 2 : 1);
-    const { bytes, type } = await loadImage(env, im.url);
+    let loaded;
+    try { loaded = await loadImage(env, im.url); } catch (e) { if (k > 0 && e.missingImage) { dropped.push(`slide ${k + 1} (image missing)`); continue; } throw e; } // a missing extra slide is dropped; a missing first image skips Bluesky
+    const { bytes, type } = loaded;
     const up = await xrpc('com.atproto.repo.uploadBlob', null, s.accessJwt, { bytes, type });
     images.push({ image: up.blob, alt: String(im.alt || item.alt || 'Bleeding Debts 316').slice(0, 1000) });
   }
   if (images.length) record.embed = { $type: 'app.bsky.embed.images', images };
   const res = await xrpc('com.atproto.repo.createRecord', { repo: s.did, collection: 'app.bsky.feed.post', record }, s.accessJwt);
-  return { id: res.uri };
+  return { id: res.uri, ...(dropped.length ? { dropped } : {}) };
 };
