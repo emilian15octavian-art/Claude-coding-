@@ -109,6 +109,7 @@ def audio_env(song, start, secs):
     x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
     spf = SR // FPS; n = int(secs * FPS)
     e = np.array([np.sqrt(np.mean(x[i * spf:(i + 1) * spf] ** 2) + 1e-9) for i in range(n)])
+    e = np.nan_to_num(e)  # a clip shorter than the Reel leaves empty windows at the end
     e = (e - e.min()) / (e.max() - e.min() + 1e-9)
     onset = np.clip(np.diff(np.r_[e[0], e]) * 4, 0, 1)
     return e, onset
@@ -118,7 +119,18 @@ def main(spec_path, out):
     spec = json.load(open(spec_path))
     cards = spec['cards']; secs = sum(c['sec'] for c in cards); n = int(secs * FPS)
     env, onset = audio_env(spec['song'], spec['start'], secs)
-    photos = [prep_photo(p) for p in spec['photos']]
+    photos = [prep_photo(p) for p in spec.get('photos', [])]
+    foot = None
+    if spec.get('footage'):  # performance layout: the band's own footage (lip-synced to the same audio), text above
+        cap = cv2.VideoCapture(spec['footage']); cap.set(cv2.CAP_PROP_POS_MSEC, spec['start'] * 1000); foot = []
+        y0f, y1f = int(H * 0.275), int(H * 0.725)
+        lut = np.array([min(255, int(((i / 255) ** 0.5) * 255 * 1.18)) for i in range(256)], np.uint8)  # lift the dark footage
+        for _ in range(int(secs * FPS) + 2):
+            ok, fr = cap.read()
+            if not ok: break
+            fr = cv2.resize(fr, (W, H))[y0f:y1f]
+            foot.append(cv2.LUT(fr, lut))
+        cap.release()
     # card timeline
     bounds, t0 = [], 0.0
     for c in cards: bounds.append((t0, t0 + c['sec'])); t0 += c['sec']
@@ -132,6 +144,25 @@ def main(spec_path, out):
         t = i / FPS
         ci = next(k for k, (a, b) in enumerate(bounds) if t < b or k == len(bounds) - 1)
         c = cards[ci]; a, b = bounds[ci]; lt = t - a; prog = lt / (b - a)
+        if foot is not None:
+            fr = foot[min(i, len(foot) - 1)]; bh0 = fr.shape[0]
+            zf = 1.0 + 0.06 * env[i] + (0.12 * max(0.0, 1 - lt / 0.5) if c['kind'] == 'hook' else 0.04 * max(0.0, 1 - lt / 0.18))
+            fw, fh = int(W / zf), int(bh0 / zf)
+            crop = fr[(bh0 - fh) // 2:(bh0 - fh) // 2 + fh, (W - fw) // 2:(W - fw) // 2 + fw]
+            frame = np.zeros((H, W, 3), np.uint8); top = int(H * 0.30)
+            frame[top:top + bh0] = cv2.resize(crop, (W, bh0))
+            if lt < 2 / FPS and ci > 0:
+                frame = cv2.addWeighted(frame, 0.6, np.full_like(frame, 255), 0.4, 0)
+            ty = int(H * 0.205); size = {'hook': 96, 'beat': 82, 'payoff': 88}[c['kind']]
+            if c['kind'] == 'payoff' and c.get('loop') and lt >= c['sec'] - 0.9: txt = c['loop']
+            else: txt = c['text']
+            upto = None if c['kind'] != 'beat' else min(len(tokens(txt)), 1 + int(lt / 0.09))
+            key = ('f', ci, txt, upto)
+            if key not in cache: cache[key] = text_layer(txt, size, ty, F_BLACK, upto, str(c.get('n', '')) if c['kind'] == 'beat' else None)
+            over(frame, cache[key])
+            if 'ftag' not in cache: cache['ftag'] = text_layer('BLEEDING DEBTS 316', 34, int(H * 0.76), F_XB)
+            over(frame, cache['ftag'], 0.8)
+            enc.stdin.write(frame.tobytes()); continue
         bg = photos[ci % len(photos)]
         if c['kind'] == 'hook' and lt >= c['sec'] / 2:                 # second shot inside the hook: a cut in the first 3 s
             bg = photos[-1]; lt_cut = lt - c['sec'] / 2

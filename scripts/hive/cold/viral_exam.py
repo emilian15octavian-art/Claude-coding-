@@ -40,7 +40,7 @@ def ffprobe_dur(p):
 
 
 # ---------- VISUAL ----------
-def exam_visual(video):
+def exam_visual(video, layout='photo'):
     cap = cv2.VideoCapture(video); frames = []
     while True:
         ok, f = cap.read()
@@ -49,15 +49,17 @@ def exam_visual(video):
     cap.release()
     notes, pts = [], 0
     if not frames: return 0, ['video unreadable']
-    f0 = frames[0]; mid = f0[int(480 * 0.2):int(480 * 0.6)]
+    f0 = frames[0]; mid = f0[int(480 * 0.12):int(480 * 0.30)] if layout == 'footage' else f0[int(480 * 0.2):int(480 * 0.6)]
     white = np.mean(np.all(mid > 235, axis=2)); red = np.mean((mid[..., 2] > 170) & (mid[..., 1] < 70) & (mid[..., 0] < 80))
-    if white + red >= 0.012: pts += 5; notes.append(f'hook readable on frame 0 ({(white + red) * 100:.1f}% text pixels) +5')
+    if white + red >= (0.03 if layout == 'footage' else 0.012): pts += 5; notes.append(f'hook readable on frame 0 ({(white + red) * 100:.1f}% text pixels) +5')
     else: notes.append(f'hook NOT clearly readable on frame 0 ({(white + red) * 100:.2f}%) +0')
     g = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY).astype(np.float32) for f in frames]
     # Scene content only: text/bars are masked out (middle band holds the text), frames are blurred, shrunk and
     # normalised, so white flashes and flickering bars don't count as motion or cuts.
     def scene(x):
-        x = x.copy(); x[int(480 * 0.25):int(480 * 0.62)] = np.mean(x); x[int(480 * 0.78):] = np.mean(x)
+        x = x.copy()
+        if layout == 'footage': x[:int(480 * 0.30)] = np.mean(x); x[int(480 * 0.73):] = np.mean(x)
+        else: x[int(480 * 0.25):int(480 * 0.62)] = np.mean(x); x[int(480 * 0.78):] = np.mean(x)
         s = cv2.resize(cv2.GaussianBlur(x, (0, 0), 3), (36, 64)); return (s - s.mean()) / (s.std() + 1e-6)
     sc = [scene(x) for x in g]
     corr = np.array([float(np.mean(sc[i] * sc[i - 1])) for i in range(1, len(sc))])
@@ -71,7 +73,7 @@ def exam_visual(video):
     if per10 >= 3: pts += 6; notes.append(f'{per10:.1f} scene cuts per 10 s +6')
     elif per10 >= 1.5: pts += 3; notes.append(f'{per10:.1f} scene cuts per 10 s +3')
     else: notes.append(f'{per10:.1f} cuts per 10 s +0')
-    luma = float(np.mean([np.mean(x) for x in g[::10]]))
+    luma = float(np.mean([np.mean(x[int(480 * 0.30):int(480 * 0.72)] if layout == 'footage' else x) for x in g[::10]]))
     if luma >= 38: pts += 2; notes.append(f'brightness {luma:.0f} +2')
     else: notes.append(f'too dark ({luma:.0f}) +0')
     bottom = np.mean([np.mean(np.all(f[int(480 * 0.8):] > 235, axis=2)) for f in frames[::10]])
@@ -180,12 +182,13 @@ def examine_post(p, render=True):
         cards = [{'kind': 'hook', 'text': hook, 'sec': p.get('hook_sec', 1.9)}] + \
                 [{'kind': 'beat', 'n': i + 1, 'text': b, 'sec': p.get('beat_sec', 2.1)} for i, b in enumerate(p['beats'])] + \
                 [{'kind': 'payoff', 'text': p['payoff'], 'loop': p['loop'], 'sec': p.get('payoff_sec', 2.6)}]
-        spec = {'song': p['song'], 'start': p['start'], 'photos': p['photos'], 'cards': cards}
+        spec = {'song': p['song'], 'start': p['start'], 'photos': p.get('photos', []), 'cards': cards}
+        if p.get('footage'): spec['footage'] = p['footage']
         sp = os.path.join(HERE, 'out', f"{p['id']}_v{k + 1}.json"); vid = sp[:-5] + '.mp4'
         json.dump(spec, open(sp, 'w'))
         if render or not os.path.exists(vid):
             subprocess.run(['python3', os.path.join(HERE, 'make-reel3.py'), sp, vid], check=True, capture_output=True)
-        scores = {'visual': exam_visual(vid), 'audio': exam_audio(vid), 'text': exam_text(hook),
+        scores = {'visual': exam_visual(vid, 'footage' if p.get('footage') else 'photo'), 'audio': exam_audio(vid), 'text': exam_text(hook),
                   'captions': exam_captions(cards, hook), 'description': exam_description(p['caption'], hook)}
         total, ok = verdict(scores)
         results.append({'variant': k + 1, 'hook': hook, 'video': vid, 'total': total, 'pass': ok,
