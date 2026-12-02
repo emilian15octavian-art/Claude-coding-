@@ -5,6 +5,8 @@
   const $ = (id) => document.getElementById(id);
   let key = '';
   try { key = localStorage.getItem('bd316-admin') || ''; } catch { key = ''; }
+  // the key that is logged in right now, for the other admin tools (Lab AI helper); kept in memory only, never in storage
+  Object.defineProperty(window, 'bd316AdminKey', { get: () => key, configurable: true });
   const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, ...(opts.headers || {}) } });
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const MAX_VIDEO = 24 * 1024 * 1024;

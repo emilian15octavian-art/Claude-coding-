@@ -275,7 +275,7 @@
   // Free AI helper (the admin's existing /api/fans/admin/ai-ask, Cloudflare Workers AI): only the typed words are
   // sent, never the photo. The AI rewrites them into the parser's own words, and the parser applies those, so the
   // AI cannot set anything the sliders cannot.
-  const adminKey = () => { try { return localStorage.getItem('bd316-admin') || $('key')?.value.trim() || ''; } catch { return $('key')?.value.trim() || ''; } };
+  const adminKey = () => { if (window.bd316AdminKey) return window.bd316AdminKey; try { return localStorage.getItem('bd316-admin') || $('key')?.value.trim() || ''; } catch { return $('key')?.value.trim() || ''; } }; // live logged-in key first
   async function askAi() {
     const text = $('lab-prompt').value.trim(), out = $('lab-understood'), b = $('lab-ai');
     if (!text) return;
