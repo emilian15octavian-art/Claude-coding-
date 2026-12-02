@@ -10,3 +10,6 @@
 ## 2026-11-27T14:30Z supervisor setup
 - Added .claude/supervisor ledger (STATE, TASKS, DECISIONS, this log), SessionStart/PreCompact/Stop hooks, .claude/bus
   cooldown failover runner, .claude/router tiers + `npm run claude:routed`, scout/builder agents. Root STATE.md -> pointer.
+
+## 2026-12-02T17:38Z viral gate + catch-up
+- Live 4c6d9ad (Promoter daily). Branch: Phase A merged, viral score gate (2b59491), Lab fixes, ledger/bus, deps 0 vulns, admin stale-key fix, media inspector + MCP pre-install, 2 Phase 1 plans saved. Next: Phase A Omega fixes, REFS.md, then full check + deploy ask.

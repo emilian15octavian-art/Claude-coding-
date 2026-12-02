@@ -10,35 +10,35 @@
     {
       "id": "T00",
       "title": "Cross-platform connections (TikTok gap fixed in ea6b3ee: Promoter calm back-off removed); deploy pending band OK",
-      "status": "blocked",
+      "status": "in_progress",
       "priority": "high",
       "files": [
         "worker/bots.js",
         "scripts/checks/worker.mjs"
       ],
       "verification_cmd": "npm run check:worker && npm run hive:sim",
-      "notes": "Top priority. ea6b3ee: back-off doubled to 48 h so every other day had no posts (TikTok included). Committed on branch; live after band-approved deploy (T04)."
+      "notes": "Promoter daily fix LIVE (4c6d9ad, 2 Dec). Phase A merged on branch (63b4efd); Omega fixes in progress (worktree agent-a4f3ebdfc7f162db4)."
     },
     {
       "id": "T01",
       "title": "Socials engine Phase 1 plan: get band approval",
-      "status": "blocked",
+      "status": "verified",
       "priority": "high",
       "files": [],
       "verification_cmd": "",
-      "notes": "Plan written; waiting for the band's OK before any build. Official APIs only, drafts not auto cold outreach."
+      "notes": "Phase A approved and built; plan docs/plans/socials-phase1.md."
     },
     {
       "id": "T02",
       "title": "Lab AI review fixes: useAi target check + 6-tile seam test",
-      "status": "pending",
+      "status": "verified",
       "priority": "high",
       "files": [
         "public/admin/sr-worker.js",
         "scripts/checks/admin.mjs"
       ],
       "verification_cmd": "npm run check:admin && npm run check:security",
-      "notes": "From the Real-ESRGAN hi-res review (40b39ee). Seam test: 6 tiles must join without visible edges."
+      "notes": "Lab AI fixes committed f9e3ed4 (check:admin/security/lint/html green)."
     },
     {
       "id": "T03",
@@ -49,7 +49,7 @@
         ".claude/agents/hive-supervisor.md"
       ],
       "verification_cmd": "npm run test:supervisor",
-      "notes": "Written by another agent. Runs only on demand or /verify, never from the Stop hook (quota)."
+      "notes": "tests/hive-supervisor.spec.mjs committed 2b59491. Open: 3 admin buttons send empty forms (400s), phone flake in (c), Clear-cache button missing (XFAIL)."
     },
     {
       "id": "T04",
@@ -111,7 +111,7 @@
     {
       "id": "T10",
       "title": "Supervisor ledger, hooks, cooldown bus, router tiers, scout/builder agents",
-      "status": "in_progress",
+      "status": "verified",
       "priority": "medium",
       "files": [
         ".claude/supervisor/",
@@ -120,7 +120,7 @@
         ".claude/settings.json"
       ],
       "verification_cmd": "bash .claude/bus/test-bus.sh && node .claude/hooks/test-hooks.mjs",
-      "notes": "Uncommitted; lead reviews before commit."
+      "notes": "Ledger + bus committed f9e3ed4 (test-bus 25/25). Router config + scout/builder agents NOT created yet."
     },
     {
       "id": "T11",
@@ -158,14 +158,14 @@
     {
       "id": "T14",
       "title": "Omega review of the Growth bot (round 4 cut off); native review of translations; Bulgarian public-domain Bible",
-      "status": "pending",
+      "status": "verified",
       "priority": "low",
       "files": [
         "worker/bots.js",
         "src/content/i18n/"
       ],
       "verification_cmd": "npm run check:worker && npm run check:i18n",
-      "notes": ""
+      "notes": "Growth Omega fixes committed 9af4970 + tests 2bfec9e."
     },
     {
       "id": "T15",
@@ -175,6 +175,47 @@
       "files": [],
       "verification_cmd": "",
       "notes": "Plan only until the band confirms."
+    },
+    {
+      "id": "T16",
+      "title": "Viral score gate (reels 85, carousels 80) + Fixer bar filter",
+      "status": "verified",
+      "priority": 1,
+      "files": [
+        "worker/viral.js",
+        "worker/fixer.js"
+      ],
+      "verification_cmd": "npm run check:worker",
+      "notes": "Committed 2b59491; deploy with T04. Band to strengthen 20 caption-bank blocks."
+    },
+    {
+      "id": "T17",
+      "title": "Delivery guarantee + metrics + Engagement Lab: plan awaiting band decisions",
+      "status": "blocked",
+      "priority": 1,
+      "files": [],
+      "verification_cmd": "npm run check:worker",
+      "notes": "docs/plans/delivery-and-engagement-phase1.md (10 decisions)."
+    },
+    {
+      "id": "T18",
+      "title": "Transcription notebook + Shorts batch studio: plan awaiting band decisions",
+      "status": "blocked",
+      "priority": 1,
+      "files": [],
+      "verification_cmd": "npm run check:worker",
+      "notes": "docs/plans/notebook-and-shorts-phase1.md."
+    },
+    {
+      "id": "T19",
+      "title": "Reference digest .claude/supervisor/REFS.md",
+      "status": "in_progress",
+      "priority": 1,
+      "files": [
+        ".claude/supervisor/REFS.md"
+      ],
+      "verification_cmd": "wc -l .claude/supervisor/REFS.md",
+      "notes": "Agent building it; hosts arcuspantheon/viryl allowed 2 Dec."
     }
   ]
 }

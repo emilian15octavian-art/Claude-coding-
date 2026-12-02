@@ -40,3 +40,6 @@ without the band.
 - 26 Nov Bible verse numbering differs per translation (Russian Synodal = LXX psalms; fr/hu/nl/pl count headings): check text.
 - 26 Nov PC hero flicker: blend-mode glow -> two-layer JS crossfade (c552091).
 - Don't commit a coding partner's unfinished files to a branch about to be deployed.
+
+- 2 Dec 2026: the viral score is a gate (reels 85, carousels/photos 80); only a band Studio approval skips it. Root cause of low engagement: score was advisory, 9/17 published posts were under 80.
+- 2 Dec 2026: guard.mjs misreads redirection tokens after `npm install` / `uv tool install` as package names: run installs without redirection.
