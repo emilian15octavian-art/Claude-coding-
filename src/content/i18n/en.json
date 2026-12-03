@@ -555,7 +555,7 @@
     "deckPause": "Pause",
     "deckNext": "Next track",
     "deckNone": "No track",
-    "ambience": "Rain and hum ambience",
+    "ambience": "Room tone (quiet background sound)",
     "zGate": "Rust Gate",
     "zYard": "Warehouse yard",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Continue where you left off",
     "continueLine": "{zone} · {pct}% found",
     "playPalace": "ENTER THE PALACE",
-    "settings": "Settings"
+    "settings": "Settings",
+    "volSound": "Sound effects volume",
+    "volTone": "Room tone volume",
+    "mute": "Mute all sound",
+    "empty1": "Only dust here.",
+    "empty2": "Just rust and rain.",
+    "empty3": "Nothing but a cold draught.",
+    "empty4": "Your light finds bare brick.",
+    "return1": "The gate remembers you.",
+    "return2": "Someone left the lamp on for you.",
+    "return3": "Back again. The rain has not stopped since you left."
   }
 }

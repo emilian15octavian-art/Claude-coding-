@@ -555,7 +555,7 @@
     "deckPause": "Anhalten",
     "deckNext": "Nächster Titel",
     "deckNone": "Kein Titel",
-    "ambience": "Regen- und Brumm-Atmosphäre",
+    "ambience": "Raumklang (leiser Hintergrundton)",
     "zGate": "Rosttor",
     "zYard": "Lagerhof",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Weiter, wo du aufgehört hast",
     "continueLine": "{zone} · {pct} % gefunden",
     "playPalace": "IN DEN PALAST",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "volSound": "Lautstärke der Soundeffekte",
+    "volTone": "Lautstärke des Raumklangs",
+    "mute": "Allen Ton stummschalten",
+    "empty1": "Hier ist nur Staub.",
+    "empty2": "Nur Rost und Regen.",
+    "empty3": "Nichts als ein kalter Luftzug.",
+    "empty4": "Dein Licht findet nur nackten Backstein.",
+    "return1": "Das Tor erinnert sich an dich.",
+    "return2": "Jemand hat die Lampe für dich brennen lassen.",
+    "return3": "Wieder da. Der Regen hat nicht aufgehört, seit du gegangen bist."
   }
 }

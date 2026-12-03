@@ -555,7 +555,7 @@
     "deckPause": "Pausa",
     "deckNext": "Brano successivo",
     "deckNone": "Nessun brano",
-    "ambience": "Atmosfera di pioggia e ronzio",
+    "ambience": "Tono della stanza (suono di fondo leggero)",
     "zGate": "Cancello arrugginito",
     "zYard": "Cortile del magazzino",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Riprendi da dove eri rimasto",
     "continueLine": "{zone} · {pct}% trovato",
     "playPalace": "ENTRA NEL PALAZZO",
-    "settings": "Impostazioni"
+    "settings": "Impostazioni",
+    "volSound": "Volume degli effetti sonori",
+    "volTone": "Volume del tono della stanza",
+    "mute": "Disattiva tutto l’audio",
+    "empty1": "Solo polvere qui.",
+    "empty2": "Solo ruggine e pioggia.",
+    "empty3": "Nient’altro che uno spiffero freddo.",
+    "empty4": "La tua luce trova solo mattoni nudi.",
+    "return1": "Il cancello si ricorda di te.",
+    "return2": "Qualcuno ha lasciato la lampada accesa per te.",
+    "return3": "Di nuovo qui. La pioggia non si è fermata da quando sei andato via."
   }
 }

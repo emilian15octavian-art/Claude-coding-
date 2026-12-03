@@ -555,7 +555,7 @@
     "deckPause": "Pausa",
     "deckNext": "Siguiente pista",
     "deckNone": "Ninguna pista",
-    "ambience": "Ambiente de lluvia y zumbido",
+    "ambience": "Ambiente de la sala (sonido de fondo suave)",
     "zGate": "Puerta oxidada",
     "zYard": "Patio del almacén",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Sigue donde lo dejaste",
     "continueLine": "{zone} · {pct} % encontrado",
     "playPalace": "ENTRAR EN EL PALACIO",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "volSound": "Volumen de los efectos de sonido",
+    "volTone": "Volumen del ambiente",
+    "mute": "Silenciar todo el sonido",
+    "empty1": "Aquí solo hay polvo.",
+    "empty2": "Solo óxido y lluvia.",
+    "empty3": "Nada más que una corriente fría.",
+    "empty4": "Tu luz solo encuentra ladrillo desnudo.",
+    "return1": "La puerta te recuerda.",
+    "return2": "Alguien dejó la lámpara encendida para ti.",
+    "return3": "Otra vez aquí. La lluvia no ha parado desde que te fuiste."
   }
 }

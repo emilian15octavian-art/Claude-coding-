@@ -161,8 +161,57 @@ const frontDoor = async () => {
   }
 };
 
+// Liminal layer: synthesized room tone only after a gesture (no audio files), own volumes + remembered mute, the lamp
+// colour follows the local hour, empty taps answer quietly, a returning visitor is noticed.
+const liminal = async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  await c.addInitScript(() => {
+    const A = window.AudioContext; let made = 0;
+    Object.defineProperty(window, '__audioContexts', { get: () => made });
+    window.AudioContext = class extends A { constructor(...a) { super(...a); made++; } };
+  });
+  const p = await c.newPage();
+  const errs = watch(p, 'liminal');
+  const media = [];
+  p.on('request', (q) => { if (/\.(mp3|wav|ogg|m4a|flac|aac|opus)(\?|$)/i.test(q.url())) media.push(q.url()); });
+  await p.clock.setFixedTime(new Date(2026, 11, 3, 23, 30));
+  await p.goto(`${base}/palace/`, { waitUntil: 'load' });
+  ok((await p.evaluate(() => window.__audioContexts)) === 0, 'liminal: audio starts before any tap (autoplay rules: only after a gesture)');
+  ok(await p.locator('.pal.hour-night').count() === 1, 'liminal: at 23:30 the lamp does not take its night colour (hour-night)');
+  await p.locator('[data-skip]').click();
+  ok((await p.evaluate(() => window.__audioContexts)) >= 1, 'liminal: the room tone does not start after the first tap');
+  const scene = p.locator('[data-zone="yard"] [data-scene]');
+  await scene.click({ position: { x: 6, y: 6 } });
+  const empty = ['empty1', 'empty2', 'empty3', 'empty4'].map((k) => S[k]);
+  ok(empty.includes((await p.locator('[data-zone="yard"] [data-whisper]').textContent()).trim()), 'liminal: a tap on empty space does not answer quietly ("Only dust here.")');
+  ok(await p.locator('[data-zone="yard"] .dust').count() === 1, 'liminal: the yard has no drifting dust');
+  await p.locator('[data-open="settings"]').click();
+  await p.locator('[data-vol="tone"]').fill('30');
+  ok((await p.evaluate(() => JSON.parse(localStorage.getItem('bd316palace')).tone)) === 0.3, 'liminal: the room tone volume is not saved');
+  await p.locator('[data-mute]').check();
+  ok(await p.locator('[data-vol="sound"]').isDisabled(), 'liminal: mute does not silence the volume sliders');
+  await p.keyboard.press('Escape');
+  await p.locator('[data-spot="amp"]').click();
+  await p.reload({ waitUntil: 'load' });
+  await p.locator('[data-open="settings"]').click();
+  ok(await p.locator('[data-mute]').isChecked(), 'liminal: mute is not remembered after a reload');
+  ok((await p.locator('[data-vol="tone"]').inputValue()) === '30', 'liminal: the room tone volume is not remembered after a reload');
+  await p.keyboard.press('Escape');
+  // a new session (new tab) is noticed once through the gate
+  const q = await c.newPage();
+  await q.goto(`${base}/palace/`, { waitUntil: 'load' });
+  await q.locator('[data-skip]').click();
+  const back = ['return1', 'return2', 'return3'].map((k) => S[k]);
+  const said = await readout(q);
+  ok(back.some((l) => said.includes(l)), `liminal: a returning visitor is not noticed (readout: ${said.slice(0, 80)})`);
+  ok(!media.length, `liminal: the Palace requested audio files (${media.join(', ')}); room tone must be synthesized`);
+  for (const e of errs) r.error(e, 'Open /palace/ with the browser console open and fix the error.');
+  await c.close();
+};
+
 try {
   await frontDoor();
+  await liminal();
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const tag = `${w}x${h}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 });
@@ -349,6 +398,8 @@ try {
   await page.locator('[data-skip]').click();
   ok(!(await page.locator('[data-fx]').isChecked()), 'reduced motion: motion/FX does not start switched off');
   ok(await page.locator('.rain').count() === 1 && await page.locator('[data-spot]').count() >= 5, 'reduced motion: scene features are missing');
+  const dust = await page.evaluate(() => [...document.querySelectorAll('[data-zone="yard"] .dust')].map((d) => getComputedStyle(d).animationName));
+  ok(dust.length === 1 && dust[0] === 'none', `reduced motion: the dust is missing or still drifting (${dust.join(', ') || 'none found'}); it should stay, but still`);
   for (const [l, dir] of [['ro', 'ltr'], ['sr', 'ltr'], ['ar', 'rtl']]) {
     await page.goto(`${base}/palace/${l}/`, { waitUntil: 'load' });
     const at = await page.evaluate(() => [document.documentElement.lang, document.documentElement.dir]);

@@ -555,7 +555,7 @@
     "deckPause": "Pause",
     "deckNext": "Morceau suivant",
     "deckNone": "Aucun morceau",
-    "ambience": "Ambiance pluie et bourdonnement",
+    "ambience": "Ambiance de la pièce (son de fond discret)",
     "zGate": "Porte rouillée",
     "zYard": "Cour de l’entrepôt",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Reprendre là où tu t’es arrêté",
     "continueLine": "{zone} · {pct} % trouvé",
     "playPalace": "ENTRER DANS LE PALAIS",
-    "settings": "Réglages"
+    "settings": "Réglages",
+    "volSound": "Volume des effets sonores",
+    "volTone": "Volume de l’ambiance",
+    "mute": "Couper tout le son",
+    "empty1": "Rien que de la poussière ici.",
+    "empty2": "Juste de la rouille et de la pluie.",
+    "empty3": "Rien qu’un courant d’air froid.",
+    "empty4": "Ta lumière ne trouve que la brique nue.",
+    "return1": "Le portail se souvient de toi.",
+    "return2": "Quelqu’un a laissé la lampe allumée pour toi.",
+    "return3": "Te revoilà. La pluie n’a pas cessé depuis ton départ."
   }
 }

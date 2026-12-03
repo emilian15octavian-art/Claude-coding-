@@ -15,6 +15,7 @@ const write = (store: Storage | undefined, key: string, value: string | null): b
 };
 const local = (): Storage | undefined => { try { return window.localStorage; } catch { return undefined; } };
 const session = (): Storage | undefined => { try { return window.sessionStorage; } catch { return undefined; } };
+const unit = (v: unknown, d: number): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 /** Load saved progress, keeping only well-formed fields (an edited or old save never breaks the game). */
@@ -45,6 +46,10 @@ export const load = (fxDefault: boolean): PalaceState => {
     fx: typeof saved.fx === 'boolean' ? saved.fx : fxDefault,
     text: saved.text === true,
     ambience: saved.ambience !== false,
+    sound: unit(saved.sound, base.sound),
+    tone: unit(saved.tone, base.tone),
+    muted: saved.muted === true,
+    visits: typeof saved.visits === 'number' && saved.visits >= 0 ? Math.floor(saved.visits) : 0,
   };
 };
 

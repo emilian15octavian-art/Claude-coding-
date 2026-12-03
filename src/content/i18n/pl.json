@@ -555,7 +555,7 @@
     "deckPause": "Wstrzymaj",
     "deckNext": "Następny utwór",
     "deckNone": "Brak utworu",
-    "ambience": "Odgłos deszczu i buczenia",
+    "ambience": "Dźwięk pomieszczenia (cichy dźwięk w tle)",
     "zGate": "Zardzewiała Brama",
     "zYard": "Plac magazynu",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Kontynuuj od miejsca, w którym skończyłeś",
     "continueLine": "{zone} · znaleziono {pct}%",
     "playPalace": "WEJDŹ DO PAŁACU",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "volSound": "Głośność efektów dźwiękowych",
+    "volTone": "Głośność dźwięku pomieszczenia",
+    "mute": "Wycisz cały dźwięk",
+    "empty1": "Tu tylko kurz.",
+    "empty2": "Tylko rdza i deszcz.",
+    "empty3": "Nic, tylko zimny przeciąg.",
+    "empty4": "Twoje światło trafia na gołą cegłę.",
+    "return1": "Brama cię pamięta.",
+    "return2": "Ktoś zostawił dla ciebie zapaloną lampę.",
+    "return3": "Znowu tu jesteś. Deszcz nie przestał padać, odkąd wyszedłeś."
   }
 }

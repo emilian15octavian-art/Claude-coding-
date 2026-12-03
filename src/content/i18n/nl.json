@@ -555,7 +555,7 @@
     "deckPause": "Pauzeren",
     "deckNext": "Volgend nummer",
     "deckNone": "Geen nummer",
-    "ambience": "Sfeer van regen en gezoem",
+    "ambience": "Ruimtegeluid (zacht achtergrondgeluid)",
     "zGate": "Roestpoort",
     "zYard": "Magazijnplaats",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Ga verder waar je gebleven was",
     "continueLine": "{zone} · {pct}% gevonden",
     "playPalace": "HET PALEIS IN",
-    "settings": "Instellingen"
+    "settings": "Instellingen",
+    "volSound": "Volume geluidseffecten",
+    "volTone": "Volume ruimtegeluid",
+    "mute": "Alle geluid dempen",
+    "empty1": "Hier ligt alleen stof.",
+    "empty2": "Alleen roest en regen.",
+    "empty3": "Niets dan een koude tocht.",
+    "empty4": "Je licht vindt alleen kale baksteen.",
+    "return1": "De poort herinnert zich jou.",
+    "return2": "Iemand heeft de lamp voor je laten branden.",
+    "return3": "Weer terug. Het regent al sinds je wegging."
   }
 }

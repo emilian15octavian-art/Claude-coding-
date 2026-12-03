@@ -1,8 +1,9 @@
 // The Palace client: intro, zones, hotspots, puzzles, HUD and saving. Data: src/data/palaceWorld.ts.
 // CSP-safe: only textContent/createElement and CSS custom properties via style.setProperty (no inline style strings).
-import { clues, maze, totalProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { clues, emptyLines, hourOf, maze, returnLines, totalProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
 import { clearAll, entryChoice, introSeen, load, markDoorPassed, markIntroSeen, save, setEntryChoice } from './state';
-import { createAmbience, createDeck, type DeckTrack } from './deck';
+import { createDeck, type DeckTrack } from './deck';
+import { createSound } from './sound';
 import { createMaze } from './maze';
 
 export const start = () => {
@@ -58,18 +59,32 @@ export const start = () => {
     textBtn.setAttribute('aria-pressed', String(state.text));
     ambBtn.setAttribute('aria-pressed', String(state.ambience));
   };
-  const ambience = createAmbience();
+  /* ---------- sound: synthesized room tone per zone + effects, own volumes, only after a gesture ---------- */
+  const levels = () => ({ sound: state.sound, tone: state.tone, muted: state.muted, toneOn: state.ambience });
+  const sound = createSound(levels());
   let gestured = false;
-  const gesture = () => { if (gestured) return; gestured = true; if (state.ambience) ambience.start(); };
+  const gesture = () => { if (gestured) return; gestured = true; sound.unlock(); };
   document.addEventListener('pointerdown', gesture, { once: true });
   document.addEventListener('keydown', gesture, { once: true });
+  const vol = $$<HTMLInputElement>('[data-vol]');
+  const muteBox = $<HTMLInputElement>('[data-mute]');
+  const syncSound = () => {
+    for (const v of vol) { v.value = String(Math.round((v.dataset.vol === 'tone' ? state.tone : state.sound) * 100)); v.disabled = state.muted; }
+    muteBox.checked = state.muted;
+    sound.setLevels(levels());
+  };
+  for (const v of vol) v.addEventListener('input', () => { const n = Number(v.value) / 100; if (v.dataset.vol === 'tone') state.tone = n; else state.sound = n; sound.setLevels(levels()); persist(); });
+  muteBox.addEventListener('change', () => { state.muted = muteBox.checked; syncSound(); persist(); });
+
+  /* ---------- light: the lamp colour follows the local hour ---------- */
+  root.classList.add(`hour-${hourOf(new Date().getHours())}`);
   fxBox.addEventListener('change', () => { state.fx = fxBox.checked; applySettings(); persist(); });
   textBtn.addEventListener('click', () => { state.text = !state.text; applySettings(); persist(); });
-  ambBtn.addEventListener('click', () => { state.ambience = !state.ambience; gestured = true; if (state.ambience) ambience.start(); else ambience.stop(); applySettings(); persist(); });
+  ambBtn.addEventListener('click', () => { state.ambience = !state.ambience; gesture(); sound.setLevels(levels()); applySettings(); persist(); });
 
   /* ---------- audio deck ---------- */
   const deck = createDeck(root, world.tracks, S, (id) => {
-    ambience.duck(!!id);
+    sound.duck(!!id);
     for (const li of $$('[data-play]')) li.closest('.track')?.classList.toggle('playing', li.dataset.play === id);
   });
   for (const b of $$<HTMLButtonElement>('[data-play]')) b.addEventListener('click', () => { void deck.play(b.dataset.play); });
@@ -104,6 +119,7 @@ export const start = () => {
     if (!state.open.includes(id)) return;
     if (state.zone === 'maze' && id !== 'maze') mazeCtl?.leave();
     state.zone = id;
+    sound.setZone(id);
     for (const z of $$('[data-zone]')) z.hidden = z.dataset.zone !== id;
     renderCrumbs(); renderMap(); persist();
     if (id === 'maze') mazeCtl?.enter();
@@ -204,6 +220,16 @@ export const start = () => {
     } else { say([S.codeWrong]); codeInput.select(); }
   });
 
+  /* ---------- empty space answers quietly ---------- */
+  let emptyIx = 0;
+  for (const area of $$('[data-scene], [data-board]')) area.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('button, a, input')) return;
+    const w = area.closest('[data-zone]')?.querySelector<HTMLElement>('[data-whisper]');
+    if (!w) return;
+    w.textContent = fmt(emptyLines[emptyIx++ % emptyLines.length]);
+    w.classList.remove('show'); void w.offsetWidth; w.classList.add('show');
+  });
+
   /* ---------- sanctum cipher ---------- */
   const cipherForm = $<HTMLFormElement>('[data-cipher]');
   cipherForm.addEventListener('submit', (e) => {
@@ -243,7 +269,7 @@ export const start = () => {
 
   /* ---------- reset ---------- */
   $('[data-reset-yes]').addEventListener('click', () => {
-    const keep = { fx: state.fx, text: state.text, ambience: state.ambience };
+    const keep = { fx: state.fx, text: state.text, ambience: state.ambience, sound: state.sound, tone: state.tone, muted: state.muted };
     clearAll();
     state = { ...load(!reduce), ...keep };
     dialogs.get('reset')!.close();
@@ -253,6 +279,7 @@ export const start = () => {
 
   /* ---------- Stage 0: Rust Gate intro ---------- */
   const intro = $('[data-intro]');
+  let welcomeBack = '';
   const endIntro = () => {
     if (intro.hidden) return;
     intro.hidden = true; intro.classList.remove('run');
@@ -260,6 +287,7 @@ export const start = () => {
     for (const el of behindIntro) el.inert = false;
     document.removeEventListener('keydown', introKey, true);
     goZone(state.zone === 'gate' ? 'yard' : state.zone);
+    if (welcomeBack) { say([welcomeBack, fmt(zoneById.get(state.zone)!.hint)]); welcomeBack = ''; }
   };
   // Esc = the way out (to the website); Space/Enter = into the Palace, except on the link and the tick box
   const introKey = (e: KeyboardEvent) => {
@@ -287,7 +315,13 @@ export const start = () => {
 
   /* ---------- boot ---------- */
   mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory });
-  applySettings(); renderSpots(); updateInventory();
+  applySettings(); syncSound(); renderSpots(); updateInventory();
   if (introSeen()) goZone(state.zone === 'gate' ? 'yard' : state.zone, false);
-  else playIntro();
+  else {
+    // a new session: count the visit; someone coming back is noticed once they are through the gate
+    const back = state.visits > 0 && (state.found.length > 0 || state.open.length > 2);
+    state.visits++; persist();
+    if (back) welcomeBack = fmt(returnLines[(state.visits - 2) % returnLines.length]);
+    playIntro();
+  }
 };

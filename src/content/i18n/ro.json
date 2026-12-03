@@ -555,7 +555,7 @@
     "deckPause": "Pauză",
     "deckNext": "Piesa următoare",
     "deckNone": "Nicio piesă",
-    "ambience": "Ambianță de ploaie și zumzet",
+    "ambience": "Atmosfera camerei (sunet de fundal discret)",
     "zGate": "Poarta ruginită",
     "zYard": "Curtea depozitului",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Continuă de unde ai rămas",
     "continueLine": "{zone} · {pct}% găsit",
     "playPalace": "INTRĂ ÎN PALAT",
-    "settings": "Setări"
+    "settings": "Setări",
+    "volSound": "Volumul efectelor sonore",
+    "volTone": "Volumul atmosferei",
+    "mute": "Oprește tot sunetul",
+    "empty1": "Doar praf aici.",
+    "empty2": "Doar rugină și ploaie.",
+    "empty3": "Nimic, doar un curent rece.",
+    "empty4": "Lumina ta găsește doar cărămidă goală.",
+    "return1": "Poarta își amintește de tine.",
+    "return2": "Cineva a lăsat lampa aprinsă pentru tine.",
+    "return3": "Iar aici. Ploaia nu s-a oprit de când ai plecat."
   }
 }

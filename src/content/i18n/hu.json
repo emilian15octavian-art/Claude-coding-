@@ -555,7 +555,7 @@
     "deckPause": "Szünet",
     "deckNext": "Következő szám",
     "deckNone": "Nincs szám",
-    "ambience": "Eső és zúgás háttérhang",
+    "ambience": "Térhang (halk háttérhang)",
     "zGate": "Rozsdás kapu",
     "zYard": "Raktárudvar",
     "zMaze": "Killer Maze",
@@ -655,6 +655,16 @@
     "continueTitle": "Folytasd, ahol abbahagytad",
     "continueLine": "{zone} · {pct}% megtalálva",
     "playPalace": "BE A PALOTÁBA",
-    "settings": "Beállítások"
+    "settings": "Beállítások",
+    "volSound": "Hangeffektek hangereje",
+    "volTone": "Térhang hangereje",
+    "mute": "Minden hang némítása",
+    "empty1": "Itt csak por van.",
+    "empty2": "Csak rozsda és eső.",
+    "empty3": "Semmi, csak hideg huzat.",
+    "empty4": "A fényed csupasz téglát talál.",
+    "return1": "A kapu emlékszik rád.",
+    "return2": "Valaki égve hagyta neked a lámpát.",
+    "return3": "Újra itt. Az eső azóta sem állt el, hogy elmentél."
   }
 }

@@ -177,12 +177,26 @@ export interface PalaceState {
   deadEnds: number;
   fx: boolean;
   text: boolean;
+  /** room tone on/off (the 🌧️ button) */
   ambience: boolean;
+  /** volumes 0..1: sound effects and room tone; muted silences both and is remembered */
+  sound: number;
+  tone: number;
+  muted: boolean;
+  /** sessions that opened the Palace (the gate notices when you come back) */
+  visits: number;
 }
 export const freshState = (fx = true): PalaceState => ({
   v: 1, zone: 'yard', open: ['gate', 'yard'], found: [], clues: [], relics: [], items: [], solved: [], visited: [maze.start], node: maze.start,
-  deadEnds: 0, fx, text: false, ambience: true,
+  deadEnds: 0, fx, text: false, ambience: true, sound: 0.7, tone: 0.6, muted: false, visits: 0,
 });
+/** Quiet answers for taps on empty space, so nothing feels broken (i18n keys). */
+export const emptyLines = ['palace.empty1', 'palace.empty2', 'palace.empty3', 'palace.empty4'];
+/** Lines for a returning visitor, picked by visit count (i18n keys). */
+export const returnLines = ['palace.return1', 'palace.return2', 'palace.return3'];
+/** The lamp colour follows the visitor's local hour. */
+export type Hour = 'dawn' | 'day' | 'dusk' | 'night';
+export const hourOf = (h: number): Hour => (h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night');
 
 /* ---------------- Progress: what counts as "found" in each zone ---------------- */
 /** Zones with things to find (the booth and the sanctum are rewards, not searches). */
