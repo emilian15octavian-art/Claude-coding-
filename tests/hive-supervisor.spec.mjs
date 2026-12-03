@@ -57,19 +57,23 @@ async function session(browser, vp) {
   const w = { problems: [], external: new Set(), allowed: [], inflight: 0, notes: [] };
   // expected 4xx answers must be declared with a reason: anything else is a problem
   w.allow = (method, re, status, why) => w.allowed.push({ method, re, status, why, seen: 0 });
+  // in-flight requests are counted here, from routing to the fulfilled answer. Not with page 'requestfinished': Chromium
+  // never reports a request finished while the page leaves its answer body unread (e.g. `if (r.ok)` without r.json()),
+  // so that counter stuck above 0, every settle() waited its full maximum and the suite outran the 10-minute command
+  // limit, the likely way the browser got killed mid-test ("Target page, context or browser has been closed", phone (c))
   await ctx.route('**/*', async (route) => {
-    const u = route.request().url();
-    if (!u.startsWith(base)) { if (!/^(data|blob):/.test(u)) w.external.add(u.split('?')[0]); return route.abort(); }
-    const resp = await route.fetch(); const p = new URL(u).pathname;
-    const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? CSP.clip : p.startsWith('/admin/') ? CSP.admin || CSP.site : CSP.site; if (csp) h['content-security-policy'] = csp;
-    await route.fulfill({ response: resp, headers: h });
+    w.inflight++;
+    try {
+      const u = route.request().url();
+      if (!u.startsWith(base)) { if (!/^(data|blob):/.test(u)) w.external.add(u.split('?')[0]); await route.abort(); return; }
+      const resp = await route.fetch(); const p = new URL(u).pathname;
+      const h = { ...resp.headers() }; const csp = p.startsWith('/tools/clipper/') ? CSP.clip : p.startsWith('/admin/') ? CSP.admin || CSP.site : CSP.site; if (csp) h['content-security-policy'] = csp;
+      await route.fulfill({ response: resp, headers: h });
+    } catch (e) { if (!w.closing) w.notes.push(`a request ended before its answer (page navigated or reloaded): ${String(e?.message || e).split('\n')[0].slice(0, 160)}`); } finally { w.inflight--; }
   });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => w.problems.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) w.problems.push(`console.error: ${m.text().slice(0, 240)}`); });
-  page.on('request', () => { w.inflight++; });
-  page.on('requestfinished', () => { w.inflight--; });
-  page.on('requestfailed', () => { w.inflight--; });
   page.on('response', (r) => {
     const u = new URL(r.url()); if (u.origin !== base || r.status() < 400) return;
     const m = r.request().method(), a = w.allowed.find((x) => x.method === m && x.re.test(u.pathname) && x.status === r.status());
@@ -107,6 +111,7 @@ const SKIP = [
   [/^rl-/, 'Hook Reel studio: a real ffmpeg.wasm render takes minutes; covered end to end by `npm run check:admin` (hookReel)'],
   [/^lab-/, 'Photo & Video Lab: covered by the Lab smoke below and `npm run check:admin` (photoLab, AI super-resolution)'],
   [/^enter$/, 'login button: used by the login step'],
+  [/^clear-cache$/, '🧹 Clear cache reloads the page (and logs out without "Remember"): covered by its own (b) test below'],
   [/^st-add$|^post$/, 'Schedule / Publish with an empty form only shows a validation message (clicked anyway in the second pass if filled); left out to keep the mock data stable for later sections'],
 ];
 const skipReason = (id) => SKIP.find(([re]) => re.test(id || ''))?.[1];
@@ -161,8 +166,10 @@ test('(b) stale saved state: an old admin key and broken saved data hydrate clea
   expect((await page.evaluate(() => localStorage.getItem('bd316-admin'))) === ADMIN_KEY, '"Remember" does not save the working key');
 });
 
-test.fail('(b) 🧹 Clear-cache button resets saved state and reloads to a clean, hydrated panel',
-  'TODO (missing feature): a "🧹 Clear cache" button in the admin panel that (1) removes the site\'s own bd316* localStorage/sessionStorage entries except the remembered key when the band ticks "keep me logged in", (2) deletes Cache Storage entries and asks service workers to update (as public/heal.js does), (3) reloads, and (4) leaves the panel hydrated with fresh data and no errors.',
+// the button (1) removes the site's own bd316* localStorage/sessionStorage entries except the remembered key when the band
+// ticks "Remember", (2) deletes Cache Storage entries and asks service workers to update (as public/heal.js does),
+// (3) reloads, and (4) leaves the panel hydrated with fresh data and no errors
+test('(b) 🧹 Clear-cache button resets saved state and reloads to a clean, hydrated panel',
   async ({ page, w }) => {
     await login(page, w, { remember: true });
     await page.evaluate(() => { localStorage.setItem('bd316-supervisor-junk', '{"old":1}'); sessionStorage.setItem('bd316heal:n', '9'); });
@@ -261,6 +268,9 @@ test('(e) layout: no sideways scroll, no zero-size images/icons, no overlapping 
   await seedStudio(env); // the Studio rows and Reconnect buttons are part of the layout under test
   await login(page, w);
   await openAllDetails(page, w);
+  // measure from the top of the page: the sticky section menu (.jump) floats over whatever the last click scrolled to,
+  // which is by design (the band can jump from anywhere); every control is still measured, in its normal place
+  await page.evaluate(() => window.scrollTo(0, 0));
   const out = await page.evaluate(() => {
     const vis = (e) => { if (e.closest('[hidden]') || !e.getClientRects().length) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none'; };
     const name = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${!e.id && e.getAttribute('aria-label') ? `[${e.getAttribute('aria-label').slice(0, 30)}]` : ''}${!e.id && !e.getAttribute('aria-label') ? ` "${(e.textContent || e.value || '').trim().slice(0, 30)}"` : ''}`;
@@ -332,7 +342,7 @@ try {
       env = makeEnv();
       const { ctx, page, w } = await session(browser, VIEWPORTS[0]);
       let still = true;
-      try { await login(page, w); still = await t.stillMissing(page); } finally { await ctx.close(); }
+      try { await login(page, w); still = await t.stillMissing(page); } finally { w.closing = true; await ctx.close(); }
       if (still) { counts.pending++; say(`⏸️  PENDING  ${t.name}\n      missing: ${t.missing.join('\n      missing: ')}`); }
       else { counts.failed++; say(`❌ FAIL     ${t.name}: the feature now exists in the page: replace this test.fixme with a real test`); }
       continue;
@@ -357,7 +367,7 @@ try {
         await page.screenshot({ path: shot, fullPage: true }).catch(() => {});
         say(`❌ FAIL     ${label}\n      ${err.message.split('\n')[0].slice(0, 1500)}\n      screenshot: ${path.relative(root, shot)}`);
       } else { counts.passed++; say(`✅ PASS     ${label}${w.notes.length ? `\n      note: ${w.notes.join('\n      note: ')}` : ''}`); }
-      await ctx.close();
+      w.closing = true; await ctx.close();
     }
   }
 } finally { await browser.close(); server.close(); globalThis.fetch = realFetch; }
