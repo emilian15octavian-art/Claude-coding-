@@ -44,7 +44,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom` — e243389
   - [x] **PAL-Q1** Liminal: Web Audio room tone, flicker/dust/hour light (reduced motion = still), empty-tap lines, return line — f6d88db
   - [x] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick — 11536fa
-  - [ ] **PAL-Q3** Hint ladder, objective line, settings dialog (sound, tone, fx, vibration, text size, front door), `?` help
+  - [x] **PAL-Q3** Hint ladder, objective line, settings dialog (sound, tone, fx, vibration, text size, front door), `?` help — 7d49e0c
   - [ ] **PAL-Q4** Intriguing: blinking signal for the gate code, daily note (content facts + hooks.json only), relic epilogue
 - [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
