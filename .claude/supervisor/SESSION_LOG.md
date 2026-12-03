@@ -18,3 +18,6 @@
 
 ## 2026-12-03T13:00Z release candidate eb55983
 - Palace merged (fbb2146) + CLAUDE.md 23 checks (eb55983), pushed. Old check run aborted (worktree checkout refused: stale runtime.mjs edit) -> discarded, rerun on eb55983. Omega reviews running: posting round 3, Palace. A-UX1 agent still running. Next: act on vetoes, then ask band to deploy via question box.
+
+## 2026-12-03T14:30Z release a625b2d live
+- Band approved via question box; pushed GitLab + Codeberg main. /version.json = a625b2d; merge watcher 11 pages, 27/27 files OK; live-audit 22 pages x 2 widths, 0 problems; /palace/ 200. Branch ahead: A-UX1 (80e5b12) + review fixes 6a65f04, reviewed PASS, supervisor 14/0 -> next release after full check.
