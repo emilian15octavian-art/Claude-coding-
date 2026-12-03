@@ -29,3 +29,7 @@ Not posted: 1128-b "Weekend plans" (old v2 format, never took the exam).
 | Wed 2 Dec | — | 19:45 test, **published**: 451352122 "The truth about Christian metal fans" (91, your real footage) | — |
 | Thu 3 Dec | 451389301 "Why your song got 12 plays" (93) | 451389292 "Why this breakdown hits so hard" (97, footage) | 451389286 "Why my dream costs rent money" (100) |
 | Fri 4 Dec | 451389285 "Why metal singers don't lose their voice" (95) | 451389355 "Name the band this sounds like" (86, footage) | 451389378 "Why we record with one mic" (97) |
+| Sat 5 Dec | 452467489 "Why some churches ban heavy music" (96) | 452467493 "Why this drop hits so hard" (98, footage) | 452467488 "I paid to record it. Why?" (97) |
+| Sun 6 Dec | 452467487 "Why Sunday is the best day for metal" (91) | 452467536 "Why a hymn inspired this riff" (98, footage) | 452467524 "Why we sing about scars" (93) |
+
+Check 3 Dec: the 12:30 post (451389301) published on Instagram, Facebook, TikTok and YouTube. No limit errors.

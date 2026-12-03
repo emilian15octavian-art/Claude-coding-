@@ -1,0 +1,170 @@
+[
+ {
+  "id": "1205-a",
+  "date": "2026-12-05",
+  "time": "12:30",
+  "song": "audio/song-killer-maze.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why some churches *ban* heavy music",
+   "Can a Christian *listen to metal*?",
+   "Is heavy *metal* sinful? Honest answer"
+  ],
+  "beats": [
+   "Some say the *sound* itself is sin.",
+   "David *shouted*, danced and wept.",
+   "Sound *carries* a message. It isn't one."
+  ],
+  "payoff": "Your answer below. Keep it kind.",
+  "loop": "Why can't a Christian listen to heavy metal?",
+  "caption": "Some people believe distortion itself is wrong. We think the message matters more than the volume: the Psalms are full of shouting and tears.\n\nCan a Christian listen to metal? Yes or no 👇\n\n#christianmetal #metal #faith #metalhead",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-05.jpg",
+   "src/assets/images/gallery/bd316-12.jpg",
+   "src/assets/images/gallery/bd316-24.jpg",
+   "src/assets/images/gallery/bd316-33.jpg",
+   "src/assets/images/gallery/bd316-41.jpg"
+  ]
+ },
+ {
+  "id": "1205-b",
+  "date": "2026-12-05",
+  "time": "17:00",
+  "song": "audio/song-cornucopium.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Wait for the *drop*. Turn it up.",
+   "Why this *drop* hits so hard",
+   "Nobody expects *this* drop"
+  ],
+  "beats": [
+   "Quiet *first*.",
+   "Then *everything*.",
+   "That's cornucopium."
+  ],
+  "payoff": "Play it again. You'll feel it coming.",
+  "loop": "Why this drop hits so hard. Turn it up.",
+  "caption": "A quiet bar right before the drop makes the drop feel twice as big. cornucopium, full song free on our site.\n\nDid you feel it? Yes or no 👇\n\n#metal #numetal #christianmetal #newmusic",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "audio/song-cornucopium.mp4"
+ },
+ {
+  "id": "1205-c",
+  "date": "2026-12-05",
+  "time": "21:30",
+  "song": "audio/song-insurrexion-mania.mp4",
+  "start": 1.7,
+  "hooks": [
+   "I paid to *record* it. Why?",
+   "Why we *pay* to make free music",
+   "*3 bills* behind one free song"
+  ],
+  "beats": [
+   "Paid to *record* it.",
+   "Paid to *mix* it.",
+   "Paid to put it *online*."
+  ],
+  "payoff": "Now we ask you to listen. Free.",
+  "loop": "Why we pay to record free music",
+  "caption": "Every song we release costs us money and evenings. We still give it away, because the music matters more than the maths.\n\nWorth it? Yes or no 👇\n\n#musicianlife #independentartist #metal #bandlife",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-36.jpg",
+   "src/assets/images/gallery/bd316-04.jpg",
+   "src/assets/images/gallery/bd316-18.jpg",
+   "src/assets/images/gallery/bd316-27.jpg",
+   "src/assets/images/gallery/bd316-38.jpg"
+  ]
+ },
+ {
+  "id": "1206-a",
+  "date": "2026-12-06",
+  "time": "12:30",
+  "song": "audio/song-cornucopium.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why *Sunday* is the best day for metal",
+   "Sunday church at 10. *Metal* at 6.",
+   "Why we go to church *and* play metal"
+  ],
+  "beats": [
+   "Morning: *hymns* and coffee.",
+   "Evening: *riffs* and noise.",
+   "Both say: you're *not alone*."
+  ],
+  "payoff": "Amen or headbang? Pick one.",
+  "loop": "Why Sunday church and metal go together",
+  "caption": "Sunday is the day both sides of us show up: the church in the morning and the band in the evening. Same message, different volume.\n\nAmen or headbang? Comment one 👇\n\n#christianmetal #sunday #metal #faith",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-06.jpg",
+   "src/assets/images/gallery/bd316-13.jpg",
+   "src/assets/images/gallery/bd316-25.jpg",
+   "src/assets/images/gallery/bd316-34.jpg",
+   "src/assets/images/gallery/bd316-42.jpg"
+  ]
+ },
+ {
+  "id": "1206-b",
+  "date": "2026-12-06",
+  "time": "17:00",
+  "song": "audio/song-gray-gats-be.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why a *hymn* inspired this riff",
+   "Hymn in the morning. *This* at night.",
+   "The truth about *this* riff"
+  ],
+  "beats": [
+   "Same *hope*.",
+   "More *distortion*.",
+   "Still a *prayer*."
+  ],
+  "payoff": "Gray Gatz Be. Loud and honest.",
+  "loop": "Why this riff started as a hymn",
+  "caption": "Some of our heaviest moments start as quiet prayers. Gray Gatz Be, full song free on our site.\n\nWould you play this in church? Yes or no 👇\n\n#christianmetal #metal #riffs #faith",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "audio/song-gray-gats-be.mp4"
+ },
+ {
+  "id": "1206-c",
+  "date": "2026-12-06",
+  "time": "21:30",
+  "song": "audio/song-killer-maze.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why the *scars* don't get the last word",
+   "The truth about the *debts* we carry",
+   "Why we sing about *scars*"
+  ],
+  "beats": [
+   "Some lessons leave *scars* first.",
+   "We turn them into *songs*.",
+   "Grace still gets the *last* word."
+  ],
+  "payoff": "This is Bleeding Debts 316.",
+  "loop": "Why the scars don't get the last word",
+  "caption": "Some lessons arrive as wisdom. Others leave scars before they make sense. We write about the debts we carry and the grace in the middle of it all.\n\nWhat song helped you through a hard year? Comment it 👇\n\n#christianmetal #metal #faith #songwriting",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "src/assets/images/gallery/bd316-07.jpg",
+   "src/assets/images/gallery/bd316-21.jpg",
+   "src/assets/images/gallery/bd316-29.jpg",
+   "src/assets/images/gallery/bd316-37.jpg",
+   "src/assets/images/gallery/bd316-44.jpg"
+  ]
+ }
+]
