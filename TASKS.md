@@ -5,6 +5,7 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
+- [x] **T04c** Release 85a3bfa live 3 Dec (band approved via question box): A-UX1 admin form checks, busy buttons, Clear cache — merge watcher 27/27, live audit 0 problems
 - [x] **T04b** Release a625b2d live 3 Dec (band approved via question box): D1/D3/D4, Palace, M-1 — merge watcher 27/27 files OK, live audit 0 problems
 - [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
 - [x] **T00a** Promoter plans every day (no calm back-off) — 4c6d9ad (live)
