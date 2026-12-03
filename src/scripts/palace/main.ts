@@ -1,6 +1,6 @@
 // The Palace client: intro, zones, hotspots, puzzles, HUD and saving. Data: src/data/palaceWorld.ts.
 // CSP-safe: only textContent/createElement and CSS custom properties via style.setProperty (no inline style strings).
-import { clues, emptyLines, hourOf, maze, returnLines, searchZones, totalProgress, zoneProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { clues, emptyLines, hourOf, maze, relicsNeeded, returnLines, searchZones, totalProgress, zoneProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
 import { clearAll, entryChoice, introSeen, load, markDoorPassed, markIntroSeen, save, setEntryChoice } from './state';
 import { createDeck, type DeckTrack } from './deck';
 import { createSound } from './sound';
@@ -11,7 +11,7 @@ export const start = () => {
   if (!root) return;
   const S = JSON.parse(root.dataset.s || '{}') as Record<string, string>;
   const F = JSON.parse(root.dataset.f || '{}') as Record<string, string | number>;
-  const world = JSON.parse(root.dataset.world || '{}') as { tracks: DeckTrack[]; cipher: { answer: string; song: string } };
+  const world = JSON.parse(root.dataset.world || '{}') as { tracks: DeckTrack[]; cipher: { answer: string; song: string; start: string; title: string } };
   const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel)!;
   const $$ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => [...el.querySelectorAll<T>(sel)];
   const key = (k: string) => k.replace(/^palace\./, '');
@@ -33,6 +33,7 @@ export const start = () => {
 
   /* ---------- readout + announcements ---------- */
   const say = (lines: string[], actions: Array<{ label: string; run: () => void }> = []) => {
+    renderObjective();
     const zone = $(`[data-zone="${state.zone}"]`);
     const box = zone?.querySelector<HTMLElement>('[data-read]');
     if (box) {
@@ -88,6 +89,14 @@ export const start = () => {
   for (const v of vol) v.addEventListener('input', () => { const n = Number(v.value) / 100; if (v.dataset.vol === 'tone') state.tone = n; else state.sound = n; sound.setLevels(levels()); persist(); });
   muteBox.addEventListener('change', () => { state.muted = muteBox.checked; syncSound(); persist(); });
 
+  /* ---------- text size (on <html>, so every rem grows) ---------- */
+  const sizes = $$<HTMLInputElement>('input[name="pal-size"]');
+  const applySize = () => {
+    for (const n of [1, 2]) document.documentElement.classList.toggle(`pal-size-${n}`, state.size === n);
+    for (const r of sizes) r.checked = Number(r.value) === state.size;
+  };
+  for (const r of sizes) r.addEventListener('change', () => { if (r.checked) { state.size = Number(r.value); applySize(); persist(); } });
+
   /* ---------- light: the lamp colour follows the local hour ---------- */
   root.classList.add(`hour-${hourOf(new Date().getHours())}`);
   fxBox.addEventListener('change', () => { state.fx = fxBox.checked; applySettings(); persist(); });
@@ -135,7 +144,7 @@ export const start = () => {
     state.zone = id;
     sound.setZone(id);
     for (const z of $$('[data-zone]')) z.hidden = z.dataset.zone !== id;
-    renderCrumbs(); renderMap(); renderProgress(); persist();
+    renderCrumbs(); renderMap(); renderProgress(); renderObjective(); persist();
     if (id === 'maze') mazeCtl?.enter();
     if (focus) $(`[data-zone="${id}"] .zone-title`).focus({ preventScroll: false });
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -315,7 +324,32 @@ export const start = () => {
     } else msg.textContent = S.cipherWrong;
   });
 
-  /* ---------- hints ---------- */
+  /* ---------- objective: one line saying what to do next ---------- */
+  function objective(): string {
+    const z = state.zone;
+    const relicsLeft = state.relics.length < relicsNeeded;
+    const relics = fmt('oRelics', { n: state.relics.length, total: relicsNeeded });
+    if (z === 'yard') {
+      if (state.solved.includes('gate')) return S.oDoor;
+      const n = ['amp', 'flyer', 'sigil'].filter((id) => state.found.includes(id)).length;
+      return n < 3 ? fmt('oDigits', { n }) : S.oCode;
+    }
+    if (z === 'maze') return state.clues.length < maze.cluesNeeded ? fmt('oClues', { n: state.clues.length, need: maze.cluesNeeded }) : S.oStage;
+    if (z === 'backstage') {
+      if (!state.items.includes('key')) return S.oKey;
+      if (!state.solved.includes('console')) return S.oConsole;
+      if (!state.solved.includes('cipher')) return S.oCipher;
+      return relicsLeft ? relics : S.oDone;
+    }
+    if (z === 'booth') return S.oBooth;
+    return relicsLeft ? relics : S.oDone;
+  }
+  function renderObjective() {
+    const el = root.querySelector(`[data-zone="${state.zone}"] [data-objective]`);
+    if (el) el.textContent = objective();
+  }
+
+  /* ---------- hints: a ladder per goal: nudge (text) → glow on the area → reveal; never a dead end ---------- */
   const clearPulse = () => { for (const b of spots.values()) b.classList.remove('pulse'); };
   const nextSpot = (): string | null => {
     if (state.zone === 'yard') {
@@ -331,17 +365,46 @@ export const start = () => {
     }
     return null;
   };
-  $('[data-hint]').addEventListener('click', () => {
+  let ladder = { key: '', level: 0 };
+  const spotName = (id: string) => spots.get(id)?.querySelector('.spot-label')?.textContent ?? id;
+  const giveHint = () => {
     const z = zoneById.get(state.zone)!;
-    clearPulse();
-    if (state.zone === 'maze') mazeCtl?.hint();
-    const s = nextSpot(); if (s) spots.get(s)?.classList.add('pulse');
-    say([fmt(z.hint)]);
+    const inMaze = state.zone === 'maze';
+    const spot = inMaze ? null : nextSpot();
+    const key = `${state.zone}:${inMaze ? mazeCtl?.target() ?? '' : spot ?? ''}`;
+    clearPulse(); mazeCtl?.clearPulse();
+    if (!inMaze && !spot) { say([fmt(z.hint)]); return; }
+    ladder = ladder.key === key ? { key, level: Math.min(ladder.level + 1, 3) } : { key, level: 1 };
+    const lines = [ladder.level === 1 ? fmt(z.hint) : S.hintGlow];
+    let dir: string | null = null;
+    if (ladder.level >= 2) { if (inMaze) dir = mazeCtl?.hint() ?? null; else spots.get(spot!)?.classList.add('pulse'); }
+    if (ladder.level === 3) {
+      const digits = ['amp', 'flyer', 'sigil'].every((id) => state.found.includes(id));
+      if (inMaze) lines.push(dir ? fmt('hintWay', { dir: S[`go${dir.toUpperCase()}`] }) : S.hintMaze);
+      else if (spot === 'padlock' && digits && !state.solved.includes('gate')) lines.push(fmt('hintCode', { code: String(F.code) }));
+      else if (spot === 'sanctumDoor') lines.push(fmt('hintCipher', { start: world.cipher.start, word: world.cipher.answer, song: world.cipher.title }));
+      else lines.push(fmt('hintReveal', { thing: spotName(spot!) }));
+      if (spot) spots.get(spot)?.focus({ preventScroll: true });
+    }
+    lines.push(fmt('hintLevel', { n: ladder.level }));
+    say(lines);
+  };
+  $('[data-hint]').addEventListener('click', giveHint);
+
+  /* ---------- keyboard: ? help, H hint, M map, I inventory ---------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !$('[data-intro]').hidden) return;
+    if ((e.target as Element).closest('input, textarea, select, dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if (e.key === '?') { e.preventDefault(); openDlg('keys'); }
+    else if (k === 'h') { e.preventDefault(); giveHint(); }
+    else if (k === 'm') { e.preventDefault(); openDlg('map'); }
+    else if (k === 'i') { e.preventDefault(); openDlg('inv'); }
   });
 
   /* ---------- reset ---------- */
   $('[data-reset-yes]').addEventListener('click', () => {
-    const keep = { fx: state.fx, text: state.text, ambience: state.ambience, sound: state.sound, tone: state.tone, muted: state.muted, vibrate: state.vibrate };
+    const keep = { fx: state.fx, text: state.text, ambience: state.ambience, sound: state.sound, tone: state.tone, muted: state.muted, vibrate: state.vibrate, size: state.size };
     clearAll();
     state = { ...load(!reduce), ...keep };
     dialogs.get('reset')!.close();
@@ -387,7 +450,7 @@ export const start = () => {
 
   /* ---------- boot ---------- */
   mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory, found, tap: () => sound.click() });
-  applySettings(); syncSound(); renderSpots(); updateInventory(); renderProgress();
+  applySettings(); applySize(); syncSound(); renderSpots(); updateInventory(); renderProgress(); renderObjective();
   if (introSeen()) goZone(state.zone === 'gate' ? 'yard' : state.zone, false);
   else {
     // a new session: count the visit; someone coming back is noticed once they are through the gate

@@ -187,10 +187,12 @@ export interface PalaceState {
   visits: number;
   /** light vibration on phones when something is found (also needs effects on) */
   vibrate: boolean;
+  /** text size: 0 normal, 1 large, 2 larger */
+  size: number;
 }
 export const freshState = (fx = true): PalaceState => ({
   v: 1, zone: 'yard', open: ['gate', 'yard'], found: [], clues: [], relics: [], items: [], solved: [], visited: [maze.start], node: maze.start,
-  deadEnds: 0, fx, text: false, ambience: true, sound: 0.7, tone: 0.6, muted: false, visits: 0, vibrate: true,
+  deadEnds: 0, fx, text: false, ambience: true, sound: 0.7, tone: 0.6, muted: false, visits: 0, vibrate: true, size: 0,
 });
 /** Quiet answers for taps on empty space, so nothing feels broken (i18n keys). */
 export const emptyLines = ['palace.empty1', 'palace.empty2', 'palace.empty3', 'palace.empty4'];

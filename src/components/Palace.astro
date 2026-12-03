@@ -46,7 +46,7 @@ const own = ((dictionaries[lang] as Record<string, Record<string, string>>).pala
 const S: Record<string, string> = { ...en, ...own, close: t('dom.close') };
 const F = { names: shortNames.join(' & '), count: facts.singles, date: releaseDate, year: facts.founded, code: facts.gateCode, month: facts.releaseMonth };
 const trackList = tracks.map((tr) => ({ ...tr, name: tr.titleKey ? t(tr.titleKey) : tr.title, sc: tr.release ? soundcloud[tr.release] : null }));
-const world = { tracks: trackList.map(({ id, src, name, seconds }) => ({ id, src, name, seconds })), cipher: { answer: cipher.answer, song: cipher.song } };
+const world = { tracks: trackList.map(({ id, src, name, seconds }) => ({ id, src, name, seconds })), cipher: { answer: cipher.answer, song: cipher.song, start: cipher.lineStart, title: titleOf(cipher.song) } };
 const sceneZones = ['yard', 'backstage'] as const;
 const overrides = Object.fromEntries(zones.map((z) => [z.id, ['bg', 'fg'].filter((layer) => fs.existsSync(nodePath.join(process.cwd(), 'public', 'scenes', z.id, `${layer}.webp`)))]));
 const ov = (zone: string, layer: string) => overrides[zone]?.includes(layer);
@@ -107,6 +107,7 @@ const homeHref = `${path('home', lang)}?home`;
       <section class={`zone zone-${zid}`} data-zone={zid} aria-labelledby={`pz-${zid}`} hidden>
         <h2 class="zone-title" id={`pz-${zid}`} tabindex="-1">{zoneName(zid)}</h2>
         <p class="zone-desc">{zoneDesc(zid)} <span class="zone-prog" data-zone-prog></span></p>
+        <p class="objective"><strong>{t('palace.objective')}</strong> <span data-objective></span></p>
         <div class={`scene scene-${zid}`} data-scene>
           <p class="zone-stamp" data-stamp hidden aria-hidden="true">{t('palace.stamp')}</p>
           {zid === 'yard' ? (
@@ -190,6 +191,7 @@ const homeHref = `${path('home', lang)}?home`;
     <section class="zone zone-maze" data-zone="maze" aria-labelledby="pz-maze" hidden>
       <h2 class="zone-title" id="pz-maze" tabindex="-1">{zoneName('maze')}</h2>
       <p class="zone-desc">{zoneDesc('maze')} <span class="zone-prog" data-zone-prog></span></p>
+      <p class="objective"><strong>{t('palace.objective')}</strong> <span data-objective></span></p>
       <div class="maze-wrap">
         <div class="board" data-board>
           <p class="zone-stamp" data-stamp hidden aria-hidden="true">{t('palace.stamp')}</p>
@@ -215,6 +217,7 @@ const homeHref = `${path('home', lang)}?home`;
     <section class="zone zone-booth" data-zone="booth" aria-labelledby="pz-booth" hidden>
       <h2 class="zone-title" id="pz-booth" tabindex="-1">{zoneName('booth')}</h2>
       <p class="zone-desc">{zoneDesc('booth')}</p>
+      <p class="objective"><strong>{t('palace.objective')}</strong> <span data-objective></span></p>
       <div class="room room-booth">
         <svg class="room-art" viewBox="0 0 400 90" aria-hidden="true" focusable="false">
           <rect x="0" y="0" width="400" height="90" rx="10" fill="#101011" />
@@ -238,6 +241,7 @@ const homeHref = `${path('home', lang)}?home`;
     <section class="zone zone-sanctum" data-zone="sanctum" aria-labelledby="pz-sanctum" hidden>
       <h2 class="zone-title" id="pz-sanctum" tabindex="-1">{zoneName('sanctum')}</h2>
       <p class="zone-desc">{zoneDesc('sanctum')}</p>
+      <p class="objective"><strong>{t('palace.objective')}</strong> <span data-objective></span></p>
       <div class="room room-sanctum">
         <svg class="room-art" viewBox="0 0 400 90" aria-hidden="true" focusable="false">
           <defs><radialGradient id="ps-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd166" stop-opacity="0.6" /><stop offset="1" stop-color="#ffd166" stop-opacity="0" /></radialGradient></defs>
@@ -308,9 +312,28 @@ const homeHref = `${path('home', lang)}?home`;
       <label class="choice"><input type="checkbox" data-mute> {t('palace.mute')}</label>
       <label class="choice"><input type="checkbox" data-fx> {t('palace.fx')}</label>
       <label class="choice"><input type="checkbox" data-vibrate> {t('palace.vibrate')}</label>
+      <fieldset class="sizes"><legend>{t('palace.textSize')}</legend>
+        <label class="choice"><input type="radio" name="pal-size" value="0" checked> {t('palace.sizeNormal')}</label>
+        <label class="choice"><input type="radio" name="pal-size" value="1"> {t('palace.sizeLarge')}</label>
+        <label class="choice"><input type="radio" name="pal-size" value="2"> {t('palace.sizeLarger')}</label>
+      </fieldset>
       <label class="choice"><input type="checkbox" data-entry-pref> {t('palace.straightSite')}</label>
+      <button type="button" class="btn ghost" data-open="keys" aria-haspopup="dialog">⌨️ {t('palace.keysTitle')}</button>
       <button type="button" class="btn ghost" data-open="reset" aria-haspopup="dialog">↺ {t('palace.reset')}</button>
     </div>
+    <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
+  </dialog>
+  <dialog class="dlg" data-dlg="keys" aria-labelledby="pd-keys">
+    <h2 id="pd-keys">{t('palace.keysTitle')}</h2>
+    <dl class="keys">
+      <dt><kbd>?</kbd></dt><dd>{t('palace.kHelp')}</dd>
+      <dt><kbd>H</kbd></dt><dd>{t('palace.kHint')}</dd>
+      <dt><kbd>M</kbd></dt><dd>{t('palace.kMap')}</dd>
+      <dt><kbd>I</kbd></dt><dd>{t('palace.kInv')}</dd>
+      <dt><kbd>↑ ↓ ← →</kbd> / <kbd>W A S D</kbd></dt><dd>{t('palace.kMove')}</dd>
+      <dt><kbd>Space</kbd> / <kbd>Enter</kbd></dt><dd>{t('palace.kEnter')}</dd>
+      <dt><kbd>Esc</kbd></dt><dd>{t('palace.kEsc')}</dd>
+    </dl>
     <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
   </dialog>
   <dialog class="dlg" data-dlg="reset" aria-labelledby="pd-reset">
@@ -557,6 +580,15 @@ const homeHref = `${path('home', lang)}?home`;
   @keyframes pal-fade { from { opacity: 0; } }
   .text-mode .zone-stamp { position: static; display: inline-block; rotate: none; margin: 0.4rem; }
   .text-mode .zone-stamp[hidden] { display: none; }
+  .objective { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--bone); }
+  .objective strong { color: var(--gold); }
+  .sizes { inline-size: 100%; margin: 0.3rem 0; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 0.8rem; margin: 0; }
+  .keys dt { font-weight: 800; }
+  .keys dd { margin: 0; }
+  kbd { display: inline-block; min-inline-size: 1.6em; padding: 0 0.3em; border: 1px solid var(--line); border-block-end-width: 3px; border-radius: 0.3rem; background: #000; font: inherit; font-size: 0.85em; text-align: center; }
+  html.pal-size-1 { font-size: 112.5%; }
+  html.pal-size-2 { font-size: 125%; }
   .setlist { display: grid; gap: 0.4rem; justify-items: start; }
   .vol { font-weight: 800; margin-block-start: 0.3rem; }
   .range { inline-size: min(100%, 18rem); block-size: 44px; margin: 0; accent-color: var(--crimson); }

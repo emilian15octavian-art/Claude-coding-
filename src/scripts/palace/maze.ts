@@ -68,14 +68,16 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
     ? nextToward(state.node, (n) => n.id === maze.door)
     : nextToward(state.node, (n) => !!n.clue && !state.clues.includes(n.clue)));
   const clearPulse = () => { for (const b of [...buttons.values(), ...pads]) b.classList.remove('pulse'); };
-  const showHint = () => {
+  /** pulse the next junction (and its arrow); returns the direction of that step */
+  const showHint = (): Dir | null => {
     clearPulse();
     const nxt = target();
-    if (!nxt) return;
+    if (!nxt) return null;
     buttons.get(nxt)?.classList.add('pulse');
     const f = byId.get(state.node)!, n = byId.get(nxt)!;
-    const dir = (Object.keys(delta) as Dir[]).find((d) => delta[d][0] === n.c - f.c && delta[d][1] === n.r - f.r);
+    const dir = (Object.keys(delta) as Dir[]).find((d) => delta[d][0] === n.c - f.c && delta[d][1] === n.r - f.r) ?? null;
     if (dir) zone.querySelector(`[data-move="${dir}"]`)?.classList.add('pulse');
+    return dir;
   };
 
   const render = () => {
@@ -160,6 +162,9 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
   return {
     render,
     hint: showHint,
+    /** the junction the hint ladder points at (changes when the player moves on) */
+    target: () => `${state.node}>${target() ?? ''}`,
+    clearPulse,
     enter() {
       render();
       window.clearInterval(timer);

@@ -242,6 +242,8 @@ try {
     ok(await page.locator('[data-intro]').isHidden(), `${tag}: the intro plays again in the same session`);
 
     // Zone 1: hotspots give the digits, wrong code refused, right code opens the door
+    const objective = () => page.locator('[data-zone]:not([hidden]) [data-objective]').textContent();
+    ok((await objective()).includes(S.oDigits.replace('{n}', '0')), `${tag}: the yard has no objective line ("find the three digits (0/3)")`);
     const flew = await watchFor(page, '.fly');
     const ticked = await watchFor(page, '[data-saved].show');
     for (const id of ['amp', 'flyer', 'sigil']) await page.locator(`[data-spot="${id}"]`).click();
@@ -249,8 +251,11 @@ try {
     ok(await happened(ticked), `${tag}: the small "saved" tick does not show after progress`);
     ok((await page.locator('[data-hud-prog]').textContent()).includes(S.progress.replace('{n}', '3').replace('{total}', '5')), `${tag}: the HUD does not show the yard progress (3/5 found)`);
     ok((await page.locator('[data-zone="yard"] [data-zone-prog]').textContent()).includes('3/5'), `${tag}: the zone header does not show 3/5 found`);
+    ok((await objective()) === S.oCode, `${tag}: the objective does not move on to "open the padlock" after the three digits`);
     if (w < 800) ok((await page.evaluate(() => window.__vibes.length)) >= 3, `${tag}: finds do not give a light vibration on phones`);
     ok((await readout(page)).includes('month'), `${tag}: the chalk sigil text is missing`);
+    for (let i = 0; i < 3; i++) await page.locator('[data-hint]').click();
+    ok((await readout(page)).includes(S.hintCode.replace('{code}', code)), `${tag}: the third yard hint does not reveal the padlock code (no dead end)`);
     await page.locator('[data-spot="flyer"]').click();
     ok((await readout(page)).includes(`${releases.length} singles`), `${tag}: the tour flyer does not show the real number of singles (${releases.length})`);
     await page.locator('[data-spot="door"]').click();
@@ -273,8 +278,13 @@ try {
     // Zone 2: fog of war, hint pulse, keyboard + arrow pad + taps, door needs 2 clues
     const shown = await page.locator('[data-node]:not([hidden])').count();
     ok(shown > 0 && shown < 6, `${tag}: fog of war shows ${shown} junctions at the start (expected only the current one and its neighbours)`);
+    // hint ladder: nudge (text) → glow → reveal
     await page.locator('[data-hint]').click();
-    ok(await page.locator('.node.pulse').count() === 1, `${tag}: the hint does not pulse the next junction in the maze`);
+    ok((await readout(page)).includes(S.hintMaze) && await page.locator('.node.pulse').count() === 0, `${tag}: the first hint is not a text nudge`);
+    await page.locator('[data-hint]').click();
+    ok(await page.locator('.node.pulse').count() === 1, `${tag}: the second hint does not pulse the next junction in the maze`);
+    await page.locator('[data-hint]').click();
+    ok((await readout(page)).includes(S.hintWay.replace('{dir}', S.goE)), `${tag}: the third hint does not reveal the next step (${S.goE})`);
     await page.locator('[data-zone="maze"] .zone-title').focus();
     for (const k of ['ArrowRight', 'ArrowUp', 'ArrowLeft']) await page.keyboard.press(k);
     ok((await readout(page)).includes('Clue found (1'), `${tag}: the first maze alcove did not give a clue`);
@@ -282,6 +292,7 @@ try {
     ok(await page.locator('[data-node="H"].here').count() === 1, `${tag}: WASD keys do not move through the maze`);
     await page.locator('[data-move="n"]').click();
     ok((await readout(page)).includes('Clue found (2'), `${tag}: the second clue alcove did not give a clue`);
+    ok((await objective()) === S.oStage, `${tag}: the maze objective does not say "reach the Stage Door" after 2 clues`);
     await page.locator('[data-move="s"]').click();
     await page.locator('[data-node="J"]').click();
     await page.locator('[data-node="K"]').click();
@@ -377,6 +388,23 @@ try {
     await cont.click();
     ok(await again.locator('[data-intro]').isHidden(), `${tag}: "Continue where you left off" does not close the intro`);
     await again.close();
+
+    // Settings: text size; keyboard help with ?, map with M
+    await page.locator('[data-open="settings"]').click();
+    await page.locator('input[name="pal-size"][value="2"]').check();
+    ok(await page.evaluate(() => document.documentElement.classList.contains('pal-size-2')), `${tag}: "Larger" text size does not enlarge the text`);
+    await noOverflow(page, `${tag} larger text`);
+    ok((await page.evaluate(() => JSON.parse(localStorage.getItem('bd316palace')).size)) === 2, `${tag}: the text size is not saved`);
+    await page.locator('input[name="pal-size"][value="0"]').check();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('?');
+    ok(await page.locator('dialog[data-dlg="keys"]').isVisible(), `${tag}: ? does not open the keyboard help`);
+    await page.screenshot({ path: path.join(shots, `palace-7-keys-${w}.png`) });
+    await axe(page, `${tag} keyboard help`);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('m');
+    ok(await page.locator('dialog[data-dlg="map"]').isVisible(), `${tag}: M does not open the map`);
+    await page.keyboard.press('Escape');
 
     // Reset (in the settings dialog) clears progress and shows the intro again
     await page.locator('[data-open="settings"]').click();
