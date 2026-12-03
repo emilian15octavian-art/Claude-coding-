@@ -40,6 +40,7 @@
     "check:music": "node scripts/checks/music.mjs",
     "check:dom": "node scripts/checks/dom.mjs",
     "check:play": "node --no-warnings scripts/checks/play.mjs",
+    "check:palace": "node --no-warnings scripts/checks/palace.mjs",
     "check:runtime": "node --no-warnings scripts/checks/runtime.mjs",
     "test:clipper": "node scripts/tools/clipper-e2e.mjs",
     "test:supervisor": "node --no-warnings tests/hive-supervisor.spec.mjs",
