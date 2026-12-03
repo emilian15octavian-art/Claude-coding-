@@ -49,7 +49,7 @@ export interface Hotspot {
 export const hotspots: Hotspot[] = [
   { id: 'padlock', zone: 'yard', label: 'palace.hPadlock', icon: '🔒', x: 76, y: 56 },
   { id: 'amp', zone: 'yard', label: 'palace.hAmp', icon: '🔊', x: 22, y: 72 },
-  { id: 'sigil', zone: 'yard', label: 'palace.hSigil', icon: '✍️', x: 46, y: 30 },
+  { id: 'sigil', zone: 'yard', label: 'palace.hSigil', icon: '✍️', x: 46, y: 44 },
   { id: 'flyer', zone: 'yard', label: 'palace.hFlyer', icon: '📜', x: 18, y: 36 },
   { id: 'door', zone: 'yard', label: 'palace.hDoor', icon: '🚪', x: 76, y: 78 },
   { id: 'curtains', zone: 'backstage', label: 'palace.hCurtains', icon: '🎭', x: 50, y: 22 },
@@ -58,7 +58,7 @@ export const hotspots: Hotspot[] = [
   { id: 'notebook', zone: 'backstage', label: 'palace.hNotebook', icon: '📓', x: 32, y: 82 },
   { id: 'ledger', zone: 'backstage', label: 'palace.hLedger', icon: '📒', x: 68, y: 82 },
   { id: 'boothDoor', zone: 'backstage', label: 'palace.hBoothDoor', icon: '🎛️', x: 84, y: 40 },
-  { id: 'sanctumDoor', zone: 'backstage', label: 'palace.hSanctumDoor', icon: '🕯️', x: 16, y: 26 },
+  { id: 'sanctumDoor', zone: 'backstage', label: 'palace.hSanctumDoor', icon: '🕯️', x: 16, y: 37 },
 ];
 
 /* ---------------- Killer Maze: a node graph on a 5 x 4 grid ---------------- */

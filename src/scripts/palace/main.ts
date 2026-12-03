@@ -1,0 +1,268 @@
+// The Palace client: intro, zones, hotspots, puzzles, HUD and saving. Data: src/data/palaceWorld.ts.
+// CSP-safe: only textContent/createElement and CSS custom properties via style.setProperty (no inline style strings).
+import { clues, maze, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { clearAll, introSeen, load, markIntroSeen, save } from './state';
+import { createAmbience, createDeck, type DeckTrack } from './deck';
+import { createMaze } from './maze';
+
+export const start = () => {
+  const root = document.querySelector<HTMLElement>('[data-palace]');
+  if (!root) return;
+  const S = JSON.parse(root.dataset.s || '{}') as Record<string, string>;
+  const F = JSON.parse(root.dataset.f || '{}') as Record<string, string | number>;
+  const world = JSON.parse(root.dataset.world || '{}') as { tracks: DeckTrack[]; cipher: { answer: string; song: string } };
+  const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel)!;
+  const $$ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => [...el.querySelectorAll<T>(sel)];
+  const key = (k: string) => k.replace(/^palace\./, '');
+  const fmt = (k: string, vars: Record<string, string | number> = {}) =>
+    (S[key(k)] ?? k).replace(/\{(\w+)\}/g, (m, v: string) => (v in vars ? String(vars[v]) : v in F ? String(F[v]) : m));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let state: PalaceState = load(!reduce);
+  const persist = () => save(state);
+  const live = $('[data-live]');
+
+  /* ---------- readout + announcements ---------- */
+  const say = (lines: string[], actions: Array<{ label: string; run: () => void }> = []) => {
+    const zone = $(`[data-zone="${state.zone}"]`);
+    const box = zone?.querySelector<HTMLElement>('[data-read]');
+    if (box) {
+      box.replaceChildren(...lines.map((l) => { const p = document.createElement('p'); p.textContent = l; return p; }));
+      if (actions.length) {
+        const row = document.createElement('div'); row.className = 'row';
+        for (const a of actions) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = a.label; b.addEventListener('click', a.run); row.append(b); }
+        box.append(row);
+      }
+    }
+    live.textContent = '';
+    window.setTimeout(() => { live.textContent = lines.join(' '); }, 30);
+  };
+
+  /* ---------- settings: motion/FX, text mode, ambience ---------- */
+  const fxBtn = $<HTMLButtonElement>('[data-fx]');
+  const textBtn = $<HTMLButtonElement>('[data-text]');
+  const ambBtn = $<HTMLButtonElement>('[data-amb]');
+  const applySettings = () => {
+    root.classList.toggle('fx-off', !state.fx);
+    document.documentElement.classList.toggle('fx-off', !state.fx);
+    root.classList.toggle('text-mode', state.text);
+    fxBtn.setAttribute('aria-pressed', String(state.fx));
+    textBtn.setAttribute('aria-pressed', String(state.text));
+    ambBtn.setAttribute('aria-pressed', String(state.ambience));
+  };
+  const ambience = createAmbience();
+  let gestured = false;
+  const gesture = () => { if (gestured) return; gestured = true; if (state.ambience) ambience.start(); };
+  document.addEventListener('pointerdown', gesture, { once: true });
+  document.addEventListener('keydown', gesture, { once: true });
+  fxBtn.addEventListener('click', () => { state.fx = !state.fx; applySettings(); persist(); });
+  textBtn.addEventListener('click', () => { state.text = !state.text; applySettings(); persist(); });
+  ambBtn.addEventListener('click', () => { state.ambience = !state.ambience; gestured = true; if (state.ambience) ambience.start(); else ambience.stop(); applySettings(); persist(); });
+
+  /* ---------- audio deck ---------- */
+  const deck = createDeck(root, world.tracks, S, (id) => {
+    ambience.duck(!!id);
+    for (const li of $$('[data-play]')) li.closest('.track')?.classList.toggle('playing', li.dataset.play === id);
+  });
+  for (const b of $$<HTMLButtonElement>('[data-play]')) b.addEventListener('click', () => { void deck.play(b.dataset.play); });
+
+  /* ---------- zones, breadcrumb, map ---------- */
+  const zoneById = new Map(zones.map((z) => [z.id, z]));
+  const crumbs = $('[data-crumbs]');
+  const chain = (id: ZoneId): ZoneId[] => { const out: ZoneId[] = []; let z: ZoneId | null = id; while (z) { out.unshift(z); z = zoneById.get(z)!.parent; } return out; };
+  const renderCrumbs = () => {
+    crumbs.replaceChildren(...chain(state.zone).map((id, i, all) => {
+      const li = document.createElement('li');
+      const name = fmt(zoneById.get(id)!.name);
+      if (i === all.length - 1) { const s = document.createElement('span'); s.textContent = name; s.setAttribute('aria-current', 'location'); li.append(s); }
+      else { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.addEventListener('click', () => (id === 'gate' ? playIntro() : goZone(id))); li.append(b); }
+      return li;
+    }));
+  };
+  const renderMap = () => {
+    for (const b of $$<HTMLButtonElement>('[data-map]')) {
+      const id = b.dataset.map as ZoneId;
+      const open = state.open.includes(id);
+      b.disabled = !open;
+      b.querySelector('[data-map-state]')!.textContent = id === state.zone ? S.here : open ? S.go : S.locked;
+      if (id === state.zone) b.setAttribute('aria-current', 'location'); else b.removeAttribute('aria-current');
+    }
+  };
+  const unlock = (id: ZoneId) => { if (!state.open.includes(id)) state.open.push(id); };
+
+  let mazeCtl: ReturnType<typeof createMaze> | null = null;
+  const goZone = (id: ZoneId, focus = true) => {
+    if (id === 'gate') { playIntro(); return; }
+    if (!state.open.includes(id)) return;
+    if (state.zone === 'maze' && id !== 'maze') mazeCtl?.leave();
+    state.zone = id;
+    for (const z of $$('[data-zone]')) z.hidden = z.dataset.zone !== id;
+    renderCrumbs(); renderMap(); persist();
+    if (id === 'maze') mazeCtl?.enter();
+    if (focus) $(`[data-zone="${id}"] .zone-title`).focus({ preventScroll: false });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+  for (const b of $$<HTMLButtonElement>('[data-go]')) b.addEventListener('click', () => goZone(b.dataset.go as ZoneId));
+
+  /* ---------- dialogs ---------- */
+  const dialogs = new Map($$<HTMLDialogElement>('dialog[data-dlg]').map((d) => [d.dataset.dlg!, d]));
+  const openDlg = (name: string) => {
+    const d = dialogs.get(name); if (!d || d.open) return;
+    if (name === 'map') renderMap();
+    if (name === 'inv') renderInventory();
+    d.showModal();
+  };
+  for (const b of $$<HTMLButtonElement>('[data-open]')) b.addEventListener('click', () => openDlg(b.dataset.open!));
+  for (const d of dialogs.values()) {
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    for (const c of $$<HTMLButtonElement>('[data-close]', d)) c.addEventListener('click', () => d.close());
+  }
+  for (const b of $$<HTMLButtonElement>('[data-map]')) b.addEventListener('click', () => { dialogs.get('map')!.close(); goZone(b.dataset.map as ZoneId); });
+
+  /* ---------- inventory ---------- */
+  const clueText = (id: string) => fmt(clues[id as ClueId]);
+  const invCount = $('[data-inv-count]');
+  const renderInventory = () => {
+    const items: string[] = [];
+    if (state.solved.includes('gate')) items.push(fmt('iCode', { code: String(F.code) }));
+    if (state.items.includes('key')) items.push(S.iKey);
+    if (state.items.includes('medallion')) items.push(S.iMedallion);
+    else if (state.relics.length) items.push(fmt('iRelic', { n: state.relics.length, total: maze.nodes.filter((n) => n.relic).length }));
+    const li = (t: string) => { const e = document.createElement('li'); e.textContent = t; return e; };
+    $('[data-items]').replaceChildren(...(items.length ? items.map(li) : [li(S.empty)]));
+    $('[data-clues]').replaceChildren(...(state.clues.length ? state.clues.map((c) => li(clueText(c))) : [li(S.empty)]));
+  };
+  const updateInventory = () => {
+    const n = state.items.length + state.clues.length + (state.solved.includes('gate') ? 1 : 0) + (state.items.includes('medallion') ? 0 : state.relics.length ? 1 : 0);
+    invCount.hidden = n === 0; invCount.textContent = String(n);
+  };
+
+  /* ---------- hotspots ---------- */
+  const spots = new Map($$<HTMLButtonElement>('[data-spot]').map((b) => [b.dataset.spot!, b]));
+  for (const b of spots.values()) { b.style.setProperty('--x', `${b.dataset.x}%`); b.style.setProperty('--y', `${b.dataset.y}%`); }
+  const codeForm = $<HTMLFormElement>('[data-code]');
+  const codeInput = $<HTMLInputElement>('#pal-code');
+  const markFound = (id: string) => { if (!state.found.includes(id)) state.found.push(id); spots.get(id)?.classList.add('found'); };
+  const enterMaze = () => { unlock('maze'); persist(); goZone('maze'); };
+  const enterBackstage = () => { unlock('backstage'); state.solved.includes('stage') || state.solved.push('stage'); persist(); goZone('backstage'); };
+  const renderSpots = () => {
+    for (const [id, b] of spots) b.classList.toggle('found', state.found.includes(id));
+    codeForm.hidden = !state.found.includes('padlock') || state.solved.includes('gate');
+    spots.get('door')!.toggleAttribute('data-locked', !state.solved.includes('gate'));
+    spots.get('boothDoor')!.toggleAttribute('data-locked', !state.solved.includes('console'));
+    spots.get('sanctumDoor')!.toggleAttribute('data-locked', !state.solved.includes('cipher'));
+    $('.scene-backstage').classList.toggle('curtains-open', state.found.includes('curtains'));
+  };
+  const actions: Record<string, () => void> = {
+    padlock: () => {
+      if (state.solved.includes('gate')) { say([S.codeRight], [{ label: S.enterMaze, run: enterMaze }]); return; }
+      say([S.tPadlock]); codeForm.hidden = false; codeInput.focus();
+    },
+    amp: () => say([fmt('tAmp')]),
+    flyer: () => say([fmt('tFlyer')]),
+    sigil: () => say([S.tSigil]),
+    door: () => (state.solved.includes('gate') ? say([S.tDoorOpen], [{ label: S.enterMaze, run: enterMaze }]) : say([S.tDoorLocked])),
+    curtains: () => say([S.tCurtains]),
+    amps: () => {
+      if (!state.items.includes('key')) { state.items.push('key'); say([S.tAmpsKey]); } else say([S.tAmpsEmpty]);
+      updateInventory();
+    },
+    console: () => {
+      if (state.solved.includes('console')) { say([S.tConsoleOpen], [{ label: S.enterBooth, run: () => goZone('booth') }]); return; }
+      if (!state.items.includes('key')) { say([S.tConsoleNeed]); return; }
+      state.solved.push('console'); unlock('booth');
+      say([S.tConsoleOpen], [{ label: S.enterBooth, run: () => goZone('booth') }]);
+    },
+    notebook: () => openDlg('notebook'),
+    ledger: () => openDlg('ledger'),
+    boothDoor: () => (state.solved.includes('console') ? goZone('booth') : say([S.boothLocked])),
+    sanctumDoor: () => (state.solved.includes('cipher') ? goZone('sanctum') : (say([S.sanctumLocked]), openDlg('cipher'))),
+  };
+  for (const [id, b] of spots) b.addEventListener('click', () => { clearPulse(); markFound(id); actions[id]?.(); renderSpots(); persist(); });
+  codeForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = codeInput.value.replace(/\D/g, '');
+    if (v === String(F.code)) {
+      state.solved.push('gate'); unlock('maze'); renderSpots(); updateInventory(); persist();
+      say([S.codeRight], [{ label: S.enterMaze, run: enterMaze }]);
+      spots.get('door')!.focus();
+    } else { say([S.codeWrong]); codeInput.select(); }
+  });
+
+  /* ---------- sanctum cipher ---------- */
+  const cipherForm = $<HTMLFormElement>('[data-cipher]');
+  cipherForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(cipherForm);
+    const msg = $('[data-cipher-msg]', cipherForm);
+    if (data.get('word') === world.cipher.answer && data.get('song') === world.cipher.song) {
+      state.solved.push('cipher'); unlock('sanctum'); renderSpots(); persist();
+      msg.textContent = S.cipherRight;
+      window.setTimeout(() => { dialogs.get('cipher')!.close(); say([S.cipherRight], [{ label: S.enterSanctum, run: () => goZone('sanctum') }]); }, 600);
+    } else msg.textContent = S.cipherWrong;
+  });
+
+  /* ---------- hints ---------- */
+  const clearPulse = () => { for (const b of spots.values()) b.classList.remove('pulse'); };
+  const nextSpot = (): string | null => {
+    if (state.zone === 'yard') {
+      if (state.solved.includes('gate')) return 'door';
+      return ['amp', 'flyer', 'sigil', 'padlock'].find((id) => !state.found.includes(id)) ?? 'padlock';
+    }
+    if (state.zone === 'backstage') {
+      if (!state.items.includes('key')) return 'amps';
+      if (!state.solved.includes('console')) return 'console';
+      if (!state.found.includes('notebook')) return 'notebook';
+      if (!state.solved.includes('cipher')) return 'sanctumDoor';
+      return null;
+    }
+    return null;
+  };
+  $('[data-hint]').addEventListener('click', () => {
+    const z = zoneById.get(state.zone)!;
+    clearPulse();
+    if (state.zone === 'maze') mazeCtl?.hint();
+    const s = nextSpot(); if (s) spots.get(s)?.classList.add('pulse');
+    say([fmt(z.hint)]);
+  });
+
+  /* ---------- reset ---------- */
+  $('[data-reset-yes]').addEventListener('click', () => {
+    const keep = { fx: state.fx, text: state.text, ambience: state.ambience };
+    clearAll();
+    state = { ...load(!reduce), ...keep };
+    dialogs.get('reset')!.close();
+    persist();
+    location.reload();
+  });
+
+  /* ---------- Stage 0: Rust Gate intro ---------- */
+  const intro = $('[data-intro]');
+  let introTimer = 0;
+  const endIntro = () => {
+    if (intro.hidden) return;
+    window.clearTimeout(introTimer);
+    intro.hidden = true; intro.classList.remove('run');
+    markIntroSeen();
+    document.removeEventListener('keydown', introKey, true);
+    goZone(state.zone === 'gate' ? 'yard' : state.zone);
+  };
+  const introKey = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); gesture(); endIntro(); } };
+  const playIntro = () => {
+    for (const z of $$('[data-zone]')) z.hidden = true;
+    intro.hidden = false;
+    intro.classList.remove('run');
+    void intro.offsetWidth;
+    intro.classList.add('run');
+    $('[data-skip]').focus();
+    document.addEventListener('keydown', introKey, true);
+    introTimer = window.setTimeout(endIntro, state.fx ? 3600 : 2400);
+  };
+  intro.addEventListener('click', () => { gesture(); endIntro(); });
+
+  /* ---------- boot ---------- */
+  mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory });
+  applySettings(); renderSpots(); updateInventory();
+  if (introSeen()) goZone(state.zone === 'gate' ? 'yard' : state.zone, false);
+  else playIntro();
+};
