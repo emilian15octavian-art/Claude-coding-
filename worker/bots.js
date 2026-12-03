@@ -820,7 +820,7 @@ export const withShareAsk = (text, k = 0) => {
 };
 // Safe-template captions. Each must clear the viral exam AND the score bar as a carousel (hook word in line 1, a searchable word
 // in the body, a send ask, a question, 3-8 lines): worker.mjs checks every theme x carousel/single x image/video, so a template can never be the reason a slot stays empty.
-// the song's own genre from the release data (health.json: the release text's "sound draws from ..."), never hard-coded
+// the song's own genre from the release data (health.json: the release's own `genre` field), never hard-coded
 export const genreOf = (song) => String(song?.genre || '').split(/,| and /).map((x) => x.trim()).filter(Boolean).slice(0, 2).join(' and ') || 'heavy music';
 export const promoTemplate = (theme, f, kind) => {
   const swipe = kind === 'carousel' ? '\nswipe →' : '';

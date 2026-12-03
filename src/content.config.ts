@@ -129,6 +129,8 @@ const releases = defineCollection({
     type: z.enum(['album', 'ep', 'single']),
     date: isoDate,
     cover: image(),
+    /** The sound in the band's own words (e.g. nu metal, groove metal and aggressive modern metal); the Promoter's song captions use it. */
+    genre: z.string().max(120).optional(),
     /** One or two punchy sentences (also the Google description of the song page). */
     hook: localized.optional(),
     description: localized.optional(),

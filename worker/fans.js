@@ -13,7 +13,7 @@ import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 // Studio targeting fields: autoTargets (boolean, default true: stored only when false) and noAuto (known platform names).
 const STUDIO_PLATFORMS = ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x', 'tiktok', 'youtube'];
 const targetFields = (a) => ({
-  ...(a?.autoTargets === false ? { autoTargets: false } : {}),
+  ...(a?.autoTargets === false || a?.autoTargets === true ? { autoTargets: a.autoTargets } : {}),
   ...(Array.isArray(a?.noAuto) && a.noAuto.some((p) => STUDIO_PLATFORMS.includes(p)) ? { noAuto: [...new Set(a.noAuto.filter((p) => STUDIO_PLATFORMS.includes(p)))] } : {}),
 });
 export const DEFAULT_PLAYBOOK = `Voice: two real guys from Romania talking, warm, honest, a bit raw. Never corporate, never hype words.

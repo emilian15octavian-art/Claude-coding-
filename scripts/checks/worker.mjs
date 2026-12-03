@@ -1443,7 +1443,9 @@ await t('promoter exam before queuing', async () => {
     await quiet(e);
     out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
     q = await queued(e);
-    ok(q.length === 1 && q[0].theme === 'song' && q[0].media.type === 'carousel' && /4 slot\(s\) left empty, failed the viral exam twice: slot 0 \(/.test(out.results.promoter?.summary || '') && /visual: a single photo/.test(out.results.promoter?.summary || ''), `Only the song slot (cover + photo = a 2-slide carousel) may be queued; the four single-photo slots stay empty with their reason (${q.length} queued: ${out.results.promoter?.summary})`);
+    // themes rotate by day (PROMO_THEMES[(slot + day number) % 5]): find today's song slot instead of assuming one
+    const dayNo = Math.floor((Date.now() + 864e5) / 864e5), songSlot = [0, 1, 2, 3, 4].find((i) => ['faith', 'song', 'feature', 'band', 'community'][(i + dayNo) % 5] === 'song'), firstEmpty = songSlot === 0 ? 1 : 0;
+    ok(q.length === 1 && q[0].theme === 'song' && q[0].slot === songSlot && q[0].media.type === 'carousel' && new RegExp(`4 slot\\(s\\) left empty, failed the viral exam twice: slot ${firstEmpty} \\(`).test(out.results.promoter?.summary || '') && /visual: a single photo/.test(out.results.promoter?.summary || ''), `Only the song slot (cover + photo = a 2-slide carousel) may be queued; the four single-photo slots stay empty with their reason (${q.length} queued: ${out.results.promoter?.summary})`);
     // every safe template clears the exam + bar in the shapes the Promoter really queues: carousel (4 slides) and reel (video with sound),
     // for every theme, the real songs' genres and every share-ask variant (a lone photo can never clear the bar: the Promoter does not queue those)
     const { promoTemplate, genreOf, SHARE_ASKS } = await import(path.join(root, 'worker/bots.js'));
@@ -1456,6 +1458,11 @@ await t('promoter exam before queuing', async () => {
       ok(r.passed, `Template ${theme}/${kind} (genre "${f.genre}", share variant ${k}) fails the exam: ${r.issues.join('; ')}`);
     }
     ok(!/groove/.test(promoTemplate('song', { song: 'Gray Gatz Be', genre: genreOf({ genre: 'alternative metal, nu metal and emotional heavy music' }) }, 'carousel')) && /alternative metal and nu metal/.test(promoTemplate('song', { song: 'Gray Gatz Be', genre: genreOf({ genre: 'alternative metal, nu metal and emotional heavy music' }) }, 'carousel')), 'The song template hard-codes the genre instead of using the release data');
+    // every release carries the band's own genre words (src/content/releases/*.json), and the song template uses them
+    for (const f of fs.readdirSync(path.join(root, 'src/content/releases')).filter((n) => n.endsWith('.json'))) {
+      const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/content/releases', f), 'utf8'));
+      ok(typeof rel.genre === 'string' && rel.genre.length > 3 && genreOf(rel) !== 'heavy music' && promoTemplate('song', { song: rel.title, genre: genreOf(rel) }, 'carousel').includes(genreOf(rel)), `Release ${f} has no genre field for the song captions`);
+    }
     // the Medic still hears real view-transition bugs (heal.js narrows its noise filter to skipped/aborted transitions)
     const re = new Function(`return ${fs.readFileSync(path.join(root, 'public/heal.js'), 'utf8').match(/const TRANSITION = (\/[^\n]*?\/i);/)[1]}`)();
     ok(re.test('Transition was skipped') && re.test('Transition was aborted because of invalid state') && re.test('Skipped ViewTransition due to page being hidden') && !re.test('document.startViewTransition is not a function') && !re.test('Cannot read properties of undefined (reading viewTransition)'), 'heal.js still filters real view-transition errors or no longer filters the benign ones');
@@ -1525,10 +1532,13 @@ await t('courier: targets for all authors', async () => {
       mk('series-photo', 'marketing-series', photo),
       mk('opted-out', 'marketing-series', video, { noAuto: ['tiktok'] }),
       mk('promo-video', 'promoter', video),
-      mk('band-video', undefined, video), // composed in the Studio: no `by`
-      mk('studio-optout', undefined, video, { noAuto: ['tiktok'] }),
+      mk('band-video', undefined, video, { autoTargets: true }), // composed in the Studio (no `by`), composer box ticked
+      mk('studio-optout', undefined, video, { autoTargets: true, noAuto: ['tiktok'] }),
       mk('studio-manual', undefined, video, { autoTargets: false }),
-      mk('studio-done', undefined, video, { results: { tiktok: { ok: false, skipped: true, error: 'earlier skip' } } }),
+      mk('studio-legacy', undefined, video), // a Studio item queued before this feature: keeps exactly its platforms
+      mk('studio-legacy-text', undefined, null, { platforms: ['bluesky'], text: 'A text-only legacy item about the band' }),
+      mk('studio-text', undefined, null, { autoTargets: true, platforms: ['bluesky'], text: 'A text-only Studio item about the band' }),
+      mk('studio-done', undefined, video, { autoTargets: true, results: { tiktok: { ok: false, skipped: true, error: 'earlier skip' } } }),
     ]));
     await courier(e);
     const st = Object.fromEntries((await e.WALL.get('studio', 'json')).map((x) => [x.id, x.platforms]));
@@ -1538,6 +1548,8 @@ await t('courier: targets for all authors', async () => {
     ok(['tiktok', 'youtube'].every((p) => st['promo-video'].includes(p)), `Promoter posts lost the new accounts (${st['promo-video']})`);
     ok(['tiktok', 'youtube'].every((p) => st['band-video'].includes(p)), `A Studio video (no author) did not get TikTok/YouTube (${st['band-video']})`);
     ok(!st['studio-optout'].includes('tiktok') && st['studio-optout'].includes('youtube'), `A Studio opt-out was ignored (${st['studio-optout']})`);
+    ok(st['studio-legacy'].join() === 'instagram' && st['studio-legacy-text'].join() === 'bluesky', `A legacy Studio item (no autoTargets) gained platforms (${st['studio-legacy']} / ${st['studio-legacy-text']})`);
+    ok(!st['studio-text'].some((p) => ['instagram', 'tiktok', 'youtube'].includes(p)), `A text-only Studio item was sent to a platform that needs media (${st['studio-text']})`);
     ok(st['studio-manual'].join() === 'instagram', `autoTargets: false did not keep the ticked list (${st['studio-manual']})`);
     ok(!st['studio-done'].includes('tiktok') && st['studio-done'].includes('youtube'), `A platform that already has a result was added again (${st['studio-done']})`);
     // the admin API stores the targeting fields (validated against the known platforms) on add and on a later edit
@@ -1549,7 +1561,7 @@ await t('courier: targets for all authors', async () => {
     await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ targets: { id: stored[1].id, autoTargets: true, noAuto: ['youtube'] } }), admin);
     await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ targets: { id: stored[0].id, noAuto: [] } }), admin);
     stored = (await e.WALL.get('studio', 'json')).filter((x) => x.text === 'API targeting test about the band');
-    ok(stored[1].noAuto?.join() === 'youtube' && stored[0].noAuto === undefined && stored[0].autoTargets === undefined, `Editing a queued item's targets does not work (${JSON.stringify(stored.map((x) => [x.autoTargets, x.noAuto]))})`);
+    ok(stored[1].noAuto?.join() === 'youtube' && stored[1].autoTargets === true && stored[0].noAuto === undefined && stored[0].autoTargets === undefined, `Editing a queued item's targets does not work (${JSON.stringify(stored.map((x) => [x.autoTargets, x.noAuto]))})`);
   } finally { globalThis.fetch = realFetch; }
 });
 

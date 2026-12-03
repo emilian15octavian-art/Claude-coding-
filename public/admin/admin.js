@@ -355,6 +355,7 @@
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·', held: '✋ Held by the editor ·', skipped: '⏭️' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
+      if (it.partial) row.append(el('small', `⚠️ Partly posted: ${(it.exhausted ?? []).join(', ') || 'some platforms'} used all their tries and did not go out (the rest did).`, 'warn'));
       // 📸 Instagram features the hive chose (and what each platform used or dropped)
       const ig = it.ig ?? {};
       const fcRes = it.results?.instagram?.firstComment;
