@@ -1535,6 +1535,7 @@ await t('courier: targets for all authors', async () => {
       mk('band-video', undefined, video, { autoTargets: true }), // composed in the Studio (no `by`), composer box ticked
       mk('studio-optout', undefined, video, { autoTargets: true, noAuto: ['tiktok'] }),
       mk('studio-manual', undefined, video, { autoTargets: false }),
+      mk('band-by', 'band', video), // written by the band by hand: keeps exactly its platforms unless autoTargets is true
       mk('studio-legacy', undefined, video), // a Studio item queued before this feature: keeps exactly its platforms
       mk('studio-legacy-text', undefined, null, { platforms: ['bluesky'], text: 'A text-only legacy item about the band' }),
       mk('studio-text', undefined, null, { autoTargets: true, platforms: ['bluesky'], text: 'A text-only Studio item about the band' }),
@@ -1550,6 +1551,7 @@ await t('courier: targets for all authors', async () => {
     ok(!st['studio-optout'].includes('tiktok') && st['studio-optout'].includes('youtube'), `A Studio opt-out was ignored (${st['studio-optout']})`);
     ok(st['studio-legacy'].join() === 'instagram' && st['studio-legacy-text'].join() === 'bluesky', `A legacy Studio item (no autoTargets) gained platforms (${st['studio-legacy']} / ${st['studio-legacy-text']})`);
     ok(!st['studio-text'].some((p) => ['instagram', 'tiktok', 'youtube'].includes(p)), `A text-only Studio item was sent to a platform that needs media (${st['studio-text']})`);
+    ok(st['band-by'].join() === 'instagram', `A post the band wrote by hand (by: 'band') gained platforms (${st['band-by']})`);
     ok(st['studio-manual'].join() === 'instagram', `autoTargets: false did not keep the ticked list (${st['studio-manual']})`);
     ok(!st['studio-done'].includes('tiktok') && st['studio-done'].includes('youtube'), `A platform that already has a result was added again (${st['studio-done']})`);
     // the admin API stores the targeting fields (validated against the known platforms) on add and on a later edit

@@ -27,10 +27,13 @@ export const load = (fxDefault: boolean): PalaceState => {
   if (!saved || typeof saved !== 'object' || saved.v !== 1) return base;
   const zone = typeof saved.zone === 'string' && zoneIds.has(saved.zone as ZoneId) ? (saved.zone as ZoneId) : base.zone;
   const open = strings(saved.open).filter((z): z is ZoneId => zoneIds.has(z as ZoneId));
+  const openZones = [...new Set<ZoneId>([...base.open, ...open])];
+  const shown = zone === 'gate' ? 'yard' : zone;
   return {
     ...base,
-    zone: zone === 'gate' ? 'yard' : zone,
-    open: [...new Set<ZoneId>([...base.open, ...open])],
+    // an edited save that names a zone it never unlocked starts at the default zone instead of a blank screen
+    zone: openZones.includes(shown) ? shown : base.zone,
+    open: openZones,
     found: strings(saved.found),
     clues: strings(saved.clues).filter((c): c is PalaceState['clues'][number] => /^c[1-4]$/.test(c)),
     relics: strings(saved.relics),

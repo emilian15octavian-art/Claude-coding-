@@ -208,6 +208,22 @@ try {
     await ctx.close();
   }
 
+  // broken or edited saves never leave a blank screen
+  for (const [what, raw] of [['broken JSON', '{not json'], ['a zone it never unlocked', '{"v":1,"zone":"sanctum"}']]) {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await c.addInitScript((v) => { try { if (!sessionStorage.getItem('bd316palace-seeded')) { localStorage.setItem('bd316palace', v); sessionStorage.setItem('bd316palace-seeded', '1'); } } catch (e) { console.warn(e); } }, raw);
+    // heal.js repairs a broken save and reports it to /api/heal; the static test server has no worker, so answer as it does
+    await c.route('**/api/heal', (route) => route.fulfill({ status: 204 }));
+    const p = await c.newPage();
+    const pe = watch(p, `save with ${what}`);
+    await p.goto(`${base}/palace/`, { waitUntil: 'load' });
+    await p.keyboard.press('Enter');
+    ok(await p.locator('[data-spot="amp"]').isVisible(), `a save with ${what} leaves the warehouse yard hidden (blank screen)`);
+    ok(/Locked/.test(await p.locator('[data-spot="door"]').getAttribute('aria-label') || ''), `the locked steel door does not tell screen readers it is locked (save with ${what})`);
+    for (const e of pe) r.error(e, 'Open /palace/ with a broken localStorage save and fix the error.');
+    await c.close();
+  }
+
   // reduced motion: gentler, nothing hidden; translated and RTL pages
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const page = await ctx.newPage();

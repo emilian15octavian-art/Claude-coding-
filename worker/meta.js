@@ -338,8 +338,9 @@ export const courier = async (env) => {
   // a queued item picks up every connected account its media fits (crossPlan's skip rules), unless the item opts out with
   // noAuto: ['tiktok', ...] (the Studio's unticked platforms) or autoTargets: false. A platform the item already carries (or already has a result for) is left alone.
   for (const x of list) {
-    // bot items (they have an author) default to auto-targets; Studio items only when the composer sent autoTargets: true (older Studio items in the queue keep exactly their platforms)
-    if (x.status !== 'queued' || x.autoTargets === false || (!x.by && x.autoTargets !== true)) continue;
+    // bot items (they have an author) default to auto-targets; Studio items and anything the band wrote by hand (by: 'band')
+    // only when the composer sent autoTargets: true (older Studio items in the queue keep exactly their platforms)
+    if (x.status !== 'queued' || x.autoTargets === false || ((!x.by || x.by === 'band') && x.autoTargets !== true)) continue;
     const optOut = new Set(Array.isArray(x.noAuto) ? x.noAuto : []);
     for (const p of allowed) if (!x.platforms.includes(p) && !optOut.has(p) && !x.results?.[p] && (x.by === 'promoter' || !crossPlan(x, p).skip)) x.platforms.push(p); // (Promoter items keep the old rule: a non-fitting platform is recorded as skipped at publish time)
   }

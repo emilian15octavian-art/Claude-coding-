@@ -10,7 +10,7 @@ import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 
 // 📘 The Playbook: one living set of writing rules every writer bot follows (captions, plans, pitches, thank-yous,
 // e-mails, the Council). The band edits it on the admin page; the Prompt coach bot suggests one improvement a week.
-// Studio targeting fields: autoTargets (boolean, default true: stored only when false) and noAuto (known platform names).
+// Studio targeting fields: autoTargets (boolean, stored when the composer sends true or false; missing = keep the ticked list) and noAuto (known platform names).
 const STUDIO_PLATFORMS = ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x', 'tiktok', 'youtube'];
 const targetFields = (a) => ({
   ...(a?.autoTargets === false || a?.autoTargets === true ? { autoTargets: a.autoTargets } : {}),

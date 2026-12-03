@@ -148,9 +148,15 @@ export const start = () => {
   const renderSpots = () => {
     for (const [id, b] of spots) b.classList.toggle('found', state.found.includes(id));
     codeForm.hidden = !state.found.includes('padlock') || state.solved.includes('gate');
-    spots.get('door')!.toggleAttribute('data-locked', !state.solved.includes('gate'));
-    spots.get('boothDoor')!.toggleAttribute('data-locked', !state.solved.includes('console'));
-    spots.get('sanctumDoor')!.toggleAttribute('data-locked', !state.solved.includes('cipher'));
+    const lock = (id: string, locked: boolean) => {
+      const b = spots.get(id)!; b.toggleAttribute('data-locked', locked);
+      // screen readers hear the lock too, not only the dimmed look
+      const label = b.querySelector('.spot-label')!.textContent ?? '';
+      if (locked) b.setAttribute('aria-label', `${label} (${S.locked})`); else b.removeAttribute('aria-label');
+    };
+    lock('door', !state.solved.includes('gate'));
+    lock('boothDoor', !state.solved.includes('console'));
+    lock('sanctumDoor', !state.solved.includes('cipher'));
     $('.scene-backstage').classList.toggle('curtains-open', state.found.includes('curtains'));
   };
   const actions: Record<string, () => void> = {
