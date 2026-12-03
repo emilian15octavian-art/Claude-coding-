@@ -665,6 +665,11 @@
     "empty4": "Ta lumière ne trouve que la brique nue.",
     "return1": "Le portail se souvient de toi.",
     "return2": "Quelqu’un a laissé la lampe allumée pour toi.",
-    "return3": "Te revoilà. La pluie n’a pas cessé depuis ton départ."
+    "return3": "Te revoilà. La pluie n’a pas cessé depuis ton départ.",
+    "progress": "{n}/{total} trouvés",
+    "zoneDone": "{zone} : tout est trouvé.",
+    "stamp": "TERMINÉ",
+    "saved": "Enregistré",
+    "vibrate": "Vibration sur téléphone"
   }
 }

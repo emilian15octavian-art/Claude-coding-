@@ -665,6 +665,11 @@
     "empty4": "Tu luz solo encuentra ladrillo desnudo.",
     "return1": "La puerta te recuerda.",
     "return2": "Alguien dejó la lámpara encendida para ti.",
-    "return3": "Otra vez aquí. La lluvia no ha parado desde que te fuiste."
+    "return3": "Otra vez aquí. La lluvia no ha parado desde que te fuiste.",
+    "progress": "{n}/{total} encontrados",
+    "zoneDone": "{zone}: todo encontrado.",
+    "stamp": "COMPLETADO",
+    "saved": "Guardado",
+    "vibrate": "Vibración en el móvil"
   }
 }

@@ -64,6 +64,16 @@ const clickAction = async (page, text) => {
   await b.first().click();
 };
 const S = JSON.parse(fs.readFileSync(path.join(root, 'src/content/i18n/en.json'), 'utf8')).palace;
+// phones: record navigator.vibrate calls instead of buzzing
+const recordVibes = () => { window.__vibes = []; navigator.vibrate = (p) => { window.__vibes.push(p); return true; }; };
+// watchFor: start before an action; happened() is true once an element matching the selector showed up within 3 s
+const watchFor = (page, sel) => page.evaluateHandle((q) => ({ p: new Promise((res) => {
+  if (document.querySelector(q)) { res(true); return; }
+  const o = new MutationObserver(() => { if (document.querySelector(q)) { o.disconnect(); res(true); } });
+  o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { o.disconnect(); res(false); }, 3000);
+}) }), sel);
+const happened = (handle) => handle.evaluate((o) => o.p);
 
 // Front door: a person's first home visit of a session opens the Palace; robots, the app, deep links, ?home, the
 // second page of a session, same-site navigation and "straight to the website" always get the home page.
@@ -215,6 +225,7 @@ try {
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const tag = `${w}x${h}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 });
+    await ctx.addInitScript(recordVibes);
     const page = await ctx.newPage();
     const errs = watch(page, tag);
     await page.goto(`${base}/palace/`, { waitUntil: 'load' });
@@ -231,7 +242,14 @@ try {
     ok(await page.locator('[data-intro]').isHidden(), `${tag}: the intro plays again in the same session`);
 
     // Zone 1: hotspots give the digits, wrong code refused, right code opens the door
+    const flew = await watchFor(page, '.fly');
+    const ticked = await watchFor(page, '[data-saved].show');
     for (const id of ['amp', 'flyer', 'sigil']) await page.locator(`[data-spot="${id}"]`).click();
+    ok(await happened(flew), `${tag}: a found item does not fly into the inventory`);
+    ok(await happened(ticked), `${tag}: the small "saved" tick does not show after progress`);
+    ok((await page.locator('[data-hud-prog]').textContent()).includes(S.progress.replace('{n}', '3').replace('{total}', '5')), `${tag}: the HUD does not show the yard progress (3/5 found)`);
+    ok((await page.locator('[data-zone="yard"] [data-zone-prog]').textContent()).includes('3/5'), `${tag}: the zone header does not show 3/5 found`);
+    if (w < 800) ok((await page.evaluate(() => window.__vibes.length)) >= 3, `${tag}: finds do not give a light vibration on phones`);
     ok((await readout(page)).includes('month'), `${tag}: the chalk sigil text is missing`);
     await page.locator('[data-spot="flyer"]').click();
     ok((await readout(page)).includes(`${releases.length} singles`), `${tag}: the tour flyer does not show the real number of singles (${releases.length})`);
@@ -248,6 +266,7 @@ try {
     await page.locator('#pal-code').fill(code);
     await page.locator('[data-code] button[type=submit]').click();
     ok((await readout(page)).includes(S.codeRight), `${tag}: the right gate code (${code}) does not open the padlock`);
+    ok(await page.locator('[data-zone="yard"] [data-stamp]').isVisible(), `${tag}: the yard shows no "cleared" stamp after all 5 finds`);
     await clickAction(page, S.enterMaze);
     ok((await visibleZone(page)) === 'maze', `${tag}: the steel door does not lead into the Killer Maze`);
 
@@ -336,6 +355,8 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('[data-open="map"]').click();
     ok(await page.locator('dialog[data-dlg="map"] [data-map]:not([disabled])').count() === 6, `${tag}: the map does not offer every unlocked zone`);
+    ok((await page.locator('dialog[data-dlg="map"] [data-map="yard"]').textContent()).includes('✓ 5/5'), `${tag}: the map does not show the yard as complete (✓ 5/5)`);
+    ok((await page.locator('dialog[data-dlg="map"] [data-map="maze"]').textContent()).includes('/7'), `${tag}: the map does not show the maze progress`);
     await page.locator('dialog[data-dlg="map"] [data-map="yard"]').click();
     await page.locator('[data-text]').click();
     ok(await page.locator('[data-spot="amp"] .spot-label').isVisible(), `${tag}: text mode does not show the hotspot labels`);
@@ -390,7 +411,8 @@ try {
   }
 
   // reduced motion: gentler, nothing hidden; translated and RTL pages
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', hasTouch: true });
+  await ctx.addInitScript(recordVibes);
   const page = await ctx.newPage();
   const errs = watch(page, 'reduced motion');
   await page.goto(`${base}/palace/`, { waitUntil: 'load' });
@@ -398,6 +420,12 @@ try {
   await page.locator('[data-skip]').click();
   ok(!(await page.locator('[data-fx]').isChecked()), 'reduced motion: motion/FX does not start switched off');
   ok(await page.locator('.rain').count() === 1 && await page.locator('[data-spot]').count() >= 5, 'reduced motion: scene features are missing');
+  const bumped = await watchFor(page, '[data-open="inv"].bump');
+  await page.locator('[data-spot="amp"]').click();
+  ok(await happened(bumped), 'reduced motion: a find gives no feedback at the inventory (it should glow instead of flying)');
+  ok(await page.locator('.fly').count() === 0, 'reduced motion: a found item still flies across the screen');
+  ok((await page.evaluate(() => window.__vibes.length)) === 0, 'reduced motion: the phone vibrates although effects are off');
+  ok((await page.locator('[data-hud-prog]').textContent()).includes('1/5'), 'reduced motion: the HUD progress is missing');
   const dust = await page.evaluate(() => [...document.querySelectorAll('[data-zone="yard"] .dust')].map((d) => getComputedStyle(d).animationName));
   ok(dust.length === 1 && dust[0] === 'none', `reduced motion: the dust is missing or still drifting (${dust.join(', ') || 'none found'}); it should stay, but still`);
   for (const [l, dir] of [['ro', 'ltr'], ['sr', 'ltr'], ['ar', 'rtl']]) {

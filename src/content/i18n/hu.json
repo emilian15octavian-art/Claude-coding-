@@ -665,6 +665,11 @@
     "empty4": "A fényed csupasz téglát talál.",
     "return1": "A kapu emlékszik rád.",
     "return2": "Valaki égve hagyta neked a lámpát.",
-    "return3": "Újra itt. Az eső azóta sem állt el, hogy elmentél."
+    "return3": "Újra itt. Az eső azóta sem állt el, hogy elmentél.",
+    "progress": "{n}/{total} megtalálva",
+    "zoneDone": "{zone}: minden megvan.",
+    "stamp": "KÉSZ",
+    "saved": "Mentve",
+    "vibrate": "Rezgés telefonon"
   }
 }

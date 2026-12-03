@@ -49,6 +49,7 @@ export const load = (fxDefault: boolean): PalaceState => {
     sound: unit(saved.sound, base.sound),
     tone: unit(saved.tone, base.tone),
     muted: saved.muted === true,
+    vibrate: saved.vibrate !== false,
     visits: typeof saved.visits === 'number' && saved.visits >= 0 ? Math.floor(saved.visits) : 0,
   };
 };

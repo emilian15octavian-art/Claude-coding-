@@ -665,6 +665,11 @@
     "empty4": "Lumina ta găsește doar cărămidă goală.",
     "return1": "Poarta își amintește de tine.",
     "return2": "Cineva a lăsat lampa aprinsă pentru tine.",
-    "return3": "Iar aici. Ploaia nu s-a oprit de când ai plecat."
+    "return3": "Iar aici. Ploaia nu s-a oprit de când ai plecat.",
+    "progress": "{n}/{total} găsite",
+    "zoneDone": "{zone}: totul a fost găsit.",
+    "stamp": "TERMINAT",
+    "saved": "Salvat",
+    "vibrate": "Vibrație pe telefon"
   }
 }

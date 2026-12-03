@@ -665,6 +665,11 @@
     "empty4": "Je licht vindt alleen kale baksteen.",
     "return1": "De poort herinnert zich jou.",
     "return2": "Iemand heeft de lamp voor je laten branden.",
-    "return3": "Weer terug. Het regent al sinds je wegging."
+    "return3": "Weer terug. Het regent al sinds je wegging.",
+    "progress": "{n}/{total} gevonden",
+    "zoneDone": "{zone}: alles gevonden.",
+    "stamp": "VOLTOOID",
+    "saved": "Opgeslagen",
+    "vibrate": "Trillen op telefoons"
   }
 }

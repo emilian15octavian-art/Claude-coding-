@@ -665,6 +665,11 @@
     "empty4": "Twoje światło trafia na gołą cegłę.",
     "return1": "Brama cię pamięta.",
     "return2": "Ktoś zostawił dla ciebie zapaloną lampę.",
-    "return3": "Znowu tu jesteś. Deszcz nie przestał padać, odkąd wyszedłeś."
+    "return3": "Znowu tu jesteś. Deszcz nie przestał padać, odkąd wyszedłeś.",
+    "progress": "znaleziono {n}/{total}",
+    "zoneDone": "{zone}: wszystko znalezione.",
+    "stamp": "UKOŃCZONE",
+    "saved": "Zapisano",
+    "vibrate": "Wibracje w telefonie"
   }
 }

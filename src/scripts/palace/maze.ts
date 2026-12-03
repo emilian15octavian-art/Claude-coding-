@@ -38,6 +38,10 @@ export interface MazeHooks {
   playHook: () => void;
   openBackstage: () => void;
   updateInventory: () => void;
+  /** something new was picked up at this junction (fly-to-inventory, chime, progress) */
+  found: (from: HTMLElement, icon: string) => void;
+  /** a tap on a junction or the arrow pad */
+  tap: () => void;
 }
 
 export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) => {
@@ -104,12 +108,13 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
     const n = byId.get(id)!;
     const out: string[] = [];
     const actions: Array<{ label: string; run: () => void }> = [];
+    let picked = false;
     if (n.clue && !state.clues.includes(n.clue)) {
-      state.clues.push(n.clue);
+      state.clues.push(n.clue); picked = true;
       out.push(h.fmt('clueFound', { n: state.clues.length, total: Object.keys(clues).length }), h.clueText(n.clue));
     } else if (n.clue) out.push(h.clueText(n.clue));
     if (n.relic && !state.relics.includes(id)) {
-      state.relics.push(id);
+      state.relics.push(id); picked = true;
       out.push(h.fmt('relicFound', { n: state.relics.length, total: relicsNeeded }));
       if (state.relics.length >= relicsNeeded && !state.items.includes('medallion')) { state.items.push('medallion'); out.push(h.S.relicDone); }
     }
@@ -122,6 +127,7 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
     if (!out.length && !actions.length) out.push(h.fmt('node', { n: order.indexOf(id) + 1 }));
     h.say(out, actions);
     h.updateInventory();
+    if (picked) h.found(buttons.get(id)!, n.relic ? '🧩' : '📜');
   };
 
   const go = (id: string | null) => {
@@ -137,8 +143,8 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
     return true;
   };
 
-  for (const [id, b] of buttons) b.addEventListener('click', () => { if (id === state.node) arrive(id); else go(id); });
-  for (const p of pads) p.addEventListener('click', () => { go(step(state.node, p.dataset.move as Dir)); });
+  for (const [id, b] of buttons) b.addEventListener('click', () => { h.tap(); if (id === state.node) arrive(id); else go(id); });
+  for (const p of pads) p.addEventListener('click', () => { h.tap(); go(step(state.node, p.dataset.move as Dir)); });
   const keys: Record<string, Dir> = { ArrowUp: 'n', ArrowDown: 's', ArrowLeft: 'w', ArrowRight: 'e', w: 'n', W: 'n', s: 's', S: 's', a: 'w', A: 'w', d: 'e', D: 'e' };
   const onKey = (e: KeyboardEvent) => {
     if (zone.hidden || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -106,8 +106,9 @@ const homeHref = `${path('home', lang)}?home`;
     {sceneZones.map((zid) => (
       <section class={`zone zone-${zid}`} data-zone={zid} aria-labelledby={`pz-${zid}`} hidden>
         <h2 class="zone-title" id={`pz-${zid}`} tabindex="-1">{zoneName(zid)}</h2>
-        <p class="zone-desc">{zoneDesc(zid)}</p>
+        <p class="zone-desc">{zoneDesc(zid)} <span class="zone-prog" data-zone-prog></span></p>
         <div class={`scene scene-${zid}`} data-scene>
+          <p class="zone-stamp" data-stamp hidden aria-hidden="true">{t('palace.stamp')}</p>
           {zid === 'yard' ? (
             <svg class="art" viewBox="0 0 400 300" aria-hidden="true" focusable="false">
               <defs>
@@ -188,9 +189,10 @@ const homeHref = `${path('home', lang)}?home`;
 
     <section class="zone zone-maze" data-zone="maze" aria-labelledby="pz-maze" hidden>
       <h2 class="zone-title" id="pz-maze" tabindex="-1">{zoneName('maze')}</h2>
-      <p class="zone-desc">{zoneDesc('maze')}</p>
+      <p class="zone-desc">{zoneDesc('maze')} <span class="zone-prog" data-zone-prog></span></p>
       <div class="maze-wrap">
         <div class="board" data-board>
+          <p class="zone-stamp" data-stamp hidden aria-hidden="true">{t('palace.stamp')}</p>
           <svg class="edges" viewBox={`0 0 ${W} ${Hh}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
             {maze.edges.map(([a, b]) => { const A = maze.nodes.find((n) => n.id === a)!, B = maze.nodes.find((n) => n.id === b)!; return <line data-edge={`${a}-${b}`} x1={A.c + 0.5} y1={A.r + 0.5} x2={B.c + 0.5} y2={B.r + 0.5} />; })}
           </svg>
@@ -261,7 +263,8 @@ const homeHref = `${path('home', lang)}?home`;
   <!-- HUD bottom: inventory + dossier (left), audio deck (right) -->
   <div class="hud hud-bl">
     <button type="button" class="hb" data-open="inv" aria-haspopup="dialog"><span aria-hidden="true">🎒</span><span class="vh">{t('palace.inventory')}</span><span class="badge" data-inv-count hidden></span></button>
-    <button type="button" class="hb" data-open="dossier" aria-haspopup="dialog"><span aria-hidden="true">🗂️</span><span class="vh">{t('palace.dossier')}</span></button>
+    <p class="prog" data-hud-prog hidden></p>
+    <span class="saved" data-saved aria-hidden="true">✓ {t('palace.saved')}</span>
   </div>
   <div class="hud hud-br deck" role="group" aria-label={t('palace.deck')}>
     <span class="deck-title" data-deck-title>{t('palace.deckNone')}</span>
@@ -283,6 +286,7 @@ const homeHref = `${path('home', lang)}?home`;
     <h2 id="pd-inv">{t('palace.inventory')}</h2>
     <h3>{t('palace.items')}</h3><ul role="list" data-items></ul>
     <h3>{t('palace.clues')}</h3><ul role="list" data-clues></ul>
+    <p><button type="button" class="btn ghost" data-open="dossier" aria-haspopup="dialog">🗂️ {t('palace.dossier')}</button></p>
     <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
   </dialog>
   <dialog class="dlg" data-dlg="dossier" aria-labelledby="pd-dos">
@@ -303,6 +307,7 @@ const homeHref = `${path('home', lang)}?home`;
       <input class="range" id="pal-vol-tone" type="range" min="0" max="100" step="5" value="60" data-vol="tone">
       <label class="choice"><input type="checkbox" data-mute> {t('palace.mute')}</label>
       <label class="choice"><input type="checkbox" data-fx> {t('palace.fx')}</label>
+      <label class="choice"><input type="checkbox" data-vibrate> {t('palace.vibrate')}</label>
       <label class="choice"><input type="checkbox" data-entry-pref> {t('palace.straightSite')}</label>
       <button type="button" class="btn ghost" data-open="reset" aria-haspopup="dialog">↺ {t('palace.reset')}</button>
     </div>
@@ -367,7 +372,8 @@ const homeHref = `${path('home', lang)}?home`;
   .hud-tl { inset-block-start: max(0.4rem, env(safe-area-inset-top)); inset-inline-start: 0.4rem; max-inline-size: calc(100vw - 10.5rem); }
   .hud-tr { inset-block-start: max(0.4rem, env(safe-area-inset-top)); inset-inline-end: 0.4rem; }
   .hud-bl { inset-block-end: max(0.4rem, env(safe-area-inset-bottom)); inset-inline-start: 0.4rem; }
-  .hud-br { inset-block-end: max(0.4rem, env(safe-area-inset-bottom)); inset-inline-end: 0.4rem; max-inline-size: calc(100vw - 7.5rem); }
+  .hud-br { inset-block-end: max(0.4rem, env(safe-area-inset-bottom)); inset-inline-end: 0.4rem; max-inline-size: calc(100vw - 8rem); }
+  .hud-bl { max-inline-size: 7.5rem; }
   .hb { position: relative; display: grid; place-items: center; inline-size: 44px; block-size: 44px; flex: none; border: 1px solid var(--line); border-radius: 0.7rem; background: rgb(20 19 19 / 0.92); color: var(--bone); font: inherit; font-size: 1.1rem; cursor: pointer; }
   .hb:hover { border-color: var(--crimson); }
   .hb[aria-pressed='false'] { opacity: 0.6; }
@@ -532,6 +538,25 @@ const homeHref = `${path('home', lang)}?home`;
   .maplist .btn { inline-size: 100%; justify-content: space-between; }
   .map-state { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
   .muted { color: #b9b1a2; font-size: 0.9rem; }
+  /* satisfying: progress, saved tick, fly-to-inventory, zone stamp */
+  .zone-prog { display: inline-block; padding: 0 0.4rem; border-radius: 0.4rem; background: var(--char2); color: var(--gold); font-weight: 800; white-space: nowrap; }
+  .prog { margin: 0; padding: 0 0.5rem; border-radius: 0.5rem; background: rgb(20 19 19 / 0.92); color: var(--gold); font-size: 0.8rem; font-weight: 900; line-height: 44px; white-space: nowrap; }
+  .prog[hidden] { display: none; }
+  .saved { position: absolute; inset-block-end: 100%; inset-inline-start: 0.5rem; font-size: 0.75rem; font-weight: 800; color: #9be29b; opacity: 0; white-space: nowrap; pointer-events: none; }
+  .saved.show { animation: pal-saved 1.4s ease; }
+  @keyframes pal-saved { 15%, 70% { opacity: 1; } 100% { opacity: 0; } }
+  .fly { position: fixed; z-index: 40; left: var(--x0); top: var(--y0); translate: -50% -50%; font-size: 1.6rem; pointer-events: none; animation: pal-fly 0.8s cubic-bezier(.5,-0.3,.6,1) forwards; }
+  @keyframes pal-fly { 0% { transform: translate(0, 0) scale(1.4); opacity: 1; } 30% { transform: translate(calc(var(--dx) * 0.1), -30px) scale(1.6); } 100% { transform: translate(var(--dx), var(--dy)) scale(0.5); opacity: 0.6; } }
+  .hb.bump { animation: pal-bump 0.6s ease; }
+  @keyframes pal-bump { 30% { box-shadow: 0 0 0 4px var(--gold); background: #3a2f12; } }
+  .zone-stamp { position: absolute; z-index: 3; inset-block-start: 8%; inset-inline-end: 6%; margin: 0; padding: 0.2rem 0.6rem; border: 3px solid var(--crimson); border-radius: 0.3rem; color: var(--crimson); background: rgb(0 0 0 / 0.55); font-weight: 1000; font-size: clamp(0.8rem, 3.4vw, 1.3rem); letter-spacing: 0.08em; rotate: -8deg; pointer-events: none; }
+  .zone-stamp[hidden] { display: none; }
+  .zone-stamp.slam { animation: pal-slam 0.45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pal-slam { 0% { scale: 2.2; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+  .fx-off .zone-stamp.slam { animation: pal-fade 0.8s ease; }
+  @keyframes pal-fade { from { opacity: 0; } }
+  .text-mode .zone-stamp { position: static; display: inline-block; rotate: none; margin: 0.4rem; }
+  .text-mode .zone-stamp[hidden] { display: none; }
   .setlist { display: grid; gap: 0.4rem; justify-items: start; }
   .vol { font-weight: 800; margin-block-start: 0.3rem; }
   .range { inline-size: min(100%, 18rem); block-size: 44px; margin: 0; accent-color: var(--crimson); }
@@ -545,5 +570,5 @@ const homeHref = `${path('home', lang)}?home`;
   .choice { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; cursor: pointer; }
   .choice input { inline-size: 1.3rem; block-size: 1.3rem; accent-color: var(--crimson); }
   .cipher-msg { min-block-size: 1.4em; font-weight: 800; }
-  @media (prefers-reduced-motion: reduce) { .curtain { transition-duration: 0.3s; } .reel, .booth-lamp, .sanctum-glow { animation-duration: 12s; } .rain { animation-duration: 6s; } .lamp-glow { animation: none; } .scene::before, .dust { animation: none; } .pulse { animation: none; box-shadow: 0 0 0 4px var(--gold); } }
+  @media (prefers-reduced-motion: reduce) { .curtain { transition-duration: 0.3s; } .reel, .booth-lamp, .sanctum-glow { animation-duration: 12s; } .rain { animation-duration: 6s; } .lamp-glow { animation: none; } .scene::before, .dust { animation: none; } .zone-stamp.slam { animation: pal-fade 0.8s ease; } .hb.bump { animation-duration: 1.2s; } .pulse { animation: none; box-shadow: 0 0 0 4px var(--gold); } }
 </style>

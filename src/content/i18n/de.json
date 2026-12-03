@@ -665,6 +665,11 @@
     "empty4": "Dein Licht findet nur nackten Backstein.",
     "return1": "Das Tor erinnert sich an dich.",
     "return2": "Jemand hat die Lampe für dich brennen lassen.",
-    "return3": "Wieder da. Der Regen hat nicht aufgehört, seit du gegangen bist."
+    "return3": "Wieder da. Der Regen hat nicht aufgehört, seit du gegangen bist.",
+    "progress": "{n}/{total} gefunden",
+    "zoneDone": "{zone}: alles gefunden.",
+    "stamp": "ERLEDIGT",
+    "saved": "Gespeichert",
+    "vibrate": "Vibration auf dem Handy"
   }
 }

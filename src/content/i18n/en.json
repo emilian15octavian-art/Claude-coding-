@@ -665,6 +665,11 @@
     "empty4": "Your light finds bare brick.",
     "return1": "The gate remembers you.",
     "return2": "Someone left the lamp on for you.",
-    "return3": "Back again. The rain has not stopped since you left."
+    "return3": "Back again. The rain has not stopped since you left.",
+    "progress": "{n}/{total} found",
+    "zoneDone": "{zone}: everything found.",
+    "stamp": "CLEARED",
+    "saved": "Saved",
+    "vibrate": "Vibration on phones"
   }
 }
