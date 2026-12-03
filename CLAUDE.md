@@ -23,7 +23,7 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
 
 ## Commands (verified)
 - Install `npm ci` · dev `npm run dev` · build `npm run build`
-- **Full check (required before any push): `npm run check`** — 22 checks incl. real-browser ones (Playwright
+- **Full check (required before any push): `npm run check`** — 23 checks incl. real-browser ones (Playwright
   Chromium is preinstalled); ~8 min, run it in the background. One check: `npm run check:<name>` (names = files in
   `scripts/checks/`, e.g. `worker`, `play`, `dom`, `a11y`, `security`, `lint`). Lint is ESLint via `check:lint`;
   there is no separate type-check step (TypeScript is checked by the Astro build).
@@ -61,12 +61,12 @@ by the session.
 - Work through `TASKS.md` end to end without asking "should I proceed?": decide, implement, verify, commit, next task.
 - Ask ONLY when a secret/credential is missing or an action would destroy production data. Everything else
   (plan decisions with the recommended default, connectors the band installed, branch commits, desk replies) goes ahead.
-- Production deploy = push to GitLab/Codeberg `main`: do it after 22/22 + hive:sim + review; if a safety system refuses
+- Production deploy = push to GitLab/Codeberg `main`: do it after 23/23 + hive:sim + review; if a safety system refuses
   it, leave `T04` blocked in TASKS.md with the ready commit and tell the band. Never work around a refusal.
 - Still never: paid services, new keys/secrets in files, contacting real people, fake engagement, destructive git.
 
 ## Definition of done
-`npm run check` 22/22 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
+`npm run check` 23/23 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
 desktop width); a separate read-only review for nontrivial changes; report what was verified, what was not and why,
 and the rollback (revert the commit on `main` → Cloudflare redeploys the previous version).
 
