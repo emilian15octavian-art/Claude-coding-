@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import nodePath from 'node:path';
 import Fonts from './Fonts.astro';
-import { zones, hotspots, maze, tracks, cipher, notebookSongs, deriveFacts } from '../data/palaceWorld';
+import { zones, hotspots, maze, tracks, cipher, notebookSongs, deriveFacts, signal, type DailyNote } from '../data/palaceWorld';
 import hooks from '../../content-lyrics/hooks.json';
 import { dictionaries, useT } from '../i18n/t';
 import { localeInfo, type Locale } from '../i18n/locales';
@@ -53,6 +53,14 @@ const ov = (zone: string, layer: string) => overrides[zone]?.includes(layer);
 const zoneName = (id: string) => t(zones.find((z) => z.id === id)!.name);
 const zoneDesc = (id: string) => t(zones.find((z) => z.id === id)!.desc);
 const W = maze.cols, Hh = maze.rows;
+// today's note in the maze: only facts from src/content and the band's own lines from content-lyrics/hooks.json
+const notes: DailyNote[] = [
+  ...notebook.flatMap((s) => (H[s.id]?.lines ?? []).map((line) => ({ kind: 'line' as const, text: line, song: s.title }))),
+  ...[...releases].sort((a, b) => a.data.date.localeCompare(b.data.date)).map((r) => ({ kind: 'fact' as const, text: t('palace.noteRelease', { title: r.data.title, date: formatDate(lang, r.data.date) }) })),
+  ...(facts.founded ? [{ kind: 'fact' as const, text: t('palace.noteFounded', { year: facts.founded }) }] : []),
+  ...(shortNames.length ? [{ kind: 'fact' as const, text: t('palace.noteMembers', { names: shortNames.join(' & ') }) }] : []),
+  { kind: 'fact' as const, text: t('palace.noteSingles', { n: facts.singles }) },
+];
 // the way out: the matching home page; ?home tells the front door never to send this visitor back here
 const homeHref = `${path('home', lang)}?home`;
 ---
@@ -175,6 +183,7 @@ const homeHref = `${path('home', lang)}?home`;
             {hotspots.filter((h) => h.zone === zid).map((h) => (
               <li><button type="button" class="spot" data-spot={h.id} data-x={h.x} data-y={h.y}><span class="spot-icon" aria-hidden="true">{h.icon}</span><span class="spot-label">{t(h.label)}</span></button></li>
             ))}
+            {zid === 'yard' && <li><button type="button" class="spot signal" data-signal data-x={signal.x} data-y={signal.y}><span class="signal-bulb" aria-hidden="true"></span><span class="spot-label">{t('palace.hSignal')}</span></button></li>}
           </ul>
         </div>
         <p class="whisper" data-whisper aria-live="polite"></p>
@@ -203,11 +212,14 @@ const homeHref = `${path('home', lang)}?home`;
             {maze.nodes.map((n) => <li><button type="button" class="node" data-node={n.id} data-c={n.c} data-r={n.r} hidden><span class="node-icon" aria-hidden="true"></span><span class="vh" data-node-name></span></button></li>)}
           </ul>
         </div>
+        <div class="maze-side">
         <div class="pad" role="group" aria-label={t('palace.exits')}>
           <button type="button" class="btn pad-n" data-move="n"><span aria-hidden="true">▲</span><span class="vh">{t('palace.goN')}</span></button>
           <button type="button" class="btn pad-w" data-move="w"><span aria-hidden="true">◀</span><span class="vh">{t('palace.goW')}</span></button>
           <button type="button" class="btn pad-e" data-move="e"><span aria-hidden="true">▶</span><span class="vh">{t('palace.goE')}</span></button>
           <button type="button" class="btn pad-s" data-move="s"><span aria-hidden="true">▼</span><span class="vh">{t('palace.goS')}</span></button>
+        </div>
+        <button type="button" class="btn ghost note-btn" data-note data-notes={JSON.stringify(notes)}>📌 {t('palace.noteBtn')}</button>
         </div>
       </div>
       <p class="whisper" data-whisper aria-live="polite"></p>
@@ -290,7 +302,7 @@ const homeHref = `${path('home', lang)}?home`;
     <h2 id="pd-inv">{t('palace.inventory')}</h2>
     <h3>{t('palace.items')}</h3><ul role="list" data-items></ul>
     <h3>{t('palace.clues')}</h3><ul role="list" data-clues></ul>
-    <p><button type="button" class="btn ghost" data-open="dossier" aria-haspopup="dialog">🗂️ {t('palace.dossier')}</button></p>
+    <p class="row"><button type="button" class="btn ghost" data-open="dossier" aria-haspopup="dialog">🗂️ {t('palace.dossier')}</button><button type="button" class="btn ghost" data-open="epilogue" data-epilogue-open aria-haspopup="dialog" hidden>🏅 {t('palace.epOpen')}</button></p>
     <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
   </dialog>
   <dialog class="dlg" data-dlg="dossier" aria-labelledby="pd-dos">
@@ -321,6 +333,17 @@ const homeHref = `${path('home', lang)}?home`;
       <button type="button" class="btn ghost" data-open="keys" aria-haspopup="dialog">⌨️ {t('palace.keysTitle')}</button>
       <button type="button" class="btn ghost" data-open="reset" aria-haspopup="dialog">↺ {t('palace.reset')}</button>
     </div>
+    <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
+  </dialog>
+  <dialog class="dlg epilogue" data-dlg="epilogue" aria-labelledby="pd-ep">
+    <p class="ep-medal" aria-hidden="true">316</p>
+    <h2 id="pd-ep">{t('palace.epTitle')}</h2>
+    <p>{t('palace.epText')}</p>
+    <h3>{t('palace.epLinks')}</h3>
+    <ul class="links" role="list">
+      {dossier.map((d) => <li><a class="btn ghost" href={d.href} rel="noopener noreferrer me" target="_blank">{d.name}</a></li>)}
+    </ul>
+    <p><a class="btn" href={path('newsletter', lang)}><span>✉️ {t('community.join')}: <span translate="no">{t('community.name')}</span></span></a></p>
     <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
   </dialog>
   <dialog class="dlg" data-dlg="keys" aria-labelledby="pd-keys">
@@ -580,6 +603,17 @@ const homeHref = `${path('home', lang)}?home`;
   @keyframes pal-fade { from { opacity: 0; } }
   .text-mode .zone-stamp { position: static; display: inline-block; rotate: none; margin: 0.4rem; }
   .text-mode .zone-stamp[hidden] { display: none; }
+  /* intriguing: signal lamp, daily note, epilogue medal */
+  .signal { inline-size: 44px; block-size: 44px; border-style: solid; border-color: rgb(237 230 214 / 0.25); }
+  .signal-bulb { display: block; inline-size: 14px; block-size: 14px; border-radius: 50%; background: #4a1416; box-shadow: none; transition: background 0.05s, box-shadow 0.05s; }
+  .signal-bulb.on { background: #ff5a5c; box-shadow: 0 0 10px 4px rgb(229 56 59 / 0.7); }
+  .fx-off .signal-bulb { transition: background 0.35s ease, box-shadow 0.35s ease; }
+  .fx-off .signal-bulb.on { box-shadow: 0 0 6px 2px rgb(229 56 59 / 0.5); }
+  .text-mode .signal { inline-size: 100%; }
+  .maze-side { display: grid; gap: 0.6rem; justify-items: center; }
+  .note-btn { max-inline-size: 18rem; }
+  .ep-medal { inline-size: 4.5rem; block-size: 4.5rem; margin: 0 auto 0.4rem; display: grid; place-items: center; border: 4px solid #8a5a2b; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c08a4a, #5c3517); color: #2a1608; font-weight: 1000; font-size: 1.3rem; }
+  .epilogue h2 { text-align: center; }
   .objective { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--bone); }
   .objective strong { color: var(--gold); }
   .sizes { inline-size: 100%; margin: 0.3rem 0; }
@@ -602,5 +636,5 @@ const homeHref = `${path('home', lang)}?home`;
   .choice { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; cursor: pointer; }
   .choice input { inline-size: 1.3rem; block-size: 1.3rem; accent-color: var(--crimson); }
   .cipher-msg { min-block-size: 1.4em; font-weight: 800; }
-  @media (prefers-reduced-motion: reduce) { .curtain { transition-duration: 0.3s; } .reel, .booth-lamp, .sanctum-glow { animation-duration: 12s; } .rain { animation-duration: 6s; } .lamp-glow { animation: none; } .scene::before, .dust { animation: none; } .zone-stamp.slam { animation: pal-fade 0.8s ease; } .hb.bump { animation-duration: 1.2s; } .pulse { animation: none; box-shadow: 0 0 0 4px var(--gold); } }
+  @media (prefers-reduced-motion: reduce) { .signal-bulb { transition: background 0.35s ease, box-shadow 0.35s ease; } .curtain { transition-duration: 0.3s; } .reel, .booth-lamp, .sanctum-glow { animation-duration: 12s; } .rain { animation-duration: 6s; } .lamp-glow { animation: none; } .scene::before, .dust { animation: none; } .zone-stamp.slam { animation: pal-fade 0.8s ease; } .hb.bump { animation-duration: 1.2s; } .pulse { animation: none; box-shadow: 0 0 0 4px var(--gold); } }
 </style>

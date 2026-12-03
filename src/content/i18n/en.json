@@ -700,6 +700,19 @@
     "kInv": "inventory",
     "kMove": "move through the maze",
     "kEnter": "on the intro: enter the Palace",
-    "kEsc": "close a window; on the intro: go to the website"
+    "kEsc": "close a window; on the intro: go to the website",
+    "hSignal": "Flickering signal lamp",
+    "tSignal": "A small red lamp blinks in groups, then rests. Someone is counting something out. Watch it for a while.",
+    "noteBtn": "Read the note on the wall",
+    "noteIntro": "Today’s note, pinned to the wall (it changes every day):",
+    "noteLyric": "“{line}” ({song})",
+    "noteRelease": "{title} came out on {date}.",
+    "noteFounded": "The band started in {year}.",
+    "noteMembers": "Two names behind every song: {names}.",
+    "noteSingles": "Singles in the ledger so far: {n}.",
+    "epTitle": "Epilogue: the rusted medallion",
+    "epText": "Three fragments, one medallion. Whoever left them in the maze wanted them found. The corridors are quiet now, but the music goes on outside these walls: follow it.",
+    "epLinks": "Follow the band",
+    "epOpen": "Read the epilogue"
   }
 }

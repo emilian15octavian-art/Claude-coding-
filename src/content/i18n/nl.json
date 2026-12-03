@@ -700,6 +700,19 @@
     "kInv": "inventaris",
     "kMove": "door het doolhof lopen",
     "kEnter": "bij het intro: het paleis in",
-    "kEsc": "venster sluiten; bij het intro: naar de website"
+    "kEsc": "venster sluiten; bij het intro: naar de website",
+    "hSignal": "Flikkerende signaallamp",
+    "tSignal": "Een klein rood lampje knippert in groepjes en rust dan. Iemand telt iets af. Kijk er even naar.",
+    "noteBtn": "Lees het briefje op de muur",
+    "noteIntro": "Het briefje van vandaag, op de muur geprikt (het verandert elke dag):",
+    "noteLyric": "‘{line}’ ({song})",
+    "noteRelease": "{title} verscheen op {date}.",
+    "noteFounded": "De band begon in {year}.",
+    "noteMembers": "Twee namen achter elk nummer: {names}.",
+    "noteSingles": "Singles in het kasboek tot nu toe: {n}.",
+    "epTitle": "Epiloog: het roestige medaillon",
+    "epText": "Drie fragmenten, één medaillon. Wie ze in het doolhof achterliet, wilde dat ze gevonden werden. De gangen zijn nu stil, maar buiten deze muren gaat de muziek door: volg haar.",
+    "epLinks": "Volg de band",
+    "epOpen": "Lees de epiloog"
   }
 }

@@ -700,6 +700,19 @@
     "kInv": "leltár",
     "kMove": "mozgás a labirintusban",
     "kEnter": "a bevezetőben: be a palotába",
-    "kEsc": "ablak bezárása; a bevezetőben: a weboldalra"
+    "kEsc": "ablak bezárása; a bevezetőben: a weboldalra",
+    "hSignal": "Villódzó jelzőlámpa",
+    "tSignal": "Egy kis piros lámpa csoportokban villog, aztán megpihen. Valaki számol valamit. Figyeld egy darabig.",
+    "noteBtn": "Olvasd el a falon lévő cetlit",
+    "noteIntro": "A mai cetli a falra tűzve (minden nap változik):",
+    "noteLyric": "„{line}” ({song})",
+    "noteRelease": "A {title} megjelenése: {date}.",
+    "noteFounded": "A zenekar indulásának éve: {year}.",
+    "noteMembers": "Minden dal mögött két név: {names}.",
+    "noteSingles": "Kislemezek a főkönyvben eddig: {n}.",
+    "epTitle": "Epilógus: a rozsdás medál",
+    "epText": "Három darab, egy medál. Aki a labirintusban hagyta őket, azt akarta, hogy megtalálják. A folyosók most csendesek, de a zene odakint folytatódik: kövesd.",
+    "epLinks": "Kövesd a zenekart",
+    "epOpen": "Olvasd el az epilógust"
   }
 }

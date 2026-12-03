@@ -700,6 +700,19 @@
     "kInv": "inventario",
     "kMove": "muoviti nel labirinto",
     "kEnter": "nell’intro: entra nel palazzo",
-    "kEsc": "chiudi una finestra; nell’intro: vai al sito"
+    "kEsc": "chiudi una finestra; nell’intro: vai al sito",
+    "hSignal": "Lampada di segnalazione tremolante",
+    "tSignal": "Una piccola lampada rossa lampeggia a gruppi, poi si ferma. Qualcuno sta contando qualcosa. Guardala per un po’.",
+    "noteBtn": "Leggi il biglietto sul muro",
+    "noteIntro": "Il biglietto di oggi, appuntato al muro (cambia ogni giorno):",
+    "noteLyric": "«{line}» ({song})",
+    "noteRelease": "{title} è uscito il {date}.",
+    "noteFounded": "La band è nata nel {year}.",
+    "noteMembers": "Due nomi dietro ogni brano: {names}.",
+    "noteSingles": "Singoli nel registro finora: {n}.",
+    "epTitle": "Epilogo: il medaglione arrugginito",
+    "epText": "Tre frammenti, un medaglione. Chi li ha lasciati nel labirinto voleva che fossero trovati. I corridoi ora tacciono, ma la musica continua fuori da queste mura: seguila.",
+    "epLinks": "Segui la band",
+    "epOpen": "Leggi l’epilogo"
   }
 }

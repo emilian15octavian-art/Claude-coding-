@@ -700,6 +700,19 @@
     "kInv": "inventaire",
     "kMove": "avancer dans le labyrinthe",
     "kEnter": "à l’intro : entrer dans le palais",
-    "kEsc": "fermer une fenêtre ; à l’intro : aller sur le site"
+    "kEsc": "fermer une fenêtre ; à l’intro : aller sur le site",
+    "hSignal": "Lampe de signal qui clignote",
+    "tSignal": "Une petite lampe rouge clignote par groupes, puis se repose. Quelqu’un compte quelque chose. Observe-la un moment.",
+    "noteBtn": "Lire le mot sur le mur",
+    "noteIntro": "Le mot du jour, épinglé au mur (il change chaque jour) :",
+    "noteLyric": "« {line} » ({song})",
+    "noteRelease": "{title} est sorti le {date}.",
+    "noteFounded": "Le groupe a commencé en {year}.",
+    "noteMembers": "Deux noms derrière chaque morceau : {names}.",
+    "noteSingles": "Singles dans le registre jusqu’ici : {n}.",
+    "epTitle": "Épilogue : la médaille rouillée",
+    "epText": "Trois fragments, une médaille. Celui qui les a laissés dans le labyrinthe voulait qu’on les trouve. Les couloirs sont calmes maintenant, mais la musique continue hors de ces murs : suis-la.",
+    "epLinks": "Suivre le groupe",
+    "epOpen": "Lire l’épilogue"
   }
 }

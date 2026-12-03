@@ -125,6 +125,27 @@ export const tracks: Track[] = [
   { id: 'mix', src: '/reels/song-mix.mp4', title: '', titleKey: 'palace.trMix', seconds: 18, release: null },
 ];
 
+/* ---------------- Intriguing extras ---------------- */
+/** The yard's signal lamp blinks the gate code (digit d = d short blinks, 0 = one long one), for those who watch. */
+export const signal = { x: 91, y: 12, on: 230, off: 270, gap: 1100, rest: 2400 };
+export const signalPattern = (code: string): Array<[boolean, number]> => {
+  const out: Array<[boolean, number]> = [];
+  [...code].forEach((ch, i) => {
+    const d = Number(ch);
+    if (d === 0) out.push([true, signal.on * 4], [false, signal.off]);
+    for (let k = 0; k < d; k++) out.push([true, signal.on], [false, signal.off]);
+    out.push([false, i === code.length - 1 ? signal.rest : signal.gap]);
+  });
+  return out;
+};
+export interface DailyNote { kind: 'line' | 'fact'; text: string; song?: string }
+/** Today's note in the maze: same for everyone on a given local day, changes at midnight. */
+export const noteOfDay = (notes: DailyNote[], now: Date): DailyNote | null => {
+  if (!notes.length) return null;
+  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+  return notes[day % notes.length];
+};
+
 /* ---------------- Puzzles ---------------- */
 /** Sanctum cipher: finish a notebook line, then name its song. Lines come from content-lyrics/hooks.json. */
 export const cipher = { song: 'killer-maze', lineStart: 'Cutting winds', answer: 'approaching', decoys: ['nothing', 'bewitching', 'claustrophobia'] };

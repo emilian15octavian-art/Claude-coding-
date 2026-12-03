@@ -700,6 +700,19 @@
     "kInv": "ekwipunek",
     "kMove": "poruszanie się po labiryncie",
     "kEnter": "na wstępie: wejdź do pałacu",
-    "kEsc": "zamknij okno; na wstępie: przejdź na stronę"
+    "kEsc": "zamknij okno; na wstępie: przejdź na stronę",
+    "hSignal": "Migocząca lampka sygnałowa",
+    "tSignal": "Mała czerwona lampka miga seriami, potem gaśnie. Ktoś coś odlicza. Popatrz na nią chwilę.",
+    "noteBtn": "Przeczytaj kartkę na ścianie",
+    "noteIntro": "Dzisiejsza kartka przypięta do ściany (zmienia się codziennie):",
+    "noteLyric": "„{line}” ({song})",
+    "noteRelease": "{title} ukazał się {date}.",
+    "noteFounded": "Zespół powstał w {year} roku.",
+    "noteMembers": "Dwa imiona za każdym utworem: {names}.",
+    "noteSingles": "Singli w księdze do tej pory: {n}.",
+    "epTitle": "Epilog: zardzewiały medalion",
+    "epText": "Trzy fragmenty, jeden medalion. Ktoś zostawił je w labiryncie, by zostały znalezione. Korytarze ucichły, ale muzyka gra dalej za tymi murami: idź za nią.",
+    "epLinks": "Obserwuj zespół",
+    "epOpen": "Przeczytaj epilog"
   }
 }

@@ -42,6 +42,8 @@ export interface MazeHooks {
   found: (from: HTMLElement, icon: string) => void;
   /** a tap on a junction or the arrow pad */
   tap: () => void;
+  /** every relic found: the epilogue card opens */
+  epilogue: () => void;
 }
 
 export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) => {
@@ -118,7 +120,7 @@ export const createMaze = (root: HTMLElement, state: PalaceState, h: MazeHooks) 
     if (n.relic && !state.relics.includes(id)) {
       state.relics.push(id); picked = true;
       out.push(h.fmt('relicFound', { n: state.relics.length, total: relicsNeeded }));
-      if (state.relics.length >= relicsNeeded && !state.items.includes('medallion')) { state.items.push('medallion'); out.push(h.S.relicDone); }
+      if (state.relics.length >= relicsNeeded && !state.items.includes('medallion')) { state.items.push('medallion'); out.push(h.S.relicDone); window.setTimeout(h.epilogue, 900); }
     }
     if (n.hook) { out.push(h.S.hookAlcove); h.playHook(); }
     if (id === maze.door) {

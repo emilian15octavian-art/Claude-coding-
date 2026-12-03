@@ -64,6 +64,7 @@ const clickAction = async (page, text) => {
   await b.first().click();
 };
 const S = JSON.parse(fs.readFileSync(path.join(root, 'src/content/i18n/en.json'), 'utf8')).palace;
+const hookLines = new Set(Object.values(JSON.parse(fs.readFileSync(path.join(root, 'content-lyrics/hooks.json'), 'utf8'))).flatMap((x) => (x && x.lines) || []));
 // phones: record navigator.vibrate calls instead of buzzing
 const recordVibes = () => { window.__vibes = []; navigator.vibrate = (p) => { window.__vibes.push(p); return true; }; };
 // watchFor: start before an action; happened() is true once an element matching the selector showed up within 3 s
@@ -243,6 +244,25 @@ try {
 
     // Zone 1: hotspots give the digits, wrong code refused, right code opens the door
     const objective = () => page.locator('[data-zone]:not([hidden]) [data-objective]').textContent();
+    if (w < 800) {
+      // the signal lamp blinks the gate code: groups of short blinks (watched for one full cycle)
+      const groups = await page.evaluate(() => new Promise((res) => {
+        const bulb = document.querySelector('[data-signal] .signal-bulb');
+        const ons = []; let was = bulb.classList.contains('on');
+        const o = new MutationObserver(() => { const on = bulb.classList.contains('on'); if (on && !was) ons.push(performance.now()); was = on; });
+        o.observe(bulb, { attributes: true, attributeFilter: ['class'] });
+        setTimeout(() => {
+          o.disconnect();
+          const sizes = []; let n = 0;
+          ons.forEach((t, i) => { n++; if (i === ons.length - 1 || ons[i + 1] - t > 900) { sizes.push(n); n = 0; } });
+          res(sizes);
+        }, 12500);
+      }));
+      const inner = groups.slice(1, -1).join('');
+      ok(inner.length >= 2 && (code + code + code).includes(inner), `${tag}: the signal lamp does not blink the gate code ${code} (saw groups ${groups.join(',')})`);
+      await page.locator('[data-signal]').click();
+      ok((await readout(page)).includes(S.tSignal), `${tag}: tapping the signal lamp says nothing`);
+    }
     ok((await objective()).includes(S.oDigits.replace('{n}', '0')), `${tag}: the yard has no objective line ("find the three digits (0/3)")`);
     const flew = await watchFor(page, '.fly');
     const ticked = await watchFor(page, '[data-saved].show');
@@ -290,6 +310,15 @@ try {
     ok((await readout(page)).includes('Clue found (1'), `${tag}: the first maze alcove did not give a clue`);
     for (const k of ['d', 'w', 'd']) await page.keyboard.press(k);
     ok(await page.locator('[data-node="H"].here').count() === 1, `${tag}: WASD keys do not move through the maze`);
+    // today's note: only lines from hooks.json and facts from src/content, one per local day
+    const notes = JSON.parse(await page.locator('[data-note]').getAttribute('data-notes'));
+    ok(notes.length > 4 && notes.filter((n) => n.kind === 'line').every((n) => hookLines.has(n.text)), `${tag}: the daily note pool has lines that are not in content-lyrics/hooks.json`);
+    ok(notes.some((n) => n.kind === 'fact' && n.text.includes(releases[0].title)), `${tag}: the daily note pool has no release facts from src/content`);
+    await page.locator('[data-note]').click();
+    const now = new Date();
+    const today = notes[Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000) % notes.length];
+    const noteSaid = await readout(page);
+    ok(noteSaid.includes(S.noteIntro) && noteSaid.includes(today.text), `${tag}: the maze note does not show today's note ("${today.text}")`);
     await page.locator('[data-move="n"]').click();
     ok((await readout(page)).includes('Clue found (2'), `${tag}: the second clue alcove did not give a clue`);
     ok((await objective()) === S.oStage, `${tag}: the maze objective does not say "reach the Stage Door" after 2 clues`);
@@ -420,6 +449,30 @@ try {
 
     for (const e of errs) r.error(e, 'Open /palace/ with the browser console open and fix the error.');
     await ctx.close();
+  }
+
+  // the third secret: every relic found opens the epilogue card (real links, no Spotify, the newsletter)
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    const seed = JSON.stringify({ v: 1, zone: 'maze', open: ['gate', 'yard', 'maze'], solved: ['gate'], found: ['amp', 'flyer', 'sigil', 'padlock', 'door'], node: 'B', visited: ['A', 'B'], relics: ['F', 'L'], clues: [], items: [] });
+    await c.addInitScript((v) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('bd316palace', v); sessionStorage.setItem('seeded', '1'); } }, seed);
+    const p = await c.newPage();
+    const pe = watch(p, 'epilogue');
+    await p.goto(`${base}/palace/`, { waitUntil: 'load' });
+    await p.keyboard.press('Enter');
+    await p.locator('[data-node="Q"]').click();
+    const ep = p.locator('dialog[data-dlg="epilogue"]');
+    await ep.waitFor({ state: 'visible', timeout: 4000 }).catch(() => null);
+    ok(await ep.isVisible(), 'epilogue: finding the last relic does not open the epilogue card');
+    const links = await ep.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+    ok(links.length > 3 && !links.some((u) => /spotify/i.test(u)) && links.some((u) => /newsletter/.test(u)), `epilogue: the card should list the band's links (no Spotify) and the newsletter (got ${links.join(', ')})`);
+    await p.screenshot({ path: path.join(shots, 'palace-8-epilogue-390.png') });
+    await axe(p, 'epilogue');
+    await p.keyboard.press('Escape');
+    await p.locator('[data-open="inv"]').click();
+    ok(await p.locator('dialog[data-dlg="inv"] [data-epilogue-open]').isVisible(), 'epilogue: the inventory does not offer the epilogue again');
+    for (const e of pe) r.error(e, 'Open /palace/ and fix the error.');
+    await c.close();
   }
 
   // broken or edited saves never leave a blank screen

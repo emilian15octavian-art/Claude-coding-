@@ -1,6 +1,6 @@
 // The Palace client: intro, zones, hotspots, puzzles, HUD and saving. Data: src/data/palaceWorld.ts.
 // CSP-safe: only textContent/createElement and CSS custom properties via style.setProperty (no inline style strings).
-import { clues, emptyLines, hourOf, maze, relicsNeeded, returnLines, searchZones, totalProgress, zoneProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { clues, emptyLines, hourOf, maze, noteOfDay, relicsNeeded, returnLines, signal, signalPattern, type DailyNote, searchZones, totalProgress, zoneProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
 import { clearAll, entryChoice, introSeen, load, markDoorPassed, markIntroSeen, save, setEntryChoice } from './state';
 import { createDeck, type DeckTrack } from './deck';
 import { createSound } from './sound';
@@ -174,6 +174,7 @@ export const start = () => {
     const items: string[] = [];
     if (state.solved.includes('gate')) items.push(fmt('iCode', { code: String(F.code) }));
     if (state.items.includes('key')) items.push(S.iKey);
+    $('[data-epilogue-open]').hidden = !state.items.includes('medallion');
     if (state.items.includes('medallion')) items.push(S.iMedallion);
     else if (state.relics.length) items.push(fmt('iRelic', { n: state.relics.length, total: maze.nodes.filter((n) => n.relic).length }));
     const li = (t: string) => { const e = document.createElement('li'); e.textContent = t; return e; };
@@ -300,6 +301,34 @@ export const start = () => {
     }
     renderProgress();
   }
+
+  /* ---------- the yard's signal lamp blinks the gate code for those who watch ---------- */
+  const signalBtn = $<HTMLButtonElement>('[data-signal]');
+  signalBtn.style.setProperty('--x', `${signal.x}%`); signalBtn.style.setProperty('--y', `${signal.y}%`);
+  const bulb = $('.signal-bulb', signalBtn);
+  const pattern = signalPattern(String(F.code));
+  let blinkAt = 0, blinkTimer = 0;
+  const blink = () => {
+    window.clearTimeout(blinkTimer);
+    const yard = $('[data-zone="yard"]');
+    if (yard.hidden || document.hidden) { bulb.classList.remove('on'); blinkTimer = window.setTimeout(blink, 1000); return; }
+    const [on, ms] = pattern[blinkAt % pattern.length];
+    blinkAt++;
+    bulb.classList.toggle('on', on);
+    // effects off / reduced motion: the same code, blinking slower and softer (nothing hidden)
+    blinkTimer = window.setTimeout(blink, state.fx && !reduce ? ms : ms * 2);
+  };
+  blink();
+  signalBtn.addEventListener('click', () => { sound.click(); say([S.tSignal]); });
+
+  /* ---------- today's note on the maze wall: facts from src/content and lines from hooks.json only ---------- */
+  const notes = JSON.parse($('[data-notes]').dataset.notes || '[]') as DailyNote[];
+  $('[data-note]').addEventListener('click', () => {
+    const n = noteOfDay(notes, new Date());
+    if (!n) return;
+    sound.click();
+    say([S.noteIntro, n.kind === 'line' ? fmt('noteLyric', { line: n.text, song: n.song ?? '' }) : n.text]);
+  });
 
   /* ---------- empty space answers quietly ---------- */
   let emptyIx = 0;
@@ -449,7 +478,7 @@ export const start = () => {
   intro.addEventListener('click', (e) => { if ((e.target as Element).closest('a, label, input')) return; gesture(); endIntro(); });
 
   /* ---------- boot ---------- */
-  mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory, found, tap: () => sound.click() });
+  mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory, found, tap: () => sound.click(), epilogue: () => { sound.chime(); openDlg('epilogue'); } });
   applySettings(); applySize(); syncSound(); renderSpots(); updateInventory(); renderProgress(); renderObjective();
   if (introSeen()) goZone(state.zone === 'gate' ? 'yard' : state.zone, false);
   else {

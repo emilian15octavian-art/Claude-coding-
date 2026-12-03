@@ -700,6 +700,19 @@
     "kInv": "inventar",
     "kMove": "mergi prin labirint",
     "kEnter": "la intro: intră în palat",
-    "kEsc": "închide o fereastră; la intro: mergi pe site"
+    "kEsc": "închide o fereastră; la intro: mergi pe site",
+    "hSignal": "Lampă de semnalizare care pâlpâie",
+    "tSignal": "O lampă mică și roșie clipește în grupuri, apoi se odihnește. Cineva numără ceva. Privește-o o vreme.",
+    "noteBtn": "Citește biletul de pe perete",
+    "noteIntro": "Biletul de azi, prins în perete (se schimbă în fiecare zi):",
+    "noteLyric": "„{line}” ({song})",
+    "noteRelease": "{title} a apărut pe {date}.",
+    "noteFounded": "Trupa a început în {year}.",
+    "noteMembers": "Două nume în spatele fiecărei piese: {names}.",
+    "noteSingles": "Single-uri în registru până acum: {n}.",
+    "epTitle": "Epilog: medalionul ruginit",
+    "epText": "Trei fragmente, un medalion. Cine le-a lăsat în labirint a vrut să fie găsite. Coridoarele sunt liniștite acum, dar muzica merge mai departe dincolo de ziduri: urmeaz-o.",
+    "epLinks": "Urmărește trupa",
+    "epOpen": "Citește epilogul"
   }
 }

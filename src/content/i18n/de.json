@@ -700,6 +700,19 @@
     "kInv": "Inventar",
     "kMove": "durchs Labyrinth gehen",
     "kEnter": "im Intro: in den Palast",
-    "kEsc": "Fenster schließen; im Intro: zur Website"
+    "kEsc": "Fenster schließen; im Intro: zur Website",
+    "hSignal": "Flackernde Signallampe",
+    "tSignal": "Eine kleine rote Lampe blinkt in Gruppen und ruht dann. Jemand zählt etwas ab. Sieh eine Weile hin.",
+    "noteBtn": "Den Zettel an der Wand lesen",
+    "noteIntro": "Der Zettel von heute, an die Wand geheftet (er wechselt jeden Tag):",
+    "noteLyric": "„{line}“ ({song})",
+    "noteRelease": "{title} erschien am {date}.",
+    "noteFounded": "Die Band begann {year}.",
+    "noteMembers": "Zwei Namen hinter jedem Song: {names}.",
+    "noteSingles": "Singles im Kassenbuch bisher: {n}.",
+    "epTitle": "Epilog: das rostige Medaillon",
+    "epText": "Drei Bruchstücke, ein Medaillon. Wer sie im Labyrinth zurückließ, wollte, dass man sie findet. Die Gänge sind jetzt still, doch die Musik geht draußen weiter: folge ihr.",
+    "epLinks": "Folge der Band",
+    "epOpen": "Epilog lesen"
   }
 }

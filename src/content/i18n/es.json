@@ -700,6 +700,19 @@
     "kInv": "inventario",
     "kMove": "moverse por el laberinto",
     "kEnter": "en la intro: entrar en el palacio",
-    "kEsc": "cerrar una ventana; en la intro: ir a la web"
+    "kEsc": "cerrar una ventana; en la intro: ir a la web",
+    "hSignal": "Lámpara de señal parpadeante",
+    "tSignal": "Una pequeña lámpara roja parpadea en grupos y luego descansa. Alguien está contando algo. Obsérvala un rato.",
+    "noteBtn": "Leer la nota de la pared",
+    "noteIntro": "La nota de hoy, clavada en la pared (cambia cada día):",
+    "noteLyric": "«{line}» ({song})",
+    "noteRelease": "{title} salió el {date}.",
+    "noteFounded": "La banda empezó en {year}.",
+    "noteMembers": "Dos nombres detrás de cada canción: {names}.",
+    "noteSingles": "Sencillos en el libro hasta ahora: {n}.",
+    "epTitle": "Epílogo: el medallón oxidado",
+    "epText": "Tres fragmentos, un medallón. Quien los dejó en el laberinto quería que los encontraran. Los pasillos callan ahora, pero la música sigue fuera de estos muros: síguela.",
+    "epLinks": "Sigue a la banda",
+    "epOpen": "Leer el epílogo"
   }
 }
