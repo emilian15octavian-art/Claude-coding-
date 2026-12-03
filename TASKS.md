@@ -41,7 +41,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **PALACE-06** (a22d258) `scripts/checks/palace.mjs` real-browser playthrough 390×844 + 1440×900, wired into `npm run check` — verify: `npm run check:palace`
 - [x] **PAL-R** Palace Omega fixes: edited-save zone fallback, locked doors announced, broken/edited-save test
 - [~] **PAL-E** Palace front door + QoL — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
-  - [ ] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom`
+  - [x] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom` — e243389
   - [ ] **PAL-Q1** Liminal: Web Audio room tone, flicker/dust/hour light (reduced motion = still), empty-tap lines, return line
   - [ ] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick
   - [ ] **PAL-Q3** Hint ladder, objective line, settings dialog (sound, tone, fx, vibration, text size, front door), `?` help
