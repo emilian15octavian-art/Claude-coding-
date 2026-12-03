@@ -1,7 +1,9 @@
 ---
 /**
- * The root address "/" shows the English home page. It never redirects (search engines
- * must reach every language). A small notice suggests the visitor's own language.
+ * The root address "/" shows the English home page. It never redirects search engines or robots (they
+ * must reach and index every language). A small notice suggests the visitor's own language.
+ * Front door (src/data/palaceWorld.ts frontDoorScript): a person's first home visit of a session opens the
+ * Palace game instead; robots, the app, ?home and same-site navigation always get this page.
  */
 import Home from '../views/Home.astro';
 import { locales } from '../i18n/locales';
