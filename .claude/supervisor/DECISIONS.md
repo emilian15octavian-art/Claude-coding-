@@ -43,3 +43,4 @@ without the band.
 
 - 2 Dec 2026: the viral score is a gate (reels 85, carousels/photos 80); only a band Studio approval skips it. Root cause of low engagement: score was advisory, 9/17 published posts were under 80.
 - 2 Dec 2026: guard.mjs misreads redirection tokens after `npm install` / `uv tool install` as package names: run installs without redirection.
+- 3 Dec 2026: supervisor suite slowness/flake root cause: settle() counted page 'requestfinished', which Chromium never fires while the page leaves an answer body unread (admin `if (r.ok)` calls) → counter stuck > 0, every settle waited its max, the run outgrew the 10-min command limit, most likely killing the browser mid-test (not reproduced in 8 isolated phone runs) ("Target page, context or browser has been closed", phone (c)). Fix: count in the route handler; admin.js reads every answer (`send()`). Admin buttons go through `onTap()` (busy + no double submit) and validate inputs before calling the server.

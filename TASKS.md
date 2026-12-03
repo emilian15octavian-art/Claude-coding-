@@ -20,7 +20,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
-- [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
+- [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
 - [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
 - [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
@@ -28,7 +28,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **NB** Transcription notebook (A1–A9 in `docs/plans/notebook-and-shorts-phase1.md`) — `/tools/notebook/`, `worker/notebook.js` — verify: per task
 - [ ] **SB** Shorts batch studio (B1–B10, same plan) — `public/admin/shorts/`, ReelEngine split of `reel.js` — verify: per task
 - [ ] **SOC-B..E** Token vault (AES-GCM), OAuth 1-click for YouTube/TikTok, refresh guard, queue, accounts hub — `docs/plans/socials-phase1.md` — blocked partly: YouTube/TikTok developer apps + secrets from the band.
-- [ ] **T03** Supervisor suite: 3 open findings handled by A-UX1 — verify: `npm run test:supervisor`
+- [x] **T03** Supervisor suite: 3 open findings handled by A-UX1 — 58c0188 + 3cf38c1
 
 ## P2 — public site
 - [x] **PAL** Palace hidden-object game `/palace/` — spec `docs/plans/palace-game.md` (locked in git) — worktree commits 0335301..a22d258, branch push left to the lead

@@ -19,6 +19,7 @@
     <p id="login-msg" role="status"></p>
   </section>
   <section id="panel" hidden>
+    <div class="admin-bar"><button id="clear-cache" type="button" class="ghost" title="Removes this site's saved data on this device (keeps a remembered key), empties the offline cache and reloads">🧹 Clear cache &amp; refresh</button><span id="clear-msg" class="small" role="status"></span></div>
     <div id="alerts" class="alerts" role="alert" hidden></div>
     <nav id="jump" class="jump" aria-label="Sections"></nav>
     <h2 id="keys">🔑 Connections and keys</h2>
@@ -349,6 +350,7 @@
         <label for="op-url">Link</label><input id="op-url" type="url" placeholder="https://">
         <label for="op-email">E-mail (if they publish one)</label><input id="op-email" type="email">
         <button id="op-add" type="button" class="ghost">Add</button>
+        <p id="op-msg" class="small" role="status"></p>
       </details>
     </div>
 
@@ -359,6 +361,7 @@
       <label for="cd-text">New job for Claude</label>
       <textarea id="cd-text" rows="3" maxlength="1500" placeholder="e.g. Add the lyrics for Gray Gatz Be / the gallery loads slowly on my phone"></textarea>
       <div class="row"><button id="cd-add" type="button">Send to Claude</button></div>
+      <p id="cd-msg" class="small" role="status"></p>
       <div id="cd-list"></div>
     </div>
 
@@ -368,6 +371,7 @@
       <label for="hj-text">New job</label>
       <textarea id="hj-text" rows="3" maxlength="800" placeholder="Write 3 Instagram captions for the launch week, each with a different hook."></textarea>
       <div class="row"><select id="hj-lang"><option value="en">English</option><option value="ro">Română</option></select><button id="hj-add" type="button" class="ghost">Add job</button></div>
+      <p id="hj-msg" class="small" role="status"></p>
       <div id="hj-list"></div>
     </div>
 

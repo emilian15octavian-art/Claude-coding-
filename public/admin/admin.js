@@ -8,7 +8,16 @@
   // the key that is logged in right now, for the other admin tools (Lab AI helper); kept in memory only, never in storage
   Object.defineProperty(window, 'bd316AdminKey', { get: () => key, configurable: true });
   const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, ...(opts.headers || {}) } });
+  // for calls whose answer is not needed: the body is still read, so the request finishes and frees its connection
+  const send = async (path, opts) => { const r = await api(path, opts); await r.json().catch(() => ({})); return r; };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  // one request per tap: the button is disabled (aria-busy) while its request runs, so a double tap never sends twice
+  const busy = (btn, fn) => async (...args) => {
+    if (btn.disabled) return undefined;
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    try { return await fn(...args); } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+  };
+  const onTap = (btn, fn) => btn.addEventListener('click', busy(btn, fn));
   const MAX_VIDEO = 24 * 1024 * 1024;
   const mb = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 
@@ -39,7 +48,7 @@
         row.append(el('span', `${c.name}: ${c.text}`));
         const del = el('button', 'Delete', 'ghost');
         del.type = 'button';
-        del.addEventListener('click', async () => { if (confirm('Delete this comment?')) { await api(`/api/wall/admin/comment/${p.id}/${c.id}`, { method: 'DELETE' }); load(); } });
+        onTap(del, async () => { if (confirm('Delete this comment?')) { await send(`/api/wall/admin/comment/${p.id}/${c.id}`, { method: 'DELETE' }); load(); } });
         row.append(del);
         card.append(row);
       }
@@ -55,7 +64,7 @@
       card.append(capBtn, capOut, shareBtn);
       const delPost = el('button', 'Delete post', 'ghost');
       delPost.type = 'button';
-      delPost.addEventListener('click', async () => { if (confirm('Delete this post and its comments?')) { await api(`/api/wall/admin/post/${p.id}`, { method: 'DELETE' }); load(); } });
+      onTap(delPost, async () => { if (confirm('Delete this post and its comments?')) { await send(`/api/wall/admin/post/${p.id}`, { method: 'DELETE' }); load(); } });
       card.append(delPost);
       box.append(card);
     }
@@ -146,7 +155,7 @@
     }
   };
   const backupBtn = el('button', '💾 Download fan wall backup', 'ghost'); backupBtn.type = 'button';
-  backupBtn.addEventListener('click', async () => {
+  onTap(backupBtn, async () => {
     const d = await (await api('/api/wall/admin/backup', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     if (!d.backup) { alert('No backup yet: the Backup keeper makes one each week.'); return; }
     const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d.backup, null, 2)], { type: 'application/json' }));
@@ -158,7 +167,7 @@
     showReport(d.report, d.history, d.stats);
     showBots(d.bots); showPress(d.bots); showTip(d.bots);
   };
-  $('run-check').addEventListener('click', async () => {
+  onTap($('run-check'), async () => {
     $('check-msg').textContent = 'Checking and running the bots… (up to a minute)';
     const r = await api('/api/wall/admin/report', { method: 'POST', body: JSON.stringify({ run: true }) });
     const d = await r.json().catch(() => ({}));
@@ -170,7 +179,7 @@
     const d = await (await api('/api/wall/admin/todo', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     $('todo-kofi').checked = !!d.todo?.kofi;
   };
-  $('todo-kofi').addEventListener('change', () => api('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: 'kofi', done: $('todo-kofi').checked }) }));
+  $('todo-kofi').addEventListener('change', () => send('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: 'kofi', done: $('todo-kofi').checked }) }));
 
   // ---------- next launch ----------
   const loadLaunch = async () => {
@@ -179,13 +188,15 @@
     $('l-title').value = launch.title; $('l-kind').value = launch.kind; $('l-url').value = launch.url || '';
     const d = new Date(launch.date); $('l-date').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   };
-  $('l-save').addEventListener('click', async () => {
+  onTap($('l-save'), async () => {
+    if (!$('l-title').value.trim() || !$('l-date').value) { $('l-msg').textContent = 'Give the launch a title and a date first.'; return; }
+    $('l-msg').textContent = 'Saving…';
     const date = $('l-date').value ? new Date($('l-date').value).toISOString() : '';
     const r = await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ title: $('l-title').value, date, kind: $('l-kind').value, url: $('l-url').value }) });
     const d = await r.json().catch(() => ({}));
     $('l-msg').textContent = r.ok ? 'Saved ✅ The countdown is on the home page.' : d.error || 'Could not save.';
   });
-  $('l-clear').addEventListener('click', async () => { await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ clear: true }) }); $('l-msg').textContent = 'Removed.'; });
+  onTap($('l-clear'), async () => { const r = await api('/api/fans/admin/launch', { method: 'POST', body: JSON.stringify({ clear: true }) }); await r.json().catch(() => ({})); $('l-msg').textContent = r.ok ? 'Removed.' : 'Could not remove.'; });
 
   // ---------- 🎟️ Patreon supporters vault ----------
   const vaultLines = (items) => (items || []).map((it) => [it.title, it.url, it.note].filter(Boolean).join(' | ')).join('\n');
@@ -193,7 +204,9 @@
     const d = await (await api('/api/fans/admin/vault', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     $('pv-code').value = d.code || ''; $('pv-items').value = vaultLines(d.items);
   };
-  $('pv-save').addEventListener('click', async () => {
+  onTap($('pv-save'), async () => {
+    const code = $('pv-code').value.replace(/\s+/g, '');
+    if (code && code.length < 4) { $('pv-msg').textContent = 'Use a code of at least 4 characters (or leave it empty to hide the vault).'; return; }
     const items = $('pv-items').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0]).map(([title, url, note]) => ({ title, url, note: note || '' }));
     const r = await api('/api/fans/admin/vault', { method: 'POST', body: JSON.stringify({ code: $('pv-code').value, items }) });
     const d = await r.json().catch(() => ({}));
@@ -217,15 +230,15 @@
       const copy = el('button', '📋 Copy thank-you', 'ghost'); copy.type = 'button';
       copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(f.thanks || ''); copy.textContent = '✓ Copied: send it on Ko-fi'; } catch { /* no clipboard */ } });
       const sent = el('button', f.sent ? 'Mark as not sent' : 'Mark as sent', 'ghost'); sent.type = 'button';
-      sent.addEventListener('click', async () => { await api('/api/fans/admin/founders/sent', { method: 'POST', body: JSON.stringify({ id: f.id, sent: !f.sent }) }); loadFounders(); });
+      onTap(sent, async () => { await send('/api/fans/admin/founders/sent', { method: 'POST', body: JSON.stringify({ id: f.id, sent: !f.sent }) }); loadFounders(); });
       const del = el('button', 'Remove', 'ghost'); del.type = 'button';
-      del.addEventListener('click', async () => { if (confirm('Remove this founder?')) { await api('/api/fans/admin/founders/remove', { method: 'POST', body: JSON.stringify({ id: f.id }) }); loadFounders(); } });
+      onTap(del, async () => { if (confirm('Remove this founder?')) { await send('/api/fans/admin/founders/remove', { method: 'POST', body: JSON.stringify({ id: f.id }) }); loadFounders(); } });
       actions.append(copy, sent, del); row.append(actions);
       box.append(row);
     }
   };
   // 📊 Accountant export: a plain CSV (opens in Excel / Google Sheets)
-  $('f-export').addEventListener('click', async () => {
+  onTap($('f-export'), async () => {
     const d = await (await api('/api/fans/admin/founders', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     const rows = [['date', 'amount', 'currency', 'type', 'ko-fi transaction', 'name (public supporters only)']]
       .concat((d.founders || []).map((f) => [f.date.slice(0, 10), f.amount, f.currency, f.type, f.txn, f.public ? f.name : '']));
@@ -233,7 +246,8 @@
     const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `bleedingdebts316-donations-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
   });
-  $('f-add').addEventListener('click', async () => {
+  onTap($('f-add'), async () => {
+    if (!$('f-name').value.trim()) { $('f-out').textContent = 'Write the supporter\'s name first.'; return; }
     $('f-out').textContent = 'Adding… (the bot is writing the thank-you)';
     const r = await api('/api/fans/admin/founders/add', { method: 'POST', body: JSON.stringify({ name: $('f-name').value, message: $('f-msg').value, public: $('f-public').checked }) });
     const d = await r.json().catch(() => ({}));
@@ -287,18 +301,18 @@
       const row = el('div', null, 'bot');
       row.append(el('b', `⏳ ${new Date(it.when).toLocaleString()} · ${it.kind === 'carousel' ? `carousel (${it.media?.urls?.length || 0} slides)` : 'post'} · ${it.theme || ''}`), el('small', it.platforms.map((p) => PLAT[p] || p).join(' · '), 'muted'), el('span', it.text.slice(0, 220)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.className = 'promo-thumb'; row.append(im); }
-      const del = el('button', 'Remove this post', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadPromo({ remove: it.id }));
+      const del = el('button', 'Remove this post', 'ghost'); del.type = 'button'; onTap(del, () => loadPromo({ remove: it.id }));
       row.append(del); box.append(row);
     }
     return d;
   };
-  $('promo-load').addEventListener('click', () => loadPromo());
+  onTap($('promo-load'), () => loadPromo());
   $('promo-on').addEventListener('change', () => loadPromo({ on: $('promo-on').checked }));
   $('promo-trial').addEventListener('change', () => loadPromo({ trialReels: $('promo-trial').checked, trialStrategy: $('promo-trial-how').value }));
   $('promo-trial-how').addEventListener('change', () => loadPromo({ trialStrategy: $('promo-trial-how').value }));
 
   // ---------- ✝️ Cross 316 Studio ----------
-  $('st-check').addEventListener('click', async () => {
+  onTap($('st-check'), async () => {
     $('st-conn').textContent = 'Checking…';
     const d = await (await api('/api/fans/admin/meta', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     const m = d.meta || {}, b = d.bluesky || {}, th = d.threads || {}, tgm = d.telegram || {}, dc = d.discord || {};
@@ -322,14 +336,14 @@
     }
     sel.value = keep;
   };
-  document.getElementById('st-now')?.addEventListener('click', () => { $('st-now-msg').textContent = 'Posting…'; loadStudio({ publishNow: true }); });
+  onTap($('st-now'), () => { $('st-now-msg').textContent = 'Posting…'; return loadStudio({ publishNow: true }); });
   const loadStudio = async (body = {}) => {
     const d = await (await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     $('st-auto').checked = !!d.autopilot;
     const bar = $('st-barrier'); bar.replaceChildren();
     for (const [p, v] of Object.entries(d.barrier ?? {})) {
       const row = el('p', `🚧 Barrier closed for ${p}: ${v.reason}. Nothing posts there until the fix is live (reopens by itself after the next release). `, 'warn');
-      const re = el('button', `Reopen ${p}`, 'ghost'); re.type = 'button'; re.addEventListener('click', () => loadStudio({ reopen: p })); row.append(re); bar.append(row);
+      const re = el('button', `Reopen ${p}`, 'ghost'); re.type = 'button'; onTap(re, () => loadStudio({ reopen: p })); row.append(re); bar.append(row);
     }
     if (d.courier) $('st-now-msg').textContent = `${d.courier.ok ? '✅' : '⚠️'} ${d.courier.summary}`;
     // 🔌 Connection health (the daily read-only check): red Reconnect ~10 days before a key expires or when it broke
@@ -372,12 +386,12 @@
         const fc = el('textarea'); fc.rows = 2; fc.value = ig.firstComment || ''; fc.setAttribute('aria-label', 'First comment'); fc.placeholder = 'First comment (call to action + hashtags)';
         const co = el('input'); co.type = 'text'; co.value = (ig.collaborators ?? []).join(', '); co.setAttribute('aria-label', 'Collaborators (up to 3 Instagram usernames)'); co.placeholder = 'Collaborators: up to 3 usernames (only accounts that agreed)';
         const save = el('button', '💾 Save Instagram features', 'ghost'); save.type = 'button';
-        save.addEventListener('click', () => loadStudio({ features: { id: it.id, trial: tc.checked, strategy: sg.value, alt: al.value.split('\n'), firstComment: fc.value, collaborators: co.value } }));
+        onTap(save, () => loadStudio({ features: { id: it.id, trial: tc.checked, strategy: sg.value, alt: al.value.split('\n'), firstComment: fc.value, collaborators: co.value } }));
         ed.append(tr, sg, al, fc, co, save); row.append(ed);
       }
       if (it.status === 'proposed' || it.status === 'held') {
         const ta = el('textarea'); ta.value = it.text; ta.rows = 5; row.append(ta);
-        const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; ok.addEventListener('click', () => loadStudio({ approve: it.id, text: ta.value }));
+        const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; onTap(ok, () => loadStudio({ approve: it.id, text: ta.value }));
         row.append(ok);
       }
       // 𝕏 / Threads share buttons: open the app with the caption filled in (free, no API): the band taps Post
@@ -392,7 +406,7 @@
         const at = el('a', ' · Post on Threads'); at.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(th)}`; at.target = '_blank'; at.rel = 'noopener';
         share.append(ax, at); row.append(share);
       }
-      const del = el('button', it.status === 'proposed' || it.status === 'held' ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadStudio({ remove: it.id }));
+      const del = el('button', it.status === 'proposed' || it.status === 'held' ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; onTap(del, () => loadStudio({ remove: it.id }));
       row.append(del); box.append(row);
     }
     return d;
@@ -418,12 +432,14 @@
     if (r.ok) { $('st-url').value = d.url; $('st-up').textContent = `✅ Uploaded (${d.type}). It will be used for this post.`; } else $('st-up').textContent = d.error || 'Upload failed.';
   });
   $('st-cap').addEventListener('click', () => caption($('st-text').value.trim(), 'video / reel', $('caption-out'), $('st-cap')));
-  $('st-add').addEventListener('click', async () => {
+  onTap($('st-add'), async () => {
     let media = null;
     if ($('st-url').value.trim()) media = { url: $('st-url').value.trim(), type: /\.(mp4|mov|m4v)(\?|$)/i.test($('st-url').value) || ($('st-file').files[0]?.type === 'video/mp4' && $('st-url').value.includes('/api/studio-media/')) ? 'video' : 'image' };
     else if ($('st-media').value) media = JSON.parse($('st-media').value);
     const platforms = [$('st-fb').checked && 'facebook', $('st-ig').checked && 'instagram', $('st-bs').checked && 'bluesky', $('st-th').checked && 'threads', $('st-tg').checked && 'telegram', $('st-dc').checked && 'discord', $('st-x').checked && 'x'].filter(Boolean);
     const when = $('st-when').value ? new Date($('st-when').value).toISOString() : '';
+    if (!platforms.length || !$('st-text').value.trim() || !when) { $('st-msg').textContent = 'Choose at least one platform, write the text and pick a time first.'; return; }
+    if (platforms.includes('instagram') && !media) { $('st-msg').textContent = 'Instagram needs a photo or a video: upload one or pick a fan-wall post.'; return; }
     $('st-msg').textContent = 'Scheduling…';
     const r = await api('/api/fans/admin/studio', { method: 'POST', body: JSON.stringify({ add: { text: $('st-text').value, media, platforms, when, allowRepeat: $('st-repeat').checked, autoTargets: $('st-fit').checked, noAuto: ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x'].filter((p) => !platforms.includes(p)) } }) });
     const d = await r.json().catch(() => ({}));
@@ -456,7 +472,7 @@
     const done = d.todo || {};
     $('kit-list').replaceChildren(...PLATFORMS.map(([k, name, url]) => {
       const li = el('li'); const lab = el('label', null, 'row'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!done[`p${k}`];
-      cb.addEventListener('change', () => api('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: `p${k}`, done: cb.checked }) }));
+      cb.addEventListener('change', () => send('/api/wall/admin/todo', { method: 'POST', body: JSON.stringify({ key: `p${k}`, done: cb.checked }) }));
       const a = el('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener';
       lab.append(cb, a); li.append(lab); return li;
     }));
@@ -473,10 +489,11 @@
   };
   const keysCall = async (body = {}) => { const r = await api('/api/fans/admin/keys', { method: 'POST', body: JSON.stringify(body) }); return r.json().catch(() => ({})); };
   $('key-plat').addEventListener('change', () => { const x = KEY_EXTRA[$('key-plat').value]; $('key-extra').hidden = $('key-extra-l').hidden = !x; $('key-extra-l').textContent = x || ''; });
-  $('key-save').addEventListener('click', async () => {
-    $('key-msg').textContent = 'Testing…'; $('key-save').disabled = true;
+  onTap($('key-save'), async () => {
+    if (!$('key-val').value.trim()) { $('key-msg').textContent = '❌ Paste a key first.'; $('key-val').focus(); return; }
+    $('key-msg').textContent = 'Testing…';
     const d = await keysCall({ platform: $('key-plat').value, value: $('key-val').value, extra: $('key-extra').value });
-    $('key-save').disabled = false; $('key-val').value = '';
+    $('key-val').value = '';
     $('key-msg').textContent = d.status || `❌ ${d.error || 'Could not save'}`; keysShow(d);
   });
   document.getElementById('keys-box').addEventListener('toggle', async (ev) => { if (ev.target.open) keysShow(await keysCall()); });
@@ -498,16 +515,16 @@
   };
   document.getElementById('ai-box').addEventListener('toggle', (ev) => { if (ev.target.open) aiShow(); });
   let aiHist = [];
-  $('ai-go').addEventListener('click', async () => {
-    const q = $('ai-q').value.trim(); if (!q) return;
-    $('ai-go').disabled = true; $('ai-by').textContent = 'Thinking…';
+  onTap($('ai-go'), async () => {
+    const q = $('ai-q').value.trim(); if (!q) { $('ai-by').textContent = 'Write what you need first.'; $('ai-q').focus(); return; }
+    $('ai-by').textContent = 'Thinking…';
     try {
       const r = await api('/api/fans/admin/ai-ask', { method: 'POST', body: JSON.stringify({ prompt: q, history: aiHist }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.text) { $('ai-by').textContent = `❌ ${d.error || 'No answer'}`; }
       else { $('ai-a').textContent = d.text; $('ai-by').textContent = `Answered by: ${d.provider}`; aiHist = [...aiHist, { role: 'user', content: q }, { role: 'assistant', content: d.text }].slice(-6); $('ai-q').value = ''; }
     } catch { $('ai-by').textContent = '❌ Could not reach the AI'; }
-    $('ai-go').disabled = false; aiShow();
+    aiShow();
   });
   $('ai-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ai-a').textContent); $('ai-by').textContent = '✓ Copied'; } catch { $('ai-by').textContent = 'Copy failed: select the text and copy it by hand'; } });
   $('ai-new').addEventListener('click', () => { aiHist = []; $('ai-a').textContent = ''; $('ai-by').textContent = 'New chat started'; });
@@ -519,8 +536,8 @@
     const d = await r.json().catch(() => ({}));
     if (d.url) location.href = d.url; else { $('conn-msg').textContent = `❌ ${d.error || 'Could not start'}`; const k = document.getElementById('keys-box'); k.open = true; }
   };
-  $('conn-meta').addEventListener('click', () => connect('meta'));
-  $('conn-threads').addEventListener('click', () => connect('threads'));
+  onTap($('conn-meta'), () => connect('meta'));
+  onTap($('conn-threads'), () => connect('threads'));
   try { const m = new URLSearchParams(location.search).get('connect'); if (m) { $('conn-msg').textContent = m; history.replaceState(null, '', location.pathname); } } catch { /* */ }
 
   // ---------- 🎯 opportunities ----------
@@ -546,7 +563,7 @@
       if (o.draft && o.status === 'new') row.append(el('pre', o.draft, 'caption'), copyBtn(() => o.draft), mailBtn(o.draft));
       if (o.followDraft && o.status === 'pitched') row.append(el('b', '↩︎ Follow-up ready (10 days, sent once):'), el('pre', o.followDraft, 'caption'), copyBtn(() => o.followDraft), mailBtn(o.followDraft));
       const btns = el('div', null, 'row');
-      const b = (label, body) => { const x = el('button', label, 'ghost'); x.type = 'button'; x.addEventListener('click', async () => { x.disabled = true; await loadOpps({ id: o.id, ...body }); }); btns.append(x); };
+      const b = (label, body) => { const x = el('button', label, 'ghost'); x.type = 'button'; onTap(x, () => loadOpps({ id: o.id, ...body })); btns.append(x); };
       if (o.closer) row.append(el('b', '🤝 Closer kit (for your call, voice note or DM):'), el('pre', o.closer, 'caption'), copyBtn(() => o.closer));
       b(o.draft ? '✍️ New draft' : '✍️ Draft pitch', { pitch: true });
       b('🤝 Closer kit', { closer: true });
@@ -581,7 +598,12 @@
   $('op-tpl-mail').addEventListener('click', () => { const m = $('op-tpl-text').value.match(/^\s*Subject:\s*(.+)\n+([\s\S]*)$/i); location.href = `mailto:?subject=${encodeURIComponent(m ? m[1] : '')}&body=${encodeURIComponent(m ? m[2] : $('op-tpl-text').value)}`; });
   $('op-filter').addEventListener('change', showOpps);
   $('op-kind').addEventListener('change', showOpps);
-  $('op-add').addEventListener('click', async () => { await loadOpps({ add: { title: $('op-title').value, url: $('op-url').value, email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = ''; });
+  onTap($('op-add'), async () => {
+    if (!/^https?:\/\/\S+\.\S+/.test($('op-url').value.trim())) { $('op-msg').textContent = 'Paste the lead\'s link first (https://…).'; return; }
+    $('op-msg').textContent = 'Adding…';
+    await loadOpps({ add: { title: $('op-title').value, url: $('op-url').value.trim(), email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = '';
+    $('op-msg').textContent = 'Added ✅';
+  });
 
   // ---------- 🤖 Claude desk ----------
   const loadDesk = async (body = {}) => {
@@ -591,13 +613,16 @@
       const row = el('div', null, 'bot');
       row.append(el('b', `${job.status === 'done' ? '✅' : '⏳'} ${job.text}`), el('small', `${job.by === 'band' ? 'you' : job.by} · ${new Date(job.date).toLocaleString()}${job.answered ? ` · answered ${new Date(job.answered).toLocaleString()}` : ' · waiting for Claude'}`, 'muted'));
       if (job.reply) row.append(el('pre', job.reply, 'caption'));
-      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadDesk({ remove: job.id }));
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; onTap(del, () => loadDesk({ remove: job.id }));
       row.append(del); box.append(row);
     }
   };
   // Which version of the site is live (so a push can be confirmed without guessing)
   const loadVersion = async () => { try { const v = await (await fetch('/version.json', { cache: 'no-store' })).json(); $('live-ver').textContent = `Live version: ${v.short || '?'} · built ${new Date(v.built).toLocaleString()}`; } catch { $('live-ver').textContent = ''; } };
-  $('cd-add').addEventListener('click', async () => { const t = $('cd-text').value.trim(); if (t.length < 6) return; await loadDesk({ add: t }); $('cd-text').value = ''; });
+  onTap($('cd-add'), async () => {
+    const t = $('cd-text').value.trim(); if (t.length < 6) { $('cd-msg').textContent = 'Describe the job first (a few words at least).'; return; }
+    $('cd-msg').textContent = 'Sending…'; await loadDesk({ add: t }); $('cd-text').value = ''; $('cd-msg').textContent = 'Sent ✅ Claude reads the desk at the start of every session.';
+  });
 
   // ---------- 🐝 hive jobs ----------
   const loadHive = async (body = {}) => {
@@ -608,12 +633,15 @@
       const row = el('div', null, 'bot');
       row.append(el('b', `${job.status === 'done' ? '✅' : '⏳'} ${job.prompt}`), el('small', `${job.by === 'band' ? 'you' : 'Claude'} · ${new Date(job.date).toLocaleString()}${job.done ? ` · done ${new Date(job.done).toLocaleString()}` : ' · waiting for the next shift'}`, 'muted'));
       if (job.result) { row.append(el('pre', job.result, 'caption'), copyBtn(() => job.result)); }
-      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadHive({ remove: job.id }));
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; onTap(del, () => loadHive({ remove: job.id }));
       row.append(del);
       box.append(row);
     }
   };
-  $('hj-add').addEventListener('click', async () => { await loadHive({ add: $('hj-text').value, lang: $('hj-lang').value }); $('hj-text').value = ''; });
+  onTap($('hj-add'), async () => {
+    if ($('hj-text').value.trim().length <= 5) { $('hj-msg').textContent = 'Write the job first (a few words at least).'; return; }
+    $('hj-msg').textContent = 'Adding…'; await loadHive({ add: $('hj-text').value, lang: $('hj-lang').value }); $('hj-text').value = ''; $('hj-msg').textContent = 'Added ✅ The Worker bee picks it up at the next shift.';
+  });
 
   // ---------- 🪝 hook rule + 🧠 knowledge ----------
   const loadHookRule = async (body = {}) => {
@@ -621,8 +649,8 @@
     if (d.rule) { $('hr-text').value = d.rule; $('hr-meta').textContent = `Version ${d.version || 1}${d.by ? ` · by ${d.by}` : ''}${d.at ? ` · ${new Date(d.at).toLocaleString()}` : ''} · ${d.history?.length || 0} older version(s) kept`; }
     return d;
   };
-  $('hr-save').addEventListener('click', async () => { await loadHookRule({ rule: $('hr-text').value }); $('hr-msg').textContent = 'Saved as a new version ✅'; });
-  $('hr-revert').addEventListener('click', async () => { if (confirm('Go back to the previous version of the Hook Rule?')) { await loadHookRule({ revert: true }); $('hr-msg').textContent = 'Reverted ✅'; } });
+  onTap($('hr-save'), async () => { if ($('hr-text').value.trim().length <= 40) { $('hr-msg').textContent = 'Write the Hook Rule first (over 40 characters).'; return; } await loadHookRule({ rule: $('hr-text').value }); $('hr-msg').textContent = 'Saved as a new version ✅'; });
+  onTap($('hr-revert'), async () => { if (confirm('Go back to the previous version of the Hook Rule?')) { await loadHookRule({ revert: true }); $('hr-msg').textContent = 'Reverted ✅'; } });
   const loadKb = async (body = {}) => {
     const d = await (await api('/api/fans/admin/knowledge', { method: 'POST', body: JSON.stringify(body) })).json().catch(() => ({}));
     if (d.link) $('kb-msg').textContent = d.link.ok ? `Learned ${d.link.insights} insight${d.link.insights === 1 ? '' : 's'} from ${d.link.host} ✅ (${Math.round(d.link.chars / 1000)}k characters read)` : `Not learned: ${d.link.error}`;
@@ -632,7 +660,7 @@
     for (const k of d.kb || []) {
       const row = el('div', null, 'bot');
       row.append(el('b', `📄 ${k.title}`), el('small', `${new Date(k.date).toLocaleString()} · ${Math.round(k.chars / 1000)}k characters${k.source ? ` · ${k.source}` : ''}`, 'muted'));
-      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; del.addEventListener('click', () => loadKb({ remove: k.id }));
+      const del = el('button', 'Remove', 'ghost'); del.type = 'button'; onTap(del, () => loadKb({ remove: k.id }));
       row.append(del); box.append(row);
     }
     return d;
@@ -654,14 +682,14 @@
     if (d.playbook) $('pb-text').value = d.playbook;
     return d;
   };
-  $('pb-save').addEventListener('click', async () => { await loadPlaybook({ playbook: $('pb-text').value }); $('pb-msg').textContent = 'Saved ✅ Every writer bot uses it from now on.'; });
-  $('pb-reset').addEventListener('click', async () => { if (confirm('Go back to the default Playbook?')) { await loadPlaybook({ playbook: '' }); $('pb-msg').textContent = 'Back to the default ✅'; } });
+  onTap($('pb-save'), async () => { await loadPlaybook({ playbook: $('pb-text').value }); $('pb-msg').textContent = 'Saved ✅ Every writer bot uses it from now on.'; });
+  onTap($('pb-reset'), async () => { if (confirm('Go back to the default Playbook?')) { await loadPlaybook({ playbook: '' }); $('pb-msg').textContent = 'Back to the default ✅'; } });
   const showTip = (b) => {
     const tip = b?.results?.promptCoach?.tip;
     if (!tip) return;
     $('pb-tip-text').textContent = tip; $('pb-tip').hidden = false;
   };
-  $('pb-apply').addEventListener('click', async () => {
+  onTap($('pb-apply'), async () => {
     const tip = $('pb-tip-text').textContent;
     if (!tip || $('pb-text').value.includes(tip)) return;
     $('pb-text').value = `${$('pb-text').value.trim()}\n${tip}`;
@@ -685,20 +713,20 @@
       const draft = el('pre', m.draft || null, 'caption'); draft.hidden = !m.draft;
       const actions = el('div', null, 'row');
       const write = el('button', '✍️ Draft reply', 'ghost'); write.type = 'button';
-      write.addEventListener('click', async () => {
+      onTap(write, async () => {
         draft.hidden = false; draft.textContent = 'Writing…';
         const r = await (await api('/api/fans/admin/inbox', { method: 'POST', body: JSON.stringify({ reply: m.id }) })).json().catch(() => ({}));
         draft.textContent = r.draft || r.error || 'Could not write a draft.';
       });
       const mail = el('a', '📧 Open e-mail'); mail.className = 'ghost-link'; mail.href = `mailto:${m.email}?subject=${encodeURIComponent('Bleeding Debts 316')}`;
-      const done = el('button', 'Mark replied', 'ghost'); done.type = 'button'; done.addEventListener('click', () => loadInbox({ done: m.id }));
-      const del = el('button', 'Delete (removes their data)', 'ghost'); del.type = 'button'; del.addEventListener('click', () => { if (confirm('Delete this message and the sender\'s details?')) loadInbox({ delete: m.id }); });
+      const done = el('button', 'Mark replied', 'ghost'); done.type = 'button'; onTap(done, () => loadInbox({ done: m.id }));
+      const del = el('button', 'Delete (removes their data)', 'ghost'); del.type = 'button'; onTap(del, async () => { if (confirm('Delete this message and the sender\'s details?')) await loadInbox({ delete: m.id }); });
       actions.append(write, copyBtn(() => draft.textContent), mail, done, del);
       row.append(draft, actions);
       box.append(row);
     }
   };
-  $('o-write').addEventListener('click', async () => {
+  onTap($('o-write'), async () => {
     $('o-out').hidden = false; $('o-out').textContent = 'Writing…';
     const r = await (await api('/api/fans/admin/outreach', { method: 'POST', body: JSON.stringify({ target: $('o-target').value, kind: $('o-kind').value, lang: $('o-lang').value, notes: $('o-notes').value }) })).json().catch(() => ({}));
     $('o-out').textContent = r.draft || r.error || 'Could not write a draft.';
@@ -710,9 +738,10 @@
     const d = await (await api('/api/fans/admin/milestones', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     $('ms-text').value = (d.milestones || []).map((m) => [m.title, m.current, m.goal, m.reward].join(' | ')).join('\n');
   };
-  $('ms-save').addEventListener('click', async () => {
+  onTap($('ms-save'), async () => {
     const milestones = $('ms-text').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0]).map(([title, current, goal, reward]) => ({ title, current, goal, reward }));
     const r = await api('/api/fans/admin/milestones', { method: 'POST', body: JSON.stringify({ milestones }) });
+    await r.json().catch(() => ({}));
     $('ms-msg').textContent = r.ok ? 'Saved ✅' : 'Could not save.';
     if (r.ok) loadMilestones();
   });
@@ -722,28 +751,55 @@
     const d = await (await api('/api/wall/admin/council', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     $('council-note').value = d.note || '';
   };
-  $('council-save').addEventListener('click', async () => {
+  onTap($('council-save'), async () => {
     const r = await api('/api/wall/admin/council', { method: 'POST', body: JSON.stringify({ note: $('council-note').value }) });
+    await r.json().catch(() => ({}));
     $('council-msg').textContent = r.ok ? 'Saved ✅ The board will follow it from the next shift.' : 'Could not save.';
   });
 
   // ---------- login ----------
   const enter = async () => {
     const r = await api('/api/wall/admin/check', { method: 'POST', body: '{}' });
+    const d = await r.json().catch(() => ({})); // always read the answer, so the request is finished and its connection freed
     if (r.ok) {
-      $('login').hidden = true; $('panel').hidden = false;
+      $('login').hidden = true; $('panel').hidden = false; $('login-msg').textContent = '';
       // the key that just worked replaces any saved one; without "Remember" nothing (not even an old key) stays saved
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); else localStorage.removeItem('bd316-admin'); } catch { /* private mode */ }
       load(); loadReport(); loadTodo(); loadLaunch(); loadVault(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
     } else {
-      const d = await r.json().catch(() => ({}));
       // a refused key is never kept: otherwise it is retried on every visit and sent by other tools (Lab AI helper)
       if (r.status === 401 || r.status === 403) { try { localStorage.removeItem('bd316-admin'); } catch { /* private mode */ } }
       $('login-msg').textContent = d.error || 'Could not log in.';
     }
   };
-  $('enter').addEventListener('click', () => { key = $('key').value.trim(); enter(); });
+  onTap($('enter'), () => {
+    const typed = $('key').value.trim();
+    if (!typed) { $('login-msg').textContent = 'Paste the admin key first.'; $('key').focus(); return undefined; }
+    key = typed; $('login-msg').textContent = 'Checking the key…'; return enter();
+  });
   if (key) enter();
+
+  // ---------- 🧹 clear cache & refresh ----------
+  // Removes this site's own saved data (bd316* in localStorage/sessionStorage), keeps the admin key only when it was
+  // saved with "Remember", empties Cache Storage, asks service workers to update (as /heal.js does), then reloads.
+  onTap($('clear-cache'), async () => {
+    $('clear-msg').textContent = 'Clearing…';
+    let kept = null;
+    try { kept = localStorage.getItem('bd316-admin'); } catch { kept = null; }
+    for (const store of ['localStorage', 'sessionStorage']) {
+      try {
+        const s = window[store];
+        const mine = []; for (let i = 0; i < s.length; i++) { const k = s.key(i); if (k && k.startsWith('bd316')) mine.push(k); }
+        mine.forEach((k) => s.removeItem(k));
+      } catch { $('clear-msg').textContent = `Could not clear ${store} (private mode?): still refreshing…`; }
+    }
+    try { if (kept) localStorage.setItem('bd316-admin', kept); } catch { kept = null; }
+    const capped = (p) => Promise.race([p, new Promise((ok) => { setTimeout(ok, 3000); })]); // a stuck cache or worker never blocks the refresh
+    try { if (window.caches) await capped(caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k))))); } catch { $('clear-msg').textContent = 'Cache Storage could not be emptied: refreshing anyway…'; }
+    try { if (navigator.serviceWorker) await capped(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.update())))); } catch { $('clear-msg').textContent = 'Service worker update failed: refreshing anyway…'; }
+    location.reload();
+    return new Promise(() => {}); // stays busy until the page is gone
+  });
 
   // ---------- tabs ----------
   let tab = 'none';
@@ -888,10 +944,14 @@
   });
 
   // ---------- ✍️ captions (copywriter bot) ----------
+  let lastCaption = 0; // the server allows one caption every 8 s: wait here instead of sending a request it refuses
   const caption = async (text, kind, outEl, btn) => {
+    const wait = Math.ceil((lastCaption + 8500 - Date.now()) / 1000);
+    if (wait > 0) { outEl.hidden = false; outEl.textContent = `One caption every few seconds: try again in ${wait} s.`; return; }
+    lastCaption = Date.now();
     btn.disabled = true; outEl.hidden = false; outEl.textContent = 'Writing…';
     const r = await api('/api/wall/admin/caption', { method: 'POST', body: JSON.stringify({ text, kind }) });
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json().catch(() => ({})); lastCaption = Date.now(); // the server's 8 s window started before this answer
     outEl.textContent = d.caption || d.error || 'Could not write a caption.';
     if (d.caption) {
       const copy = el('button', '📋 Copy', 'ghost'); copy.type = 'button';
@@ -955,7 +1015,7 @@
         $('post-progress').hidden = true;
         if (!up.ok) {
           const e = await up.json().catch(() => ({}));
-          await api(`/api/wall/admin/post/${d.post.id}`, { method: 'DELETE' });
+          await send(`/api/wall/admin/post/${d.post.id}`, { method: 'DELETE' });
           throw new Error(e.error || 'The video upload failed. Try again.');
         }
       }
