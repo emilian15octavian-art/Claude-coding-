@@ -12,3 +12,10 @@
 ## Where things live
 - Tasks: TASKS.json · rules + past bugs: DECISIONS.md · history: SESSION_LOG.md · plans: docs/plans/
 - Media inspector: .claude/tools/inspect-media.sh (band media full; other creators metadata only).
+
+<!-- AUTO-SNAPSHOT -->
+## Pre-compact snapshot (auto)
+- at: 2026-12-03T12:49:49Z (auto)
+- diff: no diff
+- dirty (0):
+<!-- /AUTO-SNAPSHOT -->

@@ -15,3 +15,6 @@
 - Live 4c6d9ad (Promoter daily). Branch: Phase A merged, viral score gate (2b59491), Lab fixes, ledger/bus, deps 0 vulns, admin stale-key fix, media inspector + MCP pre-install, 2 Phase 1 plans saved. Next: Phase A Omega fixes, REFS.md, then full check + deploy ask.
 - 2026-12-02T17:41Z REFS.md written (43 lines).
 - 2026-12-02T18:50Z M-1 done (837a014): heal.js tames View Transition rejections + play regression; gallery HTML 131->89 KB + html budget check. Nested-worktree build needs vite tsconfig path (not committed).
+
+## 2026-12-03T13:00Z release candidate eb55983
+- Palace merged (fbb2146) + CLAUDE.md 23 checks (eb55983), pushed. Old check run aborted (worktree checkout refused: stale runtime.mjs edit) -> discarded, rerun on eb55983. Omega reviews running: posting round 3, Palace. A-UX1 agent still running. Next: act on vetoes, then ask band to deploy via question box.
