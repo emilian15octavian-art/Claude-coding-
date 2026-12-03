@@ -38,7 +38,11 @@
       "Bash(git merge *)",
       "Bash(git push -q gitlab ccr-31f08bec-3on9cf*)",
       "Bash(bash .claude/tools/integrity-check.sh*)",
-      "Bash(graphify *)"
+      "Bash(graphify *)",
+      "Bash(git push -q gitlab ccr-31f08bec-3on9cf:main)",
+      "Bash(git push -q codeberg ccr-31f08bec-3on9cf:main)",
+      "Bash(git push gitlab ccr-31f08bec-3on9cf:main)",
+      "Bash(git push codeberg ccr-31f08bec-3on9cf:main)"
     ],
     "deny": [
       "Read(**/.env)",
