@@ -599,9 +599,11 @@
   $('op-filter').addEventListener('change', showOpps);
   $('op-kind').addEventListener('change', showOpps);
   onTap($('op-add'), async () => {
-    if (!/^https?:\/\/\S+\.\S+/.test($('op-url').value.trim())) { $('op-msg').textContent = 'Paste the lead\'s link first (https://…).'; return; }
+    // a link pasted without https:// (example.com/playlist) gets it added instead of being refused
+    const raw = $('op-url').value.trim(); const url = raw && !/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? `https://${raw}` : raw;
+    if (!/^https?:\/\/\S+\.\S+/.test(url)) { $('op-msg').textContent = 'Paste the lead\'s link first (https://…).'; return; }
     $('op-msg').textContent = 'Adding…';
-    await loadOpps({ add: { title: $('op-title').value, url: $('op-url').value.trim(), email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = '';
+    await loadOpps({ add: { title: $('op-title').value, url, email: $('op-email').value } }); $('op-title').value = ''; $('op-url').value = ''; $('op-email').value = '';
     $('op-msg').textContent = 'Added ✅';
   });
 
@@ -950,15 +952,20 @@
     if (wait > 0) { outEl.hidden = false; outEl.textContent = `One caption every few seconds: try again in ${wait} s.`; return; }
     lastCaption = Date.now();
     btn.disabled = true; outEl.hidden = false; outEl.textContent = 'Writing…';
-    const r = await api('/api/wall/admin/caption', { method: 'POST', body: JSON.stringify({ text, kind }) });
-    const d = await r.json().catch(() => ({})); lastCaption = Date.now(); // the server's 8 s window started before this answer
-    outEl.textContent = d.caption || d.error || 'Could not write a caption.';
-    if (d.caption) {
-      const copy = el('button', '📋 Copy', 'ghost'); copy.type = 'button';
-      copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d.caption); copy.textContent = '✓ Copied'; } catch { /* no clipboard */ } });
-      outEl.after(copy);
+    try {
+      const r = await api('/api/wall/admin/caption', { method: 'POST', body: JSON.stringify({ text, kind }) });
+      const d = await r.json().catch(() => ({})); lastCaption = Date.now(); // the server's 8 s window started before this answer
+      outEl.textContent = d.caption || d.error || 'Could not write a caption.';
+      if (d.caption) {
+        const copy = el('button', '📋 Copy', 'ghost'); copy.type = 'button';
+        copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(d.caption); copy.textContent = '✓ Copied'; } catch { /* no clipboard */ } });
+        outEl.after(copy);
+      }
+    } catch (e) {
+      outEl.textContent = `Could not reach the caption writer (${e?.message || 'network error'}). Try again.`;
+    } finally {
+      btn.disabled = false; // a dropped connection never leaves the button disabled
     }
-    btn.disabled = false;
   };
   $('caption').addEventListener('click', () => caption($('text').value.trim(), tab === 'video' || tab === 'link' ? 'video / reel' : tab === 'photo' ? 'photo' : 'text post', $('caption-out'), $('caption')));
 
