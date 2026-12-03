@@ -53,6 +53,8 @@ const ov = (zone: string, layer: string) => overrides[zone]?.includes(layer);
 const zoneName = (id: string) => t(zones.find((z) => z.id === id)!.name);
 const zoneDesc = (id: string) => t(zones.find((z) => z.id === id)!.desc);
 const W = maze.cols, Hh = maze.rows;
+// the way out: the matching home page; ?home tells the front door never to send this visitor back here
+const homeHref = `${path('home', lang)}?home`;
 ---
 <!doctype html>
 <html lang={lang} dir={dir}>
@@ -75,23 +77,28 @@ const W = maze.cols, Hh = maze.rows;
 
   <!-- Stage 0: Rust Gate (3-4 s, skippable, once per session) -->
   <div class="intro" data-intro hidden>
+    <a class="exit exit-intro" href={homeHref} data-exit>{t('palace.exitSite')}</a>
     <div class="shutter shutter-top" aria-hidden="true"></div>
     <div class="shutter shutter-bottom" aria-hidden="true"></div>
     <p class="stamp"><span class="stamp-band" translate="no">BLEEDING DEBTS 316</span><span class="stamp-enter">— {t('palace.enter')}</span></p>
-    <button type="button" class="skip" data-skip>[ {t('palace.skip')} &gt;&gt; ]</button>
-    <p class="intro-tip">{t('palace.introTip')}</p>
+    <div class="intro-panel">
+      <button type="button" class="continue" data-continue hidden><strong>{t('palace.continueTitle')}</strong><span data-continue-line></span></button>
+      <button type="button" class="skip" data-skip>[ {t('palace.playPalace')} &gt;&gt; ]</button>
+      <label class="choice entry-pref"><input type="checkbox" data-entry-pref> {t('palace.straightSite')}</label>
+      <p class="intro-tip">{t('palace.introTip')}</p>
+    </div>
   </div>
 
   <!-- HUD: breadcrumb + map (top-left), hint / text mode / motion / reset (top-right) -->
   <div class="hud hud-tl">
     <button type="button" class="hb" data-open="map" aria-haspopup="dialog"><span aria-hidden="true">🗺️</span><span class="vh">{t('palace.map')}</span></button>
+    <a class="exit" href={homeHref} data-exit>{t('palace.exitSite')}</a>
     <nav class="crumbs" aria-label={t('palace.breadcrumb')}><ol data-crumbs></ol></nav>
   </div>
   <div class="hud hud-tr">
     <button type="button" class="hb" data-hint><span aria-hidden="true">💡</span><span class="vh">{t('palace.hint')}</span></button>
     <button type="button" class="hb" data-text aria-pressed="false"><span aria-hidden="true">☰</span><span class="vh">{t('palace.textMode')}</span></button>
-    <button type="button" class="hb" data-fx aria-pressed="true"><span aria-hidden="true">✨</span><span class="vh">{t('palace.fx')}</span></button>
-    <button type="button" class="hb" data-open="reset" aria-haspopup="dialog"><span aria-hidden="true">↺</span><span class="vh">{t('palace.reset')}</span></button>
+    <button type="button" class="hb" data-open="settings" aria-haspopup="dialog"><span aria-hidden="true">⚙️</span><span class="vh">{t('palace.settings')}</span></button>
   </div>
   <p class="vh" role="status" aria-live="polite" data-live></p>
 
@@ -283,6 +290,15 @@ const W = maze.cols, Hh = maze.rows;
     <p><a class="btn" href={path('newsletter', lang)}>✉️ {t('community.join')}</a></p>
     <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
   </dialog>
+  <dialog class="dlg" data-dlg="settings" aria-labelledby="pd-set">
+    <h2 id="pd-set">{t('palace.settings')}</h2>
+    <div class="setlist">
+      <label class="choice"><input type="checkbox" data-fx> {t('palace.fx')}</label>
+      <label class="choice"><input type="checkbox" data-entry-pref> {t('palace.straightSite')}</label>
+      <button type="button" class="btn ghost" data-open="reset" aria-haspopup="dialog">↺ {t('palace.reset')}</button>
+    </div>
+    <form method="dialog"><button type="submit" class="btn ghost">{t('dom.close')}</button></form>
+  </dialog>
   <dialog class="dlg" data-dlg="reset" aria-labelledby="pd-reset">
     <h2 id="pd-reset">{t('palace.reset')}</h2>
     <p>{t('palace.resetAsk')}</p>
@@ -339,7 +355,7 @@ const W = maze.cols, Hh = maze.rows;
 
   /* HUD: four small floating corners */
   .hud { position: fixed; z-index: 20; display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem; max-inline-size: calc(100vw - 1rem); }
-  .hud-tl { inset-block-start: max(0.4rem, env(safe-area-inset-top)); inset-inline-start: 0.4rem; max-inline-size: calc(100vw - 13.5rem); }
+  .hud-tl { inset-block-start: max(0.4rem, env(safe-area-inset-top)); inset-inline-start: 0.4rem; max-inline-size: calc(100vw - 10.5rem); }
   .hud-tr { inset-block-start: max(0.4rem, env(safe-area-inset-top)); inset-inline-end: 0.4rem; }
   .hud-bl { inset-block-end: max(0.4rem, env(safe-area-inset-bottom)); inset-inline-start: 0.4rem; }
   .hud-br { inset-block-end: max(0.4rem, env(safe-area-inset-bottom)); inset-inline-end: 0.4rem; max-inline-size: calc(100vw - 7.5rem); }
@@ -357,7 +373,13 @@ const W = maze.cols, Hh = maze.rows;
   .crumbs li:last-child { overflow: hidden; text-overflow: ellipsis; }
   .crumbs li:last-child span { overflow: hidden; text-overflow: ellipsis; }
   .crumbs button { min-block-size: 44px; min-inline-size: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--gold); font: inherit; cursor: pointer; text-decoration: underline; }
-  @media (max-width: 40rem) { .crumbs li:not(:last-child) { display: none; } .crumbs li + li::before { content: none; } }
+  /* phones: the zone title already names the room, so the HUD keeps its room for the way out */
+  @media (max-width: 40rem) { .crumbs { display: none; } }
+  .exit { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; padding: 0.3rem 0.7rem; border: 2px solid var(--gold); border-radius: 0.7rem; background: rgb(20 19 19 / 0.92); color: var(--gold); font-size: 0.8rem; font-weight: 900; line-height: 1.1; text-decoration: none; flex: 0 1 auto; }
+  .pal a.exit { color: var(--gold); }
+  .exit:hover { background: var(--gold); }
+  .pal a.exit:hover { color: #000; }
+  .exit-intro { position: absolute; z-index: 3; inset-block-start: max(0.6rem, env(safe-area-inset-top)); inset-inline-end: 0.6rem; font-size: 1rem; padding: 0.5rem 1rem; }
   .deck-title { min-inline-size: 0; max-inline-size: 11rem; padding-inline: 0.4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; font-weight: 700; color: var(--bone); background: rgb(20 19 19 / 0.92); border-radius: 0.5rem; line-height: 44px; }
   @media (max-width: 26rem) { .deck-title { max-inline-size: 6.5rem; } }
 
@@ -372,8 +394,13 @@ const W = maze.cols, Hh = maze.rows;
   .stamp { position: relative; display: grid; gap: 0.2rem; margin: 0; padding: 0.6rem 1rem; border: 4px solid var(--crimson); color: var(--crimson); font-weight: 1000; font-size: clamp(1.2rem, 5.6vw, 3.6rem); letter-spacing: 0.06em; text-align: center; line-height: 1.05; rotate: -4deg; opacity: 0; scale: 1.6; transition: opacity 0.25s ease 1.5s, scale 0.25s cubic-bezier(.3,1.6,.5,1) 1.5s; }
   .stamp-enter { font-size: 0.6em; }
   .intro.run .stamp { opacity: 1; scale: 1; }
-  .skip { position: absolute; inset-block-end: max(1rem, env(safe-area-inset-bottom)); inset-inline-end: 1rem; min-block-size: 48px; padding: 0.5rem 1rem; border: 2px solid var(--bone); border-radius: 0.5rem; background: #000; color: var(--bone); font: inherit; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; }
-  .intro-tip { position: relative; margin: 0; font-size: 0.85rem; color: #b9b1a2; opacity: 0; transition: opacity 0.4s 1.8s; }
+  .intro-panel { position: relative; z-index: 2; display: grid; justify-items: center; gap: 0.7rem; max-inline-size: min(26rem, calc(100vw - 2rem)); text-align: center; cursor: default; }
+  .continue { display: grid; gap: 0.15rem; min-block-size: 44px; padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: 0.5rem; background: rgb(20 19 19 / 0.92); color: var(--bone); font: inherit; cursor: pointer; }
+  .continue[hidden] { display: none; }
+  .continue strong { color: var(--gold); }
+  .entry-pref { font-size: 0.9rem; color: var(--bone); text-align: start; }
+  .skip { min-block-size: 48px; padding: 0.5rem 1rem; border: 2px solid var(--bone); border-radius: 0.5rem; background: #000; color: var(--bone); font: inherit; font-weight: 900; letter-spacing: 0.08em; cursor: pointer; }
+  .intro-tip { margin: 0; font-size: 0.85rem; color: #b9b1a2; opacity: 0; transition: opacity 0.4s 1s; }
   .intro.run .intro-tip { opacity: 1; }
   .fx-off .shutter { transition: opacity 0.8s ease; }
   .fx-off .intro.run .shutter-top, .fx-off .intro.run .shutter-bottom { translate: none; opacity: 0; }
@@ -477,6 +504,7 @@ const W = maze.cols, Hh = maze.rows;
   .maplist .btn { inline-size: 100%; justify-content: space-between; }
   .map-state { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
   .muted { color: #b9b1a2; font-size: 0.9rem; }
+  .setlist { display: grid; gap: 0.4rem; justify-items: start; }
   .note-song h3 { color: var(--crimson); }
   .note-line { margin: 0.1rem 0; font-style: italic; }
   .ledger li { padding: 0.35rem 0; border-block-end: 1px dashed var(--line); font-variant-numeric: tabular-nums; }

@@ -183,3 +183,45 @@ export const freshState = (fx = true): PalaceState => ({
   v: 1, zone: 'yard', open: ['gate', 'yard'], found: [], clues: [], relics: [], items: [], solved: [], visited: [maze.start], node: maze.start,
   deadEnds: 0, fx, text: false, ambience: true,
 });
+
+/* ---------------- Progress: what counts as "found" in each zone ---------------- */
+/** Zones with things to find (the booth and the sanctum are rewards, not searches). */
+export const searchZones: ZoneId[] = ['yard', 'maze', 'backstage'];
+const clueAt = new Map(maze.nodes.filter((n) => n.clue).map((n) => [n.id, n.clue as ClueId]));
+export const zoneTargets = (zone: ZoneId): string[] => (zone === 'maze'
+  ? maze.nodes.filter((n) => n.clue || n.relic).map((n) => n.id)
+  : hotspots.filter((h) => h.zone === zone).map((h) => h.id));
+type Progress = Pick<PalaceState, 'found' | 'clues' | 'relics'>;
+export const zoneProgress = (s: Progress, zone: ZoneId): { n: number; total: number } => {
+  const targets = zoneTargets(zone);
+  const has = (id: string) => (zone === 'maze' ? s.relics.includes(id) || s.clues.includes(clueAt.get(id) as ClueId) : s.found.includes(id));
+  return { n: targets.filter(has).length, total: targets.length };
+};
+export const totalProgress = (s: Progress): number => {
+  let n = 0, total = 0;
+  for (const z of searchZones) { const p = zoneProgress(s, z); n += p.n; total += p.total; }
+  return total ? Math.round((n / total) * 100) : 0;
+};
+
+/* ---------------- Front door: the home page sends a session's first visit to the Palace ---------------- */
+/** localStorage: 'site' = always open the website, 'palace' = start in the Palace (the default) */
+export const entryKey = 'bd316entry';
+/** sessionStorage: set on the first home or Palace page of a session; after that nobody is sent anywhere */
+export const doorKey = 'bd316door';
+/** User agents of search engines, link previews and test robots: they always get the home page itself. */
+export const botAgents = 'bot|crawl|spider|slurp|mediapartners|preview|lighthouse|pagespeed|headless|facebookexternalhit|embedly|whatsapp|telegram|discord|validator|curl|wget|python|httpclient|puppeteer|playwright';
+/**
+ * The tiny inline script placed early in the <head> of every home page (the same text everywhere, so postbuild adds a
+ * single CSP hash). It redirects with location.replace before the hero paints, and never for: deep links (any path
+ * other than "/" or "/<lang>/", or a #hash), ?home, ?source=app or the installed app, robots (navigator.webdriver, bot
+ * agents), the second page of a session (session flag), navigation inside the site (same-origin referrer), visitors
+ * who chose "straight to the website", and browsers that block storage (the visit could not be remembered).
+ */
+export const frontDoorScript = (langs: readonly string[]): string => [
+  '(function(){var w=window,l=location,n=navigator,r=document.referrer,f;',
+  `var m=l.pathname.match(/^\\/(?:(${langs.join('|')})\\/)?$/);`,
+  `try{f=w.sessionStorage.getItem('${doorKey}');w.sessionStorage.setItem('${doorKey}','1')}catch(e){f='blocked'}`,
+  `if(f||!m||l.hash||/[?&](home|source=app)([=&]|$)/.test(l.search)||n.webdriver||/${botAgents}/i.test(n.userAgent)||n.standalone||matchMedia('(display-mode: standalone)').matches)return;`,
+  `try{if(w.localStorage.getItem('${entryKey}')==='site')return;if(r&&new URL(r).origin===l.origin)return}catch(e){return}`,
+  "l.replace('/palace/'+(m[1]&&m[1]!=='en'?m[1]+'/':''))})();",
+].join('');

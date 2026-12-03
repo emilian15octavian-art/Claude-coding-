@@ -5,6 +5,8 @@
 // deck (it keeps playing across zones), crack the sanctum cipher and check every reward download exists.
 // Also: no console or page errors, no failed requests, no sideways scroll, touch targets >= 44 px, text mode,
 // reduced motion, a translated + an RTL page, reset, and the home page Explore entry.
+// Front door: a session's first home visit opens the Palace (webdriver hidden), never for robots, the app, deep links,
+// ?home, a same-site referrer, the second page of a session or "straight to the website"; the way out is always there.
 // Screenshots of every zone go to reports/palace/ (or the folder in PALACE_SHOTS).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +54,7 @@ const axe = async (page, where) => {
   for (const v of res.violations) r.error(`${where}: ${v.help} [${v.id}] on ${v.nodes.length} element(s), e.g. ${v.nodes[0]?.target.join(' ')}`, v.helpUrl);
 };
 const noOverflow = async (page, where) => ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), `${where}: the page scrolls sideways`, 'Something is wider than the screen; check the Palace CSS.');
-const smallTargets = (page) => page.evaluate(() => [...document.querySelectorAll('.pal button, .pal a.btn')]
+const smallTargets = (page) => page.evaluate(() => [...document.querySelectorAll('.pal button, .pal a.btn, .pal a.exit')]
   .filter((el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !el.closest('dialog:not([open])') && (b.width < 43.5 || b.height < 43.5); })
   .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} "${(el.textContent || '').trim().slice(0, 30)}" ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`));
 const visibleZone = (page) => page.evaluate(() => document.querySelector('[data-zone]:not([hidden])')?.getAttribute('data-zone') ?? null);
@@ -63,7 +65,104 @@ const clickAction = async (page, text) => {
 };
 const S = JSON.parse(fs.readFileSync(path.join(root, 'src/content/i18n/en.json'), 'utf8')).palace;
 
+// Front door: a person's first home visit of a session opens the Palace; robots, the app, deep links, ?home, the
+// second page of a session, same-site navigation and "straight to the website" always get the home page.
+const human = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const hideRobot = () => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+const landing = async (ctx, url, before) => {
+  const p = await ctx.newPage();
+  if (before) await before(p);
+  await p.goto(base + url, { waitUntil: 'load' });
+  await p.waitForTimeout(150);
+  const at = new URL(p.url());
+  return { p, at: at.pathname + at.search };
+};
+const frontDoor = async () => {
+  const fix = 'See frontDoorScript in src/data/palaceWorld.ts (placed by src/views/Home.astro).';
+  const people = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: human, hasTouch: true });
+  await people.addInitScript(hideRobot);
+  let v = await landing(people, '/');
+  ok(v.at === '/palace/', `front door: a first visit to / ends at ${v.at}, expected /palace/`, fix);
+  await v.p.goto(`${base}/`, { waitUntil: 'load' });
+  ok(new URL(v.p.url()).pathname === '/', 'front door: the second home visit of the same session is sent to the Palace again', fix);
+  await v.p.close();
+  v = await landing(people, '/ro/');
+  ok(v.at === '/palace/ro/', `front door: a first visit to /ro/ ends at ${v.at}, expected /palace/ro/`, fix);
+  await v.p.close();
+  v = await landing(people, '/en/');
+  ok(v.at === '/palace/', `front door: a first visit to /en/ ends at ${v.at}, expected /palace/`, fix);
+  await v.p.close();
+  for (const url of ['/?home', '/fr/?home', '/?source=app', '/#music', '/en/music/']) {
+    v = await landing(people, url);
+    ok(!v.at.startsWith('/palace/'), `front door: ${url} was sent to the Palace (deep links, ?home and the app must stay)`, fix);
+    await v.p.close();
+  }
+  // navigation inside the site (same-origin referrer) is never redirected, even on a fresh tab
+  v = await landing(people, '/en/music/');
+  await Promise.all([v.p.waitForNavigation({ waitUntil: 'load' }), v.p.evaluate(() => { location.href = '/'; })]);
+  await v.p.waitForTimeout(150);
+  ok(new URL(v.p.url()).pathname === '/', 'front door: going home from another page of the site (same-origin referrer) opened the Palace', fix);
+  await v.p.close();
+  // the installed app (display-mode: standalone / navigator.standalone) stays on the website
+  v = await landing(people, '/', (p) => p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true })));
+  ok(v.at === '/', 'front door: the installed app was sent to the Palace', fix);
+  await v.p.close();
+
+  // the Palace intro: the way out first in tab order, >= 44 px, Esc leaves, the tick box remembers the choice
+  v = await landing(people, '/');
+  const p = v.p;
+  const exit = p.locator('[data-intro] [data-exit]');
+  ok(await exit.isVisible(), 'front door: "Enter the website" is not visible on the intro');
+  const box = await exit.boundingBox();
+  ok(box && box.width >= 44 && box.height >= 44, `front door: "Enter the website" is smaller than 44 px (${box && `${Math.round(box.width)}x${Math.round(box.height)}`})`);
+  const first = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+    .find((el) => el.tabIndex >= 0 && !el.closest('[inert], [hidden], dialog:not([open])') && el.getClientRects().length)?.hasAttribute('data-exit'));
+  ok(first, 'front door: "Enter the website" is not first in the tab order of the intro');
+  ok((await exit.getAttribute('href')) === '/en/?home', `front door: "Enter the website" goes to ${await exit.getAttribute('href')}, expected /en/?home`);
+  await p.keyboard.press('Escape');
+  await p.waitForURL((u) => u.pathname === '/en/', { timeout: 5000 }).catch(() => null);
+  ok(new URL(p.url()).pathname === '/en/', `front door: Esc on the intro does not go to the website (at ${new URL(p.url()).pathname})`);
+  await p.close();
+
+  v = await landing(people, '/');
+  await v.p.locator('[data-intro] [data-entry-pref]').check();
+  ok(await v.p.locator('[data-intro]').isVisible(), 'front door: ticking "straight to the website" closed the intro');
+  ok((await v.p.evaluate(() => localStorage.getItem('bd316entry'))) === 'site', 'front door: the "straight to the website" choice is not saved');
+  await Promise.all([v.p.waitForNavigation({ waitUntil: 'load' }), v.p.locator('[data-intro] [data-exit]').click()]);
+  ok(new URL(v.p.url()).pathname === '/en/', 'front door: clicking "Enter the website" does not open the home page');
+  await v.p.close();
+  v = await landing(people, '/');
+  ok(v.at === '/', 'front door: a visitor who chose "straight to the website" was still sent to the Palace', fix);
+  await v.p.close();
+  // the settings dialog shows and changes the same choice; reset progress keeps it
+  v = await landing(people, '/palace/');
+  await v.p.locator('[data-skip]').click();
+  ok(await v.p.locator('.hud [data-exit]').isVisible(), 'front door: "Enter the website" is not in the HUD during play');
+  await v.p.locator('[data-open="settings"]').click();
+  const pref = v.p.locator('dialog[data-dlg="settings"] [data-entry-pref]');
+  ok(await pref.isChecked(), 'front door: the settings dialog does not show the "straight to the website" choice');
+  await pref.uncheck();
+  ok((await v.p.evaluate(() => localStorage.getItem('bd316entry'))) === 'palace', 'front door: the settings dialog does not change the choice');
+  await v.p.close();
+  await people.close();
+
+  // robots: webdriver (default Playwright), bot user agents, no JavaScript
+  for (const [what, opts, init] of [
+    ['a test robot (navigator.webdriver)', { userAgent: human }, null],
+    ['Googlebot', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }, hideRobot],
+    ['a headless browser', {}, hideRobot],
+    ['a browser without JavaScript', { userAgent: human, javaScriptEnabled: false }, null],
+  ]) {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+    if (init) await c.addInitScript(init);
+    const b = await landing(c, '/');
+    ok(b.at === '/', `front door: ${what} was sent to the Palace (robots must see and index the home page)`, fix);
+    await c.close();
+  }
+};
+
 try {
+  await frontDoor();
   for (const [w, h] of [[390, 844], [1440, 900]]) {
     const tag = `${w}x${h}`;
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 800 });
@@ -195,8 +294,25 @@ try {
     ok(!small.length, `${tag}: touch targets under 44 px: ${small.join('; ')}`);
     await page.locator('[data-text]').click();
 
-    // Reset clears progress and shows the intro again
-    await page.locator('[data-open="reset"]').click();
+    // Return visit in a new tab (new session): the intro offers "Continue where you left off" with the progress
+    const again = await ctx.newPage();
+    await again.goto(`${base}/palace/`, { waitUntil: 'load' });
+    await again.waitForTimeout(1800);
+    const cont = again.locator('[data-continue]');
+    ok(await cont.isVisible() && /\d+\s?%/.test(await cont.textContent()), `${tag}: the intro does not offer "Continue where you left off" with the % found`);
+    ok(await again.locator('[data-intro] [data-exit]').isVisible(), `${tag}: "Enter the website" is missing on the intro`);
+    await again.screenshot({ path: path.join(shots, `palace-0-intro-${w}.png`) });
+    await axe(again, `${tag} intro`);
+    await noOverflow(again, `${tag} intro`);
+    await cont.click();
+    ok(await again.locator('[data-intro]').isHidden(), `${tag}: "Continue where you left off" does not close the intro`);
+    await again.close();
+
+    // Reset (in the settings dialog) clears progress and shows the intro again
+    await page.locator('[data-open="settings"]').click();
+    await page.screenshot({ path: path.join(shots, `palace-6-settings-${w}.png`) });
+    await axe(page, `${tag} settings`);
+    await page.locator('dialog[data-dlg="settings"] [data-open="reset"]').click();
     await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), page.locator('[data-reset-yes]').click()]);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('bd316palace') || '{}'));
     ok(!(saved.solved || []).length && (saved.clues || []).length === 0, `${tag}: reset did not clear the progress`);
@@ -231,7 +347,7 @@ try {
   await page.goto(`${base}/palace/`, { waitUntil: 'load' });
   ok(await page.locator('[data-intro]').isVisible(), 'reduced motion: the intro is hidden instead of gentler');
   await page.locator('[data-skip]').click();
-  ok((await page.locator('[data-fx]').getAttribute('aria-pressed')) === 'false', 'reduced motion: motion/FX does not start switched off');
+  ok(!(await page.locator('[data-fx]').isChecked()), 'reduced motion: motion/FX does not start switched off');
   ok(await page.locator('.rain').count() === 1 && await page.locator('[data-spot]').count() >= 5, 'reduced motion: scene features are missing');
   for (const [l, dir] of [['ro', 'ltr'], ['sr', 'ltr'], ['ar', 'rtl']]) {
     await page.goto(`${base}/palace/${l}/`, { waitUntil: 'load' });

@@ -529,7 +529,7 @@
     "noscript": "The Palace needs JavaScript to play.",
     "enter": "ENTER",
     "skip": "SKIP",
-    "introTip": "Tap, Space or Enter to skip",
+    "introTip": "Tap, Space or Enter: into the Palace · Esc: to the website",
     "breadcrumb": "Where you are",
     "map": "Map",
     "hint": "Hint",
@@ -649,6 +649,12 @@
     "iCode": "Gate code: {code}",
     "iKey": "Brass key (NIGHT SHIFT)",
     "iMedallion": "Rusted 316 medallion",
-    "iRelic": "Relic fragments: {n} of {total}"
+    "iRelic": "Relic fragments: {n} of {total}",
+    "exitSite": "Enter the website →",
+    "straightSite": "Next time, take me straight to the website",
+    "continueTitle": "Continue where you left off",
+    "continueLine": "{zone} · {pct}% found",
+    "playPalace": "ENTER THE PALACE",
+    "settings": "Settings"
   }
 }

@@ -1,6 +1,6 @@
 // The Palace: progress store. localStorage keeps progress across visits, sessionStorage remembers the intro.
 // Storage can be blocked (private mode, strict settings): the game then keeps its state in memory only.
-import { freshState, introKey, storageKey, zones, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { doorKey, entryKey, freshState, introKey, storageKey, zones, type PalaceState, type ZoneId } from '../../data/palaceWorld';
 
 const zoneIds = new Set(zones.map((z) => z.id));
 const read = (store: Storage | undefined, key: string): string | null => {
@@ -53,3 +53,9 @@ export const introSeen = (): boolean => read(session(), introKey) === '1';
 export const markIntroSeen = (): void => { write(session(), introKey, '1'); };
 /** Reset: forget progress and the intro memory. */
 export const clearAll = (): void => { write(local(), storageKey, null); write(session(), introKey, null); };
+
+/** Front door: 'site' = the visitor chose to open the website directly next time. Reset progress keeps it. */
+export const entryChoice = (): 'site' | 'palace' => (read(local(), entryKey) === 'site' ? 'site' : 'palace');
+export const setEntryChoice = (v: 'site' | 'palace'): void => { write(local(), entryKey, v); };
+/** This session already passed the front door: the home page will not send the visitor here again. */
+export const markDoorPassed = (): void => { write(session(), doorKey, '1'); };

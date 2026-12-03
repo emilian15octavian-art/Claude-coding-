@@ -529,7 +529,7 @@
     "noscript": "Il Palazzo ha bisogno di JavaScript per funzionare.",
     "enter": "ENTRA",
     "skip": "SALTA",
-    "introTip": "Tocca lo schermo, Spazio o Invio per saltare",
+    "introTip": "Tocca, Spazio o Invio: nel palazzo · Esc: al sito",
     "breadcrumb": "Dove ti trovi",
     "map": "Mappa",
     "hint": "Suggerimento",
@@ -649,6 +649,12 @@
     "iCode": "Codice del cancello: {code}",
     "iKey": "Chiave d’ottone (NIGHT SHIFT)",
     "iMedallion": "Medaglione 316 arrugginito",
-    "iRelic": "Frammenti di reliquia: {n} di {total}"
+    "iRelic": "Frammenti di reliquia: {n} di {total}",
+    "exitSite": "Entra nel sito →",
+    "straightSite": "La prossima volta portami direttamente al sito",
+    "continueTitle": "Riprendi da dove eri rimasto",
+    "continueLine": "{zone} · {pct}% trovato",
+    "playPalace": "ENTRA NEL PALAZZO",
+    "settings": "Impostazioni"
   }
 }

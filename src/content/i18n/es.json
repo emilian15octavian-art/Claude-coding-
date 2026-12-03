@@ -529,7 +529,7 @@
     "noscript": "El Palacio necesita JavaScript para funcionar.",
     "enter": "ENTRA",
     "skip": "SALTAR",
-    "introTip": "Toca la pantalla, Espacio o Intro para saltar",
+    "introTip": "Toca, Espacio o Intro: al palacio · Esc: a la web",
     "breadcrumb": "Dónde estás",
     "map": "Mapa",
     "hint": "Pista",
@@ -649,6 +649,12 @@
     "iCode": "Código de la puerta: {code}",
     "iKey": "Llave de latón (NIGHT SHIFT)",
     "iMedallion": "Medallón 316 oxidado",
-    "iRelic": "Fragmentos de reliquia: {n} de {total}"
+    "iRelic": "Fragmentos de reliquia: {n} de {total}",
+    "exitSite": "Entrar en la web →",
+    "straightSite": "La próxima vez, llévame directamente a la web",
+    "continueTitle": "Sigue donde lo dejaste",
+    "continueLine": "{zone} · {pct} % encontrado",
+    "playPalace": "ENTRAR EN EL PALACIO",
+    "settings": "Ajustes"
   }
 }

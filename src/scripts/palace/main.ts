@@ -1,7 +1,7 @@
 // The Palace client: intro, zones, hotspots, puzzles, HUD and saving. Data: src/data/palaceWorld.ts.
 // CSP-safe: only textContent/createElement and CSS custom properties via style.setProperty (no inline style strings).
-import { clues, maze, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
-import { clearAll, introSeen, load, markIntroSeen, save } from './state';
+import { clues, maze, totalProgress, zones, type ClueId, type PalaceState, type ZoneId } from '../../data/palaceWorld';
+import { clearAll, entryChoice, introSeen, load, markDoorPassed, markIntroSeen, save, setEntryChoice } from './state';
 import { createAmbience, createDeck, type DeckTrack } from './deck';
 import { createMaze } from './maze';
 
@@ -38,15 +38,23 @@ export const start = () => {
     window.setTimeout(() => { live.textContent = lines.join(' '); }, 30);
   };
 
+  /* ---------- front door: this session never gets sent here again; the way out is always on screen ---------- */
+  markDoorPassed();
+  const prefs = $$<HTMLInputElement>('[data-entry-pref]');
+  const syncPrefs = () => { const site = entryChoice() === 'site'; for (const p of prefs) p.checked = site; };
+  for (const p of prefs) p.addEventListener('change', () => { setEntryChoice(p.checked ? 'site' : 'palace'); syncPrefs(); });
+  syncPrefs();
+  const exitHref = $<HTMLAnchorElement>('[data-exit]').href;
+
   /* ---------- settings: motion/FX, text mode, ambience ---------- */
-  const fxBtn = $<HTMLButtonElement>('[data-fx]');
+  const fxBox = $<HTMLInputElement>('[data-fx]');
   const textBtn = $<HTMLButtonElement>('[data-text]');
   const ambBtn = $<HTMLButtonElement>('[data-amb]');
   const applySettings = () => {
     root.classList.toggle('fx-off', !state.fx);
     document.documentElement.classList.toggle('fx-off', !state.fx);
     root.classList.toggle('text-mode', state.text);
-    fxBtn.setAttribute('aria-pressed', String(state.fx));
+    fxBox.checked = state.fx;
     textBtn.setAttribute('aria-pressed', String(state.text));
     ambBtn.setAttribute('aria-pressed', String(state.ambience));
   };
@@ -55,7 +63,7 @@ export const start = () => {
   const gesture = () => { if (gestured) return; gestured = true; if (state.ambience) ambience.start(); };
   document.addEventListener('pointerdown', gesture, { once: true });
   document.addEventListener('keydown', gesture, { once: true });
-  fxBtn.addEventListener('click', () => { state.fx = !state.fx; applySettings(); persist(); });
+  fxBox.addEventListener('change', () => { state.fx = fxBox.checked; applySettings(); persist(); });
   textBtn.addEventListener('click', () => { state.text = !state.text; applySettings(); persist(); });
   ambBtn.addEventListener('click', () => { state.ambience = !state.ambience; gestured = true; if (state.ambience) ambience.start(); else ambience.stop(); applySettings(); persist(); });
 
@@ -108,6 +116,7 @@ export const start = () => {
   const dialogs = new Map($$<HTMLDialogElement>('dialog[data-dlg]').map((d) => [d.dataset.dlg!, d]));
   const openDlg = (name: string) => {
     const d = dialogs.get(name); if (!d || d.open) return;
+    for (const other of dialogs.values()) if (other.open) other.close();
     if (name === 'map') renderMap();
     if (name === 'inv') renderInventory();
     d.showModal();
@@ -244,27 +253,37 @@ export const start = () => {
 
   /* ---------- Stage 0: Rust Gate intro ---------- */
   const intro = $('[data-intro]');
-  let introTimer = 0;
   const endIntro = () => {
     if (intro.hidden) return;
-    window.clearTimeout(introTimer);
     intro.hidden = true; intro.classList.remove('run');
     markIntroSeen();
+    for (const el of behindIntro) el.inert = false;
     document.removeEventListener('keydown', introKey, true);
     goZone(state.zone === 'gate' ? 'yard' : state.zone);
   };
-  const introKey = (e: KeyboardEvent) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); gesture(); endIntro(); } };
+  // Esc = the way out (to the website); Space/Enter = into the Palace, except on the link and the tick box
+  const introKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); location.assign(exitHref); return; }
+    if ((e.key === ' ' || e.key === 'Enter') && !(e.target as Element).closest('a, input, label')) { e.preventDefault(); gesture(); endIntro(); }
+  };
+  // while the intro shows, the game behind it is out of the tab order (the intro holds its own way out)
+  const behindIntro = [...root.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.matches('[data-intro], h1, [data-live], dialog, audio'));
+  const continueBox = $('[data-continue]');
   const playIntro = () => {
     for (const z of $$('[data-zone]')) z.hidden = true;
+    const pct = totalProgress(state);
+    continueBox.hidden = !(pct > 0 || state.open.length > 2);
+    $('[data-continue-line]').textContent = fmt('continueLine', { zone: fmt(zoneById.get(state.zone === 'gate' ? 'yard' : state.zone)!.name), pct });
+    for (const el of behindIntro) el.inert = true;
     intro.hidden = false;
     intro.classList.remove('run');
     void intro.offsetWidth;
     intro.classList.add('run');
     $('[data-skip]').focus();
     document.addEventListener('keydown', introKey, true);
-    introTimer = window.setTimeout(endIntro, state.fx ? 3600 : 2400);
   };
-  intro.addEventListener('click', () => { gesture(); endIntro(); });
+  // a tap anywhere enters the Palace, except on the way out and the "straight to the website" tick box
+  intro.addEventListener('click', (e) => { if ((e.target as Element).closest('a, label, input')) return; gesture(); endIntro(); });
 
   /* ---------- boot ---------- */
   mazeCtl = createMaze(root, state, { S, fmt, say, save: persist, clueText, playHook: () => { void deck.play('killer-maze'); }, openBackstage: enterBackstage, updateInventory });

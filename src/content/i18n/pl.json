@@ -529,7 +529,7 @@
     "noscript": "Pałac potrzebuje JavaScriptu, żeby działać.",
     "enter": "WEJDŹ",
     "skip": "POMIŃ",
-    "introTip": "Dotknij ekranu, naciśnij spację lub Enter, aby pominąć",
+    "introTip": "Dotknij, spacja lub Enter: do pałacu · Esc: na stronę",
     "breadcrumb": "Gdzie jesteś",
     "map": "Mapa",
     "hint": "Podpowiedź",
@@ -649,6 +649,12 @@
     "iCode": "Kod bramy: {code}",
     "iKey": "Mosiężny klucz (NIGHT SHIFT)",
     "iMedallion": "Zardzewiały medalion 316",
-    "iRelic": "Fragmenty relikwii: {n} z {total}"
+    "iRelic": "Fragmenty relikwii: {n} z {total}",
+    "exitSite": "Wejdź na stronę →",
+    "straightSite": "Następnym razem zabierz mnie od razu na stronę",
+    "continueTitle": "Kontynuuj od miejsca, w którym skończyłeś",
+    "continueLine": "{zone} · znaleziono {pct}%",
+    "playPalace": "WEJDŹ DO PAŁACU",
+    "settings": "Ustawienia"
   }
 }

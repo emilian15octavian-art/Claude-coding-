@@ -529,7 +529,7 @@
     "noscript": "Palatul are nevoie de JavaScript ca să funcționeze.",
     "enter": "INTRĂ",
     "skip": "SARI",
-    "introTip": "Atinge ecranul, Space sau Enter ca să sari",
+    "introTip": "Atinge, Spațiu sau Enter: în palat · Esc: spre site",
     "breadcrumb": "Unde ești",
     "map": "Hartă",
     "hint": "Indiciu",
@@ -649,6 +649,12 @@
     "iCode": "Codul porții: {code}",
     "iKey": "Cheie de alamă (NIGHT SHIFT)",
     "iMedallion": "Medalion 316 ruginit",
-    "iRelic": "Fragmente de relicvă: {n} din {total}"
+    "iRelic": "Fragmente de relicvă: {n} din {total}",
+    "exitSite": "Intră pe site →",
+    "straightSite": "Data viitoare, du-mă direct pe site",
+    "continueTitle": "Continuă de unde ai rămas",
+    "continueLine": "{zone} · {pct}% găsit",
+    "playPalace": "INTRĂ ÎN PALAT",
+    "settings": "Setări"
   }
 }

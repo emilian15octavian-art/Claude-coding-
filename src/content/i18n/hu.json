@@ -529,7 +529,7 @@
     "noscript": "A Palotához JavaScript kell.",
     "enter": "BELÉPÉS",
     "skip": "KIHAGYÁS",
-    "introTip": "Koppints, vagy nyomd meg a szóközt vagy az Entert a kihagyáshoz",
+    "introTip": "Koppintás, szóköz vagy Enter: be a palotába · Esc: a weboldalra",
     "breadcrumb": "Hol vagy",
     "map": "Térkép",
     "hint": "Tipp",
@@ -649,6 +649,12 @@
     "iCode": "Kapukód: {code}",
     "iKey": "Sárgaréz kulcs (NIGHT SHIFT)",
     "iMedallion": "Rozsdás 316-os medál",
-    "iRelic": "Ereklyedarabok: {n} / {total}"
+    "iRelic": "Ereklyedarabok: {n} / {total}",
+    "exitSite": "Tovább a weboldalra →",
+    "straightSite": "Legközelebb vigyél egyenesen a weboldalra",
+    "continueTitle": "Folytasd, ahol abbahagytad",
+    "continueLine": "{zone} · {pct}% megtalálva",
+    "playPalace": "BE A PALOTÁBA",
+    "settings": "Beállítások"
   }
 }

@@ -529,7 +529,7 @@
     "noscript": "Der Palast braucht JavaScript, um zu funktionieren.",
     "enter": "EINTRETEN",
     "skip": "ÜBERSPRINGEN",
-    "introTip": "Tippen, Leertaste oder Enter zum Überspringen",
+    "introTip": "Tippen, Leertaste oder Enter: in den Palast · Esc: zur Website",
     "breadcrumb": "Wo du bist",
     "map": "Karte",
     "hint": "Tipp",
@@ -649,6 +649,12 @@
     "iCode": "Torcode: {code}",
     "iKey": "Messingschlüssel (NIGHT SHIFT)",
     "iMedallion": "Rostiges 316-Medaillon",
-    "iRelic": "Reliquienstücke: {n} von {total}"
+    "iRelic": "Reliquienstücke: {n} von {total}",
+    "exitSite": "Zur Website →",
+    "straightSite": "Beim nächsten Mal direkt zur Website",
+    "continueTitle": "Weiter, wo du aufgehört hast",
+    "continueLine": "{zone} · {pct} % gefunden",
+    "playPalace": "IN DEN PALAST",
+    "settings": "Einstellungen"
   }
 }

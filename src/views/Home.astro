@@ -12,7 +12,8 @@ import loop2 from '../assets/images/hero-loop/loop-2.jpg';
 import loop3 from '../assets/images/hero-loop/loop-3.jpg';
 import loop4 from '../assets/images/hero-loop/loop-4.jpg';
 import loop5 from '../assets/images/hero-loop/loop-5.jpg';
-import { type Locale } from '../i18n/locales';
+import { locales, type Locale } from '../i18n/locales';
+import { frontDoorScript } from '../data/palaceWorld';
 import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
 import { getBand, getGallery, getReleases, getShows, getVideos, socialNames, socialOrder } from '../lib/data';
@@ -45,6 +46,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
 }));
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot}>
+  <!-- Front door: a session's first home visit opens the Palace (never for robots, the app, deep links or ?home) -->
+  <script slot="head" is:inline set:html={frontDoorScript(locales)} />
   <div class="ambient" aria-hidden="true" data-ambient></div>
   <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroImg.srcSet.attribute} imagesizes="100vw" fetchpriority="high" />
   {isRoot && <slot name="notice" />}

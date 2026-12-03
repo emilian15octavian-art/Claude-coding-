@@ -529,7 +529,7 @@
     "noscript": "يحتاج القصر إلى JavaScript ليعمل.",
     "enter": "ادخل",
     "skip": "تخطَّ",
-    "introTip": "المس الشاشة أو اضغط المسافة أو Enter للتخطي",
+    "introTip": "انقر أو المسافة أو Enter: إلى القصر · Esc: إلى الموقع",
     "breadcrumb": "أين أنت",
     "map": "الخريطة",
     "hint": "تلميح",
@@ -649,6 +649,12 @@
     "iCode": "رمز البوابة: {code}",
     "iKey": "مفتاح نحاسي (NIGHT SHIFT)",
     "iMedallion": "ميدالية 316 صدئة",
-    "iRelic": "قطع الذخيرة: {n} من {total}"
+    "iRelic": "قطع الذخيرة: {n} من {total}",
+    "exitSite": "ادخل إلى الموقع ←",
+    "straightSite": "في المرة القادمة خذني مباشرة إلى الموقع",
+    "continueTitle": "تابع من حيث توقفت",
+    "continueLine": "{zone} · تم العثور على {pct}%",
+    "playPalace": "ادخل القصر",
+    "settings": "الإعدادات"
   }
 }

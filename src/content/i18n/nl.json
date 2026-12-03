@@ -529,7 +529,7 @@
     "noscript": "Het Paleis heeft JavaScript nodig om te werken.",
     "enter": "BINNEN",
     "skip": "OVERSLAAN",
-    "introTip": "Tik, spatie of Enter om over te slaan",
+    "introTip": "Tik, spatie of Enter: het paleis in · Esc: naar de website",
     "breadcrumb": "Waar je bent",
     "map": "Kaart",
     "hint": "Tip",
@@ -649,6 +649,12 @@
     "iCode": "Poortcode: {code}",
     "iKey": "Koperen sleutel (NIGHT SHIFT)",
     "iMedallion": "Roestig 316-medaillon",
-    "iRelic": "Relikwiefragmenten: {n} van {total}"
+    "iRelic": "Relikwiefragmenten: {n} van {total}",
+    "exitSite": "Naar de website →",
+    "straightSite": "Breng me volgende keer meteen naar de website",
+    "continueTitle": "Ga verder waar je gebleven was",
+    "continueLine": "{zone} · {pct}% gevonden",
+    "playPalace": "HET PALEIS IN",
+    "settings": "Instellingen"
   }
 }
