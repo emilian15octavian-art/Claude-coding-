@@ -1,6 +1,7 @@
 {
   "_help": "Texts that are correctly identical to English in some languages (names, brands, international words). The translation check ignores these.",
   "values": [
+    "{n} photos",
     "Album",
     "Bleeding Debts 316",
     "Blog",
@@ -17,6 +18,7 @@
     "h",
     "Hall of Founders",
     "Home",
+    "Killer Maze",
     "Links",
     "Live",
     "Menu",
@@ -27,6 +29,7 @@
     "News | Bleeding Debts 316",
     "Newsletter",
     "Newsletter | Bleeding Debts 316",
+    "Pause",
     "Shop",
     "Shows",
     "Single",
@@ -36,7 +39,6 @@
     "Tickets",
     "Videos",
     "Videos | Bleeding Debts 316",
-    "{n} photos",
     "Widget"
   ]
 }
