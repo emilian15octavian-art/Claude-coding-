@@ -943,10 +943,14 @@
   });
 
   // ---------- ✍️ captions (copywriter bot) ----------
+  let lastCaption = 0; // the server allows one caption every 8 s: wait here instead of sending a request it refuses
   const caption = async (text, kind, outEl, btn) => {
+    const wait = Math.ceil((lastCaption + 8500 - Date.now()) / 1000);
+    if (wait > 0) { outEl.hidden = false; outEl.textContent = `One caption every few seconds: try again in ${wait} s.`; return; }
+    lastCaption = Date.now();
     btn.disabled = true; outEl.hidden = false; outEl.textContent = 'Writing…';
     const r = await api('/api/wall/admin/caption', { method: 'POST', body: JSON.stringify({ text, kind }) });
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json().catch(() => ({})); lastCaption = Date.now(); // the server's 8 s window started before this answer
     outEl.textContent = d.caption || d.error || 'Could not write a caption.';
     if (d.caption) {
       const copy = el('button', '📋 Copy', 'ghost'); copy.type = 'button';
