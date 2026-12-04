@@ -1,0 +1,43 @@
+# Plan: "Holy Ghost" defensive shield, local installers, hook coverage (locked 4 Dec 2026)
+
+Band request (4 Dec, "Dream Agent ecosystem"). Audit of what already exists, what gets built, what is declined and why.
+
+## Already in place (audited 4 Dec)
+- Zero-loss git persistence (B1): `docs/plans/` + `TASKS.md` committed before code, worktree agents, atomic commits,
+  SessionStart brief (`.claude/supervisor/hooks/on-session-start.sh`), PreCompact snapshot, Stop ledger gate,
+  TaskCompleted progress, cooldown hooks, `guard.mjs` (destructive commands, unaudited installs, secrets).
+- Part C (10/10 overhaul, senses, factory + grade coach, 6-wave scheduler, hunters, merch): plans
+  `docs/plans/content-factory.md` + `docs/plans/ten-out-of-ten-hive.md`, builders running (CF-1..3, TT-1..5).
+
+## Build (HG tasks)
+- **HG-1 Shield scanner:** `.claude/shield/scan-threat.mjs` — scans files/text (external scripts, skills, MCP/Skool
+  payloads, downloaded repos) for indirect prompt injection ("ignore previous instructions", hidden unicode, role
+  hijacks), `curl|sh`/`iwr|iex`, credential exfiltration (env dumps to network, base64 of secrets), destructive
+  commands; moves hits to `.claude/shield/quarantine/` with a JSON report; exit 2 on a threat. Patterns from OWASP
+  Top 10 for Agentic Applications 2026, trailofbits/claude-code-config, disler hooks-mastery (read-only refs).
+  Tests: `.claude/shield/test-shield.mjs` (malicious samples quarantined, benign samples pass).
+- **HG-2 Agent + installers:** `.claude/agents/holy-ghost.md` (defensive reviewer: runs the shield, never offensive);
+  `scripts/install-holy-ghost.sh` and `scripts/install-holy-ghost.ps1` — idempotent, copy agent + shield into
+  `~/.claude/` and a project's `.claude/`, merge (never overwrite) settings with a Node merge script, print what
+  changed; `--dry-run`. Tests: run the bash installer into a temp HOME twice → identical result, existing keys kept.
+- **HG-3 Hook coverage (additions only, cheap):** PostToolUse `Edit|Write` anti-sabotage check on the changed file
+  (TODO/FIXME, ts-ignore, as any, .skip/.only, empty catch) → exit 2 with the line; PreToolUse adds the shield on
+  skill/script files being written or executed from downloads; SessionStart already injects the ledger (add
+  `.claude/mother/BLACKBOARD.json` only if it exists — it does not today; not invented); PostCompact re-injects the
+  snapshot; TeammateIdle points idle teammates at the next unchecked `TASKS.md` item. **Stop stays cheap** (band
+  decision in DECISIONS.md: no browser suites on Stop — anti-burn): static + integrity gate only, max 6 retries.
+  The heavy "Triple-Check" (static/security → typecheck/build/routes → viewport/regression) runs as
+  `bash .claude/tools/release-gate.sh` before every release, which it already does.
+  Settings edits go through the user's harness; if the safety system refuses a self-edit, HG-3 is marked blocked
+  with the ready diff for the band to apply locally (never worked around).
+- **HG-4 Admin "Holy Ghost & Shield" panel** (with TT-6): copy-install commands (PowerShell/Bash), script download,
+  last release-gate verdict, quarantine log, connector readiness (names + configured yes/no, never values).
+
+## Declined, with reasons
+- **B2 GitHub Actions supervisor mesh:** `check:rules` forbids code-host automation; the band's original code-host
+  account was suspended in Nov 2026 for automation volume. Deploys come from GitLab → Cloudflare. The equivalent
+  that stays inside the rules: the worker's cron hive + scheduled Claude sessions (TT-7) talking through the
+  admin-gated desk API. An HMAC replay-proof signature for those desk calls is a candidate follow-up (HG-5) if the
+  desk ever accepts calls without the admin key.
+- **X** stays out (no free cross-posting). **`/admitere`** does not exist in this codebase.
+- Skool MCP (`louiewoof2026/skool-mcp`): only after a security audit row; it needs the band's Skool login.

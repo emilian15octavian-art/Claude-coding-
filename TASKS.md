@@ -33,6 +33,12 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **TT-5** Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
   - [ ] **TT-6** Admin "Hive Command" + "War Room" (with CF-4) — verify: `npm run check:admin && npm run test:supervisor`
   - [ ] **TT-7** Daily overhaul scheduled session (fixes top findings on the branch, never deploys alone)
+- [~] **HG** Holy Ghost shield — plan `docs/plans/holy-ghost-shield.md` (band request 4 Dec)
+  - [ ] **HG-1** `.claude/shield/scan-threat.mjs` + quarantine + tests — verify: `node .claude/shield/test-shield.mjs`
+  - [ ] **HG-2** `.claude/agents/holy-ghost.md` + idempotent `scripts/install-holy-ghost.{sh,ps1}` — verify: installer run twice in a temp HOME
+  - [ ] **HG-3** Hook additions (PostToolUse anti-sabotage, shield on downloads, PostCompact, TeammateIdle; Stop stays cheap) — verify: `node .claude/hooks/test-hooks.mjs`
+  - [ ] **HG-4** Admin Holy Ghost panel (with TT-6)
+  - [!] **B2** GitHub Actions mesh — declined: `check:rules` forbids code-host automation (account suspended Nov 2026); equivalent = cron hive + TT-7 sessions
 - [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
 
 ## P1 — admin hive
