@@ -2,12 +2,12 @@
 
 - **Objective:** launch-ready site + fan app by 10 Dec 2026, free tiers only. Top: T00 cross-platform posting.
 - **Live:** main = 4c6d9ad (Promoter daily fix, 2 Dec). **Branch head:** 2b59491 (+ Phase A 63b4efd, viral gate, Lab, ledger).
-- **Step in progress:** Phase A Omega fixes (agent worktree agent-a4f3ebdfc7f162db4) -> merge -> full check -> ask band to deploy (T04).
+- **Step in progress:** brief of 2 Dec (TASK_QUEUE P0b): 1 supervisor hardening done (075058d); next 2 AI discovery, then 4 AI health panel; 3 promotion waits for owner choice.
 - **Half-wired:** none in the main checkout. REFS.md being written by an agent (T19).
 - **Blockers:** band decisions T17/T18 plans; band keys T05-T09; deploy needs band OK.
 - **Cooldown resume:** 5-hour limits hit agents twice on 2 Dec; resume them with SendMessage after the reset
   (see .claude/bus/health.json); never start a duplicate agent.
-- **Next command:** after Phase A fixes merge: `npm run check` (background) + `npm run hive:sim`, then ask to deploy.
+- **Next command:** implement AI discovery (drafts in the session scratchpad), `npm run check:jsonld`, then `npm run check` + `npm run hive:sim`, push the work branch. Never push `main` without the owner's OK.
 
 ## Where things live
 - Tasks: TASKS.json · rules + past bugs: DECISIONS.md · history: SESSION_LOG.md · plans: docs/plans/

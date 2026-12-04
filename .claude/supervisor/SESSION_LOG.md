@@ -14,3 +14,6 @@
 ## 2026-12-02T17:38Z viral gate + catch-up
 - Live 4c6d9ad (Promoter daily). Branch: Phase A merged, viral score gate (2b59491), Lab fixes, ledger/bus, deps 0 vulns, admin stale-key fix, media inspector + MCP pre-install, 2 Phase 1 plans saved. Next: Phase A Omega fixes, REFS.md, then full check + deploy ask.
 - 2026-12-02T17:41Z REFS.md written (43 lines).
+
+## 2026-12-04 session_017gMmfEYS8ZwasbREmFsZfm
+- Supervisor hardening 075058d: run-supervisor.mjs, retry cap 6, UserPromptSubmit reset, 21 hook tests; 22/22 + hive:sim.

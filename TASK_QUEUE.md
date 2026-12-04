@@ -15,6 +15,12 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [x] Deploy timeout found (Cloudflare built the site twice, ~19 min each): wrangler now reuses the checked build `[provider: local]`
 - [ ] Faster Cloudflare builds: comic/slide/card images take ~7 s each there (build ~19 min of a ~30 min limit); pre-render or cache them `[provider: local]`
 
+## P0b · Supervisor + AI discovery (brief of 2 Dec 2026)
+- [x] Supervisor hardening: anti-sabotage scan of uncommitted + unpushed work, retry cap 6 (reset on pass / new prompt), tests — 075058d (22/22 + hive:sim) `[provider: local]`
+- [ ] AI discovery gaps: /feed.xml, /llms-full.txt, /epk.json + /epk, sameAs without Spotify, one EPK source (src/lib/epk.ts), check:jsonld extended `[provider: local]`
+- [ ] Admin "AI discovery health" panel: live /llms.txt, /feed.xml, /epk, JSON-LD validity `[provider: local]`
+- [ ] Admin "Skill Arsenal" drawer (read-only skills portfolio via the Worker, 1 h cache; "Run Skill Hunt Now" = workflow_dispatch of daily-skill-hunt.yml) `[provider: local]` ⛔ needs: fine-grained GitHub token (Actions: write, one repo) as a Worker secret, from the owner; button stays disabled until then
+
 ## P1 · Bot hive and its routing
 - [ ] Studio "share mode" panel for X/Threads (free, intent links) `[provider: local]`
 - [ ] Carousels carry the hook music (post as song-backed slide reels) `[provider: local]` then `[provider: live]`
@@ -32,7 +38,7 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [ ] Postiz on the PC as an extra scheduler behind the editor gate `[provider: pc]` ⛔ needs: PC specs
 - [ ] ComfyUI cover art (FLUX.1-schnell), VTracer logos, Lottie "Out now" cards `[provider: pc]` ⛔ needs: GPU
 - [ ] "Bryce-style" 3D band artwork from videos/themes `[provider: pc]` ⛔ needs: GPU
-- [ ] Radio/playlist/blog outreach: research + drafts only (no automatic sending) `[provider: ai]`
+- [ ] Radio/playlist/blog outreach: research + drafts only (no automatic sending) `[provider: ai]` ⛔ needs: owner choice — extend the existing 🎯 Opportunities pipeline (KV `opps`, recommended) or build separate D1 `promo_leads`/`promo_drafts` + Promotion tab
 - [ ] Drop-links-so-the-hive-learns in admin `[provider: local]`
 - [ ] CapCut-style editor in admin (staged) `[provider: local]`
 - [ ] Growth brain: trusted-source crawler, open-source radar → DISCOVERED_TOOLS.md, blind-spot advisor, Mem0 memory `[provider: pc]` ⛔ needs: PC specs
