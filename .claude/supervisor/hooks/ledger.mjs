@@ -2,7 +2,9 @@
 // Supervisor ledger helper (node, not jq: jq is not on every machine). Used by the .sh hooks and the bus runner.
 //   start        SessionStart: record a baseline (HEAD, dirty fingerprint, ledger hashes) and print a <=15-line brief
 //   snapshot     PreCompact: write git diff --stat + dirty files + timestamp into STATE.md's AUTO-SNAPSHOT block
-//   stop         Stop: lint gate (verify_before_stop.py) + ledger gate; exit 2 once with one message, loop guard 8
+//   stop         Stop: verify gate (verify_before_stop.py -> run-supervisor.mjs) + ledger gate; exit 2 with one message,
+//                retried up to 6 blocks; the counter resets on a pass or a new user prompt
+//   prompt       UserPromptSubmit: reset the stop-block counter (a new prompt gives the gate a fresh 6 tries)
 //   checkpoint   bus runner: replace STATE.md's MICRO-CHECKPOINT block (env CP_TASK, CP_FILES, CP_NEXT, CP_TRAPS)
 //                and append one line to SESSION_LOG.md
 // Paths can be overridden for tests: SUPERVISOR_DIR, SUPERVISOR_RUNTIME, SUPERVISOR_ROOT.
@@ -14,16 +16,16 @@ import path from 'node:path';
 
 const mode = process.argv[2] || '';
 let input = {};
-if (['start', 'snapshot', 'stop'].includes(mode)) {
+if (['start', 'snapshot', 'stop', 'prompt'].includes(mode)) {
   try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { input = {}; }
 }
 const root = process.env.SUPERVISOR_ROOT || process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const dir = process.env.SUPERVISOR_DIR || path.join(root, '.claude/supervisor');
 const runtime = process.env.SUPERVISOR_RUNTIME || path.join(root, '.claude/runtime');
-const F = { state: path.join(dir, 'STATE.md'), tasks: path.join(root, 'TASKS.md'), log: path.join(dir, 'SESSION_LOG.md') };
+const F = { state: path.join(dir, 'STATE.md'), tasks: path.join(root, 'TASKS.md'), queue: path.join(root, 'TASK_QUEUE.md'), log: path.join(dir, 'SESSION_LOG.md') };
 const baseFile = path.join(runtime, 'supervisor-session.json');
 const countFile = path.join(runtime, 'supervisor-stop-count.json');
-const MAX_BLOCKS = 8;
+const MAX_BLOCKS = 6;
 
 const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
@@ -32,7 +34,7 @@ const git = (...a) => { const r = spawnSync('git', ['-C', root, ...a], { encodin
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 // automatic blocks (PreCompact snapshot, bus micro-checkpoint) do not count as "the session updated the ledger"
 const stripAuto = (s) => s.replace(/<!-- (AUTO-SNAPSHOT|MICRO-CHECKPOINT) -->[\s\S]*?<!-- \/\1 -->\n?/g, '');
-const ledgerHash = () => ({ state: sha(stripAuto(read(F.state))), tasks: sha(read(F.tasks)) });
+const ledgerHash = () => ({ state: sha(stripAuto(read(F.state))), tasks: sha(read(F.tasks) + read(F.queue)) });
 const repoPrint = () => { const status = git('status', '--porcelain', '--untracked-files=all'); return { head: git('rev-parse', 'HEAD').trim(), dirty: sha(status + git('diff', 'HEAD')) }; };
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const replaceBlock = (text, name, body) => {
@@ -98,8 +100,10 @@ function stop() {
   // 1. the existing zero-token lint gate (kept as is; folded in here so there is one block, not two)
   const vb = path.join(root, '.claude/library/scripts/verify_before_stop.py');
   if (fs.existsSync(vb) && !process.env.SUPERVISOR_SKIP_VERIFY) {
-    const r = spawnSync('python3', [vb], { input: JSON.stringify(input), encoding: 'utf8', timeout: 110000, env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
-    if (r.status === 2 && r.stderr.trim()) problems.push(r.stderr.trim());
+    const r = spawnSync('python3', [vb], { input: JSON.stringify(input), encoding: 'utf8', timeout: 62000, env: { ...process.env, CLAUDE_PROJECT_DIR: root } });
+    if (r.error) problems.push(`verify gate did not finish (${r.error.code || r.error.message}); run python3 .claude/library/scripts/verify_before_stop.py`);
+    else if (r.status === 2 && r.stderr.trim()) problems.push(r.stderr.trim());
+    else if (r.status !== 0) problems.push(`verify gate crashed (exit ${r.status}): ${(r.stderr || '').trim().slice(-500)}`);
   }
   // 2. ledger gate: work happened (new commits or a changed working tree) but STATE.md/TASKS.json were not updated
   const base = readJson(baseFile, null);
@@ -111,8 +115,8 @@ function stop() {
     if (cur && (cur.head !== base.head || cur.dirty !== base.dirty)) {
       const h = ledgerHash();
       if (h.state === base.ledger?.state && h.tasks === base.ledger?.tasks) {
-        problems.push('Task ledger not updated: the repo changed this session but TASKS.md and .claude/supervisor/STATE.md did not. '
-          + 'Tick or annotate the task in TASKS.md (blocker + exact line), update STATE.md (step, next command), append a line to SESSION_LOG.md, commit, then stop.');
+        problems.push('Task ledger not updated: the repo changed this session but TASK_QUEUE.md/TASKS.md and .claude/supervisor/STATE.md did not. '
+          + 'Tick or annotate the task in TASK_QUEUE.md (blocker + exact line), update STATE.md (step, next command), append a line to SESSION_LOG.md, commit, then stop.');
       }
     }
   }
@@ -125,10 +129,11 @@ function stop() {
 let code = 0;
 try {
   if (mode === 'start') start();
+  else if (mode === 'prompt') { try { fs.rmSync(countFile, { force: true }); } catch { /* nothing to reset */ } }
   else if (mode === 'snapshot') snapshot();
   else if (mode === 'checkpoint') checkpoint();
   else if (mode === 'stop') code = stop();
-  else { process.stderr.write('usage: ledger.mjs start|snapshot|stop|checkpoint\n'); code = 0; }
+  else { process.stderr.write('usage: ledger.mjs start|snapshot|stop|prompt|checkpoint\n'); code = 0; }
 } catch (err) {
   process.stderr.write(`supervisor ledger: ${err.message} (ignored)\n`);
   code = 0;

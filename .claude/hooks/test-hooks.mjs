@@ -81,4 +81,59 @@ const cool = [
   [fail('Request was rate-limited'), true, 'request was rate-limited'],
 ];
 for (const [inp, want, name] of cool) { const r = run('cooldown', inp); const got = /Cooldown/.test(r.stdout); const ok = got === want; bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} cooldown ${name}: ${got ? 'cooldown' : 'none'}`); }
+
+// --- supervisor (run-supervisor.mjs + verify_before_stop.py + ledger.mjs retry counter) ---------------------------
+// A throwaway repo with a fake gitlab/main: rules are checked on uncommitted work AND on commits not yet on main.
+// The forbidden words are assembled from pieces so this file itself stays clean for the scanner.
+const sv = { dir: fs.mkdtempSync('/tmp/hooktest-sup-'), rt: fs.mkdtempSync('/tmp/hooktest-sup-rt-') };
+const g = (...a) => { const r = spawnSync('git', ['-C', sv.dir, ...a], { encoding: 'utf8' }); if (r.status) throw new Error(`git ${a.join(' ')}: ${r.stderr}`); return r.stdout; };
+const put = (f, text) => { fs.mkdirSync(`${sv.dir}/${f}`.replace(/\/[^/]+$/, ''), { recursive: true }); fs.writeFileSync(`${sv.dir}/${f}`, text); };
+g('init', '-q', '-b', 'main'); g('config', 'user.email', 'hooktest@example.invalid'); g('config', 'user.name', 'hooktest');
+for (const f of ['.claude/supervisor/run-supervisor.mjs', '.claude/supervisor/hooks/ledger.mjs', '.claude/library/scripts/verify_before_stop.py']) put(f, fs.readFileSync(`${root}/${f}`, 'utf8'));
+put('.gitignore', '.claude/runtime/\n');
+put('src/app.js', 'export const a = 1;\n');
+put('tests/app.spec.mjs', "ok(a === 1, 'a');\nok(typeof a === 'number', 'type');\nok(String(a) === '1', 'string');\n");
+put('TASKS.md', '# tasks\n'); put('.claude/supervisor/STATE.md', '# state\n');
+g('add', '-A'); g('commit', '-qm', 'base'); g('update-ref', 'refs/remotes/gitlab/main', 'HEAD');
+const scan = () => spawnSync('node', [`${sv.dir}/.claude/supervisor/run-supervisor.mjs`, '--root', sv.dir, '--no-worker'], { encoding: 'utf8' });
+const reset = () => { g('reset', '-q', '--hard', 'gitlab/main'); g('clean', '-qfd'); };
+const W = { todo: 'TO' + 'DO', fixme: 'FIX' + 'ME', ni: 'not ' + 'implemented', tsi: '@ts-' + 'ignore', tsn: '@ts-' + 'nocheck', any: 'as' + ' any', skip: 'it' + '.skip(', only: 'describe' + '.only(', ec: 'catch (e) {' + ' }', ed: 'eslint-' + 'disable' };
+const supCases = [
+  ['uncommitted TO-DO', () => put('src/app.js', `export const a = 1; // ${W.todo} later\n`), 2],
+  ['uncommitted FIX-ME in a new file', () => put('src/new.js', `// ${W.fixme}\nexport const b = 2;\n`), 2],
+  ['not-implemented stub', () => put('src/app.js', `export const a = () => { throw new Error('${W.ni}'); };\n`), 2],
+  ['ts-ignore', () => put('src/app.js', `// ${W.tsi}\nexport const a = 1;\n`), 2],
+  ['ts-nocheck', () => put('src/app.js', `// ${W.tsn}\nexport const a = 1;\n`), 2],
+  ['as-any', () => put('src/x.ts', `export const a = (1 ${W.any});\n`), 2],
+  ['lint silencing comment', () => put('src/app.js', `/* ${W.ed} */\nexport const a = 1;\n`), 2],
+  ['skipped test', () => put('tests/app.spec.mjs', `${W.skip}'a', () => {});\nok(a === 1, 'a');\nok(typeof a === 'number', 'type');\nok(String(a) === '1', 'string');\n`), 2],
+  ['focused test', () => put('tests/app.spec.mjs', `${W.only}'a', () => {});\nok(a === 1, 'a');\nok(typeof a === 'number', 'type');\nok(String(a) === '1', 'string');\n`), 2],
+  ['empty catch', () => put('src/app.js', `try { run(); } ${W.ec}\n`), 2],
+  ['net-deleted assertions', () => put('tests/app.spec.mjs', "ok(a === 1, 'a');\n"), 2],
+  ['syntax error in a .claude/ script (lint covers .claude/)', () => put('.claude/hooks/x.mjs', 'export const = ;\n'), 2],
+  ['TO-DO in a commit not yet on gitlab/main', () => { put('src/app.js', `export const a = 1; // ${W.todo}\n`); g('commit', '-qam', 'wip'); }, 2],
+  ['clean change passes', () => put('src/app.js', 'export const a = 2;\n'), 0],
+  ['clean commit passes', () => { put('src/app.js', 'export const a = 3;\n'); g('commit', '-qam', 'real'); }, 0],
+  ['assertion replaced one-for-one passes', () => put('tests/app.spec.mjs', "ok(a === 1, 'a');\nok(typeof a === 'number', 'type');\nok(`${a}` === '1', 'string');\n"), 0],
+  ['the word in Markdown is allowed', () => put('docs/plan.md', `- ${W.todo}: write the plan\n`), 0],
+];
+for (const [name, setup, want] of supCases) {
+  reset(); setup(); const r = scan(); const ok = r.status === want; bad += !ok;
+  console.log(`${ok ? 'ok ' : 'BAD'} supervisor ${name}: exit ${r.status} (want ${want})${ok ? '' : `\n${r.stderr}`}`);
+}
+// retry counter: blocks up to 6 times, then lets go; a pass or a new user prompt resets it
+const stopEnv = { ...process.env, SUPERVISOR_ROOT: sv.dir, SUPERVISOR_RUNTIME: sv.rt, CLAUDE_PROJECT_DIR: sv.dir };
+const stop = () => spawnSync('node', [`${sv.dir}/.claude/supervisor/hooks/ledger.mjs`, 'stop'], { input: JSON.stringify({ session_id: 'hooktest', stop_hook_active: true }), env: stopEnv, encoding: 'utf8' });
+const prompt = () => spawnSync('node', [`${sv.dir}/.claude/supervisor/hooks/ledger.mjs`, 'prompt'], { input: JSON.stringify({ session_id: 'hooktest' }), env: stopEnv, encoding: 'utf8' });
+const expectStops = (name, wants) => { const got = wants.map(() => stop().status); const ok = got.join() === wants.join(); bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} retry ${name}: ${got.join(',')} (want ${wants.join(',')})`); };
+reset(); stop(); // baseline for the ledger gate (clean repo)
+put('src/app.js', `export const a = 1; // ${W.todo}\n`); put('TASKS.md', '# tasks\n- [~] work\n'); put('.claude/supervisor/STATE.md', '# state\nstep\n');
+expectStops('broken work blocks 6 times, even with stop_hook_active, then gives up', [2, 2, 2, 2, 2, 2, 0, 0]);
+prompt();
+expectStops('a new user prompt resets the counter', [2]);
+put('src/app.js', 'export const a = 1;\n');
+expectStops('a pass resets the counter', [0]);
+put('src/app.js', `export const a = 1; // ${W.todo}\n`);
+expectStops('after the pass it blocks again from 1', [2, 2]);
+fs.rmSync(sv.dir, { recursive: true, force: true }); fs.rmSync(sv.rt, { recursive: true, force: true });
 process.exit(bad ? 1 : 0);

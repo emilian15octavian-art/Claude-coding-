@@ -162,7 +162,7 @@ test('(b) stale saved state: an old admin key and broken saved data hydrate clea
 });
 
 test.fail('(b) 🧹 Clear-cache button resets saved state and reloads to a clean, hydrated panel',
-  'TODO (missing feature): a "🧹 Clear cache" button in the admin panel that (1) removes the site\'s own bd316* localStorage/sessionStorage entries except the remembered key when the band ticks "keep me logged in", (2) deletes Cache Storage entries and asks service workers to update (as public/heal.js does), (3) reloads, and (4) leaves the panel hydrated with fresh data and no errors.',
+  'Missing feature: a "🧹 Clear cache" button in the admin panel that (1) removes the site\'s own bd316* localStorage/sessionStorage entries except the remembered key when the band ticks "keep me logged in", (2) deletes Cache Storage entries and asks service workers to update (as public/heal.js does), (3) reloads, and (4) leaves the panel hydrated with fresh data and no errors.',
   async ({ page, w }) => {
     await login(page, w, { remember: true });
     await page.evaluate(() => { localStorage.setItem('bd316-supervisor-junk', '{"old":1}'); sessionStorage.setItem('bd316heal:n', '9'); });
@@ -361,6 +361,6 @@ try {
     }
   }
 } finally { await browser.close(); server.close(); globalThis.fetch = realFetch; }
-say(`\nHive supervisor: ${counts.passed} passed, ${counts.failed} failed, ${counts.xfail} expected-to-fail (TODO), ${counts.pending} pending (features not built yet)`);
+say(`\nHive supervisor: ${counts.passed} passed, ${counts.failed} failed, ${counts.xfail} expected-to-fail (open features), ${counts.pending} pending (features not built yet)`);
 fs.writeFileSync(path.join(reportDir, 'hive-supervisor.md'), `# Hive supervisor suite\n\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n`);
 process.exitCode = counts.failed ? 1 : 0;

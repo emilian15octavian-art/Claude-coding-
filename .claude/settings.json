@@ -134,7 +134,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/supervisor/hooks/on-stop.sh\"",
-            "timeout": 130
+            "timeout": 75
           }
         ]
       }
@@ -179,6 +179,17 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/supervisor/hooks/on-pre-compact.sh\"",
             "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/supervisor/hooks/ledger.mjs\" prompt",
+            "timeout": 10
           }
         ]
       }
