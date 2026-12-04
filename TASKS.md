@@ -36,7 +36,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [~] **HG** Holy Ghost shield — plan `docs/plans/holy-ghost-shield.md` (band request 4 Dec)
   - [x] **HG-1** (c3e5d35) `.claude/shield/scan-threat.mjs` + quarantine + tests — verify: `node .claude/shield/test-shield.mjs`
   - [x] **HG-2** (36d5edb) `.claude/agents/holy-ghost.md` + idempotent `scripts/install-holy-ghost.{sh,ps1}` — verify: installer run twice in a temp HOME
-  - [ ] **HG-3** Hook additions (PostToolUse anti-sabotage, shield on downloads, PostCompact, TeammateIdle; Stop stays cheap) — verify: `node .claude/hooks/test-hooks.mjs`
+  - [x] **HG-3** (975930d, scripts only; settings snippet in the plan, wiring pending) Hook additions (PostToolUse anti-sabotage, shield on downloads, PostCompact, TeammateIdle; Stop stays cheap) — verify: `node .claude/hooks/test-hooks.mjs`
   - [ ] **HG-4** Admin Holy Ghost panel (with TT-6)
   - [!] **B2** GitHub Actions mesh — declined: `check:rules` forbids code-host automation (account suspended Nov 2026); equivalent = cron hive + TT-7 sessions
 - [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
