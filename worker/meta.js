@@ -295,6 +295,9 @@ const posterOk = async (env, raw, m) => {
     return ![404, 410].includes(r.status);
   } catch { return true; } // not reachable from here: the platform will tell
 };
+const STALE_REASON = 'stale: more than a day late';
+export const MAX_TRIES = 3; // tries on ONE platform; an exhausted platform never stops the item's other platforms
+const exhausted = (r) => !r?.ok && !r?.skipped && (r?.tries ?? 0) >= MAX_TRIES;
 const blocked = (x) => x.platforms.every((p) => x.results?.[p]?.ok || x.results?.[p]?.skipped || x.results?.[p]?.auth);
 export const courier = async (env) => {
   const { bskyConnected, publishBluesky } = await import('./bluesky.js');
@@ -314,6 +317,9 @@ export const courier = async (env) => {
     const late = Date.now() - Date.parse(x.when), reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (late <= 2 * 36e5) continue;
     if (!reached && late <= 12 * 36e5 && new Date(x.when).getUTCDate() === new Date().getUTCDate()) { x.missed = true; continue; }
+    // every platform that never went out gets its own record (2 Dec 2026: stale posts were dropped with no per-account trace)
+    x.results ??= {};
+    for (const p of x.platforms) if (!x.results[p]?.ok && !x.results[p]?.skipped) x.results[p] = { ...(x.results[p] ?? {}), ok: false, skipped: true, reason: STALE_REASON, error: STALE_REASON, at: new Date().toISOString() };
     x.status = reached ? 'published' : 'skipped'; x.stale = true;
   }
   // Autopilot posts pick up accounts connected after they were written (e.g. the Composio key saved later): the
@@ -328,7 +334,16 @@ export const courier = async (env) => {
   if (rf?.renewed || rf?.ok === false) m.spend(1); // a "skipped (fresh)" renewal made no request
   if (cz.composioOn(env)) m.spend(1); // the Composio connection list (cached 6 h)
   for (const x of list) if (x.by === 'promoter' && x.status === 'queued' && !x.missed && Number.isInteger(x.slot) && PROMO_SLOTS[x.slot] != null) { const d = new Date(x.when); d.setUTCHours(PROMO_SLOTS[x.slot], 30, 0, 0); x.when = d.toISOString(); }
-  for (const x of list) if (x.by === 'promoter' && x.status === 'queued') for (const p of allowed) if (!x.platforms.includes(p)) x.platforms.push(p);
+  // 🎯 targets for ALL authors (2 Dec 2026: 33 marketing-series videos never targeted TikTok/YouTube, only Promoter posts got new accounts):
+  // a queued item picks up every connected account its media fits (crossPlan's skip rules), unless the item opts out with
+  // noAuto: ['tiktok', ...] (the Studio's unticked platforms) or autoTargets: false. A platform the item already carries (or already has a result for) is left alone.
+  for (const x of list) {
+    // bot items (they have an author) default to auto-targets; Studio items and anything the band wrote by hand (by: 'band')
+    // only when the composer sent autoTargets: true (older Studio items in the queue keep exactly their platforms)
+    if (x.status !== 'queued' || x.autoTargets === false || ((!x.by || x.by === 'band') && x.autoTargets !== true)) continue;
+    const optOut = new Set(Array.isArray(x.noAuto) ? x.noAuto : []);
+    for (const p of allowed) if (!x.platforms.includes(p) && !optOut.has(p) && !x.results?.[p] && (x.by === 'promoter' || !crossPlan(x, p).skip)) x.platforms.push(p); // (Promoter items keep the old rule: a non-fitting platform is recorded as skipped at publish time)
+  }
   // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
   // items can never both go out (the first one published becomes history for the second).
   let igRecent = [];
@@ -427,7 +442,7 @@ export const courier = async (env) => {
     if (!directOnly(item).length) return 'composio';
     return m.used + platformCost(item, p, 'direct', env) + rest <= m.limit ? 'direct' : 'composio';
   };
-  const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !barrier[p]);
+  const pending = (item) => item.platforms.filter((p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && !exhausted(item.results?.[p]) && !barrier[p]);
   const itemCost = (item) => pending(item).reduce((sum, p) => sum + platformCost(item, p, routeOf(item, p), env), 0);
   for (const [k, item] of due.entries()) {
     item.results ??= {};
@@ -472,7 +487,7 @@ export const courier = async (env) => {
       item.status = 'queued'; continue;
     }
     for (const p of item.platforms) {
-      if (item.results[p]?.ok || item.results[p]?.skipped) continue;
+      if (item.results[p]?.ok || item.results[p]?.skipped || exhausted(item.results[p])) continue; // an exhausted platform is not retried; the others carry on
       if (barrier[p]) { item.results[p] = { ok: false, auth: true, error: `🚧 Barrier closed for ${p}: ${barrier[p].reason} (waiting for the fix)`, at: new Date().toISOString() }; continue; }
       const plan = crossPlan(item, p);
       if (plan.skip) { item.results[p] = { ok: false, skipped: true, error: plan.skip, at: new Date().toISOString() }; continue; }
@@ -553,9 +568,14 @@ export const courier = async (env) => {
       }
     }
     m.reserve = 0;
+    // the item's status derives from ALL platforms: published when every target is ok or skipped; failed only when every
+    // platform that is still missing has used up its tries (one failing account never stops the rest, 2 Dec 2026)
     const allDone = item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped);
-    const gaveUp = item.platforms.some((p) => (item.results[p]?.tries ?? 0) >= 3);
-    item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? 'failed' : 'queued';
+    const gaveUp = !allDone && item.platforms.every((p) => item.results[p]?.ok || item.results[p]?.skipped || exhausted(item.results[p]));
+    // an item that reached at least one platform is never "failed": published, partial, with the exhausted platforms listed
+    const reachedAny = item.platforms.some((p) => item.results[p]?.ok);
+    item.status = holdNow ? 'held' : allDone ? 'published' : gaveUp ? (reachedAny ? 'published' : 'failed') : 'queued';
+    if (gaveUp && reachedAny && !holdNow) { item.partial = true; item.exhausted = item.platforms.filter((p) => exhausted(item.results[p])); }
     if (holdNow) { item.held = { issues: [holdNow], at: new Date().toISOString() }; delete item.approved; held++; }
   }
   // extra Facebook Pages that waited for budget on an earlier wake-up (the main Page already has the post)

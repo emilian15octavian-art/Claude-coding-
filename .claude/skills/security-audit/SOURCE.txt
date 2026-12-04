@@ -1,0 +1,1 @@
+Source: https://github.com/cloudflare/security-audit-skill @ c1c8a8c (MIT), copied unchanged 2 Dec 2026; audited in SECURITY_AUDIT.md.

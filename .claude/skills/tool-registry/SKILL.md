@@ -21,3 +21,6 @@ description: Index of the tools, CLIs, MCP connectors and skills installed for t
 | Hook tests | Guard/cooldown hooks regression tests | `node .claude/hooks/test-hooks.mjs` | repo |
 
 Approved for the band's PC (not in the cloud container): Open Notebook, Postiz, Ollama, LiteLLM, ComfyUI, Manim.
+- **security-audit** (.claude/skills/security-audit/, Cloudflare, MIT @ c1c8a8c): security guidance by default, full sandboxed source audit on request; findings written outside the repo.
+- **frontend-design** (.claude/skills/frontend-design/, Anthropic, Apache-2.0 @ 6e83444): layout/hierarchy/polish guidance; band design constraints win.
+- Reference only (2 Dec audit): google/elephant-goldfish-model, vercel-labs/agent-browser, GoogleChrome/modern-web-guidance-src (read its guides folder from a clone; never run its skill, it fetches unpinned code). Not useful here: meta/astryx, pingdotgg/t3code, vercel-labs/agent-desktop, NVIDIA/auto-ontology, ZhuLinsen/daily_stock_analysis.

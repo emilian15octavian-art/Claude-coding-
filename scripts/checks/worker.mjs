@@ -550,7 +550,7 @@ await t('instagram features + cross-post', async () => {
     it = (await ep.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.bluesky?.skipped && /poster/.test(it.results.bluesky.error) && it.results.facebook?.ok, `After approval the post did not go out without the missing poster (${JSON.stringify(it.results)})`);
     // 5b) the poster is only checked for Bluesky: a reel going elsewhere is never held for it
-    await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], when: past, status: 'queued', results: {} }]));
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], autoTargets: false, when: past, status: 'queued', results: {} }]));
     await meta.courier(ep);
     ok((await ep.WALL.get('studio', 'json'))[0].status === 'published', 'A post without Bluesky was held for a missing poster');
     // 5c) more trial-reel holds: refused at media_publish, an unknown error, a broken direct key while Composio is connected
@@ -678,7 +678,7 @@ await t('studio', async () => {
     const info = await res.json();
     ok(info.meta?.connected && info.meta.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
     const soon = new Date(Date.now() + 864e5).toISOString();
-    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/bd316-32.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/bd316-32.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], autoTargets: false, when: soon } }), admin);
     const item = (await res.json()).item;
     ok(item?.results?.facebook?.scheduled === true, 'Facebook is not scheduled natively at the exact time');
     const vres = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'A video reel for later', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
@@ -699,7 +699,7 @@ await t('studio', async () => {
     const list = await e.WALL.get('studio', 'json'); list[0].when = new Date(Date.now() - 6e4).toISOString(); await e.WALL.put('studio', JSON.stringify(list));
     // Bluesky text post through the Courier
     e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
-    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'New song out now, link in bio', platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'New song out now, link in bio', platforms: ['bluesky'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     const { courier } = await import(path.join(root, 'worker/meta.js'));
     const c = await courier(e);
     const after = (await e.WALL.get('studio', 'json'))[0];
@@ -853,6 +853,11 @@ await t('studio', async () => {
         ok(rp.join() === 'bot-courier,held,platform-facebook', `The Growth bot misses or invents a repeat problem (${rp})`);
         ok(!repeats([day('2026-11-25', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls a 2-day problem a repeat');
         ok(!repeats([day('2026-11-22', ['courier']), day('2026-11-24', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls 3 records with gaps "3 days in a row"');
+        // D4: auth waits (an account waiting for a reconnect) are an alert, no longer ignored
+        const aw = dayStats({}, {}, [{ status: 'queued', when: '2026-11-26T16:30:00Z', results: { threads: { ok: false, auth: true, error: 'token expired (auth)', at: '2026-11-26T16:37:00Z' }, tiktok: { ok: false, skipped: true, auth: true, error: 'not connected (auth)', at: '2026-11-26T15:00:00Z' }, bluesky: { ok: true, at: '2026-11-26T16:37:00Z' } } }], gNow);
+        ok(aw.authWaits.threads === 1 && aw.authWaits.tiktok === 1 && !aw.authWaits.bluesky && !aw.platformFails.threads, `Growth ignores auth waits (${JSON.stringify(aw)})`);
+        const awDay = (d) => ({ date: d, failing: [], posts: { held: 0 }, platformFails: {}, authWaits: { threads: 3 } });
+        ok(repeats([awDay('2026-11-24'), awDay('2026-11-25'), awDay('2026-11-26')]).some((r) => r.key === 'auth-threads' && /reconnect/.test(r.text)), 'Growth does not raise an alert when an account waits on auth for 3 days in a row');
         const eg = env();
         await eg.WALL.put('growth', JSON.stringify([day('2026-11-24', ['courier']), day('2026-11-25', ['courier'])]));
         await eg.WALL.put('bots', JSON.stringify({ results: { courier: { ok: false, date: '2026-11-26T16:37:00Z' } } }));
@@ -929,7 +934,7 @@ await t('studio', async () => {
     // Threads: photo post through the Courier, token kept fresh in KV
     e.THREADS_TOKEN = 'threads-token';
     ok((await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json()).threads?.username === 'd.i.p.8one.official', 'The Threads connection check is broken');
-    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Countdown to 10 December', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['threads'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Countdown to 10 December', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['threads'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     await courier(e);
     const th = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'threads');
     ok(th?.results?.threads?.id === 'THPOST1', `The Courier does not publish to Threads (${JSON.stringify(th?.results)})`);
@@ -938,7 +943,7 @@ await t('studio', async () => {
     e.TELEGRAM_BOT_TOKEN = '123:abc'; e.TELEGRAM_CHAT = '@bleedingdebts316'; e.DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/1/x';
     const conn = await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json();
     ok(conn.telegram?.connected && conn.discord?.connected, 'The Telegram/Discord connection check is broken');
-    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Hello hive', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['telegram', 'discord'], when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Hello hive', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['telegram', 'discord'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     await courier(e);
     const td = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'telegram');
     ok(td?.results?.telegram?.id === '77' && td?.results?.discord?.id === 'DC1', `The Courier does not publish to Telegram/Discord (${JSON.stringify(td?.results)})`);
@@ -1395,6 +1400,170 @@ await t('composio autopilot', async () => {
     const e2 = env(); await e2.WALL.put('bots', JSON.stringify({ results: fresh }));
     out = await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(/No account connected/.test(out.results.promoter?.summary || '') && !(await e2.WALL.get('studio', 'json'))?.length, 'The Promoter queues posts with no account connected');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- 🎓 D1: the Promoter runs the viral exam + score bar BEFORE queuing (2 Dec 2026) ----------
+// A failing AI draft gets ONE regeneration (with the exam's issues as instructions), then the safe template; nothing that
+// fails examAndFix is ever queued, and a slot that cannot pass stays empty with the reason in the Promoter summary.
+await t('promoter exam before queuing', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    if (!String(u).includes('backend.composio.dev')) return realFetch(u, o);
+    return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+  };
+  try {
+    const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
+    const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
+    const quiet = (e) => e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const queued = async (e) => ((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter');
+    // a) the AI always writes a failing draft: one regeneration per slot (2 draft calls), then the template; every queued post passes the exam
+    let drafts = 0, lastPrompt = '';
+    let e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM;
+    e.AI = { run: async (model, a) => { if (model.includes('guard')) return { response: 'safe' }; drafts++; lastPrompt = a.messages.at(-1).content; return { response: 'Bleeding Debts 316 is a christian metal band from romania making heavy music after work. Check out our website today.' }; } };
+    await quiet(e);
+    let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let q = await queued(e);
+    ok(q.length > 0 && q.every((x) => examAndFix(structuredClone(x), 0).passed), `A Promoter post that fails the viral exam was queued (${out.results.promoter?.summary})`);
+    const cap = TEAM.find(([n]) => n === 'promoter')[2];
+    ok(/FAILED THE VIRAL EXAM/.test(lastPrompt) && /generic opener|opening line|hook/.test(lastPrompt), `A failing AI draft is not regenerated with the exam's issues (${lastPrompt.slice(-200)})`);
+    ok(drafts <= cap && drafts > q.length, `The Promoter used ${drafts} AI calls (declared cost ${cap}) for ${q.length} posts: regenerations must fit the declared budget, and at least one must run`);
+    ok(q.length === 5 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '5', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
+    ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
+    // b) the regeneration passes: its text is queued, no template
+    const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
+    e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
+    e.AI = { run: async (model) => (model.includes('guard') ? { response: 'safe' } : { response: ++calls % 2 ? 'New post' : good }) };
+    await quiet(e);
+    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    q = await queued(e);
+    ok(q.some((x) => /why nobody signs/.test(x.text)) && q.every((x) => examAndFix(structuredClone(x), 0).passed), `The regenerated draft that passes the exam is not the one queued (${out.results.promoter?.summary})`);
+    // c) nothing can pass (no site photos, so no slot has usable media beyond the failing templates): empty slots are reported, none queued
+    e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; e.AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'New post' }) };
+    await quiet(e);
+    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
+    q = await queued(e);
+    // themes rotate by day (PROMO_THEMES[(slot + day number) % 5]): find today's song slot instead of assuming one
+    const dayNo = Math.floor((Date.now() + 864e5) / 864e5), songSlot = [0, 1, 2, 3, 4].find((i) => ['faith', 'song', 'feature', 'band', 'community'][(i + dayNo) % 5] === 'song'), firstEmpty = songSlot === 0 ? 1 : 0;
+    ok(q.length === 1 && q[0].theme === 'song' && q[0].slot === songSlot && q[0].media.type === 'carousel' && new RegExp(`4 slot\\(s\\) left empty, failed the viral exam twice: slot ${firstEmpty} \\(`).test(out.results.promoter?.summary || '') && /visual: a single photo/.test(out.results.promoter?.summary || ''), `Only the song slot (cover + photo = a 2-slide carousel) may be queued; the four single-photo slots stay empty with their reason (${q.length} queued: ${out.results.promoter?.summary})`);
+    // every safe template clears the exam + bar in the shapes the Promoter really queues: carousel (4 slides) and reel (video with sound),
+    // for every theme, the real songs' genres and every share-ask variant (a lone photo can never clear the bar: the Promoter does not queue those)
+    const { promoTemplate, genreOf, SHARE_ASKS } = await import(path.join(root, 'worker/bots.js'));
+    const themes = ['faith', 'song', 'feature', 'band', 'community', 'comic', 'why-nobody'];
+    const media = { carousel: { type: 'carousel', urls: ['https://x/1.jpg', 'https://x/2.jpg', 'https://x/3.jpg', 'https://x/4.jpg'] }, video: { type: 'video', url: 'https://x/r.mp4' } };
+    for (const genre of ['', 'alternative metal, nu metal and emotional heavy music']) for (const theme of themes) for (const [kind, m] of [['carousel', media.carousel], ['single', media.video]]) for (let k = 0; k < SHARE_ASKS.length; k++) {
+      const f = { why: 'the whys: why do indie bands play to empty rooms', comic: 'Episode 3: "T3". A short logline about the band. The full episode is free on our site (link in bio).', verse: '"Be strong and courageous. Do not be afraid." (Joshua 1:9)', song: 'Gray Gatz Be', feature: 'a free arcade with eight games and a leaderboard on our site', genre: genreOf({ genre }) };
+      const text = promoTemplate(theme, f, kind);
+      const r = examAndFix({ text, captions: {}, media: m, sound: undefined }, k);
+      ok(r.passed, `Template ${theme}/${kind} (genre "${f.genre}", share variant ${k}) fails the exam: ${r.issues.join('; ')}`);
+    }
+    ok(!/groove/.test(promoTemplate('song', { song: 'Gray Gatz Be', genre: genreOf({ genre: 'alternative metal, nu metal and emotional heavy music' }) }, 'carousel')) && /alternative metal and nu metal/.test(promoTemplate('song', { song: 'Gray Gatz Be', genre: genreOf({ genre: 'alternative metal, nu metal and emotional heavy music' }) }, 'carousel')), 'The song template hard-codes the genre instead of using the release data');
+    // every release carries the band's own genre words (src/content/releases/*.json), and the song template uses them
+    for (const f of fs.readdirSync(path.join(root, 'src/content/releases')).filter((n) => n.endsWith('.json'))) {
+      const rel = JSON.parse(fs.readFileSync(path.join(root, 'src/content/releases', f), 'utf8'));
+      ok(typeof rel.genre === 'string' && rel.genre.length > 3 && genreOf(rel) !== 'heavy music' && promoTemplate('song', { song: rel.title, genre: genreOf(rel) }, 'carousel').includes(genreOf(rel)), `Release ${f} has no genre field for the song captions`);
+    }
+    // the Medic still hears real view-transition bugs (heal.js narrows its noise filter to skipped/aborted transitions)
+    const re = new Function(`return ${fs.readFileSync(path.join(root, 'public/heal.js'), 'utf8').match(/const TRANSITION = (\/[^\n]*?\/i);/)[1]}`)();
+    ok(re.test('Transition was skipped') && re.test('Transition was aborted because of invalid state') && re.test('Skipped ViewTransition due to page being hidden') && !re.test('document.startViewTransition is not a function') && !re.test('Cannot read properties of undefined (reading viewTransition)'), 'heal.js still filters real view-transition errors or no longer filters the benign ones');
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
+// Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and
+// 3 failed tries on ONE platform marked the whole item failed while the other platforms were still waiting.
+await t('courier: stale records and per-account failure', async () => {
+  const e = env(); e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const realFetch = globalThis.fetch; let bskyUp = true;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (u.includes('bsky.social') || u.includes('bsky.app')) {
+      if (!bskyUp) return Response.json({ error: 'InternalServerError', message: 'down' }, { status: 500 });
+      return u.endsWith('createSession') ? Response.json({ accessJwt: 'jwt', did: 'did:plc:band', handle: 'bleedingdebts316.bsky.social' }) : Response.json({ uri: 'at://did:plc:band/app.bsky.feed.post/9' });
+    }
+    return realFetch(u, o);
+  };
+  try {
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const old = new Date(Date.now() - 30 * 36e5).toISOString(), now = new Date(Date.now() - 6e4).toISOString(), reachedAt = new Date().toISOString();
+    const post = (id, extra) => ({ id, by: 'marketing-series', text: `Regression post ${id} about the band`, platforms: ['threads', 'bluesky'], when: now, status: 'queued', results: {}, ...extra });
+    const run = async (items) => { await e.WALL.put('studio', JSON.stringify(items)); await courier(e); return Object.fromEntries((await e.WALL.get('studio', 'json')).map((x) => [x.id, x])); };
+    // a) stale autopilot drops: every platform that never went out has its own skipped record with the reason
+    let st = await run([
+      post('stale-none', { by: 'promoter', when: old }),
+      post('stale-part', { by: 'promoter', when: old, results: { bluesky: { ok: true, at: reachedAt } } }),
+    ]);
+    ok(st['stale-none'].status === 'skipped' && st['stale-none'].platforms.every((p) => st['stale-none'].results[p]?.ok === false && st['stale-none'].results[p].skipped === true && st['stale-none'].results[p].reason === 'stale: more than a day late'), `A stale drop left no per-platform result (${JSON.stringify(st['stale-none'].results)})`);
+    ok(st['stale-part'].status === 'published' && st['stale-part'].results.bluesky.ok === true && st['stale-part'].results.threads?.skipped === true && st['stale-part'].results.threads.reason === 'stale: more than a day late', `A stale partly-posted item lost or overwrote a result (${JSON.stringify(st['stale-part'].results)})`);
+    // b) threads used its 3 tries; bluesky is still pending and posts now: the exhausted account is not retried and does not block it
+    const exhausted = { ok: false, error: 'boom', tries: 3, at: reachedAt };
+    st = await run([post('b1', { results: { threads: { ...exhausted } } })]);
+    ok(st.b1.results.bluesky?.ok === true && st.b1.results.threads.tries === 3 && st.b1.results.threads.error === 'boom', `An exhausted account was retried or blocked the other platform (${JSON.stringify(st.b1.results)})`);
+    ok(st.b1.status === 'published' && st.b1.partial === true && st.b1.exhausted?.join() === 'threads', `An item that reached a platform must be published (partial, exhausted listed), never failed (${st.b1.status} ${JSON.stringify(st.b1.exhausted)})`);
+    // c) threads exhausted, bluesky fails once now: the item stays queued (not failed) so bluesky gets its remaining tries
+    bskyUp = false;
+    st = await run([post('c1', { results: { threads: { ...exhausted } } })]);
+    ok(st.c1.status === 'queued' && st.c1.results.bluesky?.tries === 1 && st.c1.results.threads.tries === 3, `Three failed tries on one account marked the whole post failed while another platform still had tries (${st.c1.status}: ${JSON.stringify(st.c1.results)})`);
+    // d) bluesky exhausts too: now, and only now, the item is failed
+    st = await run([post('d1', { results: { threads: { ...exhausted }, bluesky: { ...exhausted, tries: 2 } } })]);
+    ok(st.d1.results.bluesky?.tries === 3 && st.d1.status === 'failed', `An item is not failed once every remaining platform used its tries (${st.d1.status}: ${JSON.stringify(st.d1.results)})`);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- D4: newly connected accounts are added to queued items of EVERY author, with a per-item opt-out (2 Dec 2026) ----------
+// Live case: 33 marketing-series videos never targeted TikTok/YouTube (only Promoter posts picked up new accounts).
+await t('courier: targets for all authors', async () => {
+  const e = env(); e.COMPOSIO_API_KEY = 'cmp-test';
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u);
+    if (!u.includes('backend.composio.dev')) return realFetch(u, o);
+    if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'metricool_mcp'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
+    const slug = u.split('/tools/execute/')[1];
+    return Response.json(slug === 'METRICOOL_MCP_GET_BRAND_SETTINGS' ? { successful: true, data: { data: [{ id: 8106502, label: 'Bleeding debts 316', timezone: 'Europe/Bucharest', networksData: { tiktokData: 'band', youtubeData: 'UCA4' } }] } } : { successful: false, error: 'unused' });
+  };
+  try {
+    const { courier } = await import(path.join(root, 'worker/meta.js'));
+    const soon = new Date(Date.now() + 5 * 36e5).toISOString(); // not due: only the targeting step runs
+    const mk = (id, by, media, extra = {}) => ({ id, by, text: `Targeting test ${id} about the band`, platforms: ['instagram'], when: soon, status: 'queued', results: {}, media, ...extra });
+    const video = { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/a.mp4', type: 'video' }, photo = { url: 'https://claude-coding.bleedingdebts316.workers.dev/posts/a.jpg', type: 'image' };
+    await e.WALL.put('studio', JSON.stringify([
+      mk('series-video', 'marketing-series', video),
+      mk('series-photo', 'marketing-series', photo),
+      mk('opted-out', 'marketing-series', video, { noAuto: ['tiktok'] }),
+      mk('promo-video', 'promoter', video),
+      mk('band-video', undefined, video, { autoTargets: true }), // composed in the Studio (no `by`), composer box ticked
+      mk('studio-optout', undefined, video, { autoTargets: true, noAuto: ['tiktok'] }),
+      mk('studio-manual', undefined, video, { autoTargets: false }),
+      mk('band-by', 'band', video), // written by the band by hand: keeps exactly its platforms unless autoTargets is true
+      mk('studio-legacy', undefined, video), // a Studio item queued before this feature: keeps exactly its platforms
+      mk('studio-legacy-text', undefined, null, { platforms: ['bluesky'], text: 'A text-only legacy item about the band' }),
+      mk('studio-text', undefined, null, { autoTargets: true, platforms: ['bluesky'], text: 'A text-only Studio item about the band' }),
+      mk('studio-done', undefined, video, { autoTargets: true, results: { tiktok: { ok: false, skipped: true, error: 'earlier skip' } } }),
+    ]));
+    await courier(e);
+    const st = Object.fromEntries((await e.WALL.get('studio', 'json')).map((x) => [x.id, x.platforms]));
+    ok(['tiktok', 'youtube'].every((p) => st['series-video'].includes(p)), `A marketing-series video did not get TikTok/YouTube (${st['series-video']})`);
+    ok(st['series-photo'].includes('tiktok') && !st['series-photo'].includes('youtube'), `A photo post got YouTube (needs video) or missed TikTok (${st['series-photo']})`);
+    ok(!st['opted-out'].includes('tiktok') && st['opted-out'].includes('youtube'), `An opted-out platform (noAuto) was added, or the other one missed (${st['opted-out']})`);
+    ok(['tiktok', 'youtube'].every((p) => st['promo-video'].includes(p)), `Promoter posts lost the new accounts (${st['promo-video']})`);
+    ok(['tiktok', 'youtube'].every((p) => st['band-video'].includes(p)), `A Studio video (no author) did not get TikTok/YouTube (${st['band-video']})`);
+    ok(!st['studio-optout'].includes('tiktok') && st['studio-optout'].includes('youtube'), `A Studio opt-out was ignored (${st['studio-optout']})`);
+    ok(st['studio-legacy'].join() === 'instagram' && st['studio-legacy-text'].join() === 'bluesky', `A legacy Studio item (no autoTargets) gained platforms (${st['studio-legacy']} / ${st['studio-legacy-text']})`);
+    ok(!st['studio-text'].some((p) => ['instagram', 'tiktok', 'youtube'].includes(p)), `A text-only Studio item was sent to a platform that needs media (${st['studio-text']})`);
+    ok(st['band-by'].join() === 'instagram', `A post the band wrote by hand (by: 'band') gained platforms (${st['band-by']})`);
+    ok(st['studio-manual'].join() === 'instagram', `autoTargets: false did not keep the ticked list (${st['studio-manual']})`);
+    ok(!st['studio-done'].includes('tiktok') && st['studio-done'].includes('youtube'), `A platform that already has a result was added again (${st['studio-done']})`);
+    // the admin API stores the targeting fields (validated against the known platforms) on add and on a later edit
+    const add = (extra) => F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'API targeting test about the band', media: video, platforms: ['instagram'], when: soon, allowRepeat: true, ...extra } }), admin);
+    await add({ noAuto: ['tiktok', 'bogus', 'x'], autoTargets: false });
+    await add({});
+    let stored = (await e.WALL.get('studio', 'json')).filter((x) => x.text === 'API targeting test about the band');
+    ok(stored.length === 2 && stored[0].autoTargets === false && stored[0].noAuto?.join() === 'tiktok,x' && stored[1].autoTargets === undefined && stored[1].noAuto === undefined, `Studio add does not store/validate noAuto and autoTargets (${JSON.stringify(stored.map((x) => [x.autoTargets, x.noAuto]))})`);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ targets: { id: stored[1].id, autoTargets: true, noAuto: ['youtube'] } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ targets: { id: stored[0].id, noAuto: [] } }), admin);
+    stored = (await e.WALL.get('studio', 'json')).filter((x) => x.text === 'API targeting test about the band');
+    ok(stored[1].noAuto?.join() === 'youtube' && stored[1].autoTargets === true && stored[0].noAuto === undefined && stored[0].autoTargets === undefined, `Editing a queued item's targets does not work (${JSON.stringify(stored.map((x) => [x.autoTargets, x.noAuto]))})`);
   } finally { globalThis.fetch = realFetch; }
 });
 

@@ -17,7 +17,7 @@ export const dayStats = (bots = {}, healer = {}, studio = [], now = Date.now()) 
   // a bot counts only if it failed in the last 24 h or is paused (a weekly bot's one old failure is not a daily problem)
   const failing = Object.entries(bots).filter(([n, r]) => n !== 'growth' && r && r.ok === false && (recent(r.date) || (r.pausedUntil && Date.parse(r.pausedUntil) > now))).map(([n]) => n).sort();
   const posts = { published: 0, failed: 0, held: 0, repaired: 0, skipped: 0 };
-  const platformFails = {};
+  const platformFails = {}, authWaits = {};
   for (const x of studio) {
     const due = recent(x.when);
     if (due && x.status === 'published') posts.published++;
@@ -25,9 +25,13 @@ export const dayStats = (bots = {}, healer = {}, studio = [], now = Date.now()) 
     if (x.status === 'held' && recent(x.held?.at)) posts.held++; // held posts count on the day they were held, once
     if (due && x.status === 'skipped') posts.skipped++;
     if (recent(x.fixed?.at)) posts.repaired++;
-    for (const [p, r] of Object.entries(x.results ?? {})) if (r && r.ok === false && !r.skipped && !r.auth && recent(r.at)) platformFails[p] = (platformFails[p] ?? 0) + 1;
+    for (const [p, r] of Object.entries(x.results ?? {})) {
+      if (r && r.ok === false && !r.skipped && !r.auth && recent(r.at)) platformFails[p] = (platformFails[p] ?? 0) + 1;
+      // an account waiting for a reconnect (expired key, missing permission, no key) is an alert, not noise (2 Dec 2026: 47 silent auth waits)
+      if (r && r.ok === false && r.auth && recent(r.at)) authWaits[p] = (authWaits[p] ?? 0) + 1;
+    }
   }
-  return { date: new Date(now).toISOString().slice(0, 10), failing, patients: (healer.patients ?? []).map((p) => (typeof p === 'string' ? p : p?.bot ?? p?.name)).filter((x) => typeof x === 'string').filter(Boolean).slice(0, 10), posts, platformFails };
+  return { date: new Date(now).toISOString().slice(0, 10), failing, patients: (healer.patients ?? []).map((p) => (typeof p === 'string' ? p : p?.bot ?? p?.name)).filter((x) => typeof x === 'string').filter(Boolean).slice(0, 10), posts, platformFails, authWaits };
 };
 
 // problems seen on each of the last `n` CONSECUTIVE days (a gap in the records breaks the streak)
@@ -39,6 +43,7 @@ export const repeats = (history, n = 3) => {
   const every = (pick) => [...new Set(last.flatMap(pick))].filter((k) => last.every((d) => pick(d).includes(k)));
   for (const b of every((d) => d.failing ?? [])) out.push({ key: `bot-${b}`, text: `the ${b} bot has failed on ${n} days in a row` });
   for (const p of every((d) => Object.keys(d.platformFails ?? {}))) out.push({ key: `platform-${p}`, text: `posting to ${p} has failed on ${n} days in a row` });
+  for (const p of every((d) => Object.keys(d.authWaits ?? {}))) out.push({ key: `auth-${p}`, text: `${p} has been waiting for a reconnect (auth) on ${n} days in a row: the account needs its key or permission fixed` });
   if (last.every((d) => (d.posts?.held ?? 0) > 0)) out.push({ key: 'held', text: `posts were held by the editor on ${n} days in a row (${last.map((d) => d.posts.held).join(', ')})` });
   return out;
 };
@@ -67,5 +72,5 @@ export const growth = async (env, now = Date.now()) => {
   kept[kept.length - 1].filed = [...new Set([...(earlierToday?.filed ?? []), ...filed])];
   await env.WALL.put('growth', JSON.stringify(kept));
   const p = today.posts;
-  return { ok: true, summary: `Day scored: ${p.published} published, ${p.failed} failed, ${p.held} held, ${p.repaired} repaired; ${today.failing.length} bot(s) failing${filed.length ? `; ${filed.length} repeat problem(s) sent to the Claude desk` : found.length ? `; ${found.length} repeat problem(s) already on the desk` : ''}` };
+  return { ok: true, summary: `Day scored: ${p.published} published, ${p.failed} failed, ${p.held} held, ${p.repaired} repaired; ${today.failing.length} bot(s) failing${Object.keys(today.authWaits).length ? `; ${Object.keys(today.authWaits).join(', ')} waiting for a reconnect (auth)` : ''}${filed.length ? `; ${filed.length} repeat problem(s) sent to the Claude desk` : found.length ? `; ${found.length} repeat problem(s) already on the desk` : ''}` };
 };

@@ -141,6 +141,7 @@ export const crossPlan = (item, platform) => {
   const urls = m.type === 'carousel' ? (m.urls ?? []) : m.url && !video ? [m.url] : [];
   const altOf = (i) => ig.alt?.[i] || ig.alt?.[0] || item.alt || 'Bleeding Debts 316';
   const out = { platform, kind: video ? 'video' : urls.length ? 'images' : 'text', images: [], video: null, used: [], dropped: [], skip: null };
+  if (!video && !urls.length && ['instagram', 'tiktok', 'youtube'].includes(platform)) { out.skip = `${platform} needs a photo or a video: a text-only post is not sent there`; return out; }
   if (ig.trial && platform !== 'instagram') out.dropped.push('trial reel (Instagram only: posted normally here)');
   if (ig.collaborators?.length && platform !== 'instagram') out.dropped.push('collaborators (Instagram only)');
   if (ig.firstComment && platform !== 'instagram') out.dropped.push('first comment (Instagram only)');

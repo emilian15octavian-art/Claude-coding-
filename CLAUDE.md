@@ -23,7 +23,7 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
 
 ## Commands (verified)
 - Install `npm ci` · dev `npm run dev` · build `npm run build`
-- **Full check (required before any push): `npm run check`** — 22 checks incl. real-browser ones (Playwright
+- **Full check (required before any push): `npm run check`** — 23 checks incl. real-browser ones (Playwright
   Chromium is preinstalled); ~8 min, run it in the background. One check: `npm run check:<name>` (names = files in
   `scripts/checks/`, e.g. `worker`, `play`, `dom`, `a11y`, `security`, `lint`). Lint is ESLint via `check:lint`;
   there is no separate type-check step (TypeScript is checked by the Astro build).
@@ -31,6 +31,9 @@ everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills
 - **Maintenance round: `npm run maintain`** (dependency review, external + ticket links, live smoke test of key
   routes; read-only, writes `reports/maintenance.md`).
   No code-host CI by design (`check:rules` forbids it): Cloudflare's build gate and the hive are the automation.
+- **Token-cheap release (use these):** `bash .claude/tools/release-gate.sh [commit]` = full check + hive:sim on a clean
+  copy, prints only the verdict (run in background); `bash .claude/tools/post-deploy.sh <short>` = waits for the live
+  version, then merge watcher + route smoke + live audit in one short report.
 - After a deploy: compare `/version.json` with `git rev-parse --short HEAD`; run the Merge watcher
   (`POST /api/fans/admin/merge-watch`, see hive-desk skill) and `node scripts/tools/live-audit.mjs`.
 - This cloud machine's proxy injects the real admin key into requests to the live site; never print or store it.
@@ -61,12 +64,12 @@ by the session.
 - Work through `TASKS.md` end to end without asking "should I proceed?": decide, implement, verify, commit, next task.
 - Ask ONLY when a secret/credential is missing or an action would destroy production data. Everything else
   (plan decisions with the recommended default, connectors the band installed, branch commits, desk replies) goes ahead.
-- Production deploy = push to GitLab/Codeberg `main`: do it after 22/22 + hive:sim + review; if a safety system refuses
+- Production deploy = push to GitLab/Codeberg `main`: do it after 23/23 + hive:sim + review; if a safety system refuses
   it, leave `T04` blocked in TASKS.md with the ready commit and tell the band. Never work around a refusal.
 - Still never: paid services, new keys/secrets in files, contacting real people, fake engagement, destructive git.
 
 ## Definition of done
-`npm run check` 22/22 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
+`npm run check` 23/23 + `npm run hive:sim` all clear; the changed journey exercised in a real browser (phone and
 desktop width); a separate read-only review for nontrivial changes; report what was verified, what was not and why,
 and the rollback (revert the commit on `main` → Cloudflare redeploys the previous version).
 
@@ -86,6 +89,9 @@ and the rollback (revert the commit on `main` → Cloudflare redeploys the previ
   `scripts/tools/lyric-reel.mjs` or the admin 🎬 Hook Reel studio.
 
 ## Task ledger (git-tracked, 2 Dec 2026)
+0. **If it isn't committed in `docs/plans/` and `TASKS.md`, it doesn't exist.** Commit the plan before any code; commit
+   (and push the branch) after every atomic subtask; never keep plans or WIP only in chat, container memory or `/tmp/`.
+   Agent worktree branches are local: merge them into the work branch and push after each finished subtask.
 1. **Start of every session/resume:** `git status`, `git log -n 10 --oneline`, then read `TASKS.md` (root, single source
    of truth) and `.claude/supervisor/STATE.md`; the SessionStart hook prints a brief. Never ask what we were working on.
 2. **Atomic slices:** one task → `bash .claude/tools/integrity-check.sh` passes → tick `[x]` with the commit hash in

@@ -5,35 +5,52 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
-- [!] **T04** Deploy branch to main — files: (git) — accept: `/version.json` = branch head, live audit clean — verify: `npm run check && npm run hive:sim` then push `main` — blocked: the auto-mode safety classifier refuses pushes to `main`; band must allow it (permission rule) or push themselves. Ready: 85e8fa4 passed 22/22 + hive:sim.
+- [x] **T04c** Release 85a3bfa live 3 Dec (band approved via question box): A-UX1 admin form checks, busy buttons, Clear cache — merge watcher 27/27, live audit 0 problems
+- [x] **T04b** Release a625b2d live 3 Dec (band approved via question box): D1/D3/D4, Palace, M-1 — merge watcher 27/27 files OK, live audit 0 problems
+- [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
 - [x] **T00a** Promoter plans every day (no calm back-off) — 4c6d9ad (live)
 - [x] **T00b** Socials Phase A: Meta per-platform rights, one Threads token source, Bluesky preflight, doctor always writes, Metricool read-back — 63b4efd + cfcd5cb
 - [x] **T16** Viral score gate (reels 85, carousels 80), Fixer uses only blocks that clear it — 2b59491
 - [x] **T21** Drop X (no free cross-posting): dead link removed — 85e8fa4
-- [ ] **D1** Promoter runs the viral exam + score bar before queuing (regenerate once, else template) — files: `worker/bots.js`, `scripts/checks/worker.mjs` — accept: no Promoter item is queued that fails `examAndFix` — verify: `npm run check:worker`
-- [ ] **D3** Courier: stale drop writes per-platform results; one failing account never marks the whole post failed — files: `worker/meta.js`, `scripts/checks/worker.mjs` — accept: regression tests from the live cases (plan §2 causes 2 and 6) — verify: `npm run check:worker`
-- [ ] **D4** New posts target every connected account (not only Promoter posts), per-post opt-out; Growth alerts on auth waits — files: `worker/meta.js`, `worker/growth.js`, `worker/fans.js` — accept: a marketing-series video gets TikTok/YouTube rows — verify: `npm run check:worker`
+- [x] **D1** Promoter runs the viral exam + score bar before queuing (regenerate once, else template) — files: `worker/bots.js`, `scripts/checks/worker.mjs` — accept: no Promoter item is queued that fails `examAndFix` — verify: `npm run check:worker` — done: commit "D1: Promoter runs the viral exam before queuing"
+- [x] **D3** Courier: stale drop writes per-platform results; one failing account never marks the whole post failed — files: `worker/meta.js`, `scripts/checks/worker.mjs` — accept: regression tests from the live cases (plan §2 causes 2 and 6) — verify: `npm run check:worker` — done: commit "D3: Courier stale records and per-account failure"
+- [x] **D4** New posts target every connected account (not only Promoter posts), per-post opt-out; Growth alerts on auth waits — files: `worker/meta.js`, `worker/growth.js`, `worker/fans.js` — accept: a marketing-series video gets TikTok/YouTube rows — verify: `npm run check:worker` — done: commit "D4: targets for all authors, opt-out, Growth alerts on auth waits"
+- [x] **D4-fix** (round 3: by:'band' excluded) (90303ac re-review VETO: legacy Studio posts would gain all platforms on deploy -> opt-in only; date-dependent test; crossPlan text skips; genres; admin partial) Omega veto (2 Dec): Studio posts get auto-targets by default + per-post opt-out (fans.js + admin checkbox); D1 genre from release data, AI-call cap, template test; D3 partial = published — agent a392c605 — verify: `npm run check:worker && npm run check:rules`
 - [ ] **D2/D6** `post_deliveries` (D1) per account with lease, classified retries, dead letter + desk alert; shadow mode first — files: new `worker/deliveries.js`, `worker/meta.js` — accept: concurrent Post-now vs cron never double-posts — verify: `npm run check:worker && npm run check:rules`
 - [ ] **D8/D9** Watchdog at every wake-up + "Account coverage X/Y", per-account pills, "Re-publish to missing accounts" — files: `worker/deliveries.js`, `public/admin/admin.js`, `public/admin/admin.css` — verify: `npm run check:admin && npm run test:supervisor`
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
 ## P1 — admin hive
-- [~] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh" — agent worktree — verify: `npm run test:supervisor` twice, 0 failures
-- [~] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — agent worktree — verify: `npm run check:play && npm run check:html`
+- [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
+- [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
+- [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
 - [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
 - [ ] **A0** Audit rows for already-shipped transformers.js, ffmpeg.wasm, mediabunny — files: `SECURITY_AUDIT.md` — verify: `npm run check:security`
 - [ ] **NB** Transcription notebook (A1–A9 in `docs/plans/notebook-and-shorts-phase1.md`) — `/tools/notebook/`, `worker/notebook.js` — verify: per task
 - [ ] **SB** Shorts batch studio (B1–B10, same plan) — `public/admin/shorts/`, ReelEngine split of `reel.js` — verify: per task
 - [ ] **SOC-B..E** Token vault (AES-GCM), OAuth 1-click for YouTube/TikTok, refresh guard, queue, accounts hub — `docs/plans/socials-phase1.md` — blocked partly: YouTube/TikTok developer apps + secrets from the band.
-- [ ] **T03** Supervisor suite: 3 open findings handled by A-UX1 — verify: `npm run test:supervisor`
+- [x] **T03** Supervisor suite: 3 open findings handled by A-UX1 — 58c0188 + 3cf38c1
 
 ## P2 — public site
-- [ ] **PAL** Palace ARG (warehouse → maze → backstage): redo the Phase 1 plan (lost), then build as `/palace/` keeping all existing pages + 14 languages — verify: build + real browser 390×844 / 1440×900
+- [x] **PAL** Palace hidden-object game `/palace/` — spec `docs/plans/palace-game.md` (locked in git) — worktree commits 0335301..a22d258, branch push left to the lead
+  - [x] **PALACE-01** (0335301) Engine + state store: `src/data/palaceWorld.ts`, palace client module (state, zones, save/reset) — verify: `npm run build && npm run check:lint`
+  - [x] **PALACE-02** (360966a) Rust Gate intro (skip, sessionStorage) + Warehouse yard hotspots + gate code — verify: `npm run build && npm run check:html`
+  - [x] **PALACE-03** (360966a) Killer Maze: node graph, fog, alcoves, ≥2 clues door, hint pulse, keyboard + tap — verify: build + lint
+  - [x] **PALACE-04** (360966a) Backstage hub + Control Booth (existing tracks) + Sanctum (cipher, real rewards) — verify: build + lint
+  - [x] **PALACE-05** (ae611bc; HUD, deck and i18n in 360966a) HUD + persistent audio deck + home Explore entry + `palace.*` keys in 14 locales — verify: `npm run check:i18n && npm run check:a11y`
+  - [x] **PALACE-06** (a22d258) `scripts/checks/palace.mjs` real-browser playthrough 390×844 + 1440×900, wired into `npm run check` — verify: `npm run check:palace`
+- [x] **PAL-R** Palace Omega fixes: edited-save zone fallback, locked doors announced, broken/edited-save test
+- [~] **PAL-E** Palace front door + QoL — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
+  - [x] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom` — e243389
+  - [x] **PAL-Q1** Liminal: Web Audio room tone, flicker/dust/hour light (reduced motion = still), empty-tap lines, return line — f6d88db
+  - [x] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick — 11536fa
+  - [x] **PAL-Q3** Hint ladder, objective line, settings dialog (sound, tone, fx, vibration, text size, front door), `?` help — 7d49e0c
+  - [x] **PAL-Q4** Intriguing: blinking signal for the gate code, daily note (content facts + hooks.json only), relic epilogue — c568bbb
 - [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
 - [ ] **T13** Pixabay search caching (429s)
-- [ ] **T20** Port `scripts/checks/runtime.mjs` to Miniflare 5 options format (now skips honestly) — verify: `npm run check:runtime` runs, not skips
+- [x] **T20** Runtime check runs on Miniflare 5 (v4 converter + explicit module list; 15 features in workerd) — see commit
 - [!] **T11** Lab on real phones — blocked: needs a physical phone.
 - [!] **BG** Bulgarian public-domain Bible — blocked: no free source found (getbible, eBible checked).
