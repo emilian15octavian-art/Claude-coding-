@@ -1939,5 +1939,128 @@ await t('socials phase A', async () => {
   } finally { globalThis.fetch = realFetch; }
 });
 
+// ---------- HG-5 git-host mesh: signed webhooks, replay, hop limit, breakers, drift watch (fixed clock) ----------
+await t('git-host mesh', async () => {
+  const ms = await import(path.join(root, 'worker/mesh.js'));
+  const { createHmac } = await import('node:crypto');
+  const NOW = Date.parse('2026-12-04T12:00:00Z'); // fixed clock: never depends on the time of day
+  const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
+  const me = (extra = {}) => ({ ...env(), MESH_GITLAB_TOKEN: 'gl-hook-token', MESH_CODEBERG_SECRET: 'cb-hook-secret', ...extra });
+  const H = (e, host, body, headers = {}, method = 'POST') => ms.mesh(new Request(`https://x/api/mesh/hook/${host}`, { method, body: method === 'POST' ? body : undefined, headers }), e, `/api/mesh/hook/${host}`, { now: NOW });
+  const push = (sha, ref = 'refs/heads/main') => JSON.stringify({ ref, after: sha, checkout_sha: sha });
+  const sig = (body, secret = 'cb-hook-secret') => createHmac('sha256', secret).update(body).digest('hex');
+  const gl = (id, token = 'gl-hook-token', more = {}) => ({ 'X-Gitlab-Token': token, 'X-Gitlab-Event': 'Push Hook', 'X-Gitlab-Event-UUID': id, ...more });
+  const cb = (body, id, more = {}) => ({ 'X-Forgejo-Signature': sig(body), 'X-Forgejo-Event': 'push', 'X-Forgejo-Delivery': id, ...more });
+
+  // 503 without secrets; unknown host never falls back; POST only
+  const bare = env();
+  ok((await H(bare, 'gitlab', push(A), gl('11111111-aaaa'))).status === 503, 'GitLab webhook without MESH_GITLAB_TOKEN does not answer 503');
+  ok((await H(bare, 'codeberg', push(A), cb(push(A), '22222222-bbbb'))).status === 503, 'Codeberg webhook without MESH_CODEBERG_SECRET does not answer 503');
+  ok((await H(me(), 'github', push(A), gl('33333333-cccc'))).status === 404, 'An unknown git host is not refused (it must never fall back to another route)');
+  ok((await H(me(), 'gitlab', undefined, gl('33333333-dddd'), 'GET')).status === 405, 'The webhook accepts GET');
+
+  // signatures
+  const e1 = me();
+  ok((await H(e1, 'gitlab', push(A), gl('44444444-0001', 'gl-hook-tokem'))).status === 401, 'A wrong GitLab token is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('44444444-0002', 'gl-hook-token-longer'))).status === 401, 'A longer GitLab token is accepted');
+  const body = push(B);
+  ok((await H(e1, 'codeberg', body, { ...cb(body, '55555555-0001'), 'X-Forgejo-Signature': sig(body, 'other-secret') })).status === 401, 'A Forgejo signature made with another secret is accepted');
+  ok((await H(e1, 'codeberg', push(C), cb(body, '55555555-0002'))).status === 401, 'A Forgejo signature for another body is accepted');
+  ok((await H(e1, 'codeberg', body, { ...cb(body, '55555555-0003'), 'X-Forgejo-Signature': 'zz' })).status === 401, 'A malformed Forgejo signature is accepted');
+  let res = await H(e1, 'codeberg', body, { 'X-Gitea-Signature': sig(body), 'X-Gitea-Event': 'push', 'X-Gitea-Delivery': '55555555-0004' });
+  ok(res.status === 200 && (await res.json()).recorded === B.slice(0, 7), 'A valid Gitea-signed Codeberg push to main is not recorded');
+  res = await H(e1, 'gitlab', push(A), gl('66666666-0001'));
+  ok(res.status === 200 && (await res.json()).verifyNextRun === true, 'A valid GitLab push to main is not recorded');
+  ok((await H(e1, 'gitlab', push(C, 'refs/heads/feature'), gl('66666666-0002'))).status === 202, 'A push to another branch is not ignored');
+  // replay rejected (same delivery id, valid signature)
+  ok((await H(e1, 'gitlab', push(A), gl('66666666-0001'))).status === 409, 'A replayed GitLab delivery is accepted');
+  ok((await H(e1, 'codeberg', body, cb(body, '55555555-0004'))).status === 409, 'A replayed Forgejo delivery is accepted');
+  ok((await H(e1, 'gitlab', push(A), { 'X-Gitlab-Token': 'gl-hook-token', 'X-Gitlab-Event': 'Push Hook' })).status === 400, 'A delivery without an id is accepted (replay guard bypass)');
+  // timestamp window ±300 s
+  ok((await H(e1, 'gitlab', push(A), gl('77777777-0001', 'gl-hook-token', { 'X-Webhook-Timestamp': String(NOW / 1000 - 301) }))).status === 401, 'A delivery older than 300 s is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('77777777-0002', 'gl-hook-token', { 'X-Webhook-Timestamp': String(NOW / 1000 - 120) }))).status === 200, 'A delivery 120 s old is refused');
+  // hop limit ≤ 2
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0001', 'gl-hook-token', { 'x-supervisor-hop': '3' }))).status === 508, 'A third hop is accepted (loop guard)');
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0002', 'gl-hook-token', { 'x-supervisor-hop': 'x' }))).status === 508, 'A malformed hop header is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0003', 'gl-hook-token', { 'x-supervisor-hop': '2' }))).status === 200, 'Two hops are refused');
+  // the memory layer of the storage adapter keeps the replay guard too
+  const e0 = { MESH_GITLAB_TOKEN: 'gl-hook-token' };
+  ok((await H(e0, 'gitlab', push(A), gl('99999999-mem1'))).status === 200 && (await H(e0, 'gitlab', push(A), gl('99999999-mem1'))).status === 409, 'Replay guard fails on the memory storage layer');
+  ok(ms.meshStore(e0).kind === 'memory' && ms.meshStore({ WALL: makeKV() }).kind === 'kv', 'The storage adapter does not fall back D1 → KV → memory');
+
+  // admin status
+  ok((await ms.mesh(new Request('https://x/api/mesh/status'), e1, '/api/mesh/status')).status === 401, 'Mesh status is readable without the admin key');
+  const s1 = await (await ms.mesh(new Request('https://x/api/mesh/status', { headers: admin }), e1, '/api/mesh/status', { now: NOW })).json();
+  ok(s1.pending?.sha === A && s1.lastWebhook?.host === 'gitlab' && s1.webhooks.gitlab && s1.hosts.gitlab.status === 'not configured' && s1.hosts.codeberg.breaker.state === 'closed', `Mesh status shape is wrong (${JSON.stringify(s1).slice(0, 200)})`);
+
+  // breaker closed → open → half-open (unit)
+  let b = ms.newBreaker();
+  b = ms.breakerRecord(b, false, NOW); b = ms.breakerRecord(b, false, NOW);
+  ok(b.state === 'closed' && ms.breakerAllow(b, NOW).allow, 'The breaker opens before 3 failures');
+  b = ms.breakerRecord(b, false, NOW);
+  ok(b.state === 'open' && !ms.breakerAllow(b, NOW + 59 * 6e4).allow, 'The breaker does not open after 3 failures');
+  const half = ms.breakerAllow(b, NOW + 61 * 6e4);
+  ok(half.allow && half.b.state === 'half-open', 'The breaker does not turn half-open after 1 h');
+  ok(ms.breakerRecord(half.b, false, NOW + 61 * 6e4).state === 'open' && ms.breakerRecord(half.b, true, NOW).state === 'closed', 'A half-open probe does not reopen or close the breaker');
+
+  // drift watch (TEAM bot)
+  const team = TEAM.find(([n]) => n === 'meshWatch');
+  ok(team && team[1] >= 8 && team[2] <= 3, 'meshWatch is not in TEAM with a cooldown ≥ 8 h and ≤ 3 requests');
+  const realF = globalThis.fetch;
+  const hits = [];
+  let cbAnswer = () => Response.json({ commit: { id: B, timestamp: new Date(NOW - 60 * 6e4).toISOString() } });
+  const glAnswer = () => Response.json({ commit: { id: B, committed_date: new Date(NOW - 60 * 6e4).toISOString() } });
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); hits.push({ u, h: o.headers ?? {} });
+    if (u.includes('codeberg.org')) return cbAnswer();
+    if (u.includes('gitlab.com')) return glAnswer();
+    return Response.json({});
+  };
+  const ver = (commit) => ({ fetch: async (rq) => (new URL(rq.url).pathname === '/version.json' ? Response.json({ commit, short: commit.slice(0, 7), built: '2026-12-04T10:00:00Z' }) : new Response('', { status: 404 })) });
+  try {
+    // GitLab "not configured" without a read token: no call, no breaker count, Codeberg stands in
+    const e2 = me({ ASSETS: ver(A) });
+    let o = await ms.meshWatch(e2, { now: NOW });
+    ok(!hits.some((x) => x.u.includes('gitlab.com')) && o.hosts.gitlab.status === 'not configured', 'GitLab is called or not reported "not configured" without MESH_GITLAB_READ_TOKEN');
+    ok(hits.filter((x) => x.u.includes('codeberg.org')).length === 1, 'The drift watch makes more than one Codeberg call');
+    // drift: live A ≠ main B for 60 min > 40 → alert on the desk
+    ok(o.ok === false && o.drift.alert && o.drift.minutes === 60, `Drift alert missing when live ≠ main for 60 min (${JSON.stringify(o.drift)})`);
+    ok(((await e2.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.id === `mesh-drift-${B.slice(0, 7)}`), 'The drift alert is not filed on the Claude desk');
+    const sb = await ms.meshStatus(e2, NOW);
+    ok(sb.hosts.gitlab.breaker.fails === 0 && sb.hosts.gitlab.status === 'not configured', 'GitLab "not configured" counts in the breaker');
+    // under 40 min: no alert
+    cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 10 * 6e4).toISOString() } });
+    o = await ms.meshWatch(me({ ASSETS: ver(A) }), { now: NOW });
+    ok(o.ok && !o.drift.alert && o.drift.minutes === 10, 'A 10-minute drift raises an alert (grace is 40 min)');
+    // live = main: calm
+    o = await ms.meshWatch(me({ ASSETS: ver(C) }), { now: NOW });
+    ok(o.ok && !o.drift.alert && o.drift.minutes === 0, 'live = main reports drift');
+    // with a read token: GitLab is read with PRIVATE-TOKEN; mirror lag > 40 min alerts
+    hits.length = 0;
+    cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 90 * 6e4).toISOString() } });
+    o = await ms.meshWatch(me({ ASSETS: ver(B), MESH_GITLAB_READ_TOKEN: 'read-only' }), { now: NOW });
+    const glCall = hits.find((x) => x.u.includes('gitlab.com'));
+    ok(glCall && glCall.h['PRIVATE-TOKEN'] === 'read-only' && hits.length === 2, 'GitLab is not read with the PRIVATE-TOKEN header, or the run makes more than 2 outside calls');
+    ok(o.mirror.alert && !o.drift.alert && o.ok === false, `Mirror lag over 40 min is not reported (${JSON.stringify(o.mirror)})`);
+    // breaker integration: Codeberg down 3 times → open → skipped → half-open probe after 1 h closes it
+    hits.length = 0;
+    cbAnswer = () => new Response('down', { status: 502 });
+    const e4 = me({ ASSETS: ver(B) });
+    for (let i = 0; i < 3; i++) await ms.meshWatch(e4, { now: NOW + i * 6e4 });
+    ok((await ms.meshStatus(e4, NOW)).hosts.codeberg.breaker.state === 'open' && hits.length === 3, 'Three Codeberg failures do not open its breaker');
+    o = await ms.meshWatch(e4, { now: NOW + 10 * 6e4 });
+    ok(hits.length === 3 && o.hosts.codeberg.status === 'skipped (breaker open)', 'An open breaker still spends a request');
+    cbAnswer = () => Response.json({ commit: { id: B, timestamp: new Date(NOW).toISOString() } });
+    o = await ms.meshWatch(e4, { now: NOW + 2 * 36e5 });
+    ok(hits.length === 4 && o.hosts.codeberg.status === 'ok' && (await ms.meshStatus(e4, NOW)).hosts.codeberg.breaker.state === 'closed', 'The half-open probe does not close the breaker');
+    // a main push webhook flags the post-deploy verification, filed once that commit is live
+    const e5 = me({ ASSETS: ver(B) });
+    await H(e5, 'gitlab', push(B), gl('abcdef01-0001'));
+    o = await ms.meshWatch(e5, { now: NOW + 5 * 6e4 });
+    const s5 = await ms.meshStatus(e5, NOW);
+    ok(o.ok && s5.pending === null && s5.verified?.sha === B && ((await e5.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.id === `mesh-verify-${B.slice(0, 7)}`), 'A live main push does not file its post-deploy verification');
+  } finally { globalThis.fetch = realF; }
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

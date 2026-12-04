@@ -39,7 +39,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **HG-2** (36d5edb) `.claude/agents/holy-ghost.md` + idempotent `scripts/install-holy-ghost.{sh,ps1}` — verify: installer run twice in a temp HOME
   - [x] **HG-3** (975930d, scripts only; settings snippet in the plan, wiring pending) Hook additions (PostToolUse anti-sabotage, shield on downloads, PostCompact, TeammateIdle; Stop stays cheap) — verify: `node .claude/hooks/test-hooks.mjs`
   - [ ] **HG-4** Admin Holy Ghost panel (with TT-6)
-  - [ ] **HG-5** Git-host mesh without CI: drift watch (GitLab/Codeberg/live), signed push webhooks → worker, breakers, D1→KV→memory — `worker/mesh.js` — verify: `npm run check:worker && npm run check:rules`
+  - [x] **HG-5** Git-host mesh without CI: drift watch (GitLab/Codeberg/live), signed push webhooks → worker, breakers, D1→KV→memory — `worker/mesh.js` — verify: `npm run check:worker && npm run check:rules` — c5d696f
   - [!] **B2** GitHub Actions mesh — declined: `check:rules` forbids code-host automation (account suspended Nov 2026); equivalent = cron hive + TT-7 sessions
 - [~] **DET** Deterministic-first core — plan `docs/plans/deterministic-core.md` (band request 4 Dec)
   - [ ] **DET-1** `scripts/deterministic/` scan/lint/probe/run (zero LLM, JSON, < 1 s), incidents for self-healing — verify: `node scripts/deterministic/test.mjs`
