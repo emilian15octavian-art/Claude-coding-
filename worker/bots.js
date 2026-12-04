@@ -842,6 +842,8 @@ const promoter = async (env, health, origin) => {
   const legacy = [...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET ? ['x'] : [])]; // the band chose: Instagram, Facebook, Threads, X (+ TikTok/YouTube later) and Bluesky; never the fan Telegram/Discord channels
   const platforms = [...new Set([...viaComposio, ...legacy])];
   if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
+  // 🌊 CF-3: with waves switched on (promo.waves, admin), the day is the 6 Bucharest waves with the 5.5/day pace guard per account
+  if (cfg.waves === true) { const r = await (await import('./waves.js')).fillWaves(env, health, origin, { platforms }); return { ok: r.ok, summary: r.summary }; }
   const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's posts are already queued` };
@@ -860,7 +862,7 @@ const promoter = async (env, health, origin) => {
   const wk = plan.filter((x) => Date.parse(x.week) <= day.getTime()).at(-1) ?? null;
   if (wk?.lean && !themes.includes(wk.lean)) themes[0] = wk.lean;
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
-  let made = 0, fallbacks = 0, repeats = 0; const examSkips = [];
+  let made = 0, fallbacks = 0, repeats = 0; const examSkips = [], assetSkips = [];
   let aiCalls = 0; const aiCap = TEAM.find(([k]) => k === 'promoter')?.[2] ?? 6; // regenerations only use what the first drafts left of this budget
   const monthAgo = Date.now() - 30 * 864e5;
   const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
@@ -876,6 +878,16 @@ const promoter = async (env, health, origin) => {
   // collaborators only when the band set them, and at most ONE trial reel a day (a reel with a fresh hook), only while the
   // band leaves trial reels on, the direct Instagram route exists and Instagram has not refused trials recently.
   const { planIg } = await import('./igfeatures.js');
+  const { pickAssets, checkDraft, resolveAssets } = await import('./assetbrain.js');
+  const { coach, gradeContent, gradeCard, auditPrompt, GRADE_BAR } = await import('./grader.js');
+  const waits = [];
+  // the optional AI audit: one call per weak draft at most, and only while this run's AI calls stay inside the TEAM cost
+  const audit = async (t, g) => {
+    if (!env.AI || aiCalls >= aiCap) return null;
+    aiCalls++;
+    try { return postGuard(String((await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: BRAND }, { role: 'user', content: auditPrompt(t, g) }], max_tokens: 240, temperature: 0.4 }))?.response ?? '')); }
+    catch { return null; }
+  };
   const trialBlock = await env.WALL.get('ig-trial-block', 'json');
   const trialBlocked = !!trialBlock && Date.parse(trialBlock.until) > Date.now();
   let trialUsed = list.some((x) => x.ig?.trial && String(x.when).slice(0, 10) === date);
@@ -898,6 +910,11 @@ const promoter = async (env, health, origin) => {
     const slides = designed ? designed.variants[(n + i) % designed.variants.length].map((url, k) => ({ url, alt: `${theme} slide ${k + 1}: ${designed.says.split(' / ')[k] ?? ''}` }))
       : kind === 'carousel' ? [first, ...[1, 2, 3].map(pick)].filter((p, j, a) => p && a.findIndex((q) => q.url === p.url) === j).slice(0, 4) : [first];
     const isCarousel = kind === 'carousel' && slides.length >= 2;
+    // 🧠 CF-1: every draft carries ≥ 1 real asset from the soundbank (a reel, a lyric line from the band's sheets, the track);
+    // a text-only blurb never gets queued (the slot stays empty with the reason)
+    const assets = pickAssets({ theme, song, format: reel ? 'reel' : kind, k: n + i, reel: reel?.id }).map((a) => a.id);
+    const assetCheck = checkDraft({ assets });
+    if (!assetCheck.ok) { assetSkips.push(`slot ${i} (${theme}): ${assetCheck.why}`); continue; }
     let text = null;
     const aiDraft = async (fix = '') => {
       if (!env.AI || aiCalls >= aiCap) return null; // total AI calls of this run never exceed the Promoter's declared TEAM cost
@@ -935,17 +952,28 @@ const promoter = async (env, health, origin) => {
       else { const tt = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); if (tt && !repeatsHistory(tt) && !repeatsOpening(tt)) { fallbacks++; cand = tryExam(withShareAsk(tt, n + i)); } }
     }
     if (!cand.r.passed) { examSkips.push(`slot ${i} (${theme}): ${cand.r.issues.map((x) => x.replace(/^viral exam · /, '')).join('; ').slice(0, 200)}`); continue; }
+    // 💯 CF-2: the content-quality grade runs WITH the exam, never instead of it. Below 85 → the coach (≤ 3 deterministic
+    // rewrites from the slot's real assets; one optional AI audit only while this run's TEAM cost allows) → the coached
+    // text must pass the exam again. Still below → the post WAITS with its grade card (never published below the bar).
+    const coached = await coach({ text: cand.c.text, media, assets }, { assets: resolveAssets(assets), k: n + i, ai: audit });
+    const coachedText = coached.text === cand.c.text ? cand.c.text : postGuard(coached.text);
+    const graded = coachedText && coachedText !== cand.c.text ? tryExam(withShareAsk(coachedText, n + i)) : cand;
+    if (graded.r.passed) cand = graded;
+    const finalGrade = gradeContent({ text: cand.c.text, media, assets });
+    const gradeOk = finalGrade.passed && graded.r.passed;
+    const gradeCardOf = { ...gradeCard(finalGrade, finalGrade, coached.passes), before: coached.before }; // Before = the draft as written, after = what is queued
+    if (!gradeOk) waits.push(`slot ${i} (${theme}): ${finalGrade.score}/100`);
     text = cand.c.text;
     if (reel) used.add(reel.id); if (card) used.add(card.id);
     const captions = cand.c.captions;
-    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} };
+    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, grade: gradeCardOf, text, captions, media, platforms, when, status: gradeOk ? 'queued' : 'waiting', ...(gradeOk ? {} : { waiting: { why: `content-quality grade ${finalGrade.score}/100 is below the bar of ${GRADE_BAR}: ${finalGrade.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`, at: new Date().toISOString() } }), results: {} };
     post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
     list.push(post);
-    made++;
+    if (gradeOk) made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}${assetSkips.length ? `; ${assetSkips.length} slot(s) left empty, no real asset: ${assetSkips.join(' | ')}` : ''}${waits.length ? `; ${waits.length} post(s) waiting below the grade bar (${GRADE_BAR}/100 content quality, not engagement): ${waits.join(' | ')}` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,

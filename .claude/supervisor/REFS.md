@@ -37,6 +37,18 @@
 - "This Sleep Token Situation is Embarrassing.." by bogdanhxc (UCM0B2tvEttmL-gFP1_sgvSA), 939 s, uploaded 2026-10-20, 114,441 views, 1,542 likes, 176 auto-caption tracks, no chapters.
 - Description: metal/rock gossip about Sleep Token objecting to unaffiliated projects using its name for promotion; names the "Arcus Pantheon" project. Takeaway: never use another band's name in our hooks/tags; matches "no fake engagement" rule.
 
+## 6. Content factory repos (CF-1..3, 4 Dec 2026; scratchpad/refs/cf/, read only, patterns only)
+- **beatframe** (MIT): audio → one timing map with labels (beats, drops, lyric lines) every cut locks onto. Took: one manifest of timed labels (data/soundbank-manifest.json).
+- **remotion-ffmpeg-skill** (MIT): a written contract + evals around render steps. Took: deterministic, test-checked outputs (manifest freshness check).
+- **StemSyncVideoEditor** (MIT): cuts by relative stem energy; warns that missing stems skew selection. Took: energy labels per section, missing stems recorded, never guessed.
+- **StemForge** (Apache-2.0): local stem separation pipeline. Took: stems are a band-PC task listed under `missing`, not done in the worker.
+- **stemdeck** (AGPL-3.0): desktop stem player. Read only; nothing taken beyond "stems are files you must have first".
+- **trypost** (AGPL-3.0, reused clone in refs/): per-channel queues at set posting times. Ideas only: one slot table, many accounts.
+- **postiz-app** (AGPL-3.0, reused clone in refs/): `postingTimes` stored per integration. Ideas only: wave slots × connected accounts (worker/waves.js).
+- **wondelai/skills** (MIT): `contagious` STEPPS (practical value, emotion, triggers). Took: the education/save pillar of worker/grader.js.
+- **coreyhaines31/marketingskills** (MIT): copywriting (specific over vague, one CTA), ai-seo (extractable, searchable words). Took: CIA + SEO pillar rules.
+- **social-media-skills/skills** (MIT): hook-writer (open a gap, pay it off, hook from the content), scheduling (always pin the timezone). Took: triple-hook rules, Intl timezones.
+
 ## Refresh this digest
 1. Re-run the section probes (Playwright 390x844 and 1440x900, deviceScaleFactor 1; curl `/version.json`; shallow `git clone --depth 1`; `.claude/tools/inspect-media.sh <url>`).
 2. Re-check licences first (AGPL = read only; CC BY-NC assets = never reuse); update only changed facts and the date in line 1.

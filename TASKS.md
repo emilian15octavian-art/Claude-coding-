@@ -22,9 +22,9 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
 - [~] **CF** Content factory — plan `docs/plans/content-factory.md` (band request 4 Dec)
-  - [ ] **CF-1** Asset brain: `.claude/tools/index-assets.mjs` → `data/soundbank-manifest.json`, `worker/assetbrain.js`; drafts need ≥ 1 real asset — verify: `npm run check:worker`
-  - [ ] **CF-2** Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
-  - [ ] **CF-3** Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
+  - [x] **CF-1** (f199d78) Asset brain: `.claude/tools/index-assets.mjs` → `data/soundbank-manifest.json`, `worker/assetbrain.js`; drafts need ≥ 1 real asset — verify: `npm run check:worker`
+  - [x] **CF-2** (9388150) Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
+  - [x] **CF-3** (6c76954) Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
   - [ ] **CF-4** Admin War Room (pace bar, Fill next 24 h, grade cards Before → After) — verify: `npm run check:admin && npm run test:supervisor`
 - [~] **TT** 10/10 hive — plan `docs/plans/ten-out-of-ten-hive.md` (band request 4 Dec)
   - [ ] **TT-1** Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
