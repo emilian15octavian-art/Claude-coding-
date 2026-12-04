@@ -1431,6 +1431,9 @@ await t('promoter exam before queuing', async () => {
     ok(drafts <= cap && drafts > q.length, `The Promoter used ${drafts} AI calls (declared cost ${cap}) for ${q.length} posts: regenerations must fit the declared budget, and at least one must run`);
     ok(q.length === 5 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '5', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
     ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
+    const { checkDraft: assetCheck } = await import(path.join(root, 'worker/assetbrain.js'));
+    ok(q.every((x) => assetCheck(x).ok), `A Promoter post was queued without a real soundbank asset (${JSON.stringify(q.map((x) => x.assets))})`);
+    ok(q.every((x) => x.status === 'queued' && x.grade?.score >= 85 && typeof x.grade.before === 'number' && /not engagement/.test(x.grade.kind)), `A Promoter post was queued without a passing content-quality grade card (${JSON.stringify(q.map((x) => [x.status, x.grade?.before, x.grade?.score]))})`);
     // b) the regeneration passes: its text is queued, no template
     const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
@@ -1469,6 +1472,147 @@ await t('promoter exam before queuing', async () => {
     ok(re.test('Transition was skipped') && re.test('Transition was aborted because of invalid state') && re.test('Skipped ViewTransition due to page being hidden') && !re.test('document.startViewTransition is not a function') && !re.test('Cannot read properties of undefined (reading viewTransition)'), 'heal.js still filters real view-transition errors or no longer filters the benign ones');
   } finally { globalThis.fetch = realFetch; }
 });
+
+// ---------- 🧠 CF-1: the asset brain (data/soundbank-manifest.json + worker/assetbrain.js) ----------
+// The index lists only real files (4 tracks, the band's lyric lines, reels in public/reels); missing stems are recorded,
+// never faked; a draft without a real asset is rejected.
+await t('asset brain: real assets only', async () => {
+  const { buildManifest } = await import(path.join(root, '.claude/tools/index-assets.mjs'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const committed = JSON.parse(fs.readFileSync(path.join(root, 'data/soundbank-manifest.json'), 'utf8'));
+  ok(JSON.stringify(buildManifest(root)) === JSON.stringify(committed), 'data/soundbank-manifest.json is stale: run node .claude/tools/index-assets.mjs and commit it');
+  const tracks = ab.assetsOf('track'), lyrics = ab.assetsOf('lyric'), clips = ab.assetsOf('clip');
+  const releases = fs.readdirSync(path.join(root, 'src/content/releases')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+  ok(tracks.length === 4 && JSON.stringify(tracks.map((x) => x.song).sort()) === JSON.stringify(releases), `The index does not list the 4 tracks (${tracks.map((x) => x.song)})`);
+  // (a) every lyric line is a line of the band's own sheet (content-lyrics/), each song has lines, timed lines carry their source
+  const sheet = (song) => fs.readFileSync(path.join(root, `content-lyrics/${song}.txt`), 'utf8').split('\n').map((l) => l.trim());
+  ok(lyrics.length >= 40 && releases.every((s) => lyrics.some((l) => l.song === s)), `Lyric lines missing from the index (${lyrics.length})`);
+  ok(lyrics.every((l) => sheet(l.song).includes(l.line) && l.source === `content-lyrics/${l.song}.txt`), 'A lyric line in the index is not on the band\'s sheet');
+  ok(lyrics.filter((l) => l.at != null).length >= 10 && lyrics.every((l) => l.at == null || /^content-lyrics\/(hooks\.json|timing\/)/.test(l.timedBy)), 'Lyric timings missing or not from content-lyrics/hooks.json / timing/');
+  const km = lyrics.find((l) => l.line === 'Cutting winds approaching');
+  ok(km?.hook && km.at === 56.7 && km.energy === 'high-drop' && km.section === 'chorus', `The Killer Maze hook line is not timed from hooks.json (${JSON.stringify(km)})`);
+  ok(clips.length >= 20 && clips.every((c) => fs.existsSync(path.join(root, 'public', c.path))), 'A clip in the index has no file in public/reels');
+  ok(clips.find((c) => c.id === 'clip:song-killer-maze')?.song === 'killer-maze' && clips.find((c) => c.id === 'clip:song-gray-gats-be')?.song === 'gray-gatz-be', 'Song reels are not linked to their tracks');
+  ok(!ab.MANIFEST.assets.some((a) => a.kind === 'stem') && ab.MANIFEST.counts.stem === 0 && releases.every((s) => ab.MANIFEST.missing.some((m) => m.song === s && /stems/.test(m.what))) && tracks.every((x) => x.stems === 'missing'), 'Stems are faked or the missing stems are not recorded');
+  ok(ab.MANIFEST.assets.every((a) => ab.MANIFEST.themes.includes(a.theme) && ab.MANIFEST.energies.includes(a.energy) && a.energyFrom), 'An asset has a theme/energy outside the plan or no energy source');
+  // picking: a reel brief gets a real clip of the song, a carousel brief a lyric line of the song, always with the track
+  const reelPick = ab.pickAssets({ theme: 'song', song: { title: 'Killer Maze', url: '/en/music/killer-maze/' }, format: 'reel', k: 1 });
+  ok(reelPick[0]?.kind === 'clip' && reelPick[0].song === 'killer-maze' && reelPick.some((a) => a.id === 'track:killer-maze'), `Reel brief picks ${reelPick.map((a) => a.id)}`);
+  const carPick = ab.pickAssets({ theme: 'faith', format: 'carousel' });
+  ok(carPick[0]?.kind === 'lyric' && carPick[0].song === 'insurrexion-mania' && ab.assetFacts(carPick).title, `Faith carousel brief picks ${carPick.map((a) => a.id)}`);
+  // (b) a draft without an asset (or with an invented one) is rejected
+  ok(!ab.checkDraft({ text: 'New song out now link in bio' }).ok && /no asset/.test(ab.checkDraft({ text: 'x', assets: [] }).why), 'A text-only draft is not rejected');
+  ok(!ab.checkDraft({ text: 'x', assets: ['clip:made-up-reel'] }).ok && ab.checkDraft({ text: 'x', assets: ['clip:song-killer-maze'] }).ok, 'An invented asset id passes the draft check');
+  r.note(`Asset brain: ${tracks.length} tracks, ${lyrics.length} lyric lines (${lyrics.filter((l) => l.at != null).length} timed), ${clips.length} clips, ${ab.MANIFEST.missing.length} missing item(s) recorded (stems).`);
+});
+
+// ---------- 💯 CF-2: the grader + coach (worker/grader.js) ----------
+// A content-quality score (never engagement), 5 pillars, bar 85, run WITH the viral exam. The coach is deterministic
+// (template rewrites from the real assets, no AI needed); the optional AI audit is one call at most and capped.
+await t('grader + coach: weak draft coached to the bar', async () => {
+  const g = await import(path.join(root, 'worker/grader.js'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const { examAndFix, viralScore } = await import(path.join(root, 'worker/viral.js'));
+  const { postGuard, promoTemplate, withShareAsk } = await import(path.join(root, 'worker/bots.js'));
+  ok(Object.values(g.RUBRIC.pillars).reduce((s, v) => s + v, 0) === 100 && g.GRADE_BAR === 85 && /not engagement/.test(g.GRADE_KIND), 'The rubric is not 100 points with an 85 bar, or the grade is not labelled as content quality');
+  // (c) the weak draft scores under 50; the coach reaches ≥ 85 within 3 passes with a real asset attached, with no AI
+  const media = { type: 'video', url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/song-killer-maze.mp4' };
+  const weak = { text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze', 'track:killer-maze'] };
+  const w = g.gradeContent(weak);
+  ok(w.score < 50 && w.pillars.cia === 0 && w.dead.includes('link in bio') && w.dead.includes('new song out now'), `"New song out now link in bio" scores ${w.score} (must be < 50, CIA failed by the dead phrases)`);
+  const c1 = await g.coach(weak, { k: 0 }), c2 = await g.coach(weak, { k: 0 });
+  ok(c1.passed && c1.after >= 85 && c1.passes.length >= 1 && c1.passes.length <= g.MAX_PASSES && c1.aiUsed === 0, `The coach does not reach 85 within 3 passes without AI (${c1.before} → ${c1.after}, ${c1.passes.length} passes)`);
+  ok(c1.text === c2.text && c1.after === c2.after, 'The coach is not deterministic (two runs gave different text)');
+  ok(c1.text.includes('Killer Maze') && !/link in bio|out now/i.test(c1.text) && ab.assetsOf('lyric').some((l) => l.song === 'killer-maze' && c1.text.includes(l.line.replace(/[,.;:]+$/, ''))), 'The coached text does not quote the real asset (song + a line from the band\'s sheet) or keeps a dead phrase');
+  const ex = examAndFix({ text: c1.text, media, captions: {} }, 0);
+  ok(ex.passed && viralScore({ text: c1.text, media }).score >= 85 && postGuard(c1.text), `The coached text fails the viral exam / score bar / band rules (${ex.issues.join('; ')})`);
+  ok(c1.card.before === w.score && c1.card.score === c1.after && c1.card.kind === g.GRADE_KIND && c1.card.passes.length === c1.passes.length, 'The grade card does not show Before → After');
+  r.note(`Grade proof: "New song out now link in bio" ${c1.before}/100 → ${c1.after}/100 after ${c1.passes.length} coaching pass(es), no AI (content quality, not engagement).`);
+  // no asset = rejected, never coached into a pass
+  const bare = await g.coach({ text: 'New song out now link in bio', media }, { k: 0 });
+  ok(!bare.passed && bare.grade.rejected && /no asset/.test(bare.grade.rejected), 'A draft with no asset is coached into a pass');
+  // the optional AI audit: only below the bar after the passes, one call at most
+  let aiCalls = 0;
+  const stuck = await g.coach({ text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze'] }, { k: 0, ai: async () => { aiCalls++; return null; } });
+  ok(aiCalls === 0 && stuck.passed, 'The AI audit ran although the deterministic coach already reached the bar');
+  // every Promoter template, coached with its slot's assets, clears the grade AND the exam AND the band rules
+  const f = { why: 'the whys: why do indie bands play to empty rooms', comic: 'Episode 3: "T3". A short logline about the band. The full episode is free on our site (link in bio).', verse: '"Be strong and courageous. Do not be afraid." (Joshua 1:9)', song: 'Killer Maze', feature: 'the free arcade', genre: 'dark metal and groove metal' };
+  const bad = [];
+  for (const theme of ['faith', 'song', 'feature', 'band', 'community', 'comic', 'whyjob']) for (const kind of ['carousel', 'single']) for (let k = 0; k < 5; k++) {
+    const m = kind === 'single' ? media : { type: 'carousel', urls: [1, 2, 3, 4].map((x) => `https://x/${x}.jpg`) };
+    const as = ab.pickAssets({ theme, song: 'killer-maze', format: kind === 'single' ? 'reel' : 'carousel', k });
+    const cc = await g.coach({ text: withShareAsk(postGuard(promoTemplate(theme, f, kind)), k), media: m, assets: as.map((a) => a.id) }, { k });
+    if (!cc.passed || !examAndFix({ text: cc.text, media: m, captions: {} }, k).passed || !postGuard(cc.text)) bad.push(`${theme}/${kind}/${k}: ${cc.before}→${cc.after}`);
+  }
+  ok(!bad.length, `Promoter templates the coach cannot lift over the bar: ${bad.join(', ')}`);
+  // the Courier holds a graded item below the bar (never posted), and the band's approval skips the grade
+  const e = env(); delete e.VIRAL_EXAM; e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const past = new Date(Date.now() - 6e4).toISOString();
+  const graded = (id, extra = {}) => ({ id, by: 'promoter', text: 'why the riff hits harder after a night shift\nheavy metal from romania, two guys.\nswipe →\nsend this to the friend who gets it.\n#bleedingdebts316 #metal #romania', media, assets: ['clip:song-killer-maze'], grade: { score: 90 }, platforms: ['bluesky'], when: past, status: 'queued', results: {}, ...extra });
+  await e.WALL.put('studio', JSON.stringify([graded('low')]));
+  const { courier } = await import(path.join(root, 'worker/meta.js'));
+  await courier(e);
+  const low = (await e.WALL.get('studio', 'json'))[0];
+  ok(low.status === 'held' && low.held.issues.some((x) => /content-quality grade \d+\/100 is below the bar of 85/.test(x)) && low.grade.score < 85 && !low.results.bluesky?.ok, `A graded post below 85 is not held by the Courier (${low.status}: ${JSON.stringify(low.held)})`);
+  await e.WALL.put('studio', JSON.stringify([graded('band-ok', { approved: true })]));
+  await courier(e);
+  const appr = (await e.WALL.get('studio', 'json'))[0];
+  ok(appr.status !== 'held', `The band's approval does not skip the grade gate (${appr.status}: ${JSON.stringify(appr.held)})`);
+});
+// ---------- 🌊 CF-3: the global wave scheduler (worker/waves.js) ----------
+// Six Bucharest waves, DST-correct through Intl (winter EET, summer EEST), the 5.5/day pace guard per connected account,
+// no account gets the same piece twice, X is never a target.
+await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
+  const w = await import(path.join(root, 'worker/waves.js'));
+  // (d) the 6 waves in winter (15 Jan 2027, EET = UTC+2) and summer (15 Jul 2027, EEST = UTC+3), mapped by hand
+  const want = {
+    '2027-01-15': [['09:30', '07:30 UTC', '07:30 GMT', '02:30 EST', '23:30 PST'], ['13:15', '11:15 UTC', '11:15 GMT', '06:15 EST', '03:15 PST'], ['16:30', '14:30 UTC', '14:30 GMT', '09:30 EST', '06:30 PST'], ['19:45', '17:45 UTC', '17:45 GMT', '12:45 EST', '09:45 PST'], ['22:30', '20:30 UTC', '20:30 GMT', '15:30 EST', '12:30 PST'], ['01:15', '23:15 UTC', '23:15 GMT', '18:15 EST', '15:15 PST']],
+    '2027-07-15': [['09:30', '06:30 UTC', '07:30 BST', '02:30 EDT', '23:30 PDT'], ['13:15', '10:15 UTC', '11:15 BST', '06:15 EDT', '03:15 PDT'], ['16:30', '13:30 UTC', '14:30 BST', '09:30 EDT', '06:30 PDT'], ['19:45', '16:45 UTC', '17:45 BST', '12:45 EDT', '09:45 PDT'], ['22:30', '19:30 UTC', '20:30 BST', '15:30 EDT', '12:30 PDT'], ['01:15', '22:15 UTC', '23:15 BST', '18:15 EDT', '15:15 PDT']],
+  };
+  for (const [date, rows] of Object.entries(want)) {
+    const got = w.waveTable(date).map((x) => [x.bucharest, x.UTC, x['Europe/London'], x['America/New_York'], x['America/Los_Angeles']]);
+    ok(JSON.stringify(got) === JSON.stringify(rows), `Bucharest waves on ${date} map wrongly: ${JSON.stringify(got)}`);
+  }
+  ok(w.waveTimes('2027-01-15')[5].utc === '2027-01-15T23:15:00.000Z' && w.waveTimes('2027-07-15')[5].utc === '2027-07-15T22:15:00.000Z', 'The 01:15 wave is not the night after the wave day');
+  // the weeks between the US and EU clock changes, and the EU change day itself (03:00 → 04:00 on 28 Mar 2027)
+  ok(w.waveTable('2027-03-20')[0]['America/New_York'] === '03:30 EDT' && w.waveTimes('2027-03-20')[0].utc === '2027-03-20T07:30:00.000Z' && w.waveTimes('2027-03-28')[0].utc === '2027-03-28T06:30:00.000Z', 'The waves are wrong around the daylight-saving changes');
+  ok(w.waveTimes('2027-01-15').every((x) => Date.parse(x.courierAt) >= x.ms && x.delayMin === Math.round((Date.parse(x.courierAt) - x.ms) / 6e4) && w.CRON_HOURS.includes(new Date(x.courierAt).getUTCHours()) && new Date(x.courierAt).getUTCMinutes() === 37), 'A wave is not given the first hive wake-up at or after it');
+  ok(w.WAVES.length === 6 && w.WAVES.every((x) => ['reel', 'carousel'].includes(x.format)), 'Every wave needs a format');
+  // (f) the pace guard: 6 on even days, 5 on odd ones (5.5 a day); empty waves are filled for every connected account
+  ok(w.paceTarget('2027-01-15') + w.paceTarget('2027-01-16') === 11 && w.PACE === 5.5, 'The pace guard is not 5.5 posts a day');
+  const accounts = ['instagram', 'facebook', 'threads', 'bluesky', 'x'];
+  const day = '2027-01-16'; // even day: 6 waves
+  const existing = [{ id: 'old', by: 'promoter', wave: 3, waveDay: day, when: w.waveTimes(day)[3].utc, platforms: ['instagram'], status: 'queued', piece: 'clip:faith-1' }, { id: 'band', by: 'band', when: w.waveTimes(day)[1].utc, platforms: ['facebook'], status: 'published' }];
+  const fills = w.planFills({ date: day, accounts, list: existing });
+  const per = (p) => fills.filter((f) => f.accounts.includes(p)).length;
+  ok(per('threads') === 6 && per('bluesky') === 6 && per('instagram') === 5 && per('facebook') === 5 && per('x') === 0, `The pace guard does not fill each account up to 6 (${JSON.stringify(fills)})`);
+  ok(!fills.some((f) => f.wave === 3 && f.accounts.includes('instagram')), 'The pace guard fills a wave the account already has');
+  // the factory: the next 24 h for every connected account, graded, no piece twice per account, never X
+  const health = { songs: ['killer-maze', 'cornucopium', 'gray-gatz-be', 'insurrexion-mania'].map((s) => ({ title: s, url: `/en/music/${s}/` })), carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'a / b / c / d', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
+  const now = Date.parse('2027-01-15T06:00:00Z');
+  const history = [{ id: 'h', by: 'promoter', when: new Date(now - 3 * 864e5).toISOString(), platforms: ['instagram'], status: 'published', piece: 'clip:song-killer-maze' }];
+  const out = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: [...history] });
+  const made = out.list.filter((x) => x.factory);
+  ok(out.made === made.length && made.length === 5 && out.waiting === 0 && !/left empty/.test(out.summary), `The factory did not fill the 5 waves of an odd day (${out.summary})`);
+  ok(made.every((x) => !x.platforms.includes('x') && x.status === 'queued' && x.grade.score >= 85 && x.assets.length && x.autoTargets === false && x.when === x.waveAt && x.courierAt), 'A wave item targets X, misses its grade/assets or its wake-up');
+  // (e) no account gets the same piece twice (history included)
+  for (const p of accounts.filter((a) => a !== 'x')) {
+    const pieces = out.list.filter((x) => x.platforms.includes(p)).map((x) => x.piece);
+    ok(new Set(pieces).size === pieces.length, `Account ${p} gets the same piece twice: ${pieces.join(', ')}`);
+  }
+  ok(!made.some((x) => x.platforms.includes('instagram') && x.piece === 'clip:song-killer-maze'), 'Instagram gets a piece it already had this month');
+  const again = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: out.list });
+  ok(again.made === 0 && /already has its waves/.test(again.summary), `A second fill adds posts beyond the pace (${again.summary})`);
+  // the Promoter runs the factory when the band switches waves on (promo.waves); Bluesky only here, X never
+  const ew = env(); ew.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ew.BSKY_APP_PASSWORD = 'app-pass'; ew.X_API_KEY = ew.X_API_SECRET = ew.X_ACCESS_TOKEN = ew.X_ACCESS_SECRET = 'x';
+  await ew.WALL.put('promo', JSON.stringify({ waves: true }));
+  await ew.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+  const ow = await runBots(ew, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+  const wq = ((await ew.WALL.get('studio', 'json')) ?? []).filter((x) => x.factory);
+  ok(/^Waves: \d+ post\(s\) queued/.test(ow.results.promoter?.summary || '') && wq.length >= 4 && wq.every((x) => JSON.stringify(x.platforms) === '["bluesky"]'), `The Promoter does not run the wave factory when waves are on (${ow.results.promoter?.summary})`);
+  r.note(`Waves (Bucharest → UTC, winter/summer): ${w.waveTimes('2027-01-15').map((x, i) => `${x.at}→${x.utc.slice(11, 16)}/${w.waveTimes('2027-07-15')[i].utc.slice(11, 16)}`).join(', ')}; Courier delay after the wave (winter) ${w.waveTimes('2027-01-15').map((x) => x.delayMin).join('/')} min.`);
+});
+
 
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
 // Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and

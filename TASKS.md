@@ -5,6 +5,7 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
+- [x] **T04d** Release 95b2288 live 4 Dec (band approved): Palace front door + QoL, Killer Maze video
 - [x] **T04c** Release 85a3bfa live 3 Dec (band approved via question box): A-UX1 admin form checks, busy buttons, Clear cache — merge watcher 27/27, live audit 0 problems
 - [x] **T04b** Release a625b2d live 3 Dec (band approved via question box): D1/D3/D4, Palace, M-1 — merge watcher 27/27 files OK, live audit 0 problems
 - [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
@@ -21,19 +22,36 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
 - [~] **CF** Content factory — plan `docs/plans/content-factory.md` (band request 4 Dec)
-  - [ ] **CF-1** Asset brain: `.claude/tools/index-assets.mjs` → `data/soundbank-manifest.json`, `worker/assetbrain.js`; drafts need ≥ 1 real asset — verify: `npm run check:worker`
-  - [ ] **CF-2** Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
-  - [ ] **CF-3** Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
+  - [x] **CF-1** (f199d78) Asset brain: `.claude/tools/index-assets.mjs` → `data/soundbank-manifest.json`, `worker/assetbrain.js`; drafts need ≥ 1 real asset — verify: `npm run check:worker`
+  - [x] **CF-2** (9388150) Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
+  - [x] **CF-3** (6c76954) Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
   - [ ] **CF-4** Admin War Room (pace bar, Fill next 24 h, grade cards Before → After) — verify: `npm run check:admin && npm run test:supervisor`
 - [~] **TT** 10/10 hive — plan `docs/plans/ten-out-of-ten-hive.md` (band request 4 Dec)
-  - [ ] **TT-1** Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
-  - [ ] **TT-2** Senses See/Hear/Feel from real data only (`worker/senses.js`) — verify: `npm run check:worker`
-  - [ ] **TT-3** Signature logo config + admin compositor + Courier pre-publish gate — verify: `npm run check:worker && npm run check:admin`
-  - [ ] **TT-4** Hunters (public refs → desk/tasks) + `/feed.xml` + organic metadata — verify: `npm run check:worker && npm run check:links`
-  - [ ] **TT-5** Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
+  - [x] **TT-1** (4f1b24d) Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
+  - [x] **TT-2** (4f1b24d) Senses See/Hear/Feel from real data only (`worker/senses.js`) — verify: `npm run check:worker`
+  - [x] **TT-3** (4f1b24d) Signature logo config + admin compositor + Courier pre-publish gate — verify: `npm run check:worker && npm run check:admin`
+  - [x] **TT-4** (4f1b24d) Hunters (public refs → desk/tasks) + `/feed.xml` + organic metadata — verify: `npm run check:worker && npm run check:links`
+  - [x] **TT-5** (4f1b24d) Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
   - [ ] **TT-6** Admin "Hive Command" + "War Room" (with CF-4) — verify: `npm run check:admin && npm run test:supervisor`
   - [ ] **TT-7** Daily overhaul scheduled session (fixes top findings on the branch, never deploys alone)
-- [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
+- [~] **HG** Holy Ghost shield — plan `docs/plans/holy-ghost-shield.md` (band request 4 Dec)
+  - [x] **HG-1** (c3e5d35) `.claude/shield/scan-threat.mjs` + quarantine + tests — verify: `node .claude/shield/test-shield.mjs`
+  - [x] **HG-2** (36d5edb) `.claude/agents/holy-ghost.md` + idempotent `scripts/install-holy-ghost.{sh,ps1}` — verify: installer run twice in a temp HOME
+  - [x] **HG-3** (975930d, scripts only; settings snippet in the plan, wiring pending) Hook additions (PostToolUse anti-sabotage, shield on downloads, PostCompact, TeammateIdle; Stop stays cheap) — verify: `node .claude/hooks/test-hooks.mjs`
+  - [ ] **HG-4** Admin Holy Ghost panel (with TT-6)
+  - [ ] **HG-5** Git-host mesh without CI: drift watch (GitLab/Codeberg/live), signed push webhooks → worker, breakers, D1→KV→memory — `worker/mesh.js` — verify: `npm run check:worker && npm run check:rules`
+  - [!] **B2** GitHub Actions mesh — declined: `check:rules` forbids code-host automation (account suspended Nov 2026); equivalent = cron hive + TT-7 sessions
+- [~] **DET** Deterministic-first core — plan `docs/plans/deterministic-core.md` (band request 4 Dec)
+  - [ ] **DET-1** `scripts/deterministic/` scan/lint/probe/run (zero LLM, JSON, < 1 s), incidents for self-healing — verify: `node scripts/deterministic/test.mjs`
+  - [ ] **DET-2** `.agent-core/` portable brain + root `AGENTS.md` + `KNOWLEDGE.json` (sourced facts) — verify: `npm run det:lint`
+  - [ ] **DET-3** `scripts/model-router.mjs` free-first failover + JSON-schema validation — verify: router tests (mocked 429/invalid/all-down)
+  - [ ] **DET-4** Triple-thinking gate (skeptic verdict file + integrity + det) — verify: flawed change blocked in test
+- [x] **QOL-SEO** (b428d04) Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
+
+- [ ] **GROW-1** 🌱 Bluesky posting failed 3+ days in a row (desk card by growth): root cause + regression test — `worker/meta.js` — verify: `npm run check:worker`
+- [ ] **GROW-2** 🌱 domLab (Mr. D.O.M.) quality 50% for 16 shifts (missed founders/Ko-fi answers): fix answers + test — verify: `npm run check:dom && npm run check:worker`
+- [ ] **GROW-3** 🌱 doctor "Site check: problems" for 10 shifts and supportDesk for 16 shifts: find the real failing item, fix, test — verify: `npm run check:worker`
+- [ ] **GROW-4** ⚡ Optimiser: /en/gallery/ HTML 127 KB live (budget 120; branch had 89 KB in 837a014) — check regression — verify: `npm run check:html`
 
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
@@ -56,7 +74,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **PALACE-05** (ae611bc; HUD, deck and i18n in 360966a) HUD + persistent audio deck + home Explore entry + `palace.*` keys in 14 locales — verify: `npm run check:i18n && npm run check:a11y`
   - [x] **PALACE-06** (a22d258) `scripts/checks/palace.mjs` real-browser playthrough 390×844 + 1440×900, wired into `npm run check` — verify: `npm run check:palace`
 - [x] **PAL-R** Palace Omega fixes: edited-save zone fallback, locked doors announced, broken/edited-save test
-- [~] **PAL-E** Palace front door + QoL — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
+- [x] **PAL-E** Palace front door + QoL (live 95b2288, 4 Dec) — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
   - [x] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom` — e243389
   - [x] **PAL-Q1** Liminal: Web Audio room tone, flicker/dust/hour light (reduced motion = still), empty-tap lines, return line — f6d88db
   - [x] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick — 11536fa

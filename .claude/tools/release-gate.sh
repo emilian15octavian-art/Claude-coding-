@@ -19,8 +19,8 @@ fi
 npm run check >"$WT.check.log" 2>&1; C=$?
 npm run hive:sim >"$WT.sim.log" 2>&1; S=$?
 echo "GATE $SHORT: check exit $C · sim exit $S"
-grep -E "checks passed|^## ❌" "$WT.check.log" | tail -6
-grep -E "^- " "$WT.check.log" | grep -v "How to fix" | head -8
+grep -E "checks passed" "$WT.check.log" | tail -1
+awk '/^## ❌/{f=1;n=0;print} f&&/^- /&&!/How to fix/&&n<5{print;n++} /^## ✅/{f=0}' "$WT.check.log" | head -30  # errors of failing checks only
 tail -1 "$WT.sim.log"
 echo "logs: $WT.check.log $WT.sim.log"
 [ $C -eq 0 ] && [ $S -eq 0 ]

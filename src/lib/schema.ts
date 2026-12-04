@@ -102,16 +102,35 @@ export const releaseNode = (site: string, lang: Locale, r: CollectionEntry<'rele
     const tr = r.data.tracks[0];
     return clean({
       '@type': 'MusicRecording', '@id': I.release(r.id), name: r.data.title, byArtist: { '@id': I.band },
-      datePublished: r.data.date, duration: tr.duration, isrcCode: tr.isrc, image: coverUrl, url: `${site}${path('music', lang)}${r.id}/`, sameAs: listen,
+      datePublished: r.data.date, duration: tr.duration, isrcCode: tr.isrc, image: coverUrl, genre: r.data.genre, url: `${site}${path('music', lang)}${r.id}/`, sameAs: listen,
     });
   }
   return clean({
     '@type': 'MusicAlbum', '@id': I.release(r.id), name: r.data.title, byArtist: { '@id': I.band },
-    datePublished: r.data.date, image: coverUrl, url: `${site}${path('music', lang)}${r.id}/`,
+    datePublished: r.data.date, image: coverUrl, url: `${site}${path('music', lang)}${r.id}/`, genre: r.data.genre,
     albumProductionType: 'https://schema.org/StudioAlbum',
     albumReleaseType: r.data.type === 'ep' ? 'https://schema.org/EPRelease' : 'https://schema.org/AlbumRelease',
     numTracks: r.data.tracks.length, track: { '@type': 'ItemList', numberOfItems: tracks.length, itemListElement: tracks.map((x, i) => ({ '@type': 'ListItem', position: i + 1, item: x })) },
     description: r.data.description ? pick(lang, r.data.description) : undefined, sameAs: listen,
+  });
+};
+
+/**
+ * One official video. The same @id on the home, videos and song pages, so search engines merge them into one entity;
+ * `about` points to the song it belongs to. uploadDate carries the band's time zone (Google wants an offset).
+ */
+export const videoNode = (site: string, lang: Locale, v: CollectionEntry<'videos'>, ownThumb?: string): Node => {
+  const d = v.data;
+  return clean({
+    '@type': 'VideoObject', '@id': `${site}/#video-${d.youtubeId}`, name: d.title,
+    description: d.description ? pick(lang, d.description) : `${d.title}: Bleeding Debts 316`,
+    uploadDate: isoWithOffset(`${d.date}T00:00`, 'Europe/Bucharest'),
+    thumbnailUrl: [ownThumb, `https://i.ytimg.com/vi/${d.youtubeId}/hqdefault.jpg`].filter(Boolean),
+    embedUrl: `https://www.youtube-nocookie.com/embed/${d.youtubeId}`,
+    contentUrl: `https://www.youtube.com/watch?v=${d.youtubeId}`,
+    duration: d.duration, author: { '@id': ids(site).band }, publisher: { '@id': ids(site).band },
+    about: d.song ? { '@id': ids(site).release(d.song) } : undefined,
+    url: d.song ? `${site}${path('music', lang)}${d.song}/` : `${site}${path('videos', lang)}`,
   });
 };
 

@@ -47,7 +47,8 @@
     "clean": "node scripts/tools/clean.mjs",
     "hive:sim": "node scripts/tools/hive-sim.mjs",
     "maintain": "node scripts/tools/maintain.mjs",
-    "claude:routed": "command -v ccr >/dev/null && ccr code || echo \"claude-code-router not installed: see tools/claude-stack/install.sh and .claude/router/config.example.json\""
+    "claude:routed": "command -v ccr >/dev/null && ccr code || echo \"claude-code-router not installed: see tools/claude-stack/install.sh and .claude/router/config.example.json\"",
+    "check:shield": "node scripts/checks/shield.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",

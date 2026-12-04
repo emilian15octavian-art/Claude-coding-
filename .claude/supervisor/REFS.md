@@ -37,7 +37,19 @@
 - "This Sleep Token Situation is Embarrassing.." by bogdanhxc (UCM0B2tvEttmL-gFP1_sgvSA), 939 s, uploaded 2026-10-20, 114,441 views, 1,542 likes, 176 auto-caption tracks, no chapters.
 - Description: metal/rock gossip about Sleep Token objecting to unaffiliated projects using its name for promotion; names the "Arcus Pantheon" project. Takeaway: never use another band's name in our hooks/tags; matches "no fake engagement" rule.
 
-## 6. 10/10 hive hunter round (4 Dec 2026; watch list = worker/hunter.js REFS, findings go to the Claude desk)
+## 6. Content factory repos (CF-1..3, 4 Dec 2026; scratchpad/refs/cf/, read only, patterns only)
+- **beatframe** (MIT): audio → one timing map with labels (beats, drops, lyric lines) every cut locks onto. Took: one manifest of timed labels (data/soundbank-manifest.json).
+- **remotion-ffmpeg-skill** (MIT): a written contract + evals around render steps. Took: deterministic, test-checked outputs (manifest freshness check).
+- **StemSyncVideoEditor** (MIT): cuts by relative stem energy; warns that missing stems skew selection. Took: energy labels per section, missing stems recorded, never guessed.
+- **StemForge** (Apache-2.0): local stem separation pipeline. Took: stems are a band-PC task listed under `missing`, not done in the worker.
+- **stemdeck** (AGPL-3.0): desktop stem player. Read only; nothing taken beyond "stems are files you must have first".
+- **trypost** (AGPL-3.0, reused clone in refs/): per-channel queues at set posting times. Ideas only: one slot table, many accounts.
+- **postiz-app** (AGPL-3.0, reused clone in refs/): `postingTimes` stored per integration. Ideas only: wave slots × connected accounts (worker/waves.js).
+- **wondelai/skills** (MIT): `contagious` STEPPS (practical value, emotion, triggers). Took: the education/save pillar of worker/grader.js.
+- **coreyhaines31/marketingskills** (MIT): copywriting (specific over vague, one CTA), ai-seo (extractable, searchable words). Took: CIA + SEO pillar rules.
+- **social-media-skills/skills** (MIT): hook-writer (open a gap, pay it off, hook from the content), scheduling (always pin the timezone). Took: triple-hook rules, Intl timezones.
+
+## 7. 10/10 hive hunter round (4 Dec 2026; watch list = worker/hunter.js REFS, findings go to the Claude desk)
 - Licences re-checked: OpenPost MIT, beat-synced-edit MIT, FIZX MIT, lyricreel code MIT + assets CC BY-NC 4.0 (never reuse), trypost AGPL-3.0, postiz-app AGPL-3.0 (both read only); **mixpost** (inovector/mixpost) MIT per its Packagist metadata (v2.6.0; GitHub API refused here, not cloned).
 - New patterns: trypost reusable "signatures" (hashtag + CTA blocks), one-click approve/reject, events on publish/fail; OpenPost "publish once, exactly once" + retry only failed channels with the platform's reason; mixpost one composer with per-account versions; viryl "pick the 30 s to push, one changed layer = one variant", first song free.
 - arcuspantheon.com robots.txt + llms.txt + an on-page note ask AI agents to stay out and not solve its puzzles: respected; the hunter bot never visits it. Only its public head/humans.txt structure was noted (humans.txt as a fan easter egg; ours must be original).
@@ -47,3 +59,9 @@
 1. Re-run the section probes (Playwright 390x844 and 1440x900, deviceScaleFactor 1; curl `/version.json`; shallow `git clone --depth 1`; `.claude/tools/inspect-media.sh <url>`).
 2. Re-check licences first (AGPL = read only; CC BY-NC assets = never reuse); update only changed facts and the date in line 1.
 3. Keep under 80 lines; log new tool lessons in `.claude/supervisor/DECISIONS.md`.
+
+## 6. Holy Ghost shield references (4 Dec 2026, read-only shallow clones in the scratchpad; patterns only, no code copied)
+- **disler/claude-code-hooks-mastery**: hook layout (stdin JSON, exit 2 = block with stderr), destructive-command and env-file detection ideas. Licence: no LICENSE file in the clone, so treated as all rights reserved: ideas only.
+- **trailofbits/claude-code-config**: defensive hook and settings conventions (block risky shell patterns, keep hooks small). Licence: no LICENSE file in the clone, so treated as all rights reserved: ideas only.
+- **obra/superpowers** (MIT, Copyright 2025 Jesse Vincent): hook/skill structure, verification-before-completion habit. MIT notice kept here; no code copied.
+- Hooks contract: https://code.claude.com/docs/en/hooks (events PostToolUse, TeammateIdle, PostCompact; exit 2 blocks or feeds stderr back; plain stdout is added as context only on SessionStart, UserPromptSubmit and similar).
