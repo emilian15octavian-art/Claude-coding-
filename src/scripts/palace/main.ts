@@ -7,8 +7,9 @@ import { createSound } from './sound';
 import { createMaze } from './maze';
 
 export const start = () => {
-  const root = document.querySelector<HTMLElement>('[data-palace]');
-  if (!root) return;
+  const palaceEl = document.querySelector<HTMLElement>('[data-palace]');
+  if (!palaceEl) return;
+  const root: HTMLElement = palaceEl; // typed non-null, so hoisted function declarations below see it too
   const S = JSON.parse(root.dataset.s || '{}') as Record<string, string>;
   const F = JSON.parse(root.dataset.f || '{}') as Record<string, string | number>;
   const world = JSON.parse(root.dataset.world || '{}') as { tracks: DeckTrack[]; cipher: { answer: string; song: string; start: string; title: string } };
