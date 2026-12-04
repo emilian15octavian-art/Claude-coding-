@@ -25,6 +25,14 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **CF-2** Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
   - [ ] **CF-3** Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
   - [ ] **CF-4** Admin War Room (pace bar, Fill next 24 h, grade cards Before → After) — verify: `npm run check:admin && npm run test:supervisor`
+- [~] **TT** 10/10 hive — plan `docs/plans/ten-out-of-ten-hive.md` (band request 4 Dec)
+  - [ ] **TT-1** Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
+  - [ ] **TT-2** Senses See/Hear/Feel from real data only (`worker/senses.js`) — verify: `npm run check:worker`
+  - [ ] **TT-3** Signature logo config + admin compositor + Courier pre-publish gate — verify: `npm run check:worker && npm run check:admin`
+  - [ ] **TT-4** Hunters (public refs → desk/tasks) + `/feed.xml` + organic metadata — verify: `npm run check:worker && npm run check:links`
+  - [ ] **TT-5** Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
+  - [ ] **TT-6** Admin "Hive Command" + "War Room" (with CF-4) — verify: `npm run check:admin && npm run test:supervisor`
+  - [ ] **TT-7** Daily overhaul scheduled session (fixes top findings on the branch, never deploys alone)
 - [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
 
 ## P1 — admin hive
