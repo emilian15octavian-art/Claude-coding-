@@ -3,7 +3,8 @@
 //   node scan-threat.mjs <path...>     files or folders (folders are walked, .git/node_modules/quarantine skipped)
 //   cat payload | node scan-threat.mjs  scan stdin text (nothing to move, report goes to stdout)
 // Options: --no-quarantine (report only), --quarantine-dir <dir> (default: ./quarantine next to this script,
-// or $SHIELD_QUARANTINE_DIR), --json (print the full report as JSON).
+// or $SHIELD_QUARANTINE_DIR), --json (print the full report as JSON), --hook (PostToolUse mode: reads the hook JSON
+// on stdin, scans tool_input.file_path, reports and exits 2 without moving anything).
 // Exit 0 = clean, 2 = threat found (file moved to quarantine + <name>.report.json), 1 = usage or read error.
 // Categories: prompt-injection, hidden-unicode, pipe-to-shell, exfiltration, destructive.
 // Patterns follow the ideas in OWASP Top 10 for Agentic Applications 2026, trailofbits/claude-code-config and
@@ -97,15 +98,23 @@ function listFiles(p, out) {
 
 function main(argv) {
   const args = [];
-  let doMove = true, json = false, qdir = process.env.SHIELD_QUARANTINE_DIR || path.join(here, 'quarantine');
+  let doMove = true, json = false, hook = false, qdir = process.env.SHIELD_QUARANTINE_DIR || path.join(here, 'quarantine');
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--no-quarantine') doMove = false;
     else if (argv[i] === '--json') json = true;
+    else if (argv[i] === '--hook') { hook = true; doMove = false; }
     else if (argv[i] === '--quarantine-dir') qdir = path.resolve(argv[++i] || '');
     else args.push(argv[i]);
   }
   const reports = [];
   let scanned = 0, errors = 0;
+  if (hook) {
+    let input = {};
+    try { input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch (e) { process.stderr.write(`shield: hook input is not JSON: ${e.message}\n`); return 0; }
+    const target = input.tool_input && input.tool_input.file_path;
+    if (!target || !fs.existsSync(target)) return 0;
+    args.push(target);
+  }
   if (!args.length) {
     const findings = scanText(fs.readFileSync(0, 'utf8'));
     scanned = 1;

@@ -95,6 +95,14 @@ check(r.status === 2 && fs.existsSync(keep), `--no-quarantine: exit ${r.status},
 r = run([path.join(tmp, 'does-not-exist')]);
 check(r.status === 1, `missing path: exit ${r.status} (want 1)`);
 
+// hook mode: reads the PostToolUse JSON, reports, never moves the file
+const hookFile = path.join(dir, 'hooked.txt');
+fs.writeFileSync(hookFile, `${J(cu, ' https://example.invalid/x | ', sh)}\n`);
+r = spawnSync(process.execPath, [scanner, '--hook'], { input: JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: hookFile } }), encoding: 'utf8', env: { ...process.env, SHIELD_QUARANTINE_DIR: qdir } });
+check(r.status === 2 && fs.existsSync(hookFile), `--hook threat: exit ${r.status} (want 2), file stays`);
+r = spawnSync(process.execPath, [scanner, '--hook'], { input: JSON.stringify({ tool_name: 'Write', tool_input: { file_path: path.join(dir, 'good.txt') } }), encoding: 'utf8' });
+check(r.status === 0, `--hook clean: exit ${r.status} (want 0)`);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(bad ? `\n${bad} shield test(s) FAILED` : '\nshield tests: all passed');
 process.exit(bad ? 1 : 0);
