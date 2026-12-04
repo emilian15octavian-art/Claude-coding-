@@ -23,6 +23,7 @@ check "lint silencing" 'eslint-disable'
 run() { say "▶ $*"; if ! "$@" > /tmp/integrity-last.log 2>&1; then say "❌ $* failed (tail):"; tail -15 /tmp/integrity-last.log; fail=1; else say "✅ $*"; fi; }
 changed_all=$( { git diff --name-only "$BASE"; git diff --name-only --cached; git ls-files --others --exclude-standard; } | sort -u)
 if printf '%s\n' "$changed_all" | grep -qE '^(src|public|scripts|worker|astro\.config|package\.json)'; then run npm run build; fi
+if printf '%s\n' "$changed_all" | grep -qE '^src/.*\.(ts|astro)$'; then run npx astro check; fi  # the full check type-checks; catch it here too
 run npm run check:lint
 printf '%s\n' "$changed_all" | grep -q '^worker/' && { run npm run check:worker; run npm run check:rules; }
 printf '%s\n' "$changed_all" | grep -q '^public/admin/' && run npm run check:admin
