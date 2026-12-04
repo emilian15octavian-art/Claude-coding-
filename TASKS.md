@@ -5,6 +5,7 @@ Rules: read this first every session; one task at a time; `bash .claude/tools/in
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
 ## P0 — posting that works every day
+- [x] **T04d** Release 95b2288 live 4 Dec (band approved): Palace front door + QoL, Killer Maze video
 - [x] **T04c** Release 85a3bfa live 3 Dec (band approved via question box): A-UX1 admin form checks, busy buttons, Clear cache — merge watcher 27/27, live audit 0 problems
 - [x] **T04b** Release a625b2d live 3 Dec (band approved via question box): D1/D3/D4, Palace, M-1 — merge watcher 27/27 files OK, live audit 0 problems
 - [x] **T04** Deploy branch to main — a93bca0 pushed 2 Dec (band approved via question box; chat/rule approval is refused by the safety classifier, so ask with the question box for each release)
@@ -40,6 +41,11 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **HG-4** Admin Holy Ghost panel (with TT-6)
   - [ ] **HG-5** Git-host mesh without CI: drift watch (GitLab/Codeberg/live), signed push webhooks → worker, breakers, D1→KV→memory — `worker/mesh.js` — verify: `npm run check:worker && npm run check:rules`
   - [!] **B2** GitHub Actions mesh — declined: `check:rules` forbids code-host automation (account suspended Nov 2026); equivalent = cron hive + TT-7 sessions
+- [~] **DET** Deterministic-first core — plan `docs/plans/deterministic-core.md` (band request 4 Dec)
+  - [ ] **DET-1** `scripts/deterministic/` scan/lint/probe/run (zero LLM, JSON, < 1 s), incidents for self-healing — verify: `node scripts/deterministic/test.mjs`
+  - [ ] **DET-2** `.agent-core/` portable brain + root `AGENTS.md` + `KNOWLEDGE.json` (sourced facts) — verify: `npm run det:lint`
+  - [ ] **DET-3** `scripts/model-router.mjs` free-first failover + JSON-schema validation — verify: router tests (mocked 429/invalid/all-down)
+  - [ ] **DET-4** Triple-thinking gate (skeptic verdict file + integrity + det) — verify: flawed change blocked in test
 - [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
 
 ## P1 — admin hive
@@ -63,7 +69,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **PALACE-05** (ae611bc; HUD, deck and i18n in 360966a) HUD + persistent audio deck + home Explore entry + `palace.*` keys in 14 locales — verify: `npm run check:i18n && npm run check:a11y`
   - [x] **PALACE-06** (a22d258) `scripts/checks/palace.mjs` real-browser playthrough 390×844 + 1440×900, wired into `npm run check` — verify: `npm run check:palace`
 - [x] **PAL-R** Palace Omega fixes: edited-save zone fallback, locked doors announced, broken/edited-save test
-- [~] **PAL-E** Palace front door + QoL — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
+- [x] **PAL-E** Palace front door + QoL (live 95b2288, 4 Dec) — plan `docs/plans/palace-entry-qol.md` (band request 3 Dec)
   - [x] **PAL-E1** Home → Palace on a session's first home visit (never for app/bots/deep links/`?home`), "Enter the website" always visible, remembered choice, continue card — verify: `npm run check:palace && npm run check:dom` — e243389
   - [x] **PAL-Q1** Liminal: Web Audio room tone, flicker/dust/hour light (reduced motion = still), empty-tap lines, return line — f6d88db
   - [x] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick — 11536fa
