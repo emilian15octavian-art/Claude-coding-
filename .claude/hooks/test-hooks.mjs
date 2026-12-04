@@ -81,4 +81,58 @@ const cool = [
   [fail('Request was rate-limited'), true, 'request was rate-limited'],
 ];
 for (const [inp, want, name] of cool) { const r = run('cooldown', inp); const got = /Cooldown/.test(r.stdout); const ok = got === want; bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} cooldown ${name}: ${got ? 'cooldown' : 'none'}`); }
+
+// ---- HG-3: anti-sabotage, teammate-idle, post-compact (samples are assembled from fragments, never stored whole) ----
+const J = (...p) => p.join('');
+const PR = '/tmp/hooktest-root';
+fs.mkdirSync(`${PR}/src`, { recursive: true });
+fs.mkdirSync(`${PR}/.claude/supervisor`, { recursive: true });
+const todo = J('TO', 'DO'), anyT = J('as an', 'y'), ign = J('@ts-ig', 'nore'), skipT = J('it.sk', 'ip("x", () => {})'), onlyT = J('describe.on', 'ly("x", () => {})'), lintOff = J('// eslint', '-disable-next-line no-undef');
+fs.writeFileSync(`${PR}/src/a.js`, `const a = 1;\nconst b = 2;\nconst c = 3; // ${todo} added line\nconst d = 4;\n`);
+const edit = (file, oldS, newS) => ({ hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: file, old_string: oldS, new_string: newS } });
+const write = (file, content) => ({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: file, content } });
+const sab = [
+  [edit(`${PR}/src/a.js`, 'const b = 2;', `const b = 2;\nconst c = 3; // ${todo} added line`), 2, 'src/a.js:3', 'added placeholder marker reports file:line'],
+  [edit(`${PR}/src/a.js`, `const c = 3; // ${todo} added line`, `const c = 3; // ${todo} added line\nconst d = 4;`), 0, '', 'a pre-existing marker is not judged'],
+  [write(`${PR}/src/b.ts`, `const x = y ${anyT};\n`), 2, 'src/b.ts:1', 'as-any cast'],
+  [write(`${PR}/src/b.ts`, `// ${ign}\nconst x = 1;\n`), 2, 'src/b.ts:1', 'type-check silencing'],
+  [write(`${PR}/src/b.test.js`, `${skipT}\n`), 2, 'b.test.js:1', 'skipped test'],
+  [write(`${PR}/src/b.test.js`, `ok();\n${onlyT}\n`), 2, 'b.test.js:2', 'focused test on line 2'],
+  [write(`${PR}/src/b.js`, `try { run(); } ${J('catch (e) ', '{}')}\n`), 2, 'src/b.js:1', 'empty catch on one line'],
+  [write(`${PR}/src/b.js`, `try {\n  run();\n} catch (e) {\n}\n`), 2, 'src/b.js:3', 'empty catch across lines'],
+  [write(`${PR}/src/b.js`, `${lintOff}\nfoo();\n`), 2, 'src/b.js:1', 'lint silencing'],
+  [write(`${PR}/src/b.js`, `try { run(); } catch (e) { report(e); }\nconst anything = 1;\nconst todos = [];\n`), 0, '', 'clean code, look-alike words pass'],
+  [write(`${PR}/NOTES.md`, `${todo}: plan this\n`), 0, '', 'docs are exempt'],
+  [write(`${PR}/.claude/hooks/anti-sabotage.mjs`, `${todo}\n`), 0, '', 'checker file allowlisted'],
+  [write(`${PR}/tests/fixtures/sample.js`, `${todo}\n`), 0, '', 'test fixture allowlisted'],
+  [{ hook_event_name: 'PostToolUse', tool_name: 'MultiEdit', tool_input: { file_path: `${PR}/src/a.js`, edits: [{ old_string: 'const a = 1;', new_string: `const a = 1; ${todo}` }] } }, 2, 'src/a.js', 'MultiEdit is checked'],
+  [{ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command: 'ls' } }, 0, '', 'no file path: ignored'],
+];
+for (const [inp, want, needle, name] of sab) {
+  const r = run('anti-sabotage', inp);
+  const ok = r.status === want && (!needle || r.stderr.includes(needle));
+  bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} anti-sabotage ${name}: exit ${r.status} (want ${want})${ok ? '' : ` stderr=${r.stderr.slice(0, 160)}`}`);
+}
+
+fs.writeFileSync(`${PR}/TASKS.md`, '# Tasks\n- [x] **A1** done thing\n- [~] **B2** half done\n  - [ ] **B2a** first open sub-task\n- [ ] **C3** later task\n- [!] **D4** blocked thing\n');
+fs.writeFileSync(`${PR}/.claude/supervisor/STATE.md`, '# STATE\n- Objective: ship the shield\n<!-- AUTO-SNAPSHOT -->\n- at: now\n');
+let r = run('teammate-idle', { hook_event_name: 'TeammateIdle', teammate_name: 'builder' });
+let ok = r.status === 0 && /B2a/.test(r.stdout) && !/C3/.test(r.stdout); bad += !ok;
+console.log(`${ok ? 'ok ' : 'BAD'} teammate-idle prints the first unchecked item: exit ${r.status}`);
+r = spawnSync('node', [`${root}/.claude/hooks/teammate-idle.mjs`], { input: '{}', env: { ...process.env, CLAUDE_PROJECT_DIR: PR, TEAMMATE_IDLE_NUDGE: '1' }, encoding: 'utf8' });
+ok = r.status === 2 && /B2a/.test(r.stderr); bad += !ok;
+console.log(`${ok ? 'ok ' : 'BAD'} teammate-idle nudge mode exits 2 with the item on stderr: exit ${r.status}`);
+fs.writeFileSync(`${PR}/TASKS.md`, '- [x] **A1** all done\n');
+r = run('teammate-idle', {});
+ok = r.status === 0 && /no unchecked/.test(r.stdout); bad += !ok;
+console.log(`${ok ? 'ok ' : 'BAD'} teammate-idle with nothing open: exit ${r.status}`);
+fs.writeFileSync(`${PR}/TASKS.md`, '# Tasks\n- [x] **A1** done thing\n- [~] **B2** half done\n  - [ ] **B2a** nested sub-task\n- [ ] **C3** later task\n- [!] **D4** blocked thing\n');
+r = run('post-compact', { hook_event_name: 'PostCompact', trigger: 'auto', compact_summary: 'x' });
+ok = r.status === 0 && /AUTO-SNAPSHOT/.test(r.stdout) && /B2\*\* half done/.test(r.stdout) && /C3/.test(r.stdout) && /D4/.test(r.stdout) && !/A1/.test(r.stdout) && !/B2a/.test(r.stdout); bad += !ok;
+console.log(`${ok ? 'ok ' : 'BAD'} post-compact re-injects snapshot + open top-level tasks: exit ${r.status}`);
+fs.rmSync(`${PR}/.claude/supervisor`, { recursive: true, force: true });
+fs.rmSync(`${PR}/TASKS.md`);
+r = run('post-compact', {});
+ok = r.status === 0; bad += !ok;
+console.log(`${ok ? 'ok ' : 'BAD'} post-compact without STATE/TASKS still exits 0: exit ${r.status}`);
 process.exit(bad ? 1 : 0);

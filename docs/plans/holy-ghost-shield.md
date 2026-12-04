@@ -41,3 +41,41 @@ Band request (4 Dec, "Dream Agent ecosystem"). Audit of what already exists, wha
   desk ever accepts calls without the admin key.
 - **X** stays out (no free cross-posting). **`/admitere`** does not exist in this codebase.
 - Skool MCP (`louiewoof2026/skool-mcp`): only after a security audit row; it needs the band's Skool login.
+
+## HG-3 settings snippet
+Scripts are built and tested (`node .claude/hooks/test-hooks.mjs`); `.claude/settings.json` was NOT edited. Add these entries
+(merge into the existing `hooks` object: `PostToolUse` already has a `Write|Edit` entry, add this one next to it; `SessionStart`
+already has entries, add the third one; `TeammateIdle` is a new key). `post-compact.mjs` goes under `SessionStart` with matcher
+`compact` because the hooks reference adds plain stdout as context only on SessionStart-type events (a `PostCompact` hook only
+shows output to the user). `TEAMMATE_IDLE_NUDGE=1` makes the idle hook exit 2 so the teammate keeps working; default is a
+pointer only (anti-burn).
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/anti-sabotage.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "TeammateIdle": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/teammate-idle.mjs\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-compact.mjs\"", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}
+```
