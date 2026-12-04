@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     ...(releases.length ? ['## Songs', ...releases.map((r) => `- [${r.data.title}](${base}${path('music', 'en')}${r.id}/) (${r.data.type}, ${r.data.date})${r.data.hook ? `: ${r.data.hook.en}` : ''}${r.data.links.soundcloud ? ` Listen: ${r.data.links.soundcloud}` : ''}`), ''] : []),
     ...(shows.upcoming.length ? ['## Upcoming shows', ...shows.upcoming.map((s) => `- ${s.data.start.slice(0, 10)}: ${s.data.venue.name}, ${s.data.venue.city}`), ''] : []),
+    '## Feeds', `- RSS (new releases, videos, shows): ${base}/rss.xml (also ${base}/feed.xml)`, '',
     ...(profiles.length ? ['## Official profiles', ...profiles.map(([k, v]) => `- ${k}: ${v}`), ''] : []),
   ];
   return new Response(lines.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

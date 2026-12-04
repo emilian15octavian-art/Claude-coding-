@@ -37,6 +37,12 @@
 - "This Sleep Token Situation is Embarrassing.." by bogdanhxc (UCM0B2tvEttmL-gFP1_sgvSA), 939 s, uploaded 2026-10-20, 114,441 views, 1,542 likes, 176 auto-caption tracks, no chapters.
 - Description: metal/rock gossip about Sleep Token objecting to unaffiliated projects using its name for promotion; names the "Arcus Pantheon" project. Takeaway: never use another band's name in our hooks/tags; matches "no fake engagement" rule.
 
+## 6. 10/10 hive hunter round (4 Dec 2026; watch list = worker/hunter.js REFS, findings go to the Claude desk)
+- Licences re-checked: OpenPost MIT, beat-synced-edit MIT, FIZX MIT, lyricreel code MIT + assets CC BY-NC 4.0 (never reuse), trypost AGPL-3.0, postiz-app AGPL-3.0 (both read only); **mixpost** (inovector/mixpost) MIT per its Packagist metadata (v2.6.0; GitHub API refused here, not cloned).
+- New patterns: trypost reusable "signatures" (hashtag + CTA blocks), one-click approve/reject, events on publish/fail; OpenPost "publish once, exactly once" + retry only failed channels with the platform's reason; mixpost one composer with per-account versions; viryl "pick the 30 s to push, one changed layer = one variant", first song free.
+- arcuspantheon.com robots.txt + llms.txt + an on-page note ask AI agents to stay out and not solve its puzzles: respected; the hunter bot never visits it. Only its public head/humans.txt structure was noted (humans.txt as a fan easter egg; ours must be original).
+- Organic reach shipped: `/feed.xml` (alias of `/rss.xml`), feed line in `llms.txt`. Adopt nothing verbatim: no code, names, art or UI.
+
 ## Refresh this digest
 1. Re-run the section probes (Playwright 390x844 and 1440x900, deviceScaleFactor 1; curl `/version.json`; shallow `git clone --depth 1`; `.claude/tools/inspect-media.sh <url>`).
 2. Re-check licences first (AGPL = read only; CC BY-NC assets = never reuse); update only changed facts and the date in line 1.

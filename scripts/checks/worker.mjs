@@ -59,7 +59,8 @@ globalThis.fetch = async (u, o = {}) => {
   return Response.json({});
 };
 // VIRAL_EXAM off for the posting-mechanics tests (bare test posts); the exam has its own tests with it on
-const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off' });
+// BRAND_GATE off likewise (bare test media carry no signature logo); the signature gate has its own tests with it on
+const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off', BRAND_GATE: 'off' });
 const ip = (n) => ({ 'CF-Connecting-IP': `10.0.0.${n}` });
 const req = (url, method = 'GET', body, headers = {}) => new Request(`https://claude-coding.bleedingdebts316.workers.dev${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
 const admin = { Authorization: 'Bearer secret-key-123' };
@@ -1789,6 +1790,147 @@ await t('socials phase A', async () => {
     ok(calls.filter((c) => c.body && /METRICOOL_MCP_GET_SCHEDULED_POSTS/.test(c.body)).length === 1 && (await e8.WALL.get('studio', 'json'))[0].results.tiktok.ok === false, 'Final Metricool results are read again, or a failure is re-sent');
   } finally { globalThis.fetch = realFetch; }
 });
+
+// ---------- 🔟 10/10 hive: scorecard, senses, signature logo, hunter, merch (docs/plans/ten-out-of-ten-hive.md) ----------
+const assetsWith = (files) => ({ fetch: async (rq) => { const p = new URL(rq.url).pathname; return p in files ? (files[p] == null ? new Response('', { status: 404 }) : new Response(files[p], { headers: { 'Content-Type': 'application/json' } })) : ASSETS.fetch(rq); } });
+const view = (side, p, vp, o = {}) => ({ side, path: p, viewport: vp, overflow: { px: 0, offenders: [] }, targets: 20, smallTargets: [], overlaps: [], cls: 0, images: { total: 2, broken: [] }, pageErrors: [], states: { api: false }, ...o });
+await t('10/10 scorecard', async () => {
+  const tt = await import(path.join(root, 'worker/tenten.js'));
+  const clean = tt.scoreAudit({ pages: [view('site', '/', 'phone'), view('site', '/', 'desktop'), view('admin', '/admin/', 'phone')] });
+  ok(clean.scores.site.layout.score === 100 && clean.scores.site.touch.ten === 10 && clean.findings.length === 0, `A clean audit does not score 10/10 (${JSON.stringify(clean.scores.site)})`);
+  ok(clean.scores.site.states.score === null && clean.scores.site.states.note === 'insufficient data', 'An area with no measurement gets a made-up score instead of "insufficient data"');
+  const bad = tt.scoreAudit({ pages: [view('site', '/en/', 'phone', { overflow: { px: 37, offenders: ['div.hero'] }, smallTargets: Array.from({ length: 6 }, () => ({ sel: 'a.chip', w: 30, h: 30 })), cls: 0.3, images: { total: 3, broken: ['/x.jpg'] }, states: { api: true, loading: false, error: true, empty: true } })] });
+  const areas = bad.findings.map((f) => f.area).sort().join(',');
+  ok(areas === 'layout,stability,states,touch' && bad.findings.every((f) => f.fix && f.examples.length), `Areas under 90 are not all findings with a fix and examples (${areas})`);
+  ok(bad.findings.find((f) => f.area === 'layout').examples.some((x) => /37px overflow \(div\.hero\)/.test(x)), 'A finding does not name the overflowing element');
+  const e = env();
+  let res = await F(e, '/api/fans/admin/tenten', 'GET', undefined, {});
+  ok(res.status === 401, 'The scorecard is readable without the admin key');
+  res = await (await F(e, '/api/fans/admin/tenten', 'GET', undefined, admin)).json();
+  ok(res.state === 'no data yet' && res.latest === null && res.log.length === 0, `No audit stored still shows a score (${JSON.stringify(res).slice(0, 120)})`);
+  ok((await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { pages: [{ side: 'moon', path: '/' }] } }), admin)).status === 400, 'A malformed audit is stored');
+  res = await (await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { at: '2026-12-04T00:00:00Z', commit: 'aaa1111', pages: [view('site', '/en/', 'phone', { overflow: { px: 37, offenders: ['div.hero'] } }), view('admin', '/admin/', 'phone')] } }), admin)).json();
+  ok(res.ok && res.filed === 1 && res.logEntry.before === null, `Storing an audit does not file the finding (${JSON.stringify(res).slice(0, 160)})`);
+  const { deskList } = await import(path.join(root, 'worker/desk.js'));
+  ok((await deskList(e)).some((j) => j.id === 'tenten-site-layout' && j.by === 'tenten' && /div\.hero/.test(j.text)), 'The 10/10 finding is not on the Claude desk');
+  await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { commit: 'bbb2222', pages: [view('site', '/en/', 'phone'), view('admin', '/admin/', 'phone')] } }), admin);
+  res = await (await F(e, '/api/fans/admin/tenten', 'GET', undefined, admin)).json();
+  ok(res.log.length === 2 && res.log[0].commit === 'bbb2222' && res.log[0].beforeCommit === 'aaa1111' && res.log[0].delta['site.layout'] === 30 && res.latest.scores.site.layout.score === 100, `The Before → After log is wrong (${JSON.stringify(res.log[0])})`);
+  ok((await deskList(e)).filter((j) => j.id === 'tenten-site-layout').length === 1, 'The same finding is filed twice while still open');
+});
+await t('senses (real data only)', async () => {
+  const { senses, moodOf, themeMoods } = await import(path.join(root, 'worker/senses.js'));
+  const e = env();
+  const s0 = await senses(e);
+  const leaves = [s0.see.layout, s0.see.media, s0.hear.tracks, s0.hear.comments, s0.hear.mentions, s0.feel.siteCheck, s0.feel.delivery, s0.feel.reactions, s0.feel.survey, s0.feel.mood];
+  ok(leaves.every((l) => l.state === 'no data yet' && l.why), `An empty hive shows sense values instead of "no data yet" (${JSON.stringify(leaves.filter((l) => l.state !== 'no data yet'))})`);
+  ok(moodOf(['great song', 'love it']).state === 'insufficient data', 'A mood is computed from fewer than 3 texts');
+  ok(moodOf(['love this, God bless', 'amazing faith song 🔥', 'thank you, powerful']).mood === 'warm', 'Warm fan text does not read as warm');
+  ok(themeMoods(['so tired after work', 'love the faith']).romania.state === 'insufficient data', 'A theme with no texts gets a mood');
+  await e.WALL.put('studio', JSON.stringify([{ id: 's1', text: 'x', platforms: ['instagram'], when: new Date().toISOString(), status: 'published', results: { instagram: { ok: true, tries: 2 } }, metrics: { comments: 4, reach: 50 } }]));
+  await e.WALL.put('index', JSON.stringify(['p1']));
+  await e.WALL.put('post:p1', JSON.stringify({ id: 'p1', title: 'Killer Maze', text: 'out now', reactions: { '🔥': 2 }, comments: [{ text: 'love this, God bless' }, { text: 'amazing faith song' }, { text: 'faith and fire, thank you' }] }));
+  const s1 = await senses(e);
+  ok(s1.hear.comments.state === 'ok' && s1.hear.comments.comments === 4 && s1.feel.delivery.retried === 1 && s1.feel.reactions.total === 2, `Real signals are not reported (${JSON.stringify({ c: s1.hear.comments, d: s1.feel.delivery, r: s1.feel.reactions })})`);
+  ok(s1.feel.mood.themes.faith.state === 'ok' && s1.feel.mood.themes.faith.mood === 'warm' && s1.feel.mood.themes.romania.state === 'insufficient data', `Theme moods do not follow the real comments (${JSON.stringify(s1.feel.mood.themes)})`);
+  ok(s1.hear.mentions.state === 'no data yet', 'Mentions show data without the comments permission');
+  ok((await (await F(e, '/api/fans/admin/senses', 'GET', undefined, admin)).json()).hear.comments.comments === 4 && (await F(e, '/api/fans/admin/senses', 'GET', undefined, {})).status === 401, 'The senses endpoint is missing or open without the admin key');
+});
+await t('signature logo gate', async () => {
+  const brand = await import(path.join(root, 'worker/brand.js'));
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, 'src/content/settings/brand-signature.json'), 'utf8'));
+  const hash = await brand.sigHash(cfg);
+  ok(/^[0-9a-f]{16}$/.test(hash) && hash === await brand.sigHash({ ...cfg, _note: 'changed', hash: 'x' }), 'The signature hash is not stable (notes and the hash field must not change it)');
+  ok(hash !== await brand.sigHash({ ...cfg, sizePct: cfg.sizePct + 1 }), 'Changing the logo size does not change the signature hash');
+  ok(fs.existsSync(path.join(root, 'public', cfg.mark)) && fs.readFileSync(path.join(root, 'public', cfg.mark), 'utf8').includes(`id="${cfg.symbol}"`), 'The signature mark is not the band logo file in public/');
+  // the admin compositor computes the same hash in the browser
+  const vm = await import('node:vm');
+  const win = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/admin/brand.js'), 'utf8'), { window: win, crypto: globalThis.crypto, TextEncoder, Uint8Array });
+  ok(await win.BrandSig.sigHash(cfg) === hash, 'The admin compositor and the Courier disagree on the signature hash');
+  ok(!/\.style\b|style=|innerHTML/.test(fs.readFileSync(path.join(root, 'public/admin/brand.js'), 'utf8')), 'The compositor builds inline styles or HTML strings (CSP hash-safe means canvas only)');
+  const builtSig = path.join(dist, 'brand-signature.json');
+  if (fs.existsSync(builtSig)) ok(JSON.parse(fs.readFileSync(builtSig, 'utf8')).hash === hash, 'The built /brand-signature.json carries a different hash than the worker computes');
+  const served = JSON.stringify({ ...cfg, hash });
+  const e = env(); delete e.BRAND_GATE; e.ASSETS = assetsWith({ '/brand-signature.json': served });
+  e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  brand.resetSignatureCache();
+  const due = new Date(Date.now() - 6e4).toISOString();
+  const img = { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' };
+  await e.WALL.put('studio', JSON.stringify([
+    { id: 'u1', text: 'Unsigned photo', media: img, platforms: ['bluesky'], when: due, status: 'queued', results: {}, approved: true },
+    { id: 's1', text: 'Signed photo', media: img, brand: { sig: hash }, platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+    { id: 'o1', text: 'Old signature', media: img, brand: { sig: '0000000000000000' }, platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+    { id: 't1', text: 'Text only', platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+  ]));
+  await (await import(path.join(root, 'worker/meta.js'))).courier(e);
+  const [u1, s1, o1, t1] = await e.WALL.get('studio', 'json');
+  ok(u1.status === 'held' && u1.held?.brand && /no signature logo/.test(u1.held.issues[0]), `Unsigned (even band-approved) media is not held by the signature gate (${u1.status} ${JSON.stringify(u1.held)})`);
+  ok(o1.status === 'held' && /older config/.test(o1.held.issues[0]), 'Media signed with an older config is not held');
+  ok(!s1.held?.brand && !t1.held?.brand, `Signed media or a text-only post is held by the signature gate (${JSON.stringify([s1.held, t1.held])})`);
+  const { deskList } = await import(path.join(root, 'worker/desk.js'));
+  ok((await deskList(e)).filter((j) => /^brand-(u1|o1)$/.test(j.id) && j.by === 'courier' && /Reason:/.test(j.text)).length === 2, 'A held post has no desk alert with its reason');
+  // the admin applies the logo: stamp with the right hash → back in the queue; a wrong hash is refused
+  ok((await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: 'ffffffffffffffff' }), admin)).status === 400, 'A wrong signature hash is accepted');
+  const st = await (await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: hash, media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/abc123', type: 'image' } }), admin)).json();
+  ok(st.ok && st.item.status === 'queued' && st.item.brand.sig === hash && /studio-media\/abc123/.test(st.item.media.url), `Stamping a signed item does not put it back in the queue (${JSON.stringify(st).slice(0, 160)})`);
+  const g = await (await F(e, '/api/fans/admin/brand', 'GET', undefined, admin)).json();
+  ok(g.hash === hash && g.unsigned.some((x) => x.id === 'o1') && !g.unsigned.some((x) => x.id === 'u1' || x.id === 't1'), `The brand endpoint does not list unsigned media (${JSON.stringify(g.unsigned)})`);
+  // the Studio composer can send the signature with a new post
+  const add = await (await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { platforms: ['bluesky'], text: 'Signed from the composer', when: new Date(Date.now() + 864e5).toISOString(), media: img, brand: { sig: hash } } }), admin)).json();
+  ok(add.item?.brand?.sig === hash, 'The Studio drops the signature sent by the composer');
+  // unreadable config: media is held, never posted unsigned
+  const e2 = env(); delete e2.BRAND_GATE; e2.ASSETS = assetsWith({ '/brand-signature.json': null });
+  brand.resetSignatureCache();
+  const l2 = [{ id: 'x', text: 'y', media: img, brand: { sig: hash }, platforms: ['bluesky'], when: due, status: 'queued', results: {} }];
+  ok(await brand.brandGate(e2, l2) === 1 && /unreadable/.test(l2[0].held.issues[0]), 'Media goes out when the signature config cannot be read');
+  brand.resetSignatureCache();
+});
+await t('hunter (public references to the desk)', async () => {
+  const h = await import(path.join(root, 'worker/hunter.js'));
+  const row = TEAM.find(([n]) => n === 'hunter');
+  ok(row && row[1] >= 168 && row[2] === h.PER_RUN && row[3] === true, `The hunter bot does not respect the hive rules (${JSON.stringify(row)})`);
+  const e = env(), seen = [], realFetch = globalThis.fetch;
+  let pushed = '2026-11-01T00:00:00Z';
+  globalThis.fetch = async (u, o = {}) => { seen.push({ u: String(u), ua: o.headers?.['User-Agent'] }); return Response.json({ pushed_at: pushed, license: { spdx_id: 'MIT' }, archived: false }); };
+  try {
+    const r1 = await h.hunter(e);
+    ok(r1.ok && seen.length === h.PER_RUN && seen.every((s) => s.u.startsWith('https://api.github.com/repos/') && /BleedingDebts316-site-bot/.test(s.ua || '')), `The hunter makes more requests than its cost, or without the bot User-Agent (${JSON.stringify(seen)})`);
+    ok(!seen.some((s) => /arcuspantheon|viryl/.test(s.u)), 'The hunter visits a site that asked AI agents to stay out');
+    const { deskList } = await import(path.join(root, 'worker/desk.js'));
+    ok((await deskList(e)).filter((j) => j.by === 'hunter').length === h.SEED_PER_RUN, 'Pattern findings are not filed on the desk (or flood it)');
+    for (let k = 0; k < 6; k++) await h.hunter(e); // every reference looked at once more
+    pushed = '2026-12-01T00:00:00Z';
+    seen.length = 0;
+    const r2 = await h.hunter(e);
+    ok(/new activity/.test(r2.summary) && (await deskList(e)).some((j) => /^hunter-.+-2026-12-01$/.test(j.id)), `New activity on a reference is not filed (${r2.summary})`);
+    const g = await (await F(e, '/api/fans/admin/hunter', 'GET', undefined, admin)).json();
+    ok(g.refs.length === h.REFS.length && g.refs.every((x) => x.licence && x.patterns.length) && g.lastRun?.summary, 'The hunter endpoint does not show references with licences');
+  } finally { globalThis.fetch = realFetch; }
+});
+await t('merch forecaster', async () => {
+  const m = await import(path.join(root, 'worker/merch.js'));
+  const hooks = JSON.parse(fs.readFileSync(path.join(root, 'public/tools/clipper/hooks.json'), 'utf8'));
+  const thin = m.forecast({ hooks, studio: [], survey: { total: 1, song: { 'Killer Maze': 1 }, more: {} } });
+  ok(thin.state === 'insufficient data' && thin.why && thin.concepts.length > 0 && thin.concepts.every((c) => c.score === null && c.state === 'insufficient data'), `Thin data gives scores instead of "insufficient data" (${thin.state})`);
+  const line = hooks.cornucopium.lines[0].replace(/[,.]+$/, '');
+  const studio = Array.from({ length: 4 }, (_, i) => ({ id: `c${i}`, text: `${line}\nNew reel #metal`, score: 6 + i, status: 'published' }));
+  const rich = m.forecast({ hooks, studio, survey: { total: 12, song: { cornucopium: 8, 'Killer Maze': 3 }, more: { merch: 5 } }, wall: { posts: [{ id: 'w1', title: 'Killer Maze video', text: '' }], reactions: { w1: { '🔥': 2 } } } });
+  ok(rich.state === 'ok' && rich.concepts[0].song === 'cornucopium' && rich.concepts[0].score === 100, `The ranking does not follow the signals (${JSON.stringify(rich.concepts.slice(0, 2))})`);
+  ok(rich.concepts[0].because.includes('used in 4 post(s)') && rich.concepts[0].because.includes('8 survey vote(s)'), 'A score is shown without the signal behind it');
+  const km = rich.concepts.find((c) => c.song === 'Killer Maze' && c.kind === 'line');
+  ok(km.signals.surveyVotes === 3 && km.signals.wallReactions === 2 && km.score < 100, `Survey votes and wall reactions are not counted per song (${JSON.stringify(km)})`);
+  ok(!/[$€£]\s?\d|\d+\s?(lei|ron|eur|usd)\b|\bsold\b/i.test(JSON.stringify(rich)), 'The forecast invents prices or sales');
+  ok(rich.route.name.includes('free') && rich.checklist.some((c) => c.done === null) && rich.checklist.find((c) => /survey/.test(c.item)).done === true, 'The route or the readiness checklist is missing');
+  const e = env(); e.ASSETS = assetsWith({ '/tools/clipper/hooks.json': JSON.stringify(hooks) });
+  const g = await (await F(e, '/api/fans/admin/merch', 'GET', undefined, admin)).json();
+  ok(g.state === 'insufficient data' && g.concepts.length > 0, `The merch endpoint shows a ranking without data (${g.state})`);
+});
+if (fs.existsSync(path.join(dist, 'rss.xml'))) {
+  await t('/feed.xml alias', async () => {
+    ok(fs.existsSync(path.join(dist, 'feed.xml')) && fs.readFileSync(path.join(dist, 'feed.xml'), 'utf8') === fs.readFileSync(path.join(dist, 'rss.xml'), 'utf8'), '/feed.xml is not the same feed as /rss.xml');
+  });
+}
 
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

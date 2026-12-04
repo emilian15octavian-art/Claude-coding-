@@ -1,0 +1,14 @@
+{
+  "_note": "Signature logo on every post (band request, 4 Dec 2026). One config for the admin compositor (public/admin/brand.js), the PC pipeline (scripts/tools) and the Courier's pre-publish gate (worker/brand.js). Changing any field below changes the hash: media signed with the old hash is held until it is signed again. Served at /brand-signature.json with its hash.",
+  "version": 1,
+  "mark": "/logo.svg",
+  "symbol": "logo",
+  "color": "#ffffff",
+  "corner": "bottom-right",
+  "sizePct": 22,
+  "marginPct": 4,
+  "safeBottomPct": 16,
+  "backing": "shadow",
+  "shadowColor": "rgba(0,0,0,0.6)",
+  "opacity": 0.92
+}
