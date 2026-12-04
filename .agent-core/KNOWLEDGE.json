@@ -1,0 +1,17 @@
+{
+  "_schema": "facts[]: { id, topic, fact, source, verified (YYYY-MM-DD) }. Verified facts only: each needs a source (URL, command or commit).",
+  "facts": [
+    { "id": "claude-headless-trust", "topic": "claude-code", "fact": "claude -p ignores project permissions.allow and hooks in an untrusted folder; --allowedTools on the CLI still works.", "source": "headless tests in this repo, commit 8a12936", "verified": "2026-12-04" },
+    { "id": "claude-max-turns", "topic": "claude-code", "fact": "--max-turns is accepted by claude -p although `claude --help` (2.1.33x) does not list it; --max-budget-usd caps API spend.", "source": "headless test 2026-12-04", "verified": "2026-12-04" },
+    { "id": "claude-plugin-validate", "topic": "claude-code", "fact": "`claude plugin validate .claude/skills` checks SKILL.md frontmatter (Claude Code >= 2.1.233).", "source": "https://academy.claude.com/courses/introduction-to-agent-skills", "verified": "2026-11-26" },
+    { "id": "academy-moved", "topic": "courses", "fact": "Anthropic Academy lives at academy.claude.com (29 courses, 23 badges); lesson pages carry full transcripts in HTML.", "source": "https://academy.claude.com/courses", "verified": "2026-11-26" },
+    { "id": "mcp-sdk-v2-rename", "topic": "mcp", "fact": "MCP Python SDK v2 renamed FastMCP to MCPServer; pin mcp[cli]<2 for FastMCP code.", "source": "https://academy.claude.com/courses/introduction-to-model-context-protocol", "verified": "2026-11-26" },
+    { "id": "pymupdf-import", "topic": "python", "fact": "`import fitz` is deprecated; use `import pymupdf`.", "source": "pymupdf 2.2 FutureWarning", "verified": "2026-11-26" },
+    { "id": "cf-free-storage", "topic": "cloudflare", "fact": "Free plan: R2 10 GB-month (+1M Class A / 10M Class B ops), D1 5 GB total (500 MB per DB), KV 1 GB (100k reads, 1k writes per day).", "source": "https://developers.cloudflare.com/kv/platform/limits/", "verified": "2026-12-04" },
+    { "id": "gha-artifacts", "topic": "github", "fact": "Actions artifacts count against ~500 MB on Free plans, separate from the 10 GB cache; this repo held 1254 MB (1215 MB older than 7 days).", "source": "https://docs.github.com/en/actions/reference/limits + gh api actions/artifacts", "verified": "2026-12-04" },
+    { "id": "gha-cache-api-proxy", "topic": "environment", "fact": "In this cloud environment gh api works for /actions/artifacts but /actions/cache/usage is refused by the proxy (HTTP 403).", "source": "gh api test 2026-12-04", "verified": "2026-12-04" },
+    { "id": "env-blocked-hosts", "topic": "environment", "fact": "Default cloud env blocks YouTube, Instagram, Hugging Face model hosts, MusicBrainz, iTunes, Deezer, Wikipedia, OpenRouter, Groq, anthropic.skilljar.com; GitHub, npm, PyPI and academy.claude.com work.", "source": "probes 2026-11-26 to 2026-12-04", "verified": "2026-12-04" },
+    { "id": "git-dedupe", "topic": "git", "fact": "Identical files in a repo cost nothing extra in .git (same blob); dedupe matters for working copies and untracked media only.", "source": "git object model", "verified": "2026-12-04" },
+    { "id": "rclone-verify", "topic": "storage", "fact": "rclone copyto + lsjson --hash verifies size and SHA-256 on local/alias remotes; some backends expose no SHA-256 (fall back to size).", "source": "space-pooler archive test 2026-12-04", "verified": "2026-12-04" }
+  ]
+}

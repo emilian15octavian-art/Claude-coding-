@@ -36,3 +36,6 @@ Big tasks: council agents in `.claude/agents/` (planner → red-team → build �
 
 ## Unattended runs
 `node scripts/run-autonomous.mjs [--dry-run|--max-tasks N|--push]` runs one `TASKS.md` item per fresh `claude -p`; the Stop/TaskCompleted hook and the runner both use `.claude/supervisor/verify-gate.mjs` (exit 2, max 5 retries). Cloud: `.github/workflows/autonomous-agent.yml` (secret `CLAUDE_CODE_OAUTH_TOKEN`). Logs: `.claude/logs/` (git-ignored).
+
+## Engineering protocol
+Bugs, quirks and hard problems follow `.agent-core/PROTOCOL.md` (reproduce → 3 hypotheses incl. a workaround → falsify → minimal fix + guardrail). Search `node scripts/deterministic/knowledge.mjs search <words>` first; record results in `.agent-core/FAILURES.md` / `KNOWLEDGE.json`. Brand facts: `.agent-core/BRAND.md`.

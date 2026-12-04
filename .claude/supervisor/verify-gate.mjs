@@ -33,7 +33,7 @@ export const SABOTAGE = [
 ];
 export const SECRETS = /(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35})/;
 const SITE = /^(src|public|worker|functions)\/|^(astro\.config\.mjs|package\.json|package-lock\.json|tsconfig\.json|wrangler\.jsonc)$/;
-const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs", "scripts/storage/reclaim-space.mjs", "scripts/storage/space-pooler.mjs"];
+const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs", "scripts/storage/reclaim-space.mjs", "scripts/storage/space-pooler.mjs", "scripts/deterministic/knowledge.mjs"];
 
 const git = (root, argv) => execFileSync("git", ["-C", root, ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 });
 
@@ -104,6 +104,11 @@ export function checks(root) {
       ran.push(`self-test ${t}`);
       if (r.status !== 0) errs.push(`${t} --self-test failed:\n${`${r.stdout}${r.stderr}`.trim().split("\n").slice(-8).join("\n")}`);
     }
+  }
+  if (files.some((f) => f.startsWith(".agent-core/"))) {
+    const r = run(process.execPath, ["scripts/deterministic/knowledge.mjs", "--check"], root, 30_000);
+    ran.push("knowledge --check");
+    if (!r.ok) errs.push(`knowledge base invalid:\n${r.out}`);
   }
   if (files.some((f) => f.startsWith(".claude/skills/"))) {
     const r = run("claude", ["plugin", "validate", ".claude/skills"], root, 60_000);

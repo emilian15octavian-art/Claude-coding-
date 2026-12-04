@@ -1,0 +1,45 @@
+# Failures solved (append with `node scripts/deterministic/knowledge.mjs failure ...`)
+
+Format per entry: Symptom · Root cause · Fix / workaround · Guardrail. Real incidents only.
+
+## 2026-11-26 · pytest silently skipped by the verify-work script
+- **Symptom:** `check.sh` reported "no gates detected" on a Python repo with tests.
+- **Root cause:** detection used `ls tests/test_*.py tests/*_test.py`; one glob missing made `ls` fail, so the whole condition was false.
+- **Fix / workaround:** detect with `find` (either pattern), independent of optional globs.
+- **Guardrail:** 5 scenario tests in a temp repo (clean, failing test, skip-hidden bug, deleted assertion, deleted tests).
+
+## 2026-12-04 · Skill hunter installed four unrelated skills
+- **Symptom:** a `--dry-run` actually copied 4 skills into `.claude/skills/`.
+- **Root cause:** a helper `import`ed `hunt.mjs` to call `vetSkill`; the module ran `main()` on import.
+- **Fix / workaround:** guard entry points with an argv/`import.meta` check; removed the uncommitted installs.
+- **Guardrail:** "import must NOT run main" check; same guard in every new CLI script.
+
+## 2026-12-04 · Folded YAML descriptions read as ">-"
+- **Symptom:** portfolio showed `>-` as a skill's trigger keywords; validation passed with no real description.
+- **Root cause:** naive frontmatter parser took the block-scalar marker as the value.
+- **Fix / workaround:** gather the indented lines after `>`/`|` markers.
+- **Guardrail:** self-tests "folded YAML description parses" and "empty folded description fails".
+
+## 2026-12-04 · Refusal text flagged as spam
+- **Symptom:** `tiktok-growth`/`instagram-growth` rejected for "spam-automation".
+- **Root cause:** the rule matched "buy followers" inside the skills' own refusal guidance.
+- **Fix / workaround:** negation-aware line check; eval/test fixtures exempt.
+- **Guardrail:** self-tests "refusal text is not spam" and "spam outside fixtures still blocked".
+
+## 2026-12-04 · Substring keyword matching misrouted skills
+- **Symptom:** `architecture-optimization` filed under UX ("ui" in "build", "cro" in "micro"); Claude Code hooks routed as viral hooks.
+- **Root cause:** `includes()` substring matching; no exclusions for homonyms.
+- **Fix / workaround:** whole-word regex matching plus per-intent exclusions.
+- **Guardrail:** self-tests "no substring matches" and "claude code hooks are not viral hooks".
+
+## 2026-12-04 · Headless claude -p denied its own Bash calls
+- **Symptom:** `permission_denials` in JSON output; stderr "Ignoring N permissions.allow entries ... workspace has not been trusted".
+- **Root cause:** project allow-lists and hooks only apply in trusted folders; fresh checkouts are untrusted.
+- **Fix / workaround:** runner passes `--allowedTools` explicitly; CI sets `hasTrustDialogAccepted` in `~/.claude.json`.
+- **Guardrail:** second headless test showed 0 denials; anti-pattern logged on the blackboard.
+
+## 2026-12-04 · Temp cleanup would have deleted CLI runtime files
+- **Symptom:** reclaimer dry run planned to delete `/tmp/claude-preload.out` and `.pid` files.
+- **Root cause:** cleanup matched the broad `claude-` prefix, which the Claude Code CLI also uses.
+- **Fix / workaround:** only old `*.log` files and our own temp prefixes; folders idle < 48 h always kept.
+- **Guardrail:** dry run is the default; blackboard anti-pattern.
