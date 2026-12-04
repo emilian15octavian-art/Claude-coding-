@@ -3,3 +3,4 @@
 {"date":"2026-12-04","skill":"claude-code-automation","kind":"fix","note":"Guard CLI scripts with an argv / import.meta check so importing them for reuse or tests never runs main() and its side effects.","source":"skill-hunter 0985473"}
 {"date":"2026-12-04","skill":"verify-work","kind":"fix","note":"A test can pass while proving nothing: make each fixture actually contain the bad input it claims to reject (caught a weak evals/ test).","source":"skill-hunter 0985473"}
 {"date":"2026-11-26","skill":"verify-work","kind":"fix","note":"Gate detection must not depend on optional globs: one missing test_*.py pattern silently skipped pytest.","source":"verify-work check.sh 88c69e8"}
+{"date":"2026-12-04","skill":"claude-code-automation","kind":"fix","note":"Headless claude -p skips project permissions and hooks in an untrusted folder: pass --allowedTools explicitly and trust the folder in ~/.claude.json on CI.","source":"run-autonomous test 2026-12-04"}

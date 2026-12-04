@@ -33,3 +33,6 @@ Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`
 Start: the SessionStart hook prints a sync summary from `.claude/mother/` (skill router, blackboard, API registry).
 Route tasks with `.claude/mother/SKILL_ROUTER.md`; log discoveries/mistakes with `node .claude/mother/mother.mjs bb add ...`.
 Big tasks: council agents in `.claude/agents/` (planner → red-team → build → verifier). Outcomes → `node .claude/tools/hone-skills.mjs --add '<json>'`.
+
+## Unattended runs
+`node scripts/run-autonomous.mjs [--dry-run|--max-tasks N|--push]` runs one `TASKS.md` item per fresh `claude -p`; the Stop/TaskCompleted hook and the runner both use `.claude/supervisor/verify-gate.mjs` (exit 2, max 5 retries). Cloud: `.github/workflows/autonomous-agent.yml` (secret `CLAUDE_CODE_OAUTH_TOKEN`). Logs: `.claude/logs/` (git-ignored).

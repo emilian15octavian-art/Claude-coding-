@@ -68,5 +68,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | skill hunter | automation | `.claude/skill-hunter/hunt.mjs` | Daily discover + vet + install SKILL.md skills; portfolio in docs/SKILLS_PORTFOLIO.md; workflow .github/workflows/daily-skill-hunt.yml | 2026-12-04 |
 | mother system | shared brain | `.claude/mother/` | SKILL_ROUTER.md (intent → skills), BLACKBOARD.json (objectives/discoveries/anti-patterns), API_REGISTRY.json, evidence.jsonl; CLI mother.mjs | 2026-12-04 |
 | council agents | subagents | `.claude/agents/` | planner (10-move lookahead) → red-team → verifier | 2026-12-04 |
+| verify gate | supervisor | `.claude/supervisor/verify-gate.mjs` | Stop/TaskCompleted hook: anti-sabotage, secrets, syntax, self-tests, skills, build; exit 2, cap 5 | 2026-12-04 |
+| autonomous runner | automation | `scripts/run-autonomous.mjs` (+ .sh/.ps1, workflow autonomous-agent.yml) | One TASKS.md item per headless claude run, gate, commit | 2026-12-04 |
 | growth-log | log | `.claude/growth-log.md` | One line per daily run | 2026-11-26 |
 | daily run | scheduled task | claude.ai scheduled tasks | "Daily autonomous-core upgrade", 22:47 Europe/Bucharest | 2026-11-26 |

@@ -37,4 +37,4 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `social` → `marketing-psychology`
 - `social-strategy` → `instagram-growth`
 
-Honed skills (field notes from evidence): `claude-code-automation` (1), `skill-authoring` (2), `verify-work` (2). Total skills: 37.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 37.

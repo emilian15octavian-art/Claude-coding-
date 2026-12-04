@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T00:35:03.986Z",
+  "updated": "2026-12-04T13:22:57.321Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -98,6 +98,11 @@
     {
       "text": "Do not quote free-tier limits from memory: verify and date them in cloud-nodes.md",
       "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Headless claude -p ignores project permissions.allow and hooks until the folder is trusted: pass --allowedTools on the CLI and set hasTrustDialogAccepted in ~/.claude.json (CI)",
+      "by": "autonomy",
       "date": "2026-12-04"
     }
   ]

@@ -37,4 +37,5 @@ CLAUDE.md is a request; a hook is code at a fixed point in the loop. Three parts
 ## Field notes (honed from real outcomes)
 
 - **Fix** (2026-12-04, n=1, skill-hunter 0985473): Guard CLI scripts with an argv / import.meta check so importing them for reuse or tests never runs main() and its side effects. <!-- honed:2026-12-04 -->
+- **Fix** (2026-12-04, n=1, run-autonomous test 2026-12-04): Headless claude -p skips project permissions and hooks in an untrusted folder: pass --allowedTools explicitly and trust the folder in ~/.claude.json on CI. <!-- honed:2026-12-04 -->
 <!-- honed:end -->

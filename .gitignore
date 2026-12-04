@@ -10,3 +10,7 @@ reports/
 .wrangler/
 .DS_Store
 *.zip
+
+# Claude Code: local settings and run logs
+.claude/settings.local.json
+.claude/logs/
