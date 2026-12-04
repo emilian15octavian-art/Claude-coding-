@@ -248,7 +248,7 @@ export const entryKey = 'bd316entry';
 /** sessionStorage: set on the first home or Palace page of a session; after that nobody is sent anywhere */
 export const doorKey = 'bd316door';
 /** User agents of search engines, link previews and test robots: they always get the home page itself. */
-export const botAgents = 'bot|crawl|spider|slurp|mediapartners|preview|lighthouse|pagespeed|headless|facebookexternalhit|embedly|whatsapp|telegram|discord|validator|curl|wget|python|httpclient|puppeteer|playwright';
+export const botAgents = 'bot|crawl|spider|slurp|mediapartners|preview|lighthouse|pagespeed|inspectiontool|headless|facebookexternalhit|embedly|whatsapp|telegram|discord|validator|curl|wget|python|httpclient|puppeteer|playwright';
 /**
  * The tiny inline script placed early in the <head> of every home page (the same text everywhere, so postbuild adds a
  * single CSP hash). It redirects with location.replace before the hero paints, and never for: deep links (any path
@@ -260,7 +260,7 @@ export const frontDoorScript = (langs: readonly string[]): string => [
   '(function(){var w=window,l=location,n=navigator,r=document.referrer,f;',
   `var m=l.pathname.match(/^\\/(?:(${langs.join('|')})\\/)?$/);`,
   `try{f=w.sessionStorage.getItem('${doorKey}');w.sessionStorage.setItem('${doorKey}','1')}catch(e){f='blocked'}`,
-  `if(f||!m||l.hash||/[?&](home|source=app)([=&]|$)/.test(l.search)||n.webdriver||/${botAgents}/i.test(n.userAgent)||n.standalone||matchMedia('(display-mode: standalone)').matches)return;`,
+  `if(f||!m||l.hash||/[?&](home|source=app)([=&]|$)/.test(l.search)||n.webdriver||/${botAgents}/i.test(n.userAgent)||n.standalone||(self.matchMedia&&matchMedia('(display-mode: standalone)').matches))return;`,
   `try{if(w.localStorage.getItem('${entryKey}')==='site')return;if(r&&new URL(r).origin===l.origin)return}catch(e){return}`,
   "l.replace('/palace/'+(m[1]&&m[1]!=='en'?m[1]+'/':''))})();",
 ].join('');

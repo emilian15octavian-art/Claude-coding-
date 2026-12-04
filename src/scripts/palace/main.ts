@@ -7,9 +7,9 @@ import { createSound } from './sound';
 import { createMaze } from './maze';
 
 export const start = () => {
-  const palaceEl = document.querySelector<HTMLElement>('[data-palace]');
-  if (!palaceEl) return;
-  const root: HTMLElement = palaceEl; // typed non-null, so hoisted function declarations below see it too
+  const root = document.querySelector<HTMLElement>('[data-palace]');
+  if (!root) return;
+  const pal: HTMLElement = root; // narrowed copy for hoisted function declarations below
   const S = JSON.parse(root.dataset.s || '{}') as Record<string, string>;
   const F = JSON.parse(root.dataset.f || '{}') as Record<string, string | number>;
   const world = JSON.parse(root.dataset.world || '{}') as { tracks: DeckTrack[]; cipher: { answer: string; song: string; start: string; title: string } };
@@ -77,7 +77,11 @@ export const start = () => {
   const levels = () => ({ sound: state.sound, tone: state.tone, muted: state.muted, toneOn: state.ambience });
   const sound = createSound(levels());
   let gestured = false;
-  const gesture = () => { if (gestured) return; gestured = true; sound.unlock(); };
+  const gesture = () => { if (gestured) { sound.resume(); return; } gestured = true; sound.unlock(); };
+  // no room tone in a background tab or on a locked phone; back on when the page is shown again
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sound.suspend(); else if (gestured) sound.resume(); });
+  addEventListener('pagehide', () => sound.suspend());
+  addEventListener('pageshow', () => { if (gestured && !document.hidden) sound.resume(); });
   document.addEventListener('pointerdown', gesture, { once: true });
   document.addEventListener('keydown', gesture, { once: true });
   const vol = $$<HTMLInputElement>('[data-vol]');
@@ -375,7 +379,7 @@ export const start = () => {
     return relicsLeft ? relics : S.oDone;
   }
   function renderObjective() {
-    const el = root.querySelector(`[data-zone="${state.zone}"] [data-objective]`);
+    const el = pal.querySelector(`[data-zone="${state.zone}"] [data-objective]`);
     if (el) el.textContent = objective();
   }
 

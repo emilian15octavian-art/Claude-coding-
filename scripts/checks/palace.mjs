@@ -161,6 +161,7 @@ const frontDoor = async () => {
   for (const [what, opts, init] of [
     ['a test robot (navigator.webdriver)', { userAgent: human }, null],
     ['Googlebot', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' }, hideRobot],
+    ['Google URL inspection', { userAgent: 'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0)' }, hideRobot],
     ['a headless browser', {}, hideRobot],
     ['a browser without JavaScript', { userAgent: human, javaScriptEnabled: false }, null],
   ]) {
@@ -179,7 +180,7 @@ const liminal = async () => {
   await c.addInitScript(() => {
     const A = window.AudioContext; let made = 0;
     Object.defineProperty(window, '__audioContexts', { get: () => made });
-    window.AudioContext = class extends A { constructor(...a) { super(...a); made++; } };
+    window.AudioContext = class extends A { constructor(...a) { super(...a); made++; window.__lastAudio = this; } };
   });
   const p = await c.newPage();
   const errs = watch(p, 'liminal');
@@ -191,6 +192,16 @@ const liminal = async () => {
   ok(await p.locator('.pal.hour-night').count() === 1, 'liminal: at 23:30 the lamp does not take its night colour (hour-night)');
   await p.locator('[data-skip]').click();
   ok((await p.evaluate(() => window.__audioContexts)) >= 1, 'liminal: the room tone does not start after the first tap');
+  // a hidden page (background tab, locked phone) goes silent and comes back when shown
+  const audioState = async (hidden) => p.evaluate(async (h) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await new Promise((r) => setTimeout(r, 300));
+    return window.__lastAudio?.state;
+  }, hidden);
+  ok((await audioState(true)) === 'suspended', 'liminal: the room tone keeps playing while the page is hidden (battery drain)');
+  ok((await audioState(false)) === 'running', 'liminal: the room tone does not come back when the page is shown again');
   const scene = p.locator('[data-zone="yard"] [data-scene]');
   await scene.click({ position: { x: 6, y: 6 } });
   const empty = ['empty1', 'empty2', 'empty3', 'empty4'].map((k) => S[k]);

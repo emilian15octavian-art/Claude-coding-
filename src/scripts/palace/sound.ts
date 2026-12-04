@@ -119,6 +119,10 @@ export const createSound = (initial: SoundLevels) => {
     click() { if (!ready()) return; const t = ctx!.currentTime; blip(1400, t, 0.05, 0.25, 'triangle'); blip(700, t, 0.07, 0.15); },
     chime() { if (!ready()) return; const t = ctx!.currentTime; blip(880, t, 1.1, 0.22); blip(1320, t + 0.07, 1.2, 0.16); blip(1760, t + 0.14, 1.3, 0.08); },
     stamp() { if (!ready()) return; const t = ctx!.currentTime; blip(110, t, 0.35, 0.5); blip(55, t, 0.5, 0.4); blip(660, t + 0.12, 0.9, 0.12); },
+    /** pause all sound while the page is hidden (background tab, locked phone) */
+    suspend() { if (ctx && ctx.state === 'running') void ctx.suspend(); },
+    /** resume after the page is shown again, or after the browser interrupted audio (call, Bluetooth switch) */
+    resume() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume(); },
     started: () => !!ctx,
   };
 };
