@@ -13,6 +13,7 @@ import { wall, limited } from './wall.js';
 import { runChecks } from './health.js';
 import { runBots, logUnknown } from './bots.js';
 import { fans, publicFounders } from './fans.js';
+import { mesh } from './mesh.js';
 
 const VERIFY = {
   '/google853763245a87759b.html': 'google-site-verification: google853763245a87759b.html',
@@ -223,6 +224,7 @@ export default {
     if (pathname === '/api/games') return games(request, env);
     if (pathname === '/api/survey') return survey(request, env);
     if (pathname === '/api/heal') return heal(request, env);
+    if (pathname.startsWith('/api/mesh/')) return mesh(request, env, pathname); // 🔀 git-host mesh: signed push webhooks + admin status
     if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/vault' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
     return env.ASSETS.fetch(request);
