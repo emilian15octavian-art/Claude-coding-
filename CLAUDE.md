@@ -24,3 +24,7 @@ The live Bleeding Debts 316 website moved to **GitLab** on 6 November 2026:
 
 - Photos: `src/assets/images/gallery/bd316-NN.jpg`, one entry each in `src/content/gallery/bd316-NN.json`.
 - Each entry has `order` (integer) and `set` (`artisfree`, `wall`, `night`, `rooftop`); the gallery page groups by `set`.
+
+## Skills portfolio
+Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`; catalog: [docs/SKILLS_PORTFOLIO.md](docs/SKILLS_PORTFOLIO.md).
+`node .claude/skill-hunter/hunt.mjs` finds and vets new ones daily (security rules + license + relevance; capped at 2/day); review queue: `docs/SKILLS_CANDIDATES.md`.

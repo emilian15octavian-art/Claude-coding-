@@ -1,0 +1,71 @@
+{
+  "maxNewPerRun": 2,
+  "trusted": [
+    {
+      "repo": "wondelai/skills",
+      "autoNew": true,
+      "seed": {
+        "cro-methodology": "UX & Conversion",
+        "jobs-to-be-done": "UX & Conversion",
+        "hooked-ux": "UX & Conversion",
+        "improve-retention": "Growth",
+        "refactoring-ui": "UX & Conversion",
+        "top-design": "UX & Conversion"
+      }
+    },
+    {
+      "repo": "coreyhaines31/marketingskills",
+      "autoNew": true,
+      "seed": {
+        "social": "Viral Hooks",
+        "copywriting": "Copywriting",
+        "community-marketing": "Community",
+        "marketing-psychology": "Copywriting",
+        "marketing-ideas": "Growth",
+        "launch": "Music Promo",
+        "reverse-engineer-marketing": "Growth"
+      }
+    },
+    {
+      "repo": "social-media-skills/skills",
+      "autoNew": true,
+      "seed": {
+        "hook-writer": "Viral Hooks",
+        "viral-reverse-engineering": "Viral Hooks",
+        "short-form-video-script": "Viral Hooks",
+        "reels-script": "Viral Hooks",
+        "trend-jacking": "Viral Hooks",
+        "caption-writer": "Copywriting",
+        "tiktok-growth": "Growth",
+        "instagram-growth": "Growth",
+        "youtube-shorts": "Growth",
+        "content-calendar": "Music Promo",
+        "collabs-and-cross-promotion": "Music Promo",
+        "social-strategy": "Growth",
+        "community-management": "Community"
+      }
+    }
+  ],
+  "indexOnly": ["ComposioHQ/awesome-claude-skills"],
+  "pillars": {
+    "Viral Hooks": ["hook", "viral", "short-form", "reels", "tiktok", "shorts", "pattern interrupt", "retention", "trend"],
+    "Music Promo": ["music", "song", "release", "artist", "band", "playlist", "musician", "launch", "fans"],
+    "Copywriting": ["copy", "headline", "caption", "persuasion", "messaging", "voice", "writing"],
+    "Growth": ["growth", "audience", "followers", "acquisition", "funnel", "subscribers", "algorithm", "reach"],
+    "Community": ["community", "discord", "members", "fans", "moderation", "engagement", "membership"],
+    "UX & Conversion": ["conversion", "ux", "ui", "landing page", "onboarding", "design", "usability", "cro"]
+  },
+  "discovery": {
+    "minStars": 50,
+    "queries": [
+      "topic:claude-skills",
+      "topic:agent-skills",
+      "SKILL.md marketing in:readme",
+      "SKILL.md viral in:readme",
+      "topic:music-promotion",
+      "topic:social-media-automation",
+      "copywriting claude skill in:readme",
+      "lyric video remotion in:readme"
+    ]
+  }
+}

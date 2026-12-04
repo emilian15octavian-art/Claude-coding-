@@ -1,0 +1,283 @@
+{
+  "skills": {
+    "contagious": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "Copywriting",
+      "triggers": "go viral, word of mouth, shareable content, social currency",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "conversion-optimization": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from a leaking conversion flow - landing page, signup, checkout, or in-app ",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "cro-methodology": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "landing page isnt converting, conversion rate, A/B test, why visitors leave",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "hooked-ux": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "users arent coming back, habit formation, engagement loops, habit zone",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "improve-retention": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "users sign up but dont stick around, activation rate, onboarding friction, retention metrics",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "jobs-to-be-done": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "job, customer discovery, why customers churn, what job does this solve",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "refactoring-ui": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "my UI looks off, fix the design, Tailwind styling, color palette",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "top-design": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Awwwards quality, make my site stunning, scroll animations, parallax storytelling",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "community-marketing": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Community",
+      "triggers": "When the user wants to build or grow an online community, or asks whether a community is w",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "copywriting": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Copywriting",
+      "triggers": "When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), o",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "launch": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Music Promo",
+      "triggers": "When the user wants to plan a product or feature launch, or asks whether it's ready, when ",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "marketing-ideas": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "When the user wants marketing ideas or growth tactics for a software product, or asks what",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "marketing-psychology": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Copywriting",
+      "triggers": "When the user wants to apply psychology to marketing, or asks why buyers behave or value t",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "social": {
+      "repo": "coreyhaines31/marketingskills",
+      "sha": "68882ca",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "caption-writer": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Copywriting",
+      "triggers": "write a caption,, caption this,, post copy,, IG caption,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "collabs-and-cross-promotion": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Music Promo",
+      "triggers": "Creator collabs and cross-promotion — organic creator-to-creator partnerships that swap au",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "community-management": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Community",
+      "triggers": "Use to build a genuine community — turning an audience into people who interact with each ",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "content-calendar": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Music Promo",
+      "triggers": "content calendar,, editorial calendar,, social media calendar,, posting schedule,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "hook-writer": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "write a hook,, hook for this,, opening line,, first three seconds,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "instagram-growth": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "grow on Instagram,, Instagram growth,, get more followers/reach on Instagram,, my Instagram isn't growing,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "reels-script": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "Reels script,, Instagram Reel,, make a Reel,, Reel hook,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "short-form-video-script": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "The master craft of scripting short-form vertical video (Reels, TikTok, Shorts) for watch-",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "social-strategy": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "social strategy,, social media strategy,, which platforms should I be on,, what's my plan,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "tiktok-growth": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "grow on TikTok,, TikTok growth,, get more followers/views on TikTok,, my TikTok isn't growing,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "trend-jacking": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "trend,, trending,, jump on this trend,, trendjack,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "viral-reverse-engineering": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Viral Hooks",
+      "triggers": "why did this go viral,, break down this viral post/video,, reverse engineer,, what made this work,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "youtube-shorts": {
+      "repo": "social-media-skills/skills",
+      "sha": "f28cef2",
+      "license": "MIT License",
+      "category": "Growth",
+      "triggers": "grow on Shorts,, get views on YouTube Shorts,, write a Shorts script,, why did my Short flop,",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "create-website": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from a blank page to a live, high-converting website, built message-first, ",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "design-everyday-things": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "why is this confusing, affordance, error prevention, discoverability",
+      "installed": "2026-12-04",
+      "updated": "2026-12-04"
+    }
+  },
+  "seen": {
+    "wondelai/skills/37signals-way": "2026-12-04",
+    "wondelai/skills/architecture-optimization": "2026-12-04",
+    "wondelai/skills/blue-ocean-strategy": "2026-12-04",
+    "wondelai/skills/clean-architecture": "2026-12-04",
+    "wondelai/skills/clean-code": "2026-12-04",
+    "wondelai/skills/cold-start-problem": "2026-12-04",
+    "wondelai/skills/contagious": "2026-12-04",
+    "wondelai/skills/continuous-discovery": "2026-12-04",
+    "wondelai/skills/conversion-optimization": "2026-12-04",
+    "wondelai/skills/create-app": "2026-12-04",
+    "wondelai/skills/create-business": "2026-12-04",
+    "wondelai/skills/create-website": "2026-12-04",
+    "wondelai/skills/crossing-the-chasm": "2026-12-04",
+    "wondelai/skills/ddia-systems": "2026-12-04",
+    "wondelai/skills/design-code-architecture": "2026-12-04",
+    "wondelai/skills/design-everyday-things": "2026-12-04"
+  }
+}

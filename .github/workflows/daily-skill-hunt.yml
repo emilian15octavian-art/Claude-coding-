@@ -1,0 +1,48 @@
+# Daily skill hunt: discovers, security-vets and installs SKILL.md skills, then opens a pull request.
+# Research-only workflow: no deploy steps, no Cloudflare secrets (owner's rule for this GitHub repo).
+name: daily-skill-hunt
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: daily-skill-hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Security gate self-test
+        run: node .claude/skill-hunter/hunt.mjs --self-test
+      - name: Hunt
+        id: hunt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .claude/skill-hunter/hunt.mjs
+      - name: Open pull request with new vetted skills
+        if: steps.hunt.outputs.added != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "skill-hunter[bot]"
+          git config user.email "skill-hunter@users.noreply.github.com"
+          branch="skills/daily-$(date -u +%Y-%m-%d)"
+          git switch -c "$branch"
+          git add .claude/skills .claude/skill-hunter docs/SKILLS_PORTFOLIO.md docs/skills-portfolio.json docs/SKILLS_CANDIDATES.md
+          git commit -m "chore(skills): auto-add daily vetted growth & promo skills"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(skills): daily vetted skills $(date -u +%Y-%m-%d)" \
+            --body "Added by .claude/skill-hunter/hunt.mjs. Every skill passed the security rules (Markdown only, no injection/exfiltration/spam patterns, permissive license). Review docs/SKILLS_PORTFOLIO.md and docs/SKILLS_CANDIDATES.md, then merge."
+      - name: Refresh candidates list when nothing was installed
+        if: steps.hunt.outputs.added == '0'
+        run: git status --short
