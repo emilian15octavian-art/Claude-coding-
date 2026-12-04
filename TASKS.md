@@ -20,6 +20,13 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **D8/D9** Watchdog at every wake-up + "Account coverage X/Y", per-account pills, "Re-publish to missing accounts" — files: `worker/deliveries.js`, `public/admin/admin.js`, `public/admin/admin.css` — verify: `npm run check:admin && npm run test:supervisor`
 - [!] **T05–T08** Band-side: Threads reconnect, Facebook video permission (`publish_video`), Instagram comments permission — blocked: needs the band's Meta login.
 
+- [~] **CF** Content factory — plan `docs/plans/content-factory.md` (band request 4 Dec)
+  - [ ] **CF-1** Asset brain: `.claude/tools/index-assets.mjs` → `data/soundbank-manifest.json`, `worker/assetbrain.js`; drafts need ≥ 1 real asset — verify: `npm run check:worker`
+  - [ ] **CF-2** Grader + coach (5 pillars, ≥ 85, ≤ 3 coaching passes, weak "new song out now" draft < 50 → ≥ 85) — `worker/grader.js` — verify: `npm run check:worker && npm run check:rules`
+  - [ ] **CF-3** Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
+  - [ ] **CF-4** Admin War Room (pace bar, Fill next 24 h, grade cards Before → After) — verify: `npm run check:admin && npm run test:supervisor`
+- [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
+
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
@@ -47,6 +54,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **PAL-Q2** Satisfying: fly-to-inventory, synth click/chime, vibration, per-zone progress + stamps, saved tick — 11536fa
   - [x] **PAL-Q3** Hint ladder, objective line, settings dialog (sound, tone, fx, vibration, text size, front door), `?` help — 7d49e0c
   - [x] **PAL-Q4** Intriguing: blinking signal for the gate code, daily note (content facts + hooks.json only), relic epilogue — c568bbb
+- [x] **VID-KM** Killer Maze official video (juXYo7hpjTM, 1 Dec) on the site — 2d262e5
 - [ ] **I18N** Audit English-only visitor text outside daily quotes/Today; translate into 14 locales — verify: `npm run check:i18n && npm run check:spelling`
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
