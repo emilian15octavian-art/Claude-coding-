@@ -21,6 +21,7 @@ import Carousel from '../components/Carousel.astro';
 import BlogPop from '../components/BlogPop.astro';
 import SupportBox from '../components/SupportBox.astro';
 import { formatDate } from '../lib/format';
+import { videoNode } from '../lib/schema';
 import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
 import Community from '../components/Community.astro';
@@ -37,6 +38,7 @@ const slideImg = async (src: ImageMetadata, ratio: number) => {
   return { src: img.src, srcset: img.srcSet.attribute, width: 560, height: Math.round(560 * ratio) };
 };
 const next = shows.upcoming[0];
+const site = Astro.site!.toString().replace(/\/$/, '');
 const heroImg = await getImage({ src: hero, format: 'avif', widths: [640, 1024, 1600, 2400], sizes: '100vw' });
 // Background loop: six band photos (the original hero photo first, so the loop starts on the picture already shown) that cross-fade very slowly behind the hero. They are fetched only after
 // the page has loaded (never before the main photo), and never for reduced motion or data-saver visitors.
@@ -45,7 +47,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   return { src: img.src, srcset: img.srcSet.attribute };
 }));
 ---
-<Base lang={lang} pageKey="home" isRoot={isRoot}>
+<Base lang={lang} pageKey="home" isRoot={isRoot} schema={videos.map((v) => videoNode(site, lang, v))}>
   <!-- Front door: a session's first home visit opens the Palace (never for robots, the app, deep links or ?home) -->
   <script slot="head" is:inline set:html={frontDoorScript(locales)} />
   <div class="ambient" aria-hidden="true" data-ambient></div>
