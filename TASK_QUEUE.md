@@ -20,6 +20,7 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [ ] AI discovery gaps: /feed.xml, /llms-full.txt, /epk.json + /epk, sameAs without Spotify, one EPK source (src/lib/epk.ts), check:jsonld extended `[provider: local]`
 - [ ] Admin "AI discovery health" panel: live /llms.txt, /feed.xml, /epk, JSON-LD validity `[provider: local]`
 - [ ] Admin "Skill Arsenal" drawer (read-only skills portfolio via the Worker, 1 h cache; "Run Skill Hunt Now" = workflow_dispatch of daily-skill-hunt.yml) `[provider: local]` ⛔ needs: fine-grained GitHub token (Actions: write, one repo) as a Worker secret, from the owner; button stays disabled until then
+- [ ] Admin "Mother Brain & API Arsenal" view (shares the Skill Arsenal drawer): BLACKBOARD.json objectives/anti-patterns, API_REGISTRY.json grouped by health status (442 "listed" behind search), key onboarding cards for needs_key APIs `[provider: local]` ⛔ needs: same GitHub token for "Run Skill Honing"/"Scout New Free APIs"; owner OK on how keys are stored (existing 🔑 key box in KV vs `wrangler secret put` command shown — Workers secrets cannot be written from the Worker itself)
 
 ## P1 · Bot hive and its routing
 - [ ] Studio "share mode" panel for X/Threads (free, intent links) `[provider: local]`
