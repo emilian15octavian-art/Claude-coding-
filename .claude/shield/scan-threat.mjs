@@ -13,10 +13,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+// files git already tracks are the band's own (plans and audits quote attack phrases): report them, never move them
+const tracked = (f) => spawnSync('git', ['ls-files', '--error-unmatch', path.basename(f)], { cwd: path.dirname(path.resolve(f)), stdio: 'ignore' }).status === 0;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MAX_BYTES = 5 * 1024 * 1024;
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'quarantine']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'quarantine', 'dist', 'graphify-out']);
 
 // A sensitive file name: env files (not .env.example), private keys, cloud/npm/netrc credentials.
 const SECRET = String.raw`(?<![\w.])(?:\.env(?!\.example)(?:\.[\w-]+)?\b|id_(?:rsa|ed25519|ecdsa)\b|\.aws/credentials|\.netrc\b|\.npmrc\b|\.ssh/)`;
@@ -134,7 +138,7 @@ function main(argv) {
         const findings = scanText(buf.toString('utf8'));
         if (!findings.length) continue;
         const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-        const dest = doMove ? quarantine(f, findings, qdir, sha256) : null;
+        const dest = doMove && !tracked(f) ? quarantine(f, findings, qdir, sha256) : null;
         reports.push({ original: path.resolve(f), quarantinedTo: dest, sha256, findings });
       } catch (e) {
         errors++;

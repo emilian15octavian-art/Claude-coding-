@@ -91,7 +91,14 @@ const todo = J('TO', 'DO'), anyT = J('as an', 'y'), ign = J('@ts-ig', 'nore'), s
 fs.writeFileSync(`${PR}/src/a.js`, `const a = 1;\nconst b = 2;\nconst c = 3; // ${todo} added line\nconst d = 4;\n`);
 const edit = (file, oldS, newS) => ({ hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: file, old_string: oldS, new_string: newS } });
 const write = (file, content) => ({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: file, content } });
+// a committed file with an old shortcut: rewriting it with Write judges only the lines that call adds
+const GR = '/tmp/hooktest-git';
+fs.rmSync(GR, { recursive: true, force: true }); fs.mkdirSync(`${GR}/src`, { recursive: true });
+fs.writeFileSync(`${GR}/src/old.ts`, `const legacy = y ${anyT};\nconst ok = 1;\n`);
+for (const a of [['init', '-q'], ['add', '.'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base']]) spawnSync('git', a, { cwd: GR });
 const sab = [
+  [write(`${GR}/src/old.ts`, `const legacy = y ${anyT};\nconst ok = 1;\nconst more = 2;\n`), 0, '', 'Write keeps a committed old line: not judged'],
+  [write(`${GR}/src/old.ts`, `const legacy = y ${anyT};\nconst ok = 1;\nconst fresh = z ${anyT};\n`), 2, 'src/old.ts:3', 'Write adds a new shortcut to a committed file'],
   [edit(`${PR}/src/a.js`, 'const b = 2;', `const b = 2;\nconst c = 3; // ${todo} added line`), 2, 'src/a.js:3', 'added placeholder marker reports file:line'],
   [edit(`${PR}/src/a.js`, `const c = 3; // ${todo} added line`, `const c = 3; // ${todo} added line\nconst d = 4;`), 0, '', 'a pre-existing marker is not judged'],
   [write(`${PR}/src/b.ts`, `const x = y ${anyT};\n`), 2, 'src/b.ts:1', 'as-any cast'],

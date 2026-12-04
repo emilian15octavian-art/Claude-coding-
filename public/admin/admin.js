@@ -368,6 +368,7 @@
       const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord', x: 'X' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·', held: '✋ Held by the editor ·', skipped: '⏭️' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
+      if (it.status === 'waiting') row.append(el('small', `Below the quality bar: ${it.waiting?.why ?? ''}. Improve the text below and approve, or remove it.`, 'warn'));
       if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
       if (it.partial) row.append(el('small', `⚠️ Partly posted: ${(it.exhausted ?? []).join(', ') || 'some platforms'} used all their tries and did not go out (the rest did).`, 'warn'));
       // 📸 Instagram features the hive chose (and what each platform used or dropped)
@@ -377,7 +378,7 @@
       if (chips.length) row.append(el('small', chips.join(' · '), 'muted'));
       const feats = Object.entries(it.results ?? {}).filter(([, v]) => v?.features?.dropped?.length).map(([p, v]) => `${p}: ${v.features.dropped.join(', ')}`);
       if (feats.length) row.append(el('small', `Not available there: ${feats.join(' · ')}`, 'muted'));
-      if (it.platforms.includes('instagram') && !it.results?.instagram?.ok && ['queued', 'held', 'proposed'].includes(it.status)) {
+      if (it.platforms.includes('instagram') && !it.results?.instagram?.ok && ['queued', 'held', 'proposed', 'waiting'].includes(it.status)) {
         const ed = el('details'); ed.append(el('summary', '📸 Instagram features'));
         const isVid = it.media?.type === 'video' || !!it.media?.drive;
         const tr = el('label', null, 'row'); const tc = el('input'); tc.type = 'checkbox'; tc.checked = !!ig.trial; tc.disabled = !isVid; tr.append(tc, el('span', isVid ? ' Trial reel (test with non-followers)' : ' Trial reel (reels only)'));
@@ -389,13 +390,13 @@
         onTap(save, () => loadStudio({ features: { id: it.id, trial: tc.checked, strategy: sg.value, alt: al.value.split('\n'), firstComment: fc.value, collaborators: co.value } }));
         ed.append(tr, sg, al, fc, co, save); row.append(ed);
       }
-      if (it.status === 'proposed' || it.status === 'held') {
+      if (['proposed', 'held', 'waiting'].includes(it.status)) {
         const ta = el('textarea'); ta.value = it.text; ta.rows = 5; row.append(ta);
-        const ok = el('button', it.status === 'held' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; onTap(ok, () => loadStudio({ approve: it.id, text: ta.value }));
+        const ok = el('button', it.status === 'held' || it.status === 'waiting' ? '✅ Checked: approve and post' : '✅ Approve and schedule', ''); ok.type = 'button'; onTap(ok, () => loadStudio({ approve: it.id, text: ta.value }));
         row.append(ok);
       }
       // 𝕏 / Threads share buttons: open the app with the caption filled in (free, no API): the band taps Post
-      if (it.status !== 'held' && it.text) {
+      if (it.status !== 'held' && it.status !== 'waiting' && it.text) {
         const link = 'claude-coding.bleedingdebts316.workers.dev';
         let xt = String(it.captions?.x || it.text).trim().replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
         if (!xt.includes(link)) xt = `${xt}\n${link}`;
@@ -406,7 +407,7 @@
         const at = el('a', ' · Post on Threads'); at.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(th)}`; at.target = '_blank'; at.rel = 'noopener';
         share.append(ax, at); row.append(share);
       }
-      const del = el('button', it.status === 'proposed' || it.status === 'held' ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; onTap(del, () => loadStudio({ remove: it.id }));
+      const del = el('button', ['proposed', 'held', 'waiting'].includes(it.status) ? 'Delete' : 'Remove from the queue', 'ghost'); del.type = 'button'; onTap(del, () => loadStudio({ remove: it.id }));
       row.append(del); box.append(row);
     }
     return d;

@@ -5,6 +5,7 @@
 // and test fixtures are allowlisted. Malformed input or an unreadable file never blocks (exit 0).
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const J = (...p) => p.join('');
 // patterns are assembled from fragments so this file does not contain the words it hunts for
@@ -32,9 +33,20 @@ const ti = input.tool_input || {};
 const file = String(ti.file_path || '');
 if (!file || ALLOW.some((re) => re.test(file.replace(/\\/g, '/')))) process.exit(0);
 
+// Write replaces the whole file: compare with the committed version so only lines this call adds are judged
+// (a new or untracked file has no committed version: every line is new)
+function committed(p) {
+  try {
+    const dir = path.dirname(path.resolve(p));
+    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    const rel = path.relative(top, path.resolve(p)).split(path.sep).join('/');
+    return execFileSync('git', ['show', `HEAD:${rel}`], { cwd: top, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 32 << 20 });
+  } catch (e) { process.stderr.write(`anti-sabotage: no committed version of ${p} (${e.status ?? e.code}); judging every line\n`); return ''; }
+}
+
 // the edits of this call: [{ oldText, newText }]
 const edits = Array.isArray(ti.edits) ? ti.edits.map((e) => ({ oldText: e.old_string || '', newText: e.new_string || '' }))
-  : typeof ti.content === 'string' ? [{ oldText: '', newText: ti.content }]
+  : typeof ti.content === 'string' ? [{ oldText: committed(file), newText: ti.content }]
     : typeof ti.new_string === 'string' ? [{ oldText: ti.old_string || '', newText: ti.new_string }] : [];
 if (!edits.length) process.exit(0);
 
@@ -60,6 +72,6 @@ if (!hits.length) process.exit(0);
 
 const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
 const shown = path.isAbsolute(file) ? path.relative(root, file) || file : file;
-process.stderr.write(`Blocked by .claude/hooks/anti-sabotage.mjs: the lines you just added contain shortcuts. Fix the root cause, do not silence it.\n`);
+process.stderr.write(`Flagged by .claude/hooks/anti-sabotage.mjs (the edit is already written): the lines you just added contain shortcuts. Fix the root cause, do not silence it.\n`);
 for (const h of hits.slice(0, 10)) process.stderr.write(`${shown}:${h.line}: ${h.name}: ${h.text}\n`);
 process.exit(2);

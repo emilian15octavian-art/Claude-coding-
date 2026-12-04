@@ -549,6 +549,11 @@ await t('instagram features + cross-post', async () => {
     await meta.courier(ep);
     it = (await ep.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.bluesky?.skipped && /poster/.test(it.results.bluesky.error) && it.results.facebook?.ok, `After approval the post did not go out without the missing poster (${JSON.stringify(it.results)})`);
+    // 5a) a factory item waiting below the grade bar can be approved by the band (status -> queued, approved, reason cleared)
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'w1', by: 'promoter', text: 'graded draft.\n#bleedingdebts316', platforms: ['facebook'], when: new Date(Date.now() + 864e5).toISOString(), status: 'waiting', grade: { score: 80 }, waiting: { why: 'content-quality grade 80/100' }, results: {} }]));
+    await F(ep, '/api/fans/admin/studio', 'POST', JSON.stringify({ approve: 'w1', text: 'graded draft, checked by the band.\n#bleedingdebts316' }), admin);
+    it = (await ep.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'queued' && it.approved === true && !it.waiting && /checked by the band/.test(it.text), `A waiting (below-grade) item could not be approved (${it.status} ${JSON.stringify(it.waiting)})`);
     // 5b) the poster is only checked for Bluesky: a reel going elsewhere is never held for it
     await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], autoTargets: false, when: past, status: 'queued', results: {} }]));
     await meta.courier(ep);
