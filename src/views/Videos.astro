@@ -29,7 +29,7 @@ const schema = videos.map((v) => ({
               title={v.data.title} label={t(lang, 'videos.play', { title: v.data.title })}
               thumbnail={v.data.thumbnail ?? `https://i.ytimg.com/vi/${v.data.youtubeId}/hqdefault.jpg`} />
             <h2 class="v-title" translate="no">{v.data.title}</h2>
-            {v.data.description && <p>{pick(lang, v.data.description)}</p>}
+            {v.data.description && <p dir="auto" lang={v.data.description[lang] ? undefined : 'en'}>{pick(lang, v.data.description)}</p>}
           </li>
         ))}
       </ul>
