@@ -1,0 +1,14 @@
+# Free runner disk space before heavy media / Playwright jobs (removes preinstalled toolchains we don't use).
+# Use in a job:   - uses: ./.github/actions/free-disk
+name: free-disk
+description: Remove unused preinstalled SDKs on ubuntu runners and report the space freed
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        before=$(df --output=avail -B1 / | tail -1)
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+        docker image prune --all --force >/dev/null 2>&1 || echo "docker not available: skipped image prune"
+        after=$(df --output=avail -B1 / | tail -1)
+        echo "runner disk freed: $(( (after - before) / 1073741824 )) GB, now $(( after / 1073741824 )) GB free" | tee -a "$GITHUB_STEP_SUMMARY"

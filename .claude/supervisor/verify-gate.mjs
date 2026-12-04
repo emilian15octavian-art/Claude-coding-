@@ -33,7 +33,7 @@ export const SABOTAGE = [
 ];
 export const SECRETS = /(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35})/;
 const SITE = /^(src|public|worker|functions)\/|^(astro\.config\.mjs|package\.json|package-lock\.json|tsconfig\.json|wrangler\.jsonc)$/;
-const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs"];
+const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs", "scripts/storage/reclaim-space.mjs", "scripts/storage/space-pooler.mjs"];
 
 const git = (root, argv) => execFileSync("git", ["-C", root, ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 });
 
@@ -97,7 +97,7 @@ export function checks(root) {
     else if (f.endsWith(".py")) { const r = run("python3", ["-m", "py_compile", p], root, 30_000); if (!r.ok) errs.push(`${f}: syntax: ${r.out}`); }
     else if (f.endsWith(".sh")) { const r = run("bash", ["-n", p], root, 30_000); if (!r.ok) errs.push(`${f}: syntax: ${r.out}`); }
   }
-  if (files.some((f) => f.startsWith(".claude/") && CODE.test(f))) {
+  if (files.some((f) => (f.startsWith(".claude/") || f.startsWith("scripts/")) && CODE.test(f))) {
     for (const t of SELF_TESTS) {
       if (!fs.existsSync(path.join(root, t)) || (t === ".claude/supervisor/verify-gate.mjs" && process.env.VERIFY_GATE_INNER)) continue;
       const r = spawnSync(process.execPath, [t, "--self-test"], { cwd: root, encoding: "utf8", timeout: 120_000, env: { ...process.env, VERIFY_GATE_INNER: "1" } });

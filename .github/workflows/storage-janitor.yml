@@ -1,0 +1,61 @@
+# Storage janitor: keeps this repo inside GitHub's free Actions storage (artifacts ~500 MB on Free plans, cache 10 GB).
+# Deletes non-release artifacts and caches older than 7 days. Research repo only: no deploy steps, no Cloudflare secrets.
+name: storage-janitor
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Delete artifacts/caches older than this many days"
+        default: "7"
+      dry_run:
+        description: "Only list what would be deleted"
+        type: boolean
+        default: false
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: storage-janitor
+  cancel-in-progress: true
+jobs:
+  janitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DAYS: ${{ github.event.inputs.days || '7' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+    steps:
+      - name: Prune old artifacts (keeps names starting with "release")
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d "-${DAYS} days" +%s)
+          freed=0; n=0
+          while IFS=$'\t' read -r id name size created; do
+            [ -z "$id" ] && continue
+            case "$name" in release*) continue ;; esac
+            [ "$(date -u -d "$created" +%s)" -ge "$cutoff" ] && continue
+            echo "artifact $id $name $size bytes ($created)"
+            if [ "$DRY_RUN" != "true" ]; then gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null; fi
+            freed=$((freed + size)); n=$((n + 1))
+          done < <(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[] | select(.expired == false) | [.id, .name, .size_in_bytes, .created_at] | @tsv')
+          echo "artifacts: $n removed, $((freed / 1048576)) MB freed (dry run: $DRY_RUN)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Prune caches not used for N days
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d "-${DAYS} days" +%s)
+          freed=0; n=0
+          while IFS=$'\t' read -r id key size used; do
+            [ -z "$id" ] && continue
+            [ "$(date -u -d "$used" +%s)" -ge "$cutoff" ] && continue
+            echo "cache $id $key $size bytes (last used $used)"
+            if [ "$DRY_RUN" != "true" ]; then gh api -X DELETE "repos/$REPO/actions/caches/$id" >/dev/null; fi
+            freed=$((freed + size)); n=$((n + 1))
+          done < <(gh api --paginate "repos/$REPO/actions/caches?per_page=100" --jq '.actions_caches[] | [.id, .key, .size_in_bytes, .last_accessed_at] | @tsv')
+          echo "caches: $n removed, $((freed / 1048576)) MB freed (dry run: $DRY_RUN)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Report remaining usage
+        run: |
+          gh api "repos/$REPO/actions/cache/usage" --jq '"cache in use: \(.active_caches_size_in_bytes / 1048576 | floor) MB in \(.active_caches_count) entries"' | tee -a "$GITHUB_STEP_SUMMARY"

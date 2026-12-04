@@ -1,0 +1,18 @@
+{
+  "_note": "Free storage tiers, checked 2026-12-04. 'verified' = provider's own docs/pricing page; 'verify' = re-check before relying on it. Archive copies only go to remotes the owner configured in rclone.",
+  "cloudflare": {
+    "r2": { "free": "10 GB-month Standard storage; 1M Class A + 10M Class B ops/month", "status": "verified", "source": "https://developers.cloudflare.com/r2/pricing/" },
+    "d1": { "free": "5 GB total, 500 MB per database, 10 databases, daily read/write caps", "status": "verified", "source": "https://developers.cloudflare.com/d1/platform/limits/" },
+    "kv": { "free": "1 GB stored, 100,000 reads/day, 1,000 writes/day", "status": "verified", "source": "https://developers.cloudflare.com/kv/platform/limits/" },
+    "static_assets": { "free": "static asset requests are free and don't count as Worker invocations", "status": "verify", "source": "https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/" }
+  },
+  "remotes": [
+    { "name": "Cloudflare R2", "free_gb": 10, "status": "verified", "use": "web/social delivery files, temporary renders", "rclone": "rclone config create r2 s3 provider=Cloudflare access_key_id=$R2_KEY secret_access_key=$R2_SECRET endpoint=https://<ACCOUNT_ID>.r2.cloudflarestorage.com", "source": "https://developers.cloudflare.com/r2/pricing/" },
+    { "name": "Backblaze B2", "free_gb": 10, "status": "verified", "use": "cold archive of masters and stems", "rclone": "rclone config create b2 b2 account=$B2_KEY_ID key=$B2_APP_KEY", "source": "https://www.backblaze.com/cloud-storage/pricing" },
+    { "name": "Google Drive", "free_gb": 15, "status": "verify (shared with Gmail and Photos)", "use": "cold archive, sharing takes with the band", "rclone": "rclone config create gdrive drive scope=drive.file", "source": "https://support.google.com/googleone/answer/9312312" },
+    { "name": "Internet Archive", "free_gb": null, "status": "verify (public, permanent uploads only)", "use": "released tracks you want public forever (CC-licensed)", "rclone": "rclone config create ia internetarchive access_key_id=$IA_ACCESS secret_access_key=$IA_SECRET", "source": "https://archive.org/about/faqs.php" },
+    { "name": "MEGA", "free_gb": 20, "status": "verify (free amount has changed over time)", "use": "extra cold archive", "rclone": "rclone config create mega mega user=$MEGA_USER pass=$(rclone obscure \"$MEGA_PASS\")", "source": "https://mega.io/pricing" },
+    { "name": "Proton Drive", "free_gb": 5, "status": "verify", "use": "private copies of contracts and masters", "rclone": "rclone config create proton protondrive username=$PROTON_USER", "source": "https://proton.me/drive/pricing" }
+  ],
+  "combine_example": "rclone config create pool combine upstreams=\"r2=r2:bd316 b2=b2:bd316-archive gdrive=gdrive:BD316\"  # one virtual remote over all of them"
+}

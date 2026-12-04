@@ -70,5 +70,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | council agents | subagents | `.claude/agents/` | planner (10-move lookahead) → red-team → verifier | 2026-12-04 |
 | verify gate | supervisor | `.claude/supervisor/verify-gate.mjs` | Stop/TaskCompleted hook: anti-sabotage, secrets, syntax, self-tests, skills, build; exit 2, cap 5 | 2026-12-04 |
 | autonomous runner | automation | `scripts/run-autonomous.mjs` (+ .sh/.ps1, workflow autonomous-agent.yml) | One TASKS.md item per headless claude run, gate, commit | 2026-12-04 |
+| storage tools | automation | `scripts/storage/` | reclaim-space.mjs (audit, dedupe, variants, safe cleanup), space-pooler.mjs (rclone free-space pool + verified archive), providers.json (free tiers with sources) | 2026-12-04 |
+| storage janitor | workflow | `.github/workflows/storage-janitor.yml` + `.github/actions/free-disk` | Daily prune of artifacts/caches older than 7 days; runner disk freeing | 2026-12-04 |
 | growth-log | log | `.claude/growth-log.md` | One line per daily run | 2026-11-26 |
 | daily run | scheduled task | claude.ai scheduled tasks | "Daily autonomous-core upgrade", 22:47 Europe/Bucharest | 2026-11-26 |

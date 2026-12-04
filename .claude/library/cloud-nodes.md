@@ -50,3 +50,7 @@ Confidence: **official** = stated on the provider's own docs/pricing page · **r
 ```bash
 0 3 * * * cd "$HOME/Claude-coding-" && git pull -q && claude -p "/autonomous-core" --allowedTools "Read,Write,Edit,Glob,Grep,Bash(git *),Bash(python3 .claude/*),WebSearch,WebFetch"
 ```
+
+## Storage free tiers (verified 2026-12-04)
+
+Cloudflare R2 10 GB-month (+1M Class A / 10M Class B ops) · D1 5 GB total (500 MB per database) · KV 1 GB (100k reads, 1k writes per day) · Backblaze B2 10 GB · GitHub Actions cache 10 GB, artifacts ~500 MB on Free plans. Full list with rclone setup: `node scripts/storage/space-pooler.mjs --scout` (scripts/storage/providers.json).
