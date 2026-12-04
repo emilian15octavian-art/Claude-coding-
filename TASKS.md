@@ -48,6 +48,11 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **DET-4** Triple-thinking gate (skeptic verdict file + integrity + det) — verify: flawed change blocked in test
 - [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
 
+- [ ] **GROW-1** 🌱 Bluesky posting failed 3+ days in a row (desk card by growth): root cause + regression test — `worker/meta.js` — verify: `npm run check:worker`
+- [ ] **GROW-2** 🌱 domLab (Mr. D.O.M.) quality 50% for 16 shifts (missed founders/Ko-fi answers): fix answers + test — verify: `npm run check:dom && npm run check:worker`
+- [ ] **GROW-3** 🌱 doctor "Site check: problems" for 10 shifts and supportDesk for 16 shifts: find the real failing item, fix, test — verify: `npm run check:worker`
+- [ ] **GROW-4** ⚡ Optimiser: /en/gallery/ HTML 127 KB live (budget 120; branch had 89 KB in 837a014) — check regression — verify: `npm run check:html`
+
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
