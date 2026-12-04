@@ -1,4 +1,5 @@
 import { examAndFix } from './viral.js';
+import { gradeContent, GRADE_BAR } from './grader.js';
 import { repairPost, usedBank } from './fixer.js';
 import { leaksIn } from './leaks.js';
 import { cleanToken } from './threads.js';
@@ -373,6 +374,9 @@ export const courier = async (env) => {
     // 🔥 the viral exam (visual, audio, text hook, description, captions): a post that fails is held, not posted
     // (VIRAL_EXAM=off exists only for the mechanics tests; production always runs the exam)
     if (!reached && !issues.length && env.VIRAL_EXAM !== 'off') { const ex = examAndFix(x, list.indexOf(x)); if (!ex.passed) issues.push(...ex.issues); }
+    // 💯 the content-quality grade (worker/grader.js) runs WITH the exam on every graded item (the Promoter's and the wave
+    // factory's): below 85 it is held with its grade card, never posted; the band's approval skips it, as with the exam
+    if (!reached && !issues.length && env.VIRAL_EXAM !== 'off' && x.grade && !x.approved) { const g = gradeContent(x); x.grade = { ...x.grade, score: g.score, pillars: g.pillars, passed: g.passed, checked: new Date().toISOString() }; if (!g.passed) issues.push(`content-quality grade ${g.score}/100 is below the bar of ${GRADE_BAR}${g.rejected ? `: ${g.rejected}` : `: ${g.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`}`); }
     if (issues.length) { x.status = 'held'; x.held = { issues, at: new Date().toISOString() }; held++; }
   }
   // Retries never starve fresh posts: a post more than a day late that already went out somewhere (or keeps failing)

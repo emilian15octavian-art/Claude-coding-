@@ -1432,6 +1432,7 @@ await t('promoter exam before queuing', async () => {
     ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
     const { checkDraft: assetCheck } = await import(path.join(root, 'worker/assetbrain.js'));
     ok(q.every((x) => assetCheck(x).ok), `A Promoter post was queued without a real soundbank asset (${JSON.stringify(q.map((x) => x.assets))})`);
+    ok(q.every((x) => x.status === 'queued' && x.grade?.score >= 85 && typeof x.grade.before === 'number' && /not engagement/.test(x.grade.kind)), `A Promoter post was queued without a passing content-quality grade card (${JSON.stringify(q.map((x) => [x.status, x.grade?.before, x.grade?.score]))})`);
     // b) the regeneration passes: its text is queued, no template
     const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
@@ -1502,6 +1503,60 @@ await t('asset brain: real assets only', async () => {
   ok(!ab.checkDraft({ text: 'New song out now link in bio' }).ok && /no asset/.test(ab.checkDraft({ text: 'x', assets: [] }).why), 'A text-only draft is not rejected');
   ok(!ab.checkDraft({ text: 'x', assets: ['clip:made-up-reel'] }).ok && ab.checkDraft({ text: 'x', assets: ['clip:song-killer-maze'] }).ok, 'An invented asset id passes the draft check');
   r.note(`Asset brain: ${tracks.length} tracks, ${lyrics.length} lyric lines (${lyrics.filter((l) => l.at != null).length} timed), ${clips.length} clips, ${ab.MANIFEST.missing.length} missing item(s) recorded (stems).`);
+});
+
+// ---------- 💯 CF-2: the grader + coach (worker/grader.js) ----------
+// A content-quality score (never engagement), 5 pillars, bar 85, run WITH the viral exam. The coach is deterministic
+// (template rewrites from the real assets, no AI needed); the optional AI audit is one call at most and capped.
+await t('grader + coach: weak draft coached to the bar', async () => {
+  const g = await import(path.join(root, 'worker/grader.js'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const { examAndFix, viralScore } = await import(path.join(root, 'worker/viral.js'));
+  const { postGuard, promoTemplate, withShareAsk } = await import(path.join(root, 'worker/bots.js'));
+  ok(Object.values(g.RUBRIC.pillars).reduce((s, v) => s + v, 0) === 100 && g.GRADE_BAR === 85 && /not engagement/.test(g.GRADE_KIND), 'The rubric is not 100 points with an 85 bar, or the grade is not labelled as content quality');
+  // (c) the weak draft scores under 50; the coach reaches ≥ 85 within 3 passes with a real asset attached, with no AI
+  const media = { type: 'video', url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/song-killer-maze.mp4' };
+  const weak = { text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze', 'track:killer-maze'] };
+  const w = g.gradeContent(weak);
+  ok(w.score < 50 && w.pillars.cia === 0 && w.dead.includes('link in bio') && w.dead.includes('new song out now'), `"New song out now link in bio" scores ${w.score} (must be < 50, CIA failed by the dead phrases)`);
+  const c1 = await g.coach(weak, { k: 0 }), c2 = await g.coach(weak, { k: 0 });
+  ok(c1.passed && c1.after >= 85 && c1.passes.length >= 1 && c1.passes.length <= g.MAX_PASSES && c1.aiUsed === 0, `The coach does not reach 85 within 3 passes without AI (${c1.before} → ${c1.after}, ${c1.passes.length} passes)`);
+  ok(c1.text === c2.text && c1.after === c2.after, 'The coach is not deterministic (two runs gave different text)');
+  ok(c1.text.includes('Killer Maze') && !/link in bio|out now/i.test(c1.text) && ab.assetsOf('lyric').some((l) => l.song === 'killer-maze' && c1.text.includes(l.line.replace(/[,.;:]+$/, ''))), 'The coached text does not quote the real asset (song + a line from the band\'s sheet) or keeps a dead phrase');
+  const ex = examAndFix({ text: c1.text, media, captions: {} }, 0);
+  ok(ex.passed && viralScore({ text: c1.text, media }).score >= 85 && postGuard(c1.text), `The coached text fails the viral exam / score bar / band rules (${ex.issues.join('; ')})`);
+  ok(c1.card.before === w.score && c1.card.score === c1.after && c1.card.kind === g.GRADE_KIND && c1.card.passes.length === c1.passes.length, 'The grade card does not show Before → After');
+  r.note(`Grade proof: "New song out now link in bio" ${c1.before}/100 → ${c1.after}/100 after ${c1.passes.length} coaching pass(es), no AI (content quality, not engagement).`);
+  // no asset = rejected, never coached into a pass
+  const bare = await g.coach({ text: 'New song out now link in bio', media }, { k: 0 });
+  ok(!bare.passed && bare.grade.rejected && /no asset/.test(bare.grade.rejected), 'A draft with no asset is coached into a pass');
+  // the optional AI audit: only below the bar after the passes, one call at most
+  let aiCalls = 0;
+  const stuck = await g.coach({ text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze'] }, { k: 0, ai: async () => { aiCalls++; return null; } });
+  ok(aiCalls === 0 && stuck.passed, 'The AI audit ran although the deterministic coach already reached the bar');
+  // every Promoter template, coached with its slot's assets, clears the grade AND the exam AND the band rules
+  const f = { why: 'the whys: why do indie bands play to empty rooms', comic: 'Episode 3: "T3". A short logline about the band. The full episode is free on our site (link in bio).', verse: '"Be strong and courageous. Do not be afraid." (Joshua 1:9)', song: 'Killer Maze', feature: 'the free arcade', genre: 'dark metal and groove metal' };
+  const bad = [];
+  for (const theme of ['faith', 'song', 'feature', 'band', 'community', 'comic', 'whyjob']) for (const kind of ['carousel', 'single']) for (let k = 0; k < 5; k++) {
+    const m = kind === 'single' ? media : { type: 'carousel', urls: [1, 2, 3, 4].map((x) => `https://x/${x}.jpg`) };
+    const as = ab.pickAssets({ theme, song: 'killer-maze', format: kind === 'single' ? 'reel' : 'carousel', k });
+    const cc = await g.coach({ text: withShareAsk(postGuard(promoTemplate(theme, f, kind)), k), media: m, assets: as.map((a) => a.id) }, { k });
+    if (!cc.passed || !examAndFix({ text: cc.text, media: m, captions: {} }, k).passed || !postGuard(cc.text)) bad.push(`${theme}/${kind}/${k}: ${cc.before}→${cc.after}`);
+  }
+  ok(!bad.length, `Promoter templates the coach cannot lift over the bar: ${bad.join(', ')}`);
+  // the Courier holds a graded item below the bar (never posted), and the band's approval skips the grade
+  const e = env(); delete e.VIRAL_EXAM; e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const past = new Date(Date.now() - 6e4).toISOString();
+  const graded = (id, extra = {}) => ({ id, by: 'promoter', text: 'why the riff hits harder after a night shift\nheavy metal from romania, two guys.\nswipe →\nsend this to the friend who gets it.\n#bleedingdebts316 #metal #romania', media, assets: ['clip:song-killer-maze'], grade: { score: 90 }, platforms: ['bluesky'], when: past, status: 'queued', results: {}, ...extra });
+  await e.WALL.put('studio', JSON.stringify([graded('low')]));
+  const { courier } = await import(path.join(root, 'worker/meta.js'));
+  await courier(e);
+  const low = (await e.WALL.get('studio', 'json'))[0];
+  ok(low.status === 'held' && low.held.issues.some((x) => /content-quality grade \d+\/100 is below the bar of 85/.test(x)) && low.grade.score < 85 && !low.results.bluesky?.ok, `A graded post below 85 is not held by the Courier (${low.status}: ${JSON.stringify(low.held)})`);
+  await e.WALL.put('studio', JSON.stringify([graded('band-ok', { approved: true })]));
+  await courier(e);
+  const appr = (await e.WALL.get('studio', 'json'))[0];
+  ok(appr.status !== 'held', `The band's approval does not skip the grade gate (${appr.status}: ${JSON.stringify(appr.held)})`);
 });
 
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
