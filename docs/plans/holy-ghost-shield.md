@@ -33,6 +33,24 @@ Band request (4 Dec, "Dream Agent ecosystem"). Audit of what already exists, wha
 - **HG-4 Admin "Holy Ghost & Shield" panel** (with TT-6): copy-install commands (PowerShell/Bash), script download,
   last release-gate verdict, quarantine log, connector readiness (names + configured yes/no, never values).
 
+## HG-5 Git-host mesh without code-host CI (band, 4 Dec: "build alternatives with GitLab, Codeberg")
+No `.gitlab-ci.yml`, Woodpecker or Forgejo workflows (all banned by `check:rules`). Instead the worker is the hub:
+- **Drift watch (cron, read-only):** compares GitLab `main`, Codeberg `main` and live `/version.json` through the
+  public APIs (GitLab v4 `repository/branches/main`, Forgejo `api/v1/repos/.../branches/main`), no tokens needed for
+  public repos; alerts the desk when the mirror lags or live ≠ main for > 40 min (deploy stuck). 2 requests per run,
+  inside the hive budget; persisted 3-state circuit breaker per host (closed → open after 3 failures → half-open
+  after 1 h) so a host outage never burns the budget.
+- **Push webhooks → worker** (`POST /api/mesh/hook/{gitlab|codeberg}`): GitLab `X-Gitlab-Token` (constant-time compare),
+  Forgejo/Codeberg `X-Forgejo-Signature` / `X-Gitea-Signature` = HMAC-SHA256 of the raw body; plus replay guard
+  (delivery id / nonce cached 24 h, timestamp ±300 s where the host sends one), `x-supervisor-hop` ≤ 2 anti-loop.
+  On a push to `main` it schedules the merge watcher + live audit once the new version is live. Secrets live only in
+  Cloudflare secrets (`MESH_GITLAB_TOKEN`, `MESH_CODEBERG_SECRET`); without them the endpoint answers 503 "not
+  configured" — the band adds them and the webhook in each host's settings (steps in MAINTENANCE.md).
+- **Storage adapter:** D1 → KV → memory fallback for nonce cache, breaker state and drift history.
+- **Admin:** mesh status row (hosts, last SHA each, drift, breaker state, last webhook) in the Hive Command view.
+- Verify: `npm run check:worker` (valid/invalid signatures, replay rejected, hop limit, breaker transitions, drift
+  alert, 503 without secrets) + `npm run check:rules` (no CI files, budget).
+
 ## Declined, with reasons
 - **B2 GitHub Actions supervisor mesh:** `check:rules` forbids code-host automation; the band's original code-host
   account was suspended in Nov 2026 for automation volume. Deploys come from GitLab → Cloudflare. The equivalent
