@@ -27,11 +27,11 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **CF-3** (6c76954) Global wave scheduler (6 Bucharest slots, DST-correct, pace guard 5.5/day, no duplicates per account) — `worker/waves.js` — verify: `npm run check:worker`
   - [ ] **CF-4** Admin War Room (pace bar, Fill next 24 h, grade cards Before → After) — verify: `npm run check:admin && npm run test:supervisor`
 - [~] **TT** 10/10 hive — plan `docs/plans/ten-out-of-ten-hive.md` (band request 4 Dec)
-  - [ ] **TT-1** Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
-  - [ ] **TT-2** Senses See/Hear/Feel from real data only (`worker/senses.js`) — verify: `npm run check:worker`
-  - [ ] **TT-3** Signature logo config + admin compositor + Courier pre-publish gate — verify: `npm run check:worker && npm run check:admin`
-  - [ ] **TT-4** Hunters (public refs → desk/tasks) + `/feed.xml` + organic metadata — verify: `npm run check:worker && npm run check:links`
-  - [ ] **TT-5** Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
+  - [x] **TT-1** (4f1b24d) Scorecard + real-browser audit (`worker/tenten.js`, `scripts/tools/tenten-audit.mjs`), Before → After log — verify: `npm run check:worker`
+  - [x] **TT-2** (4f1b24d) Senses See/Hear/Feel from real data only (`worker/senses.js`) — verify: `npm run check:worker`
+  - [x] **TT-3** (4f1b24d) Signature logo config + admin compositor + Courier pre-publish gate — verify: `npm run check:worker && npm run check:admin`
+  - [x] **TT-4** (4f1b24d) Hunters (public refs → desk/tasks) + `/feed.xml` + organic metadata — verify: `npm run check:worker && npm run check:links`
+  - [x] **TT-5** (4f1b24d) Merch forecaster from real signals (`worker/merch.js`) — verify: `npm run check:worker`
   - [ ] **TT-6** Admin "Hive Command" + "War Room" (with CF-4) — verify: `npm run check:admin && npm run test:supervisor`
   - [ ] **TT-7** Daily overhaul scheduled session (fixes top findings on the branch, never deploys alone)
 - [~] **HG** Holy Ghost shield — plan `docs/plans/holy-ghost-shield.md` (band request 4 Dec)
