@@ -33,3 +33,19 @@ Not posted: 1128-b "Weekend plans" (old v2 format, never took the exam).
 | Sun 6 Dec | 452467487 "Why Sunday is the best day for metal" (91) | 452467536 "Why a hymn inspired this riff" (98, footage) | 452467524 "Why we sing about scars" (93) |
 
 Check 3 Dec: the 12:30 post (451389301) published on Instagram, Facebook, TikTok and YouTube. No limit errors.
+
+## 7–8 Dec 2026 (scheduled 4 Dec, all passed the viral exam)
+| Date | Time | Post | Winning hook | Score | Metricool ID |
+|---|---|---|---|---|---|
+| Mon 7 | 12:30 | 1207-a | The real reason most bands quit | 96 | 454118064 |
+| Mon 7 | 17:00 | 1207-b (footage) | Nobody gets this lyric right | 94 | 454118068 |
+| Mon 7 | 21:30 | 1207-c | Why every musician remixes 47 times | 100 | 454118062 |
+| Tue 8 | 12:30 | 1208-a | Why just get signed is bad advice | 88 | 454118061 |
+| Tue 8 | 17:00 | 1208-b (footage) | Why we sing hope this heavy | 95 | 454118104 |
+| Tue 8 | 21:30 | 1208-c | Why we built a website at 3am | 90 | 454118100 |
+
+## Audio from 9 Dec
+Photo-style posts (the ones that used to be carousels) now use the band's full masters from Google Drive
+(hive-media branch, `audio/*.m4a`) at the drop points found by `scripts/hive/cold/pick_drops.py` (`audio/drops.json`),
+rotating so no section repeats in the same week. Footage posts keep the clip's own audio so the singing stays lip-synced.
+Test: 1207-a re-cut on InsurREXion at 39.1 s scored audio 20/20 (drop at 0.9 s, -10.9 LUFS).

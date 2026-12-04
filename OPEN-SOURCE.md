@@ -35,3 +35,4 @@ only *run* as a separate program (like ffmpeg). AGPL tools are fine to self-host
 | AI video, other models | same | LTX-Video, HunyuanVideo, CogVideoX | Each has its own licence: read it before any commercial use |
 
 Remotion is deliberately not on the list: its code is public, but its licence is not open source.
+- `scripts/hive/cold/pick_drops.py`: finds the loudest "drop" moments in the band's own masters for Reel audio. Uses ffmpeg (LGPL/GPL) and NumPy (BSD).

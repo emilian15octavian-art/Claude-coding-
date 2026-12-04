@@ -1,0 +1,170 @@
+[
+ {
+  "id": "1207-a",
+  "date": "2026-12-07",
+  "time": "12:30",
+  "song": "/home/user/hive/audio/song-insurrexion-mania.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why most bands *quit* in year two",
+   "Nobody tells you year two is the *hardest*",
+   "The real reason most bands *quit*"
+  ],
+  "beats": [
+   "Money runs out *before* fans arrive.",
+   "The day job takes your *best* hours.",
+   "Nobody claps for practice at *midnight*."
+  ],
+  "payoff": "We're still here. Day jobs and all.",
+  "loop": "Why most bands quit in year two",
+  "caption": "Most bands we know stopped in year two. Not because the music was bad, but because the money, the hours and the silence wear you down.\n\nMusicians: which year are you in? Comment the number 👇\n\n#bandlife #musicianlife #independentartist #metal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-07.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-21.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-29.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-37.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-44.jpg"
+  ]
+ },
+ {
+  "id": "1207-b",
+  "date": "2026-12-07",
+  "time": "17:00",
+  "song": "/home/user/hive/audio/song-insurrexion-mania.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Sing along if you know *the words*",
+   "Why this line gets *stuck* in your head",
+   "Nobody gets *this* lyric right"
+  ],
+  "beats": [
+   "One *line*.",
+   "One *breath*.",
+   "Your turn to *scream* it."
+  ],
+  "payoff": "InsurREXion (MANIA). Say it back.",
+  "loop": "Why this line gets stuck. Sing along.",
+  "caption": "The line nobody can stop repeating. InsurREXion (MANIA), full song free on our site.\n\nDid you catch the words? Yes or no 👇\n\n#metal #lyrics #christianmetal #numetal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "/home/user/hive/audio/song-insurrexion-mania.mp4"
+ },
+ {
+  "id": "1207-c",
+  "date": "2026-12-07",
+  "time": "21:30",
+  "song": "/home/user/hive/audio/song-cornucopium.mp4",
+  "start": 1.7,
+  "hooks": [
+   "3am genius. *47* mixes. Then mum asks.",
+   "Why every musician *remixes* 47 times",
+   "*3 stages* of releasing a song"
+  ],
+  "beats": [
+   "3am: this is *genius*.",
+   "Mix 47: is it *still* genius?",
+   "Mum: is it on the *radio*?"
+  ],
+  "payoff": "It's not on the radio. Yet.",
+  "loop": "Why every musician mixes 47 times",
+  "caption": "Every independent musician has lived this exact week. We are on mix 48 of something right now.\n\nWhich stage are you at: 1, 2 or 3? Comment the number 👇\n\n#musicianlife #musicmemes #independentartist #metal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-09.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-14.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-22.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-30.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-39.jpg"
+  ]
+ },
+ {
+  "id": "1208-a",
+  "date": "2026-12-08",
+  "time": "12:30",
+  "song": "/home/user/hive/audio/song-killer-maze.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why *just get signed* is bad advice",
+   "The truth about record label *advances*",
+   "*3 things* labels never tell new bands"
+  ],
+  "beats": [
+   "An advance is a *loan*, not a gift.",
+   "Labels earn it back *before* you do.",
+   "Owning your *masters* is power."
+  ],
+  "payoff": "That's why we stay independent.",
+  "loop": "Why just get signed is bad advice",
+  "caption": "Signing is not the finish line. Read every contract, and know who owns your recordings before you sign anything. We chose to stay independent.\n\nWould you sign? Yes or no 👇\n\n#musicbusiness #independentartist #metal #musicianlife",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-10.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-16.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-26.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-35.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-43.jpg"
+  ]
+ },
+ {
+  "id": "1208-b",
+  "date": "2026-12-08",
+  "time": "17:00",
+  "song": "/home/user/hive/audio/song-cornucopium.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why we sing *hope* this heavy",
+   "Same hope. *More* distortion.",
+   "The truth about *heavy* hope"
+  ],
+  "beats": [
+   "Same *hope*.",
+   "More *distortion*.",
+   "No *apologies*."
+  ],
+  "payoff": "cornucopium. Loud enough to be honest.",
+  "loop": "Why we sing hope this heavy",
+  "caption": "Hope does not have to be quiet. cornucopium, full song free on our site.\n\nDoes heavy music give you hope? Yes or no 👇\n\n#christianmetal #metal #hope #numetal",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "footage": "/home/user/hive/audio/song-cornucopium.mp4"
+ },
+ {
+  "id": "1208-c",
+  "date": "2026-12-08",
+  "time": "21:30",
+  "song": "/home/user/hive/audio/song-gray-gats-be.mp4",
+  "start": 1.7,
+  "hooks": [
+   "Why we built a website at *3am*",
+   "*Two* guys built a whole site. Why?",
+   "The truth about building our *own* site"
+  ],
+  "beats": [
+   "No *team*.",
+   "No *budget*.",
+   "Just two guys and *coffee*."
+  ],
+  "payoff": "It goes live in 2 days.",
+  "loop": "Why we built a whole site at 3am",
+  "caption": "We built our own home online after our day jobs, so no algorithm decides who hears us. It goes live on 10 December.\n\nWould you visit? Yes or no 👇\n\n#bandlife #independentartist #metal #behindthescenes",
+  "hook_sec": 2.3,
+  "beat_sec": 2.4,
+  "payoff_sec": 2.4,
+  "photos": [
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-01.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-12.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-23.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-31.jpg",
+   "/home/user/claude-coding-/src/assets/images/gallery/bd316-40.jpg"
+  ]
+ }
+]
