@@ -41,3 +41,9 @@
 1. Re-run the section probes (Playwright 390x844 and 1440x900, deviceScaleFactor 1; curl `/version.json`; shallow `git clone --depth 1`; `.claude/tools/inspect-media.sh <url>`).
 2. Re-check licences first (AGPL = read only; CC BY-NC assets = never reuse); update only changed facts and the date in line 1.
 3. Keep under 80 lines; log new tool lessons in `.claude/supervisor/DECISIONS.md`.
+
+## 6. Holy Ghost shield references (4 Dec 2026, read-only shallow clones in the scratchpad; patterns only, no code copied)
+- **disler/claude-code-hooks-mastery**: hook layout (stdin JSON, exit 2 = block with stderr), destructive-command and env-file detection ideas. Licence: no LICENSE file in the clone, so treated as all rights reserved: ideas only.
+- **trailofbits/claude-code-config**: defensive hook and settings conventions (block risky shell patterns, keep hooks small). Licence: no LICENSE file in the clone, so treated as all rights reserved: ideas only.
+- **obra/superpowers** (MIT, Copyright 2025 Jesse Vincent): hook/skill structure, verification-before-completion habit. MIT notice kept here; no code copied.
+- Hooks contract: https://code.claude.com/docs/en/hooks (events PostToolUse, TeammateIdle, PostCompact; exit 2 blocks or feeds stderr back; plain stdout is added as context only on SessionStart, UserPromptSubmit and similar).
