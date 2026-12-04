@@ -1558,6 +1558,60 @@ await t('grader + coach: weak draft coached to the bar', async () => {
   const appr = (await e.WALL.get('studio', 'json'))[0];
   ok(appr.status !== 'held', `The band's approval does not skip the grade gate (${appr.status}: ${JSON.stringify(appr.held)})`);
 });
+// ---------- 🌊 CF-3: the global wave scheduler (worker/waves.js) ----------
+// Six Bucharest waves, DST-correct through Intl (winter EET, summer EEST), the 5.5/day pace guard per connected account,
+// no account gets the same piece twice, X is never a target.
+await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
+  const w = await import(path.join(root, 'worker/waves.js'));
+  // (d) the 6 waves in winter (15 Jan 2027, EET = UTC+2) and summer (15 Jul 2027, EEST = UTC+3), mapped by hand
+  const want = {
+    '2027-01-15': [['09:30', '07:30 UTC', '07:30 GMT', '02:30 EST', '23:30 PST'], ['13:15', '11:15 UTC', '11:15 GMT', '06:15 EST', '03:15 PST'], ['16:30', '14:30 UTC', '14:30 GMT', '09:30 EST', '06:30 PST'], ['19:45', '17:45 UTC', '17:45 GMT', '12:45 EST', '09:45 PST'], ['22:30', '20:30 UTC', '20:30 GMT', '15:30 EST', '12:30 PST'], ['01:15', '23:15 UTC', '23:15 GMT', '18:15 EST', '15:15 PST']],
+    '2027-07-15': [['09:30', '06:30 UTC', '07:30 BST', '02:30 EDT', '23:30 PDT'], ['13:15', '10:15 UTC', '11:15 BST', '06:15 EDT', '03:15 PDT'], ['16:30', '13:30 UTC', '14:30 BST', '09:30 EDT', '06:30 PDT'], ['19:45', '16:45 UTC', '17:45 BST', '12:45 EDT', '09:45 PDT'], ['22:30', '19:30 UTC', '20:30 BST', '15:30 EDT', '12:30 PDT'], ['01:15', '22:15 UTC', '23:15 BST', '18:15 EDT', '15:15 PDT']],
+  };
+  for (const [date, rows] of Object.entries(want)) {
+    const got = w.waveTable(date).map((x) => [x.bucharest, x.UTC, x['Europe/London'], x['America/New_York'], x['America/Los_Angeles']]);
+    ok(JSON.stringify(got) === JSON.stringify(rows), `Bucharest waves on ${date} map wrongly: ${JSON.stringify(got)}`);
+  }
+  ok(w.waveTimes('2027-01-15')[5].utc === '2027-01-15T23:15:00.000Z' && w.waveTimes('2027-07-15')[5].utc === '2027-07-15T22:15:00.000Z', 'The 01:15 wave is not the night after the wave day');
+  // the weeks between the US and EU clock changes, and the EU change day itself (03:00 → 04:00 on 28 Mar 2027)
+  ok(w.waveTable('2027-03-20')[0]['America/New_York'] === '03:30 EDT' && w.waveTimes('2027-03-20')[0].utc === '2027-03-20T07:30:00.000Z' && w.waveTimes('2027-03-28')[0].utc === '2027-03-28T06:30:00.000Z', 'The waves are wrong around the daylight-saving changes');
+  ok(w.waveTimes('2027-01-15').every((x) => Date.parse(x.courierAt) >= x.ms && x.delayMin === Math.round((Date.parse(x.courierAt) - x.ms) / 6e4) && w.CRON_HOURS.includes(new Date(x.courierAt).getUTCHours()) && new Date(x.courierAt).getUTCMinutes() === 37), 'A wave is not given the first hive wake-up at or after it');
+  ok(w.WAVES.length === 6 && w.WAVES.every((x) => ['reel', 'carousel'].includes(x.format)), 'Every wave needs a format');
+  // (f) the pace guard: 6 on even days, 5 on odd ones (5.5 a day); empty waves are filled for every connected account
+  ok(w.paceTarget('2027-01-15') + w.paceTarget('2027-01-16') === 11 && w.PACE === 5.5, 'The pace guard is not 5.5 posts a day');
+  const accounts = ['instagram', 'facebook', 'threads', 'bluesky', 'x'];
+  const day = '2027-01-16'; // even day: 6 waves
+  const existing = [{ id: 'old', by: 'promoter', wave: 3, waveDay: day, when: w.waveTimes(day)[3].utc, platforms: ['instagram'], status: 'queued', piece: 'clip:faith-1' }, { id: 'band', by: 'band', when: w.waveTimes(day)[1].utc, platforms: ['facebook'], status: 'published' }];
+  const fills = w.planFills({ date: day, accounts, list: existing });
+  const per = (p) => fills.filter((f) => f.accounts.includes(p)).length;
+  ok(per('threads') === 6 && per('bluesky') === 6 && per('instagram') === 5 && per('facebook') === 5 && per('x') === 0, `The pace guard does not fill each account up to 6 (${JSON.stringify(fills)})`);
+  ok(!fills.some((f) => f.wave === 3 && f.accounts.includes('instagram')), 'The pace guard fills a wave the account already has');
+  // the factory: the next 24 h for every connected account, graded, no piece twice per account, never X
+  const health = { songs: ['killer-maze', 'cornucopium', 'gray-gatz-be', 'insurrexion-mania'].map((s) => ({ title: s, url: `/en/music/${s}/` })), carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'a / b / c / d', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
+  const now = Date.parse('2027-01-15T06:00:00Z');
+  const history = [{ id: 'h', by: 'promoter', when: new Date(now - 3 * 864e5).toISOString(), platforms: ['instagram'], status: 'published', piece: 'clip:song-killer-maze' }];
+  const out = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: [...history] });
+  const made = out.list.filter((x) => x.factory);
+  ok(out.made === made.length && made.length === 5 && out.waiting === 0 && !/left empty/.test(out.summary), `The factory did not fill the 5 waves of an odd day (${out.summary})`);
+  ok(made.every((x) => !x.platforms.includes('x') && x.status === 'queued' && x.grade.score >= 85 && x.assets.length && x.autoTargets === false && x.when === x.waveAt && x.courierAt), 'A wave item targets X, misses its grade/assets or its wake-up');
+  // (e) no account gets the same piece twice (history included)
+  for (const p of accounts.filter((a) => a !== 'x')) {
+    const pieces = out.list.filter((x) => x.platforms.includes(p)).map((x) => x.piece);
+    ok(new Set(pieces).size === pieces.length, `Account ${p} gets the same piece twice: ${pieces.join(', ')}`);
+  }
+  ok(!made.some((x) => x.platforms.includes('instagram') && x.piece === 'clip:song-killer-maze'), 'Instagram gets a piece it already had this month');
+  const again = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: out.list });
+  ok(again.made === 0 && /already has its waves/.test(again.summary), `A second fill adds posts beyond the pace (${again.summary})`);
+  // the Promoter runs the factory when the band switches waves on (promo.waves); Bluesky only here, X never
+  const ew = env(); ew.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ew.BSKY_APP_PASSWORD = 'app-pass'; ew.X_API_KEY = ew.X_API_SECRET = ew.X_ACCESS_TOKEN = ew.X_ACCESS_SECRET = 'x';
+  await ew.WALL.put('promo', JSON.stringify({ waves: true }));
+  await ew.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+  const ow = await runBots(ew, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+  const wq = ((await ew.WALL.get('studio', 'json')) ?? []).filter((x) => x.factory);
+  ok(/^Waves: \d+ post\(s\) queued/.test(ow.results.promoter?.summary || '') && wq.length >= 4 && wq.every((x) => JSON.stringify(x.platforms) === '["bluesky"]'), `The Promoter does not run the wave factory when waves are on (${ow.results.promoter?.summary})`);
+  r.note(`Waves (Bucharest → UTC, winter/summer): ${w.waveTimes('2027-01-15').map((x, i) => `${x.at}→${x.utc.slice(11, 16)}/${w.waveTimes('2027-07-15')[i].utc.slice(11, 16)}`).join(', ')}; Courier delay after the wave (winter) ${w.waveTimes('2027-01-15').map((x) => x.delayMin).join('/')} min.`);
+});
+
 
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
 // Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and

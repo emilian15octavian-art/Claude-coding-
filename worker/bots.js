@@ -842,6 +842,8 @@ const promoter = async (env, health, origin) => {
   const legacy = [...(env.BSKY_HANDLE && env.BSKY_APP_PASSWORD ? ['bluesky'] : []), ...(env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET ? ['x'] : [])]; // the band chose: Instagram, Facebook, Threads, X (+ TikTok/YouTube later) and Bluesky; never the fan Telegram/Discord channels
   const platforms = [...new Set([...viaComposio, ...legacy])];
   if (!platforms.length) return { ok: true, summary: 'No account connected yet: add the Composio key and connect the platforms once' };
+  // 🌊 CF-3: with waves switched on (promo.waves, admin), the day is the 6 Bucharest waves with the 5.5/day pace guard per account
+  if (cfg.waves === true) { const r = await (await import('./waves.js')).fillWaves(env, health, origin, { platforms }); return { ok: r.ok, summary: r.summary }; }
   const day = new Date(); day.setUTCDate(day.getUTCDate() + 1); const date = day.toISOString().slice(0, 10);
   const list = (await env.WALL.get('studio', 'json')) ?? [];
   if (list.some((x) => x.by === 'promoter' && x.when.slice(0, 10) === date)) return { ok: true, summary: `Tomorrow's posts are already queued` };
