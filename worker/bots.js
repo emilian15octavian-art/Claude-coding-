@@ -860,7 +860,7 @@ const promoter = async (env, health, origin) => {
   const wk = plan.filter((x) => Date.parse(x.week) <= day.getTime()).at(-1) ?? null;
   if (wk?.lean && !themes.includes(wk.lean)) themes[0] = wk.lean;
   const trending = ((await env.WALL.get('trend-notes', 'json')) ?? []).slice(0, 3).map((t) => t.p);
-  let made = 0, fallbacks = 0, repeats = 0; const examSkips = [];
+  let made = 0, fallbacks = 0, repeats = 0; const examSkips = [], assetSkips = [];
   let aiCalls = 0; const aiCap = TEAM.find(([k]) => k === 'promoter')?.[2] ?? 6; // regenerations only use what the first drafts left of this budget
   const monthAgo = Date.now() - 30 * 864e5;
   const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
@@ -876,6 +876,7 @@ const promoter = async (env, health, origin) => {
   // collaborators only when the band set them, and at most ONE trial reel a day (a reel with a fresh hook), only while the
   // band leaves trial reels on, the direct Instagram route exists and Instagram has not refused trials recently.
   const { planIg } = await import('./igfeatures.js');
+  const { pickAssets, checkDraft } = await import('./assetbrain.js');
   const trialBlock = await env.WALL.get('ig-trial-block', 'json');
   const trialBlocked = !!trialBlock && Date.parse(trialBlock.until) > Date.now();
   let trialUsed = list.some((x) => x.ig?.trial && String(x.when).slice(0, 10) === date);
@@ -898,6 +899,11 @@ const promoter = async (env, health, origin) => {
     const slides = designed ? designed.variants[(n + i) % designed.variants.length].map((url, k) => ({ url, alt: `${theme} slide ${k + 1}: ${designed.says.split(' / ')[k] ?? ''}` }))
       : kind === 'carousel' ? [first, ...[1, 2, 3].map(pick)].filter((p, j, a) => p && a.findIndex((q) => q.url === p.url) === j).slice(0, 4) : [first];
     const isCarousel = kind === 'carousel' && slides.length >= 2;
+    // 🧠 CF-1: every draft carries ≥ 1 real asset from the soundbank (a reel, a lyric line from the band's sheets, the track);
+    // a text-only blurb never gets queued (the slot stays empty with the reason)
+    const assets = pickAssets({ theme, song, format: reel ? 'reel' : kind, k: n + i, reel: reel?.id }).map((a) => a.id);
+    const assetCheck = checkDraft({ assets });
+    if (!assetCheck.ok) { assetSkips.push(`slot ${i} (${theme}): ${assetCheck.why}`); continue; }
     let text = null;
     const aiDraft = async (fix = '') => {
       if (!env.AI || aiCalls >= aiCap) return null; // total AI calls of this run never exceed the Promoter's declared TEAM cost
@@ -938,14 +944,14 @@ const promoter = async (env, health, origin) => {
     text = cand.c.text;
     if (reel) used.add(reel.id); if (card) used.add(card.id);
     const captions = cand.c.captions;
-    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, text, captions, media, platforms, when, status: 'queued', results: {} };
+    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, text, captions, media, platforms, when, status: 'queued', results: {} };
     post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
     list.push(post);
     made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}` };
+  return { ok: made > 0, summary: `${made} post(s) queued for ${date} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}${assetSkips.length ? `; ${assetSkips.length} slot(s) left empty, no real asset: ${assetSkips.join(' | ')}` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,

@@ -1430,6 +1430,8 @@ await t('promoter exam before queuing', async () => {
     ok(drafts <= cap && drafts > q.length, `The Promoter used ${drafts} AI calls (declared cost ${cap}) for ${q.length} posts: regenerations must fit the declared budget, and at least one must run`);
     ok(q.length === 5 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '5', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
     ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
+    const { checkDraft: assetCheck } = await import(path.join(root, 'worker/assetbrain.js'));
+    ok(q.every((x) => assetCheck(x).ok), `A Promoter post was queued without a real soundbank asset (${JSON.stringify(q.map((x) => x.assets))})`);
     // b) the regeneration passes: its text is queued, no template
     const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
@@ -1467,6 +1469,39 @@ await t('promoter exam before queuing', async () => {
     const re = new Function(`return ${fs.readFileSync(path.join(root, 'public/heal.js'), 'utf8').match(/const TRANSITION = (\/[^\n]*?\/i);/)[1]}`)();
     ok(re.test('Transition was skipped') && re.test('Transition was aborted because of invalid state') && re.test('Skipped ViewTransition due to page being hidden') && !re.test('document.startViewTransition is not a function') && !re.test('Cannot read properties of undefined (reading viewTransition)'), 'heal.js still filters real view-transition errors or no longer filters the benign ones');
   } finally { globalThis.fetch = realFetch; }
+});
+
+// ---------- 🧠 CF-1: the asset brain (data/soundbank-manifest.json + worker/assetbrain.js) ----------
+// The index lists only real files (4 tracks, the band's lyric lines, reels in public/reels); missing stems are recorded,
+// never faked; a draft without a real asset is rejected.
+await t('asset brain: real assets only', async () => {
+  const { buildManifest } = await import(path.join(root, '.claude/tools/index-assets.mjs'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const committed = JSON.parse(fs.readFileSync(path.join(root, 'data/soundbank-manifest.json'), 'utf8'));
+  ok(JSON.stringify(buildManifest(root)) === JSON.stringify(committed), 'data/soundbank-manifest.json is stale: run node .claude/tools/index-assets.mjs and commit it');
+  const tracks = ab.assetsOf('track'), lyrics = ab.assetsOf('lyric'), clips = ab.assetsOf('clip');
+  const releases = fs.readdirSync(path.join(root, 'src/content/releases')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+  ok(tracks.length === 4 && JSON.stringify(tracks.map((x) => x.song).sort()) === JSON.stringify(releases), `The index does not list the 4 tracks (${tracks.map((x) => x.song)})`);
+  // (a) every lyric line is a line of the band's own sheet (content-lyrics/), each song has lines, timed lines carry their source
+  const sheet = (song) => fs.readFileSync(path.join(root, `content-lyrics/${song}.txt`), 'utf8').split('\n').map((l) => l.trim());
+  ok(lyrics.length >= 40 && releases.every((s) => lyrics.some((l) => l.song === s)), `Lyric lines missing from the index (${lyrics.length})`);
+  ok(lyrics.every((l) => sheet(l.song).includes(l.line) && l.source === `content-lyrics/${l.song}.txt`), 'A lyric line in the index is not on the band\'s sheet');
+  ok(lyrics.filter((l) => l.at != null).length >= 10 && lyrics.every((l) => l.at == null || /^content-lyrics\/(hooks\.json|timing\/)/.test(l.timedBy)), 'Lyric timings missing or not from content-lyrics/hooks.json / timing/');
+  const km = lyrics.find((l) => l.line === 'Cutting winds approaching');
+  ok(km?.hook && km.at === 56.7 && km.energy === 'high-drop' && km.section === 'chorus', `The Killer Maze hook line is not timed from hooks.json (${JSON.stringify(km)})`);
+  ok(clips.length >= 20 && clips.every((c) => fs.existsSync(path.join(root, 'public', c.path))), 'A clip in the index has no file in public/reels');
+  ok(clips.find((c) => c.id === 'clip:song-killer-maze')?.song === 'killer-maze' && clips.find((c) => c.id === 'clip:song-gray-gats-be')?.song === 'gray-gatz-be', 'Song reels are not linked to their tracks');
+  ok(!ab.MANIFEST.assets.some((a) => a.kind === 'stem') && ab.MANIFEST.counts.stem === 0 && releases.every((s) => ab.MANIFEST.missing.some((m) => m.song === s && /stems/.test(m.what))) && tracks.every((x) => x.stems === 'missing'), 'Stems are faked or the missing stems are not recorded');
+  ok(ab.MANIFEST.assets.every((a) => ab.MANIFEST.themes.includes(a.theme) && ab.MANIFEST.energies.includes(a.energy) && a.energyFrom), 'An asset has a theme/energy outside the plan or no energy source');
+  // picking: a reel brief gets a real clip of the song, a carousel brief a lyric line of the song, always with the track
+  const reelPick = ab.pickAssets({ theme: 'song', song: { title: 'Killer Maze', url: '/en/music/killer-maze/' }, format: 'reel', k: 1 });
+  ok(reelPick[0]?.kind === 'clip' && reelPick[0].song === 'killer-maze' && reelPick.some((a) => a.id === 'track:killer-maze'), `Reel brief picks ${reelPick.map((a) => a.id)}`);
+  const carPick = ab.pickAssets({ theme: 'faith', format: 'carousel' });
+  ok(carPick[0]?.kind === 'lyric' && carPick[0].song === 'insurrexion-mania' && ab.assetFacts(carPick).title, `Faith carousel brief picks ${carPick.map((a) => a.id)}`);
+  // (b) a draft without an asset (or with an invented one) is rejected
+  ok(!ab.checkDraft({ text: 'New song out now link in bio' }).ok && /no asset/.test(ab.checkDraft({ text: 'x', assets: [] }).why), 'A text-only draft is not rejected');
+  ok(!ab.checkDraft({ text: 'x', assets: ['clip:made-up-reel'] }).ok && ab.checkDraft({ text: 'x', assets: ['clip:song-killer-maze'] }).ok, 'An invented asset id passes the draft check');
+  r.note(`Asset brain: ${tracks.length} tracks, ${lyrics.length} lyric lines (${lyrics.filter((l) => l.at != null).length} timed), ${clips.length} clips, ${ab.MANIFEST.missing.length} missing item(s) recorded (stems).`);
 });
 
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
