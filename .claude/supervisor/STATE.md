@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-03T12:49:49Z (auto)
-- diff: no diff
-- dirty (0):
+- at: 2026-12-04T13:22:29Z (auto)
+- diff:  1 file changed, 31 insertions(+)
+- dirty (2): claude/settings.json, .claude/settings.json.bak-20261204T132229376Z
 <!-- /AUTO-SNAPSHOT -->
