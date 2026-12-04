@@ -46,7 +46,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **DET-2** `.agent-core/` portable brain + root `AGENTS.md` + `KNOWLEDGE.json` (sourced facts) — verify: `npm run det:lint`
   - [ ] **DET-3** `scripts/model-router.mjs` free-first failover + JSON-schema validation — verify: router tests (mocked 429/invalid/all-down)
   - [ ] **DET-4** Triple-thinking gate (skeptic verdict file + integrity + det) — verify: flawed change blocked in test
-- [ ] **QOL-SEO** Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
+- [x] **QOL-SEO** (b428d04) Site findability + visitor QoL via mkt-seo-audit / ai-seo / schema skills (VideoObject for Killer Maze video, metadata, llms.txt, internal links, CWV) — verify: `npm run check`
 
 - [ ] **GROW-1** 🌱 Bluesky posting failed 3+ days in a row (desk card by growth): root cause + regression test — `worker/meta.js` — verify: `npm run check:worker`
 - [ ] **GROW-2** 🌱 domLab (Mr. D.O.M.) quality 50% for 16 shifts (missed founders/Ko-fi answers): fix answers + test — verify: `npm run check:dom && npm run check:worker`
