@@ -1,0 +1,5 @@
+{"date":"2026-12-04","skill":"skill-authoring","kind":"fix","note":"Parse YAML block descriptions (description: >-) as multi-line text; a naive parser reads '>-' as the description and validation wrongly passes.","source":"skill-hunter 0985473"}
+{"date":"2026-12-04","skill":"skill-authoring","kind":"fix","note":"Skill repos ship plugin copies of the same skill in several folders: dedupe by name (keep the shortest path) before installing.","source":"skill-hunter 0985473"}
+{"date":"2026-12-04","skill":"claude-code-automation","kind":"fix","note":"Guard CLI scripts with an argv / import.meta check so importing them for reuse or tests never runs main() and its side effects.","source":"skill-hunter 0985473"}
+{"date":"2026-12-04","skill":"verify-work","kind":"fix","note":"A test can pass while proving nothing: make each fixture actually contain the bad input it claims to reject (caught a weak evals/ test).","source":"skill-hunter 0985473"}
+{"date":"2026-11-26","skill":"verify-work","kind":"fix","note":"Gate detection must not depend on optional globs: one missing test_*.py pattern silently skipped pytest.","source":"verify-work check.sh 88c69e8"}

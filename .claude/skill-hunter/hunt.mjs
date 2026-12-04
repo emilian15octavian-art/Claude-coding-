@@ -144,8 +144,11 @@ function skillDirs(dest) {
 function install(src, name, meta, state) {
   const target = path.join(SKILLS, name);
   if (!DRY) {
+    const prev = fs.existsSync(path.join(target, "SKILL.md")) ? fs.readFileSync(path.join(target, "SKILL.md"), "utf8") : "";
+    const honed = prev.match(/<!-- honed:start[\s\S]*?<!-- honed:end -->/)?.[0]; // keep field notes from hone-skills.mjs
     fs.rmSync(target, { recursive: true, force: true });
     fs.cpSync(src, target, { recursive: true });
+    if (honed) fs.appendFileSync(path.join(target, "SKILL.md"), `\n${honed}\n`);
     fs.writeFileSync(path.join(target, "NOTICE.md"),
       `Installed by .claude/skill-hunter on ${today} from https://github.com/${meta.repo} (commit ${meta.sha}, ${meta.license}).\nOriginal copyright and license: see the source repository. Vetted: security rules passed, Markdown only.\n`);
   }

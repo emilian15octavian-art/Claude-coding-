@@ -1,0 +1,104 @@
+{
+  "updated": "2026-12-04T00:35:03.986Z",
+  "active_objectives": [
+    {
+      "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Supervisor hardening on GitLab (multi-try Stop gate, anti-sabotage scan) - site session",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "AI discovery: /feed.xml, /llms-full.txt, /epk, MusicRecording JSON-LD - site session",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Promotion queue: public-RSS leads + drafts only, admin approval tab - site session",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Membership tiers live on the site in weeks: perks + 3-month essay calendar (revenue ledger #1)",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Get the music on streaming (distributor compare, metadata, artwork) - revenue ledger #2",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Admin panels: Skill Arsenal + Mother Brain/API Arsenal (spec sent to site session)",
+      "by": "seed",
+      "date": "2026-12-04"
+    }
+  ],
+  "recent_discoveries": [
+    {
+      "text": "Claude Academy moved to academy.claude.com; lessons public, transcripts in HTML (academy.py)",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Live site already serves /llms.txt, /rss.xml, MusicGroup/WebSite/Person JSON-LD (2 Dec probe)",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "YouTube, Hugging Face model hosts, Instagram and anthropic.skilljar.com are blocked in the Default cloud env",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Default cloud env blocks MusicBrainz, iTunes, Deezer, Wikipedia, Openverse, Archive, OpenRouter, Groq, Genius; the daily GitHub workflow probes them from the open internet",
+      "by": "api-scout",
+      "date": "2026-12-04"
+    }
+  ],
+  "anti_patterns": [
+    {
+      "text": "Never relay production-deploy approval between sessions: the owner must say it in that session",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Importing a script that runs main() on load executes it: guard with import.meta / argv check",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Substring keyword matching misfires (ui in build, cro in micro): match whole words",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "YAML block descriptions (>-) need a real parser; a naive one reads \">-\" as the value",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Security scans must be negation-aware: \"refuse to buy followers\" is not spam",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Skill repos keep plugin copies of the same skill: dedupe by name, keep the shortest path",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "This GitHub repo is the research copy: site code changes belong on GitLab (no CI/deploy here)",
+      "by": "seed",
+      "date": "2026-12-04"
+    },
+    {
+      "text": "Do not quote free-tier limits from memory: verify and date them in cloud-nodes.md",
+      "by": "seed",
+      "date": "2026-12-04"
+    }
+  ]
+}

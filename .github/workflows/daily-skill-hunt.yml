@@ -1,6 +1,7 @@
 # Daily skill hunt: discovers, security-vets and installs SKILL.md skills, then opens a pull request.
 # Research-only workflow: no deploy steps, no Cloudflare secrets (owner's rule for this GitHub repo).
 name: daily-skill-hunt
+# Also refreshes the mother system: API health from the open internet, honed field notes, skill router.
 on:
   schedule:
     - cron: "0 4 * * *"
@@ -27,22 +28,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .claude/skill-hunter/hunt.mjs
-      - name: Open pull request with new vetted skills
-        if: steps.hunt.outputs.added != '0'
+      - name: Mother system (self-tests, API scout, honing, router)
+        run: |
+          node .claude/mother/mother.mjs --self-test
+          node .claude/tools/hone-skills.mjs --self-test
+          node .claude/tools/api-scout.mjs --self-test
+          node .claude/tools/api-scout.mjs
+          node .claude/tools/hone-skills.mjs
+      - name: Open pull request with new skills, API health and field notes
+        if: always() && steps.hunt.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if [ -z "$(git status --porcelain .claude docs)" ]; then echo "nothing changed today"; exit 0; fi
           git config user.name "skill-hunter[bot]"
           git config user.email "skill-hunter@users.noreply.github.com"
           branch="skills/daily-$(date -u +%Y-%m-%d)"
           git switch -c "$branch"
-          git add .claude/skills .claude/skill-hunter docs/SKILLS_PORTFOLIO.md docs/skills-portfolio.json docs/SKILLS_CANDIDATES.md
-          git commit -m "chore(skills): auto-add daily vetted growth & promo skills"
+          git add .claude/skills .claude/skill-hunter .claude/mother docs/SKILLS_PORTFOLIO.md docs/skills-portfolio.json docs/SKILLS_CANDIDATES.md
+          git commit -m "chore(skills): daily vetted skills, API health and honed field notes"
           git push -u origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "chore(skills): daily vetted skills $(date -u +%Y-%m-%d)" \
             --body "Added by .claude/skill-hunter/hunt.mjs. Every skill passed the security rules (Markdown only, no injection/exfiltration/spam patterns, permissive license). Review docs/SKILLS_PORTFOLIO.md and docs/SKILLS_CANDIDATES.md, then merge."
-      - name: Refresh candidates list when nothing was installed
-        if: steps.hunt.outputs.added == '0'
-        run: git status --short

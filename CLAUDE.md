@@ -28,3 +28,8 @@ The live Bleeding Debts 316 website moved to **GitLab** on 6 November 2026:
 ## Skills portfolio
 Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`; catalog: [docs/SKILLS_PORTFOLIO.md](docs/SKILLS_PORTFOLIO.md).
 `node .claude/skill-hunter/hunt.mjs` finds and vets new ones daily (security rules + license + relevance; capped at 2/day); review queue: `docs/SKILLS_CANDIDATES.md`.
+
+## Mother system (shared brain for every session, subagent and CLI worker)
+Start: the SessionStart hook prints a sync summary from `.claude/mother/` (skill router, blackboard, API registry).
+Route tasks with `.claude/mother/SKILL_ROUTER.md`; log discoveries/mistakes with `node .claude/mother/mother.mjs bb add ...`.
+Big tasks: council agents in `.claude/agents/` (planner → red-team → build → verifier). Outcomes → `node .claude/tools/hone-skills.mjs --add '<json>'`.
