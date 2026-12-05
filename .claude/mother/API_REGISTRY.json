@@ -1,9 +1,9 @@
 {
-  "generated": "2026-12-04T00:33:52.366Z",
+  "generated": "2026-12-05T12:53:21.900Z",
   "note": "health_status: ok | needs_key | oauth_setup | rate_limited | error | blocked_here (this environment's network refused it; probe from GitHub Actions) | listed (public-apis docs link, not probed). Limits marked 'verify' need checking in the docs.",
   "summary": {
-    "blocked_here": 9,
-    "needs_key": 3,
+    "ok": 6,
+    "needs_key": 6,
     "oauth_setup": 1,
     "listed": 442
   },
@@ -16,9 +16,9 @@
       "use_case": "Canonical artist/release IDs for JSON-LD sameAs and metadata checks",
       "docs": "https://musicbrainz.org/doc/MusicBrainz_API",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.846Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:19.184Z"
     },
     {
       "name": "iTunes Search",
@@ -28,9 +28,9 @@
       "use_case": "Apple Music links and artwork lookup once the music is distributed",
       "docs": "https://performance-partners.apple.com/search-api",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.890Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:19.620Z"
     },
     {
       "name": "Deezer",
@@ -40,9 +40,9 @@
       "use_case": "Catalog search and similar-artist discovery for playlist pitching research",
       "docs": "https://developers.deezer.com/api",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.938Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:19.937Z"
     },
     {
       "name": "Wikipedia REST",
@@ -52,9 +52,9 @@
       "use_case": "Genre/history facts for essays and llms.txt context",
       "docs": "https://en.wikipedia.org/api/rest_v1/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.230Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:20.073Z"
     },
     {
       "name": "Openverse",
@@ -64,9 +64,9 @@
       "use_case": "CC-licensed images for social posts with attribution",
       "docs": "https://api.openverse.org/v1/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.524Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:20.677Z"
     },
     {
       "name": "Internet Archive search",
@@ -76,9 +76,9 @@
       "use_case": "Public-domain audio/footage for creative edits",
       "docs": "https://archive.org/developers/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.818Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-05T12:53:21.032Z"
     },
     {
       "name": "OpenRouter models",
@@ -90,9 +90,9 @@
       "signup": "https://openrouter.ai/keys",
       "key_env": "OPENROUTER_API_KEY",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.111Z"
+      "health_status": "needs_key",
+      "http": 200,
+      "checked": "2026-12-05T12:53:21.134Z"
     },
     {
       "name": "Groq",
@@ -104,9 +104,9 @@
       "signup": "https://console.groq.com/keys",
       "key_env": "GROQ_API_KEY",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.404Z"
+      "health_status": "needs_key",
+      "http": 401,
+      "checked": "2026-12-05T12:53:21.234Z"
     },
     {
       "name": "Hugging Face Inference",
@@ -120,7 +120,7 @@
       "source": "catalog",
       "health_status": "needs_key",
       "http": 200,
-      "checked": "2026-12-04T00:33:51.572Z"
+      "checked": "2026-12-05T12:53:21.384Z"
     },
     {
       "name": "Last.fm",
@@ -144,9 +144,9 @@
       "signup": "https://genius.com/api-clients",
       "key_env": "GENIUS_ACCESS_TOKEN",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.811Z"
+      "health_status": "needs_key",
+      "http": 401,
+      "checked": "2026-12-05T12:53:21.555Z"
     },
     {
       "name": "Freesound",
@@ -2793,7 +2793,7 @@
     },
     {
       "name": "Image Upload",
-      "docs": "https://apilayer.com/marketplace/image_upload-api",
+      "docs": "https://apilayer.com/developers/suite",
       "description": "Image Optimization",
       "category": "Photography",
       "auth_type": "free_api_key",
