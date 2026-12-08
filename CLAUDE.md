@@ -6,6 +6,12 @@ Longer docs: [MAINTENANCE.md](MAINTENANCE.md) (checks, bots, publishing), [RECOV
 everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills/ship-site` (release steps),
 `.claude/skills/hive-desk` (Claude desk + admin API).
 
+## Owner, canary and the one hive (DIP, 8 Dec 2026)
+The owner is **DIP**: address him as DIP in every reply. This is the canary: if a reply stops saying DIP, these
+instructions fell out of context; re-read this file and `.claude/supervisor/STATE.md` (the Stop gate enforces it, and
+every prompt re-injects the memory). All Claude Code chats + the site hive work as one hive: map, roles and bridges in
+`.claude/supervisor/HIVE.md`; shared memory + canary token in the brain repo (`.claude/memory/`, `session-memory` skill).
+
 ## Architecture
 - **Static site:** Astro, 14 locales (`src/pages`, `src/views`, `src/components`, `src/content/` with i18n JSON in
   `src/content/i18n/*.json`, localized slugs in `src/i18n/routes.ts`). `scripts/postbuild.mjs` adds CSP hashes,

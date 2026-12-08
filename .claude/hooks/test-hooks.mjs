@@ -135,6 +135,26 @@ put('src/app.js', 'export const a = 1;\n');
 expectStops('a pass resets the counter', [0]);
 put('src/app.js', `export const a = 1; // ${W.todo}\n`);
 expectStops('after the pass it blocks again from 1', [2, 2]);
+// canary (owner's name DIP): each prompt injects the memory; a reply without the name is blocked, one with it passes
+{
+  const cd = fs.mkdtempSync('/tmp/hooktest-canary-'), crt = fs.mkdtempSync('/tmp/hooktest-canary-rt-');
+  const tr = `${cd}/t.jsonl`;
+  const turn = (reply) => fs.writeFileSync(tr, [
+    { type: 'user', message: { role: 'user', content: 'older prompt' } }, { type: 'assistant', message: { content: [{ type: 'text', text: 'Done, DIP.' }] } },
+    { type: 'user', message: { role: 'user', content: [{ type: 'text', text: 'new prompt' }] } },
+    { type: 'assistant', message: { content: [{ type: 'tool_use', id: 'x', name: 'Bash', input: {} }] } },
+    { type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'x', content: 'ok' }] } },
+    { type: 'assistant', message: { content: [{ type: 'text', text: reply }] } },
+  ].map((e) => JSON.stringify(e)).join('\n'));
+  const cenv = { ...process.env, SUPERVISOR_ROOT: cd, SUPERVISOR_RUNTIME: crt, SUPERVISOR_SKIP_VERIFY: '1' };
+  const cstop = () => spawnSync('node', [`${root}/.claude/supervisor/hooks/ledger.mjs`, 'stop'], { input: JSON.stringify({ session_id: 'canary', transcript_path: tr }), env: cenv, encoding: 'utf8' });
+  const cases = [['reply without the owner name is blocked', 'All checks passed, the branch is pushed.', 2], ['reply addressing DIP passes', 'DIP, all checks passed.', 0], ['"Dip" in any case passes', 'Done, Dip: pushed.', 0]];
+  for (const [name, reply, want] of cases) { turn(reply); const r = cstop(); const ok = r.status === want && (want === 0 || /Canary/.test(r.stderr)); bad += !ok; console.log(`${ok ? 'ok ' : 'BAD'} canary ${name}: exit ${r.status} (want ${want})`); }
+  const p = spawnSync('node', [`${root}/.claude/supervisor/hooks/ledger.mjs`, 'prompt'], { input: '{}', env: cenv, encoding: 'utf8' });
+  const pok = p.status === 0 && /Owner: DIP/.test(p.stdout) && /Site hive/.test(p.stdout) && /Code hive/.test(p.stdout); bad += !pok;
+  console.log(`${pok ? 'ok ' : 'BAD'} canary every prompt injects the memory (owner, code hive, site hive): exit ${p.status}`);
+  fs.rmSync(cd, { recursive: true, force: true }); fs.rmSync(crt, { recursive: true, force: true });
+}
 fs.rmSync(sv.dir, { recursive: true, force: true }); fs.rmSync(sv.rt, { recursive: true, force: true });
 // ---- HG-3: anti-sabotage, teammate-idle, post-compact (samples are assembled from fragments, never stored whole) ----
 const J = (...p) => p.join('');
