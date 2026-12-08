@@ -3,7 +3,7 @@
 // their timings, reels that exist in public/reels, official videos). The Promoter and the wave factory pick assets
 // here, so every draft carries at least one real asset reference; a text-only promo blurb is rejected.
 // Nothing is invented here: lyric lines come only from content-lyrics/, stems are listed as missing until they exist.
-import MANIFEST from '../data/soundbank-manifest.json' with { type: 'json' };
+import MANIFEST from './soundbank-manifest.js'; // generated next to data/soundbank-manifest.json (no JSON import: workerd rejects it)
 
 export { MANIFEST };
 const BY_ID = new Map(MANIFEST.assets.map((a) => [a.id, a]));

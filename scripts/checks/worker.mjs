@@ -1486,6 +1486,8 @@ await t('asset brain: real assets only', async () => {
   const ab = await import(path.join(root, 'worker/assetbrain.js'));
   const committed = JSON.parse(fs.readFileSync(path.join(root, 'data/soundbank-manifest.json'), 'utf8'));
   ok(JSON.stringify(buildManifest(root)) === JSON.stringify(committed), 'data/soundbank-manifest.json is stale: run node .claude/tools/index-assets.mjs and commit it');
+  ok(JSON.stringify((await import(path.join(root, 'worker/soundbank-manifest.js'))).default) === JSON.stringify(committed), 'worker/soundbank-manifest.js differs from data/soundbank-manifest.json: run node .claude/tools/index-assets.mjs and commit both');
+  ok(!/with\s*\{\s*type:\s*['"]json/.test(fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(root, 'worker', f), 'utf8')).join('\n')), 'A worker module imports JSON with an import attribute: workerd (Cloudflare) rejects it, use a generated .js module');
   const tracks = ab.assetsOf('track'), lyrics = ab.assetsOf('lyric'), clips = ab.assetsOf('clip');
   const releases = fs.readdirSync(path.join(root, 'src/content/releases')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
   ok(tracks.length === 4 && JSON.stringify(tracks.map((x) => x.song).sort()) === JSON.stringify(releases), `The index does not list the 4 tracks (${tracks.map((x) => x.song)})`);
