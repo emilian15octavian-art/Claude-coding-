@@ -174,6 +174,31 @@
     if (r.ok) { $('check-msg').textContent = ''; showReport(d.report); showBots(d.bots); showPress(d.bots); } else $('check-msg').textContent = d.error || 'Could not run the check.';
   });
 
+  // ---------- 🕊️ Holy Ghost: cyber-security library (static, built from .claude/shield/cyber-resources.json) ----------
+  let cyber = null;
+  const showCyber = () => {
+    const list = $('cy-list'); list.replaceChildren();
+    if (!cyber) return;
+    const dom = $('cy-domain').value, q = $('cy-q').value.trim().toLowerCase();
+    const hits = cyber.items.filter((i) => (!dom || i.domain === dom) && (!q || `${i.title} ${i.domain} ${i.section || ''}`.toLowerCase().includes(q)));
+    for (const i of hits.slice(0, 120)) {
+      const li = el('li'); const a = el('a', i.title); a.href = i.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      li.append(a, el('span', ` · ${i.domain}${i.section ? ` › ${i.section}` : ''}`, 'muted')); list.append(li);
+    }
+    $('cy-count').textContent = `${hits.length} of ${cyber.items.length} free resources${hits.length > 120 ? ' (first 120 shown; narrow the search)' : ''}`;
+  };
+  const loadCyber = async () => {
+    try {
+      const r = await fetch('/admin/data/cyber-resources.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      cyber = await r.json();
+      for (const d of cyber.domains) { const o = el('option', d); o.value = d; $('cy-domain').append(o); }
+      showCyber();
+    } catch (err) { $('cy-count').textContent = `Could not load the library (${err.message}).`; }
+  };
+  $('cy-domain').addEventListener('change', showCyber);
+  $('cy-q').addEventListener('input', showCyber);
+
   // ---------- to-do ----------
   const loadTodo = async () => {
     const d = await (await api('/api/wall/admin/todo', { method: 'POST', body: '{}' })).json().catch(() => ({}));
@@ -768,7 +793,7 @@
       $('login').hidden = true; $('panel').hidden = false; $('login-msg').textContent = '';
       // the key that just worked replaces any saved one; without "Remember" nothing (not even an old key) stays saved
       try { if ($('remember').checked) localStorage.setItem('bd316-admin', key); else localStorage.removeItem('bd316-admin'); } catch { /* private mode */ }
-      load(); loadReport(); loadTodo(); loadLaunch(); loadVault(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps();
+      load(); loadReport(); loadTodo(); loadLaunch(); loadVault(); loadFounders(); loadCouncil(); loadMilestones(); loadInbox(); loadKit(); loadPlaybook(); loadHive(); loadDesk(); loadVersion(); loadStudio(); loadPromo(); loadHookRule(); loadKb(); loadOpps(); loadCyber();
     } else {
       // a refused key is never kept: otherwise it is retried on every visit and sent by other tools (Lab AI helper)
       if (r.status === 401 || r.status === 403) { try { localStorage.removeItem('bd316-admin'); } catch { /* private mode */ } }

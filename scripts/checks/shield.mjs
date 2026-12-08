@@ -15,6 +15,20 @@ for (const t of ['.claude/shield/test-shield.mjs', '.claude/hooks/test-hooks.mjs
   if (p.status !== 0) r.error(`${t} failed (exit ${p.status}): ${(p.stdout + p.stderr).split('\n').filter((l) => /^BAD|FAILED/.test(l)).slice(0, 5).join(' | ')}`, 'Run the test file directly and fix the failing case.');
 }
 
+// Cyber-security niche: the agent says it, and its library is valid (https links only, every item has a domain)
+{
+  const agent = fs.readFileSync(path.join(root, '.claude/agents/holy-ghost.md'), 'utf8');
+  if (!/Cyber-security niche \(defensive\)/.test(agent) || !agent.includes('.claude/shield/cyber-resources.json')) r.error('holy-ghost.md lost its cyber-security niche or the link to its library', 'Restore the "Cyber-security niche (defensive)" section.');
+  let lib = null;
+  try { lib = JSON.parse(fs.readFileSync(path.join(root, '.claude/shield/cyber-resources.json'), 'utf8')); } catch (err) { r.error(`cyber-resources.json does not load: ${err.message}`); }
+  if (lib) {
+    if (!lib.credit || !lib.source || !Array.isArray(lib.items) || lib.items.length < 300) r.error(`cyber-resources.json: credit/source missing or only ${lib.items?.length ?? 0} items (expected 300+)`);
+    const bad = (lib.items ?? []).filter((i) => !/^https:\/\//.test(i.url) || !i.title || !lib.domains.includes(i.domain));
+    if (bad.length) r.error(`cyber-resources.json: ${bad.length} item(s) without an https link, a title or a known domain (first: ${JSON.stringify(bad[0]).slice(0, 120)})`);
+    if (new Set(lib.items.map((i) => i.url)).size !== lib.items.length) r.error('cyber-resources.json lists a link twice');
+  }
+}
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hg-install-'));
 const home = path.join(tmp, 'home');
 const project = path.join(tmp, 'project');

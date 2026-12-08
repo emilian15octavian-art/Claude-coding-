@@ -69,6 +69,10 @@ try {
   // 🤖 Claude desk: a job appears, and is still there after a reload (it must load at login)
   await page.fill('#cd-text', 'Test job for Claude from the admin check'); await page.click('#cd-add');
   await page.waitForFunction(() => document.getElementById('cd-list').textContent.includes('Test job for Claude'), null, { timeout: 10000 }).catch(() => r.error('A job written on the Claude desk does not appear in the list', 'Check loadDesk in admin.js and /api/fans/admin/claude-desk.'));
+  await page.waitForFunction(() => /^\d+ of \d{3} free resources/.test(document.getElementById('cy-count').textContent), null, { timeout: 10000 }).catch(() => r.error('The 🕊️ Holy Ghost cyber-security library does not load', 'postbuild copies .claude/shield/cyber-resources.json to dist/admin/data/; loadCyber in admin.js reads it.'));
+  await page.fill('#cy-q', 'MCP');
+  await page.waitForFunction(() => { const n = document.querySelectorAll('#cy-list li').length; return n > 0 && n < 100 && [...document.querySelectorAll('#cy-list a')].every((a) => a.rel.includes('noopener') && a.href.startsWith('https://')); }, null, { timeout: 5000 }).catch(() => r.error('Searching the cyber-security library for "MCP" does not narrow the list to safe https links', 'Check showCyber in admin.js.'));
+  await page.fill('#cy-q', '');
   await page.waitForFunction(() => /Live version: \w+/.test(document.getElementById('live-ver').textContent), null, { timeout: 10000 }).catch(() => r.error('The admin page does not show which version is live', 'postbuild must write dist/version.json and admin.js must read it.'));
   // 🧠 AI switchboard: status lists the providers; asking gives an answer and names the provider
   await page.waitForFunction(() => /Cloudflare Workers AI/.test(document.getElementById('ai-list').textContent), null, { timeout: 10000 }).catch(() => r.error('The AI switchboard status does not load', 'Check aiShow in admin.js and /api/fans/admin/ai-status.'));

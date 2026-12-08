@@ -7,7 +7,7 @@ param([switch]$DryRun, [string]$Project = "")
 $ErrorActionPreference = 'Stop'
 $Src = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'node is required (it merges settings.json)' }
-$Files = 'agents/holy-ghost.md', 'shield/scan-threat.mjs', 'shield/test-shield.mjs', 'shield/settings-snippet.json', 'shield/quarantine/.gitignore'
+$Files = 'agents/holy-ghost.md', 'shield/scan-threat.mjs', 'shield/test-shield.mjs', 'shield/settings-snippet.json', 'shield/cyber-resources.json', 'shield/quarantine/.gitignore'
 $Stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $script:Changes = 0
 

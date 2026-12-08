@@ -162,4 +162,11 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ commit: commit.slice(0, 40), short: commit.slice(0, 7), subject, built: new Date().toISOString() }));
 }
 
+// 8. Holy Ghost cyber-security library for the admin panel: one source (.claude/shield/cyber-resources.json, also copied
+//    by the Holy Ghost installers), served next to the admin page (noindex, behind the admin login UI).
+{
+  const src = path.join(process.cwd(), '.claude/shield/cyber-resources.json');
+  if (fs.existsSync(src)) { fs.mkdirSync(path.join(dist, 'admin', 'data'), { recursive: true }); fs.copyFileSync(src, path.join(dist, 'admin', 'data', 'cyber-resources.json')); }
+}
+
 console.log(`postbuild: ${htmlFiles.length} HTML files, ${scriptHashes.size} inline script(s), ${styleHashes.size} inline style(s), CSP ${csp.length} chars`);
