@@ -29,6 +29,9 @@ The live Bleeding Debts 316 website moved to **GitLab** on 6 November 2026:
 Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`; catalog: [docs/SKILLS_PORTFOLIO.md](docs/SKILLS_PORTFOLIO.md).
 `node .claude/skill-hunter/hunt.mjs` finds and vets new ones daily (security rules + license + relevance; capped at 2/day); review queue: `docs/SKILLS_CANDIDATES.md`.
 
+## Shared memory + canary (all sessions, from 9 Dec 2026)
+Owner is **Dip**. At session start run `node scripts/memory/canary.mjs` and state the token in your first reply; read `.claude/memory/OWNER.md` and `SESSIONS.md`. Update your row/notes in `SESSIONS.md` and push before ending. Full method: `session-memory` skill. Posts go out only through the site hive (Postiz).
+
 ## Mother system (shared brain for every session, subagent and CLI worker)
 Start: the SessionStart hook prints a sync summary from `.claude/mother/` (skill router, blackboard, API registry).
 Route tasks with `.claude/mother/SKILL_ROUTER.md`; log discoveries/mistakes with `node .claude/mother/mother.mjs bb add ...`.
