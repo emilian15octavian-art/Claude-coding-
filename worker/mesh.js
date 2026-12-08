@@ -215,19 +215,20 @@ export const meshWatch = async (env, { origin = ORIGIN, now = Date.now() } = {})
   }
   const fresh = (h) => (hosts[h]?.status === 'ok' ? hosts[h] : null);
   const ref = fresh('gitlab') ?? fresh('codeberg'); // GitLab deploys; Codeberg stands in while GitLab is not readable
-  // live ≠ main: since the push (webhook), else the commit time, else the first run that saw it
+  // live ≠ main: since the push (webhook), else the first run that saw it (never the commit's own date: an old commit
+  // pushed now would look stuck on its first run)
   let drift = { main: ref?.sha ?? null, live: live?.commit ?? null, since: null, minutes: 0, alert: false };
   if (ref && live && !sameCommit(ref.sha, live.commit)) {
     const pushed = st.pending?.sha === ref.sha ? st.pending.at : st.lastWebhook?.sha === ref.sha ? st.lastWebhook.at : null;
-    const since = st.drift?.main === ref.sha && st.drift.since ? st.drift.since : pushed || ref.date || iso(now);
+    const since = st.drift?.main === ref.sha && st.drift.since ? st.drift.since : pushed || iso(now);
     drift = { ...drift, since, minutes: minutes(since, now), alert: minutes(since, now) > DRIFT_MIN };
-    if (drift.alert) alerts.push({ id: `mesh-drift-${ref.sha.slice(0, 7)}`, text: `🔀 Mesh: live is ${live.short} but main is ${ref.sha.slice(0, 7)} for ${drift.minutes} min (deploy stuck?). Check Cloudflare Workers Builds for the failed or queued build, fix it and redeploy.` });
+    if (drift.alert) alerts.push({ id: `mesh-drift-${ref.sha.slice(0, 7)}`, text: `🔀 Mesh: live is ${live.short} but main is ${ref.sha.slice(0, 7)} for ${drift.minutes} min (deploy stuck?). Check Cloudflare Workers Builds for the failed or queued build, fix it and redeploy.${ref === fresh('codeberg') && !fresh('gitlab') ? ' (Compared with the Codeberg mirror because GitLab is not readable: this can also be mirror lag.)' : ''}` });
   }
   // mirror lag: Codeberg main ≠ GitLab main (only when both were read)
   const g = fresh('gitlab'), c = fresh('codeberg');
   let mirror = { gitlab: g?.sha ?? null, codeberg: c?.sha ?? null, since: null, minutes: 0, alert: false };
   if (g && c && g.sha !== c.sha) {
-    const since = st.mirror?.gitlab === g.sha && st.mirror.since ? st.mirror.since : g.date || iso(now);
+    const since = st.mirror?.gitlab === g.sha && st.mirror.since ? st.mirror.since : iso(now);
     mirror = { ...mirror, since, minutes: minutes(since, now), alert: minutes(since, now) > DRIFT_MIN };
     if (mirror.alert) alerts.push({ id: `mesh-mirror-${g.sha.slice(0, 7)}`, text: `🔀 Mesh: the Codeberg mirror is at ${c.sha.slice(0, 7)} but GitLab main is ${g.sha.slice(0, 7)} for ${mirror.minutes} min. Push main to the codeberg remote.` });
   }

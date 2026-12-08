@@ -1486,6 +1486,8 @@ await t('asset brain: real assets only', async () => {
   const ab = await import(path.join(root, 'worker/assetbrain.js'));
   const committed = JSON.parse(fs.readFileSync(path.join(root, 'data/soundbank-manifest.json'), 'utf8'));
   ok(JSON.stringify(buildManifest(root)) === JSON.stringify(committed), 'data/soundbank-manifest.json is stale: run node .claude/tools/index-assets.mjs and commit it');
+  ok(JSON.stringify((await import(path.join(root, 'worker/soundbank-manifest.js'))).default) === JSON.stringify(committed), 'worker/soundbank-manifest.js differs from data/soundbank-manifest.json: run node .claude/tools/index-assets.mjs and commit both');
+  ok(!/with\s*\{\s*type:\s*['"]json/.test(fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(root, 'worker', f), 'utf8')).join('\n')), 'A worker module imports JSON with an import attribute: workerd (Cloudflare) rejects it, use a generated .js module');
   const tracks = ab.assetsOf('track'), lyrics = ab.assetsOf('lyric'), clips = ab.assetsOf('clip');
   const releases = fs.readdirSync(path.join(root, 'src/content/releases')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
   ok(tracks.length === 4 && JSON.stringify(tracks.map((x) => x.song).sort()) === JSON.stringify(releases), `The index does not list the 4 tracks (${tracks.map((x) => x.song)})`);
@@ -2020,18 +2022,24 @@ await t('git-host mesh', async () => {
   const ver = (commit) => ({ fetch: async (rq) => (new URL(rq.url).pathname === '/version.json' ? Response.json({ commit, short: commit.slice(0, 7), built: '2026-12-04T10:00:00Z' }) : new Response('', { status: 404 })) });
   try {
     // GitLab "not configured" without a read token: no call, no breaker count, Codeberg stands in
+    // an old commit (dated 60 min ago) seen for the first time: drift counts from now, no instant alert
     const e2 = me({ ASSETS: ver(A) });
-    let o = await ms.meshWatch(e2, { now: NOW });
+    let o = await ms.meshWatch(e2, { now: NOW - 60 * 6e4 });
+    ok(!o.drift.alert && o.drift.minutes === 0, `An old commit seen for the first time raises a drift alert (${JSON.stringify(o.drift)})`);
+    hits.length = 0;
+    o = await ms.meshWatch(e2, { now: NOW });
     ok(!hits.some((x) => x.u.includes('gitlab.com')) && o.hosts.gitlab.status === 'not configured', 'GitLab is called or not reported "not configured" without MESH_GITLAB_READ_TOKEN');
     ok(hits.filter((x) => x.u.includes('codeberg.org')).length === 1, 'The drift watch makes more than one Codeberg call');
     // drift: live A ≠ main B for 60 min > 40 → alert on the desk
-    ok(o.ok === false && o.drift.alert && o.drift.minutes === 60, `Drift alert missing when live ≠ main for 60 min (${JSON.stringify(o.drift)})`);
+    ok(o.ok === false && o.drift.alert && o.drift.minutes === 60 && /mirror lag/.test(((await e2.WALL.get('claude-desk', 'json')) ?? []).map((j) => j.text).join(' ')), `Drift alert missing when live ≠ main for 60 min (${JSON.stringify(o.drift)})`);
     ok(((await e2.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.id === `mesh-drift-${B.slice(0, 7)}`), 'The drift alert is not filed on the Claude desk');
     const sb = await ms.meshStatus(e2, NOW);
     ok(sb.hosts.gitlab.breaker.fails === 0 && sb.hosts.gitlab.status === 'not configured', 'GitLab "not configured" counts in the breaker');
     // under 40 min: no alert
     cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 10 * 6e4).toISOString() } });
-    o = await ms.meshWatch(me({ ASSETS: ver(A) }), { now: NOW });
+    const e10 = me({ ASSETS: ver(A) });
+    await ms.meshWatch(e10, { now: NOW - 10 * 6e4 });
+    o = await ms.meshWatch(e10, { now: NOW });
     ok(o.ok && !o.drift.alert && o.drift.minutes === 10, 'A 10-minute drift raises an alert (grace is 40 min)');
     // live = main: calm
     o = await ms.meshWatch(me({ ASSETS: ver(C) }), { now: NOW });
@@ -2039,7 +2047,10 @@ await t('git-host mesh', async () => {
     // with a read token: GitLab is read with PRIVATE-TOKEN; mirror lag > 40 min alerts
     hits.length = 0;
     cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 90 * 6e4).toISOString() } });
-    o = await ms.meshWatch(me({ ASSETS: ver(B), MESH_GITLAB_READ_TOKEN: 'read-only' }), { now: NOW });
+    const eM = me({ ASSETS: ver(B), MESH_GITLAB_READ_TOKEN: 'read-only' });
+    await ms.meshWatch(eM, { now: NOW - 90 * 6e4 });
+    hits.length = 0;
+    o = await ms.meshWatch(eM, { now: NOW });
     const glCall = hits.find((x) => x.u.includes('gitlab.com'));
     ok(glCall && glCall.h['PRIVATE-TOKEN'] === 'read-only' && hits.length === 2, 'GitLab is not read with the PRIVATE-TOKEN header, or the run makes more than 2 outside calls');
     ok(o.mirror.alert && !o.drift.alert && o.ok === false, `Mirror lag over 40 min is not reported (${JSON.stringify(o.mirror)})`);
@@ -2105,6 +2116,11 @@ await t('senses (real data only)', async () => {
   ok(s1.hear.comments.state === 'ok' && s1.hear.comments.comments === 4 && s1.feel.delivery.retried === 1 && s1.feel.reactions.total === 2, `Real signals are not reported (${JSON.stringify({ c: s1.hear.comments, d: s1.feel.delivery, r: s1.feel.reactions })})`);
   ok(s1.feel.mood.themes.faith.state === 'ok' && s1.feel.mood.themes.faith.mood === 'warm' && s1.feel.mood.themes.romania.state === 'insufficient data', `Theme moods do not follow the real comments (${JSON.stringify(s1.feel.mood.themes)})`);
   ok(s1.hear.mentions.state === 'no data yet', 'Mentions show data without the comments permission');
+  const { THEMES } = await import(path.join(root, 'worker/senses.js'));
+  ok(THEMES.doubt.test('o mare îndoială') && THEMES.romania.test('din România') && !THEMES.grace.test('chart'), 'Theme words starting with a Romanian letter are missed (or matched inside other words)');
+  const eD = env(); const realPrep = eD.DB.prepare.bind(eD.DB); eD.DB.prepare = (q) => { if (/FROM heal/i.test(q)) throw new Error('d1 down'); return realPrep(q); };
+  const sD = await senses(eD);
+  ok(sD.feel.visitorProblems.state === 'no data yet' && /unreadable/.test(sD.feel.visitorProblems.why), `Unreadable heal storage shows a measured 0 (${JSON.stringify(sD.feel.visitorProblems)})`);
   ok((await (await F(e, '/api/fans/admin/senses', 'GET', undefined, admin)).json()).hear.comments.comments === 4 && (await F(e, '/api/fans/admin/senses', 'GET', undefined, {})).status === 401, 'The senses endpoint is missing or open without the admin key');
 });
 await t('signature logo gate', async () => {
