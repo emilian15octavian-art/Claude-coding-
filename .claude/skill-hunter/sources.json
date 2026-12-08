@@ -44,16 +44,101 @@
         "social-strategy": "Growth",
         "community-management": "Community"
       }
+    },
+    {
+      "repo": "addyosmani/agent-skills",
+      "autoNew": false,
+      "seed": {
+        "debugging-and-error-recovery": "Engineering",
+        "spec-driven-development": "Engineering",
+        "planning-and-task-breakdown": "Engineering",
+        "code-review-and-quality": "Engineering",
+        "security-and-hardening": "Engineering",
+        "context-engineering": "Engineering",
+        "accessibility-engineering": "UX & Conversion",
+        "performance-optimization": "Engineering",
+        "incremental-implementation": "Engineering",
+        "source-driven-development": "Engineering"
+      }
     }
   ],
-  "indexOnly": ["ComposioHQ/awesome-claude-skills"],
+  "indexOnly": [
+    "ComposioHQ/awesome-claude-skills"
+  ],
   "pillars": {
-    "Viral Hooks": ["hook", "viral", "short-form", "reels", "tiktok", "shorts", "pattern interrupt", "retention", "trend"],
-    "Music Promo": ["music", "song", "release", "artist", "band", "playlist", "musician", "launch", "fans"],
-    "Copywriting": ["copy", "headline", "caption", "persuasion", "messaging", "voice", "writing"],
-    "Growth": ["growth", "audience", "followers", "acquisition", "funnel", "subscribers", "algorithm", "reach"],
-    "Community": ["community", "discord", "members", "fans", "moderation", "engagement", "membership"],
-    "UX & Conversion": ["conversion", "ux", "ui", "landing page", "onboarding", "design", "usability", "cro"]
+    "Viral Hooks": [
+      "hook",
+      "viral",
+      "short-form",
+      "reels",
+      "tiktok",
+      "shorts",
+      "pattern interrupt",
+      "retention",
+      "trend"
+    ],
+    "Music Promo": [
+      "music",
+      "song",
+      "release",
+      "artist",
+      "band",
+      "playlist",
+      "musician",
+      "launch",
+      "fans"
+    ],
+    "Copywriting": [
+      "copy",
+      "headline",
+      "caption",
+      "persuasion",
+      "messaging",
+      "voice",
+      "writing"
+    ],
+    "Growth": [
+      "growth",
+      "audience",
+      "followers",
+      "acquisition",
+      "funnel",
+      "subscribers",
+      "algorithm",
+      "reach"
+    ],
+    "Community": [
+      "community",
+      "discord",
+      "members",
+      "fans",
+      "moderation",
+      "engagement",
+      "membership"
+    ],
+    "UX & Conversion": [
+      "conversion",
+      "ux",
+      "ui",
+      "landing page",
+      "onboarding",
+      "design",
+      "usability",
+      "cro"
+    ],
+    "Engineering": [
+      "debug",
+      "debugging",
+      "test",
+      "tests",
+      "review",
+      "security",
+      "refactor",
+      "spec",
+      "performance",
+      "accessibility",
+      "context"
+    ]
   },
   "discovery": {
     "minStars": 50,
