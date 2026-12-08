@@ -49,3 +49,9 @@ Format per entry: Symptom · Root cause · Fix / workaround · Guardrail. Real i
 - **Root cause:** the cloud proxy blocks /repos/* for repos not attached to the session; the finder treated any non-rate-limit 403 as temporary
 - **Fix / workaround:** explain a plain 403 as a network/policy refusal and say where it works (PC, Actions)
 - **Guardrail:** knowledge fact cloud-github-api-scope; message text checked in the vet run
+
+## 2026-12-08 · Beat sheet put the hook payoff outside the 3-second window
+- **Symptom:** beat-timer printed 'payoff by 3.749s' for a 0-3 s hook at 140 BPM, offset 0.32
+- **Root cause:** payoff searched for the first downbeat after 2.5 s with no upper bound
+- **Fix / workaround:** take the last downbeat within 1-3 s, else the last beat before 3 s
+- **Guardrail:** self-test 'payoff stays inside 3 s (140 bpm, offset 0.32)'

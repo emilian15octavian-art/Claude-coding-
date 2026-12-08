@@ -1,0 +1,19 @@
+{
+  "_note": "Per-platform limits used by post-linter.mjs. 'verified': false means not re-checked against the platform's own help page yet: the linter reports those as warnings, not errors. Update with the date and source when verified.",
+  "brand": {
+    "site_url": "claude-coding.bleedingdebts316.workers.dev",
+    "banned_patterns": ["open\\.spotify\\.com", "spotify\\.link"],
+    "logo_allowed_positions": ["top-left", "top-right", "center"],
+    "ai_label_words": ["ai-generated", "made with ai", "#aiart", "ai generated", "created with ai"]
+  },
+  "platforms": {
+    "instagram_reel": { "aspect": "9:16", "caption_max": 2200, "hashtags_max": 30, "duration_max_s": 180, "verified": false, "source": "https://help.instagram.com/" },
+    "instagram_post": { "aspect": ["1:1", "4:5"], "caption_max": 2200, "hashtags_max": 30, "verified": false, "source": "https://help.instagram.com/" },
+    "tiktok": { "aspect": "9:16", "caption_max": 4000, "hashtags_max": null, "duration_max_s": 600, "verified": false, "source": "https://support.tiktok.com/" },
+    "youtube_short": { "aspect": "9:16", "title_max": 100, "duration_max_s": 180, "verified": false, "source": "https://support.google.com/youtube/" },
+    "facebook_reel": { "aspect": "9:16", "caption_max": 2200, "duration_max_s": 90, "verified": false, "source": "https://www.facebook.com/help/" },
+    "x": { "aspect": ["16:9", "1:1", "9:16"], "caption_max": 280, "verified": false, "source": "https://help.x.com/" },
+    "threads": { "aspect": ["1:1", "4:5", "9:16"], "caption_max": 500, "verified": false, "source": "https://help.instagram.com/" }
+  },
+  "safe_zone_9x16": { "top_pct": 10, "bottom_pct": 20, "note": "Keep text and logos out of the top 10% and bottom 20% of vertical video, where platform UI sits." }
+}
