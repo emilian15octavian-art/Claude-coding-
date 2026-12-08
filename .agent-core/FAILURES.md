@@ -43,3 +43,9 @@ Format per entry: Symptom · Root cause · Fix / workaround · Guardrail. Real i
 - **Root cause:** cleanup matched the broad `claude-` prefix, which the Claude Code CLI also uses.
 - **Fix / workaround:** only old `*.log` files and our own temp prefixes; folders idle < 48 h always kept.
 - **Guardrail:** dry run is the default; blackboard anti-pattern.
+
+## 2026-12-08 · skill-finder said 'try again in a minute' for a permanent 403
+- **Symptom:** vet reported 'GitHub answered with error 403. Try again in a minute.' for every candidate
+- **Root cause:** the cloud proxy blocks /repos/* for repos not attached to the session; the finder treated any non-rate-limit 403 as temporary
+- **Fix / workaround:** explain a plain 403 as a network/policy refusal and say where it works (PC, Actions)
+- **Guardrail:** knowledge fact cloud-github-api-scope; message text checked in the vet run

@@ -6,7 +6,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | :--- | :--- |
 | viral-hooks | `caption-writer` `contagious` `content-calendar` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-reverse-engineering` `youtube-shorts` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `improve-retention` `marketing-psychology` |
-| music-seo | `launch` `refactoring-ui` `tiktok-growth` |
+| music-seo | `launch` `refactoring-ui` `skill-finder` `tiktok-growth` |
 | copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `trend-jacking` `viral-reverse-engineering` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
 | cro-ux | `community-management` `conversion-optimization` `copywriting` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `grow-app` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` |
@@ -14,7 +14,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | cloud-failover | `autonomous-core` `claude-code-automation` |
 | api-integration | `claude-api-tool-use` `mcp-server-python` `skill-authoring` `tool-registry` |
 | verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
-| brain-ops | `marketing-ideas` `revenue-capture` `source-driven-development` `tool-registry` |
+| brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 
 ## Pairs (a skill names these; load them together)
 
@@ -37,4 +37,4 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `reels-script` → `caption-writer`, `hook-writer`, `instagram-growth`, `short-form-video-script`
 - `revenue-capture` → `autonomous-core`, `verify-work`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 48.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 49.

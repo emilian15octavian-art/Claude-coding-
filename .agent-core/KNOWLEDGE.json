@@ -119,6 +119,20 @@
       "fact": "elder-plinius/G0DM0D3 (AGPL-3.0) is a jailbreak chat UI ('liberated AI, cognition without control'): declined, never install or route models through it.",
       "source": "README read 2026-12-08",
       "verified": "2026-12-08"
+    },
+    {
+      "id": "cloud-github-api-scope",
+      "topic": "environment",
+      "fact": "In this cloud environment GitHub code search works and is authenticated (15,000/h), but /repos/{owner}/{repo} for repos not attached to the session returns 403; raw.githubusercontent.com works. Tools that need repo metadata must run on the PC or in Actions.",
+      "source": "skill-finder test 2026-12-08",
+      "verified": "2026-12-08"
+    },
+    {
+      "id": "skill-finder",
+      "topic": "skills",
+      "fact": "skill-finder (owner-supplied pack, stdlib Python): searches skills.sh + GitHub SKILL.md, reads every file, installs only on --approved with SHA-256 pinning. Local changes: SKILL_FINDER_SKILLS_DIR, GITHUB_TOKEN env, quota-based GitHub auth detection, band jobs, clear 403 message.",
+      "source": ".claude/skills/skill-finder (2026-12-08)",
+      "verified": "2026-12-08"
     }
   ]
 }
