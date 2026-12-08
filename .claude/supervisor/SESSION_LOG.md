@@ -25,3 +25,4 @@
 
 ## 2026-12-04 session_017gMmfEYS8ZwasbREmFsZfm
 - Supervisor hardening 075058d: run-supervisor.mjs, retry cap 6, UserPromptSubmit reset, 21 hook tests; 22/22 + hive:sim.
+- 2026-12-08 HG-6 4b14ecd: Holy Ghost cyber-security niche, 347-link library (credit Eva Benn), admin section, checks.
