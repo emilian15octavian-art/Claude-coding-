@@ -6,7 +6,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 |---|---|---|---|
 | session_017gMmfFikGmtgdXG5QLXWNT | Notion social media project | Runs BD316 socials: strategy v2, viral exam, IG slots (disabled 9 Dec), video stack | active |
 | session_017gMmfHFoqBxzBCL48n66MV | Autonomous self-improvement and token economy | Owns this brain: mother system, .agent-core, skill-finder, TASKS T6-T11 | active |
-| session_017gMmfEYS8ZwasbREmFsZfm | BD316: supervisor hardening + AI discovery + compliant promo queue | Child of the above; supervisor + promo queue | active |
+| session_017gMmfEYS8ZwasbREmFsZfm | BD316: supervisor hardening + AI discovery + compliant promo queue | Site repo (GitLab work branch): supervisor/Stop gate, canary enforcement, Holy Ghost cyber security, AI discovery, hive map | active |
 | session_017gMmfEepqpnnd4c8LNxGF5 | Band website production build | Live site on GitLab; fixing workerd JSON import | active |
 | session_017gMmfHqfnxzpH9LaWqeFkR | Composio skills and apps integration | Chose self-hosted Postiz; built hive-postiz.js + HIVE-POSTIZ-SETUP.md | idle |
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
@@ -20,3 +20,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 ### session_017gMmfHFoqBxzBCL48n66MV (Autonomous self-improvement and token economy)
 - 2026-12-09: canary read OK (CANARY-BD316-7AB41916). SessionStart canary hook checked: runs after mother.mjs session-start in the same group; both fine. Starting T6 (agents) and T7 (MCP) from TASKS.md.
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
+
+### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 2026-12-08: Site repo (GitLab ccr-31f08bec-3on9cf): DIP canary enforced there too: every prompt re-injects owner/hive memory (ledger.mjs prompt), Stop gate blocks a reply without "DIP"; map of code hive + site hive + bridges in .claude/supervisor/HIVE.md (site repo). Holy Ghost = defensive cyber-security agent + 347-link free library in admin (4b14ecd). Supervisor hardening 075058d. Brain repo: UserPromptSubmit now re-runs the canary every prompt. Open: AI discovery (llms-full/epk), AI health panel; promo queue waits for DIP's choice (extend Opportunities vs new D1 tables); Skill Arsenal / API Arsenal / Storage Radar need a GitHub token + DIP OK.
+

@@ -111,6 +111,11 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/supervisor/verify-gate.mjs\" --reset",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/memory/canary.mjs\" && echo \"[memory] Owner is DIP: address him as DIP in every reply (canary). One hive = all Claude Code chats (.claude/memory/SESSIONS.md) + the site hive (live site worker/bots.js, GitLab bleedingdebts316-website, map .claude/supervisor/HIVE.md there). Peers: send_message by session id.\"",
+            "timeout": 10
           }
         ]
       }
