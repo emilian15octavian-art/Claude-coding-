@@ -260,6 +260,24 @@
       "triggers": "why is this confusing, affordance, error prevention, discoverability",
       "installed": "2026-12-04",
       "updated": "2026-12-04"
+    },
+    "drive-motivation": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "intrinsic motivation, gamification isnt working, rewards arent working, autonomy",
+      "installed": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "grow-app": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from an app people sign up for and then quietly abandon to a sealed retenti",
+      "installed": "2026-12-08",
+      "updated": "2026-12-08"
     }
   },
   "seen": {
@@ -278,6 +296,11 @@
     "wondelai/skills/crossing-the-chasm": "2026-12-04",
     "wondelai/skills/ddia-systems": "2026-12-04",
     "wondelai/skills/design-code-architecture": "2026-12-04",
-    "wondelai/skills/design-everyday-things": "2026-12-04"
+    "wondelai/skills/design-everyday-things": "2026-12-04",
+    "wondelai/skills/design-sprint": "2026-12-08",
+    "wondelai/skills/domain-driven-design": "2026-12-08",
+    "wondelai/skills/drive-motivation": "2026-12-08",
+    "wondelai/skills/good-strategy-bad-strategy": "2026-12-08",
+    "wondelai/skills/grow-app": "2026-12-08"
   }
 }

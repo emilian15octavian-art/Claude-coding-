@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04",
+  "generated": "2026-12-08",
   "skills": {
     "contagious": {
       "repo": "wondelai/skills",
@@ -261,6 +261,24 @@
       "triggers": "why is this confusing, affordance, error prevention, discoverability",
       "installed": "2026-12-04",
       "updated": "2026-12-04"
+    },
+    "drive-motivation": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "intrinsic motivation, gamification isnt working, rewards arent working, autonomy",
+      "installed": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "grow-app": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from an app people sign up for and then quietly abandon to a sealed retenti",
+      "installed": "2026-12-08",
+      "updated": "2026-12-08"
     }
   }
 }
