@@ -16,3 +16,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
 - 2026-12-09: PostZen media links dead (needs re-sign-in); old container wiped reels, songs, reelgen.py, viralcheck.py. Installed video skills (hyperframes, remotion, video-use, ffmpeg-skill), list in .claude/memory/VIDEO_STACK.md. 3 IG slot tasks disabled; posting moves to the site hive.
+
+### session_017gMmfHFoqBxzBCL48n66MV (Autonomous self-improvement and token economy)
+- 2026-12-09: canary read OK (CANARY-BD316-7AB41916). SessionStart canary hook checked: runs after mother.mjs session-start in the same group; both fine. Starting T6 (agents) and T7 (MCP) from TASKS.md.
+- 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
