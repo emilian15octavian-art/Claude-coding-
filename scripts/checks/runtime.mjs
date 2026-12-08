@@ -20,7 +20,10 @@ const mf = new Miniflare(convert({
   // every worker module listed explicitly (entry first): works on Miniflare 3/4 and through the v5 converter
   modulesRoot: root,
   modules: ['worker/index.js', ...fs.readdirSync(path.join(root, 'worker')).filter((f) => f.endsWith('.js') && f !== 'index.js').map((f) => `worker/${f}`)]
-    .map((rel) => ({ type: 'ESModule', path: path.join(root, rel) })),
+    .map((rel) => ({ type: 'ESModule', path: path.join(root, rel) }))
+    // JSON the worker imports (`import x from '../data/*.json' with { type: 'json' }`): wrangler bundles it in production;
+    // workerd here has no JSON module type, so each file is handed over as an ES module with the same name
+    .concat(fs.readdirSync(path.join(root, 'data')).filter((f) => f.endsWith('.json')).map((f) => ({ type: 'ESModule', path: path.join(root, 'data', f), contents: `export default ${fs.readFileSync(path.join(root, 'data', f), 'utf8')};` }))),
   compatibilityDate: '2025-09-01',
   kvNamespaces: ['WALL'], d1Databases: ['DB'],
   bindings: { ADMIN_KEY: KEY },

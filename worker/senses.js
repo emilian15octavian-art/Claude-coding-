@@ -15,11 +15,11 @@
 export const NO = (why) => ({ state: 'no data yet', why });
 export const MIN_TEXTS = 3;
 export const THEMES = {
-  faith: /\b(god|jesus|christ|faith|pray|prayer|church|lord|bible|credin|dumnezeu|isus)\w*/i,
-  doubt: /\b(doubt|question|why|lost|fear|struggl|îndoial|frica)\w*/i,
-  grace: /\b(grace|mercy|forgiv|hope|redemption|har|speran|iert)\w*/i,
-  'after-day-jobs': /\b(day jobs?|work|job|tired|night|late|overtime|munc|servici)\w*/i,
-  romania: /\b(romania|românia|bucharest|bucurești|bucuresti|romanian|român)\w*/i,
+  faith: /(?<!\p{L})(god|jesus|christ|faith|pray|prayer|church|lord|bible|credin|dumnezeu|isus)\w*/iu,
+  doubt: /(?<!\p{L})(doubt|question|why|lost|fear|struggl|îndoial|frica)\w*/iu,
+  grace: /(?<!\p{L})(grace|mercy|forgiv|hope|redemption|har|speran|iert)\w*/iu,
+  'after-day-jobs': /(?<!\p{L})(day jobs?|work|job|tired|night|late|overtime|munc|servici)\w*/iu,
+  romania: /(?<!\p{L})(romania|românia|bucharest|bucurești|bucuresti|romanian|român)\w*/iu,
 };
 const WARM = /\b(love|great|amazing|awesome|beautiful|blessed|thank|thanks|strong|hope|powerful|fire|epic|best|bless|super|frumos|minunat|mulțumesc|multumesc|tare)\w*|🤘|🔥|🖤|❤️|🙏/giu;
 const HEAVY = /\b(sad|hate|bad|boring|worst|angry|hurt|pain|alone|broken|tired|lost|trist|urât|urat|greu)\w*/giu;
@@ -51,8 +51,8 @@ export const senses = async (env) => {
     mentions: NO('needs the instagram_manage_comments permission on the band\'s account (band-side tasks T05–T08)'),
   };
   // ---------- FEEL ----------
-  let heal = [];
-  try { heal = await (await import('./heal.js')).healRows(env, Date.now() - 7 * 864e5); } catch { heal = []; } // no heal table yet: reported as no data below
+  let heal = [], healErr = null;
+  try { heal = await (await import('./heal.js')).healRows(env, Date.now() - 7 * 864e5); } catch (e) { healErr = String(e?.message || e).slice(0, 80); } // storage unreadable: reported as no data below, never as 0
   const report = await env.WALL.get('report', 'json');
   const tried = list.filter((x) => Date.now() - Date.parse(x.when) < 7 * 864e5 && x.platforms?.length);
   const results = tried.flatMap((x) => x.platforms.map((p) => x.results?.[p]).filter(Boolean));
@@ -65,7 +65,7 @@ export const senses = async (env) => {
   const texts = [...wp.comments, ...rows.map((r) => r.idea).filter(Boolean)];
   const totalReactions = Object.values(reactions).reduce((a, n) => a + n, 0);
   const feel = {
-    visitorProblems: env.DB || heal.length ? { state: 'ok', days: 7, reports: heal.reduce((a, r) => a + (r.n || 0), 0), errors: heal.filter((r) => r.kind === 'error' || r.kind === 'rejection').reduce((a, r) => a + (r.n || 0), 0), repaired: heal.filter((r) => String(r.kind).startsWith('repair')).reduce((a, r) => a + (r.n || 0), 0) } : NO('no heal reports storage'),
+    visitorProblems: healErr ? NO(`heal storage unreadable (${healErr})`) : env.DB || heal.length ? { state: 'ok', days: 7, reports: heal.reduce((a, r) => a + (r.n || 0), 0), errors: heal.filter((r) => r.kind === 'error' || r.kind === 'rejection').reduce((a, r) => a + (r.n || 0), 0), repaired: heal.filter((r) => String(r.kind).startsWith('repair')).reduce((a, r) => a + (r.n || 0), 0) } : NO('no heal reports storage'),
     siteCheck: report?.date ? { state: 'ok', at: report.date, status: report.status, ms: report.ms ?? null, problems: (report.problems ?? []).length } : NO('the weekly site check has not run yet'),
     delivery: results.length ? { state: 'ok', days: 7, attempts: results.length, published: results.filter((r) => r.ok).length, retried: results.filter((r) => (r.tries ?? 0) > 1).length, failed: results.filter((r) => r.ok === false && !r.skipped).length } : NO('no posts tried in the last 7 days'),
     reactions: totalReactions ? { state: 'ok', total: totalReactions, byEmoji: reactions } : NO('no fan wall reactions yet'),
