@@ -133,6 +133,20 @@
       "fact": "skill-finder (owner-supplied pack, stdlib Python): searches skills.sh + GitHub SKILL.md, reads every file, installs only on --approved with SHA-256 pinning. Local changes: SKILL_FINDER_SKILLS_DIR, GITHUB_TOKEN env, quota-based GitHub auth detection, band jobs, clear 403 message.",
       "source": ".claude/skills/skill-finder (2026-12-08)",
       "verified": "2026-12-08"
+    },
+    {
+      "id": "mcp-untrusted-pending",
+      "topic": "claude-code",
+      "fact": "In an untrusted folder, project .mcp.json servers stay 'Pending approval' even with enableAllProjectMcpServers in settings.local.json; trusting the folder once (interactive claude) loads them.",
+      "source": "claude mcp list 2026-12-09",
+      "verified": "2026-12-08"
+    },
+    {
+      "id": "cloudflare-docs-mcp",
+      "topic": "mcp",
+      "fact": "Cloudflare's official docs MCP: https://docs.mcp.cloudflare.com/mcp (streamable HTTP, no auth, tool search_cloudflare_documentation); blocked from the Default cloud env.",
+      "source": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
+      "verified": "2026-12-08"
     }
   ]
 }

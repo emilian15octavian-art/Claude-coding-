@@ -8,42 +8,65 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | Artifact | Category | Path | Purpose | Updated |
 | :--- | :--- | :--- | :--- | :--- |
 | autonomous-core | skill | `.claude/skills/autonomous-core/SKILL.md` | Master autonomous engineering, multimodal course ingestion (video, audio, PPTX, PDF, web), free cloud offloading, bookkeeping, Git management, cross-session ... | 2026-11-27 |
-| caption-writer | skill | `.claude/skills/caption-writer/SKILL.md` | >- | 2026-12-04 |
+| caption-writer | skill | `.claude/skills/caption-writer/SKILL.md` | >- | 2026-12-08 |
 | claude-api-tool-use | skill | `.claude/skills/claude-api-tool-use/SKILL.md` | Implement tool use with the Claude Messages API — tool definitions Claude picks correctly, strict schemas, parallel tool calls, error results, streaming, and... | 2026-11-26 |
 | claude-code-automation | skill | `.claude/skills/claude-code-automation/SKILL.md` | Automate and enforce Claude Code with hooks, headless mode (claude -p), cloud scheduled tasks and CI. Use when adding a PreToolUse/PostToolUse/Stop hook, blo... | 2026-12-04 |
-| collabs-and-cross-promotion | skill | `.claude/skills/collabs-and-cross-promotion/SKILL.md` | >- | 2026-12-04 |
-| community-management | skill | `.claude/skills/community-management/SKILL.md` | >- | 2026-12-04 |
-| community-marketing | skill | `.claude/skills/community-marketing/SKILL.md` | When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slac... | 2026-12-04 |
+| code-review-and-quality | skill | `.claude/skills/code-review-and-quality/SKILL.md` | Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself, another agent, or a human. Use when you need to ... | 2026-12-08 |
+| collabs-and-cross-promotion | skill | `.claude/skills/collabs-and-cross-promotion/SKILL.md` | >- | 2026-12-08 |
+| community-management | skill | `.claude/skills/community-management/SKILL.md` | >- | 2026-12-08 |
+| community-marketing | skill | `.claude/skills/community-marketing/SKILL.md` | When the user wants to build or grow an online community, or asks whether a community is worth it, where to host it, or why members stay quiet: Discord, Slac... | 2026-12-08 |
 | contagious | skill | `.claude/skills/contagious/SKILL.md` | Engineer word-of-mouth and virality using the STEPPS framework (Social Currency, Triggers, Emotion, Public, Practical Value, Stories). Use when the user ment... | 2026-12-04 |
-| content-calendar | skill | `.claude/skills/content-calendar/SKILL.md` | >- | 2026-12-04 |
+| content-calendar | skill | `.claude/skills/content-calendar/SKILL.md` | >- | 2026-12-08 |
+| context-engineering | skill | `.claude/skills/context-engineering/SKILL.md` | Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configu... | 2026-12-08 |
 | conversion-optimization | skill | `.claude/skills/conversion-optimization/SKILL.md` | Guided journey from a leaking conversion flow - landing page, signup, checkout, or in-app onboarding - to a measured, tested funnel. Orchestrates six skills ... | 2026-12-04 |
-| copywriting | skill | `.claude/skills/copywriting/SKILL.md` | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses ... | 2026-12-04 |
+| copywriting | skill | `.claude/skills/copywriting/SKILL.md` | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses ... | 2026-12-08 |
 | create-website | skill | `.claude/skills/create-website/SKILL.md` | Guided journey from a blank page to a live, high-converting website, built message-first, then design, then conversion. Orchestrates ten skills phase by phas... | 2026-12-04 |
-| cro-methodology | skill | `.claude/skills/cro-methodology/SKILL.md` | Audit websites and landing pages for conversion issues and design evidence-based A/B tests. Use when the user mentions "landing page isnt converting", "conve... | 2026-12-04 |
+| cro-methodology | skill | `.claude/skills/cro-methodology/SKILL.md` | Audit websites and landing pages for conversion issues and design evidence-based A/B tests. Use when the user mentions "landing page isnt converting", "conve... | 2026-12-08 |
+| debugging-and-error-recovery | skill | `.claude/skills/debugging-and-error-recovery/SKILL.md` | Guides systematic root-cause debugging. Use when tests fail, builds break, something that worked yesterday broke, behavior doesn't match expectations, or you... | 2026-12-08 |
 | design-everyday-things | skill | `.claude/skills/design-everyday-things/SKILL.md` | Apply foundational design principles: affordances, signifiers, constraints, feedback, and conceptual models. Use when the user mentions "why is this confusin... | 2026-12-04 |
-| hook-writer | skill | `.claude/skills/hook-writer/SKILL.md` | >- | 2026-12-04 |
-| hooked-ux | skill | `.claude/skills/hooked-ux/SKILL.md` | Design habit-forming product loops using the Hook Model (Trigger, Action, Variable Reward, Investment). Use when the user mentions "users arent coming back",... | 2026-12-04 |
-| improve-retention | skill | `.claude/skills/improve-retention/SKILL.md` | Diagnose and fix retention problems using behavior design (B=MAP). Use when the user mentions "users sign up but dont stick around", "activation rate", "onbo... | 2026-12-04 |
-| instagram-growth | skill | `.claude/skills/instagram-growth/SKILL.md` | >- | 2026-12-04 |
-| jobs-to-be-done | skill | `.claude/skills/jobs-to-be-done/SKILL.md` | Discover what customers truly need by analyzing the "job" they hire your product to do. Use when the user mentions "customer discovery", "why customers churn... | 2026-12-04 |
-| launch | skill | `.claude/skills/launch/SKILL.md` | When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early ac... | 2026-12-04 |
-| marketing-ideas | skill | `.claude/skills/marketing-ideas/SKILL.md` | When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or ... | 2026-12-04 |
-| marketing-psychology | skill | `.claude/skills/marketing-psychology/SKILL.md` | When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases,... | 2026-12-04 |
+| drive-motivation | skill | `.claude/skills/drive-motivation/SKILL.md` | Design motivation systems using Autonomy, Mastery, and Purpose (AMP) for products and teams. Use when the user mentions "intrinsic motivation", "gamification... | 2026-12-08 |
+| ffmpeg-skill | skill | `.claude/skills/ffmpeg-skill/SKILL.md` | Edit video and audio with local FFmpeg: cut, join, reframe, speed, captions, overlays, silence removal, sync, loudness, HDR to SDR, platform exports and chec... | 2026-12-08 |
+| grow-app | skill | `.claude/skills/grow-app/SKILL.md` | Guided journey from an app people sign up for and then quietly abandon to a sealed retention engine with a habit loop, an activated first run, and one metric... | 2026-12-08 |
+| hook-writer | skill | `.claude/skills/hook-writer/SKILL.md` | >- | 2026-12-08 |
+| hooked-ux | skill | `.claude/skills/hooked-ux/SKILL.md` | Design habit-forming product loops using the Hook Model (Trigger, Action, Variable Reward, Investment). Use when the user mentions "users arent coming back",... | 2026-12-08 |
+| hyperframes | skill | `.claude/skills/hyperframes/SKILL.md` | Read first to make, edit, animate or render any video with HyperFrames (HTML rendered to video), including launch films, explainers, music videos, charts, ma... | 2026-12-08 |
+| hyperframes-cli | skill | `.claude/skills/hyperframes-cli/SKILL.md` | HyperFrames CLI - scaffold, check frames, edit timelines, preview, render, share and project history; read JSON and recover from failures. | 2026-12-08 |
+| improve-retention | skill | `.claude/skills/improve-retention/SKILL.md` | Diagnose and fix retention problems using behavior design (B=MAP). Use when the user mentions "users sign up but dont stick around", "activation rate", "onbo... | 2026-12-08 |
+| incremental-implementation | skill | `.claude/skills/incremental-implementation/SKILL.md` | Delivers changes incrementally in thin, verifiable slices. Use when implementing any feature or change that touches more than one file, or when picking up th... | 2026-12-08 |
+| instagram-growth | skill | `.claude/skills/instagram-growth/SKILL.md` | >- | 2026-12-08 |
+| jobs-to-be-done | skill | `.claude/skills/jobs-to-be-done/SKILL.md` | Discover what customers truly need by analyzing the "job" they hire your product to do. Use when the user mentions "customer discovery", "why customers churn... | 2026-12-08 |
+| launch | skill | `.claude/skills/launch/SKILL.md` | When the user wants to plan a product or feature launch, or asks whether it's ready, when to announce, or how to get noticed: Product Hunt, beta and early ac... | 2026-12-08 |
+| marketing-ideas | skill | `.claude/skills/marketing-ideas/SKILL.md` | When the user wants marketing ideas or growth tactics for a software product, or asks what to try to get attention or the next customers with little time or ... | 2026-12-08 |
+| marketing-psychology | skill | `.claude/skills/marketing-psychology/SKILL.md` | When the user wants to apply psychology to marketing, or asks why buyers behave or value things as they do, or whether a persuasion tactic is honest: biases,... | 2026-12-08 |
 | mcp-server-python | skill | `.claude/skills/mcp-server-python/SKILL.md` | Build, test and wire an MCP (Model Context Protocol) server in Python with FastMCP — tools, resources, resource templates, prompts, the MCP Inspector, stdio ... | 2026-11-26 |
-| reels-script | skill | `.claude/skills/reels-script/SKILL.md` | >- | 2026-12-04 |
-| refactoring-ui | skill | `.claude/skills/refactoring-ui/SKILL.md` | Audit and fix visual hierarchy, spacing, color, and depth in web UIs. Use when the user mentions "my UI looks off" (or amateur/unprofessional), "fix the desi... | 2026-12-04 |
+| media-use | skill | `.claude/skills/media-use/SKILL.md` | Get or make any media for a HyperFrames video - music, sound effects, images, icons, logos, voiceover, avatar and generated video, transcripts, cutouts, colo... | 2026-12-08 |
+| performance-optimization | skill | `.claude/skills/performance-optimization/SKILL.md` | Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance reg... | 2026-12-08 |
+| planning-and-task-breakdown | skill | `.claude/skills/planning-and-task-breakdown/SKILL.md` | Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into implementable tasks. Use when a task feels too lar... | 2026-12-08 |
+| reels-script | skill | `.claude/skills/reels-script/SKILL.md` | >- | 2026-12-08 |
+| refactoring-ui | skill | `.claude/skills/refactoring-ui/SKILL.md` | Audit and fix visual hierarchy, spacing, color, and depth in web UIs. Use when the user mentions "my UI looks off" (or amateur/unprofessional), "fix the desi... | 2026-12-08 |
+| remotion-best-practices | skill | `.claude/skills/remotion-best-practices/SKILL.md` | Router for all Remotion skills | 2026-12-08 |
+| remotion-captions | skill | `.claude/skills/remotion-captions/SKILL.md` | Transcribing, displaying and animating captions | 2026-12-08 |
+| remotion-render | skill | `.claude/skills/remotion-render/SKILL.md` | Export a Remotion video, still image, or editable OpenTimelineIO timeline | 2026-12-08 |
 | revenue-capture | skill | `.claude/skills/revenue-capture/SKILL.md` | Turn the work we do into income. Use after finishing any skill, script, tool, site feature, guide or creative asset; during the daily autonomous-core run; or... | 2026-11-27 |
-| short-form-video-script | skill | `.claude/skills/short-form-video-script/SKILL.md` | >- | 2026-12-04 |
+| reverse-any-video | skill | `.claude/skills/reverse-any-video/SKILL.md` | Rebuild any video file as an editable HyperFrames project - motion graphics, talking heads, live action or AI-generated footage - checked against the origina... | 2026-12-08 |
+| security-and-hardening | skill | `.claude/skills/security-and-hardening/SKILL.md` | Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or exte... | 2026-12-08 |
+| session-memory | skill | `.claude/skills/session-memory/SKILL.md` | Shared Git memory and cross-session messaging for all of Dip's Claude Code chats. Use at the start and end of every session, when Dip says "remember", "what ... | 2026-12-08 |
+| short-form-video-script | skill | `.claude/skills/short-form-video-script/SKILL.md` | >- | 2026-12-08 |
 | skill-authoring | skill | `.claude/skills/skill-authoring/SKILL.md` | Create, configure, validate, share and troubleshoot Claude Code skills (SKILL.md). Use when writing a new skill, a skill doesn't trigger or load, the wrong s... | 2026-12-04 |
-| social | skill | `.claude/skills/social/SKILL.md` | When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which accoun... | 2026-12-04 |
-| social-strategy | skill | `.claude/skills/social-strategy/SKILL.md` | >- | 2026-12-04 |
-| tiktok-growth | skill | `.claude/skills/tiktok-growth/SKILL.md` | >- | 2026-12-04 |
-| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Registry of vetted, smoke-tested tools, MCP connectors and skills installed by autonomous-core. Check here before searching for or installing a new tool. | 2026-12-04 |
-| top-design | skill | `.claude/skills/top-design/SKILL.md` | Create award-winning, immersive web experiences at the level of Awwwards-featured agencies. Use when the user mentions "Awwwards quality", "make my site stun... | 2026-12-04 |
-| trend-jacking | skill | `.claude/skills/trend-jacking/SKILL.md` | >- | 2026-12-04 |
+| skill-finder | skill | `.claude/skills/skill-finder/SKILL.md` | Find the best Claude skill for a business job and install it on the owner's yes. The owner says a job in plain words (running Google ads, following up with l... | 2026-12-08 |
+| social | skill | `.claude/skills/social/SKILL.md` | When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook, or asks what to post, which format to favor, or from which accoun... | 2026-12-08 |
+| social-strategy | skill | `.claude/skills/social-strategy/SKILL.md` | >- | 2026-12-08 |
+| source-driven-development | skill | `.claude/skills/source-driven-development/SKILL.md` | Grounds every implementation decision in official documentation. Use when you want to verify an approach against the official docs before implementing it, or... | 2026-12-08 |
+| spec-driven-development | skill | `.claude/skills/spec-driven-development/SKILL.md` | Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when drafting a PRD or requ... | 2026-12-08 |
+| style-sampling | skill | `.claude/skills/style-sampling/SKILL.md` | Make a new episode in a proven video style - Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime - on the per... | 2026-12-08 |
+| tiktok-growth | skill | `.claude/skills/tiktok-growth/SKILL.md` | >- | 2026-12-08 |
+| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Registry of vetted, smoke-tested tools, MCP connectors and skills installed by autonomous-core. Check here before searching for or installing a new tool. | 2026-12-08 |
+| top-design | skill | `.claude/skills/top-design/SKILL.md` | Create award-winning, immersive web experiences at the level of Awwwards-featured agencies. Use when the user mentions "Awwwards quality", "make my site stun... | 2026-12-08 |
+| trend-jacking | skill | `.claude/skills/trend-jacking/SKILL.md` | >- | 2026-12-08 |
 | verify-work | skill | `.claude/skills/verify-work/SKILL.md` | Verify finished code changes before reporting them done. Use after any refactor, bug fix, feature or unattended/scheduled run, or when asked "check your work... | 2026-12-04 |
-| viral-reverse-engineering | skill | `.claude/skills/viral-reverse-engineering/SKILL.md` | >- | 2026-12-04 |
-| youtube-shorts | skill | `.claude/skills/youtube-shorts/SKILL.md` | >- | 2026-12-04 |
+| video-use | skill | `.claude/skills/video-use/SKILL.md` | Edit any video by conversation. Transcribe, cut, color grade, generate overlay animations, burn subtitles — for talking heads, montages, tutorials, travel, i... | 2026-12-08 |
+| viral-reverse-engineering | skill | `.claude/skills/viral-reverse-engineering/SKILL.md` | >- | 2026-12-08 |
+| youtube-shorts | skill | `.claude/skills/youtube-shorts/SKILL.md` | >- | 2026-12-08 |
 | academy | script/python | `.claude/library/scripts/python/academy.py` | Download Claude Academy (academy.claude.com) course outlines and public lesson text into staging/ for study notes. | 2026-11-26 |
 | ingest | script/python | `.claude/library/scripts/python/ingest.py` | Turn course material (PPTX, PDF, video/audio URL or file) into plain-text markdown for study notes. | 2026-11-26 |
 | revenue_scan | script/python | `.claude/library/scripts/python/revenue_scan.py` | Find brain artifacts not yet in the revenue ledger and score their income potential (zero LLM tokens). | 2026-11-27 |
@@ -67,7 +90,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | photon | tool (CLI/MCP builder) | `.claude/skills/tool-registry/SKILL.md` | One TypeScript file -> CLI + MCP server + web UI (`npm i -g @portel/photon@1.38.1`) | 2026-12-02 |
 | skill hunter | automation | `.claude/skill-hunter/hunt.mjs` | Daily discover + vet + install SKILL.md skills; portfolio in docs/SKILLS_PORTFOLIO.md; workflow .github/workflows/daily-skill-hunt.yml | 2026-12-04 |
 | mother system | shared brain | `.claude/mother/` | SKILL_ROUTER.md (intent → skills), BLACKBOARD.json (objectives/discoveries/anti-patterns), API_REGISTRY.json, evidence.jsonl; CLI mother.mjs | 2026-12-04 |
-| council agents | subagents | `.claude/agents/` | planner (10-move lookahead) → red-team → verifier | 2026-12-04 |
+| council agents | subagents | `.claude/agents/` | strategist-planner → skeptic-reviewer → builder-implementer → holy-ghost; scout-hunter; viral-content-architect | 2026-12-04 |
 | verify gate | supervisor | `.claude/supervisor/verify-gate.mjs` | Stop/TaskCompleted hook: anti-sabotage, secrets, syntax, self-tests, skills, build; exit 2, cap 5 | 2026-12-04 |
 | autonomous runner | automation | `scripts/run-autonomous.mjs` (+ .sh/.ps1, workflow autonomous-agent.yml) | One TASKS.md item per headless claude run, gate, commit | 2026-12-04 |
 | storage tools | automation | `scripts/storage/` | reclaim-space.mjs (audit, dedupe, variants, safe cleanup), space-pooler.mjs (rclone free-space pool + verified archive), providers.json (free tiers with sources) | 2026-12-04 |

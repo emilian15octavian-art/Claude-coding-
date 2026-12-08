@@ -152,7 +152,7 @@ export function sessionStart() {
     `[mother] Avoid (anti-patterns): ${anti || "none logged"}`,
     `[mother] APIs: reachable ${live.join(", ") || "none from the last probe"}${blocked ? ` · ${blocked} blocked by that environment's network` : ""} · ${ready} need a free key (API_REGISTRY.json).`,
     "[mother] Log discoveries/mistakes: node .claude/mother/mother.mjs bb add recent_discoveries|anti_patterns \"...\"",
-    "[mother] Big tasks: run the council (.claude/agents: planner → red-team → you build → verifier).",
+    "[mother] Big tasks: run the council (.claude/agents: strategist-planner → skeptic-reviewer → builder-implementer → holy-ghost); research: scout-hunter; content: viral-content-architect.",
   ].join("\n");
 }
 

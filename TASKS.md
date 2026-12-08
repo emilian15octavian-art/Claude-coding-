@@ -8,8 +8,8 @@ Blocked? Append ` — BLOCKED: <reason>` to the line instead. Site work belongs 
 - [ ] T3 Distributor comparison in `.claude/library/revenue/distribution.md`: free and low-cost distributors available in Romania, fees/splits, Content ID, payout rules, each figure with source URL and date; recommend one with reasons.
 - [ ] T4 Generalize the "Claude Code Autopilot Kit" (ledger product): copy `verify-work`, `claude-code-automation`, `skill-authoring`, `mcp-server-python`, `claude-api-tool-use` into `products/autopilot-kit/` without brain-specific paths, add README + quick start, keep their tests passing; listing draft in the ledger (no publishing).
 - [ ] T5 Review the top 10 repos in `docs/SKILLS_CANDIDATES.md` (read their SKILL.md files in a scratch dir): mark each trust/skip with a reason; add trusted ones to `sources.json` `trusted` with `autoNew: false` and a seed list.
-- [ ] T6 Agents: rename planner → strategist-planner, red-team → skeptic-reviewer; add holy-ghost, builder-implementer, viral-content-architect, scout-hunter (plan: docs/plans/foundation-remainder.md step 1).
-- [ ] T7 MCP: add filesystem-assets and cloudflare-docs to .mcp.json, verify with `claude mcp list` (plan step 2; github MCP needs the owner's token decision).
+- [x] T6 Agents: rename planner → strategist-planner, red-team → skeptic-reviewer; add holy-ghost, builder-implementer, viral-content-architect, scout-hunter (plan: docs/plans/foundation-remainder.md step 1).
+- [x] T7 MCP: add filesystem-assets and cloudflare-docs to .mcp.json, verify with `claude mcp list` (plan step 2; github MCP needs the owner's token decision).
 - [ ] T8 Shield PreToolUse hook with quarantine + self-tests (plan step 3).
 - [ ] T9 Social tools: hook-scorer, beat-timer, post-linter with self-tests (plan step 4).
 - [ ] T10 Finance lab step 1+2: walkforward.mjs (9/10 gate) and prop-rules.mjs, pure functions + self-tests on labelled synthetic series (docs/plans/finance-lab.md).
