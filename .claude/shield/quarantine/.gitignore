@@ -1,0 +1,3 @@
+# quarantined files and their reports never get committed
+*
+!.gitignore

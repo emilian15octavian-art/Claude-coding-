@@ -59,7 +59,8 @@ globalThis.fetch = async (u, o = {}) => {
   return Response.json({});
 };
 // VIRAL_EXAM off for the posting-mechanics tests (bare test posts); the exam has its own tests with it on
-const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off' });
+// BRAND_GATE off likewise (bare test media carry no signature logo); the signature gate has its own tests with it on
+const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off', BRAND_GATE: 'off' });
 const ip = (n) => ({ 'CF-Connecting-IP': `10.0.0.${n}` });
 const req = (url, method = 'GET', body, headers = {}) => new Request(`https://claude-coding.bleedingdebts316.workers.dev${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
 const admin = { Authorization: 'Bearer secret-key-123' };
@@ -549,6 +550,11 @@ await t('instagram features + cross-post', async () => {
     await meta.courier(ep);
     it = (await ep.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.bluesky?.skipped && /poster/.test(it.results.bluesky.error) && it.results.facebook?.ok, `After approval the post did not go out without the missing poster (${JSON.stringify(it.results)})`);
+    // 5a) a factory item waiting below the grade bar can be approved by the band (status -> queued, approved, reason cleared)
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'w1', by: 'promoter', text: 'graded draft.\n#bleedingdebts316', platforms: ['facebook'], when: new Date(Date.now() + 864e5).toISOString(), status: 'waiting', grade: { score: 80 }, waiting: { why: 'content-quality grade 80/100' }, results: {} }]));
+    await F(ep, '/api/fans/admin/studio', 'POST', JSON.stringify({ approve: 'w1', text: 'graded draft, checked by the band.\n#bleedingdebts316' }), admin);
+    it = (await ep.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'queued' && it.approved === true && !it.waiting && /checked by the band/.test(it.text), `A waiting (below-grade) item could not be approved (${it.status} ${JSON.stringify(it.waiting)})`);
     // 5b) the poster is only checked for Bluesky: a reel going elsewhere is never held for it
     await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], autoTargets: false, when: past, status: 'queued', results: {} }]));
     await meta.courier(ep);
@@ -1430,6 +1436,9 @@ await t('promoter exam before queuing', async () => {
     ok(drafts <= cap && drafts > q.length, `The Promoter used ${drafts} AI calls (declared cost ${cap}) for ${q.length} posts: regenerations must fit the declared budget, and at least one must run`);
     ok(q.length === 5 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '5', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
     ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
+    const { checkDraft: assetCheck } = await import(path.join(root, 'worker/assetbrain.js'));
+    ok(q.every((x) => assetCheck(x).ok), `A Promoter post was queued without a real soundbank asset (${JSON.stringify(q.map((x) => x.assets))})`);
+    ok(q.every((x) => x.status === 'queued' && x.grade?.score >= 85 && typeof x.grade.before === 'number' && /not engagement/.test(x.grade.kind)), `A Promoter post was queued without a passing content-quality grade card (${JSON.stringify(q.map((x) => [x.status, x.grade?.before, x.grade?.score]))})`);
     // b) the regeneration passes: its text is queued, no template
     const good = 'why nobody signs a christian metal band from romania\ngroove metal, made after our day jobs.\nwhat would you have done?\nsend this to the friend who still believes in heavy music.\n#groovemetal #christianmetal #romanianmetal';
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
@@ -1468,6 +1477,147 @@ await t('promoter exam before queuing', async () => {
     ok(re.test('Transition was skipped') && re.test('Transition was aborted because of invalid state') && re.test('Skipped ViewTransition due to page being hidden') && !re.test('document.startViewTransition is not a function') && !re.test('Cannot read properties of undefined (reading viewTransition)'), 'heal.js still filters real view-transition errors or no longer filters the benign ones');
   } finally { globalThis.fetch = realFetch; }
 });
+
+// ---------- 🧠 CF-1: the asset brain (data/soundbank-manifest.json + worker/assetbrain.js) ----------
+// The index lists only real files (4 tracks, the band's lyric lines, reels in public/reels); missing stems are recorded,
+// never faked; a draft without a real asset is rejected.
+await t('asset brain: real assets only', async () => {
+  const { buildManifest } = await import(path.join(root, '.claude/tools/index-assets.mjs'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const committed = JSON.parse(fs.readFileSync(path.join(root, 'data/soundbank-manifest.json'), 'utf8'));
+  ok(JSON.stringify(buildManifest(root)) === JSON.stringify(committed), 'data/soundbank-manifest.json is stale: run node .claude/tools/index-assets.mjs and commit it');
+  const tracks = ab.assetsOf('track'), lyrics = ab.assetsOf('lyric'), clips = ab.assetsOf('clip');
+  const releases = fs.readdirSync(path.join(root, 'src/content/releases')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, '')).sort();
+  ok(tracks.length === 4 && JSON.stringify(tracks.map((x) => x.song).sort()) === JSON.stringify(releases), `The index does not list the 4 tracks (${tracks.map((x) => x.song)})`);
+  // (a) every lyric line is a line of the band's own sheet (content-lyrics/), each song has lines, timed lines carry their source
+  const sheet = (song) => fs.readFileSync(path.join(root, `content-lyrics/${song}.txt`), 'utf8').split('\n').map((l) => l.trim());
+  ok(lyrics.length >= 40 && releases.every((s) => lyrics.some((l) => l.song === s)), `Lyric lines missing from the index (${lyrics.length})`);
+  ok(lyrics.every((l) => sheet(l.song).includes(l.line) && l.source === `content-lyrics/${l.song}.txt`), 'A lyric line in the index is not on the band\'s sheet');
+  ok(lyrics.filter((l) => l.at != null).length >= 10 && lyrics.every((l) => l.at == null || /^content-lyrics\/(hooks\.json|timing\/)/.test(l.timedBy)), 'Lyric timings missing or not from content-lyrics/hooks.json / timing/');
+  const km = lyrics.find((l) => l.line === 'Cutting winds approaching');
+  ok(km?.hook && km.at === 56.7 && km.energy === 'high-drop' && km.section === 'chorus', `The Killer Maze hook line is not timed from hooks.json (${JSON.stringify(km)})`);
+  ok(clips.length >= 20 && clips.every((c) => fs.existsSync(path.join(root, 'public', c.path))), 'A clip in the index has no file in public/reels');
+  ok(clips.find((c) => c.id === 'clip:song-killer-maze')?.song === 'killer-maze' && clips.find((c) => c.id === 'clip:song-gray-gats-be')?.song === 'gray-gatz-be', 'Song reels are not linked to their tracks');
+  ok(!ab.MANIFEST.assets.some((a) => a.kind === 'stem') && ab.MANIFEST.counts.stem === 0 && releases.every((s) => ab.MANIFEST.missing.some((m) => m.song === s && /stems/.test(m.what))) && tracks.every((x) => x.stems === 'missing'), 'Stems are faked or the missing stems are not recorded');
+  ok(ab.MANIFEST.assets.every((a) => ab.MANIFEST.themes.includes(a.theme) && ab.MANIFEST.energies.includes(a.energy) && a.energyFrom), 'An asset has a theme/energy outside the plan or no energy source');
+  // picking: a reel brief gets a real clip of the song, a carousel brief a lyric line of the song, always with the track
+  const reelPick = ab.pickAssets({ theme: 'song', song: { title: 'Killer Maze', url: '/en/music/killer-maze/' }, format: 'reel', k: 1 });
+  ok(reelPick[0]?.kind === 'clip' && reelPick[0].song === 'killer-maze' && reelPick.some((a) => a.id === 'track:killer-maze'), `Reel brief picks ${reelPick.map((a) => a.id)}`);
+  const carPick = ab.pickAssets({ theme: 'faith', format: 'carousel' });
+  ok(carPick[0]?.kind === 'lyric' && carPick[0].song === 'insurrexion-mania' && ab.assetFacts(carPick).title, `Faith carousel brief picks ${carPick.map((a) => a.id)}`);
+  // (b) a draft without an asset (or with an invented one) is rejected
+  ok(!ab.checkDraft({ text: 'New song out now link in bio' }).ok && /no asset/.test(ab.checkDraft({ text: 'x', assets: [] }).why), 'A text-only draft is not rejected');
+  ok(!ab.checkDraft({ text: 'x', assets: ['clip:made-up-reel'] }).ok && ab.checkDraft({ text: 'x', assets: ['clip:song-killer-maze'] }).ok, 'An invented asset id passes the draft check');
+  r.note(`Asset brain: ${tracks.length} tracks, ${lyrics.length} lyric lines (${lyrics.filter((l) => l.at != null).length} timed), ${clips.length} clips, ${ab.MANIFEST.missing.length} missing item(s) recorded (stems).`);
+});
+
+// ---------- 💯 CF-2: the grader + coach (worker/grader.js) ----------
+// A content-quality score (never engagement), 5 pillars, bar 85, run WITH the viral exam. The coach is deterministic
+// (template rewrites from the real assets, no AI needed); the optional AI audit is one call at most and capped.
+await t('grader + coach: weak draft coached to the bar', async () => {
+  const g = await import(path.join(root, 'worker/grader.js'));
+  const ab = await import(path.join(root, 'worker/assetbrain.js'));
+  const { examAndFix, viralScore } = await import(path.join(root, 'worker/viral.js'));
+  const { postGuard, promoTemplate, withShareAsk } = await import(path.join(root, 'worker/bots.js'));
+  ok(Object.values(g.RUBRIC.pillars).reduce((s, v) => s + v, 0) === 100 && g.GRADE_BAR === 85 && /not engagement/.test(g.GRADE_KIND), 'The rubric is not 100 points with an 85 bar, or the grade is not labelled as content quality');
+  // (c) the weak draft scores under 50; the coach reaches ≥ 85 within 3 passes with a real asset attached, with no AI
+  const media = { type: 'video', url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/song-killer-maze.mp4' };
+  const weak = { text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze', 'track:killer-maze'] };
+  const w = g.gradeContent(weak);
+  ok(w.score < 50 && w.pillars.cia === 0 && w.dead.includes('link in bio') && w.dead.includes('new song out now'), `"New song out now link in bio" scores ${w.score} (must be < 50, CIA failed by the dead phrases)`);
+  const c1 = await g.coach(weak, { k: 0 }), c2 = await g.coach(weak, { k: 0 });
+  ok(c1.passed && c1.after >= 85 && c1.passes.length >= 1 && c1.passes.length <= g.MAX_PASSES && c1.aiUsed === 0, `The coach does not reach 85 within 3 passes without AI (${c1.before} → ${c1.after}, ${c1.passes.length} passes)`);
+  ok(c1.text === c2.text && c1.after === c2.after, 'The coach is not deterministic (two runs gave different text)');
+  ok(c1.text.includes('Killer Maze') && !/link in bio|out now/i.test(c1.text) && ab.assetsOf('lyric').some((l) => l.song === 'killer-maze' && c1.text.includes(l.line.replace(/[,.;:]+$/, ''))), 'The coached text does not quote the real asset (song + a line from the band\'s sheet) or keeps a dead phrase');
+  const ex = examAndFix({ text: c1.text, media, captions: {} }, 0);
+  ok(ex.passed && viralScore({ text: c1.text, media }).score >= 85 && postGuard(c1.text), `The coached text fails the viral exam / score bar / band rules (${ex.issues.join('; ')})`);
+  ok(c1.card.before === w.score && c1.card.score === c1.after && c1.card.kind === g.GRADE_KIND && c1.card.passes.length === c1.passes.length, 'The grade card does not show Before → After');
+  r.note(`Grade proof: "New song out now link in bio" ${c1.before}/100 → ${c1.after}/100 after ${c1.passes.length} coaching pass(es), no AI (content quality, not engagement).`);
+  // no asset = rejected, never coached into a pass
+  const bare = await g.coach({ text: 'New song out now link in bio', media }, { k: 0 });
+  ok(!bare.passed && bare.grade.rejected && /no asset/.test(bare.grade.rejected), 'A draft with no asset is coached into a pass');
+  // the optional AI audit: only below the bar after the passes, one call at most
+  let aiCalls = 0;
+  const stuck = await g.coach({ text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze'] }, { k: 0, ai: async () => { aiCalls++; return null; } });
+  ok(aiCalls === 0 && stuck.passed, 'The AI audit ran although the deterministic coach already reached the bar');
+  // every Promoter template, coached with its slot's assets, clears the grade AND the exam AND the band rules
+  const f = { why: 'the whys: why do indie bands play to empty rooms', comic: 'Episode 3: "T3". A short logline about the band. The full episode is free on our site (link in bio).', verse: '"Be strong and courageous. Do not be afraid." (Joshua 1:9)', song: 'Killer Maze', feature: 'the free arcade', genre: 'dark metal and groove metal' };
+  const bad = [];
+  for (const theme of ['faith', 'song', 'feature', 'band', 'community', 'comic', 'whyjob']) for (const kind of ['carousel', 'single']) for (let k = 0; k < 5; k++) {
+    const m = kind === 'single' ? media : { type: 'carousel', urls: [1, 2, 3, 4].map((x) => `https://x/${x}.jpg`) };
+    const as = ab.pickAssets({ theme, song: 'killer-maze', format: kind === 'single' ? 'reel' : 'carousel', k });
+    const cc = await g.coach({ text: withShareAsk(postGuard(promoTemplate(theme, f, kind)), k), media: m, assets: as.map((a) => a.id) }, { k });
+    if (!cc.passed || !examAndFix({ text: cc.text, media: m, captions: {} }, k).passed || !postGuard(cc.text)) bad.push(`${theme}/${kind}/${k}: ${cc.before}→${cc.after}`);
+  }
+  ok(!bad.length, `Promoter templates the coach cannot lift over the bar: ${bad.join(', ')}`);
+  // the Courier holds a graded item below the bar (never posted), and the band's approval skips the grade
+  const e = env(); delete e.VIRAL_EXAM; e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  const past = new Date(Date.now() - 6e4).toISOString();
+  const graded = (id, extra = {}) => ({ id, by: 'promoter', text: 'why the riff hits harder after a night shift\nheavy metal from romania, two guys.\nswipe →\nsend this to the friend who gets it.\n#bleedingdebts316 #metal #romania', media, assets: ['clip:song-killer-maze'], grade: { score: 90 }, platforms: ['bluesky'], when: past, status: 'queued', results: {}, ...extra });
+  await e.WALL.put('studio', JSON.stringify([graded('low')]));
+  const { courier } = await import(path.join(root, 'worker/meta.js'));
+  await courier(e);
+  const low = (await e.WALL.get('studio', 'json'))[0];
+  ok(low.status === 'held' && low.held.issues.some((x) => /content-quality grade \d+\/100 is below the bar of 85/.test(x)) && low.grade.score < 85 && !low.results.bluesky?.ok, `A graded post below 85 is not held by the Courier (${low.status}: ${JSON.stringify(low.held)})`);
+  await e.WALL.put('studio', JSON.stringify([graded('band-ok', { approved: true })]));
+  await courier(e);
+  const appr = (await e.WALL.get('studio', 'json'))[0];
+  ok(appr.status !== 'held', `The band's approval does not skip the grade gate (${appr.status}: ${JSON.stringify(appr.held)})`);
+});
+// ---------- 🌊 CF-3: the global wave scheduler (worker/waves.js) ----------
+// Six Bucharest waves, DST-correct through Intl (winter EET, summer EEST), the 5.5/day pace guard per connected account,
+// no account gets the same piece twice, X is never a target.
+await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
+  const w = await import(path.join(root, 'worker/waves.js'));
+  // (d) the 6 waves in winter (15 Jan 2027, EET = UTC+2) and summer (15 Jul 2027, EEST = UTC+3), mapped by hand
+  const want = {
+    '2027-01-15': [['09:30', '07:30 UTC', '07:30 GMT', '02:30 EST', '23:30 PST'], ['13:15', '11:15 UTC', '11:15 GMT', '06:15 EST', '03:15 PST'], ['16:30', '14:30 UTC', '14:30 GMT', '09:30 EST', '06:30 PST'], ['19:45', '17:45 UTC', '17:45 GMT', '12:45 EST', '09:45 PST'], ['22:30', '20:30 UTC', '20:30 GMT', '15:30 EST', '12:30 PST'], ['01:15', '23:15 UTC', '23:15 GMT', '18:15 EST', '15:15 PST']],
+    '2027-07-15': [['09:30', '06:30 UTC', '07:30 BST', '02:30 EDT', '23:30 PDT'], ['13:15', '10:15 UTC', '11:15 BST', '06:15 EDT', '03:15 PDT'], ['16:30', '13:30 UTC', '14:30 BST', '09:30 EDT', '06:30 PDT'], ['19:45', '16:45 UTC', '17:45 BST', '12:45 EDT', '09:45 PDT'], ['22:30', '19:30 UTC', '20:30 BST', '15:30 EDT', '12:30 PDT'], ['01:15', '22:15 UTC', '23:15 BST', '18:15 EDT', '15:15 PDT']],
+  };
+  for (const [date, rows] of Object.entries(want)) {
+    const got = w.waveTable(date).map((x) => [x.bucharest, x.UTC, x['Europe/London'], x['America/New_York'], x['America/Los_Angeles']]);
+    ok(JSON.stringify(got) === JSON.stringify(rows), `Bucharest waves on ${date} map wrongly: ${JSON.stringify(got)}`);
+  }
+  ok(w.waveTimes('2027-01-15')[5].utc === '2027-01-15T23:15:00.000Z' && w.waveTimes('2027-07-15')[5].utc === '2027-07-15T22:15:00.000Z', 'The 01:15 wave is not the night after the wave day');
+  // the weeks between the US and EU clock changes, and the EU change day itself (03:00 → 04:00 on 28 Mar 2027)
+  ok(w.waveTable('2027-03-20')[0]['America/New_York'] === '03:30 EDT' && w.waveTimes('2027-03-20')[0].utc === '2027-03-20T07:30:00.000Z' && w.waveTimes('2027-03-28')[0].utc === '2027-03-28T06:30:00.000Z', 'The waves are wrong around the daylight-saving changes');
+  ok(w.waveTimes('2027-01-15').every((x) => Date.parse(x.courierAt) >= x.ms && x.delayMin === Math.round((Date.parse(x.courierAt) - x.ms) / 6e4) && w.CRON_HOURS.includes(new Date(x.courierAt).getUTCHours()) && new Date(x.courierAt).getUTCMinutes() === 37), 'A wave is not given the first hive wake-up at or after it');
+  ok(w.WAVES.length === 6 && w.WAVES.every((x) => ['reel', 'carousel'].includes(x.format)), 'Every wave needs a format');
+  // (f) the pace guard: 6 on even days, 5 on odd ones (5.5 a day); empty waves are filled for every connected account
+  ok(w.paceTarget('2027-01-15') + w.paceTarget('2027-01-16') === 11 && w.PACE === 5.5, 'The pace guard is not 5.5 posts a day');
+  const accounts = ['instagram', 'facebook', 'threads', 'bluesky', 'x'];
+  const day = '2027-01-16'; // even day: 6 waves
+  const existing = [{ id: 'old', by: 'promoter', wave: 3, waveDay: day, when: w.waveTimes(day)[3].utc, platforms: ['instagram'], status: 'queued', piece: 'clip:faith-1' }, { id: 'band', by: 'band', when: w.waveTimes(day)[1].utc, platforms: ['facebook'], status: 'published' }];
+  const fills = w.planFills({ date: day, accounts, list: existing });
+  const per = (p) => fills.filter((f) => f.accounts.includes(p)).length;
+  ok(per('threads') === 6 && per('bluesky') === 6 && per('instagram') === 5 && per('facebook') === 5 && per('x') === 0, `The pace guard does not fill each account up to 6 (${JSON.stringify(fills)})`);
+  ok(!fills.some((f) => f.wave === 3 && f.accounts.includes('instagram')), 'The pace guard fills a wave the account already has');
+  // the factory: the next 24 h for every connected account, graded, no piece twice per account, never X
+  const health = { songs: ['killer-maze', 'cornucopium', 'gray-gatz-be', 'insurrexion-mania'].map((s) => ({ title: s, url: `/en/music/${s}/` })), carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'a / b / c / d', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
+  const now = Date.parse('2027-01-15T06:00:00Z');
+  const history = [{ id: 'h', by: 'promoter', when: new Date(now - 3 * 864e5).toISOString(), platforms: ['instagram'], status: 'published', piece: 'clip:song-killer-maze' }];
+  const out = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: [...history] });
+  const made = out.list.filter((x) => x.factory);
+  ok(out.made === made.length && made.length === 5 && out.waiting === 0 && !/left empty/.test(out.summary), `The factory did not fill the 5 waves of an odd day (${out.summary})`);
+  ok(made.every((x) => !x.platforms.includes('x') && x.status === 'queued' && x.grade.score >= 85 && x.assets.length && x.autoTargets === false && x.when === x.waveAt && x.courierAt), 'A wave item targets X, misses its grade/assets or its wake-up');
+  // (e) no account gets the same piece twice (history included)
+  for (const p of accounts.filter((a) => a !== 'x')) {
+    const pieces = out.list.filter((x) => x.platforms.includes(p)).map((x) => x.piece);
+    ok(new Set(pieces).size === pieces.length, `Account ${p} gets the same piece twice: ${pieces.join(', ')}`);
+  }
+  ok(!made.some((x) => x.platforms.includes('instagram') && x.piece === 'clip:song-killer-maze'), 'Instagram gets a piece it already had this month');
+  const again = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: out.list });
+  ok(again.made === 0 && /already has its waves/.test(again.summary), `A second fill adds posts beyond the pace (${again.summary})`);
+  // the Promoter runs the factory when the band switches waves on (promo.waves); Bluesky only here, X never
+  const ew = env(); ew.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ew.BSKY_APP_PASSWORD = 'app-pass'; ew.X_API_KEY = ew.X_API_SECRET = ew.X_ACCESS_TOKEN = ew.X_ACCESS_SECRET = 'x';
+  await ew.WALL.put('promo', JSON.stringify({ waves: true }));
+  await ew.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+  const ow = await runBots(ew, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+  const wq = ((await ew.WALL.get('studio', 'json')) ?? []).filter((x) => x.factory);
+  ok(/^Waves: \d+ post\(s\) queued/.test(ow.results.promoter?.summary || '') && wq.length >= 4 && wq.every((x) => JSON.stringify(x.platforms) === '["bluesky"]'), `The Promoter does not run the wave factory when waves are on (${ow.results.promoter?.summary})`);
+  r.note(`Waves (Bucharest → UTC, winter/summer): ${w.waveTimes('2027-01-15').map((x, i) => `${x.at}→${x.utc.slice(11, 16)}/${w.waveTimes('2027-07-15')[i].utc.slice(11, 16)}`).join(', ')}; Courier delay after the wave (winter) ${w.waveTimes('2027-01-15').map((x) => x.delayMin).join('/')} min.`);
+});
+
 
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
 // Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and
@@ -1789,6 +1939,270 @@ await t('socials phase A', async () => {
     ok(calls.filter((c) => c.body && /METRICOOL_MCP_GET_SCHEDULED_POSTS/.test(c.body)).length === 1 && (await e8.WALL.get('studio', 'json'))[0].results.tiktok.ok === false, 'Final Metricool results are read again, or a failure is re-sent');
   } finally { globalThis.fetch = realFetch; }
 });
+
+// ---------- HG-5 git-host mesh: signed webhooks, replay, hop limit, breakers, drift watch (fixed clock) ----------
+await t('git-host mesh', async () => {
+  const ms = await import(path.join(root, 'worker/mesh.js'));
+  const { createHmac } = await import('node:crypto');
+  const NOW = Date.parse('2026-12-04T12:00:00Z'); // fixed clock: never depends on the time of day
+  const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
+  const me = (extra = {}) => ({ ...env(), MESH_GITLAB_TOKEN: 'gl-hook-token', MESH_CODEBERG_SECRET: 'cb-hook-secret', ...extra });
+  const H = (e, host, body, headers = {}, method = 'POST') => ms.mesh(new Request(`https://x/api/mesh/hook/${host}`, { method, body: method === 'POST' ? body : undefined, headers }), e, `/api/mesh/hook/${host}`, { now: NOW });
+  const push = (sha, ref = 'refs/heads/main') => JSON.stringify({ ref, after: sha, checkout_sha: sha });
+  const sig = (body, secret = 'cb-hook-secret') => createHmac('sha256', secret).update(body).digest('hex');
+  const gl = (id, token = 'gl-hook-token', more = {}) => ({ 'X-Gitlab-Token': token, 'X-Gitlab-Event': 'Push Hook', 'X-Gitlab-Event-UUID': id, ...more });
+  const cb = (body, id, more = {}) => ({ 'X-Forgejo-Signature': sig(body), 'X-Forgejo-Event': 'push', 'X-Forgejo-Delivery': id, ...more });
+
+  // 503 without secrets; unknown host never falls back; POST only
+  const bare = env();
+  ok((await H(bare, 'gitlab', push(A), gl('11111111-aaaa'))).status === 503, 'GitLab webhook without MESH_GITLAB_TOKEN does not answer 503');
+  ok((await H(bare, 'codeberg', push(A), cb(push(A), '22222222-bbbb'))).status === 503, 'Codeberg webhook without MESH_CODEBERG_SECRET does not answer 503');
+  ok((await H(me(), 'github', push(A), gl('33333333-cccc'))).status === 404, 'An unknown git host is not refused (it must never fall back to another route)');
+  ok((await H(me(), 'gitlab', undefined, gl('33333333-dddd'), 'GET')).status === 405, 'The webhook accepts GET');
+
+  // signatures
+  const e1 = me();
+  ok((await H(e1, 'gitlab', push(A), gl('44444444-0001', 'gl-hook-tokem'))).status === 401, 'A wrong GitLab token is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('44444444-0002', 'gl-hook-token-longer'))).status === 401, 'A longer GitLab token is accepted');
+  const body = push(B);
+  ok((await H(e1, 'codeberg', body, { ...cb(body, '55555555-0001'), 'X-Forgejo-Signature': sig(body, 'other-secret') })).status === 401, 'A Forgejo signature made with another secret is accepted');
+  ok((await H(e1, 'codeberg', push(C), cb(body, '55555555-0002'))).status === 401, 'A Forgejo signature for another body is accepted');
+  ok((await H(e1, 'codeberg', body, { ...cb(body, '55555555-0003'), 'X-Forgejo-Signature': 'zz' })).status === 401, 'A malformed Forgejo signature is accepted');
+  let res = await H(e1, 'codeberg', body, { 'X-Gitea-Signature': sig(body), 'X-Gitea-Event': 'push', 'X-Gitea-Delivery': '55555555-0004' });
+  ok(res.status === 200 && (await res.json()).recorded === B.slice(0, 7), 'A valid Gitea-signed Codeberg push to main is not recorded');
+  res = await H(e1, 'gitlab', push(A), gl('66666666-0001'));
+  ok(res.status === 200 && (await res.json()).verifyNextRun === true, 'A valid GitLab push to main is not recorded');
+  ok((await H(e1, 'gitlab', push(C, 'refs/heads/feature'), gl('66666666-0002'))).status === 202, 'A push to another branch is not ignored');
+  // replay rejected (same delivery id, valid signature)
+  ok((await H(e1, 'gitlab', push(A), gl('66666666-0001'))).status === 409, 'A replayed GitLab delivery is accepted');
+  ok((await H(e1, 'codeberg', body, cb(body, '55555555-0004'))).status === 409, 'A replayed Forgejo delivery is accepted');
+  ok((await H(e1, 'gitlab', push(A), { 'X-Gitlab-Token': 'gl-hook-token', 'X-Gitlab-Event': 'Push Hook' })).status === 400, 'A delivery without an id is accepted (replay guard bypass)');
+  // timestamp window ±300 s
+  ok((await H(e1, 'gitlab', push(A), gl('77777777-0001', 'gl-hook-token', { 'X-Webhook-Timestamp': String(NOW / 1000 - 301) }))).status === 401, 'A delivery older than 300 s is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('77777777-0002', 'gl-hook-token', { 'X-Webhook-Timestamp': String(NOW / 1000 - 120) }))).status === 200, 'A delivery 120 s old is refused');
+  // hop limit ≤ 2
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0001', 'gl-hook-token', { 'x-supervisor-hop': '3' }))).status === 508, 'A third hop is accepted (loop guard)');
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0002', 'gl-hook-token', { 'x-supervisor-hop': 'x' }))).status === 508, 'A malformed hop header is accepted');
+  ok((await H(e1, 'gitlab', push(A), gl('88888888-0003', 'gl-hook-token', { 'x-supervisor-hop': '2' }))).status === 200, 'Two hops are refused');
+  // the memory layer of the storage adapter keeps the replay guard too
+  const e0 = { MESH_GITLAB_TOKEN: 'gl-hook-token' };
+  ok((await H(e0, 'gitlab', push(A), gl('99999999-mem1'))).status === 200 && (await H(e0, 'gitlab', push(A), gl('99999999-mem1'))).status === 409, 'Replay guard fails on the memory storage layer');
+  ok(ms.meshStore(e0).kind === 'memory' && ms.meshStore({ WALL: makeKV() }).kind === 'kv', 'The storage adapter does not fall back D1 → KV → memory');
+
+  // admin status
+  ok((await ms.mesh(new Request('https://x/api/mesh/status'), e1, '/api/mesh/status')).status === 401, 'Mesh status is readable without the admin key');
+  const s1 = await (await ms.mesh(new Request('https://x/api/mesh/status', { headers: admin }), e1, '/api/mesh/status', { now: NOW })).json();
+  ok(s1.pending?.sha === A && s1.lastWebhook?.host === 'gitlab' && s1.webhooks.gitlab && s1.hosts.gitlab.status === 'not configured' && s1.hosts.codeberg.breaker.state === 'closed', `Mesh status shape is wrong (${JSON.stringify(s1).slice(0, 200)})`);
+
+  // breaker closed → open → half-open (unit)
+  let b = ms.newBreaker();
+  b = ms.breakerRecord(b, false, NOW); b = ms.breakerRecord(b, false, NOW);
+  ok(b.state === 'closed' && ms.breakerAllow(b, NOW).allow, 'The breaker opens before 3 failures');
+  b = ms.breakerRecord(b, false, NOW);
+  ok(b.state === 'open' && !ms.breakerAllow(b, NOW + 59 * 6e4).allow, 'The breaker does not open after 3 failures');
+  const half = ms.breakerAllow(b, NOW + 61 * 6e4);
+  ok(half.allow && half.b.state === 'half-open', 'The breaker does not turn half-open after 1 h');
+  ok(ms.breakerRecord(half.b, false, NOW + 61 * 6e4).state === 'open' && ms.breakerRecord(half.b, true, NOW).state === 'closed', 'A half-open probe does not reopen or close the breaker');
+
+  // drift watch (TEAM bot)
+  const team = TEAM.find(([n]) => n === 'meshWatch');
+  ok(team && team[1] >= 8 && team[2] <= 3, 'meshWatch is not in TEAM with a cooldown ≥ 8 h and ≤ 3 requests');
+  const realF = globalThis.fetch;
+  const hits = [];
+  let cbAnswer = () => Response.json({ commit: { id: B, timestamp: new Date(NOW - 60 * 6e4).toISOString() } });
+  const glAnswer = () => Response.json({ commit: { id: B, committed_date: new Date(NOW - 60 * 6e4).toISOString() } });
+  globalThis.fetch = async (u, o = {}) => {
+    u = String(u); hits.push({ u, h: o.headers ?? {} });
+    if (u.includes('codeberg.org')) return cbAnswer();
+    if (u.includes('gitlab.com')) return glAnswer();
+    return Response.json({});
+  };
+  const ver = (commit) => ({ fetch: async (rq) => (new URL(rq.url).pathname === '/version.json' ? Response.json({ commit, short: commit.slice(0, 7), built: '2026-12-04T10:00:00Z' }) : new Response('', { status: 404 })) });
+  try {
+    // GitLab "not configured" without a read token: no call, no breaker count, Codeberg stands in
+    const e2 = me({ ASSETS: ver(A) });
+    let o = await ms.meshWatch(e2, { now: NOW });
+    ok(!hits.some((x) => x.u.includes('gitlab.com')) && o.hosts.gitlab.status === 'not configured', 'GitLab is called or not reported "not configured" without MESH_GITLAB_READ_TOKEN');
+    ok(hits.filter((x) => x.u.includes('codeberg.org')).length === 1, 'The drift watch makes more than one Codeberg call');
+    // drift: live A ≠ main B for 60 min > 40 → alert on the desk
+    ok(o.ok === false && o.drift.alert && o.drift.minutes === 60, `Drift alert missing when live ≠ main for 60 min (${JSON.stringify(o.drift)})`);
+    ok(((await e2.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.id === `mesh-drift-${B.slice(0, 7)}`), 'The drift alert is not filed on the Claude desk');
+    const sb = await ms.meshStatus(e2, NOW);
+    ok(sb.hosts.gitlab.breaker.fails === 0 && sb.hosts.gitlab.status === 'not configured', 'GitLab "not configured" counts in the breaker');
+    // under 40 min: no alert
+    cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 10 * 6e4).toISOString() } });
+    o = await ms.meshWatch(me({ ASSETS: ver(A) }), { now: NOW });
+    ok(o.ok && !o.drift.alert && o.drift.minutes === 10, 'A 10-minute drift raises an alert (grace is 40 min)');
+    // live = main: calm
+    o = await ms.meshWatch(me({ ASSETS: ver(C) }), { now: NOW });
+    ok(o.ok && !o.drift.alert && o.drift.minutes === 0, 'live = main reports drift');
+    // with a read token: GitLab is read with PRIVATE-TOKEN; mirror lag > 40 min alerts
+    hits.length = 0;
+    cbAnswer = () => Response.json({ commit: { id: C, timestamp: new Date(NOW - 90 * 6e4).toISOString() } });
+    o = await ms.meshWatch(me({ ASSETS: ver(B), MESH_GITLAB_READ_TOKEN: 'read-only' }), { now: NOW });
+    const glCall = hits.find((x) => x.u.includes('gitlab.com'));
+    ok(glCall && glCall.h['PRIVATE-TOKEN'] === 'read-only' && hits.length === 2, 'GitLab is not read with the PRIVATE-TOKEN header, or the run makes more than 2 outside calls');
+    ok(o.mirror.alert && !o.drift.alert && o.ok === false, `Mirror lag over 40 min is not reported (${JSON.stringify(o.mirror)})`);
+    // breaker integration: Codeberg down 3 times → open → skipped → half-open probe after 1 h closes it
+    hits.length = 0;
+    cbAnswer = () => new Response('down', { status: 502 });
+    const e4 = me({ ASSETS: ver(B) });
+    for (let i = 0; i < 3; i++) await ms.meshWatch(e4, { now: NOW + i * 6e4 });
+    ok((await ms.meshStatus(e4, NOW)).hosts.codeberg.breaker.state === 'open' && hits.length === 3, 'Three Codeberg failures do not open its breaker');
+    o = await ms.meshWatch(e4, { now: NOW + 10 * 6e4 });
+    ok(hits.length === 3 && o.hosts.codeberg.status === 'skipped (breaker open)', 'An open breaker still spends a request');
+    cbAnswer = () => Response.json({ commit: { id: B, timestamp: new Date(NOW).toISOString() } });
+    o = await ms.meshWatch(e4, { now: NOW + 2 * 36e5 });
+    ok(hits.length === 4 && o.hosts.codeberg.status === 'ok' && (await ms.meshStatus(e4, NOW)).hosts.codeberg.breaker.state === 'closed', 'The half-open probe does not close the breaker');
+    // a main push webhook flags the post-deploy verification, filed once that commit is live
+    const e5 = me({ ASSETS: ver(B) });
+    await H(e5, 'gitlab', push(B), gl('abcdef01-0001'));
+    o = await ms.meshWatch(e5, { now: NOW + 5 * 6e4 });
+    const s5 = await ms.meshStatus(e5, NOW);
+    ok(o.ok && s5.pending === null && s5.verified?.sha === B && ((await e5.WALL.get('claude-desk', 'json')) ?? []).some((j) => j.id === `mesh-verify-${B.slice(0, 7)}`), 'A live main push does not file its post-deploy verification');
+  } finally { globalThis.fetch = realF; }
+});
+// ---------- 🔟 10/10 hive: scorecard, senses, signature logo, hunter, merch (docs/plans/ten-out-of-ten-hive.md) ----------
+const assetsWith = (files) => ({ fetch: async (rq) => { const p = new URL(rq.url).pathname; return p in files ? (files[p] == null ? new Response('', { status: 404 }) : new Response(files[p], { headers: { 'Content-Type': 'application/json' } })) : ASSETS.fetch(rq); } });
+const view = (side, p, vp, o = {}) => ({ side, path: p, viewport: vp, overflow: { px: 0, offenders: [] }, targets: 20, smallTargets: [], overlaps: [], cls: 0, images: { total: 2, broken: [] }, pageErrors: [], states: { api: false }, ...o });
+await t('10/10 scorecard', async () => {
+  const tt = await import(path.join(root, 'worker/tenten.js'));
+  const clean = tt.scoreAudit({ pages: [view('site', '/', 'phone'), view('site', '/', 'desktop'), view('admin', '/admin/', 'phone')] });
+  ok(clean.scores.site.layout.score === 100 && clean.scores.site.touch.ten === 10 && clean.findings.length === 0, `A clean audit does not score 10/10 (${JSON.stringify(clean.scores.site)})`);
+  ok(clean.scores.site.states.score === null && clean.scores.site.states.note === 'insufficient data', 'An area with no measurement gets a made-up score instead of "insufficient data"');
+  const bad = tt.scoreAudit({ pages: [view('site', '/en/', 'phone', { overflow: { px: 37, offenders: ['div.hero'] }, smallTargets: Array.from({ length: 6 }, () => ({ sel: 'a.chip', w: 30, h: 30 })), cls: 0.3, images: { total: 3, broken: ['/x.jpg'] }, states: { api: true, loading: false, error: true, empty: true } })] });
+  const areas = bad.findings.map((f) => f.area).sort().join(',');
+  ok(areas === 'layout,stability,states,touch' && bad.findings.every((f) => f.fix && f.examples.length), `Areas under 90 are not all findings with a fix and examples (${areas})`);
+  ok(bad.findings.find((f) => f.area === 'layout').examples.some((x) => /37px overflow \(div\.hero\)/.test(x)), 'A finding does not name the overflowing element');
+  const e = env();
+  let res = await F(e, '/api/fans/admin/tenten', 'GET', undefined, {});
+  ok(res.status === 401, 'The scorecard is readable without the admin key');
+  res = await (await F(e, '/api/fans/admin/tenten', 'GET', undefined, admin)).json();
+  ok(res.state === 'no data yet' && res.latest === null && res.log.length === 0, `No audit stored still shows a score (${JSON.stringify(res).slice(0, 120)})`);
+  ok((await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { pages: [{ side: 'moon', path: '/' }] } }), admin)).status === 400, 'A malformed audit is stored');
+  res = await (await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { at: '2026-12-04T00:00:00Z', commit: 'aaa1111', pages: [view('site', '/en/', 'phone', { overflow: { px: 37, offenders: ['div.hero'] } }), view('admin', '/admin/', 'phone')] } }), admin)).json();
+  ok(res.ok && res.filed === 1 && res.logEntry.before === null, `Storing an audit does not file the finding (${JSON.stringify(res).slice(0, 160)})`);
+  const { deskList } = await import(path.join(root, 'worker/desk.js'));
+  ok((await deskList(e)).some((j) => j.id === 'tenten-site-layout' && j.by === 'tenten' && /div\.hero/.test(j.text)), 'The 10/10 finding is not on the Claude desk');
+  await F(e, '/api/fans/admin/tenten', 'POST', JSON.stringify({ audit: { commit: 'bbb2222', pages: [view('site', '/en/', 'phone'), view('admin', '/admin/', 'phone')] } }), admin);
+  res = await (await F(e, '/api/fans/admin/tenten', 'GET', undefined, admin)).json();
+  ok(res.log.length === 2 && res.log[0].commit === 'bbb2222' && res.log[0].beforeCommit === 'aaa1111' && res.log[0].delta['site.layout'] === 30 && res.latest.scores.site.layout.score === 100, `The Before → After log is wrong (${JSON.stringify(res.log[0])})`);
+  ok((await deskList(e)).filter((j) => j.id === 'tenten-site-layout').length === 1, 'The same finding is filed twice while still open');
+});
+await t('senses (real data only)', async () => {
+  const { senses, moodOf, themeMoods } = await import(path.join(root, 'worker/senses.js'));
+  const e = env();
+  const s0 = await senses(e);
+  const leaves = [s0.see.layout, s0.see.media, s0.hear.tracks, s0.hear.comments, s0.hear.mentions, s0.feel.siteCheck, s0.feel.delivery, s0.feel.reactions, s0.feel.survey, s0.feel.mood];
+  ok(leaves.every((l) => l.state === 'no data yet' && l.why), `An empty hive shows sense values instead of "no data yet" (${JSON.stringify(leaves.filter((l) => l.state !== 'no data yet'))})`);
+  ok(moodOf(['great song', 'love it']).state === 'insufficient data', 'A mood is computed from fewer than 3 texts');
+  ok(moodOf(['love this, God bless', 'amazing faith song 🔥', 'thank you, powerful']).mood === 'warm', 'Warm fan text does not read as warm');
+  ok(themeMoods(['so tired after work', 'love the faith']).romania.state === 'insufficient data', 'A theme with no texts gets a mood');
+  await e.WALL.put('studio', JSON.stringify([{ id: 's1', text: 'x', platforms: ['instagram'], when: new Date().toISOString(), status: 'published', results: { instagram: { ok: true, tries: 2 } }, metrics: { comments: 4, reach: 50 } }]));
+  await e.WALL.put('index', JSON.stringify(['p1']));
+  await e.WALL.put('post:p1', JSON.stringify({ id: 'p1', title: 'Killer Maze', text: 'out now', reactions: { '🔥': 2 }, comments: [{ text: 'love this, God bless' }, { text: 'amazing faith song' }, { text: 'faith and fire, thank you' }] }));
+  const s1 = await senses(e);
+  ok(s1.hear.comments.state === 'ok' && s1.hear.comments.comments === 4 && s1.feel.delivery.retried === 1 && s1.feel.reactions.total === 2, `Real signals are not reported (${JSON.stringify({ c: s1.hear.comments, d: s1.feel.delivery, r: s1.feel.reactions })})`);
+  ok(s1.feel.mood.themes.faith.state === 'ok' && s1.feel.mood.themes.faith.mood === 'warm' && s1.feel.mood.themes.romania.state === 'insufficient data', `Theme moods do not follow the real comments (${JSON.stringify(s1.feel.mood.themes)})`);
+  ok(s1.hear.mentions.state === 'no data yet', 'Mentions show data without the comments permission');
+  ok((await (await F(e, '/api/fans/admin/senses', 'GET', undefined, admin)).json()).hear.comments.comments === 4 && (await F(e, '/api/fans/admin/senses', 'GET', undefined, {})).status === 401, 'The senses endpoint is missing or open without the admin key');
+});
+await t('signature logo gate', async () => {
+  const brand = await import(path.join(root, 'worker/brand.js'));
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, 'src/content/settings/brand-signature.json'), 'utf8'));
+  const hash = await brand.sigHash(cfg);
+  ok(/^[0-9a-f]{16}$/.test(hash) && hash === await brand.sigHash({ ...cfg, _note: 'changed', hash: 'x' }), 'The signature hash is not stable (notes and the hash field must not change it)');
+  ok(hash !== await brand.sigHash({ ...cfg, sizePct: cfg.sizePct + 1 }), 'Changing the logo size does not change the signature hash');
+  ok(fs.existsSync(path.join(root, 'public', cfg.mark)) && fs.readFileSync(path.join(root, 'public', cfg.mark), 'utf8').includes(`id="${cfg.symbol}"`), 'The signature mark is not the band logo file in public/');
+  // the admin compositor computes the same hash in the browser
+  const vm = await import('node:vm');
+  const win = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/admin/brand.js'), 'utf8'), { window: win, crypto: globalThis.crypto, TextEncoder, Uint8Array });
+  ok(await win.BrandSig.sigHash(cfg) === hash, 'The admin compositor and the Courier disagree on the signature hash');
+  ok(!/\.style\b|style=|innerHTML/.test(fs.readFileSync(path.join(root, 'public/admin/brand.js'), 'utf8')), 'The compositor builds inline styles or HTML strings (CSP hash-safe means canvas only)');
+  const builtSig = path.join(dist, 'brand-signature.json');
+  if (fs.existsSync(builtSig)) ok(JSON.parse(fs.readFileSync(builtSig, 'utf8')).hash === hash, 'The built /brand-signature.json carries a different hash than the worker computes');
+  const served = JSON.stringify({ ...cfg, hash });
+  const e = env(); e.BRAND_GATE = 'on'; e.ASSETS = assetsWith({ '/brand-signature.json': served });
+  e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
+  brand.resetSignatureCache();
+  const due = new Date(Date.now() - 6e4).toISOString();
+  const img = { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' };
+  await e.WALL.put('studio', JSON.stringify([
+    { id: 'u1', text: 'Unsigned photo', media: img, platforms: ['bluesky'], when: due, status: 'queued', results: {}, approved: true },
+    { id: 's1', text: 'Signed photo', media: img, brand: { sig: hash }, platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+    { id: 'o1', text: 'Old signature', media: img, brand: { sig: '0000000000000000' }, platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+    { id: 't1', text: 'Text only', platforms: ['bluesky'], when: due, status: 'queued', results: {} },
+  ]));
+  await (await import(path.join(root, 'worker/meta.js'))).courier(e);
+  const [u1, s1, o1, t1] = await e.WALL.get('studio', 'json');
+  ok(u1.status === 'held' && u1.held?.brand && /no signature logo/.test(u1.held.issues[0]), `Unsigned (even band-approved) media is not held by the signature gate (${u1.status} ${JSON.stringify(u1.held)})`);
+  ok(o1.status === 'held' && /older config/.test(o1.held.issues[0]), 'Media signed with an older config is not held');
+  ok(!s1.held?.brand && !t1.held?.brand, `Signed media or a text-only post is held by the signature gate (${JSON.stringify([s1.held, t1.held])})`);
+  const { deskList } = await import(path.join(root, 'worker/desk.js'));
+  ok((await deskList(e)).filter((j) => /^brand-(u1|o1)$/.test(j.id) && j.by === 'courier' && /Reason:/.test(j.text)).length === 2, 'A held post has no desk alert with its reason');
+  // the admin applies the logo: stamp with the right hash → back in the queue; a wrong hash is refused
+  ok((await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: 'ffffffffffffffff' }), admin)).status === 400, 'A wrong signature hash is accepted');
+  const st = await (await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: hash, media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/abc123', type: 'image' } }), admin)).json();
+  ok(st.ok && st.item.status === 'queued' && st.item.brand.sig === hash && /studio-media\/abc123/.test(st.item.media.url), `Stamping a signed item does not put it back in the queue (${JSON.stringify(st).slice(0, 160)})`);
+  const g = await (await F(e, '/api/fans/admin/brand', 'GET', undefined, admin)).json();
+  ok(g.hash === hash && g.unsigned.some((x) => x.id === 'o1') && !g.unsigned.some((x) => x.id === 'u1' || x.id === 't1'), `The brand endpoint does not list unsigned media (${JSON.stringify(g.unsigned)})`);
+  // the Studio composer can send the signature with a new post
+  const add = await (await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { platforms: ['bluesky'], text: 'Signed from the composer', when: new Date(Date.now() + 864e5).toISOString(), media: img, brand: { sig: hash } } }), admin)).json();
+  ok(add.item?.brand?.sig === hash, 'The Studio drops the signature sent by the composer');
+  // unreadable config: media is held, never posted unsigned
+  const e2 = env(); e2.BRAND_GATE = 'on'; e2.ASSETS = assetsWith({ '/brand-signature.json': null });
+  brand.resetSignatureCache();
+  const l2 = [{ id: 'x', text: 'y', media: img, brand: { sig: hash }, platforms: ['bluesky'], when: due, status: 'queued', results: {} }];
+  { const off = env(); delete off.BRAND_GATE; const lo = [{ id: 'o1', status: 'queued', when: new Date().toISOString(), media: { type: 'image', url: 'https://cdn.example/p.jpg' }, platforms: ['facebook'] }]; ok(await brand.brandGate(off, lo) === 0 && lo[0].status === 'queued', 'The logo gate holds posts while it is not switched on (BRAND_GATE unset)'); }
+  ok(await brand.brandGate(e2, l2) === 1 && /unreadable/.test(l2[0].held.issues[0]), 'Media goes out when the signature config cannot be read');
+  brand.resetSignatureCache();
+});
+await t('hunter (public references to the desk)', async () => {
+  const h = await import(path.join(root, 'worker/hunter.js'));
+  const row = TEAM.find(([n]) => n === 'hunter');
+  ok(row && row[1] >= 168 && row[2] === h.PER_RUN && row[3] === true, `The hunter bot does not respect the hive rules (${JSON.stringify(row)})`);
+  const e = env(), seen = [], realFetch = globalThis.fetch;
+  let pushed = '2026-11-01T00:00:00Z';
+  globalThis.fetch = async (u, o = {}) => { seen.push({ u: String(u), ua: o.headers?.['User-Agent'] }); return Response.json({ pushed_at: pushed, license: { spdx_id: 'MIT' }, archived: false }); };
+  try {
+    const r1 = await h.hunter(e);
+    ok(r1.ok && seen.length === h.PER_RUN && seen.every((s) => s.u.startsWith('https://api.github.com/repos/') && /BleedingDebts316-site-bot/.test(s.ua || '')), `The hunter makes more requests than its cost, or without the bot User-Agent (${JSON.stringify(seen)})`);
+    ok(!seen.some((s) => /arcuspantheon|viryl/.test(s.u)), 'The hunter visits a site that asked AI agents to stay out');
+    const { deskList } = await import(path.join(root, 'worker/desk.js'));
+    ok((await deskList(e)).filter((j) => j.by === 'hunter').length === h.SEED_PER_RUN, 'Pattern findings are not filed on the desk (or flood it)');
+    for (let k = 0; k < 6; k++) await h.hunter(e); // every reference looked at once more
+    pushed = '2026-12-01T00:00:00Z';
+    seen.length = 0;
+    const r2 = await h.hunter(e);
+    ok(/new activity/.test(r2.summary) && (await deskList(e)).some((j) => /^hunter-.+-2026-12-01$/.test(j.id)), `New activity on a reference is not filed (${r2.summary})`);
+    const g = await (await F(e, '/api/fans/admin/hunter', 'GET', undefined, admin)).json();
+    ok(g.refs.length === h.REFS.length && g.refs.every((x) => x.licence && x.patterns.length) && g.lastRun?.summary, 'The hunter endpoint does not show references with licences');
+  } finally { globalThis.fetch = realFetch; }
+});
+await t('merch forecaster', async () => {
+  const m = await import(path.join(root, 'worker/merch.js'));
+  const hooks = JSON.parse(fs.readFileSync(path.join(root, 'public/tools/clipper/hooks.json'), 'utf8'));
+  const thin = m.forecast({ hooks, studio: [], survey: { total: 1, song: { 'Killer Maze': 1 }, more: {} } });
+  ok(thin.state === 'insufficient data' && thin.why && thin.concepts.length > 0 && thin.concepts.every((c) => c.score === null && c.state === 'insufficient data'), `Thin data gives scores instead of "insufficient data" (${thin.state})`);
+  const line = hooks.cornucopium.lines[0].replace(/[,.]+$/, '');
+  const studio = Array.from({ length: 4 }, (_, i) => ({ id: `c${i}`, text: `${line}\nNew reel #metal`, score: 6 + i, status: 'published' }));
+  const rich = m.forecast({ hooks, studio, survey: { total: 12, song: { cornucopium: 8, 'Killer Maze': 3 }, more: { merch: 5 } }, wall: { posts: [{ id: 'w1', title: 'Killer Maze video', text: '' }], reactions: { w1: { '🔥': 2 } } } });
+  ok(rich.state === 'ok' && rich.concepts[0].song === 'cornucopium' && rich.concepts[0].score === 100, `The ranking does not follow the signals (${JSON.stringify(rich.concepts.slice(0, 2))})`);
+  ok(rich.concepts[0].because.includes('used in 4 post(s)') && rich.concepts[0].because.includes('8 survey vote(s)'), 'A score is shown without the signal behind it');
+  const km = rich.concepts.find((c) => c.song === 'Killer Maze' && c.kind === 'line');
+  ok(km.signals.surveyVotes === 3 && km.signals.wallReactions === 2 && km.score < 100, `Survey votes and wall reactions are not counted per song (${JSON.stringify(km)})`);
+  ok(!/[$€£]\s?\d|\d+\s?(lei|ron|eur|usd)\b|\bsold\b/i.test(JSON.stringify(rich)), 'The forecast invents prices or sales');
+  ok(rich.route.name.includes('free') && rich.checklist.some((c) => c.done === null) && rich.checklist.find((c) => /survey/.test(c.item)).done === true, 'The route or the readiness checklist is missing');
+  const e = env(); e.ASSETS = assetsWith({ '/tools/clipper/hooks.json': JSON.stringify(hooks) });
+  const g = await (await F(e, '/api/fans/admin/merch', 'GET', undefined, admin)).json();
+  ok(g.state === 'insufficient data' && g.concepts.length > 0, `The merch endpoint shows a ranking without data (${g.state})`);
+});
+if (fs.existsSync(path.join(dist, 'rss.xml'))) {
+  await t('/feed.xml alias', async () => {
+    ok(fs.existsSync(path.join(dist, 'feed.xml')) && fs.readFileSync(path.join(dist, 'feed.xml'), 'utf8') === fs.readFileSync(path.join(dist, 'rss.xml'), 'utf8'), '/feed.xml is not the same feed as /rss.xml');
+  });
+}
 
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

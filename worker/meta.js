@@ -1,4 +1,5 @@
 import { examAndFix } from './viral.js';
+import { gradeContent, GRADE_BAR } from './grader.js';
 import { repairPost, usedBank } from './fixer.js';
 import { leaksIn } from './leaks.js';
 import { cleanToken } from './threads.js';
@@ -314,7 +315,8 @@ export const courier = async (env) => {
   // any platform) is rescued and goes first; it may also ride along as a second post. Older than that: dropped.
   for (const x of list) {
     if (x.by !== 'promoter' || x.status !== 'queued') continue;
-    const late = Date.now() - Date.parse(x.when), reached = x.platforms.some((p) => x.results?.[p]?.ok);
+    // wave items (CF-3) count lateness from their planned wake-up (courierAt), not from the wave time between two wake-ups
+    const late = Date.now() - Date.parse(x.courierAt ?? x.when), reached = x.platforms.some((p) => x.results?.[p]?.ok);
     if (late <= 2 * 36e5) continue;
     if (!reached && late <= 12 * 36e5 && new Date(x.when).getUTCDate() === new Date().getUTCDate()) { x.missed = true; continue; }
     // every platform that never went out gets its own record (2 Dec 2026: stale posts were dropped with no per-account trace)
@@ -373,8 +375,13 @@ export const courier = async (env) => {
     // 🔥 the viral exam (visual, audio, text hook, description, captions): a post that fails is held, not posted
     // (VIRAL_EXAM=off exists only for the mechanics tests; production always runs the exam)
     if (!reached && !issues.length && env.VIRAL_EXAM !== 'off') { const ex = examAndFix(x, list.indexOf(x)); if (!ex.passed) issues.push(...ex.issues); }
+    // 💯 the content-quality grade (worker/grader.js) runs WITH the exam on every graded item (the Promoter's and the wave
+    // factory's): below 85 it is held with its grade card, never posted; the band's approval skips it, as with the exam
+    if (!reached && !issues.length && env.VIRAL_EXAM !== 'off' && x.grade && !x.approved) { const g = gradeContent(x); x.grade = { ...x.grade, score: g.score, pillars: g.pillars, passed: g.passed, checked: new Date().toISOString() }; if (!g.passed) issues.push(`content-quality grade ${g.score}/100 is below the bar of ${GRADE_BAR}${g.rejected ? `: ${g.rejected}` : `: ${g.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`}`); }
     if (issues.length) { x.status = 'held'; x.held = { issues, at: new Date().toISOString() }; held++; }
   }
+  // 🏷️ Signature-logo gate (worker/brand.js): due media without the current brand.sig is held with a desk alert, approved or not; text-only posts are exempt
+  held += await (await import('./brand.js')).brandGate(env, list);
   // Retries never starve fresh posts: a post more than a day late that already went out somewhere (or keeps failing)
   // is closed with what it reached; never-tried posts go before retries (old retries were eating every wake-up).
   for (const x of list) {
@@ -419,7 +426,7 @@ export const courier = async (env) => {
     .sort((a, b) => blocked(a) - blocked(b) || (b.missed ? 1 : 0) - (a.missed ? 1 : 0) || reachedSome(a) - reachedSome(b) || triedBefore(a) - triedBefore(b) || Date.parse(a.when) - Date.parse(b.when))
     // one post per wake-up, plus the Promoter's 6th "flex" post (slot 5) when it shares the wake-up with another
     // (6 wake-ups a day is the band's limit; two posts of ~6-7 requests each still fit the Courier's 15)
-    .filter((x, k, all) => k === 0 || (x !== all[0] && ((x.by === 'promoter' && (x.slot === 5 || x.missed)) || all[0].missed))).slice(0, 2); // + the flex post or a missed one (a rescued post never takes a regular post's place)
+    .filter((x, k, all) => k === 0 || (x !== all[0] && ((x.by === 'promoter' && (x.slot === 5 || x.missed)) || all[0].missed || (x.wave != null && x.wave === all[0].wave && x.waveDay === all[0].waveDay)))).slice(0, 2); // + the flex post or a missed one (a rescued post never takes a regular post's place)
   // posts only waiting on a disconnected account never block the next one
   const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)

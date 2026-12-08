@@ -12,6 +12,7 @@ import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 // e-mails, the Council). The band edits it on the admin page; the Prompt coach bot suggests one improvement a week.
 // Studio targeting fields: autoTargets (boolean, stored when the composer sends true or false; missing = keep the ticked list) and noAuto (known platform names).
 const STUDIO_PLATFORMS = ['facebook', 'instagram', 'bluesky', 'threads', 'telegram', 'discord', 'x', 'tiktok', 'youtube'];
+const HIVE_COMMAND = ['/api/fans/admin/tenten', '/api/fans/admin/senses', '/api/fans/admin/brand', '/api/fans/admin/hunter', '/api/fans/admin/merch'];
 const targetFields = (a) => ({
   ...(a?.autoTargets === false || a?.autoTargets === true ? { autoTargets: a.autoTargets } : {}),
   ...(Array.isArray(a?.noAuto) && a.noAuto.some((p) => STUDIO_PLATFORMS.includes(p)) ? { noAuto: [...new Set(a.noAuto.filter((p) => STUDIO_PLATFORMS.includes(p)))] } : {}),
@@ -354,6 +355,8 @@ export const fans = async (request, env, pathname) => {
       } catch (e) { return json({ error: String(e?.message || e).slice(0, 200) }, 400); }
       return json({ jobs: await deskList(env) });
     }
+    // 🔟 Hive Command (read-mostly): 10/10 scorecard, senses, signature logo, hunters, merch forecaster (worker/hivecmd.js)
+    if (HIVE_COMMAND.includes(pathname)) { const { hiveCommand } = await import('./hivecmd.js'); const out = await hiveCommand(env, pathname, method, body); return json(out.body, out.status); }
     // 🗳️ Fan survey results for the band: vote counts plus the latest ideas (ideas never shown publicly)
     if (pathname === '/api/fans/admin/survey') {
       const { surveyRows, tally, ROUND } = await import('./survey.js');
@@ -466,7 +469,7 @@ export const fans = async (request, env, pathname) => {
       // 📸 The band edits an item's Instagram features: trial reel on/off (+ how it graduates), alt text per slide,
       // the first comment, collaborators, a story. Only before Instagram got it; a changed item makes a fresh container.
       if (body.features && typeof body.features.id === 'string') {
-        const f = body.features, item = list.find((x) => x.id === f.id && ['queued', 'held', 'proposed'].includes(x.status) && !x.results?.instagram?.ok);
+        const f = body.features, item = list.find((x) => x.id === f.id && ['queued', 'held', 'proposed', 'waiting'].includes(x.status) && !x.results?.instagram?.ok);
         if (item) {
           const { TRIAL_STRATEGIES, cleanCollaborators } = await import('./igfeatures.js');
           const ig = { ...(item.ig ?? {}) }, trialWas = !!ig.trial;
@@ -485,14 +488,14 @@ export const fans = async (request, env, pathname) => {
       // 🎯 per-post targeting: autoTargets (default on) lets the Courier add every connected account the media fits;
       // noAuto lists platforms that must never be added automatically. Only before the item has gone out everywhere.
       if (body.targets && typeof body.targets.id === 'string') {
-        const item = list.find((x) => x.id === body.targets.id && ['queued', 'held', 'proposed'].includes(x.status));
+        const item = list.find((x) => x.id === body.targets.id && ['queued', 'held', 'proposed', 'waiting'].includes(x.status));
         if (item) { delete item.autoTargets; delete item.noAuto; Object.assign(item, targetFields(body.targets)); await env.WALL.put('studio', JSON.stringify(list)); }
       }
       if (body.approve) {
-        const item = list.find((x) => x.id === body.approve && (x.status === 'proposed' || x.status === 'held'));
+        const item = list.find((x) => x.id === body.approve && ['proposed', 'held', 'waiting'].includes(x.status));
         if (item) {
           if (typeof body.text === 'string' && body.text.trim()) item.text = body.text.trim().slice(0, 2200);
-          if (item.status === 'held') { item.approved = true; delete item.held; if (Date.parse(item.when) < Date.now()) item.when = new Date().toISOString(); } // the band checked it: the editor lets it through
+          if (item.status === 'held' || item.status === 'waiting') { item.approved = true; delete item.held; delete item.waiting; if (Date.parse(item.when) < Date.now()) item.when = new Date().toISOString(); } // the band checked it: the editor lets it through
           item.status = 'queued';
           if (item.platforms.includes('facebook') && env.META_PAGE_TOKEN && item.media?.type !== 'video' && !item.media?.drive && Date.parse(item.when) - Date.now() > 720000) { // videos: no native pre-scheduling (the Page token has no video rights; Composio posts them)
             try {
@@ -515,7 +518,7 @@ export const fans = async (request, env, pathname) => {
         if (!media && /^[A-Za-z0-9_-]{10,80}$/.test(String(a.media?.drive || ''))) media = { drive: String(a.media.drive), type: 'video', name: String(a.media.name || '').slice(0, 80) };
         if (!platforms.length || !text || !when) return json({ error: 'Choose at least one platform, write the text and pick a time' }, 400);
         if (platforms.includes('instagram') && !media) return json({ error: 'Instagram needs a photo or a video' }, 400);
-        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, ...targetFields(a), ...(a.allowRepeat === true ? { allowRepeat: true } : {}), captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
+        const item = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, created: new Date().toISOString(), text, ...targetFields(a), ...(/^[0-9a-f]{16}$/.test(String(a.brand?.sig || '')) ? { brand: { sig: String(a.brand.sig), at: new Date().toISOString() } } : {}), ...(a.allowRepeat === true ? { allowRepeat: true } : {}), captions: { facebook: String(a.captions?.facebook || '').slice(0, 2200) || undefined, instagram: String(a.captions?.instagram || '').slice(0, 2200) || undefined, threads: String(a.captions?.threads || '').slice(0, 500) || undefined }, media, platforms, when: new Date(when).toISOString(), status: 'queued', results: {} };
         // Facebook: schedule natively right away when the time is at least 12 minutes ahead (exact time on Facebook)
         if (platforms.includes('facebook') && env.META_PAGE_TOKEN && !media?.drive && media?.type !== 'video' && when - Date.now() > 720000) { // (Drive reels get their link at posting time; videos: the Page token has no video rights, Composio posts them)
           try {

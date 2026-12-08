@@ -313,6 +313,25 @@ What the 📅 Promoter posts each day, and what makes it:
   [Open Carrusel](https://github.com/Hainrixz/open-carrusel) (MIT, chat-designed carousels).
   Read each repo's LICENSE before adding code from it. Remotion (in `.claude/skills`) is free for teams of up to 3 people only.
 
+## 🔀 Mesh webhooks (GitLab + Codeberg → worker, no code-host CI)
+`worker/mesh.js`: the 🔀 meshWatch bot (8 h, 3 requests) compares live `/version.json`, Codeberg `main` and GitLab
+`main` and files a desk alert when live ≠ main or the mirror lags for more than 40 min. Push webhooks record each push
+to `main` and file the post-deploy check (Merge watcher + live audit) once that commit is live. Status (admin key):
+`GET /api/mesh/status`. Without the secrets below, webhooks answer 503 "not configured" and GitLab shows
+"not configured" (never an outage). Make each secret a long random string; never write the values into a file or chat.
+1. Cloudflare dashboard → Workers & Pages → the worker → Settings → Variables and Secrets → Add, type **Secret**:
+   `MESH_GITLAB_TOKEN` (webhook secret for GitLab), `MESH_CODEBERG_SECRET` (webhook secret for Codeberg) and,
+   optionally, `MESH_GITLAB_READ_TOKEN` (GitLab project access token, role Reporter, scope `read_api` only: lets the
+   bot read the private project's `main`). Deploy.
+2. GitLab project → Settings → Webhooks → Add new webhook: URL
+   `https://claude-coding.bleedingdebts316.workers.dev/api/mesh/hook/gitlab`, Secret token = the `MESH_GITLAB_TOKEN`
+   value, trigger **Push events**, branch filter `main`, SSL verification on → Add, then "Test → Push events" (expect 200).
+3. Codeberg repo → Settings → Webhooks → Add webhook → Forgejo: target URL
+   `https://claude-coding.bleedingdebts316.workers.dev/api/mesh/hook/codeberg`, method POST, content type
+   `application/json`, Secret = the `MESH_CODEBERG_SECRET` value, trigger **Push events**, branch filter `main`,
+   Active → Add, then "Test delivery" (expect 200 or 202).
+A redelivered event answers 409 (replay guard, 24 h); a wrong secret answers 401.
+
 ## 🧰 Maintenance round (by hand)
 - `npm run build && npm run maintain`: dependency review (npm audit fails on high/critical; outdated packages are
   listed, majors marked "needs approval"), external + ticket links, and a live smoke test of 9 key routes

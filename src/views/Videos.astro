@@ -4,19 +4,16 @@ import PageHead from '../components/PageHead.astro';
 import Embed from '../components/Embed.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
-import { getVideos } from '../lib/data';
+import { getReleases, getVideos } from '../lib/data';
+import { path } from '../i18n/routes';
+import { videoNode } from '../lib/schema';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const site = Astro.site!.toString().replace(/\/$/, '');
 const videos = await getVideos();
 const clipMsgs = { play: t(lang, 'wall.play'), openOn: t(lang, 'wall.openOn'), video: t(lang, 'wall.video'), loadNote: t(lang, 'ui.loadExternal') };
-const schema = videos.map((v) => ({
-  '@type': 'VideoObject', '@id': `${site}/#video-${v.data.youtubeId}`, name: v.data.title,
-  description: v.data.description ? pick(lang, v.data.description) : v.data.title, uploadDate: v.data.date,
-  thumbnailUrl: `https://i.ytimg.com/vi/${v.data.youtubeId}/hqdefault.jpg`, embedUrl: `https://www.youtube-nocookie.com/embed/${v.data.youtubeId}`,
-  contentUrl: `https://www.youtube.com/watch?v=${v.data.youtubeId}`, ...(v.data.duration ? { duration: v.data.duration } : {}),
-  author: { '@id': `${site}/#band` },
-}));
+const schema = videos.map((v) => videoNode(site, lang, v));
+const songTitles = new Map((await getReleases()).map((r) => [r.id, r.data.title]));
 ---
 <Base lang={lang} pageKey="videos" pageType="CollectionPage" schema={schema}>
   <PageHead lang={lang} pageKey="videos" />
@@ -30,6 +27,7 @@ const schema = videos.map((v) => ({
               thumbnail={v.data.thumbnail ?? `https://i.ytimg.com/vi/${v.data.youtubeId}/hqdefault.jpg`} />
             <h2 class="v-title" translate="no">{v.data.title}</h2>
             {v.data.description && <p dir="auto" lang={v.data.description[lang] ? undefined : 'en'}>{pick(lang, v.data.description)}</p>}
+            {v.data.song && songTitles.has(v.data.song) && <p><a class="song-link" href={`${path('music', lang)}${v.data.song}/`}>{t(lang, 'music.songPage')}: <span translate="no">{songTitles.get(v.data.song)}</span></a></p>}
           </li>
         ))}
       </ul>
@@ -68,4 +66,5 @@ const schema = videos.map((v) => ({
   .clip-text { white-space: pre-wrap; overflow-wrap: anywhere; }
   .videos { --min: 20rem; list-style: none; padding: 0; }
   .v-title { font-size: var(--step-1); }
+  .song-link { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 700; }
 </style>
