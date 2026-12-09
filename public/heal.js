@@ -7,13 +7,33 @@
       no name, no IP stored, at most 3 per page view) to /api/heal, where the 🩹 Medic bot groups them and gets them
       fixed. Pattern from open-source error trackers (Sentry, TrackJS, Bugsnag), reduced to what this site needs. */
 // 0. One public address (DIP, 9 Dec 2026): the workers.dev address stays on for the admin tools, bots and
-//    webhooks, but a person who opens it in a browser is moved to bleedingdebts316.com (same page, same query and
-//    hash) before anything shows. /admin/ stays put (saved login); automated test browsers are left alone.
+//    webhooks, but a person who opens it (or www.) in a browser tab is moved to bleedingdebts316.com, same page,
+//    query and hash. Saved progress travels along: browsers keep localStorage per address, so the site's own entries
+//    (fan pass, game saves, settings) ride in the URL hash once and are written on arrival, never over newer ones.
+//    Left alone: /admin/ (saved login), the installed app (it lives on its own address and must not be thrown out of
+//    its window), automated test browsers, and branch previews (other *.workers.dev names).
 (() => {
-  const l = location;
-  // only the production address: branch preview builds (other *.workers.dev names) must stay where they are
-  if (l.hostname === 'claude-coding.bleedingdebts316.workers.dev' && !/^\/admin\//.test(l.pathname) && !navigator.webdriver) {
-    l.replace(`https://bleedingdebts316.com${l.pathname}${l.search}${l.hash}`);
+  const l = location; const OWN = /^(bd316|blogpop|react:|theme$|domWelcomed)/; const TAG = '#bd316carry=';
+  const appMode = (self.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches)
+    || navigator.standalone === true || document.referrer.startsWith('android-app://');
+  const old = l.hostname === 'claude-coding.bleedingdebts316.workers.dev' || l.hostname === 'www.bleedingdebts316.com';
+  if (old && !/^\/admin\//.test(l.pathname) && !navigator.webdriver && !appMode) {
+    let carry = '';
+    try {
+      const saved = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && OWN.test(k)) saved[k] = localStorage.getItem(k); }
+      const packed = encodeURIComponent(JSON.stringify({ s: saved, h: l.hash }));
+      if (Object.keys(saved).length && packed.length < 200000) carry = TAG + packed;
+    } catch (e) { carry = ''; console.warn('bd316: saved progress could not be carried to the new address', e); }
+    l.replace(`https://bleedingdebts316.com${l.pathname}${l.search}${carry || l.hash}`);
+    return;
+  }
+  if (l.hash.startsWith(TAG)) {
+    try {
+      const { s = {}, h = '' } = JSON.parse(decodeURIComponent(l.hash.slice(TAG.length)));
+      for (const [k, v] of Object.entries(s)) if (OWN.test(k) && typeof v === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, v);
+      history.replaceState(history.state, '', `${l.pathname}${l.search}${typeof h === 'string' && h.startsWith('#') ? h : ''}`);
+    } catch (e) { console.warn('bd316: carried progress could not be read', e); history.replaceState(history.state, '', `${l.pathname}${l.search}`); }
   }
 })();
 (() => {

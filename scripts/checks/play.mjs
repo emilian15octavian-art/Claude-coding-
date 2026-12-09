@@ -185,6 +185,27 @@ try {
     await ap.goto('http://localhost:4440/en/?source=app', { waitUntil: 'domcontentloaded' });
     ok(!(await ap.locator('[data-install]').first().isVisible()), 'The installed app (standalone) still shows the Install box');
     await c5.close();
+    // DIP, 9 Dec 2026: the old workers.dev address stays on but people are moved to bleedingdebts316.com, and their
+    // saved progress (fan pass, game saves) must come along. Both hosts are served from the local build here.
+    {
+      const OLD = 'https://claude-coding.bleedingdebts316.workers.dev', NEW = 'https://bleedingdebts316.com';
+      const serve = async (ctx) => { for (const h of [OLD, NEW, 'https://www.bleedingdebts316.com']) await ctx.route(`${h}/**`, async (route) => { const u = new URL(route.request().url()); const r = await fetch(`http://localhost:4440${u.pathname}${u.search}`); await route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers), body: Buffer.from(await r.arrayBuffer()) }); }); };
+      const c6 = await b.newContext({ ...devices['Pixel 7'] }); await serve(c6);
+      const seed = await c6.newPage(); // a test browser is never moved: use it to leave progress on the old address
+      await seed.goto(`${OLD}/en/`, { waitUntil: 'domcontentloaded' });
+      await seed.evaluate(() => localStorage.setItem('bd316fan', JSON.stringify({ points: 42 })));
+      const fan = await c6.newPage(); await fan.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+      await fan.goto(`${OLD}/en/music/#songs`, { waitUntil: 'domcontentloaded' }); await fan.waitForURL(`${NEW}/**`, { timeout: 8000 }).catch(() => {});
+      const u = new URL(fan.url());
+      ok(u.origin === NEW && u.pathname === '/en/music/', `a browser visit to the old address ends on ${fan.url()} instead of ${NEW}/en/music/`);
+      ok(u.hash === '#songs', `the page anchor was not kept after the move (hash "${u.hash}")`);
+      const carried = await fan.evaluate(() => { try { return JSON.parse(localStorage.getItem('bd316fan') || '{}').points || 0; } catch { return -1; } });
+      ok(carried >= 42, `saved fan progress did not come along to bleedingdebts316.com (points ${carried}, had 42; the daily visit may add a few)`);
+      const app = await c6.newPage(); await app.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode: standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q)); });
+      await app.goto(`${OLD}/en/?source=app`, { waitUntil: 'domcontentloaded' }); await app.waitForTimeout(500);
+      ok(new URL(app.url()).origin === OLD, 'an app installed from the old address was thrown out of its window to the new one');
+      await c6.close();
+    }
     // desktop without an install prompt (Safari, Firefox): no Install box with menu steps that do not exist there
     const c3 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const dp = await c3.newPage();
     await dp.goto('http://localhost:4440/en/', { waitUntil: 'domcontentloaded' });

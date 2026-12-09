@@ -102,9 +102,10 @@ if (process.env.DOCTOR_LIVE !== '0') {
   else ok('connection', 'bleedingdebts316.com and www serve the live build; robots + canonical point search engines at it');
   try {
     const sha = async (u, pick) => pick(await (await get(u)).r.json());
-    const cb = await sha('https://codeberg.org/api/v1/repos/bleedingdebts316/bleedingdebts316-website/branches/main', (j) => j.commit?.id);
+    const cb = await sha('https://codeberg.org/api/v1/repos/d8one096/bleedingdebts316-website/branches/main', (j) => j.commit?.id);
     const gl = (sh('git', ['ls-remote', 'gitlab', 'refs/heads/main']).stdout.split(/\s/)[0] || '');
-    if (cb && gl && cb !== gl) bad('connection', `Codeberg mirror main ${cb.slice(0, 7)} ≠ GitLab main ${gl.slice(0, 7)}`, 'git push codeberg main');
+    if (!cb || !gl) bad('connection', `Codeberg/GitLab main unreadable (codeberg ${cb ? 'ok' : 'missing'}, gitlab ${gl ? 'ok' : 'missing'})`, 'check the mirror repo path in worker/mesh.js and git remotes');
+    else if (cb !== gl) bad('connection', `Codeberg mirror main ${cb.slice(0, 7)} ≠ GitLab main ${gl.slice(0, 7)}`, 'git push codeberg main');
     else ok('connection', 'GitLab and Codeberg main agree');
   } catch (e) { bad('connection', `Codeberg/GitLab comparison failed (${e.message})`); }
 } else out.push('- ⏭️ connection: skipped (DOCTOR_LIVE=0)');
