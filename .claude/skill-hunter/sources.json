@@ -63,7 +63,9 @@
     }
   ],
   "indexOnly": [
-    "ComposioHQ/awesome-claude-skills"
+    "ComposioHQ/awesome-claude-skills",
+    "seranking/seo-skills",
+    "every-app/open-seo"
   ],
   "pillars": {
     "Viral Hooks": [
@@ -138,6 +140,27 @@
       "performance",
       "accessibility",
       "context"
+    ],
+    "SEO & Discovery": [
+      "seo",
+      "keyword",
+      "search console",
+      "ranking",
+      "backlink",
+      "ai visibility",
+      "llms.txt",
+      "schema"
+    ],
+    "Video & Voice": [
+      "faceless",
+      "narration",
+      "voiceover",
+      "text-to-speech",
+      "remotion",
+      "hyperframes",
+      "storyboard",
+      "animation",
+      "dubbing"
     ]
   },
   "discovery": {
@@ -150,7 +173,14 @@
       "topic:music-promotion",
       "topic:social-media-automation",
       "copywriting claude skill in:readme",
-      "lyric video remotion in:readme"
+      "lyric video remotion in:readme",
+      "SKILL.md seo in:readme",
+      "topic:seo-skills",
+      "faceless video skill in:readme",
+      "topic:text-to-speech self-hosted",
+      "remotion storyboard in:readme",
+      "topic:self-hosted open-source-alternative",
+      "topic:awesome-claude-code"
     ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-09",
   "skills": {
     "contagious": {
       "repo": "wondelai/skills",
@@ -360,6 +360,24 @@
       "triggers": "Creates specs before coding",
       "installed": "2026-12-08",
       "updated": "2026-12-08"
+    },
+    "grow-website": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from a website with traffic it under-converts to a research-driven growth e",
+      "installed": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "harness-audit": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta",
+      "installed": "2026-12-09",
+      "updated": "2026-12-09"
     }
   }
 }
