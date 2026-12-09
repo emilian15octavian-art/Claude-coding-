@@ -29,3 +29,6 @@
 ## 2026-12-09T14:10Z release d339843 (own domain + app fix) - DIP approved via question box
 23/23 + hive:sim + independent review (SHIP; review fixes applied: progress carry-over, app-mode exemption, www → apex,
 doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected to d8one096). Post-deploy running.
+
+## 2026-12-09 17:50 release 6fef0a6 live (session_017gMmfEYS8ZwasbREmFsZfm)
+- DIP approved all: release-gate 6fef0a6 23/23 + hive:sim clear, pushed GitLab main (Codeberg already in sync), live after ~9 min; merge watcher + live audit clean. AS-1 part 1 (phone dock, hidden duplicate file buttons, 44 px editor targets, overflow fixed) committed next.

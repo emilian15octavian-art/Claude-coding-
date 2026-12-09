@@ -69,11 +69,20 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
 - [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
-- [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor`
+- [~] **AS** 🎛️ Admin editing overhaul (DIP 9 Dec: rebuild in place, templates first) — plan `docs/plans/admin-studio-overhaul.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm
+  - [x] **AS-0** (12d6f8f) Benchmarks tool + baseline (phone 20,448 px, 175/350 small targets) — verify: `node scripts/tools/admin-shots.mjs`
+  - [~] **AS-1** (part 1: phone dock, drop zone = picker, 44 px everywhere in the editors, no overflow; next: collapsible cards for page height) Phone-first shell in place: ≥ 44 px targets, collapsible editor cards, bottom studio dock — verify: `npm run check:admin && npm run check:a11y`
+  - [ ] **AS-2** Gallery manager (IndexedDB library, albums/tags/pins, aspect check) — verify: `npm run check:admin`
+  - [~] **AS-3** (part 1: engine + 11 recipes + admin build/storyboard/save, 1014 node checks + e2e save; next: render to MP4 via the Reel engine) 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
+  - [ ] **AS-4** Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`
+  - [ ] **AS-5** Timeline + pro polish (ramps, beat fx, LUTs, ducking, reframe) — verify: `npm run check:admin`
+  - [ ] **AS-6** Clipper/Lab merge, A-UX2, SB — verify: `npm run check:admin && npm run test:supervisor`
+  - [ ] **AS-7** E2E 375/390/1440, all templates to MP4, before/after benchmarks — verify: `npm run check`
+- [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor` — owner: session_017gMmfEYS8ZwasbREmFsZfm (admin studio overhaul, /admin/studio/, on VID timeline-schema.md)
 - [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
 - [ ] **A0** Audit rows for already-shipped transformers.js, ffmpeg.wasm, mediabunny — files: `SECURITY_AUDIT.md` — verify: `npm run check:security`
 - [ ] **NB** Transcription notebook (A1–A9 in `docs/plans/notebook-and-shorts-phase1.md`) — `/tools/notebook/`, `worker/notebook.js` — verify: per task
-- [ ] **SB** Shorts batch studio (B1–B10, same plan) — `public/admin/shorts/`, ReelEngine split of `reel.js` — verify: per task
+- [ ] **SB** Shorts batch studio (B1–B10, same plan) — `public/admin/shorts/`, ReelEngine split of `reel.js` — verify: per task — owner: session_017gMmfEYS8ZwasbREmFsZfm (admin studio overhaul, /admin/studio/, on VID timeline-schema.md)
 - [ ] **SOC-B..E** Token vault (AES-GCM), OAuth 1-click for YouTube/TikTok, refresh guard, queue, accounts hub — `docs/plans/socials-phase1.md` — blocked partly: YouTube/TikTok developer apps + secrets from the band.
 - [x] **T03** Supervisor suite: 3 open findings handled by A-UX1 — 58c0188 + 3cf38c1
 

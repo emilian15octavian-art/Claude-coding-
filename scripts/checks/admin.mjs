@@ -15,13 +15,20 @@ const r = result('admin', 'Admin page: logs in, every section opens, no script e
 requireDist(r);
 
 // ---------- 1) static: every element the scripts reach for exists in the page ----------
-for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], ['public/admin/reel.js', 'public/admin/index.html'], ['public/admin/lab.js', 'public/admin/index.html'], ['public/tools/clipper/clipper.js', 'public/tools/clipper/index.html']]) {
+for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], ['public/admin/reel.js', 'public/admin/index.html'], ['public/admin/lab.js', 'public/admin/index.html'], ['public/admin/templates.js', 'public/admin/index.html'], ['public/tools/clipper/clipper.js', 'public/tools/clipper/index.html']]) {
   const code = fs.readFileSync(path.join(root, js), 'utf8'), page = fs.readFileSync(path.join(root, html), 'utf8');
   const ids = new Set([...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   const used = new Set([...code.matchAll(/(?:\$|getElementById)\('([A-Za-z0-9_-]+)'\)/g)].map((m) => m[1]));
   // ids built at runtime (e.g. 'st' + i) and elements the script creates itself are not in the static HTML
   const made = new Set([...code.matchAll(/\.id\s*=\s*'([^']+)'/g)].map((m) => m[1]));
   for (const id of used) if (!ids.has(id) && !made.has(id)) r.error(`${js} uses #${id}, which is not in ${html}`, 'Add the element to the HTML or remove the code: one missing element stops the whole script.');
+}
+
+// ---------- 1b) AS-3 music templates: every recipe builds a timeline the VID validator accepts ----------
+{
+  const t = spawnSync(process.execPath, [path.join(root, 'tests/templates.test.mjs')], { encoding: 'utf8' });
+  if (t.status !== 0) r.error(`Music templates: ${(t.stdout + t.stderr).split('\n').filter((l) => /^BAD|Error/.test(l)).slice(0, 4).join(' | ') || 'tests failed'}`, 'Run node tests/templates.test.mjs and fix public/admin/templates-core.mjs.');
+  else r.note((t.stdout.trim().split('\n').pop() || '').replace(/^✅ /, ''));
 }
 
 // ---------- 2) live: the real worker behind a local server ----------
@@ -61,6 +68,25 @@ try {
   await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => r.error('Login with the right key does not open the admin panel', 'Check /api/wall/admin/check and the login code.'));
   await settle();
 
+  // AS-1 phone dock: visible at phone width, every link ≥ 44 px and pointing at a section that exists
+  const dock = await page.evaluate(() => { const d = document.getElementById('studio-dock'); if (!d) return null; const links = [...d.querySelectorAll('a')];
+    return { shown: getComputedStyle(d).display !== 'none', links: links.length, small: links.filter((a) => a.getBoundingClientRect().height < 44).length, dead: links.filter((a) => !document.querySelector(a.getAttribute('href'))).map((a) => a.getAttribute('href')) }; });
+  if (!dock || !dock.shown || dock.links < 5) r.error('The phone studio dock is missing or hidden at phone width', 'Check #studio-dock in index.html and .dock in admin.css.');
+  else { if (dock.small) r.error(`Studio dock: ${dock.small} link(s) under 44 px`, 'Check .dock a in admin.css.'); if (dock.dead.length) r.error(`Studio dock links to missing sections: ${dock.dead.join(', ')}`, 'Give those h2s their id in index.html.'); }
+  // AS-3 music templates: build the hook-first template from a photo, save it, and the server accepts it
+  {
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await page.waitForFunction(() => document.querySelectorAll('#tp-song option').length >= 2 && document.querySelectorAll('#tp-list button').length >= 11, null, { timeout: 10000 })
+      .catch(() => r.error('Music templates: the 11 templates or the band songs did not load', 'Check templates.js and /tools/clipper/hooks.json.'));
+    await page.selectOption('#tp-song', 'killer-maze').catch(() => {});
+    await page.setInputFiles('#tp-files', [{ name: 'promo.png', mimeType: 'image/png', buffer: png }]);
+    await page.click('#tp-build');
+    await page.waitForFunction(() => /^Built 1 timeline/.test(document.getElementById('tp-msg').textContent) && document.querySelectorAll('#tp-out .tp-shots li').length > 3, null, { timeout: 10000 })
+      .catch(async () => r.error(`Music templates: Build did not produce a storyboard (${await page.textContent('#tp-msg')})`, 'Check templates.js / templates-core.mjs.'));
+    await page.click('#tp-save');
+    await page.waitForFunction(() => /Saved in the hive/.test(document.getElementById('tp-msg').textContent), null, { timeout: 10000 })
+      .catch(async () => r.error(`Music templates: saving was refused (${await page.textContent('#tp-msg')})`, 'The timeline must pass worker/timeline.js validate() via POST /api/fans/admin/timeline.'));
+  }
   // open every collapsible section (each one loads its data when opened)
   const n = await page.locator('#panel details').count();
   await page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => { d.open = true; }));
@@ -147,7 +173,7 @@ async function hookReel(browser, problems) {
     await page.setInputFiles('#rl-files', [vid, img]);
     if ((await page.locator('#rl-list li').count()) !== 2) r.error('Hook Reel studio: adding a video and a photo does not list 2 clips', 'Check addFiles in public/admin/reel.js.');
     await page.click('#rl-list li:nth-child(2) button[aria-label^="Move clip 2 up"]'); // photo first
-    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#rl-box button, #rl-box select, #rl-box input:not([type=checkbox]):not([type=range])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.getAttribute('aria-label') || e.tagName) }));
+    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#rl-box button, #rl-box select, #rl-box input:not([type=checkbox]):not([type=range]):not(.sr-file), label[for=rl-files]')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.getAttribute('aria-label') || e.tagName) }));
     if (layout.wide > 4) r.error(`Hook Reel studio: the page scrolls sideways on a phone with clips listed (${layout.wide}px)`, 'Fix .rl-item in public/admin/admin.css.');
     if (layout.small.length) r.error(`Hook Reel studio: touch targets under 44 px: ${layout.small.slice(0, 6).join(', ')}`, 'Give them min-block-size: 44px in admin.css.');
     if (!/photo/.test(await page.textContent('#rl-list li:first-child .rl-name'))) r.error('Hook Reel studio: ▲ does not move a clip up', 'Check move() in reel.js.');
@@ -452,7 +478,7 @@ async function photoLab(browser, problems) {
     await page.selectOption('#lab-format', 'jpg'); await page.check('#lab-autodrop'); // as the video test below expects
 
     // phone layout: no sideways scroll, touch targets of at least 44 px
-    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));
+    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox]):not(.sr-file), label[for=lab-file]')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));
     if (layout.wide > 4) r.error(`Photo Lab: the page scrolls sideways on a phone (${layout.wide}px)`, 'Fix the .lab styles in public/admin/admin.css.');
     if (layout.small.length) r.error(`Photo Lab: touch targets under 44 px: ${layout.small.slice(0, 6).join(', ')}`, 'Give them min-block-size: 44px in admin.css.');
 
