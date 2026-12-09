@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-04T13:22:29Z (auto)
-- diff:  1 file changed, 31 insertions(+)
-- dirty (2): claude/settings.json, .claude/settings.json.bak-20261204T132229376Z
+- at: 2026-12-09T11:02:13Z (auto)
+- diff:  3 files changed, 176 insertions(+), 170 deletions(-)
+- dirty (4): claude/library/INDEX.md, .claude/supervisor/STATE.md, package.json, scripts/tools/doctor.mjs
 <!-- /AUTO-SNAPSHOT -->
