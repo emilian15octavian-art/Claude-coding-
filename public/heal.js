@@ -6,6 +6,16 @@
    3. Tells the hive: script errors, repairs and stuck game controls are reported anonymously (message, page, build;
       no name, no IP stored, at most 3 per page view) to /api/heal, where the 🩹 Medic bot groups them and gets them
       fixed. Pattern from open-source error trackers (Sentry, TrackJS, Bugsnag), reduced to what this site needs. */
+// 0. One public address (DIP, 9 Dec 2026): the workers.dev address stays on for the admin tools, bots and
+//    webhooks, but a person who opens it in a browser is moved to bleedingdebts316.com (same page, same query and
+//    hash) before anything shows. /admin/ stays put (saved login); automated test browsers are left alone.
+(() => {
+  const l = location;
+  // only the production address: branch preview builds (other *.workers.dev names) must stay where they are
+  if (l.hostname === 'claude-coding.bleedingdebts316.workers.dev' && !/^\/admin\//.test(l.pathname) && !navigator.webdriver) {
+    l.replace(`https://bleedingdebts316.com${l.pathname}${l.search}${l.hash}`);
+  }
+})();
 (() => {
   if (window.__heal) return;
   const PREFIX = /^(bd316|blogpop|react:|theme$|domWelcomed)/;

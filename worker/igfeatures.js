@@ -10,8 +10,8 @@ export const GRAPH_VERSION = 'v25.0';
 
 // The site's own hosts: the workers.dev address plus any custom domain set as SITE_URL / SITE_ORIGIN (and its www.
 // twin). A Worker cannot fetch its own address, so files on these hosts are read from the assets/KV instead.
-// The band's own domain (bought 9 Dec 2026, Cloudflare Registrar). The workers.dev address is switched off
-// (wrangler.jsonc workers_dev: false) but still counts as ours, so posts queued with old links keep working.
+// The band's own domain (bought 9 Dec 2026, Cloudflare Registrar): the public address in links and captions.
+// The workers.dev address stays on and still counts as ours (posts queued with old links keep working).
 export const PUBLIC_HOST = 'bleedingdebts316.com';
 export const SITE_HOST = PUBLIC_HOST;
 const LEGACY_HOST = 'claude-coding' + '.bleedingdebts316.workers.dev';

@@ -208,7 +208,7 @@ Cloudflare renews `pages.dev` certificates automatically. If this appears for mo
 
 ## Optional: status page and faster uptime alerts
 
-- **UptimeRobot** (free plan, 5-minute checks, e-mail alerts): <https://uptimerobot.com> → Add New Monitor → HTTP(s) → `https://bleedingdebts316.com/health.json` → keyword monitor for `"status": "ok"` → add your e-mail as alert contact.
+- **UptimeRobot** (free plan, 5-minute checks, e-mail alerts): <https://uptimerobot.com> → Add New Monitor → HTTP(s) → `https://claude-coding.bleedingdebts316.workers.dev/health.json` → keyword monitor for `"status": "ok"` → add your e-mail as alert contact.
 
 ## Run the checks on your computer
 
@@ -324,10 +324,10 @@ to `main` and file the post-deploy check (Merge watcher + live audit) once that 
    optionally, `MESH_GITLAB_READ_TOKEN` (GitLab project access token, role Reporter, scope `read_api` only: lets the
    bot read the private project's `main`). Deploy.
 2. GitLab project → Settings → Webhooks → Add new webhook: URL
-   `https://bleedingdebts316.com/api/mesh/hook/gitlab`, Secret token = the `MESH_GITLAB_TOKEN`
+   `https://claude-coding.bleedingdebts316.workers.dev/api/mesh/hook/gitlab`, Secret token = the `MESH_GITLAB_TOKEN`
    value, trigger **Push events**, branch filter `main`, SSL verification on → Add, then "Test → Push events" (expect 200).
 3. Codeberg repo → Settings → Webhooks → Add webhook → Forgejo: target URL
-   `https://bleedingdebts316.com/api/mesh/hook/codeberg`, method POST, content type
+   `https://claude-coding.bleedingdebts316.workers.dev/api/mesh/hook/codeberg`, method POST, content type
    `application/json`, Secret = the `MESH_CODEBERG_SECRET` value, trigger **Push events**, branch filter `main`,
    Active → Add, then "Test delivery" (expect 200 or 202).
 A redelivered event answers 409 (replay guard, 24 h); a wrong secret answers 401.

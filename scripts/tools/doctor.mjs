@@ -19,7 +19,7 @@ if (process.env.HTTPS_PROXY || process.env.https_proxy) {
   try { const { EnvHttpProxyAgent, setGlobalDispatcher } = await import('undici'); setGlobalDispatcher(new EnvHttpProxyAgent()); } catch (e) { console.error(`doctor: proxy dispatcher unavailable (${e.message}); live checks may fail`); }
 }
 
-const LIVE = 'https://bleedingdebts316.com';
+const LIVE = 'https://claude-coding.bleedingdebts316.workers.dev';
 const out = [];
 const problems = [];
 const ok = (area, text) => out.push(`- ✅ ${area}: ${text}`);

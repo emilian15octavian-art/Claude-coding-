@@ -1,7 +1,7 @@
 # Bleeding Debts 316 website: operating rules for Claude
 
 Band site + fan app for a Romanian Christian metal duo (Mr. D.I.P. and RUSH). Free to run; launch 10 December 2026.
-Live: https://bleedingdebts316.com · admin: `/admin/` · live commit: `/version.json`.
+Live: https://claude-coding.bleedingdebts316.workers.dev · admin: `/admin/` · live commit: `/version.json`.
 Longer docs: [MAINTENANCE.md](MAINTENANCE.md) (checks, bots, publishing), [RECOVERY.md](RECOVERY.md) (rebuild/move
 everything), [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md). Skills: `.claude/skills/ship-site` (release steps),
 `.claude/skills/hive-desk` (Claude desk + admin API).

@@ -47,12 +47,12 @@ for (const name of ['external-links', 'tickets']) {
 
 // 3) live smoke test of the key routes (public pages only, no admin calls)
 if (process.env.SMOKE !== '0') {
-  const site = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
+  const site = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
   const routes = ['/', '/en/', '/en/music/', '/en/news/', '/play/', '/fan/', '/today/', '/health.json', '/version.json'];
   lines.push('', `## Live smoke test (${site})`, '');
   for (const r of routes) {
     try {
-      const res = await fetch(site + r, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'BD316-maintenance (+https://bleedingdebts316.com)' } });
+      const res = await fetch(site + r, { redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'BD316-maintenance (+https://claude-coding.bleedingdebts316.workers.dev)' } });
       const body = await res.text();
       const okBody = r.endsWith('.json') ? (() => { try { JSON.parse(body); return true; } catch { return false; } })() : /<title[^>]*>[^<]+<\/title>/i.test(body);
       const good = res.ok && okBody;

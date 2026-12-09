@@ -2,7 +2,7 @@
 // reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling.
 // Usage: node scripts/tools/live-audit.mjs [base-url]
 import { chromium } from 'playwright';
-const base = (process.argv[2] || 'https://bleedingdebts316.com').replace(/\/$/, '');
+const base = (process.argv[2] || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
 const pages = ['/', '/en/', '/en/music/', '/en/music/killer-maze/', '/en/videos/', '/en/gallery/', '/en/news/', '/en/about/', '/en/press/', '/en/shows/', '/en/shop/', '/en/contact/', '/en/collaborate/', '/en/links/', '/en/newsletter/', '/ro/', '/ar/', '/play/', '/today/', '/tools/clipper/', '/admin/', '/en/privacy/'];
 const b = await chromium.launch({ args: ['--no-sandbox'] });
 const problems = []; const seenLinks = new Set();

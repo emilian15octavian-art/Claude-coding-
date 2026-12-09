@@ -2,7 +2,7 @@
 // the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size),
 // schedules them (against a stub) and downloads the zip. Takes 2-3 minutes, so it is not part of `npm run check`:
 //   npm run test:clipper
-//   CLIPPER_URL=https://bleedingdebts316.com npm run test:clipper   (the live site)
+//   CLIPPER_URL=https://claude-coding.bleedingdebts316.workers.dev npm run test:clipper   (the live site)
 // Needs ffmpeg and ffprobe on this machine. The speech model is not reachable from test machines, so captions are
 // fed test words (window.__clipTestWords); real speech recognition is only proven on the live site.
 import fs from 'node:fs';

@@ -3,7 +3,7 @@
 # Prints a short verdict only. Usage: bash .claude/tools/post-deploy.sh <short-commit> [extra paths...]
 set -u
 SHORT="${1:?commit}"; shift
-B=https://bleedingdebts316.com
+B=https://claude-coding.bleedingdebts316.workers.dev
 REPO="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 for i in $(seq 1 30); do curl -s "$B/version.json" | grep -q "\"short\":\"$SHORT\"" && break; sleep 60; done
 curl -s "$B/version.json" | grep -q "\"short\":\"$SHORT\"" || { echo "DEPLOY $SHORT: not live after 30 min"; exit 1; }

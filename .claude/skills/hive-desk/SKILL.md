@@ -7,7 +7,7 @@ description: Work inside the Bleeding Debts 316 hive from a Claude session - rea
 
 The cloud environment injects the admin key into requests to the live site, so plain curl works. Never print, ask for, or store the key. If a call returns 401, say the admin credential is missing from the environment and stop; do not ask for it in chat.
 
-Base: `U=https://bleedingdebts316.com`. Every admin call is a POST with a JSON body:
+Base: `U=https://claude-coding.bleedingdebts316.workers.dev`. Every admin call is a POST with a JSON body:
 `curl -sS -m 40 -X POST -H "Content-Type: application/json" -d '<json>' $U/api/fans/admin/<name>`
 
 | Endpoint | Body | Use |
