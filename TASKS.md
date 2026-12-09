@@ -59,6 +59,8 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **VID** 🎬 Video studio overhaul + DaVinci Resolve compatibility (DIP 9 Dec) — plan `docs/plans/video-games-tokens-9dec.md` §1 — waits for DIP's plugin folder in Drive (~13 h from 9 Dec 12:30 UTC); research + OTIO timeline core can start now
 - [ ] **GAME** 🎮 Games keep growing: season/holiday engine, new levels bot, full screen everywhere, phone controls — plan §2 — verify: `npm run check:play`
 - [ ] **TOK** 🪙 Token economy audit + 1–2 proven compactors — plan §3
+- [ ] **SITE** 🗞️ Curator + Herald + Humaniser gate (news, declutter, home announcements, human voice, no AI dashes) — plan §4 — verify: `npm run check:worker`
+- [ ] **VID-STYLE** 🎞️ bd316-video-style skill + style lab (grade, cut rate, angles, effects, b-roll from the band's own videos; Resolve Free file doors; 16 GB local AI) — plan §1b
 
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`

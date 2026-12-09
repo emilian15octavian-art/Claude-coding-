@@ -122,3 +122,62 @@ seasons and holidays of the year. Full-screen support in every browser, and bett
   - output compressors for long logs;
   - subagent routing to cheaper models for bulk reads.
 - **Keep only what measurably cuts tokens** without hiding errors (integrity rule: failures must stay visible).
+
+## 1b. DIP's answers and the house style (9 Dec 2026, later)
+
+- **Setup:** DaVinci Resolve **Free** and a **16 GB** graphics card. Consequences:
+  - Resolve is reached through file doors only: the hive writes EDL/FCPXML plus media and LUTs, and DIP imports
+    them with one click. Free Resolve has no external scripting.
+  - DIP's plugins are applied inside Resolve, from the presets the hive names in each project sheet.
+  - AI video runs locally on the 16 GB card with quantised open models (CogVideoX or Wan TI2V-5B class, licences
+    checked first; HunyuanVideo is out because its licence excludes the EU). It is used for b-roll and inserts, not
+    whole videos.
+- **What DIP wants:** he hands over raw footage and photos plus the song. The hive cuts a finished music video in the
+  Bleeding Debts 316 style, with performance takes lip-synced to the track.
+- **Lip sync:**
+  - Performance takes are aligned to the master audio by audio cross-correlation (the scratch audio from the take
+    against the master), then fine-tuned on word timestamps (faster-whisper / `scripts/tools/lyric-align.py`).
+  - The lyrics come only from `content-lyrics/`.
+  - AI lip-sync models are a fallback for photos and stills only, and only where the licence allows it.
+- **The Bleeding Debts 316 style template (a skill, `.claude/skills/bd316-video-style`):**
+  - learnt from the band's own videos on the site:
+    - colour grade (measured: average LUT and contrast curve);
+    - cut rate per song section;
+    - shot sizes and camera angles;
+    - effects;
+    - b-roll themes;
+    - text and lyric styling;
+  - plus editing techniques documented from the top 10 most acclaimed music video editors and directors. Only the
+    techniques are taken (pacing, match cuts, speed ramps, colour language). Never their footage, names or brand.
+  - Output: a style sheet (JSON) that every automatic or prompt edit follows, and a scoring check that compares a
+    new cut against it.
+- **Simulation and training:** a "style lab" that re-cuts the band's existing videos from their own source parts
+  and scores the result against the original, so the cutter learns the house rhythm. It never invents data.
+
+## 4. Site curator bot team (SITE, DIP 9 Dec)
+
+**What DIP asked.** A website administrator team that:
+- keeps checking and mentioning news;
+- removes clutter from the site;
+- keeps the blog, the about page and the home page announcements fresh and engaging;
+- writes like a person, never in plain AI style, with no AI tell-tale characters such as dashes used as pauses;
+- makes the site feel alive, organically organised and tailored for the best experience.
+
+**Plan.**
+- New hive bots in `worker/bots.js` TEAM, each with a cooldown of at least 8 h and inside the shift request budget:
+  - **Curator:** finds stale or duplicate sections, expired announcements and dead links, and proposes declutter
+    changes on the Claude desk.
+  - **Herald:** writes a home page "what's new" line and a blog draft from real events: releases, shows, site
+    updates and the git log.
+  - **Humaniser gate:** every text the hive writes passes it before it shows:
+    - it strips em and en dashes used as pauses and invisible watermark characters;
+    - it rejects AI slop phrases (patterns from the `ig-human` skill);
+    - it scores against the band's own voice.
+- **Rules kept:** news comes only from real events (no fake engagement or invented news); blog posts go through the
+  existing editor gate; the band can see and undo everything in the admin.
+- **Site-wide sweep:** one pass over all i18n text and blog posts with the humaniser rules. Changes are reviewed
+  before shipping, because 14 languages are affected.
+- **Tests:**
+  - worker simulations: Herald only writes from real events;
+  - the humaniser gate blocks dashes, slop and watermark characters;
+  - Curator proposals never delete anything without approval.
