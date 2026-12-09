@@ -2220,5 +2220,33 @@ if (fs.existsSync(path.join(dist, 'rss.xml'))) {
   });
 }
 
+await t('VID timeline v1 validator (docs/plans/timeline-schema.md)', async () => {
+  const { validate } = await import(path.join(root, 'worker/timeline.js'));
+  const RT = (v) => ({ OTIO_SCHEMA: 'RationalTime.1', rate: 25, value: v });
+  const R = (s, d) => ({ OTIO_SCHEMA: 'TimeRange.1', start_time: RT(s), duration: RT(d) });
+  const clip = (url, kind, extra = {}, meta = {}) => ({ OTIO_SCHEMA: 'Clip.1', name: 'c', source_range: R(0, 50), media_reference: { OTIO_SCHEMA: 'ExternalReference.1', target_url: url, metadata: { bd316: { kind, ...extra } } }, metadata: { bd316: meta } });
+  const doc = () => ({ OTIO_SCHEMA: 'Timeline.1', name: 'killer-maze-mv', metadata: { bd316: { schema: 1, song: 'killer-maze', canvas: { w: 1350, h: 1080, fps: 25 }, beats: [0.4, 0.8], credits: [{ source: 'pexels', id: '123', licence: 'Pexels License', author: 'x', url: 'https://www.pexels.com/video/123/' }] } },
+    tracks: { OTIO_SCHEMA: 'Stack.1', children: [
+      { OTIO_SCHEMA: 'Track.1', kind: 'Video', name: 'V1 performance', children: [clip('drive://1ZFxoqLo1-X6pbw1WS93mCAjp7Prh5zfc', 'raw', { syncOffset: 1.284 }), { OTIO_SCHEMA: 'Transition.1', transition_type: 'SMPTE_Dissolve', in_offset: RT(5), out_offset: RT(5) }, { OTIO_SCHEMA: 'Gap.1', source_range: R(0, 25) }] },
+      { OTIO_SCHEMA: 'Track.1', kind: 'Video', name: 'V2 b-roll', children: [clip('stock://pexels/123', 'broll')] },
+      { OTIO_SCHEMA: 'Track.1', kind: 'Video', name: 'T1 lyrics', children: [clip('', 'title', {}, { text: 'run, the maze is closing' })] },
+      { OTIO_SCHEMA: 'Track.1', kind: 'Audio', name: 'A1 master', children: [clip('drive://1ZFxoqLo1-X6pbw1WS93mCAjp7Prh5zfc', 'raw')] },
+    ] } });
+  const good = validate(doc());
+  ok(good.ok, `A valid BD316 timeline is refused: ${good.errors.join(' | ')}`);
+  const bad = (mut, want, label) => { const d = doc(); mut(d); const v = validate(d); ok(!v.ok && v.errors.some((e) => want.test(e)), `Timeline validator lets through ${label} (${v.errors.join(' | ') || 'no error'})`); };
+  bad((d) => { delete d.tracks.children[0].children[0].media_reference.metadata.bd316.syncOffset; }, /syncOffset/, 'a performance take without lip-sync offset');
+  bad((d) => { d.metadata.bd316.credits = []; }, /credits/, 'stock b-roll without a licence credit');
+  bad((d) => { d.tracks.children[1].children[0].media_reference.target_url = 'https://evil.example/x.mp4'; }, /target_url/, 'a media link outside drive/stock/local');
+  bad((d) => { d.tracks.children[1].children[0].media_reference.target_url = 'local://../../etc/passwd'; }, /target_url/, 'a local path that climbs out of the media folder');
+  bad((d) => { d.tracks.children[0].children[1].transition_type = 'Custom_Wipe'; }, /SMPTE_Dissolve/, 'a transition the EDL export cannot carry');
+  bad((d) => { d.tracks.children[3].name = 'A2 extra'; }, /A1 master/, 'a timeline without its master audio');
+  bad((d) => { d.tracks.children[0].children[0].source_range.duration.rate = 30; }, /rate/, 'a clip timed at another fps');
+  bad((d) => { d.tracks.children[2].children[0].metadata.bd316.text = ' '; }, /no text/, 'an empty lyric title');
+  bad((d) => { d.tracks.children[0].children.push({ OTIO_SCHEMA: 'Effect.1' }); }, /outside the BD316 subset/, 'an OTIO type outside the subset');
+  bad((d) => { d.metadata.bd316.beats = [1, 0.5]; }, /ascending/, 'beats out of order');
+  ok(!validate(null).ok && !validate({ OTIO_SCHEMA: 'Timeline.1' }).ok, 'Timeline validator accepts an empty document');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();
