@@ -86,6 +86,13 @@ try {
     await page.click('#tp-save');
     await page.waitForFunction(() => /Saved in the hive/.test(document.getElementById('tp-msg').textContent), null, { timeout: 10000 })
       .catch(async () => r.error(`Music templates: saving was refused (${await page.textContent('#tp-msg')})`, 'The timeline must pass worker/timeline.js validate() via POST /api/fans/admin/timeline.'));
+    // handoff to the Hook Reel studio: every template shot arrives with its exact length, plus the lyric lines and the window
+    const shots = await page.locator('#tp-out .tp-shots li').count();
+    await page.click('#tp-reel');
+    const got = await page.evaluate(() => ({ items: document.querySelectorAll('#rl-list li').length, lyr: document.getElementById('rl-lyrics').value.split('\n').filter(Boolean).length, len: +document.getElementById('rl-len').value, fmt: document.getElementById('rl-format').value, msg: document.getElementById('tp-msg').textContent }));
+    if (got.items !== shots) r.error(`Music templates → Hook Reel: ${got.items} clips arrived for ${shots} template shots (${got.msg})`, 'Check toReel in templates.js and HookReel.load in reel.js.');
+    if (!got.lyr) r.error('Music templates → Hook Reel: the lyric lines did not arrive', 'Check toReel lyrics in templates.js.');
+    if (!(got.len >= 8 && got.len <= 10) || got.fmt !== '9:16') r.error(`Music templates → Hook Reel: window ${got.len} s / format ${got.fmt} (expected ~9 s, 9:16 for hook-first)`, 'Check toReel in templates.js.');
   }
   // open every collapsible section (each one loads its data when opened)
   const n = await page.locator('#panel details').count();
@@ -204,6 +211,20 @@ async function hookReel(browser, problems) {
     if (out.w !== 720 || out.h !== 1280) r.error(`Hook Reel studio: the reel is ${out.w}x${out.h}, not 720x1280 (9:16, fast)`, 'Check FORMATS in reel.js.');
     if (!(out.yellow > 300)) r.error('Hook Reel studio: no yellow lyric line on screen at 2 s', 'Check the lyric overlays in reel.js.');
     if (!/^blob:/.test(out.href || '')) r.error('Hook Reel studio: the Download link does not point to the finished reel', 'Set #rl-download href in reel.js.');
+    // 🧩 template → Hook Reel → MP4: the hook-first template rendered end to end has the template's exact length
+    await page.setInputFiles('#tp-files', [vid, img]);
+    await page.selectOption('#tp-song', 'killer-maze');
+    await page.click('#tp-build');
+    await page.waitForFunction(() => /^Built 1 timeline/.test(document.getElementById('tp-msg').textContent), null, { timeout: 10000 });
+    const want = await page.evaluate(() => +(/· ([\d.]+) s ·/.exec(document.querySelector('#tp-out .tp-card p').textContent) || [])[1]);
+    await page.click('#tp-reel');
+    const t1 = Date.now();
+    await page.click('#rl-render');
+    await page.waitForFunction(() => /^Done/.test(document.getElementById('rl-phase').textContent) || /fail|error|❌/i.test(document.getElementById('rl-msg').textContent), null, { timeout: 360000 }).catch(() => {});
+    await page.waitForFunction(() => { const v = document.getElementById('rl-out'); return v.readyState >= 1 && v.duration > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const tdur = await page.evaluate(() => document.getElementById('rl-out').duration);
+    r.note(`Music template → MP4: hook-first rendered ${tdur?.toFixed(2)} s (template ${want} s) in ${Math.round((Date.now() - t1) / 1000)} s.`);
+    if (!(Math.abs(tdur - want) <= 0.3)) r.error(`Music template → MP4: the render is ${tdur?.toFixed(2)} s, the template is ${want} s`, 'Check HookReel.load (exact shot lengths) in reel.js and toReel in templates.js.');
   } catch (e) {
     r.error(`Hook Reel studio test crashed: ${String(e?.message || e).slice(0, 200)}`, 'Run npm run check:admin and fix the cause.');
   } finally { await ctx.close(); fs.rmSync(tmp, { recursive: true, force: true }); }

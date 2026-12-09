@@ -2,7 +2,7 @@
 // the hive builds a BD316 timeline (templates-core.mjs → docs/plans/timeline-schema.md), shows the storyboard with its
 // beat-lock score, and saves it through POST /api/fans/admin/timeline (the server validates; nothing invalid is stored).
 // Lyrics come from /tools/clipper/hooks.json (built from the band's sheets in content-lyrics/), never typed here.
-// Rendering to MP4 is AS-3 part 2 (through the Hook Reel engine). Nothing is uploaded: clips stay on this device
+// Render: 🎬 Open in Hook Reel studio hands the shots, song window and lyric lines to reel.js (window.HookReel.load). Nothing is uploaded: clips stay on this device
 // (local://<file name> in the timeline) until the band exports or queues the result.
 import { TEMPLATES, ASPECTS, build, variants, beatShare } from './templates-core.mjs';
 
@@ -84,9 +84,34 @@ if ($('tp-box')) {
       if (!files.length) throw new Error('Add at least one clip or photo first.');
       const inp = input();
       last = (chosen === 'ab-variants' ? variants(inp) : [build(chosen, inp)]).map((d) => fixMaster(d, inp.masterUrl));
-      show(last); $('tp-save').disabled = false; $('tp-dl').disabled = false;
+      show(last); $('tp-save').disabled = false; $('tp-dl').disabled = false; $('tp-reel').disabled = false;
       msg(`Built ${last.length} timeline${last.length > 1 ? 's' : ''}. Save to keep it in the hive, or download the timeline file.`);
-    } catch (e) { last = null; $('tp-save').disabled = true; $('tp-dl').disabled = true; msg(`❌ ${e.message}`); }
+    } catch (e) { last = null; $('tp-save').disabled = true; $('tp-dl').disabled = true; $('tp-reel').disabled = true; msg(`❌ ${e.message}`); }
+  });
+  // timeline → Hook Reel studio (render): V1 shots with their exact lengths, the song window, T1 lyric lines
+  const toReel = (doc) => {
+    const m = doc.metadata.bd316, fps = m.canvas.fps, tr = (n) => doc.tracks.children.find((t) => t.name.startsWith(n));
+    const byName = new Map(files.map((f) => [`local://gallery/${f.name}`, f.file]));
+    const shots = tr('V1').children.filter((c) => c.OTIO_SCHEMA === 'Clip.1').map((c) => {
+      const file = byName.get(c.media_reference.target_url);
+      if (!file) throw new Error(`The clip ${c.media_reference.target_url.replace('local://gallery/', '')} is no longer in the list; add it again.`);
+      return { file, kind: file.type.startsWith('image/') ? 'image' : 'video', from: c.source_range.start_time.value / fps, dur: c.source_range.duration.value / fps };
+    });
+    const lyrics = []; let t = 0;
+    for (const c of tr('T1')?.children || []) { if (c.OTIO_SCHEMA === 'Clip.1') lyrics.push({ t, text: c.metadata.bd316.text }); t += c.source_range.duration.value / fps; }
+    const a1 = tr('A1').children[0].source_range;
+    const fmt = Object.entries(ASPECTS).find(([, [w, h]]) => w === m.canvas.w && h === m.canvas.h)?.[0];
+    return { shots, song: m.song, start: a1.start_time.value / fps, len: a1.duration.value / fps, lyrics, format: fmt, karaoke: (tr('T1')?.children || []).some((c) => (c.metadata?.bd316?.fx || []).includes('karaoke')), split: !!tr('V2') };
+  };
+  $('tp-reel').addEventListener('click', () => {
+    try {
+      if (!last) throw new Error('Build a template first.');
+      if (!window.HookReel) throw new Error('The Hook Reel studio did not load.');
+      const job = toReel(last[0]);
+      window.HookReel.load(job);
+      msg(job.split ? 'Opened in the Hook Reel studio (split-screen renders the main screen for now; the second screen comes with the timeline editor).' : `Opened in the Hook Reel studio${last.length > 1 ? ' (version 1 of 3)' : ''}: add the song master there and press 🎬 Make the reel.`);
+      $('reel')?.scrollIntoView({ block: 'start' });
+    } catch (e) { msg(`❌ ${e.message}`); }
   });
   $('tp-dl').addEventListener('click', () => {
     if (!last) return;

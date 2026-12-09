@@ -260,11 +260,13 @@
       const nImg = clips.filter((c) => c.kind === 'image').length, nVid = clips.length - nImg;
       const imgSecs = nVid ? Math.min(IMG_SECS, (len * 0.6) / Math.max(1, nImg)) : len / nImg;
       const vidSecs = nVid ? (len - imgSecs * nImg) / nVid : 0;
+      // a template hands over exact, beat-locked shot lengths (c.dur); hand-made reels keep the even split above
+      const fixedDur = clips.length > 0 && clips.every((c) => c.dur > 0);
       const args = [], parts = [], zoom = $('rl-zoom').checked;
       let k = 0;
       const fit = `scale=${P.w}:${P.h}:force_original_aspect_ratio=increase,crop=${P.w}:${P.h},setsar=1`;
       for (const c of clips) {
-        const d = (c.kind === 'image' ? imgSecs : vidSecs).toFixed(3);
+        const d = (fixedDur ? c.dur : (c.kind === 'image' ? imgSecs : vidSecs)).toFixed(3);
         if (c.kind === 'video') {
           args.push('-stream_loop', '-1', '-ss', String(c.from || 0), '-t', d, '-i', c.path);
           parts.push(`[${k}:v]${fit},fps=30,format=yuv420p,trim=duration=${d},setpts=PTS-STARTPTS[c${k}]`);
@@ -380,5 +382,23 @@
     }
   }
   btn.addEventListener('click', render);
+
+  // 🧩 Music templates → Hook Reel studio: the template's shots (file, start in the file, exact length), the song window,
+  // the official lyric lines and the format arrive here; the band checks them and presses 🎬 Make the reel.
+  window.HookReel = {
+    load({ shots, song, start, len, lyrics, format, karaoke }) {
+      if (busy) throw new Error('The Hook Reel studio is busy rendering; wait for it to finish.');
+      if (!FORMATS[format]) throw new Error(`The Hook Reel studio renders 9:16, 4:5 and 1:1 (not ${format}) for now.`);
+      clips = shots.map((x) => ({ id: ++seq, file: x.file, kind: x.kind, url: URL.createObjectURL(x.file), from: +x.from || 0, dur: +x.dur }));
+      drawList();
+      if (song && hooks[song]) { $('rl-song').value = song; if (LK.LOOKS[song]) $('rl-look').value = song; }
+      $('rl-format').value = format;
+      setRange(start, len);
+      $('rl-lyr-on').checked = lyrics.length > 0;
+      $('rl-lyrics').value = lyrics.map((l) => `${l.t.toFixed(2)} | ${l.text}`).join('\n');
+      $('rl-karaoke').checked = !!karaoke;
+      msg(audioFile ? `Template loaded: ${clips.length} shots, ${sec(len)}. Press 🎬 Make the reel.` : `Template loaded: ${clips.length} shots, ${sec(len)}. Add the song master (sound file), then press 🎬 Make the reel.`);
+    },
+  };
   $('rl-stop').addEventListener('click', () => { stopped = true; try { ffmpeg?.terminate(); } catch { /* already stopped */ } ffmpeg = null; phase('Stopping…'); });
 })();
