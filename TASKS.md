@@ -68,6 +68,15 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
 - [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
 - [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
+- [~] **AS** 🎛️ Admin editing overhaul (DIP 9 Dec: rebuild in place, templates first) — plan `docs/plans/admin-studio-overhaul.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm
+  - [ ] **AS-0** Benchmarks tool + baseline (phone 20,448 px, 175/350 small targets) — verify: `node scripts/tools/admin-shots.mjs`
+  - [ ] **AS-1** Phone-first shell in place: ≥ 44 px targets, collapsible editor cards, bottom studio dock — verify: `npm run check:admin && npm run check:a11y`
+  - [ ] **AS-2** Gallery manager (IndexedDB library, albums/tags/pins, aspect check) — verify: `npm run check:admin`
+  - [ ] **AS-3** 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
+  - [ ] **AS-4** Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`
+  - [ ] **AS-5** Timeline + pro polish (ramps, beat fx, LUTs, ducking, reframe) — verify: `npm run check:admin`
+  - [ ] **AS-6** Clipper/Lab merge, A-UX2, SB — verify: `npm run check:admin && npm run test:supervisor`
+  - [ ] **AS-7** E2E 375/390/1440, all templates to MP4, before/after benchmarks — verify: `npm run check`
 - [ ] **A-UX2** Admin navigation regrouped into Overview / Accounts / Composer / Calendar & Queue / Media / Analytics / System — files: `public/admin/index.html`, `admin.js`, `admin.css` — accept: no overflow/overlap at 1440×900 and 390×844, every section reachable in ≤ 2 taps — verify: `npm run check:admin && npm run test:supervisor` — owner: session_017gMmfEYS8ZwasbREmFsZfm (admin studio overhaul, /admin/studio/, on VID timeline-schema.md)
 - [ ] **M0–M7** Metrics bot (replaces Learner), baselines, Engagement Lab (labels only where data exists), hook engine (Triple-Hook, CIA, education), composer "Versions" drawer — files: new `worker/metrics.js`, `worker/elab.js`, `worker/hookengine.js`, `public/admin/elab.js` — verify: `npm run check:worker && npm run check:admin`
 - [ ] **A0** Audit rows for already-shipped transformers.js, ffmpeg.wasm, mediabunny — files: `SECURITY_AUDIT.md` — verify: `npm run check:security`
