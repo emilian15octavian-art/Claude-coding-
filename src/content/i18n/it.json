@@ -434,7 +434,13 @@
     "lead": "L’ascesa di una band indipendente dalla Romania: due ragazzi, niente etichetta, niente budget, ogni singolo giorno. Lo sai qui per primo.",
     "empty": "Ancora nessuna news. Il primo post arriva presto.",
     "share": "Condividi",
-    "copied": "Link copiato"
+    "copied": "Link copiato",
+    "latest": "Ultime novità",
+    "all": "Tutti i post",
+    "newer": "Più recenti",
+    "older": "Meno recenti",
+    "page": "{n} di {m}",
+    "more": "Leggi tutto"
   },
   "story": {
     "title": "Due ragazzi. Una missione.",

@@ -434,7 +434,13 @@
     "lead": "El ascenso de una banda independiente de Rumanía: dos chicos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",
     "empty": "Todavía no hay noticias. La primera publicación llega pronto.",
     "share": "Compartir",
-    "copied": "Enlace copiado"
+    "copied": "Enlace copiado",
+    "latest": "Últimas novedades",
+    "all": "Todas las publicaciones",
+    "newer": "Más recientes",
+    "older": "Anteriores",
+    "page": "{n} de {m}",
+    "more": "Leer más"
   },
   "story": {
     "title": "Dos chicos. Una misión.",

@@ -434,7 +434,13 @@
     "lead": "L’ascension d’un groupe indépendant de Roumanie : deux gars, sans label, sans budget, chaque jour. Vous l’apprenez ici en premier.",
     "empty": "Pas encore d’actualités. Le premier message arrive bientôt.",
     "share": "Partager",
-    "copied": "Lien copié"
+    "copied": "Lien copié",
+    "latest": "Dernières nouvelles",
+    "all": "Tous les articles",
+    "newer": "Plus récents",
+    "older": "Plus anciens",
+    "page": "{n} sur {m}",
+    "more": "Lire la suite"
   },
   "story": {
     "title": "Deux gars. Une mission.",

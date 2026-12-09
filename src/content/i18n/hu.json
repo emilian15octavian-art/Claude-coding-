@@ -434,7 +434,13 @@
     "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt hallod elsőként.",
     "empty": "Még nincs hír. Az első bejegyzés hamarosan érkezik.",
     "share": "Megosztás",
-    "copied": "Link másolva"
+    "copied": "Link másolva",
+    "latest": "Legfrissebb hírek",
+    "all": "Összes bejegyzés",
+    "newer": "Újabbak",
+    "older": "Régebbiek",
+    "page": "{n} / {m}",
+    "more": "Tovább olvasom"
   },
   "story": {
     "title": "Két srác. Egy küldetés.",

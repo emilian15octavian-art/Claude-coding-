@@ -73,7 +73,7 @@
     if ((d.days || 0) < 2 || (d.installAsked && now - d.installAsked < 30 * 864e5)) return;
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // iPadOS reports a Mac
     if (!window.__bip && !ios) return;
-    if (document.querySelector('[data-blogpop]:not([hidden]), dialog[open], [popover]:popover-open')) return; // never on top of something else
+    if (document.querySelector('dialog[open], [popover]:popover-open')) return; // never on top of something else
     d.installAsked = now; save(d);
     const card = document.createElement('aside'); card.setAttribute('aria-label', 'Install the app');
     card.style.cssText = 'position:fixed;left:1rem;right:1rem;bottom:calc(1rem + 56px + env(safe-area-inset-bottom));z-index:55;max-width:24rem;margin:0 auto;padding:.9rem 1rem;border-radius:1rem;background:#111114;color:#fff;border:1px solid #2e2e36;box-shadow:0 12px 32px rgb(0 0 0 / .5);font:15px/1.4 Nunito,system-ui,sans-serif';
