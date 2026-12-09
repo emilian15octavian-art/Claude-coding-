@@ -181,3 +181,14 @@ seasons and holidays of the year. Full-screen support in every browser, and bett
   - worker simulations: Herald only writes from real events;
   - the humaniser gate blocks dashes, slop and watermark characters;
   - Curator proposals never delete anything without approval.
+
+**Style input already measured** (peer session, brain repo 8ab69a7: `research/video-study/BD316-STYLE.md` + per-video
+JSON):
+- Format: 1350x1080 (5:4) at 24-25 fps.
+- Cut rate: 16-50 cuts a minute, median shot about 2 s. Only 32-45 % of cuts land on a beat, so the cutter must not
+  snap every cut to the grid.
+- Grade: one bold grade per song.
+- Text: yellow italic lyric subtitles, bottom centre. Lowercase title card "bleeding debts316 / <title>" in yellow or
+  lime.
+
+VID-STYLE starts from these numbers instead of measuring again.
