@@ -130,7 +130,7 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
     const bio = fs.readFileSync(path.join(proot, 'src/content/pages/en/bio.md'), 'utf8').replace(/^---[\s\S]*?---\s*/, '');
     const members = fs.readdirSync(path.join(proot, 'src/content/members')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(proot, 'src/content/members', f), 'utf8'))).sort((a, b) => a.order - b.order);
     const facts = [`Bleeding Debts 316`, `Genre: ${(band.genre || []).join(', ')}`, `From: ${[band.city, band.countryCode].filter(Boolean).join(', ')}`, band.foundingYear ? `Founded: ${band.foundingYear}` : '',
-      `Members: ${members.map((m) => `${m.name} (${en(m.role)})${m.instagram ? ' ' + m.instagram : ''}`).join('; ')}`, `Website: https://claude-coding.bleedingdebts316.workers.dev`,
+      `Members: ${members.map((m) => `${m.name} (${en(m.role)})${m.instagram ? ' ' + m.instagram : ''}`).join('; ')}`, `Website: https://bleedingdebts316.com`,
       ...Object.entries(band.profiles || {}).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`)].filter(Boolean).join('\n');
     files.push(['README.txt', Buffer.from(`Bleeding Debts 316: press kit\n\nFree to use for coverage of the band; please credit "Bleeding Debts 316" for photos.\nFolders: photos/, logos/, qr-codes/. Texts: short-bio.txt, long-bio.txt, facts.txt.\n`)]);
     files.push(['short-bio.txt', Buffer.from(en(band.shortBio) + '\n')]);

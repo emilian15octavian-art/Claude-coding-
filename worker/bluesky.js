@@ -62,7 +62,7 @@ const loadImage = async (env, raw) => {
 export const publishBluesky = async (env, item, opts = {}) => {
   opts.meter?.spend(2); // session + post
   const s = await xrpc('com.atproto.server.createSession', { identifier: env.BSKY_HANDLE, password: env.BSKY_APP_PASSWORD });
-  const text = shorten((item.captions?.bluesky || item.text).replace(/link in bio/gi, 'claude-coding.bleedingdebts316.workers.dev'));
+  const text = shorten((item.captions?.bluesky || item.text).replace(/link in bio/gi, 'bleedingdebts316.com'));
   const record = { $type: 'app.bsky.feed.post', text, createdAt: new Date().toISOString(), langs: ['en'] };
   // Clickable links (facets use UTF-8 byte offsets)
   const enc = new TextEncoder();

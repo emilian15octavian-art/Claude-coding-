@@ -4,7 +4,7 @@
  * Usage: node scripts/bots/newsletter-draft.mjs <added files...>
  */
 import fs from 'node:fs';
-const SITE = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
 const files = process.argv.slice(2).filter((f) => /src\/content\/(releases|shows|videos)\/[^/]+\.json$/.test(f) && fs.existsSync(f));
 if (!files.length) { console.log('Nothing new to announce.'); process.exit(0); }
 const items = files.map((f) => {

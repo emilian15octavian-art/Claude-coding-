@@ -101,7 +101,7 @@ export const metricoolPost = async (env, platform, item, text) => {
   if (platform === 'pinterest') return { skipped: 'Pinterest needs a board: not set up yet' };
   if (platform === 'tiktok' && !media.length) return { skipped: 'TikTok needs a photo or a video' };
   let t = text;
-  if (platform === 'x') { const link = 'claude-coding.bleedingdebts316.workers.dev'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
+  if (platform === 'x') { const link = 'bleedingdebts316.com'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
   if (platform === 'threads') { const enc = new TextEncoder(); while (enc.encode(t).length > 500) t = t.slice(0, -2); }
   const when = Date.now() + 3 * 60e3; // Metricool publishes it 3 minutes from now (it refuses times in the past)
   const network = platform === 'x' ? 'twitter' : platform;
@@ -243,7 +243,7 @@ export const publishVia = async (env, platform, item) => {
   }
   if (platform === 'x' && (await accounts(env)).twitter) {
     // X: text with the site link (media uploads need files in Composio's storage: not used here)
-    const link = 'claude-coding.bleedingdebts316.workers.dev';
+    const link = 'bleedingdebts316.com';
     let t = text.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
     if (!t.includes(link)) t = `${t}\n${link}`;
     if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`;

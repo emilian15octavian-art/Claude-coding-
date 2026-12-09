@@ -8,7 +8,7 @@ import { playbook, hookRule, DEFAULT_HOOK_RULE } from './fans.js';
 
 const NAME = 'Bleeding Debts 316';
 const HANDLE = 'bleedingdebts316';
-const UA = 'BleedingDebts316-site-bot/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/)';
+const UA = 'BleedingDebts316-site-bot/1.0 (+https://bleedingdebts316.com/)';
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const same = (s) => norm(s) === norm(NAME) || norm(s) === HANDLE;
 const getJson = async (url) => {
@@ -1228,7 +1228,7 @@ const pressDesk = async (env, health) => {
   const { outreach } = await import('./fans.js');
   const launch = await env.WALL.get('launch', 'json');
   const latest = (health.latest?.releases ?? []).slice(0, 2).join(', ');
-  const notes = `Latest songs: ${latest || 'see the website'}. ${launch ? `Next: ${launch.title} on ${launch.date.slice(0, 10)}.` : ''} Website with free music, videos, press kit and QR: https://claude-coding.bleedingdebts316.workers.dev/en/press/ . Offer value first (free exclusive interview, acoustic session, ready press kit, free licensing talk), one clear ask.`;
+  const notes = `Latest songs: ${latest || 'see the website'}. ${launch ? `Next: ${launch.title} on ${launch.date.slice(0, 10)}.` : ''} Website with free music, videos, press kit and QR: https://bleedingdebts316.com/en/press/ . Offer value first (free exclusive interview, acoustic session, ready press kit, free licensing talk), one clear ask.`;
   const targets = [
     ['radio', 'a rock/metal or Christian radio station or show (pitch a song for airplay and offer a short interview)'],
     ['media', 'a music blog, magazine or podcast (pitch the story: two guys, day jobs, no label, a community called The Debt Collectors)'],
@@ -1343,7 +1343,7 @@ const showrunner = async (env, health, origin) => {
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
       { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou write ONE Instagram/Facebook post for Bleeding Debts 316 (independent Christian metal from Romania, two guys, no label). First line: a scroll-stopping hook. Then 1-2 honest lines. Then ONE call to action. Then a blank line and 5 hashtags (always #bleedingdebts316). Max 70 words before the hashtags. English. No markdown, no quotes around the text, never invent facts.` },
-      { role: 'user', content: `Photo: ${photo.alt}. Genre bridge this week: ${GENRES[week % GENRES.length]}. Feature to mention softly: ${FEATURES[week % FEATURES.length]}. Hook formats to adapt (pick one, fill it only with true details, or write a better one): ${[0, 1, 2].map((i) => HOOK_LIBRARY[(Math.floor(Date.now() / 864e5) * 3 + i) % HOOK_LIBRARY.length]).join(' | ')}. ${launch && days >= 0 ? `Countdown: ${launch.title} in ${days} day(s) (${launch.date.slice(0, 10)}).` : ''} Website: claude-coding.bleedingdebts316.workers.dev (on Instagram say "link in bio").` },
+      { role: 'user', content: `Photo: ${photo.alt}. Genre bridge this week: ${GENRES[week % GENRES.length]}. Feature to mention softly: ${FEATURES[week % FEATURES.length]}. Hook formats to adapt (pick one, fill it only with true details, or write a better one): ${[0, 1, 2].map((i) => HOOK_LIBRARY[(Math.floor(Date.now() / 864e5) * 3 + i) % HOOK_LIBRARY.length]).join(' | ')}. ${launch && days >= 0 ? `Countdown: ${launch.title} in ${days} day(s) (${launch.date.slice(0, 10)}).` : ''} Website: bleedingdebts316.com (on Instagram say "link in bio").` },
     ],
     max_tokens: 220, temperature: 0.8,
   });
@@ -1576,7 +1576,7 @@ export const OPP_SEEDS = [
   ['funding', 'Ko-fi shop + memberships', 'https://ko-fi.com/manage/shop', 'Sell the wallpaper pack and monthly founder memberships (PayPal works)'],
   ['funding', 'YouTube Partner Program', 'https://support.google.com/youtube/answer/72851', 'Shorts + videos toward monetisation, fan funding (Super Thanks)'],
   ['funding', 'AFCN music projects (online project)', 'https://www.afcn-proiecte.ro', 'Fund an online project (album, app, videos); needs an asociație partner'],
-  ['funding', 'Sponsors: Christian and music brands', 'https://claude-coding.bleedingdebts316.workers.dev/en/collaborate/', 'Pitch small sponsors for the 10 Dec launch (gear, strings, faith brands)'],
+  ['funding', 'Sponsors: Christian and music brands', 'https://bleedingdebts316.com/en/collaborate/', 'Pitch small sponsors for the 10 Dec launch (gear, strings, faith brands)'],
 ];
 // 🎯 Opportunity desk (weekly, AI): drafts 2 human pitches for the best new leads, flags deadlines. You send them.
 const oppDesk = async (env) => {

@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import QRCode from 'qrcode';
 import sharp from 'sharp';
 
-const SITE = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
 const URL_QR = `${SITE}/qr`;
 const out = 'public/press';
 const BLACK = '#000000', WHITE = '#ffffff';

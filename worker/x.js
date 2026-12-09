@@ -40,7 +40,7 @@ const call = async (env, method, path, body) => {
 export const xInfo = async (env) => (await call(env, 'GET', '/2/users/me')).data ?? {};
 
 // The post text for X: the caption for X (or the main text), "link in bio" → the site address, max 280 characters
-export const xText = (item, link = 'claude-coding.bleedingdebts316.workers.dev') => {
+export const xText = (item, link = 'bleedingdebts316.com') => {
   let t = String(item.captions?.x || item.text || '').trim().replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
   if (!t.includes(link)) t = `${t}\n${link}`;
   if (t.length > 280) t = `${t.slice(0, 280 - link.length - 2).trim()}…\n${link}`;

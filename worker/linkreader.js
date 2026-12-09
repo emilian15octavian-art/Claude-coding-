@@ -3,7 +3,7 @@
 // Polite by design: plain User-Agent naming the site, no cookies, no login, no retries, robots.txt respected,
 // https only, private/internal hosts refused, at most 3 redirects, 10 s, 2 MB, text/html or text/plain only.
 // Social video sites are never scraped: the band pastes their transcript instead (tactiq hint in the admin box).
-const UA = 'BleedingDebts316-site/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/; admin link reader)';
+const UA = 'BleedingDebts316-site/1.0 (+https://bleedingdebts316.com/; admin link reader)';
 const MAX_BYTES = 2 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
 const MAX_REDIRECTS = 3;

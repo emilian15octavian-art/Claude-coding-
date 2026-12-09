@@ -1244,7 +1244,7 @@ await t('composio autopilot', async () => {
       const hdr = await X.oauthHeader(xe, 'POST', 'https://api.twitter.com/1.1/statuses/update.json?include_entities=true', { nonce: 'kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg', timestamp: 1318622958, form: { status: 'Hello Ladies + Gentlemen, a signed OAuth request!' } });
       ok(decodeURIComponent(hdr.match(/oauth_signature="([^"]+)"/)[1]) === 'hCtSmYh+iHYCEqBWrE7C7hYmtUk=', 'The X request signature does not match X\'s documented example');
       const xt = X.xText({ text: `${'Long line about the band. '.repeat(20)}link in bio` });
-      ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt) && X.xConnected(xe) && !X.xConnected({ X_API_KEY: 'a' }), 'The X post text or the X connection check is wrong');
+      ok(xt.length <= 280 && xt.endsWith('bleedingdebts316.com') && !/link in bio/i.test(xt) && X.xConnected(xe) && !X.xConnected({ X_API_KEY: 'a' }), 'The X post text or the X connection check is wrong');
       const { saveKey } = await import(path.join(root, 'worker/keys.js'));
       let msg = ''; try { await saveKey(env(), 'x', 'one two three'); } catch (er) { msg = er.message; }
       ok(/all 4 X keys/.test(msg), 'The Keys box accepts an incomplete set of X keys');
@@ -1326,7 +1326,7 @@ await t('composio autopilot', async () => {
     ok(!/%23/.test(box?.arguments.caption || '') && /#bleedingdebts316/.test(box?.arguments.caption || ''), `Instagram captions lose their hashtags (sent as "${String(box?.arguments.caption).slice(-60)}")`);
     ok(calls.find((x) => x.slug === 'FACEBOOK_CREATE_PHOTO_POST')?.arguments.page_id === 'P1', 'Facebook posts to the wrong Page');
     const xt = calls.find((x) => x.slug === 'TWITTER_CREATION_OF_A_POST')?.arguments.text || '';
-    ok(xt.length <= 280 && xt.endsWith('claude-coding.bleedingdebts316.workers.dev') && !/link in bio/i.test(xt), `The X post is too long or has no site link (${xt.length})`);
+    ok(xt.length <= 280 && xt.endsWith('bleedingdebts316.com') && !/link in bio/i.test(xt), `The X post is too long or has no site link (${xt.length})`);
     ok(calls.every((x) => x.connected_account_id?.startsWith('ca_')), 'Composio calls do not name the connected account');
     // 🔁 cross-posting: TikTok (and YouTube for videos) go through the band's Metricool brand; Instagram/Facebook never twice
     const mc = calls.filter((x) => x.slug === 'METRICOOL_MCP_CREATE_SCHEDULED_POST').map((x) => JSON.parse(x.arguments.info));

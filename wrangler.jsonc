@@ -14,6 +14,9 @@
   "observability": { "enabled": true },
   // The hive's wake-ups (UTC): 02:37 plus the 5 posting slots + 7 min (08, 11, 16, 18, 20). The ONLY scheduled job; each bot has its own
   // cooldown and every shift has a request budget (worker/bots.js). scripts/checks/rules.mjs enforces the limits.
+  // The band's own domain (bought 9 Dec 2026 on Cloudflare Registrar, same account). The workers.dev address keeps working.
+  "routes": [{ "pattern": "bleedingdebts316.com", "custom_domain": true }, { "pattern": "www.bleedingdebts316.com", "custom_domain": true }],
+  "workers_dev": true,
   "triggers": { "crons": ["37 2,8,11,16,18,20 * * *"] },
   // Fan wall storage (free KV namespace "claude-coding-wall").
   // Free D1 database: rate limits and reaction counters (100,000 writes/day, 5 million reads/day).

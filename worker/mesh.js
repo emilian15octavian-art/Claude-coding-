@@ -33,7 +33,7 @@
 // }
 import { adminGate } from './wall.js';
 
-const UA = 'BleedingDebts316-site-bot/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/)';
+const UA = 'BleedingDebts316-site-bot/1.0 (+https://bleedingdebts316.com/)';
 const ORIGIN = 'https://claude-coding.bleedingdebts316.workers.dev';
 const GITLAB_MAIN = 'https://gitlab.com/api/v4/projects/bleedingdebts316-group%2Fbleedingdebts316-website/repository/branches/main';
 const CODEBERG_MAIN = 'https://codeberg.org/api/v1/repos/d8one096/bleedingdebts316-website/branches/main';

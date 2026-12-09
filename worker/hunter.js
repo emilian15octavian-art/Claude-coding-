@@ -31,7 +31,7 @@ export const SITE_PATTERNS = [
   { id: 'arcus', name: 'arcuspantheon.com (public landing)', patterns: ['humans.txt and source comments as a small reward for curious fans (our version must be original)', 'It asks AI agents to stay out (robots.txt, llms.txt): respected, never crawled by the hive'] },
 ];
 const KEY = 'hunter';
-const UA = 'BleedingDebts316-site-bot/1.0 (+https://claude-coding.bleedingdebts316.workers.dev/)';
+const UA = 'BleedingDebts316-site-bot/1.0 (+https://bleedingdebts316.com/)';
 export const PER_RUN = 3; // = the bot's TEAM cost
 export const SEED_PER_RUN = 5;
 
