@@ -16,3 +16,4 @@ reports/
 .claude/logs/
 .cache/
 research/video-study/*/
+/*.mp4
