@@ -17,3 +17,4 @@ reports/
 .cache/
 research/video-study/*/
 /*.mp4
+__pycache__/
