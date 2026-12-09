@@ -38,7 +38,7 @@ for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-3
   const total = await page.evaluate(() => document.querySelectorAll('#panel button, #panel input:not([type=hidden]), #panel select, #panel textarea, #panel a, #panel summary').length);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const sections = {};
-  for (const id of ['rl-box', 'lab-box']) {
+  for (const id of ['tp-box', 'rl-box', 'lab-box']) {
     const loc = page.locator(`#${id}`); if (!(await loc.count())) continue;
     sections[id] = await page.evaluate(`(${SMALL.toString()})(document.getElementById('${id}'))`);
     await loc.screenshot({ path: `${out}/${label}-${id}.png` });

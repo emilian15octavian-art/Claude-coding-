@@ -127,8 +127,17 @@ html { scroll-padding-block-start: 4.5rem; }
 .dock { display: none; }
 @media (max-width: 900px) {
   .dock { display: flex; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 6; gap: 0.25rem; padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom)); background: #0b0b0b; border-block-start: 1px solid #262626; }
-  .dock a { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-block-size: 52px; border-radius: 10px; color: #f2f2f2; text-decoration: none; font-size: 0.75rem; font-weight: 700; }
+  .dock a { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-block-size: 52px; border-radius: 10px; color: #f2f2f2; text-decoration: none; font-size: 0.75rem; font-weight: 700; }
   .dock a span { font-size: 1.2rem; line-height: 1; }
   .dock a:hover, .dock a:focus-visible { background: #1c0d0e; outline: 2px solid #e5383b; outline-offset: -2px; }
   #panel { padding-block-end: calc(5rem + env(safe-area-inset-bottom)); }
 }
+
+/* 🧩 Music templates (templates.js) */
+.tp h3 { font-size: 1rem; margin: 0.8rem 0 0.3rem; color: #ffd166; }
+.tp-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tp-list button { min-block-size: 44px; max-inline-size: 100%; text-align: start; }
+.tp-list button[aria-pressed='true'] { background: #e5383b; border-color: #e5383b; }
+.tp-card { border: 1px solid #333; border-radius: 10px; padding: 0.6rem 0.8rem; margin-block: 0.6rem; overflow-wrap: anywhere; }
+.tp-card h4 { margin: 0 0 0.2rem; font-size: 0.95rem; }
+.tp-shots { max-block-size: 14rem; overflow-y: auto; padding-inline-start: 1.4rem; margin: 0.3rem 0; }

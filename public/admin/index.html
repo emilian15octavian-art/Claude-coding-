@@ -76,6 +76,27 @@
       <a class="button" href="/tools/clipper/">Open the Clipper →</a>
     </div>
 
+    <h2 id="templates">🧩 Music templates</h2>
+    <div class="post tp" id="tp-box">
+      <p class="small muted">Pick a template, a band song and your own clips or photos. The hive cuts on the beat, adds the official lyrics and checks the result before saving. Nothing is uploaded until you export or queue it.</p>
+      <h3>1. Template</h3>
+      <div id="tp-list" class="tp-list" role="group" aria-label="Templates"></div>
+      <p id="tp-note" class="small muted"></p>
+      <h3>2. Song, format and clips</h3>
+      <div class="grid2">
+        <div class="field"><label for="tp-song">Band song</label><select id="tp-song"></select></div>
+        <div class="field"><label for="tp-aspect">Format</label><select id="tp-aspect"></select></div>
+      </div>
+      <div class="field"><label for="tp-date">Release date (countdown template)</label><input id="tp-date" type="text" maxlength="20" placeholder="10 DEC"></div>
+      <label id="tp-drop" class="rl-drop" for="tp-files"><span>Tap to add your clips and photos, or drop them here</span></label>
+      <input id="tp-files" class="sr-file" type="file" accept="video/*,image/*" multiple>
+      <p id="tp-files-msg" class="small muted" role="status"></p>
+      <h3>3. Build</h3>
+      <div class="row"><button id="tp-build" type="button">🧩 Build</button><button id="tp-save" type="button" class="ghost" disabled>💾 Save to the hive</button><button id="tp-dl" type="button" class="ghost" disabled>⬇ Timeline file</button></div>
+      <p id="tp-msg" class="small" role="status"></p>
+      <div id="tp-out"></div>
+    </div>
+
     <h2 id="reel">🎬 Hook Reel studio</h2>
     <div class="post rl" id="rl-box">
       <p class="small muted">Make a fully edited reel yourself: drop videos and photos, add a sound or a band song hook, lyrics appear as they are sung, in the song's colour grade. Same look as the hive's reels. Everything runs in your browser; nothing is uploaded.</p>
@@ -507,9 +528,9 @@
     <h2>Posts</h2>
     <div id="posts"></div>
     <nav id="studio-dock" class="dock" aria-label="Studio shortcuts">
+      <a href="#templates"><span aria-hidden="true">🧩</span>Templates</a>
       <a href="#reel"><span aria-hidden="true">🎬</span>Reel</a>
       <a href="#lab"><span aria-hidden="true">🎨</span>Lab</a>
-      <a href="#clipper"><span aria-hidden="true">✂️</span>Clipper</a>
       <a href="#studio"><span aria-hidden="true">✝️</span>Studio</a>
       <a href="#newpost"><span aria-hidden="true">📣</span>Post</a>
     </nav>
@@ -520,5 +541,6 @@
 <script src="/admin/brand.js"></script>
 <script src="/admin/reel.js"></script>
 <script src="/admin/lab.js"></script>
+<script type="module" src="/admin/templates.js"></script>
 </body>
 </html>

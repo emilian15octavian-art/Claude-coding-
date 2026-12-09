@@ -73,7 +73,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **AS-0** (12d6f8f) Benchmarks tool + baseline (phone 20,448 px, 175/350 small targets) — verify: `node scripts/tools/admin-shots.mjs`
   - [~] **AS-1** (part 1: phone dock, drop zone = picker, 44 px everywhere in the editors, no overflow; next: collapsible cards for page height) Phone-first shell in place: ≥ 44 px targets, collapsible editor cards, bottom studio dock — verify: `npm run check:admin && npm run check:a11y`
   - [ ] **AS-2** Gallery manager (IndexedDB library, albums/tags/pins, aspect check) — verify: `npm run check:admin`
-  - [ ] **AS-3** 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
+  - [~] **AS-3** (part 1: engine + 11 recipes + admin build/storyboard/save, 1014 node checks + e2e save; next: render to MP4 via the Reel engine) 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
   - [ ] **AS-4** Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`
   - [ ] **AS-5** Timeline + pro polish (ramps, beat fx, LUTs, ducking, reframe) — verify: `npm run check:admin`
   - [ ] **AS-6** Clipper/Lab merge, A-UX2, SB — verify: `npm run check:admin && npm run test:supervisor`
