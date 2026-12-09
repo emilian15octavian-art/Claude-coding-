@@ -298,6 +298,32 @@ export const fans = async (request, env, pathname) => {
     }
     let body = {};
     if (method === 'POST') { try { body = await request.json(); } catch { body = {}; } }
+    // 🎬 Video edits (VID): one timeline format for every editor (docs/plans/timeline-schema.md). POST {doc, id?}
+    // validates and saves; GET ?id= reopens one; GET without id lists the newest 20. Nothing invalid is stored.
+    if (pathname === '/api/fans/admin/timeline') {
+      const { validate } = await import('./timeline.js');
+      const url = new URL(request.url);
+      const safeId = (v) => (/^[a-z0-9]{6,32}$/.test(String(v || '')) ? String(v) : null);
+      if (method === 'GET') {
+        const id = safeId(url.searchParams.get('id'));
+        if (url.searchParams.has('id')) {
+          const doc = id ? await env.WALL.get(`timeline:${id}`, 'json') : null;
+          return doc ? json({ id, doc }) : json({ error: 'No saved edit with that id' }, 404);
+        }
+        return json({ list: (await env.WALL.get('timelines', 'json')) ?? [] });
+      }
+      if (method !== 'POST') return json({ error: 'Use GET or POST' }, 405);
+      if (JSON.stringify(body.doc ?? null).length > 1_000_000) return json({ ok: false, errors: ['edit is larger than 1 MB: split it'] }, 413);
+      const v = validate(body.doc);
+      if (!v.ok) return json({ ok: false, errors: v.errors }, 422);
+      const id = safeId(body.id) || `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const m = body.doc.metadata.bd316;
+      await env.WALL.put(`timeline:${id}`, JSON.stringify(body.doc));
+      const list = ((await env.WALL.get('timelines', 'json')) ?? []).filter((x) => x.id !== id);
+      list.unshift({ id, name: String(body.doc.name || '').slice(0, 80), song: m.song, template: m.template ? String(m.template).slice(0, 40) : null, saved: new Date().toISOString() });
+      await env.WALL.put('timelines', JSON.stringify(list.slice(0, 20)));
+      return json({ ok: true, id, errors: [] });
+    }
     if (pathname === '/api/fans/admin/clip-copy') return json(await clipCopy(env, body));
     if (pathname === '/api/fans/admin/founders') return json({ founders: await founders(env), kofiReady: !!env.KOFI_TOKEN });
     if (pathname === '/api/fans/admin/founders/sent') {
