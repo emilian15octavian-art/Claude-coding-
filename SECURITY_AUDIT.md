@@ -125,3 +125,4 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 - Real keys live in Cloudflare Worker secrets (site) or a gitignored `.env` on the PC; never in the repo, chat or logs.
 - `.env.example` files list names only. The guard hook blocks reading `.env` files and committing them.
 - Social posting always goes through the site's editor gate and barrier; PC services start in dry-run mode.
+| browser-use/browser-use (PyPI browser-use==1.0.12) | ✅ **approved, pinned 1.0.12, legal-swarm project only** (audited 9 Dec 2026, clone 8ced75f, last commit 2026-12-08). Org repo, MIT, Python >=3.11, hatchling build (no setup.py, no install-time scripts; entry points browser-use/browseruse CLI only). OSV advisory lookup not reachable from this machine: re-check pip-audit on DIP's PC. Use: AI-driven browser for the legal-swarm portal-form-runner; any external submission still needs DIP's explicit approval (agent rule). Never used by the band site. |
