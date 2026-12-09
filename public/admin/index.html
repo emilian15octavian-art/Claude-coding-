@@ -323,6 +323,17 @@
       <p id="f-out" role="status"></p>
     </details>
 
+    <h2 id="holyghost">🕊️ Holy Ghost: cyber security</h2>
+    <div class="post">
+      <p class="small muted">Holy Ghost is the defensive agent: it scans downloaded scripts, skills and repos with the shield (<code>node .claude/shield/scan-threat.mjs &lt;path&gt;</code>), reviews code for security holes (OWASP, AI/agent and MCP risks, Cloudflare hardening) and never attacks anything. Install it on a PC: <code>bash scripts/install-holy-ghost.sh</code> or <code>powershell -File scripts/install-holy-ghost.ps1</code>.</p>
+      <p class="small"><b>Free learning library</b>: names and links curated by Eva Benn (<a id="cy-src" href="https://github.com/evabenn/cybersecurity-resources/blob/main/free-resources-by-domain.md" target="_blank" rel="noopener noreferrer">her full list with descriptions</a>). Red-team and malware entries are for your own or authorized labs only.</p>
+      <div class="grid2">
+        <div class="field"><label for="cy-domain">Domain</label><select id="cy-domain"><option value="">Every domain</option></select></div>
+        <div class="field"><label for="cy-q">Search</label><input id="cy-q" type="search" maxlength="80" placeholder="e.g. MCP, SOC, cloud, OWASP"></div>
+      </div>
+      <p id="cy-count" class="small muted" role="status">Loading…</p>
+      <ul id="cy-list" class="small"></ul>
+    </div>
     <h2>Site health</h2>
     <div id="health" class="post"><p class="muted">Loading…</p></div>
     <h2>🏛️ The Council</h2>

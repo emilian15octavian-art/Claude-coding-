@@ -17,7 +17,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 command -v node >/dev/null 2>&1 || { echo "node is required (it merges settings.json)" >&2; exit 1; }
-FILES="agents/holy-ghost.md shield/scan-threat.mjs shield/test-shield.mjs shield/settings-snippet.json shield/quarantine/.gitignore"
+FILES="agents/holy-ghost.md shield/scan-threat.mjs shield/test-shield.mjs shield/settings-snippet.json shield/cyber-resources.json shield/quarantine/.gitignore"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 changes=0
 

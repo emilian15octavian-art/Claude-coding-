@@ -65,3 +65,19 @@
 - **trailofbits/claude-code-config**: defensive hook and settings conventions (block risky shell patterns, keep hooks small). Licence: no LICENSE file in the clone, so treated as all rights reserved: ideas only.
 - **obra/superpowers** (MIT, Copyright 2025 Jesse Vincent): hook/skill structure, verification-before-completion habit. MIT notice kept here; no code copied.
 - Hooks contract: https://code.claude.com/docs/en/hooks (events PostToolUse, TeammateIdle, PostCompact; exit 2 blocks or feeds stderr back; plain stdout is added as context only on SessionStart, UserPromptSubmit and similar).
+
+## 7. Canary method + cross-session memory (research 8 Dec 2026, DIP's request; nothing installed)
+- **Canary trick** (attributed to Peter Steinberger, OpenClaw): a CLAUDE.md rule that every reply starts with / uses a
+  marker (here: address the owner as DIP); a missing marker shows the instructions were dropped. No dedicated MCP or
+  package exists for it: it is a CLAUDE.md line + a hook. Ours: CLAUDE.md rule, `ledger.mjs prompt` re-injects the
+  memory on every prompt, the Stop gate blocks a reply without DIP (tests in `.claude/hooks/test-hooks.mjs`).
+  Source: levelup.gitconnected.com/canary-trick-detecting-context-degradation-in-ai-coding-agents-bafc35729ede
+- **Memory token canary** (brain repo, session_017gMmfFikGmtgdXG5QLXWNT): random token in `.claude/memory/CANARY.md`,
+  each session states it after `node scripts/memory/canary.mjs`; weekly rotation; recall probes.
+- **Memory tools, candidates only (audit in SECURITY_AUDIT.md before any install):**
+  thedotmack/claude-mem (plugin, auto-captures observations, needs a persistent machine: DIP's PC, not wiped cloud
+  containers; beware look-alike forks advertising a crypto token, e.g. sloki13/claude-mem);
+  mkreyman/mcp-memory-keeper (MCP, SQLite under ~/mcp-data, survives compaction); yuvalsuede/memory-mcp (hooks + MCP).
+  Git-backed memory (brain repo) stays the cross-chat source of truth because cloud containers are wiped.
+- Research: arXiv 2605.10039 (instruction compliance over 1,650 Claude Code sessions); Anthropic docs: CLAUDE.md is
+  context, not enforced config; shorter files are followed better (code.claude.com/docs/en/memory).

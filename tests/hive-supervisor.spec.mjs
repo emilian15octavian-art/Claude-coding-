@@ -371,6 +371,6 @@ try {
     }
   }
 } finally { await browser.close(); server.close(); globalThis.fetch = realFetch; }
-say(`\nHive supervisor: ${counts.passed} passed, ${counts.failed} failed, ${counts.xfail} expected-to-fail (TODO), ${counts.pending} pending (features not built yet)`);
+say(`\nHive supervisor: ${counts.passed} passed, ${counts.failed} failed, ${counts.xfail} expected-to-fail (open features), ${counts.pending} pending (features not built yet)`);
 fs.writeFileSync(path.join(reportDir, 'hive-supervisor.md'), `# Hive supervisor suite\n\n\`\`\`\n${lines.join('\n')}\n\`\`\`\n`);
 process.exitCode = counts.failed ? 1 : 0;

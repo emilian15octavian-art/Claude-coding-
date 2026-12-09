@@ -14,6 +14,7 @@
 ## 2026-12-02T17:38Z viral gate + catch-up
 - Live 4c6d9ad (Promoter daily). Branch: Phase A merged, viral score gate (2b59491), Lab fixes, ledger/bus, deps 0 vulns, admin stale-key fix, media inspector + MCP pre-install, 2 Phase 1 plans saved. Next: Phase A Omega fixes, REFS.md, then full check + deploy ask.
 - 2026-12-02T17:41Z REFS.md written (43 lines).
+
 - 2026-12-02T18:50Z M-1 done (837a014): heal.js tames View Transition rejections + play regression; gallery HTML 131->89 KB + html budget check. Nested-worktree build needs vite tsconfig path (not committed).
 
 ## 2026-12-03T13:00Z release candidate eb55983
@@ -21,3 +22,7 @@
 
 ## 2026-12-03T14:30Z release a625b2d live
 - Band approved via question box; pushed GitLab + Codeberg main. /version.json = a625b2d; merge watcher 11 pages, 27/27 files OK; live-audit 22 pages x 2 widths, 0 problems; /palace/ 200. Branch ahead: A-UX1 (80e5b12) + review fixes 6a65f04, reviewed PASS, supervisor 14/0 -> next release after full check.
+
+## 2026-12-04 session_017gMmfEYS8ZwasbREmFsZfm
+- Supervisor hardening 075058d: run-supervisor.mjs, retry cap 6, UserPromptSubmit reset, 21 hook tests; 22/22 + hive:sim.
+- 2026-12-08 HG-6 4b14ecd: Holy Ghost cyber-security niche, 347-link library (credit Eva Benn), admin section, checks.

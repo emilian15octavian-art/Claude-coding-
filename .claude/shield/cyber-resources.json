@@ -1,0 +1,2106 @@
+{
+ "source": "https://github.com/evabenn/cybersecurity-resources/blob/main/free-resources-by-domain.md",
+ "credit": "Curated by Eva Benn (evabenn/cybersecurity-resources). Names and links only; read her list for the descriptions.",
+ "fetched": "2026-12-08",
+ "domains": [
+  "Fundamentals",
+  "Networking",
+  "Blue Team, SOC and DFIR",
+  "Red Team and Pentesting",
+  "Web, API and AppSec",
+  "AI Security",
+  "IoT and Hardware Hacking",
+  "Cloud Security",
+  "Malware Analysis, Reverse Engineering and Exploit Dev",
+  "Threat Intel and OSINT",
+  "GRC",
+  "CTFs and Seasonal Events",
+  "Free Courses With a Certificate or Badge",
+  "Stay Current",
+  "Plan Your Career"
+ ],
+ "items": [
+  {
+   "title": "TCM Security Academy Free Tier",
+   "url": "https://tcm-sec.com/academy/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Practical Help Desk (TCM Security)",
+   "url": "https://tcm-sec.com/academy/practical-help-desk/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Practical Security Fundamentals (TCM Security)",
+   "url": "https://tcm-sec.com/academy/practical-security-fundamentals/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Cisco Networking Academy: Introduction to Cybersecurity",
+   "url": "https://www.netacad.com/courses/introduction-to-cybersecurity",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Professor Messer: CompTIA A+ Core 1",
+   "url": "https://www.professormesser.com/free-a-plus-training/220-1201/220-1201-video/220-1201-training-course/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Core 2",
+   "url": "https://www.professormesser.com/free-a-plus-training/220-1202/220-1202-video/220-1202-training-course/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Professor Messer: Security+ (SY0-701)",
+   "url": "https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "CS50's Introduction to Cybersecurity (Harvard)",
+   "url": "https://cs50.harvard.edu/cybersecurity",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Microsoft Learn: Describe the concepts of cybersecurity",
+   "url": "https://learn.microsoft.com/en-us/training/paths/describe-basic-concepts-of-cybersecurity/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Microsoft Security-101",
+   "url": "https://github.com/microsoft/Security-101",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "IBM SkillsBuild: Cybersecurity Fundamentals",
+   "url": "https://skillsbuild.org/college-students/course-catalog/cybersecurity-fundamentals",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Hack The Box Academy: free modules",
+   "url": "https://www.hackthebox.com/hacker/htb-for-beginners",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "TryHackMe: free beginner roadmap",
+   "url": "https://tryhackme.com/resources/blog/free_path",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "CyLab Security Academy (formerly picoCTF)",
+   "url": "https://cylabacademy.org/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Just Hacking Training: free training",
+   "url": "https://www.justhacking.com/free/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Khan Academy: Computers and the Internet",
+   "url": "https://www.khanacademy.org/computing/computers-and-internet",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "OpenSecurityTraining2",
+   "url": "https://ost2.fyi/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "pwn.college",
+   "url": "https://pwn.college/",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "NIST: Free and Low Cost Online Cybersecurity Learning Content",
+   "url": "https://www.nist.gov/itl/applied-cybersecurity/nice/resources/online-learning-content",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "The Cyber Mentor on YouTube",
+   "url": "https://www.youtube.com/@TCMSecurityAcademy",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "John Hammond on YouTube",
+   "url": "https://www.youtube.com/@_JohnHammond",
+   "domain": "Fundamentals",
+   "section": "IT and security basics"
+  },
+  {
+   "title": "Linux Journey",
+   "url": "https://labex.io/linuxjourney",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "OverTheWire: Bandit",
+   "url": "https://overthewire.org/wargames/bandit/",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "The Linux Command Line (book)",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "Under the Wire",
+   "url": "https://underthewire.tech/",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "Automate the Boring Stuff with Python",
+   "url": "https://automatetheboringstuff.com/",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "CS50's Introduction to Programming with Python (Harvard)",
+   "url": "https://cs50.harvard.edu/python/",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "SQLBolt",
+   "url": "https://sqlbolt.com/",
+   "domain": "Fundamentals",
+   "section": "Linux, Windows and code"
+  },
+  {
+   "title": "Cisco Networking Academy: Networking Basics",
+   "url": "https://www.netacad.com/courses/networking-basics",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Cisco: Getting Started with Cisco Packet Tracer",
+   "url": "https://www.netacad.com/courses/getting-started-cisco-packet-tracer",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Professor Messer: Network+ (N10-009)",
+   "url": "https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Practical Networking: free first module",
+   "url": "https://www.youtube.com/playlist?list=PLIFyRwBY_4bRLmKfP1KnZA6rZbRHtxmXi",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Jeremy's IT Lab on YouTube",
+   "url": "https://www.youtube.com/JeremysITLab",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Cloudflare Learning Center",
+   "url": "https://www.cloudflare.com/learning/",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "MDN: How the web works",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Wireshark",
+   "url": "https://www.wireshark.org/",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Learn Wireshark",
+   "url": "https://www.wireshark.org/learn",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "Malware Traffic Analysis exercises",
+   "url": "https://www.malware-traffic-analysis.net/training-exercises.html",
+   "domain": "Networking",
+   "section": null
+  },
+  {
+   "title": "KC7",
+   "url": "https://kc7cyber.com/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "SOC Core Skills with John Strand",
+   "url": "https://www.youtube.com/playlist?list=PL-4fuTjKox5daG-Fdii8sIdj7nOdX70aW",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Blue Team Junior Analyst Pathway (Security Blue Team, now on Centri)",
+   "url": "https://www.centri.org/courses/blue-team-junior-analyst-pathway-bundle",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "TryHackMe: free defensive security rooms",
+   "url": "https://tryhackme.com/resources/blog/free-defensive-security-training",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Blue Team Labs Online",
+   "url": "https://blueteamlabs.online/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "CyberDefenders",
+   "url": "https://cyberdefenders.org/blueteam-ctf-challenges/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Splunk: free courses",
+   "url": "https://www.splunk.com/en_us/training/free-courses/overview.html",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Splunk Boss of the SOC v3 dataset",
+   "url": "https://github.com/splunk/botsv3",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Kusto Detective Agency",
+   "url": "https://detective.kusto.io/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Must Learn KQL",
+   "url": "https://github.com/rod-trent/MustLearnKQL",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Active Countermeasures: Threat Hunting course",
+   "url": "https://www.activecountermeasures.com/hunt-training/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "The DFIR Report",
+   "url": "https://thedfirreport.com/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "13Cubed on YouTube",
+   "url": "https://www.youtube.com/@13Cubed",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "SANS posters and cheat sheets",
+   "url": "https://www.sans.org/posters/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "DFIR Diva: free training list",
+   "url": "https://dfirdiva.com/free-training/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "AboutDFIR",
+   "url": "https://aboutdfir.com/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Backdoors and Breaches",
+   "url": "https://www.blackhillsinfosec.com/tools/backdoorsandbreaches/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Wiz: The Cloud Hunting Games",
+   "url": "https://www.wiz.io/ctf",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "MITRE ATT&CK",
+   "url": "https://attack.mitre.org/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "MITRE ATT&CK training",
+   "url": "https://attack.mitre.org/resources/learn-more-about-attack/training/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "MITRE D3FEND",
+   "url": "https://d3fend.mitre.org/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "CISA Known Exploited Vulnerabilities Catalog",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Sigma rules",
+   "url": "https://github.com/SigmaHQ/sigma",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Elastic detection rules",
+   "url": "https://github.com/elastic/detection-rules",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Threat Hunter Playbook",
+   "url": "https://github.com/OTRF/ThreatHunter-Playbook",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Awesome Incident Response",
+   "url": "https://github.com/meirwah/awesome-incident-response",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Awesome Threat Detection",
+   "url": "https://github.com/0x4D31/awesome-threat-detection",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Awesome SOC",
+   "url": "https://github.com/cyb3rxp/awesome-soc",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Security Onion",
+   "url": "https://securityonionsolutions.com/software",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Wazuh",
+   "url": "https://wazuh.com/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Atomic Red Team",
+   "url": "https://www.atomicredteam.io/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "MITRE Caldera",
+   "url": "https://github.com/mitre/caldera",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Splunk attack data",
+   "url": "https://github.com/splunk/attack_data",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "CyberChef",
+   "url": "https://gchq.github.io/CyberChef/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Autopsy",
+   "url": "https://www.autopsy.com/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Volatility 3",
+   "url": "https://github.com/volatilityfoundation/volatility3",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Eric Zimmerman's tools",
+   "url": "https://ericzimmerman.github.io/",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Hayabusa",
+   "url": "https://github.com/Yamato-Security/hayabusa",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "Chainsaw",
+   "url": "https://github.com/WithSecureLabs/chainsaw",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "BlueTeam-Tools",
+   "url": "https://github.com/A-poc/BlueTeam-Tools",
+   "domain": "Blue Team, SOC and DFIR",
+   "section": "Free tools to build a home lab"
+  },
+  {
+   "title": "OverTheWire wargames",
+   "url": "https://overthewire.org/wargames/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Metasploit Unleashed (OffSec)",
+   "url": "https://www.offsec.com/metasploit-unleashed/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "VulnHub",
+   "url": "https://www.vulnhub.com/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Root-Me",
+   "url": "https://www.root-me.org/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "IppSec on YouTube",
+   "url": "https://www.youtube.com/@ippsec",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "ippsec.rocks",
+   "url": "https://ippsec.rocks/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Game of Active Directory (GOAD)",
+   "url": "https://github.com/Orange-Cyberdefense/GOAD",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Hacker101",
+   "url": "https://www.hacker101.com/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Hacker101 CTF",
+   "url": "https://ctf.hacker101.com/",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Intigriti Hackademy",
+   "url": "https://www.intigriti.com/researchers/hackademy",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "Resources for Beginner Bug Bounty Hunters",
+   "url": "https://github.com/nahamsec/Resources-for-Beginner-Bug-Bounty-Hunters",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "The Art of Hacking (h4cker)",
+   "url": "https://github.com/The-Art-of-Hacking/h4cker",
+   "domain": "Red Team and Pentesting",
+   "section": "Learn and practice"
+  },
+  {
+   "title": "HackTricks",
+   "url": "https://github.com/HackTricks-wiki/hacktricks",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "PayloadsAllTheThings",
+   "url": "https://github.com/swisskyrepo/PayloadsAllTheThings",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "The Hacker Recipes",
+   "url": "https://www.thehacker.recipes/",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "GTFOBins",
+   "url": "https://gtfobins.org/",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "LOLBAS",
+   "url": "https://lolbas-project.github.io/",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "Active Directory Exploitation Cheat Sheet",
+   "url": "https://github.com/S1ckB0y1337/Active-Directory-Exploitation-Cheat-Sheet",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "BloodHound Community Edition",
+   "url": "https://github.com/SpecterOps/BloodHound",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "Adversary Emulation Library",
+   "url": "https://github.com/center-for-threat-informed-defense/adversary_emulation_library",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "Red Teaming Toolkit",
+   "url": "https://github.com/infosecn1nja/Red-Teaming-Toolkit",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "RedTeam-Tools",
+   "url": "https://github.com/A-poc/RedTeam-Tools",
+   "domain": "Red Team and Pentesting",
+   "section": "Cheat sheets and reference"
+  },
+  {
+   "title": "PortSwigger Web Security Academy",
+   "url": "https://portswigger.net/web-security",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP Top 10:2025",
+   "url": "https://top10.owasp.org/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP Juice Shop",
+   "url": "https://owasp.org/www-project-juice-shop/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP WebGoat",
+   "url": "https://github.com/WebGoat/WebGoat",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "DVWA",
+   "url": "https://github.com/digininja/DVWA",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP Web Security Testing Guide",
+   "url": "https://github.com/OWASP/wstg",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP Cheat Sheet Series",
+   "url": "https://cheatsheetseries.owasp.org/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP ASVS",
+   "url": "https://github.com/OWASP/ASVS",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP SAMM",
+   "url": "https://github.com/OWASP/samm",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "Hacksplaining",
+   "url": "https://www.hacksplaining.com/lessons",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "Semgrep Academy",
+   "url": "https://academy.semgrep.dev/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "GitHub Secure Code Game",
+   "url": "https://securitylab.github.com/secure-code-game/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "APIsec University",
+   "url": "https://www.apisecuniversity.com/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP API Security Top 10",
+   "url": "https://owasp.org/www-project-api-security/",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP crAPI",
+   "url": "https://github.com/OWASP/crAPI",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "VAmPI",
+   "url": "https://github.com/erev0s/VAmPI",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "vAPI",
+   "url": "https://github.com/roottusk/vapi",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "Damn Vulnerable GraphQL Application",
+   "url": "https://github.com/dolevf/Damn-Vulnerable-GraphQL-Application",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "OWASP Mobile Application Security Testing Guide",
+   "url": "https://github.com/OWASP/owasp-mastg",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "Awesome Secure Defaults",
+   "url": "https://github.com/tldrsec/awesome-secure-defaults",
+   "domain": "Web, API and AppSec",
+   "section": null
+  },
+  {
+   "title": "GoHack.ai Free Tier",
+   "url": "https://gohack.ai/practice/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "OnlyLANs",
+   "url": "https://onlylans.ai/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "AI 100: Fundamentals (TCM Security)",
+   "url": "https://tcm-sec.com/academy/ai-100-fundamentals/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "Ethically Hacking LLMs, Part 1",
+   "url": "https://tcm-sec.com/ethically-hacking-llms-neural-networks/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "Part 2",
+   "url": "https://tcm-sec.com/ethically-hack-ai-prompt-injection/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "Gandalf by Lakera",
+   "url": "https://gandalf.lakera.ai/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "PortSwigger: Web LLM attacks",
+   "url": "https://portswigger.net/web-security/learning-paths/llm-attacks",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "Microsoft: AI Red Teaming 101",
+   "url": "https://learn.microsoft.com/en-us/security/ai-red-team/training",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "OWASP GenAI LLM Top 10 2026",
+   "url": "https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "OWASP Top 10 for Agentic Applications 2026",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "domain": "AI Security",
+   "section": "Start here"
+  },
+  {
+   "title": "3Blue1Brown: Neural Networks",
+   "url": "https://www.3blue1brown.com/topics/neural-networks",
+   "domain": "AI Security",
+   "section": "Learn how AI works"
+  },
+  {
+   "title": "Google Machine Learning Crash Course",
+   "url": "https://developers.google.com/machine-learning/crash-course",
+   "domain": "AI Security",
+   "section": "Learn how AI works"
+  },
+  {
+   "title": "Andrej Karpathy: Neural Networks, Zero to Hero",
+   "url": "https://karpathy.ai/zero-to-hero.html",
+   "domain": "AI Security",
+   "section": "Learn how AI works"
+  },
+  {
+   "title": "Hugging Face LLM Course",
+   "url": "https://huggingface.co/learn/llm-course",
+   "domain": "AI Security",
+   "section": "Learn how AI works"
+  },
+  {
+   "title": "Microsoft: Generative AI for Beginners",
+   "url": "https://github.com/microsoft/generative-ai-for-beginners",
+   "domain": "AI Security",
+   "section": "Learn how AI works"
+  },
+  {
+   "title": "Black Hills: Getting Started with AI Hacking, Part 1",
+   "url": "https://www.blackhillsinfosec.com/getting-started-with-ai-hacking-part-1/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Part 2",
+   "url": "https://www.blackhillsinfosec.com/getting-started-with-ai-hacking-part-2/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "DeepLearning.AI: Red Teaming LLM Applications",
+   "url": "https://www.deeplearning.ai/short-courses/red-teaming-llm-applications/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "HackAPrompt",
+   "url": "https://www.hackaprompt.com/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Kontra: OWASP Top 10 for LLM",
+   "url": "https://application.security/free/llm",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Bot-Tricks",
+   "url": "https://bot-tricks.com/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "8kSec: AI/LLM Exploitation Challenges",
+   "url": "https://academy.8ksec.io/course/ai-exploitation-challenges",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Embrace The Red",
+   "url": "https://embracethered.com/blog/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Simon Willison: prompt injection series",
+   "url": "https://simonwillison.net/series/prompt-injection/",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "Microsoft AI Red Teaming Playground Labs",
+   "url": "https://github.com/microsoft/AI-Red-Teaming-Playground-Labs",
+   "domain": "AI Security",
+   "section": "Courses, guides and reading"
+  },
+  {
+   "title": "MITRE ATLAS",
+   "url": "https://atlas.mitre.org/",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "OWASP AI Exchange",
+   "url": "https://owaspai.org/",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "NIST AI Risk Management Framework",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Google Secure AI Framework (SAIF)",
+   "url": "https://saif.google/",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Arcanum Prompt Injection Taxonomy",
+   "url": "https://github.com/Arcanum-Sec/arc_pi_taxonomy/tree/main",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Arcanum AI Pentest Questionnaire",
+   "url": "https://github.com/Arcanum-Sec/arc_pi_taxonomy/blob/main/ai_sec_questionnaire.md",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Arcanum AI Security Ecosystem",
+   "url": "https://github.com/Arcanum-Sec/arc_pi_taxonomy/tree/main/ecosystem",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "greshake/llm-security",
+   "url": "https://github.com/greshake/llm-security",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "JailbreakBench",
+   "url": "https://jailbreakbench.github.io/",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Awesome Prompt Injection",
+   "url": "https://github.com/Joe-B-Security/awesome-prompt-injection",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Awesome LLM Security",
+   "url": "https://github.com/corca-ai/awesome-llm-security",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "AI/ML Free Resources for Security and Prompt Injection",
+   "url": "https://github.com/anmolksachan/AI-ML-Free-Resources-for-Security-and-Prompt-Injection",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Arcanum AI Security Resource Hub",
+   "url": "https://arcanum-sec.github.io/ai-sec-resources/",
+   "domain": "AI Security",
+   "section": "Frameworks and reference"
+  },
+  {
+   "title": "Hack The Agent",
+   "url": "https://hacktheagent.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "HackMerlin",
+   "url": "https://hackmerlin.io/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Immersive Labs: Prompt Injection",
+   "url": "https://prompting.ai.immersivelabs.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "GPT Prompt Attack",
+   "url": "https://gpa.43z.one/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Prompt Airlines (Wiz)",
+   "url": "https://promptairlines.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Doublespeak.chat",
+   "url": "https://doublespeak.chat/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "PromptInjects",
+   "url": "https://promptinjects.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "CrowdStrike AI Unlocked",
+   "url": "https://www.crowdstrike.com/en-us/platform/falcon-aidr-ai-detection-and-response/ai-unlocked/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "AI Escape Room (Pangea, now CrowdStrike)",
+   "url": "https://escape.pangea.cloud/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "PromptTrace",
+   "url": "https://prompttrace.airedlab.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Password Please",
+   "url": "https://ggrank.xyz/en/game/password-please",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "TensorTrust",
+   "url": "https://tensortrust.ai/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "MyLLMBank",
+   "url": "https://myllmbank.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "MyLLMDoc",
+   "url": "https://myllmdoc.com/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "SecOps Group: HackAI Mock Lab",
+   "url": "https://hackai.mock.secops.group/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "AIPWN.ME",
+   "url": "https://www.aipwn.me/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "ARKX: AI Agent Security CTF",
+   "url": "https://ctf.arkx.ninja/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Dreadnode Crucible",
+   "url": "https://platform.dreadnode.io/crucible",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Invariant Labs Agent CTF",
+   "url": "https://invariantlabs.ai/play-ctf-challenge-24",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Steve's Chat Playground",
+   "url": "https://virtualsteve-star.github.io/chat-playground/",
+   "domain": "AI Security",
+   "section": "Play in your browser"
+  },
+  {
+   "title": "Black Hills AI-CTF",
+   "url": "https://github.com/blackhillsinfosec/AI-CTF",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "AISecOps Labs",
+   "url": "https://github.com/deruke/aisecops-labs",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "OWASP PromptMe",
+   "url": "https://github.com/OWASP/www-project-promptme",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "PromptMe (original)",
+   "url": "https://github.com/R3dShad0w7/PromptMe",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "LLMGoat",
+   "url": "https://github.com/SECFORCE/LLMGoat",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "AI Goat",
+   "url": "https://github.com/dhammon/ai-goat",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "AIGoat (Orca Security)",
+   "url": "https://github.com/orcasecurity-research/AIGoat",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "AIGoat (AI Security Consortium)",
+   "url": "https://github.com/AISecurityConsortium/AIGoat",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Local LLM CTF (Bishop Fox)",
+   "url": "https://github.com/BishopFox/local-llm-ctf",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "labStudentLLM",
+   "url": "https://github.com/leinn32/labStudentLLM",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Broken LLM Integration App",
+   "url": "https://github.com/13o-bbr-bbq/Broken_LLM_Integration_App",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Auto Parts CTF (Arcanum)",
+   "url": "https://github.com/Arcanum-Sec/MyLLMAuto",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "PwnGPT CTF",
+   "url": "https://github.com/c-goosen/ai-prompt-ctf",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "FAS Judgement",
+   "url": "https://github.com/fallen-angel-systems/fas-judgement-oss",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "llm-sec-range",
+   "url": "https://github.com/gatsby-sec/llm-sec-range",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "prompt-injection-lab",
+   "url": "https://github.com/txdadlab/prompt-injection-lab",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "ctf-prompt-injection",
+   "url": "https://github.com/CharlesTheGreat77/ctf-prompt-injection",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "LLM-Security-CTF (TrustAI)",
+   "url": "https://github.com/TrustAI-laboratory/LLM-Security-CTF",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "multiAiCtf",
+   "url": "https://github.com/s0rcy/multiAiCtf",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "JailbreakLab",
+   "url": "https://github.com/karloks2005/JailbreakLab",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Machine Learning CTF Challenges",
+   "url": "https://github.com/alexdevassy/Machine_Learning_CTF_Challenges",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "ai_for_the_win",
+   "url": "https://github.com/depalmar/ai_for_the_win",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "DEF CON CTF 2023 Quals: pawan_gupta",
+   "url": "https://github.com/Nautilus-Institute/quals-2023/tree/main/pawan_gupta",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Professional-Secure-AI-Bot",
+   "url": "https://github.com/NSIDE-ATTACK-LOGIC/Professional-Secure-AI-Bot",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "OWASP FinBot CTF",
+   "url": "https://github.com/OWASP-ASI/finbot-ctf-demo",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "RedTeam Arena",
+   "url": "https://github.com/redteaming-arena/redteam-arena",
+   "domain": "AI Security",
+   "section": "Labs you run yourself"
+  },
+  {
+   "title": "Damn Vulnerable MCP Server",
+   "url": "https://github.com/harishsg993010/damn-vulnerable-MCP-server",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Damn Vulnerable AI Agent",
+   "url": "https://github.com/opena2a-org/damn-vulnerable-ai-agent",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Damn Vulnerable LLM Agent",
+   "url": "https://github.com/ReversecLabs/damn-vulnerable-llm-agent",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Damn Vulnerable Email Agent",
+   "url": "https://github.com/kyuz0/damn-vulnerable-email-agent",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Appsecco Vulnerable MCP Servers Lab",
+   "url": "https://github.com/appsecco/vulnerable-mcp-servers-lab",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Vulnerable MCP Server CTF",
+   "url": "https://github.com/aganita/mcp-ctf-challenge",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "otto-support (Bishop Fox)",
+   "url": "https://github.com/BishopFox/otto-support",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "MCP Ethical Hacking",
+   "url": "https://github.com/cmpxchg16/mcp-ethical-hacking",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Invariant MCP Injection Experiments",
+   "url": "https://github.com/invariantlabs-ai/mcp-injection-experiments",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "AIAgentCTF",
+   "url": "https://github.com/amiteliahu/AIAgentCTF",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "aifirst-insecure-agent-labs (Trail of Bits)",
+   "url": "https://github.com/trailofbits/aifirst-insecure-agent-labs",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "AgentDojo",
+   "url": "https://github.com/ethz-spylab/agentdojo",
+   "domain": "AI Security",
+   "section": "AI agent and MCP labs"
+  },
+  {
+   "title": "Gray Swan Arena",
+   "url": "https://app.grayswan.ai/arena",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "Alignment Arena",
+   "url": "https://www.alignmentarena.com/",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "LLMail-Inject (Microsoft)",
+   "url": "https://microsoft.github.io/llmail-inject/",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "SaTML LLM CTF",
+   "url": "https://ctf.spylab.ai/",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "0din (Mozilla)",
+   "url": "https://0din.ai/",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "huntr",
+   "url": "https://huntr.com/",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "OpenAI Bug Bounty",
+   "url": "https://bugcrowd.com/engagements/openai",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "Google Abuse Vulnerability Reward Program",
+   "url": "https://bughunters.google.com/about/rules/google-friends/5238081279623168/abuse-vulnerability-reward-program-rules",
+   "domain": "AI Security",
+   "section": "Competitions and bug bounties"
+  },
+  {
+   "title": "garak (NVIDIA)",
+   "url": "https://github.com/NVIDIA/garak",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "PyRIT (Microsoft)",
+   "url": "https://github.com/Azure/PyRIT",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "PyRIT Ship",
+   "url": "https://github.com/microsoft/PyRIT-Ship",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Promptfoo",
+   "url": "https://www.promptfoo.dev/",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Spikee",
+   "url": "https://spikee.ai/",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Augustus (Praetorian)",
+   "url": "https://github.com/praetorian-inc/augustus",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Julius (Praetorian)",
+   "url": "https://github.com/praetorian-inc/julius",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Giskard",
+   "url": "https://github.com/Giskard-AI/giskard",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "FuzzyAI (CyberArk)",
+   "url": "https://github.com/cyberark/FuzzyAI",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "DeepTeam",
+   "url": "https://github.com/confident-ai/deepteam",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "P4RS3LT0NGV3",
+   "url": "https://elder-plinius.github.io/P4RS3LT0NGV3/",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "NeMo Guardrails (NVIDIA)",
+   "url": "https://github.com/NVIDIA-NeMo/Guardrails",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "LLM Guard",
+   "url": "https://github.com/protectai/llm-guard",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Purple Llama (Meta)",
+   "url": "https://github.com/meta-llama/PurpleLlama",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "PoisonedRAG",
+   "url": "https://github.com/sleeepeer/PoisonedRAG",
+   "domain": "AI Security",
+   "section": "Tools"
+  },
+  {
+   "title": "Beginner's Guide to IoT and Hardware Hacking, first 9 hours",
+   "url": "https://www.youtube.com/watch?v=j8SqZLr64NA",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "All About UART",
+   "url": "https://training.brownfinesecurity.com/l/pdp/all-about-uart",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Anyone Can Hack IoT, DEF CON 32",
+   "url": "https://www.youtube.com/watch?v=YPcOwKtRuDQ",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Anyone Can Hack IoT, DEF CON 34",
+   "url": "https://www.youtube.com/watch?v=N1hXKLAQh8k",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Hacking a Smart Camera, 4 shorts",
+   "url": "https://www.youtube.com/playlist?list=PLLKT__MCUeizpTPt6JXNpvtlF868FLGHc",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Part 1",
+   "url": "https://tcm-sec.com/getting-started-with-iot-hardware-hacking/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Part 2",
+   "url": "https://tcm-sec.com/getting-started-with-iot-hardware-hacking-uart/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Part 3",
+   "url": "https://tcm-sec.com/hardware-hacking-part-3-analyzing-firmware/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Part 4",
+   "url": "https://tcm-sec.com/reverse-engineering-and-exploiting-binaries/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Dumb Thing vulnerable firmware",
+   "url": "https://github.com/digitalandrew/dumb_thing",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "IoT Hardware Hacking resource repo",
+   "url": "https://github.com/digitalandrew/iot_hardware_hacking",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "QEMU: Emulate Your \"Things\"",
+   "url": "https://www.justhacking.com/uc/ucx-qemu-emulate-your-things/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "More Just Hacking Training Upskill Challenges",
+   "url": "https://www.justhacking.com/types/upskill-challenges/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Andrew Bellini on YouTube",
+   "url": "https://www.youtube.com/@D1gitalAndrew",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "DigitalAndrew blog",
+   "url": "https://www.digitalandrew.io",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Andrew Bellini's free IoT training"
+  },
+  {
+   "title": "Matt Brown on YouTube",
+   "url": "https://www.youtube.com/@mattbrwn",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "Flashback Team on YouTube",
+   "url": "https://www.youtube.com/@FlashbackTeam",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "HardBreak",
+   "url": "https://www.hardbreak.wiki/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "VoidStar Security: hardware hacking lab guide",
+   "url": "https://voidstarsec.com/hw-hacking-lab/vss-lab-guide",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "OWASP Internet of Things Project",
+   "url": "https://owasp.org/www-project-internet-of-things/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "OWASP Firmware Security Testing Methodology",
+   "url": "https://github.com/scriptingxss/owasp-fstm",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "Microcorruption",
+   "url": "https://microcorruption.com/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "ChipWhisperer tutorials",
+   "url": "https://github.com/newaetech/chipwhisperer-jupyter",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "IoT Village",
+   "url": "https://www.iotvillage.org/",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "CISA ICS Virtual Learning Portal",
+   "url": "https://www.cisa.gov/resources-tools/training/ics-virtual-learning-portal",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "Awesome Embedded and IoT Security",
+   "url": "https://github.com/fkie-cad/awesome-embedded-and-iot-security",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "Awesome Hardware and IoT Hacking",
+   "url": "https://github.com/CyberSecurityUP/Awesome-Hardware-and-IoT-Hacking",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "Awesome Connected Things Security",
+   "url": "https://github.com/V33RU/awesome-connected-things-sec",
+   "domain": "IoT and Hardware Hacking",
+   "section": "More to learn from"
+  },
+  {
+   "title": "OWASP IoTGoat",
+   "url": "https://github.com/OWASP/IoTGoat",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "Damn Vulnerable Router Firmware",
+   "url": "https://github.com/praetorian-inc/DVRF",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "Ghidra",
+   "url": "https://github.com/NationalSecurityAgency/ghidra",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "binwalk",
+   "url": "https://github.com/ReFirmLabs/binwalk",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "unblob",
+   "url": "https://github.com/onekey-sec/unblob",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "EMBA",
+   "url": "https://github.com/e-m-b-a/emba",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "FACT",
+   "url": "https://github.com/fkie-cad/FACT_core",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "FirmAE",
+   "url": "https://github.com/pr0v3rbs/FirmAE",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "Firmadyne",
+   "url": "https://github.com/firmadyne/firmadyne",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "Firmware Analysis Toolkit",
+   "url": "https://github.com/attify/firmware-analysis-toolkit",
+   "domain": "IoT and Hardware Hacking",
+   "section": "Vulnerable targets and tools"
+  },
+  {
+   "title": "Microsoft Learn: Describe cloud concepts",
+   "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "AWS Cloud Practitioner Essentials",
+   "url": "https://skillbuilder.aws/learn/94T2BEN85A/aws-cloud-practitioner-essentials/8D79F3AVR7",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Microsoft: Security, Compliance, and Identity Fundamentals",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/security-compliance-and-identity-fundamentals/",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Pwned Labs: free labs",
+   "url": "https://pwnedlabs.io/",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Cloud Security Lab a Week",
+   "url": "https://slaw.securosis.com/",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Hacking The Cloud",
+   "url": "https://hackingthe.cloud/",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "CloudGoat",
+   "url": "https://github.com/RhinoSecurityLabs/cloudgoat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "CloudFoxable",
+   "url": "https://github.com/BishopFox/cloudfoxable",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "AWSGoat",
+   "url": "https://github.com/ine-labs/AWSGoat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "AzureGoat",
+   "url": "https://github.com/ine-labs/AzureGoat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "GCPGoat",
+   "url": "https://github.com/ine-labs/GCPGoat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Kubernetes Goat",
+   "url": "https://github.com/madhuakula/kubernetes-goat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "TerraGoat",
+   "url": "https://github.com/bridgecrewio/terragoat",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Sadcloud",
+   "url": "https://github.com/nccgroup/sadcloud",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Awesome CloudSec Labs",
+   "url": "https://github.com/iknowjason/Awesome-CloudSec-Labs",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Azure AD Attack and Defense Playbook",
+   "url": "https://github.com/Cloud-Architekt/AzureAD-Attack-Defense",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Prowler",
+   "url": "https://github.com/prowler-cloud/prowler",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "ScoutSuite",
+   "url": "https://github.com/nccgroup/ScoutSuite",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Trivy",
+   "url": "https://github.com/aquasecurity/trivy",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "CSA Cloud Controls Matrix",
+   "url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
+   "domain": "Cloud Security",
+   "section": null
+  },
+  {
+   "title": "Malware Unicorn workshops",
+   "url": "https://malwareunicorn.org/#/workshops",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Reverse Engineering for Beginners (book)",
+   "url": "https://beginners.re/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Malware Analysis course (University of Cincinnati)",
+   "url": "https://class.malware.re/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Hasherezade's malware training",
+   "url": "https://github.com/hasherezade/malware_training_vol1",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Reverse Engineering tutorial (mytechnotalent)",
+   "url": "https://github.com/mytechnotalent/Reverse-Engineering",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "REMnux",
+   "url": "https://remnux.org/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "FLARE-VM",
+   "url": "https://github.com/mandiant/flare-vm",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "MalwareBazaar",
+   "url": "https://bazaar.abuse.ch/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "crackmes.one",
+   "url": "https://crackmes.one/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Flare-On Challenge",
+   "url": "https://flare-on.com/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Awesome Malware Analysis",
+   "url": "https://github.com/rshipp/awesome-malware-analysis",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "OverFlowMe",
+   "url": "https://github.com/digitalandrew/overflowme",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Exploit Education",
+   "url": "https://exploit.education/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "ROP Emporium",
+   "url": "https://ropemporium.com/",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "Nightmare",
+   "url": "https://github.com/guyinatuxedo/nightmare",
+   "domain": "Malware Analysis, Reverse Engineering and Exploit Dev",
+   "section": null
+  },
+  {
+   "title": "ATT&CK Navigator",
+   "url": "https://github.com/mitre-attack/attack-navigator",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Decider (CISA)",
+   "url": "https://github.com/cisagov/decider",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "LevelBlue Open Threat Exchange",
+   "url": "https://otx.alienvault.com/",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Awesome Threat Intelligence",
+   "url": "https://github.com/hslatman/awesome-threat-intelligence",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "OSINT Framework",
+   "url": "https://osintframework.com/",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Bellingcat Online Investigation Toolkit",
+   "url": "https://bellingcat.gitbook.io/toolkit",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Sofia Santos: OSINT exercises",
+   "url": "https://gralhix.com/list-of-osint-exercises/",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Trace Labs",
+   "url": "https://www.tracelabs.org/",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "Awesome OSINT",
+   "url": "https://github.com/jivoi/awesome-osint",
+   "domain": "Threat Intel and OSINT",
+   "section": null
+  },
+  {
+   "title": "NIST Cybersecurity Framework 2.0",
+   "url": "https://www.nist.gov/cyberframework",
+   "domain": "GRC",
+   "section": null
+  },
+  {
+   "title": "NIST RMF online courses",
+   "url": "https://csrc.nist.gov/projects/risk-management/rmf-courses",
+   "domain": "GRC",
+   "section": null
+  },
+  {
+   "title": "CIS Critical Security Controls",
+   "url": "https://www.cisecurity.org/controls",
+   "domain": "GRC",
+   "section": null
+  },
+  {
+   "title": "SANS security policy templates",
+   "url": "https://www.sans.org/information-security-policy/",
+   "domain": "GRC",
+   "section": null
+  },
+  {
+   "title": "Simply Cyber",
+   "url": "https://simplycyber.io/",
+   "domain": "GRC",
+   "section": null
+  },
+  {
+   "title": "TryHackMe Advent of Cyber 2026",
+   "url": "https://tryhackme.com/adventofcyber",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "SANS Holiday Hack Challenge 2026",
+   "url": "https://www.sans.org/mlp/holiday-hack-challenge/",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "CTFlearn",
+   "url": "https://ctflearn.com/",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "CryptoHack",
+   "url": "https://cryptohack.org/",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "Cryptopals",
+   "url": "https://cryptopals.com/",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "CTFtime",
+   "url": "https://ctftime.org/",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "Awesome CTF",
+   "url": "https://github.com/apsdehal/awesome-ctf",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "ctf-katana",
+   "url": "https://github.com/JohnHammond/ctf-katana",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "Trail of Bits CTF Field Guide",
+   "url": "https://github.com/trailofbits/ctf",
+   "domain": "CTFs and Seasonal Events",
+   "section": null
+  },
+  {
+   "title": "EC-Council Essentials Series",
+   "url": "https://www.eccouncil.org/essentials/",
+   "domain": "Free Courses With a Certificate or Badge",
+   "section": null
+  },
+  {
+   "title": "Fortinet Training Institute",
+   "url": "https://www.fortinet.com/training/cybersecurity-professionals.html",
+   "domain": "Free Courses With a Certificate or Badge",
+   "section": null
+  },
+  {
+   "title": "Cisco Networking Academy",
+   "url": "https://www.netacad.com/",
+   "domain": "Free Courses With a Certificate or Badge",
+   "section": null
+  },
+  {
+   "title": "Security Mondays",
+   "url": "https://www.youtube.com/@evabennofficial",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "SANS Internet Storm Center Stormcast",
+   "url": "https://isc.sans.edu/podcast.html",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "Darknet Diaries",
+   "url": "https://darknetdiaries.com/",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "Risky Business",
+   "url": "https://risky.biz/",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "tl;dr sec",
+   "url": "https://tldrsec.com/",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "Krebs on Security",
+   "url": "https://krebsonsecurity.com/",
+   "domain": "Stay Current",
+   "section": null
+  },
+  {
+   "title": "CyberSeek Career Pathway",
+   "url": "https://www.cyberseek.org/pathway.html",
+   "domain": "Plan Your Career",
+   "section": null
+  },
+  {
+   "title": "Security Certification Roadmap",
+   "url": "https://pauljerimy.com/security-certification-roadmap/",
+   "domain": "Plan Your Career",
+   "section": null
+  },
+  {
+   "title": "roadmap.sh: Cyber Security",
+   "url": "https://roadmap.sh/cyber-security",
+   "domain": "Plan Your Career",
+   "section": null
+  }
+ ]
+}
