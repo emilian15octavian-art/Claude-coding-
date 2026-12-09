@@ -50,3 +50,8 @@ Reels another session made that PASS viral-gate (content/tools/viralgate.py) are
 asking again (POST /api/fans/admin/studio via workers.dev, curl with a UA; Python's default UA gets Cloudflare 1010).
 DIP gets the files + times at the same moment and can veto before the slot. Still asked first: paid AI generation,
 anything that fails the gate, deleting posts.
+
+## 2026-12-09 Courier timing: studio items post at the next cron shift, not at their own minute
+The Courier runs only at `37 2,8,11,16,18,20 * * *` and posts items whose `when` <= now. An item at 17:38Z waits for
+18:37Z; two items between shifts post together. Schedule hand-offs at HH:30Z with HH in {08,11,16,18,20} (one per
+slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed (studio ids in SESSION_LOG).
