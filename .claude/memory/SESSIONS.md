@@ -34,3 +34,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - Dip: engagement is nil, stop copying old formats. Built `content/tools/viralgate.py` + skill `viral-gate` (mandatory before hive queue) and `content/tools/reelgen2.py` (full-bleed 9:16 from the music videos).
 - History saved: `content/history/ig_hist.json` (60 posts) + thumbs. 42 reels: avg 100 views, 4.5 s watch, 0.03% share rate.
 - Old launch reels L1-L4 FAIL the gate (letterbox, static, recycled CTA). New V1-V4 pass (85-94). Awaiting Dip's OK before hive.
+- 2026-12-09 14:25 Dip said "Go" for V1-V4. Reels uploaded to Dip's Drive (song folder): V1 1ZFxoqLo1-X6pbw1WS93mCAjp7Prh5zfc, V2 1-Qno6xs69PlP-S3yJftTpZqypfQpQwBo, V3 1Hf7GQciaSZ2ysyF_ehvGYdd6iUvDV9Ot, V4 19rmiI2tJ4UjVuk3HT8fen1lshM3rv95h. Hand-off payloads `content/reels/hive_items_v2.json` sent to site session EepqP to add via studio route (9 Dec 17:38Z; 10 Dec 08:38Z, 12:38Z, 17:38Z). Waiting for its item ids.
