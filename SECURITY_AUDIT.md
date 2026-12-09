@@ -74,6 +74,7 @@ Site dependencies today: `npm audit` → **0 vulnerabilities** (all and producti
 
 Already in use before this audit (kept): every package in `package-lock.json` (npm audit clean), and for the
 listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnorm`, `soundfile`, `numpy`.
+| claude-real-video (PyPI `claude-real-video`, CLI `crv`) | github.com/HUANGCHIHHUNGLeo/claude-real-video | user (LeoAido) | (GitHub API not reachable 9 Dec) | 2026-12-04 (last commit) | MIT (LICENSE + PyPI 0.10.8) | Let Claude watch video: scene-change keyframes + timestamped transcript, all local. Story studio: study a reference channel's format (pattern only, never re-upload) and QC our own generated clips (cut count, frames) | ✅ approved 9 Dec, free edition only: code read for network/exec (urllib only for Douyin/yt-dlp downloads and the optional `[speakers]` model fetch; subprocess = ffmpeg/whisper), Holy Ghost shield 3 hits = false positives (its own prompt-injection warnings + a BOM strip); pulls `yt-dlp[default,deno]`, Pillow, optional whisper: pip-audit on install. Paid "crv Pro" not used. |
 
 ## Rejected or limited
 

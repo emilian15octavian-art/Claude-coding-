@@ -22,6 +22,8 @@ Tags: `[provider: …]` = what it needs (`local` = only this machine; `live` = a
 - [ ] Admin "Skill Arsenal" drawer (read-only skills portfolio via the Worker, 1 h cache; "Run Skill Hunt Now" = workflow_dispatch of daily-skill-hunt.yml) `[provider: local]` ⛔ needs: fine-grained GitHub token (Actions: write, one repo) as a Worker secret, from the owner; button stays disabled until then
 - [ ] Admin "Mother Brain & API Arsenal" view (shares the Skill Arsenal drawer): BLACKBOARD.json objectives/anti-patterns, API_REGISTRY.json grouped by health status (442 "listed" behind search), key onboarding cards for needs_key APIs `[provider: local]` ⛔ needs: same GitHub token for "Run Skill Honing"/"Scout New Free APIs"; owner OK on how keys are stored (existing 🔑 key box in KV vs `wrangler secret put` command shown — Workers secrets cannot be written from the Worker itself)
 
+- [ ] BD316 story studio (DIP, 9 Dec): 8-10 min narrated faceless videos with the band's game characters (D.I.P., RUSH; villain = a shadow creditor, not Mr. D.O.M.); Higgsfield faceless-video workflow for sheets/voice/SFX/music, animation from the site's pixel sprites (Remotion/HyperFrames, free) or Higgsfield clips; `crv` (claude-real-video, audited) to study the reference channel's pattern and QC clips; hive drafts ideas/scripts only, posting only via Postiz `[provider: higgsfield]` ⛔ needs: DIP's route choice + credits (account has 10; full Higgsfield ≈1,300-1,500, hybrid ≈60-80) + the reference screenshot
+
 ## P1 · Bot hive and its routing
 - [ ] Studio "share mode" panel for X/Threads (free, intent links) `[provider: local]`
 - [ ] Carousels carry the hook music (post as song-backed slide reels) `[provider: local]` then `[provider: live]`
