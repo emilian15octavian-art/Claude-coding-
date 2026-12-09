@@ -234,7 +234,7 @@ export default {
   // within a fixed request budget per shift.
   async scheduled(_event, env, ctx) {
     env = withAI(await withKeys(env));
-    const origin = 'https://claude-coding.bleedingdebts316.workers.dev';
+    const origin = 'https://bleedingdebts316.com';
     ctx.waitUntil((async () => {
       let health = {};
       try { health = await (await env.ASSETS.fetch(new Request(`${origin}/health.json`))).json(); } catch { /* bots cope */ }

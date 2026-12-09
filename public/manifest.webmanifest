@@ -37,8 +37,7 @@
   ],
   "orientation": "any",
   "display_override": [
-    "standalone",
-    "minimal-ui"
+    "standalone"
   ],
   "shortcuts": [
     {
@@ -106,5 +105,12 @@
       "form_factor": "wide",
       "label": "Home on a computer"
     }
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "prefer_related_applications": false
 }

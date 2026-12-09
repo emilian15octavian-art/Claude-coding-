@@ -467,7 +467,9 @@
     "ios": "Auf dem iPhone: Tippe auf Teilen und dann „Zum Home-Bildschirm“.",
     "done": "App installiert ✓",
     "menu": "Öffne das Browsermenü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",
-    "inapp": "Du bist im Instagram/Facebook-Browser, der keine Apps installieren kann. Tippe auf ⋯, wähle „Im Browser öffnen“ und installiere dann."
+    "inapp": "Du bist im Instagram/Facebook-Browser, der keine Apps installieren kann. Tippe auf ⋯, wähle „Im Browser öffnen“ und installiere dann.",
+    "shortcut": "Das hat sich im Browser geöffnet, also ist es eine Verknüpfung, nicht die App. Tippe unten auf „App installieren“ (oder ⋮ → „App installieren“) und öffne BD316 dann vom Startbildschirm.",
+    "samsung": "Samsung Internet: Tippe auf das Installationssymbol (⬇) in der Adressleiste oder Menü (≡) → „Seite hinzufügen zu“ → „Apps“. „Startbildschirm“ erstellt nur eine Browser-Verknüpfung."
   },
   "weather": {
     "title": "Mr. D.O.M.s Weltuntergangs-Vorhersage",

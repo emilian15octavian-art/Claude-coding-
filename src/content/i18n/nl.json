@@ -467,7 +467,9 @@
     "ios": "Op iPhone: tik op Delen en daarna \"Zet op beginscherm\".",
     "done": "App geïnstalleerd ✓",
     "menu": "Open het browsermenu (⋮) en kies ‘App installeren’ of ‘Toevoegen aan startscherm’.",
-    "inapp": "Je zit in de browser van Instagram/Facebook, die geen apps kan installeren. Tik op ⋯, kies ‘Openen in browser’ en installeer dan."
+    "inapp": "Je zit in de browser van Instagram/Facebook, die geen apps kan installeren. Tik op ⋯, kies ‘Openen in browser’ en installeer dan.",
+    "shortcut": "Dit opende in de browser, dus het is een snelkoppeling, niet de app. Tik hieronder op ‘App installeren’ (of ⋮ → ‘App installeren’) en open BD316 daarna vanaf je startscherm.",
+    "samsung": "Samsung Internet: tik op het installatie-icoon (⬇) in de adresbalk, of menu (≡) → ‘Pagina toevoegen aan’ → ‘Apps’. ‘Startscherm’ maakt alleen een browsersnelkoppeling."
   },
   "weather": {
     "title": "Mr. D.O.M.'s doemvoorspelling",

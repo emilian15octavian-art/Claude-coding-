@@ -6,7 +6,7 @@
 const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/contact/', '/admin/'];
 const UA = 'Mozilla/5.0 (compatible; BleedingDebts316-SiteCheck/1.0; weekly link check)';
 
-export const runChecks = async (env, origin = 'https://claude-coding.bleedingdebts316.workers.dev', { weekly = false, links: checkLinks = true } = {}) => {
+export const runChecks = async (env, origin = 'https://bleedingdebts316.com', { weekly = false, links: checkLinks = true } = {}) => {
   const started = Date.now();
   const problems = [];
   const warnings = [];

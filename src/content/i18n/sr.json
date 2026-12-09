@@ -467,7 +467,9 @@
     "ios": "На iPhone-у: додирни Подели, па „Додај на почетни екран“.",
     "done": "Апликација инсталирана ✓",
     "menu": "Otvori meni pregledača (⋮) i izaberi „Instaliraj aplikaciju” ili „Dodaj na početni ekran”.",
-    "inapp": "Ovo je pregledač Instagrama/Facebooka, koji ne može da instalira aplikacije. Dodirni ⋯, izaberi „Otvori u pregledaču”, pa instaliraj."
+    "inapp": "Ovo je pregledač Instagrama/Facebooka, koji ne može da instalira aplikacije. Dodirni ⋯, izaberi „Otvori u pregledaču”, pa instaliraj.",
+    "shortcut": "Ово се отворило у прегледачу, па је то пречица, а не апликација. Додирните „Инсталирај апликацију“ испод (или ⋮ → „Инсталирај апликацију“), па отворите BD316 са почетног екрана.",
+    "samsung": "Samsung Internet: додирните иконицу за инсталацију (⬇) у траци за адресу или мени (≡) → „Додај страницу на“ → „Апликације“. „Почетни екран“ прави само пречицу прегледача."
   },
   "weather": {
     "title": "Mr. D.O.M.-ова прогноза пропасти",

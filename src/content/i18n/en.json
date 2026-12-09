@@ -467,7 +467,9 @@
     "ios": "On iPhone: tap Share, then “Add to Home Screen”.",
     "done": "App installed ✓",
     "menu": "Open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.",
-    "inapp": "This is the Instagram/Facebook browser, which cannot install apps. Tap ⋯ and choose “Open in browser”, then install."
+    "inapp": "This is the Instagram/Facebook browser, which cannot install apps. Tap ⋯ and choose “Open in browser”, then install.",
+    "shortcut": "This opened in the browser, so it is a shortcut, not the app. Tap “Install the app” below (or ⋮ → “Install app”), then open BD316 from your home screen.",
+    "samsung": "Samsung Internet: tap the install icon (⬇) in the address bar, or menu (≡) → “Add page to” → “Apps”. “Home screen” only makes a browser shortcut."
   },
   "weather": {
     "title": "Mr. D.O.M.'s doom forecast",

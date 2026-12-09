@@ -467,7 +467,9 @@
     "ios": "Su iPhone: tocca Condividi, poi “Aggiungi alla schermata Home”.",
     "done": "App installata ✓",
     "menu": "Apri il menu del browser (⋮) e scegli “Installa app” o “Aggiungi a schermata Home”.",
-    "inapp": "Sei nel browser di Instagram/Facebook, che non può installare app. Tocca ⋯, scegli “Apri nel browser”, poi installa."
+    "inapp": "Sei nel browser di Instagram/Facebook, che non può installare app. Tocca ⋯, scegli “Apri nel browser”, poi installa.",
+    "shortcut": "Si è aperto nel browser, quindi è una scorciatoia, non l’app. Tocca «Installa l’app» qui sotto (o ⋮ → «Installa app»), poi apri BD316 dalla schermata Home.",
+    "samsung": "Samsung Internet: tocca l’icona di installazione (⬇) nella barra degli indirizzi, oppure menu (≡) → «Aggiungi pagina a» → «App». «Schermata Home» crea solo una scorciatoia del browser."
   },
   "weather": {
     "title": "Il meteo apocalittico di Mr. D.O.M.",

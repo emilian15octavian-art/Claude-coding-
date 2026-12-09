@@ -63,7 +63,7 @@
   };
 
   // ---- the one gentle install card ----
-  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const standalone = () => matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches || navigator.standalone === true || document.referrer.startsWith('android-app://');
   // one install prompt per page, shared with the footer's Install button (window.__bip)
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__bip = e; });
   addEventListener('appinstalled', () => earn('pocket'));

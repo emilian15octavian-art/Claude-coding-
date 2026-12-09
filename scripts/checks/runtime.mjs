@@ -37,7 +37,7 @@ const mf = new Miniflare(convert({
   outboundService: async () => Response.json({}),
 }));
 
-const O = 'https://claude-coding.bleedingdebts316.workers.dev';
+const O = 'https://bleedingdebts316.com';
 const call = (p, { method = 'GET', body, admin = false, headers = {} } = {}) => mf.dispatchFetch(`${O}${p}`, { method, body, headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '10.7.7.7', ...(admin ? { Authorization: `Bearer ${KEY}` } : {}), ...headers }, redirect: 'manual' });
 const expect = async (name, fn) => { try { const why = await fn(); if (why) r.error(`${name}: ${why}`, 'Reproduce with `npm run check:runtime` and fix the worker code.'); } catch (e) { r.error(`${name}: crashed (${String(e?.message || e).slice(0, 200)})`, 'This fails in Cloudflare’s engine. Fix the worker code.'); } };
 let n = 0;

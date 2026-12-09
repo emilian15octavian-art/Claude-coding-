@@ -170,6 +170,21 @@ try {
       ok(shown.length === 1 && shown[0] === want, `Install on ${label} shows ${JSON.stringify(shown)} instead of ${want}`);
       await c2.close();
     }
+    // DIP, 9 Dec 2026: "after installing the app it shows the browser version". A home-screen shortcut opens
+    // /?source=app in a browser tab: the page must say it is a shortcut (Samsung: the Samsung steps) without a click.
+    for (const [label, ua, want] of [['Chrome shortcut', devices['Pixel 7'].userAgent, 'installShortcut'], ['Samsung Internet shortcut', devices['Pixel 7'].userAgent + ' SamsungBrowser/27.0', 'installSamsung']]) {
+      const c4 = await b.newContext({ ...devices['Pixel 7'], userAgent: ua }); const sp = await c4.newPage();
+      await sp.goto('http://localhost:4440/en/?source=app', { waitUntil: 'domcontentloaded' });
+      const shown = await sp.evaluate(() => [...document.querySelectorAll('[data-install] .install-hint')].filter((h) => !h.hidden).map((h) => Object.keys(h.dataset)[0]));
+      ok(shown.length === 1 && shown[0] === want, `${label}: a browser tab opened from the home screen shows ${JSON.stringify(shown)} instead of ${want}`);
+      await c4.close();
+    }
+    // the installed app itself (display-mode standalone): no Install box, no shortcut warning
+    const c5 = await b.newContext({ ...devices['Pixel 7'] }); const ap = await c5.newPage();
+    await ap.addInitScript(() => { const mm = window.matchMedia.bind(window); window.matchMedia = (q) => (/display-mode: (standalone|fullscreen|minimal-ui)/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : mm(q)); });
+    await ap.goto('http://localhost:4440/en/?source=app', { waitUntil: 'domcontentloaded' });
+    ok(!(await ap.locator('[data-install]').first().isVisible()), 'The installed app (standalone) still shows the Install box');
+    await c5.close();
     // desktop without an install prompt (Safari, Firefox): no Install box with menu steps that do not exist there
     const c3 = await b.newContext({ viewport: { width: 1280, height: 800 } }); const dp = await c3.newPage();
     await dp.goto('http://localhost:4440/en/', { waitUntil: 'domcontentloaded' });

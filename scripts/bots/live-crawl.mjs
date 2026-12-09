@@ -4,7 +4,7 @@
  * anything that does not answer correctly. Writes reports/live-crawl.md; exits 1 on problems.
  */
 import fs from 'node:fs';
-const SITE = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
 const problems = [];
 const get = async (url, init) => {
   for (let i = 0; i < 3; i++) {

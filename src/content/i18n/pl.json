@@ -467,7 +467,9 @@
     "ios": "Na iPhonie: dotknij Udostępnij, a potem „Dodaj do ekranu początkowego”.",
     "done": "Aplikacja zainstalowana ✓",
     "menu": "Otwórz menu przeglądarki (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.",
-    "inapp": "To przeglądarka Instagrama/Facebooka, która nie instaluje aplikacji. Stuknij ⋯, wybierz „Otwórz w przeglądarce”, a potem zainstaluj."
+    "inapp": "To przeglądarka Instagrama/Facebooka, która nie instaluje aplikacji. Stuknij ⋯, wybierz „Otwórz w przeglądarce”, a potem zainstaluj.",
+    "shortcut": "Otworzyło się w przeglądarce, więc to skrót, a nie aplikacja. Dotknij „Zainstaluj aplikację” poniżej (lub ⋮ → „Zainstaluj aplikację”), a potem otwórz BD316 z ekranu głównego.",
+    "samsung": "Samsung Internet: dotknij ikony instalacji (⬇) na pasku adresu albo menu (≡) → „Dodaj stronę do” → „Aplikacje”. „Ekran główny” tworzy tylko skrót przeglądarki."
   },
   "weather": {
     "title": "Prognoza zagłady Mr. D.O.M.",

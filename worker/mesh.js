@@ -34,7 +34,7 @@
 import { adminGate } from './wall.js';
 
 const UA = 'BleedingDebts316-site-bot/1.0 (+https://bleedingdebts316.com/)';
-const ORIGIN = 'https://claude-coding.bleedingdebts316.workers.dev';
+const ORIGIN = 'https://bleedingdebts316.com';
 const GITLAB_MAIN = 'https://gitlab.com/api/v4/projects/bleedingdebts316-group%2Fbleedingdebts316-website/repository/branches/main';
 const CODEBERG_MAIN = 'https://codeberg.org/api/v1/repos/d8one096/bleedingdebts316-website/branches/main';
 export const DRIFT_MIN = 40, REPLAY_S = 86400, SKEW_S = 300, MAX_HOPS = 2, BREAKER_FAILS = 3, BREAKER_COOL_MS = 36e5;

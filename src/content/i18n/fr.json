@@ -467,7 +467,9 @@
     "ios": "Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil ».",
     "done": "App installée ✓",
     "menu": "Ouvrez le menu du navigateur (⋮) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
-    "inapp": "Vous êtes dans le navigateur d’Instagram/Facebook, qui ne peut pas installer d’applications. Touchez ⋯ puis « Ouvrir dans le navigateur », puis installez."
+    "inapp": "Vous êtes dans le navigateur d’Instagram/Facebook, qui ne peut pas installer d’applications. Touchez ⋯ puis « Ouvrir dans le navigateur », puis installez.",
+    "shortcut": "Ceci s’est ouvert dans le navigateur : c’est un raccourci, pas l’application. Touchez « Installer l’application » ci-dessous (ou ⋮ → « Installer l’application »), puis ouvrez BD316 depuis l’écran d’accueil.",
+    "samsung": "Samsung Internet : touchez l’icône d’installation (⬇) dans la barre d’adresse, ou menu (≡) → « Ajouter la page à » → « Applications ». « Écran d’accueil » crée seulement un raccourci du navigateur."
   },
   "weather": {
     "title": "La météo apocalyptique de Mr. D.O.M.",

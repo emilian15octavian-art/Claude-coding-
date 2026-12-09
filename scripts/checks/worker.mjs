@@ -62,7 +62,7 @@ globalThis.fetch = async (u, o = {}) => {
 // BRAND_GATE off likewise (bare test media carry no signature logo); the signature gate has its own tests with it on
 const env = () => ({ WALL: makeKV(), DB: makeDB(), ASSETS, AI, ADMIN_KEY: 'secret-key-123', KOFI_TOKEN: 'kofi-token', VIRAL_EXAM: 'off', BRAND_GATE: 'off' });
 const ip = (n) => ({ 'CF-Connecting-IP': `10.0.0.${n}` });
-const req = (url, method = 'GET', body, headers = {}) => new Request(`https://claude-coding.bleedingdebts316.workers.dev${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
+const req = (url, method = 'GET', body, headers = {}) => new Request(`https://bleedingdebts316.com${url}`, { method, body, headers: { 'Content-Type': 'application/json', ...headers } });
 const admin = { Authorization: 'Bearer secret-key-123' };
 
 const { wall } = await import(path.join(root, 'worker/wall.js'));
@@ -195,7 +195,7 @@ await t('bot team', async () => {
   const e = env();
   let health = {};
   try { health = JSON.parse(fs.readFileSync(path.join(dist, 'health.json'), 'utf8')); } catch { /* not built */ }
-  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e), health, runChecks, force: true, deps: { wall, fans, qrRedirect: index.qrRedirect } });
+  const out = await runBots(e, 'https://bleedingdebts316.com', { domChat: (rq) => index.domChat(rq, e), health, runChecks, force: true, deps: { wall, fans, qrRedirect: index.qrRedirect } });
   ok(out.spent <= BUDGET, `A bot shift spent ${out.spent} requests (budget ${BUDGET})`);
   ok(out.results.courier, 'The Courier (publishing) was skipped in a full shift');
   if (out.results.domLab) {
@@ -214,14 +214,14 @@ await t('promoter runs daily', async () => {
   const e = env();
   const day = new Date(Date.now() - 25 * 36e5).toISOString(), fresh = new Date().toISOString();
   await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.map(([n]) => [n, n === 'promoter' ? { date: day, ok: true, calm: 5, summary: 'x' } : { date: fresh, ok: true, summary: 'x' }])) }));
-  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', {});
+  const out = await runBots(e, 'https://bleedingdebts316.com', {});
   ok(out.results.promoter && out.results.promoter.date !== day, 'The Promoter skipped a day after calm runs (back-off doubled its 24 h rest), so a whole day gets no posts');
 });
 
 await t('dom lab', async () => {
   const e = env();
   await e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'domLab').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
-  const out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { domChat: (rq) => index.domChat(rq, e) });
+  const out = await runBots(e, 'https://bleedingdebts316.com', { domChat: (rq) => index.domChat(rq, e) });
   ok(out.results.domLab && !/^Error|Paused/.test(out.results.domLab.summary), `The Dom Lab crashed: ${out.results.domLab?.summary}`);
   const q = await e.WALL.get('dom-quality', 'json');
   ok(Array.isArray(q) && typeof q[0]?.score === 'number', 'The Dom Lab does not record a daily quality score');
@@ -292,10 +292,10 @@ await t('self-healing reports and the Medic', async () => {
 await t('merge watcher', async () => {
   const { mergeWatch, qolRules } = await import(path.join(root, 'worker/bots.js'));
   const e = env();
-  const first = await mergeWatch(e, 'https://claude-coding.bleedingdebts316.workers.dev');
+  const first = await mergeWatch(e, 'https://bleedingdebts316.com');
   ok(first.ok, `The merge watcher finds problems in the built site: ${(first.problems || []).join('; ')}`);
   ok(/checked/.test(first.summary), `The merge watcher did not check the new release: ${first.summary}`);
-  const again = await mergeWatch(e, 'https://claude-coding.bleedingdebts316.workers.dev');
+  const again = await mergeWatch(e, 'https://bleedingdebts316.com');
   ok(/No new release/.test(again.summary), 'The merge watcher re-checks the same release every shift');
   const notes = qolRules('<html><head><title>x</title></head><body><img src="a.png"><button></button><i id="d"></i><b id="d"></b></body></html>', '/t/');
   ok(notes.length >= 4, `The comfort rules miss obvious problems (found ${notes.length}: ${notes.join('; ')})`);
@@ -542,7 +542,7 @@ await t('instagram features + cross-post', async () => {
     ok(calls.filter((c) => c.u.endsWith('uploadBlob')).length === 3 && calls.filter((c) => c.u.endsWith('createRecord')).pop()?.body.record.embed.images.length === 3, 'Bluesky does not post the carousel slides');
     // 5) poster preflight: a missing poster HOLDS the item (Bluesky would 404); once approved, Bluesky is skipped
     const ep = env(); ep.BSKY_HANDLE = 'band.bsky.social'; ep.BSKY_APP_PASSWORD = 'pw'; ep.META_PAGE_TOKEN = 'page-key-ig';
-    await ep.WALL.put('studio', JSON.stringify([{ id: 'p1', text: 'the riff hits at 0:03.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['bluesky', 'facebook'], when: past, status: 'queued', results: {} }]));
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'p1', text: 'the riff hits at 0:03.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://bleedingdebts316.com/reels/no-such-poster.jpg', platforms: ['bluesky', 'facebook'], when: past, status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(ep);
     it = (await ep.WALL.get('studio', 'json'))[0];
     ok(it.status === 'held' && /poster image missing: no-such-poster\.jpg/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.includes('bsky.social') || c.u.includes('PAGE1/videos')), `A missing poster did not hold the post (${it.status} ${JSON.stringify(it.held)})`);
@@ -556,7 +556,7 @@ await t('instagram features + cross-post', async () => {
     it = (await ep.WALL.get('studio', 'json'))[0];
     ok(it.status === 'queued' && it.approved === true && !it.waiting && /checked by the band/.test(it.text), `A waiting (below-grade) item could not be approved (${it.status} ${JSON.stringify(it.waiting)})`);
     // 5b) the poster is only checked for Bluesky: a reel going elsewhere is never held for it
-    await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-poster.jpg', platforms: ['facebook'], autoTargets: false, when: past, status: 'queued', results: {} }]));
+    await ep.WALL.put('studio', JSON.stringify([{ id: 'p2', text: 'no bluesky here, just the riff.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, poster: 'https://bleedingdebts316.com/reels/no-such-poster.jpg', platforms: ['facebook'], autoTargets: false, when: past, status: 'queued', results: {} }]));
     await meta.courier(ep);
     ok((await ep.WALL.get('studio', 'json'))[0].status === 'published', 'A post without Bluesky was held for a missing poster');
     // 5c) more trial-reel holds: refused at media_publish, an unknown error, a broken direct key while Composio is connected
@@ -684,10 +684,10 @@ await t('studio', async () => {
     const info = await res.json();
     ok(info.meta?.connected && info.meta.igUser === 'd.i.p.8one.official', 'The Meta connection check is broken');
     const soon = new Date(Date.now() + 864e5).toISOString();
-    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/bd316-32.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], autoTargets: false, when: soon } }), admin);
+    res = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Launch countdown', media: { url: 'https://bleedingdebts316.com/_astro/bd316-32.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], autoTargets: false, when: soon } }), admin);
     const item = (await res.json()).item;
     ok(item?.results?.facebook?.scheduled === true, 'Facebook is not scheduled natively at the exact time');
-    const vres = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'A video reel for later', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
+    const vres = await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'A video reel for later', media: { url: 'https://bleedingdebts316.com/api/wall/vid/abc', type: 'video' }, platforms: ['facebook', 'instagram'], when: soon } }), admin);
     const vitem = (await vres.json()).item;
     ok(vitem && !vitem.results?.facebook, 'A video was pre-scheduled natively on Facebook (the Page token has no video rights; Composio posts videos at posting time)');
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.id !== vitem?.id)));
@@ -886,13 +886,13 @@ await t('studio', async () => {
       const { postGuard: pg } = await import(path.join(root, 'worker/bots.js'));
       ok(pg(leaky[1] + ' Two guys, day jobs, no label. #metal') === null, 'The Promoter guard lets a hook-pattern note through as a caption');
       const ev = env(); delete ev.VIRAL_EXAM; ev.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ev.BSKY_APP_PASSWORD = 'app-pass';
-      await ev.WALL.put('studio', JSON.stringify([{ id: 've1', text: 'New song out now, link in bio', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
+      await ev.WALL.put('studio', JSON.stringify([{ id: 've1', text: 'New song out now, link in bio', media: { url: 'https://bleedingdebts316.com/a.jpg', type: 'image' }, platforms: ['bluesky'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
       await (await import(path.join(root, 'worker/meta.js'))).courier(ev);
       const ve = (await ev.WALL.get('studio', 'json'))[0];
       ok(ve.status === 'held' && ve.held?.issues?.some((i) => /viral exam/.test(i)), `A post that fails the viral exam is not held (${ve.status})`);
       // an unknown / disconnected platform never falls back to the Facebook route (25 Nov 2026: TikTok went to Facebook)
       const ef = env(); ef.META_PAGE_TOKEN = 'page-token';
-      await ef.WALL.put('studio', JSON.stringify([{ id: 'tk1', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/a.mp4', type: 'video' }, platforms: ['tiktok'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
+      await ef.WALL.put('studio', JSON.stringify([{ id: 'tk1', text: 'x', media: { url: 'https://bleedingdebts316.com/reels/a.mp4', type: 'video' }, platforms: ['tiktok'], when: new Date(Date.now() - 6e4).toISOString(), status: 'queued', results: {} }]));
       const fbCalls = []; const rf = globalThis.fetch; globalThis.fetch = async (u, o) => { if (/graph\.facebook\.com/.test(String(u))) fbCalls.push(String(u)); return rf(u, o); };
       try { await (await import(path.join(root, 'worker/meta.js'))).courier(ef); } finally { globalThis.fetch = rf; }
       const tk = (await ef.WALL.get('studio', 'json'))[0];
@@ -940,7 +940,7 @@ await t('studio', async () => {
     // Threads: photo post through the Courier, token kept fresh in KV
     e.THREADS_TOKEN = 'threads-token';
     ok((await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json()).threads?.username === 'd.i.p.8one.official', 'The Threads connection check is broken');
-    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Countdown to 10 December', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['threads'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Countdown to 10 December', media: { url: 'https://bleedingdebts316.com/a.jpg', type: 'image' }, platforms: ['threads'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     await courier(e);
     const th = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'threads');
     ok(th?.results?.threads?.id === 'THPOST1', `The Courier does not publish to Threads (${JSON.stringify(th?.results)})`);
@@ -949,14 +949,14 @@ await t('studio', async () => {
     e.TELEGRAM_BOT_TOKEN = '123:abc'; e.TELEGRAM_CHAT = '@bleedingdebts316'; e.DISCORD_WEBHOOK = 'https://discord.com/api/webhooks/1/x';
     const conn = await (await F(e, '/api/fans/admin/meta', 'POST', '{}', admin)).json();
     ok(conn.telegram?.connected && conn.discord?.connected, 'The Telegram/Discord connection check is broken');
-    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Hello hive', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' }, platforms: ['telegram', 'discord'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
+    await F(e, '/api/fans/admin/studio', 'POST', JSON.stringify({ add: { text: 'Hello hive', media: { url: 'https://bleedingdebts316.com/a.jpg', type: 'image' }, platforms: ['telegram', 'discord'], autoTargets: false, when: new Date(Date.now() - 6e4).toISOString() } }), admin);
     await courier(e);
     const td = (await e.WALL.get('studio', 'json')).find((x) => x.platforms[0] === 'telegram');
     ok(td?.results?.telegram?.id === '77' && td?.results?.discord?.id === 'DC1', `The Courier does not publish to Telegram/Discord (${JSON.stringify(td?.results)})`);
     // Showrunner: a proposal when autopilot is off
     const e2 = env(); e2.META_PAGE_TOKEN = 'page-key';
     await e2.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'showrunner').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
-    await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'singer' }] } });
+    await runBots(e2, 'https://bleedingdebts316.com', { health: { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'singer' }] } });
     const prop = (await e2.WALL.get('studio', 'json'))?.[0];
     ok(prop?.status === 'proposed' && prop.media.url.startsWith('https://'), 'The Showrunner does not prepare a proposal');
     res = await F(e2, '/api/fans/admin/studio', 'POST', JSON.stringify({ approve: prop.id }), admin);
@@ -1191,7 +1191,7 @@ await t('composio connect key', async () => {
     ok(cz.isConnectKey(e) && (await cz.connectedPlatforms(e)).join() === 'instagram,facebook', 'Connect mode does not read the connected accounts (initiated ones must not count)');
     const asked = seen.find((x) => x.name === 'COMPOSIO_MANAGE_CONNECTIONS')?.arguments?.toolkits?.map((x) => x.name) ?? [];
     ok(asked.includes('metricool_mcp') && asked.includes('googledrive'), `Connect mode never asks for Metricool (TikTok/YouTube) or Google Drive (${asked.join(',')})`);
-    const item = { text: 'Riff at 2am #bleedingdebts316', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/a.jpg', type: 'image' }, captions: {} };
+    const item = { text: 'Riff at 2am #bleedingdebts316', media: { url: 'https://bleedingdebts316.com/_astro/a.jpg', type: 'image' }, captions: {} };
     const ig = await cz.publishVia(e, 'instagram', item); const fb = await cz.publishVia(e, 'facebook', item);
     ok(ig.id === 'P7' && fb.id === 'F7', `Connect mode does not publish (${JSON.stringify([ig, fb])})`);
     const ex = seen.filter((x) => x.name === 'COMPOSIO_MULTI_EXECUTE_TOOL').map((x) => x.arguments.tools[0]);
@@ -1278,7 +1278,7 @@ await t('composio autopilot', async () => {
       const healJs = fs.readFileSync(path.join(root, 'public/heal.js'), 'utf8');
       ok(/pagereveal/.test(healJs) && /transition was skipped/i.test(healJs), 'heal.js reports skipped page animations as crashes');
       const { domChat } = await import(path.join(root, 'worker/index.js'));
-      const de = await (await domChat(new Request('https://claude-coding.bleedingdebts316.workers.dev/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'de', messages: [{ role: 'user', content: 'Wo kann ich euch hören?' }] }) }), { ...env(), AI: undefined })).json();
+      const de = await (await domChat(new Request('https://bleedingdebts316.com/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: 'de', messages: [{ role: 'user', content: 'Wo kann ich euch hören?' }] }) }), { ...env(), AI: undefined })).json();
       ok(/\/[a-z]{2}\//.test(de.reply || '') || /ko-fi|soundcloud|youtube/i.test(de.reply || ''), `Mr. D.O.M.'s answer without AI does not guide anywhere (${String(de.reply).slice(0, 80)})`); // the D.O.M. Lab's own rule
       const { withGuide } = await import(path.join(root, 'worker/index.js'));
       ok(/\/de\/musik\//.test(withGuide('Hier ist unsere Musik.', 'Wo kann ich euch hören?', 'de')), 'Mr. D.O.M. does not add the music page to a German "where can I listen" answer');
@@ -1293,7 +1293,7 @@ await t('composio autopilot', async () => {
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
     const fresh = Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }]));
     await e.WALL.put('bots', JSON.stringify({ results: fresh }));
-    let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let out = await runBots(e, 'https://bleedingdebts316.com', { health });
     let list = (await e.WALL.get('studio', 'json')) ?? [];
     const promo = list.filter((x) => x.by === 'promoter');
     ok(promo.length === PROMO_SLOTS.length, `The Promoter queued ${promo.length} posts instead of ${PROMO_SLOTS.length} (${out.results.promoter?.summary})`);
@@ -1307,7 +1307,7 @@ await t('composio autopilot', async () => {
     ok(cars.every((x) => x.media.urls.length === 4 && x.media.urls.every((u) => new RegExp(`/slides/${x.theme}-[12]-[1-4]\\.jpg$`).test(u))), 'Carousels do not use the designed slides for their theme');
     ok(out.results.courier && out.results.courier.summary !== 'x', 'The Courier did not run at a wake-up (it must publish at every posting slot)');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === PROMO_SLOTS.length, 'The Promoter queues the same day twice');
     // the Showrunner steps aside while the Promoter runs the feed
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
@@ -1343,44 +1343,44 @@ await t('composio autopilot', async () => {
     list = (await e.WALL.get('studio', 'json')); for (const x of list.filter((y) => y.results?.instagram?.ok)) x.results.instagram.at = new Date(Date.now() - 2 * 864e5).toISOString();
     await e.WALL.put('studio', JSON.stringify(list));
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, learner: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    const lo = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    const lo = await runBots(e, 'https://bleedingdebts316.com', { health });
     const learned = await e.WALL.get('promo-learn', 'json');
     ok(/Scored 2 post/.test(lo.results.learner?.summary || '') && learned?.posts === 2 && learned.bestHooks.length === 2, `The Learner did not score the published posts (${lo.results.learner?.summary})`);
     // the Trend Scout studies the week's top Shorts and keeps hook patterns; the Promoter hands them to the writer
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, trendScout: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     const realAI = e.AI; e.AI = { run: async () => ({ response: 'nobody: / me: [doing X at 2am]\n- POV: [first time Y]\nwhen the [band member] [fails at Z]' }) };
-    const so = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    const so = await runBots(e, 'https://bleedingdebts316.com', { health });
     const tn = await e.WALL.get('trend-notes', 'json');
     ok(/Studied the top 2 Shorts \+ 1 Bluesky posts/.test(so.results.trendScout?.summary || '') && tn?.length === 3 && /^POV: \[first time Y\]$/.test(tn[1].p), `The Trend Scout did not keep hook patterns (${so.results.trendScout?.summary})`);
     ok(calls.some((x) => x.slug === 'YOUTUBE_SEARCH_YOU_TUBE' && x.arguments.order === 'viewCount' && x.arguments.videoDuration === 'short'), 'The Trend Scout does not search the most-viewed Shorts');
     let seen = ''; e.AI = { run: async (_m, o) => { seen += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(seen.includes('trending this week') && seen.includes('POV: [first time Y]'), 'The Promoter does not use the trend patterns');
     e.AI = realAI;
     // the Notion Reader learns from the band's "Hive Learning" page tree once, and only again when it changes
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     const realAI2 = e.AI; e.AI = { run: async () => ({ response: '1. Put a question on the first carousel slide\n2. Keep on-screen text to three words in big letters\n3. End the reel on the first frame so it loops' }) };
-    let nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let nr = await runBots(e, 'https://bleedingdebts316.com', { health });
     const kbx = (await e.WALL.get('kb', 'json')) ?? [];
     ok(/Learned from 2 changed Notion page/.test(nr.results.notionReader?.summary || '') && kbx.filter((x) => x.source === 'notion').length === 2 && ((await e.WALL.get('kb-insights', 'json')) ?? [])[0] === 'Put a question on the first carousel slide', `The Notion Reader did not learn from the Hive Learning pages (${nr.results.notionReader?.summary})`);
     ok(calls.filter((x) => x.slug === 'NOTION_GET_PAGE_MARKDOWN').every((x) => ['11111111222233334444555555555555', 'abcdefabcdefabcdefabcdefabcdefab'].includes(x.arguments.page_id)), 'The Notion Reader read pages outside the Hive Learning tree');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    nr = await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(/nothing new/.test(nr.results.notionReader?.summary || ''), `The Notion Reader re-learns unchanged pages (${nr.results.notionReader?.summary})`);
     e.AI = realAI2;
     // the Season Planner plans 26 weeks, learns new formulas from the web, and the Promoter follows its week
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, seasonPlanner: { date: new Date(Date.now() - 8 * 864e5).toISOString(), ok: true } } }));
     const realAI3 = e.AI; e.AI = { run: async () => ({ response: 'Riff Reveal: the [part] nobody hears on the first listen\nMoney Hook: make $[amount] fast with [x]' }) };
-    const sp = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    const sp = await runBots(e, 'https://bleedingdebts316.com', { health });
     const plan = await e.WALL.get('season-plan', 'json'); const lf = await e.WALL.get('hook-formulas-learned', 'json');
     ok(plan?.weeks?.length === 26 && plan.weeks.every((x) => x.focus && x.formulas.length === 2) && plan.weeks.some((x) => x.keyDate?.what === 'Christmas'), `The Season Planner did not plan 26 weeks with key dates (${sp.results.seasonPlanner?.summary})`);
     ok(lf?.length === 1 && lf[0].name === 'Riff Reveal', `The Season Planner did not learn (only) clean formulas from the web (${JSON.stringify(lf)})`);
     let seen2 = ''; e.AI = { run: async (_m, o) => { seen2 += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(seen2.includes("THIS WEEK'S PLAN") && seen2.includes('HOOK FORMULA for line 1'), 'The Promoter does not follow the Season Planner');
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.formula && x.method), 'Promoter posts do not record their hook formula and method (the Learner cannot score them)');
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').every((x) => x.ig?.alt?.length && !x.ig.firstComment && !x.ig.trial && !x.ig.collaborators), 'Promoter posts do not carry alt text, or carry a first comment without the comments permission, a trial reel without the band\'s switch, or collaborators the band did not set');
@@ -1390,7 +1390,7 @@ await t('composio autopilot', async () => {
     // the Connection doctor checks Composio and does not raise false alarms from the old Meta key
     e.META_PAGE_TOKEN = 'expired-old-key';
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, connector: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    let cd = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let cd = await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(cd.results.connector?.ok === true && cd.results.connector.report?.instagram?.who === 'via Composio' && !cd.results.connector.report?.facebook?.error, `The Connection doctor raises a false alarm when Composio covers Facebook/Instagram (${cd.results.connector?.summary})`);
     delete e.META_PAGE_TOKEN;
     // admin panel: status, switch off, remove one post
@@ -1400,11 +1400,11 @@ await t('composio autopilot', async () => {
     ok(d.on === false && d.next.length === n0 - 1, 'The autopilot switch or remove button does not work');
     ok((await F(e, '/api/fans/admin/promo', 'POST', '{}', { Authorization: 'Bearer wrong' })).status === 401, 'The autopilot panel is open without the admin key');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    out = await runBots(e, 'https://bleedingdebts316.com', { health });
     ok(/switched off/.test(out.results.promoter?.summary || ''), 'The Promoter still writes posts when switched off');
     // no Composio key and no accounts: nothing is queued, nothing crashes
     const e2 = env(); await e2.WALL.put('bots', JSON.stringify({ results: fresh }));
-    out = await runBots(e2, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    out = await runBots(e2, 'https://bleedingdebts316.com', { health });
     ok(/No account connected/.test(out.results.promoter?.summary || '') && !(await e2.WALL.get('studio', 'json'))?.length, 'The Promoter queues posts with no account connected');
   } finally { globalThis.fetch = realFetch; }
 });
@@ -1428,7 +1428,7 @@ await t('promoter exam before queuing', async () => {
     let e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM;
     e.AI = { run: async (model, a) => { if (model.includes('guard')) return { response: 'safe' }; drafts++; lastPrompt = a.messages.at(-1).content; return { response: 'Bleeding Debts 316 is a christian metal band from romania making heavy music after work. Check out our website today.' }; } };
     await quiet(e);
-    let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    let out = await runBots(e, 'https://bleedingdebts316.com', { health });
     let q = await queued(e);
     ok(q.length > 0 && q.every((x) => examAndFix(structuredClone(x), 0).passed), `A Promoter post that fails the viral exam was queued (${out.results.promoter?.summary})`);
     const cap = TEAM.find(([n]) => n === 'promoter')[2];
@@ -1444,13 +1444,13 @@ await t('promoter exam before queuing', async () => {
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; let calls = 0;
     e.AI = { run: async (model) => (model.includes('guard') ? { response: 'safe' } : { response: ++calls % 2 ? 'New post' : good }) };
     await quiet(e);
-    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    out = await runBots(e, 'https://bleedingdebts316.com', { health });
     q = await queued(e);
     ok(q.some((x) => /why nobody signs/.test(x.text)) && q.every((x) => examAndFix(structuredClone(x), 0).passed), `The regenerated draft that passes the exam is not the one queued (${out.results.promoter?.summary})`);
     // c) nothing can pass (no site photos, so no slot has usable media beyond the failing templates): empty slots are reported, none queued
     e = env(); e.COMPOSIO_API_KEY = 'cmp-test'; delete e.VIRAL_EXAM; e.AI = { run: async (model) => ({ response: model.includes('guard') ? 'safe' : 'New post' }) };
     await quiet(e);
-    out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
+    out = await runBots(e, 'https://bleedingdebts316.com', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
     q = await queued(e);
     // themes rotate by day (PROMO_THEMES[(slot + day number) % 5]): find today's song slot instead of assuming one
     const dayNo = Math.floor((Date.now() + 864e5) / 864e5), songSlot = [0, 1, 2, 3, 4].find((i) => ['faith', 'song', 'feature', 'band', 'community'][(i + dayNo) % 5] === 'song'), firstEmpty = songSlot === 0 ? 1 : 0;
@@ -1523,7 +1523,7 @@ await t('grader + coach: weak draft coached to the bar', async () => {
   const { postGuard, promoTemplate, withShareAsk } = await import(path.join(root, 'worker/bots.js'));
   ok(Object.values(g.RUBRIC.pillars).reduce((s, v) => s + v, 0) === 100 && g.GRADE_BAR === 85 && /not engagement/.test(g.GRADE_KIND), 'The rubric is not 100 points with an 85 bar, or the grade is not labelled as content quality');
   // (c) the weak draft scores under 50; the coach reaches ≥ 85 within 3 passes with a real asset attached, with no AI
-  const media = { type: 'video', url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/song-killer-maze.mp4' };
+  const media = { type: 'video', url: 'https://bleedingdebts316.com/reels/song-killer-maze.mp4' };
   const weak = { text: 'New song out now link in bio', media, assets: ['clip:song-killer-maze', 'track:killer-maze'] };
   const w = g.gradeContent(weak);
   ok(w.score < 50 && w.pillars.cia === 0 && w.dead.includes('link in bio') && w.dead.includes('new song out now'), `"New song out now link in bio" scores ${w.score} (must be < 50, CIA failed by the dead phrases)`);
@@ -1598,7 +1598,7 @@ await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
   const health = { songs: ['killer-maze', 'cornucopium', 'gray-gatz-be', 'insurrexion-mania'].map((s) => ({ title: s, url: `/en/music/${s}/` })), carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'a / b / c / d', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
   const now = Date.parse('2027-01-15T06:00:00Z');
   const history = [{ id: 'h', by: 'promoter', when: new Date(now - 3 * 864e5).toISOString(), platforms: ['instagram'], status: 'published', piece: 'clip:song-killer-maze' }];
-  const out = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: [...history] });
+  const out = await w.fillWaves(env(), health, 'https://bleedingdebts316.com', { now, platforms: accounts, list: [...history] });
   const made = out.list.filter((x) => x.factory);
   ok(out.made === made.length && made.length === 5 && out.waiting === 0 && !/left empty/.test(out.summary), `The factory did not fill the 5 waves of an odd day (${out.summary})`);
   ok(made.every((x) => !x.platforms.includes('x') && x.status === 'queued' && x.grade.score >= 85 && x.assets.length && x.autoTargets === false && x.when === x.waveAt && x.courierAt), 'A wave item targets X, misses its grade/assets or its wake-up');
@@ -1608,13 +1608,13 @@ await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
     ok(new Set(pieces).size === pieces.length, `Account ${p} gets the same piece twice: ${pieces.join(', ')}`);
   }
   ok(!made.some((x) => x.platforms.includes('instagram') && x.piece === 'clip:song-killer-maze'), 'Instagram gets a piece it already had this month');
-  const again = await w.fillWaves(env(), health, 'https://claude-coding.bleedingdebts316.workers.dev', { now, platforms: accounts, list: out.list });
+  const again = await w.fillWaves(env(), health, 'https://bleedingdebts316.com', { now, platforms: accounts, list: out.list });
   ok(again.made === 0 && /already has its waves/.test(again.summary), `A second fill adds posts beyond the pace (${again.summary})`);
   // the Promoter runs the factory when the band switches waves on (promo.waves); Bluesky only here, X never
   const ew = env(); ew.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; ew.BSKY_APP_PASSWORD = 'app-pass'; ew.X_API_KEY = ew.X_API_SECRET = ew.X_ACCESS_TOKEN = ew.X_ACCESS_SECRET = 'x';
   await ew.WALL.put('promo', JSON.stringify({ waves: true }));
   await ew.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
-  const ow = await runBots(ew, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+  const ow = await runBots(ew, 'https://bleedingdebts316.com', { health });
   const wq = ((await ew.WALL.get('studio', 'json')) ?? []).filter((x) => x.factory);
   ok(/^Waves: \d+ post\(s\) queued/.test(ow.results.promoter?.summary || '') && wq.length >= 4 && wq.every((x) => JSON.stringify(x.platforms) === '["bluesky"]'), `The Promoter does not run the wave factory when waves are on (${ow.results.promoter?.summary})`);
   r.note(`Waves (Bucharest → UTC, winter/summer): ${w.waveTimes('2027-01-15').map((x, i) => `${x.at}→${x.utc.slice(11, 16)}/${w.waveTimes('2027-07-15')[i].utc.slice(11, 16)}`).join(', ')}; Courier delay after the wave (winter) ${w.waveTimes('2027-01-15').map((x) => x.delayMin).join('/')} min.`);
@@ -1678,7 +1678,7 @@ await t('courier: targets for all authors', async () => {
     const { courier } = await import(path.join(root, 'worker/meta.js'));
     const soon = new Date(Date.now() + 5 * 36e5).toISOString(); // not due: only the targeting step runs
     const mk = (id, by, media, extra = {}) => ({ id, by, text: `Targeting test ${id} about the band`, platforms: ['instagram'], when: soon, status: 'queued', results: {}, media, ...extra });
-    const video = { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/a.mp4', type: 'video' }, photo = { url: 'https://claude-coding.bleedingdebts316.workers.dev/posts/a.jpg', type: 'image' };
+    const video = { url: 'https://bleedingdebts316.com/reels/a.mp4', type: 'video' }, photo = { url: 'https://bleedingdebts316.com/posts/a.jpg', type: 'image' };
     await e.WALL.put('studio', JSON.stringify([
       mk('series-video', 'marketing-series', video),
       mk('series-photo', 'marketing-series', photo),
@@ -1767,7 +1767,7 @@ await t('socials phase A', async () => {
     const e1 = env(); Object.assign(e1, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     const info = await meta.metaInfo(e1); // the key check (cached for the hour, as in production)
     ok(info.canPost === false && info.missing.includes('pages_manage_posts'), `The key check does not see the missing posting permission (${JSON.stringify(info)})`);
-    await e1.WALL.put('studio', JSON.stringify([{ id: 'a1', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    await e1.WALL.put('studio', JSON.stringify([{ id: 'a1', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0;
     for (let i = 0; i < 3; i++) await meta.courier(e1);
     let it = (await e1.WALL.get('studio', 'json'))[0];
@@ -1777,21 +1777,21 @@ await t('socials phase A', async () => {
     fbScopes = ['pages_manage_posts'];
     const e1f = env(); Object.assign(e1f, { META_PAGE_TOKEN: 'fbonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     await meta.metaInfo(e1f);
-    await e1f.WALL.put('studio', JSON.stringify([{ id: 'a1f', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    await e1f.WALL.put('studio', JSON.stringify([{ id: 'a1f', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e1f);
     it = (await e1f.WALL.get('studio', 'json'))[0];
     ok(it.results.facebook?.ok && it.results.instagram?.auth && it.results.instagram.tries === 0 && /instagram_content_publish/.test(it.results.instagram.error) && !calls.some((c) => /IG9\/media/.test(c.u)) && calls.some((c) => /PAGE9\/photos$/.test(c.u)), `A Facebook-only key did not post on Facebook while Instagram waits (${JSON.stringify(it.results)})`);
     fbScopes = ['instagram_content_publish'];
     const e1i = env(); Object.assign(e1i, { META_PAGE_TOKEN: 'igonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     await meta.metaInfo(e1i);
-    await e1i.WALL.put('studio', JSON.stringify([{ id: 'a1i', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
+    await e1i.WALL.put('studio', JSON.stringify([{ id: 'a1i', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, platforms: ['facebook', 'instagram'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e1i);
     it = (await e1i.WALL.get('studio', 'json'))[0];
     ok(it.results.instagram?.ok && it.results.facebook?.auth && it.results.facebook.tries === 0 && /pages_manage_posts/.test(it.results.facebook.error) && calls.some((c) => /IG9\/media_publish$/.test(c.u)) && !calls.some((c) => /PAGE9\/(photos|feed|videos)$/.test(c.u)), `An Instagram-only key did not post on Instagram while Facebook waits (${JSON.stringify(it.results)})`);
     // an Instagram-only key with Composio connected for Instagram: Instagram stays direct (it can post there)
     const e1c = env(); Object.assign(e1c, { META_PAGE_TOKEN: 'igonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
     await e1c.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' } } }));
-    await e1c.WALL.put('studio', JSON.stringify([{ id: 'a1c', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
+    await e1c.WALL.put('studio', JSON.stringify([{ id: 'a1c', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e1c);
     it = (await e1c.WALL.get('studio', 'json'))[0];
     ok(it.results.instagram?.ok && calls.some((c) => /IG9\/media_publish$/.test(c.u)) && !calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')), `An Instagram-capable key was routed to Composio because Facebook rights are missing (${JSON.stringify(it.results)})`);
@@ -1804,7 +1804,7 @@ await t('socials phase A', async () => {
     ok(!kbr.error && /publish_video/.test(kbr.status || '') && (await ekb.WALL.get('keys', 'json'))?.metaCanVideo === false, `The Keys box refuses a key without publish_video or does not keep canVideo=false (${JSON.stringify(kbr)})`);
     const e1v = env(); Object.assign(e1v, { META_PAGE_TOKEN: 'novideo-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's' });
     await meta.metaInfo(e1v);
-    await e1v.WALL.put('studio', JSON.stringify([{ id: 'a1v', text: 'The riff, in motion.', media: { url: 'https://cdn.example/r.mp4', type: 'video' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }, { id: 'a1p', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }]));
+    await e1v.WALL.put('studio', JSON.stringify([{ id: 'a1v', text: 'The riff, in motion.', media: { url: 'https://cdn.example/r.mp4', type: 'video' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }, { id: 'a1p', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, platforms: ['facebook'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e1v); await meta.courier(e1v);
     const lv = await e1v.WALL.get('studio', 'json'); it = lv[0];
     ok(!calls.some((c) => /\/videos$/.test(c.u)) && it.results.facebook?.auth && it.results.facebook.tries === 0 && /publish_video/.test(it.results.facebook.error), `A Facebook video was sent without publish_video (${JSON.stringify(it.results)})`);
@@ -1813,7 +1813,7 @@ await t('socials phase A', async () => {
     fbScopes = ['pages_show_list', 'instagram_basic'];
     const e2 = env(); Object.assign(e2, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
     await e2.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' }, facebook: { id: 'ca2' } } }));
-    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram', 'facebook'], when: past(), status: 'queued', results: {} }]));
+    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2', text: 'A plain update from the band.', media: { url: 'https://bleedingdebts316.com/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram', 'facebook'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e2);
     it = (await e2.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.instagram?.ok && it.results.facebook?.ok && !graphPosts().length && calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')) && calls.some((c) => c.u.endsWith('FACEBOOK_CREATE_PHOTO_POST')), `With a read-only key the Courier did not use Composio (${JSON.stringify(it.results)})`);
@@ -1870,11 +1870,11 @@ await t('socials phase A', async () => {
     ok(c4.ok && ['threads', 'x'].every((p) => it.results[p]?.skipped && it.results[p].auth && /not connected/.test(it.results[p].error) && !it.results[p].tries) && it.results.bluesky?.ok && !calls.some((c) => /threads\.net|api\.x\.com|api\.twitter\.com/.test(c.u)), `Threads/X without keys were not skipped cleanly with an auth reason (${c4.summary}: ${JSON.stringify(it.results)})`);
 
     // ---- A3: Bluesky image preflight ----
-    ok(igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'www.bleedingdebts316.com') && igf.isOwnHost({}, 'claude-coding.bleedingdebts316.workers.dev') && !igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'evil.example'), 'The site\'s own custom domain (and www.) is not recognised as its own host');
+    ok(igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'www.bleedingdebts316.com') && igf.isOwnHost({}, 'bleedingdebts316.com') && !igf.isOwnHost({ SITE_URL: 'https://bleedingdebts316.com' }, 'evil.example'), 'The site\'s own custom domain (and www.) is not recognised as its own host');
     const e6 = env(); Object.assign(e6, { BSKY_HANDLE: 'band.bsky.social', BSKY_APP_PASSWORD: 'pw', SITE_URL: 'https://bleedingdebts316.com' });
     const reelA3 = { text: 'the riff hits at 0:03.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, platforms: ['bluesky'], status: 'queued', results: {} };
     // the poster exists but Bluesky loads the cover first, and the cover is missing → held for the COVER
-    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b1', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/reels/motlab-launch.jpg', ig: { cover: 'https://claude-coding.bleedingdebts316.workers.dev/reels/no-such-cover.jpg' } }]));
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b1', when: past(), poster: 'https://bleedingdebts316.com/reels/motlab-launch.jpg', ig: { cover: 'https://bleedingdebts316.com/reels/no-such-cover.jpg' } }]));
     calls.length = 0; await meta.courier(e6);
     it = (await e6.WALL.get('studio', 'json'))[0];
     ok(it.status === 'held' && /no-such-cover\.jpg/.test(it.held?.issues?.[0] || '') && !calls.some((c) => c.u.includes('bsky.social')), `The preflight checked the poster instead of the cover Bluesky uses (${it.status} ${JSON.stringify(it.held)})`);
@@ -1888,16 +1888,16 @@ await t('socials phase A', async () => {
     it = (await e6.WALL.get('studio', 'json'))[0];
     ok(it.results.bluesky?.ok && !calls.some((c) => c.u.includes('bleedingdebts316.com')), `A poster that exists on the custom domain did not go to Bluesky from the site's own files (${JSON.stringify(it.results)})`);
     // studio media covers are checked by their KV entry
-    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b4', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/nocover1' }]));
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b4', when: past(), poster: 'https://bleedingdebts316.com/api/studio-media/nocover1' }]));
     await meta.courier(e6);
     ok((await e6.WALL.get('studio', 'json'))[0].status === 'held', 'A missing Studio upload used as the Bluesky image did not hold the post');
     await e6.WALL.put('smedia:okcover1', new Uint8Array([0xff, 0xd8, 0xff, 0xe0]), { metadata: { type: 'image/jpeg', size: 4 } });
-    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b5', when: past(), poster: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/okcover1' }]));
+    await e6.WALL.put('studio', JSON.stringify([{ ...reelA3, id: 'b5', when: past(), poster: 'https://bleedingdebts316.com/api/studio-media/okcover1' }]));
     await meta.courier(e6);
     it = (await e6.WALL.get('studio', 'json'))[0];
     ok(it.status !== 'held' && it.results.bluesky?.ok, `A Studio upload that exists was held as missing (${it.status} ${JSON.stringify(it.held || it.results)})`);
     // a missing EXTRA slide is dropped (named in the Studio), the post still goes with the others
-    await e6.WALL.put('studio', JSON.stringify([{ id: 'b7', text: 'A plain update from the band.', media: { type: 'carousel', urls: ['https://claude-coding.bleedingdebts316.workers.dev/reels/motlab-launch.jpg', 'https://cdn.example/gone2.jpg'] }, platforms: ['bluesky'], when: past(), status: 'queued', results: {} }]));
+    await e6.WALL.put('studio', JSON.stringify([{ id: 'b7', text: 'A plain update from the band.', media: { type: 'carousel', urls: ['https://bleedingdebts316.com/reels/motlab-launch.jpg', 'https://cdn.example/gone2.jpg'] }, platforms: ['bluesky'], when: past(), status: 'queued', results: {} }]));
     await meta.courier(e6);
     it = (await e6.WALL.get('studio', 'json'))[0];
     ok(it.results.bluesky?.ok && it.results.bluesky.features?.dropped?.some((d) => /slide 2 \(image missing\)/.test(d)), `A missing extra Bluesky slide skipped the whole post (${JSON.stringify(it.results)})`);
@@ -1925,10 +1925,10 @@ await t('socials phase A', async () => {
     // ---- A5: Metricool read-back (Composio Connect / MCP, mocked) ----
     const e8 = env(); e8.COMPOSIO_API_KEY = 'ck_test';
     const cz = await import(path.join(root, 'worker/composio.js'));
-    const sent = await cz.publishVia(e8, 'tiktok', { text: 'The riff, in motion.\n#bleedingdebts316', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/band-1.mp4', type: 'video' }, captions: {} });
+    const sent = await cz.publishVia(e8, 'tiktok', { text: 'The riff, in motion.\n#bleedingdebts316', media: { url: 'https://bleedingdebts316.com/reels/band-1.mp4', type: 'video' }, captions: {} });
     ok(sent.metricool?.id === 'MCX1' && sent.metricool.network === 'tiktok', `The Metricool post id is not kept (${JSON.stringify(sent)})`);
     const longAgo = new Date(Date.now() - 2 * 36e5).toISOString();
-    const mcItem = (id, net) => ({ id, by: 'studio', text: 'The riff, in motion.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/band-1.mp4', type: 'video' }, platforms: [net], when: longAgo, status: 'published', results: { [net]: { ok: true, id: `MC-${id}`, via: 'metricool', at: longAgo, metricool: { id: `MC-${id}`, network: net, at: longAgo, status: 'scheduled' } } } });
+    const mcItem = (id, net) => ({ id, by: 'studio', text: 'The riff, in motion.', media: { url: 'https://bleedingdebts316.com/reels/band-1.mp4', type: 'video' }, platforms: [net], when: longAgo, status: 'published', results: { [net]: { ok: true, id: `MC-${id}`, via: 'metricool', at: longAgo, metricool: { id: `MC-${id}`, network: net, at: longAgo, status: 'scheduled' } } } });
     await e8.WALL.put('studio', JSON.stringify([mcItem('m1', 'tiktok'), mcItem('m2', 'youtube'), mcItem('m3', 'tiktok')]));
     mcRows = [{ id: 'MC-m1', providers: [{ network: 'tiktok', status: 'ERROR', detailedStatus: 'Video too short for TikTok' }] }, { id: 'MC-m2', providers: [{ network: 'youtube', status: 'PUBLISHED', publicUrl: 'https://youtube.com/shorts/abc' }] }];
     calls.length = 0;
@@ -2143,7 +2143,7 @@ await t('signature logo gate', async () => {
   e.BSKY_HANDLE = 'bleedingdebts316.bsky.social'; e.BSKY_APP_PASSWORD = 'app-pass';
   brand.resetSignatureCache();
   const due = new Date(Date.now() - 6e4).toISOString();
-  const img = { url: 'https://claude-coding.bleedingdebts316.workers.dev/a.jpg', type: 'image' };
+  const img = { url: 'https://bleedingdebts316.com/a.jpg', type: 'image' };
   await e.WALL.put('studio', JSON.stringify([
     { id: 'u1', text: 'Unsigned photo', media: img, platforms: ['bluesky'], when: due, status: 'queued', results: {}, approved: true },
     { id: 's1', text: 'Signed photo', media: img, brand: { sig: hash }, platforms: ['bluesky'], when: due, status: 'queued', results: {} },
@@ -2159,7 +2159,7 @@ await t('signature logo gate', async () => {
   ok((await deskList(e)).filter((j) => /^brand-(u1|o1)$/.test(j.id) && j.by === 'courier' && /Reason:/.test(j.text)).length === 2, 'A held post has no desk alert with its reason');
   // the admin applies the logo: stamp with the right hash → back in the queue; a wrong hash is refused
   ok((await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: 'ffffffffffffffff' }), admin)).status === 400, 'A wrong signature hash is accepted');
-  const st = await (await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: hash, media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/api/studio-media/abc123', type: 'image' } }), admin)).json();
+  const st = await (await F(e, '/api/fans/admin/brand', 'POST', JSON.stringify({ id: 'u1', sig: hash, media: { url: 'https://bleedingdebts316.com/api/studio-media/abc123', type: 'image' } }), admin)).json();
   ok(st.ok && st.item.status === 'queued' && st.item.brand.sig === hash && /studio-media\/abc123/.test(st.item.media.url), `Stamping a signed item does not put it back in the queue (${JSON.stringify(st).slice(0, 160)})`);
   const g = await (await F(e, '/api/fans/admin/brand', 'GET', undefined, admin)).json();
   ok(g.hash === hash && g.unsigned.some((x) => x.id === 'o1') && !g.unsigned.some((x) => x.id === 'u1' || x.id === 't1'), `The brand endpoint does not list unsigned media (${JSON.stringify(g.unsigned)})`);

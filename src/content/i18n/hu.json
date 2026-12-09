@@ -467,7 +467,9 @@
     "ios": "iPhone-on: koppints a Megosztásra, majd „Hozzáadás a kezdőképernyőhöz”.",
     "done": "Alkalmazás telepítve ✓",
     "menu": "Nyisd meg a böngésző menüjét (⋮), és válaszd az „Alkalmazás telepítése” vagy a „Hozzáadás a kezdőképernyőhöz” lehetőséget.",
-    "inapp": "Ez az Instagram/Facebook böngészője, amely nem tud alkalmazást telepíteni. Koppints a ⋯ ikonra, válaszd a „Megnyitás böngészőben” lehetőséget, majd telepíts."
+    "inapp": "Ez az Instagram/Facebook böngészője, amely nem tud alkalmazást telepíteni. Koppints a ⋯ ikonra, válaszd a „Megnyitás böngészőben” lehetőséget, majd telepíts.",
+    "shortcut": "Ez a böngészőben nyílt meg, tehát parancsikon, nem az alkalmazás. Koppints lent az „Alkalmazás telepítése” gombra (vagy ⋮ → „Alkalmazás telepítése”), majd nyisd meg a BD316-ot a kezdőképernyőről.",
+    "samsung": "Samsung Internet: koppints a telepítés ikonra (⬇) a címsorban, vagy menü (≡) → „Oldal hozzáadása” → „Alkalmazások”. A „Kezdőképernyő” csak böngésző-parancsikont készít."
   },
   "weather": {
     "title": "Mr. D.O.M. végítélet-előrejelzése",

@@ -5,7 +5,7 @@
 | cloud-nodes.md | library | `.claude/library/cloud-nodes.md` | Free compute nodes (Gate 2: offload heavy work) | 2026-12-08 |
 | hive-nodes.md | library | `.claude/library/hive-nodes.md` | Hive nodes | 2026-12-08 |
 | update_index.py | scripts | `.claude/library/scripts/update_index.py` | Zero-token bookkeeping (PostToolUse on Write/Edit): rebuilds .claude/library/INDEX.md from scratch whenever a | 2026-12-08 |
-| verify_before_stop.py | scripts | `.claude/library/scripts/verify_before_stop.py` | Zero-token verify gate (Stop hook): before a turn ends, lint the files changed but not yet committed (ESLint for | 2026-12-08 |
+| verify_before_stop.py | scripts | `.claude/library/scripts/verify_before_stop.py` | Zero-token verify gate (Stop hook, run by .claude/supervisor/hooks/ledger.mjs). Before a turn ends it checks the work | 2026-12-09 |
 | autonomous-core | skill | `.claude/skills/autonomous-core/SKILL.md` | Entry point for the band's autonomous protocol - routes to the right engine: social swarm (outliers, hooks, comments, virality score, 14-day calendar), course i | 2026-12-08 |
 | autonomous-growth | skill | `.claude/skills/autonomous-growth/SKILL.md` | Daily self-improvement and capability scouting for this workspace - retrospect the last 24 h (repeated errors, corrections, retry loops) and fix their root caus | 2026-12-08 |
 | clipper-e2e | skill | `.claude/skills/clipper-e2e/SKILL.md` | Test Clipper Studio (public/tools/clipper) in a real headless browser, from dropping a video to finished clips. Use after any change to the Clipper's JS, HTML o | 2026-12-08 |
@@ -137,7 +137,7 @@
 | clean.mjs | tool | `scripts/tools/clean.mjs` | clean state. Cross-platform (Node fs, no rm -rf): dist/, .astro/, node_modules/.cache/, reports/*.png. | 2026-12-08 |
 | clipper-e2e.mjs | tool | `scripts/tools/clipper-e2e.mjs` | the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size), | 2026-12-08 |
 | compact-svg.cjs | tool | `scripts/tools/compact-svg.cjs` | const [, , input, output] = process.argv; | 2026-12-05 |
-| doctor.mjs | tool | `scripts/tools/doctor.mjs` | Zero AI tokens, read-only: it changes no code and writes no live data. The daily scheduled Claude session runs it | 2026-12-08 |
+| doctor.mjs | tool | `scripts/tools/doctor.mjs` | Zero AI tokens, read-only: it changes no code and writes no live data. The daily scheduled Claude session runs it | 2026-12-09 |
 | drawer-shot.mjs | tool | `scripts/tools/drawer-shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | enhance-gallery.py | tool | `scripts/tools/enhance-gallery.py` | Second-pass enhancement for gallery photos, grouped by photo session. | 2026-12-08 |
 | fast-debug.mjs | tool | `scripts/tools/fast-debug.mjs` | import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { chromium } from 'playwright'; | 2026-12-08 |
@@ -153,12 +153,12 @@
 | live-audit.mjs | tool | `scripts/tools/live-audit.mjs` | reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling. | 2026-12-08 |
 | lyric-align.py | tool | `scripts/tools/lyric-align.py` | 🎯 Lyric aligner: the band's REAL lyrics + the song → word-by-word timings that follow the singing. | 2026-12-08 |
 | lyric-reel.mjs | tool | `scripts/tools/lyric-reel.mjs` | 🎤 Lyric reel: any free-to-use or own video + a band song + lyric lines → a 9:16 reel with big word-by-word lyric | 2026-12-08 |
-| maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-12-08 |
+| maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-12-09 |
 | make-clips.mjs | tool | `scripts/tools/make-clips.mjs` | ✂️ Song clip maker (hive edition of the Clipper): turns the band's own music videos into ready-to-post 9:16 reels. | 2026-12-08 |
 | make-covers.mjs | tool | `scripts/tools/make-covers.mjs` | black background, the logo, and the song title in a heavy rounded font, with the first letter | 2026-12-05 |
 | make-icons.mjs | tool | `scripts/tools/make-icons.mjs` | Usage: node scripts/tools/make-icons.mjs | 2026-12-05 |
 | make-placeholders.py | tool | `scripts/tools/make-placeholders.py` | Usage: python3 scripts/tools/make-placeholders.py | 2026-12-05 |
-| make-qr.mjs | tool | `scripts/tools/make-qr.mjs` | Makes the band's QR codes (posters, stickers, merch, socials) in public/press/: | 2026-12-08 |
+| make-qr.mjs | tool | `scripts/tools/make-qr.mjs` | Makes the band's QR codes (posters, stickers, merch, socials) in public/press/: | 2026-12-09 |
 | make-reel.py | tool | `scripts/tools/make-reel.py` | Reel maker: turns a photo + a trending text format + a song clip into a vertical 9:16 Reel (1080x1920, MP4, H.264/AAC), | 2026-12-08 |
 | make-reel2.py | tool | `scripts/tools/make-reel2.py` | Reel maker v2 (Bleeding Debts 316 format): audio-reactive vertical Reels built on the 3-step retention structure. | 2026-12-08 |
 | make-reels.mjs | tool | `scripts/tools/make-reels.mjs` | 🎬 Reel maker: turns the site's designed 4:5 images (carousel slides, comic sneak peeks) into 9:16 Instagram/TikTok/ | 2026-12-08 |

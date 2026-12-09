@@ -10,11 +10,13 @@ export const GRAPH_VERSION = 'v25.0';
 
 // The site's own hosts: the workers.dev address plus any custom domain set as SITE_URL / SITE_ORIGIN (and its www.
 // twin). A Worker cannot fetch its own address, so files on these hosts are read from the assets/KV instead.
-export const SITE_HOST = 'claude-coding.bleedingdebts316.workers.dev';
-// The band's own domain (bought 9 Dec 2026, Cloudflare Registrar): the public address in links and captions.
+// The band's own domain (bought 9 Dec 2026, Cloudflare Registrar). The workers.dev address is switched off
+// (wrangler.jsonc workers_dev: false) but still counts as ours, so posts queued with old links keep working.
 export const PUBLIC_HOST = 'bleedingdebts316.com';
+export const SITE_HOST = PUBLIC_HOST;
+const LEGACY_HOST = 'claude-coding' + '.bleedingdebts316.workers.dev';
 export const ownHosts = (env = {}) => {
-  const set = new Set([SITE_HOST, PUBLIC_HOST, `www.${PUBLIC_HOST}`]);
+  const set = new Set([PUBLIC_HOST, `www.${PUBLIC_HOST}`, LEGACY_HOST]);
   for (const v of [env.SITE_URL, env.SITE_ORIGIN, ...String(env.SITE_HOSTS || '').split(',')]) {
     try { const h = new URL(/^https?:\/\//.test(String(v || '').trim()) ? String(v).trim() : `https://${String(v || '').trim()}`).hostname.toLowerCase(); if (h && h.includes('.')) { set.add(h); set.add(h.startsWith('www.') ? h.slice(4) : `www.${h}`); } } catch { /* not a host */ }
   }

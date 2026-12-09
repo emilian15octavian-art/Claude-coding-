@@ -1,7 +1,7 @@
 # Bleeding Debts 316: official website
 
 The official website of **Bleeding Debts 316** in 8 languages (English, Français, Română, Italiano, Español, العربية, Русский, Ελληνικά).
-It is free to run: the code lives on **GitLab** (`gitlab.com/bleedingdebts316-group/bleedingdebts316-website`), it is hosted on **Cloudflare** (Workers, free plan) at `https://claude-coding.bleedingdebts316.workers.dev`, and Cloudflare checks, builds and deploys every push to `main`. A bot team runs inside Cloudflare every 8 hours and reports on the admin page.
+It is free to run: the code lives on **GitLab** (`gitlab.com/bleedingdebts316-group/bleedingdebts316-website`), it is hosted on **Cloudflare** (Workers, free plan) at `https://bleedingdebts316.com`, and Cloudflare checks, builds and deploys every push to `main`. A bot team runs inside Cloudflare every 8 hours and reports on the admin page.
 
 - Setup status and optional services: **[LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)**.
 - Bots, checks and what to do when something fails: **[MAINTENANCE.md](MAINTENANCE.md)**.

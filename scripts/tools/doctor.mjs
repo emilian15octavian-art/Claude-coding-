@@ -19,7 +19,7 @@ if (process.env.HTTPS_PROXY || process.env.https_proxy) {
   try { const { EnvHttpProxyAgent, setGlobalDispatcher } = await import('undici'); setGlobalDispatcher(new EnvHttpProxyAgent()); } catch (e) { console.error(`doctor: proxy dispatcher unavailable (${e.message}); live checks may fail`); }
 }
 
-const LIVE = 'https://claude-coding.bleedingdebts316.workers.dev';
+const LIVE = 'https://bleedingdebts316.com';
 const out = [];
 const problems = [];
 const ok = (area, text) => out.push(`- ✅ ${area}: ${text}`);
@@ -67,9 +67,11 @@ else ok('config', 'no code-host CI files');
 const get = async (url, ms = 15000) => { const t = Date.now(); const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'bd316-doctor' } }); return { r, ms: Date.now() - t }; };
 if (process.env.DOCTOR_LIVE !== '0') {
   const head = sh('git', ['rev-parse', '--short', 'HEAD']).stdout.trim();
+  let live = '';
   try {
     const { r } = await get(`${LIVE}/version.json`);
     const v = await r.json();
+    live = v.short;
     const mainSha = (sh('git', ['ls-remote', 'gitlab', 'refs/heads/main']).stdout.split(/\s/)[0] || '').slice(0, 7);
     if (mainSha && !String(v.commit).startsWith(mainSha)) bad('connection', `live site runs ${v.short} but GitLab main is ${mainSha}`, 'check Cloudflare Workers Builds for a failed or queued build');
     else ok('connection', `live site answers, version ${v.short}${mainSha ? ' = main' : ''} (work branch ${head})`);
@@ -81,6 +83,23 @@ if (process.env.DOCTOR_LIVE !== '0') {
   }
   if (fails.length) bad('connection', `routes not healthy: ${fails.join(', ')}`, 'node scripts/tools/live-audit.mjs for details');
   else ok('connection', `${routes.length} key routes answer 200`);
+  // the band's own domain (bought 9 Dec 2026): apex and www must serve the same build, and search engines must be
+  // pointed at it (robots.txt sitemap line, canonical link on the English home page)
+  const domainFails = [];
+  for (const host of ['https://bleedingdebts316.com', 'https://www.bleedingdebts316.com']) {
+    try {
+      const v = await (await get(`${host}/version.json`)).r.json();
+      if (live && v.short !== live) domainFails.push(`${host} runs ${v.short}, workers.dev runs ${live}`);
+    } catch (e) { domainFails.push(`${host} unreachable (${e.name})`); }
+  }
+  try {
+    const robots = await (await get('https://bleedingdebts316.com/robots.txt')).r.text();
+    if (!/Sitemap: https:\/\/bleedingdebts316\.com\//.test(robots)) domainFails.push('robots.txt does not point search engines at the bleedingdebts316.com sitemap');
+    const home = await (await get('https://bleedingdebts316.com/en/')).r.text();
+    if (!/rel="canonical" href="https:\/\/bleedingdebts316\.com\//.test(home)) domainFails.push('/en/ canonical link is not on bleedingdebts316.com');
+  } catch (e) { domainFails.push(`search-engine files unreadable (${e.name})`); }
+  if (domainFails.length) bad('connection', `own domain: ${domainFails.join('; ')}`, 'Cloudflare → Workers & Pages → claude-coding → Domains & Routes; or deploy the branch that moved canonical links');
+  else ok('connection', 'bleedingdebts316.com and www serve the live build; robots + canonical point search engines at it');
   try {
     const sha = async (u, pick) => pick(await (await get(u)).r.json());
     const cb = await sha('https://codeberg.org/api/v1/repos/bleedingdebts316/bleedingdebts316-website/branches/main', (j) => j.commit?.id);

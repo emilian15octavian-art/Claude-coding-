@@ -422,7 +422,7 @@
       }
       // 𝕏 / Threads share buttons: open the app with the caption filled in (free, no API): the band taps Post
       if (it.status !== 'held' && it.status !== 'waiting' && it.text) {
-        const link = 'claude-coding.bleedingdebts316.workers.dev';
+        const link = 'bleedingdebts316.com';
         let xt = String(it.captions?.x || it.text).trim().replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link);
         if (!xt.includes(link)) xt = `${xt}\n${link}`;
         if (xt.length > 280) xt = `${xt.slice(0, 280 - link.length - 2).trim()}…\n${link}`;
@@ -604,7 +604,7 @@
     opCache = d.opps || []; showOpps();
   };
   // 📬 Mail templates: fill the [brackets], keep it true, one song link, never attachments
-  const SITE = 'https://claude-coding.bleedingdebts316.workers.dev';
+  const SITE = 'https://bleedingdebts316.com';
   const SIGN = `Mr. D.I.P. & RUSH\nBleeding Debts 316 (Romania)\n${SITE}/en/\nPress kit: ${SITE}/en/press/`;
   const TEMPLATES = {
     'Playlist curator': `Subject: [Song] for [playlist name]?\n\nHi [name],\n\nI'm Mr. D.I.P. from Bleeding Debts 316, two guys from Romania making Christian metal after our day jobs, no label. I've been listening to [playlist name] and [a song on it] is why I'm writing: I think [song] could sit well next to it.\n\nListen (private link): [YouTube/Bandcamp/SoundCloud link]\n\nIf it's not a fit, no worries at all, and thanks for curating.\n\n${SIGN}`,

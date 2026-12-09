@@ -5,7 +5,7 @@
  * Writes reports/dom-exam.md (all questions + answers); exits 1 if any answer fails.
  */
 import fs from 'node:fs';
-const SITE = (process.env.SITE_URL || 'https://claude-coding.bleedingdebts316.workers.dev').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
 const exam = [
   ['en', 'hi! who are you?'],
   ['en', 'Where can I listen to your songs?'],

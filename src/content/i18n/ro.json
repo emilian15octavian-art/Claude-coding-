@@ -467,7 +467,9 @@
     "ios": "Pe iPhone: apasă Distribuie, apoi „Adaugă pe ecranul principal”.",
     "done": "Aplicație instalată ✓",
     "menu": "Deschide meniul browserului (⋮) și alege „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.",
-    "inapp": "Ești în browserul Instagram/Facebook, care nu poate instala aplicații. Apasă ⋯, alege „Deschide în browser”, apoi instalează."
+    "inapp": "Ești în browserul Instagram/Facebook, care nu poate instala aplicații. Apasă ⋯, alege „Deschide în browser”, apoi instalează.",
+    "shortcut": "S-a deschis în browser, deci e o scurtătură, nu aplicația. Apasă „Instalează aplicația” mai jos (sau ⋮ → „Instalează aplicația”), apoi deschide BD316 de pe ecranul principal.",
+    "samsung": "Samsung Internet: apasă iconița de instalare (⬇) din bara de adrese sau meniul (≡) → „Adaugă pagina la” → „Aplicații”. „Ecran de pornire” face doar o scurtătură de browser."
   },
   "weather": {
     "title": "Prognoza apocaliptică a lui Mr. D.O.M.",

@@ -15,6 +15,8 @@ const { lang } = Astro.props;
   <p class="muted install-hint" data-install-menu hidden>{t(lang, 'app.menu')}</p>
   <p class="muted install-hint" data-install-inapp hidden>{t(lang, 'app.inapp')}</p>
   <p class="muted install-hint" data-install-done hidden>{t(lang, 'app.done')}</p>
+  <p class="muted install-hint" data-install-shortcut hidden>{t(lang, 'app.shortcut')}</p>
+  <p class="muted install-hint" data-install-samsung hidden>{t(lang, 'app.samsung')}</p>
 </div>
 <script>
   // The browser hands a page ONE install prompt (beforeinstallprompt), shared with the fan pass card through
@@ -23,26 +25,33 @@ const { lang } = Astro.props;
   type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
   const w = window as Window & { __bip?: BIP | null };
   const box = document.querySelector<HTMLElement>('[data-install]');
-  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-  if (box && !standalone) {
+  // Running as the installed app: any app display mode, iOS home-screen mode, or a Trusted Web Activity / WebAPK
+  // launch (android-app:// referrer). A browser tab is display-mode "browser".
+  const appMode = matchMedia('(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)').matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true || document.referrer.startsWith('android-app://');
+  if (box && !appMode) {
     const btn = box.querySelector<HTMLButtonElement>('[data-install-btn]')!;
     const hint = (name: string) => box.querySelectorAll<HTMLElement>('.install-hint').forEach((h) => { h.hidden = h.dataset[`install${name[0].toUpperCase()}${name.slice(1)}` as keyof DOMStringMap] === undefined; });
     const ua = navigator.userAgent;
     const ios = /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
     const inApp = /Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|Snapchat/i.test(ua);
     const mobile = ios || /android/i.test(ua) || matchMedia('(pointer: coarse)').matches;
+    const samsung = /SamsungBrowser/i.test(ua);
     const done = () => { btn.hidden = true; hint('done'); (window as any).FanPass?.earn('pocket'); };
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); w.__bip = e as BIP; box.hidden = false; });
     if (w.__bip || mobile) box.hidden = false; // on phones the button is always there: it either installs or explains how
+    // Opened from the home screen (start_url carries ?source=app) but in a browser tab: the phone made a browser
+    // shortcut ("Add to Home screen" in Samsung Internet, Firefox, Opera...), not the app. Say so straight away.
+    if (/[?&]source=app(&|$)/.test(location.search)) { box.hidden = false; hint(samsung ? 'samsung' : 'shortcut'); }
     btn.addEventListener('click', async () => {
       if (inApp) return hint('inapp');
       const bip = w.__bip;
       if (bip) {
         w.__bip = null;
         try { await bip.prompt(); const c = await bip.userChoice; if (c.outcome === 'accepted') return done(); } catch { /* prompt already used */ }
-        return hint('menu');
+        return hint(samsung ? 'samsung' : 'menu');
       }
-      hint(ios ? 'ios' : 'menu');
+      hint(ios ? 'ios' : samsung ? 'samsung' : 'menu');
     });
     addEventListener('appinstalled', done);
   }

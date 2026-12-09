@@ -467,7 +467,9 @@
     "ios": "En iPhone: toca Compartir y luego “Añadir a pantalla de inicio”.",
     "done": "App instalada ✓",
     "menu": "Abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
-    "inapp": "Estás en el navegador de Instagram/Facebook, que no puede instalar aplicaciones. Toca ⋯, elige «Abrir en el navegador» y luego instala."
+    "inapp": "Estás en el navegador de Instagram/Facebook, que no puede instalar aplicaciones. Toca ⋯, elige «Abrir en el navegador» y luego instala.",
+    "shortcut": "Esto se abrió en el navegador, así que es un acceso directo, no la app. Toca «Instalar la app» abajo (o ⋮ → «Instalar app») y luego abre BD316 desde la pantalla de inicio.",
+    "samsung": "Samsung Internet: toca el icono de instalar (⬇) en la barra de direcciones, o menú (≡) → «Añadir página a» → «Aplicaciones». «Pantalla de inicio» solo crea un acceso directo del navegador."
   },
   "weather": {
     "title": "El pronóstico apocalíptico de Mr. D.O.M.",
