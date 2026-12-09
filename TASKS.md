@@ -58,6 +58,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [x] **APP-1** (live d339843) 📱 Installed app opened the browser version (DIP, 9 Dec): home-screen shortcut detection (?source=app in a browser tab → shortcut / Samsung steps in 14 languages), app mode = standalone/fullscreen/minimal-ui/TWA everywhere (install box, fan pass, Palace), manifest launch_handler navigate-existing — verify: `npm run check:play` (new shortcut + standalone tests)
 - [ ] **VID** 🎬 Video studio overhaul + DaVinci Resolve compatibility (DIP 9 Dec) — plan `docs/plans/video-games-tokens-9dec.md` §1 — waits for DIP's plugin folder in Drive (~13 h from 9 Dec 12:30 UTC); research + OTIO timeline core can start now
   - [x] **VID-1** timeline schema v1 (`docs/plans/timeline-schema.md`) + `worker/timeline.js` validate() with 11 refusal tests in check:worker
+  - [x] **VID-2** `/api/fans/admin/timeline`: POST validate+save (422 with reasons), GET ?id= reopen, GET newest-20 list; 6 endpoint tests
 - [ ] **GAME** 🎮 Games keep growing: season/holiday engine, new levels bot, full screen everywhere, phone controls — plan §2 — verify: `npm run check:play`
 - [ ] **TOK** 🪙 Token economy audit + 1–2 proven compactors — plan §3
 - [ ] **SITE** 🗞️ Curator + Herald + Humaniser gate (news, declutter, home announcements, human voice, no AI dashes) — plan §4 — verify: `npm run check:worker`

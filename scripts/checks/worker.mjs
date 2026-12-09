@@ -2246,6 +2246,22 @@ await t('VID timeline v1 validator (docs/plans/timeline-schema.md)', async () =>
   bad((d) => { d.tracks.children[0].children.push({ OTIO_SCHEMA: 'Effect.1' }); }, /outside the BD316 subset/, 'an OTIO type outside the subset');
   bad((d) => { d.metadata.bd316.beats = [1, 0.5]; }, /ascending/, 'beats out of order');
   ok(!validate(null).ok && !validate({ OTIO_SCHEMA: 'Timeline.1' }).ok, 'Timeline validator accepts an empty document');
+  // the admin endpoint: validate + save, reopen by id, newest-20 list, refusals never stored, admin key required
+  const e = env();
+  const save = async (b, h = admin) => F(e, '/api/fans/admin/timeline', 'POST', JSON.stringify(b), h);
+  const s1 = await save({ doc: doc() }); const j1 = await s1.json();
+  ok(s1.status === 200 && j1.ok && /^[a-z0-9]{6,32}$/.test(j1.id), `Saving a valid edit fails (${s1.status} ${JSON.stringify(j1).slice(0, 120)})`);
+  const got = await (await F(e, `/api/fans/admin/timeline?id=${j1.id}`, 'GET', undefined, admin)).json();
+  ok(got.doc?.metadata?.bd316?.song === 'killer-maze', 'A saved edit does not reopen by id');
+  const d2 = doc(); delete d2.tracks.children[0].children[0].media_reference.metadata.bd316.syncOffset;
+  const s2 = await save({ doc: d2 }); const j2 = await s2.json();
+  ok(s2.status === 422 && !j2.ok && j2.errors.some((x) => /syncOffset/.test(x)), 'An invalid edit is not refused with its reasons');
+  const lst = await (await F(e, '/api/fans/admin/timeline', 'GET', undefined, admin)).json();
+  ok(lst.list?.length === 1 && lst.list[0].id === j1.id, `The edit list holds ${lst.list?.length} items (a refused edit was stored, or the saved one is missing)`);
+  await save({ doc: doc(), id: j1.id });
+  ok((await (await F(e, '/api/fans/admin/timeline', 'GET', undefined, admin)).json()).list.length === 1, 'Re-saving an edit under its id duplicates it in the list');
+  ok((await F(e, '/api/fans/admin/timeline?id=../../x', 'GET', undefined, admin)).status === 404, 'A malformed edit id is not refused');
+  ok([401, 403].includes((await save({ doc: doc() }, {})).status), 'The edit endpoint works without the admin key');
 });
 
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
