@@ -39,3 +39,11 @@ Nothing goes to the hive studio unless `viralgate.py` prints `"pass": true` for 
 - No caption phrase that appears in 2+ past captions.
 - True facts only; don't claim timings ("drop at 0:07") without checking the audio.
 - Label AI content. Real band footage needs no label.
+
+## Hive exam (worker/viral.js) — must also pass before hand-off
+The hive holds any reel scoring < 85 on its own exam. Caption rules:
+- Line 1: 3–14 words (5–10 best) with a hook word (why / never / a number / POV); no generic opener.
+- Short lines (3–8 words); a searchable genre phrase in the body, e.g. "Christian groove metal from Romania".
+- Exactly one send/share/tag ask; the question on its own line ending in "?" (no emoji after it).
+- 3–6 hashtags.
+- Check with `node scripts/tools/studio-exam.mjs` (read-only, site work branch) or ask the site session. Space studio POSTs 3 s apart.
