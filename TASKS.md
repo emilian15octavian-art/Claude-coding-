@@ -61,6 +61,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **TOK** 🪙 Token economy audit + 1–2 proven compactors — plan §3
 - [ ] **SITE** 🗞️ Curator + Herald + Humaniser gate (news, declutter, home announcements, human voice, no AI dashes) — plan §4 — verify: `npm run check:worker`
 - [ ] **VID-STYLE** 🎞️ bd316-video-style skill + style lab (grade, cut rate, angles, effects, b-roll from the band's own videos; Resolve Free file doors; 16 GB local AI) — plan §1b
+- [ ] **VID-STORY** 📖 Narrated faceless/story videos (8-10 min) with the game sprites (D.I.P., RUSH; villain = shadow creditor) — owner: session_017gMmfEYS8ZwasbREmFsZfm; Higgsfield `faceless-video` workflow priced 9 Dec (10 credits on the account; 9-min ≈ 1,300-1,500 cr full, ≈60-80 hybrid sprite animation, ≈200 stills); crv + VoiceStudio audited; writes into VID's OTIO timeline once committed — ⛔ needs: DIP's reference links, route + credit OK (spend stays within the 10 free credits otherwise), narrator (Arthur/Desmond/Holden)
 
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
