@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Beat + cut rhythm for one analysed video: reads crv's frames.json (scene-change timestamps) and the soundtrack,
-prints JSON: tempo, beats, cuts, cuts per minute, median shot length, share of cuts landing on a beat (±80 ms)."""
+"""Beat + cut rhythm for one video. usage: beats.py <cuts.txt> <audio.wav>
+cuts.txt = one cut time (s) per line from ffmpeg scene detection (NOT crv's frames.json: crv also keeps a
+one-frame-per-second density floor, which is not a cut). Prints JSON: tempo, beats, cuts, cuts per minute, median shot
+length, share of cuts landing on a beat (±80 ms)."""
 import json, statistics, sys
 import librosa
 
-frames_json, audio = sys.argv[1], sys.argv[2]
-cuts = [f["timestamp_sec"] for f in json.load(open(frames_json, encoding="utf-8"))["frames"] if f["timestamp_sec"] > 0.05]
+cuts_file, audio = sys.argv[1], sys.argv[2]
+cuts = sorted(float(x) for x in open(cuts_file, encoding="utf-8").read().split() if float(x) > 0.05)
 y, sr = librosa.load(audio, sr=22050, mono=True)
 dur = len(y) / sr
 tempo, beat_frames = librosa.beat.beat_track(y=y, sr=sr)

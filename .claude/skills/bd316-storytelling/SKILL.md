@@ -53,4 +53,7 @@ Problem in the first 10 s · each chapter ends on a cliffhanger (Serling) · big
 - Fine-tuning ("train the hive model"): only LoRAs on the band's OWN footage/art/sprites, on DIP's PC.
 - "Reverse engineering" = clean-room only: study public outputs, write our own prompts/pipelines; never decompile,
   scrape private weights or copy another product's code or brand (CLAUDE.md).
+## 5. The band's own measured style
+`research/video-study/BD316-STYLE.md` (4 official videos, 9 Dec): one bold grade per song, yellow italic lyric subs,
+lowercase title card, ~2 s verse shots / ~0.5 s hook shots, only 32-45 % of cuts on the beat (raise to ≥ 60 % on hooks).
 Sources: rollingstone.com list via Wikipedia/press, thundercompute.com, turingpost.com, aimagicx.com (Dec 2026).
