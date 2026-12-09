@@ -1,0 +1,69 @@
+---
+/**
+ * Latest updates (DIP, 9 Dec 2026): the 3 newest blog posts as cards that fade in, on the home page. Replaces the
+ * corner blog pop-up (less clutter: nothing covers the page). Each card: date, title, two lines, a link to the post.
+ * Hidden until there is at least one post. Data: /api/wall/news (worker/wall.js), newest first.
+ */
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const href = path('news', lang);
+---
+<section class="container updates" data-updates data-href={href} data-lang={lang} hidden aria-labelledby="updates-title">
+  <div class="up-head">
+    <h2 id="updates-title" class="up-title">📝 {t(lang, 'news.latest')}</h2>
+    <a class="up-all" href={href}>{t(lang, 'news.all')} →</a>
+  </div>
+  <ol class="up-list" data-up-list></ol>
+</section>
+
+<style>
+  .updates[hidden] { display: none; }
+  .updates { display: grid; gap: var(--space-s); margin-block: var(--space-l); }
+  .up-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-s); flex-wrap: wrap; }
+  .up-title { font-size: var(--step-1); margin: 0; }
+  .up-all { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 800; color: var(--accent); }
+  .up-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-s); grid-template-columns: 1fr; }
+  @media (min-width: 760px) { .up-list { grid-template-columns: repeat(3, 1fr); } }
+  .up-list :global(.up-card) { display: grid; gap: 0.3rem; align-content: start; block-size: 100%; padding: 0.9rem 1rem; border-radius: var(--radius, 1rem);
+    background: var(--surface); border: 1px solid var(--border); color: inherit; text-decoration: none; min-block-size: 44px;
+    animation: up-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .up-list :global(li:nth-child(2) .up-card) { animation-delay: 0.15s; }
+  .up-list :global(li:nth-child(3) .up-card) { animation-delay: 0.3s; }
+  .up-list :global(.up-card:hover), .up-list :global(.up-card:focus-visible) { border-color: #ffd166; }
+  .up-list :global(.up-date) { font-size: var(--step--1); font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .up-list :global(.up-name) { font-weight: 800; line-height: 1.2; }
+  .up-list :global(.up-text) { color: var(--text-muted); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @keyframes up-in { from { opacity: 0; transform: translateY(10px); } }
+  /* reduced motion: a soft fade only, no movement */
+  @media (prefers-reduced-motion: reduce) { .up-list :global(.up-card) { animation-name: up-fade; animation-duration: 0.3s; } }
+  @keyframes up-fade { from { opacity: 0; } }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-updates]');
+  if (box) {
+    const list = box.querySelector<HTMLElement>('[data-up-list]')!;
+    const lang = box.dataset.lang!;
+    const fmt = (d: string) => { const x = new Date(d); return Number.isNaN(+x) ? '' : x.toLocaleDateString(lang, { day: 'numeric', month: 'short' }); };
+    const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then((d: { posts?: { id: string; title?: string; text?: string; date?: string }[] }) => {
+      const posts = (d.posts ?? []).filter((p) => p.title || p.text).slice(0, 3);
+      if (!posts.length) return;
+      list.replaceChildren(...posts.map((p) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'up-card';
+        a.href = `${box.dataset.href}#post-${p.id}`;
+        if (p.date) { const time = el('time', 'up-date', fmt(p.date)); time.setAttribute('datetime', p.date); a.append(time); }
+        a.append(el('span', 'up-name', p.title || Array.from((p.text || '').split('\n')[0]).slice(0, 80).join('')));
+        if (p.text && p.title) a.append(el('span', 'up-text', Array.from(p.text).slice(0, 220).join('')));
+        li.append(a);
+        return li;
+      }));
+      box.hidden = false;
+    }).catch((e) => console.warn('updates panel:', e));
+  }
+</script>

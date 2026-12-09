@@ -18,7 +18,7 @@ import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
 import { getBand, getGallery, getReleases, getShows, getVideos, socialNames, socialOrder } from '../lib/data';
 import Carousel from '../components/Carousel.astro';
-import BlogPop from '../components/BlogPop.astro';
+import UpdatesPanel from '../components/UpdatesPanel.astro';
 import SupportBox from '../components/SupportBox.astro';
 import { formatDate } from '../lib/format';
 import { videoNode } from '../lib/schema';
@@ -129,13 +129,15 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   </section>
 
 
+  <!-- Latest updates: the 3 newest blog posts (replaces the corner pop-up) -->
+  <UpdatesPanel lang={lang} />
+
   <!-- Support & messages: one place for the band's latest message, supporting the band, and the community -->
   <div id="support" class="support-group">
     <span id="wall" class="anchor" aria-hidden="true"></span>
     <span id="community" class="anchor" aria-hidden="true"></span>
     <SupportBox lang={lang} wrap />
     <Community lang={lang} />
-    <BlogPop lang={lang} />
   </div>
 
   <!-- Songs and videos last: the media sits at the end of the page -->

@@ -434,7 +434,14 @@
     "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.",
     "empty": "Jeszcze brak aktualności. Pierwszy wpis już wkrótce.",
     "share": "Udostępnij",
-    "copied": "Skopiowano link"
+    "copied": "Skopiowano link",
+    "latest": "Najnowsze wieści",
+    "all": "Wszystkie wpisy",
+    "newer": "Nowsze",
+    "older": "Starsze",
+    "page": "{n} z {m}",
+    "more": "Czytaj dalej",
+    "pages": "Strony bloga"
   },
   "story": {
     "title": "Dwóch gości. Jedna misja.",

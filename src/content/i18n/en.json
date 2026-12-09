@@ -434,7 +434,14 @@
     "lead": "The rise of an independent band from Romania: two guys, no label, no budget, every single day. You hear it here first.",
     "empty": "No news yet. The first post is coming soon.",
     "share": "Share",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "latest": "Latest updates",
+    "all": "All posts",
+    "newer": "Newer",
+    "older": "Older",
+    "page": "{n} of {m}",
+    "more": "Read more",
+    "pages": "Blog pages"
   },
   "story": {
     "title": "Two guys. One mission.",

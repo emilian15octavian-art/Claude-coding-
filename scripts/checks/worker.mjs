@@ -2264,5 +2264,53 @@ await t('VID timeline v1 validator (docs/plans/timeline-schema.md)', async () =>
   ok([401, 403].includes((await save({ doc: doc() }, {})).status), 'The edit endpoint works without the admin key');
 });
 
+await t('SITE humaniser gate + Curator (DIP 9 Dec: human text, no AI dashes, tidy site)', async () => {
+  const { humanise, slopFindings } = await import(path.join(root, 'worker/humaniser.js'));
+  ok(humanise('Killer Maze — out now') === 'Killer Maze, out now', 'Humaniser: an em dash pause is not turned into a comma');
+  ok(humanise('Done. — 3 days left') === 'Done. 3 days left', 'Humaniser: a dash after a full stop is not dropped');
+  ok(humanise('Mr. D.I.P. - guitar') === 'Mr. D.I.P., guitar', 'Humaniser treats an abbreviation as the end of a sentence');
+  ok(humanise('Setlist:\n— Rust\n— Debts\nword —\nNext') === 'Setlist:\n— Rust\n— Debts\nword —\nNext', 'Humaniser joined lines or broke a dash list');
+  ok(humanise('Dec 10 - Dec 12, 9am - 5pm') === 'Dec 10 - Dec 12, 9am - 5pm', 'Humaniser broke a date or time range');
+  ok(humanise('Новая песня — Привет') === 'Новая песня, Привет' && humanise('أغنية جديدة — مرحبا') === 'أغنية جديدة، مرحبا', 'Humaniser: wrong comma in Cyrillic or Arabic text');
+  ok(humanise('We played - then we slept') === 'We played, then we slept', 'Humaniser: a spaced hyphen pause stays');
+  ok(humanise('Nu-metal, 10–12 songs, https://a.com/x-y #nu-metal') === 'Nu-metal, 10–12 songs, https://a.com/x-y #nu-metal', 'Humaniser changed a hyphenated word, a number range, a link or a hashtag');
+  ok(humanise('zero​width﻿') === 'zerowidth', 'Humaniser: hidden watermark characters are not removed');
+  ok(humanise('می‌خواهم') === 'می‌خواهم', 'Humaniser removed the Persian ZWNJ (a real letter joiner)');
+  ok(humanise('Wow! — what a night') === 'Wow! what a night', 'Humaniser: a dash after "!" is not dropped');
+  const slop = slopFindings('We are thrilled to announce a game-changer, it\'s not just music, it\'s a journey');
+  ok(slop.length >= 3, `Humaniser: stock AI phrases are not found (${slop.join(', ')})`);
+  ok(!slopFindings('Day job until 5. Mic at 7. 10–12 songs.').length, 'Humaniser flags clean band text');
+  // the viral exam's safe fix humanises hive text, never a post the band approved
+  const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
+  const hive = { text: 'Why we never stop — even at 3am\nChristian groove metal from Romania.\nSend this to a friend.\nWhat keeps you going?\n#a #b #c', media: { drive: 'abcdefghij12', type: 'video' } };
+  examAndFix(hive);
+  ok(!/—/.test(hive.text) && /humanised/.test(hive.examFixed || ''), 'Viral exam does not humanise hive-written captions');
+  const band = { approved: true, text: 'Our words — exactly as written' };
+  examAndFix(band);
+  ok(band.text === 'Our words — exactly as written', 'Viral exam changed a caption the band approved');
+  // Curator: reads posts and pages, reports on the desk, never changes a post
+  const { curatePosts, curatePage } = await import(path.join(root, 'worker/curator.js'));
+  const now = Date.parse('2026-12-20T00:00:00Z');
+  const f = curatePosts([{ id: 'a', title: 'Live', text: 'We are thrilled to announce — the show', date: '2026-12-01T00:00:00Z' }, { id: 'b', title: 'live', text: 'again', date: '2026-11-01T00:00:00Z' }], now);
+  ok(f.some((x) => /two blog posts/.test(x)), 'Curator misses duplicate blog titles');
+  ok(f.some((x) => /dashes|thrilled/.test(x)), 'Curator misses AI-looking blog text');
+  ok(f.some((x) => /no blog post for 19 days/.test(x)), 'Curator misses a quiet blog');
+  ok(curatePosts([], now).some((x) => /no posts/.test(x)), 'Curator misses an empty blog');
+  ok(curatePage('Home', '<section></section>'.repeat(15) + '<p>fine</p><aside data-blogpop></aside><div data-xpop></div>').length === 2, 'Curator misses a crowded page with pop-ups');
+  const e = env();
+  await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Tour', text: 'Big news — tour dates' }), admin);
+  const before = JSON.stringify((await (await W(e, '/api/wall/news')).json()).posts.map((p) => [p.title, p.text]));
+  const { curator } = await import(path.join(root, 'worker/curator.js'));
+  const res = await curator(e, 'https://x');
+  const after = JSON.stringify((await (await W(e, '/api/wall/news')).json()).posts.map((p) => [p.title, p.text]));
+  ok(res.ok && before === after, 'Curator changed a blog post (it must only report)');
+  const desk = (await e.WALL.get('claude-desk', 'json')) ?? [];
+  ok(desk.some((j) => j.by === 'curator' && /dashes/.test(j.text)), 'Curator does not put its tidy-up card on the Claude desk');
+  ok(((await e.WALL.get('curator', 'json'))?.findings ?? []).length > 0, 'Curator does not store its report for the admin');
+  const { TEAM } = await import(path.join(root, 'worker/bots.js'));
+  const row = TEAM.find(([n]) => n === 'curator');
+  ok(row && row[1] >= 8 && row[3] === false, 'Curator is not in the hive TEAM with a cooldown of 8 h or more');
+});
+
 r.note(`${passed} feature groups simulated; ${outside.length} simulated outside requests.`);
 r.finish();

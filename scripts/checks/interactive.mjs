@@ -98,6 +98,46 @@ if (hasGallery) {
   expect(res.status() === 404 && (await page.getAttribute('html', 'lang')) === 'ro', 'A missing Romanian URL does not show the Romanian 404 page');
   await page.close();
 }
+// Latest updates panel (home, max 3 cards) and the blog paged by 3 with a deep link (DIP, 9 Dec 2026), phone + desktop
+{
+  const posts = Array.from({ length: 7 }, (_, i) => ({ id: `p${i}`, title: `Post ${i}`, text: i === 0 ? 'Long words '.repeat(80) : `Line for post ${i}`, date: new Date(Date.UTC(2026, 11, 9 - i)).toISOString() }));
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const ctx = await browser.newContext({ viewport, reducedMotion: viewport.width > 1000 ? 'reduce' : 'no-preference' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route('**/api/wall/news', (route) => route.fulfill({ json: { posts } }));
+    await page.route(/\/api\/wall(\?|$)/, (route) => route.fulfill({ json: { posts: [] } }));
+    const w = viewport.width;
+    await page.goto(base + '/en/');
+    await page.locator('[data-updates]:not([hidden])').waitFor({ timeout: 8000 }).catch(() => {});
+    const cards = await page.locator('[data-updates] .up-card').count();
+    expect(cards === 3, `Home ${w}px: the Updates panel shows ${cards} cards (want exactly 3 of 7 posts)`, 'See src/components/UpdatesPanel.astro.');
+    expect((await page.locator('[data-updates] .up-card').first().getAttribute('href'))?.endsWith('/en/news/#post-p0'), `Home ${w}px: the first update does not link to its blog post`);
+    expect(!(await page.locator('[data-blogpop]').count()), `Home ${w}px: the old corner pop-up is still there`);
+    await page.goto(base + '/en/news/');
+    await page.locator('.news-stage .story').first().waitFor({ timeout: 8000 }).catch(() => {});
+    expect((await page.locator('.news-stage .story').count()) === 3, `Blog ${w}px: not 3 posts on the first page`);
+    expect(/1 of 3/.test(await page.locator('[data-news-count]').textContent() ?? ''), `Blog ${w}px: the page counter is wrong`);
+    expect(await page.locator('[data-newer]').isDisabled(), `Blog ${w}px: "Newer" works on the first page`);
+    expect((await page.locator('.story-more').count()) === 1, `Blog ${w}px: the long post has no "Read more"`);
+    await page.click('.story-more');
+    expect(!(await page.locator('.story-text.folded').count()), `Blog ${w}px: "Read more" does not unfold the text`);
+    await page.click('[data-older]');
+    await page.waitForFunction(() => /2 of 3/.test(document.querySelector('[data-news-count]')?.textContent ?? ''), null, { timeout: 3000 }).catch(() => {});
+    expect((await page.locator('#post-p3').count()) === 1 && !(await page.locator('#post-p0').count()), `Blog ${w}px: "Older" does not show posts 4 to 6`);
+    await page.click('[data-older]');
+    await page.waitForFunction(() => /3 of 3/.test(document.querySelector('[data-news-count]')?.textContent ?? ''), null, { timeout: 3000 }).catch(() => {});
+    expect((await page.locator('.news-stage .story').count()) === 1 && await page.locator('[data-older]').isDisabled(), `Blog ${w}px: the last page is wrong`);
+    const pw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(pw <= 1, `Blog ${w}px: the page scrolls sideways by ${pw}px`);
+    await page.goto(base + '/en/news/#post-p5');
+    await page.locator('#post-p5').waitFor({ timeout: 8000 }).catch(() => {});
+    expect((await page.locator('#post-p5').count()) === 1 && /2 of 3/.test(await page.locator('[data-news-count]').textContent() ?? ''), `Blog ${w}px: a #post link does not open the page holding that post`);
+    expect(!errors.length, `Updates/blog ${w}px: page errors: ${errors.join('; ')}`);
+    await ctx.close();
+  }
+}
 await browser.close();
 server.close();
 r.finish();

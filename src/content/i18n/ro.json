@@ -434,7 +434,14 @@
     "lead": "Ascensiunea unei trupe independente din România: doi băieți, fără casă de discuri, fără buget, în fiecare zi. Afli totul aici, primul.",
     "empty": "Încă nu sunt noutăți. Prima postare vine curând.",
     "share": "Distribuie",
-    "copied": "Link copiat"
+    "copied": "Link copiat",
+    "latest": "Ultimele noutăți",
+    "all": "Toate postările",
+    "newer": "Mai noi",
+    "older": "Mai vechi",
+    "page": "{n} din {m}",
+    "more": "Citește tot",
+    "pages": "Paginile blogului"
   },
   "story": {
     "title": "Doi băieți. O misiune.",

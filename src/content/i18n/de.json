@@ -434,7 +434,14 @@
     "lead": "Der Aufstieg einer unabhängigen Band aus Rumänien: zwei Typen, kein Label, kein Budget, jeden Tag. Du hörst es hier zuerst.",
     "empty": "Noch keine News. Der erste Beitrag kommt bald.",
     "share": "Teilen",
-    "copied": "Link kopiert"
+    "copied": "Link kopiert",
+    "latest": "Neueste Updates",
+    "all": "Alle Beiträge",
+    "newer": "Neuer",
+    "older": "Älter",
+    "page": "{n} von {m}",
+    "more": "Weiterlesen",
+    "pages": "Blogseiten"
   },
   "story": {
     "title": "Zwei Typen. Eine Mission.",

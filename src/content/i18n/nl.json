@@ -434,7 +434,14 @@
     "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee gasten, geen label, geen budget, elke dag. Je hoort het hier als eerste.",
     "empty": "Nog geen nieuws. De eerste post komt binnenkort.",
     "share": "Delen",
-    "copied": "Link gekopieerd"
+    "copied": "Link gekopieerd",
+    "latest": "Laatste nieuws",
+    "all": "Alle berichten",
+    "newer": "Nieuwer",
+    "older": "Ouder",
+    "page": "{n} van {m}",
+    "more": "Lees meer",
+    "pages": "Blogpagina's"
   },
   "story": {
     "title": "Twee gasten. Eén missie.",
