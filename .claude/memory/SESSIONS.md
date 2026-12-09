@@ -15,6 +15,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
+- 2026-12-09 daily IG review (25 posts, 30 Nov-9 Dec): best = educational/confession reels with a real riff ("Healthy screaming is a technique" 176 views, "Every independent musician knows this loop" 136, "We made every one of these mistakes" 148, "Romanian groove metal riff" 149). Text-card 'why' posts from the :38 source stall at 24-48 views with 0 s watch time. 0 shares on every post. 3 untracked reels posted 9 Dec 00:02-00:04 UTC with the old bio caption and no 10 Dec site line (12-20 views); source unknown.
 - 2026-12-09: PostZen media links dead (needs re-sign-in); old container wiped reels, songs, reelgen.py, viralcheck.py. Installed video skills (hyperframes, remotion, video-use, ffmpeg-skill), list in .claude/memory/VIDEO_STACK.md. 3 IG slot tasks disabled; posting moves to the site hive.
 
 ### session_017gMmfHFoqBxzBCL48n66MV (Autonomous self-improvement and token economy)
