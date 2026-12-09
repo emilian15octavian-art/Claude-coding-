@@ -2267,12 +2267,16 @@ await t('VID timeline v1 validator (docs/plans/timeline-schema.md)', async () =>
 await t('SITE humaniser gate + Curator (DIP 9 Dec: human text, no AI dashes, tidy site)', async () => {
   const { humanise, slopFindings } = await import(path.join(root, 'worker/humaniser.js'));
   ok(humanise('Killer Maze — out now') === 'Killer Maze, out now', 'Humaniser: an em dash pause is not turned into a comma');
-  ok(humanise('Big news—The site is live') === 'Big news. The site is live', 'Humaniser: a dash before a new sentence is not a full stop');
+  ok(humanise('Done. — 3 days left') === 'Done. 3 days left', 'Humaniser: a dash after a full stop is not dropped');
+  ok(humanise('Mr. D.I.P. - guitar') === 'Mr. D.I.P., guitar', 'Humaniser treats an abbreviation as the end of a sentence');
+  ok(humanise('Setlist:\n— Rust\n— Debts\nword —\nNext') === 'Setlist:\n— Rust\n— Debts\nword —\nNext', 'Humaniser joined lines or broke a dash list');
+  ok(humanise('Dec 10 - Dec 12, 9am - 5pm') === 'Dec 10 - Dec 12, 9am - 5pm', 'Humaniser broke a date or time range');
+  ok(humanise('Новая песня — Привет') === 'Новая песня, Привет' && humanise('أغنية جديدة — مرحبا') === 'أغنية جديدة، مرحبا', 'Humaniser: wrong comma in Cyrillic or Arabic text');
   ok(humanise('We played - then we slept') === 'We played, then we slept', 'Humaniser: a spaced hyphen pause stays');
   ok(humanise('Nu-metal, 10–12 songs, https://a.com/x-y #nu-metal') === 'Nu-metal, 10–12 songs, https://a.com/x-y #nu-metal', 'Humaniser changed a hyphenated word, a number range, a link or a hashtag');
   ok(humanise('zero​width﻿') === 'zerowidth', 'Humaniser: hidden watermark characters are not removed');
   ok(humanise('می‌خواهم') === 'می‌خواهم', 'Humaniser removed the Persian ZWNJ (a real letter joiner)');
-  ok(humanise('Wow! — what a night') === 'Wow! What a night', 'Humaniser: a dash after "!" leaves a lowercase sentence start');
+  ok(humanise('Wow! — what a night') === 'Wow! what a night', 'Humaniser: a dash after "!" is not dropped');
   const slop = slopFindings('We are thrilled to announce a game-changer, it\'s not just music, it\'s a journey');
   ok(slop.length >= 3, `Humaniser: stock AI phrases are not found (${slop.join(', ')})`);
   ok(!slopFindings('Day job until 5. Mic at 7. 10–12 songs.').length, 'Humaniser flags clean band text');

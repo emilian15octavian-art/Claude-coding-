@@ -58,8 +58,8 @@ const href = path('news', lang);
         a.className = 'up-card';
         a.href = `${box.dataset.href}#post-${p.id}`;
         if (p.date) { const time = el('time', 'up-date', fmt(p.date)); time.setAttribute('datetime', p.date); a.append(time); }
-        a.append(el('span', 'up-name', p.title || (p.text || '').split('\n')[0].slice(0, 80)));
-        if (p.text && p.title) a.append(el('span', 'up-text', p.text.slice(0, 220)));
+        a.append(el('span', 'up-name', p.title || Array.from((p.text || '').split('\n')[0]).slice(0, 80).join('')));
+        if (p.text && p.title) a.append(el('span', 'up-text', Array.from(p.text).slice(0, 220).join('')));
         li.append(a);
         return li;
       }));

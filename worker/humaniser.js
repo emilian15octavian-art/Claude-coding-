@@ -1,27 +1,34 @@
 // ✍️ Humaniser gate (DIP, 9 Dec 2026): text the hive writes must read like a person wrote it. "All text is human
 // behaviour print, not plain AI text, also eliminating any text that contains characters AI uses (ex. "-")".
-// humanise() fixes what is safe to fix without changing the meaning:
-//   - a dash used as a pause (em dash, en dash, or a hyphen with spaces on both sides) becomes a comma, or a full
-//     stop when the next words start a new sentence; hyphens inside words (nu-metal, 10-12) stay, they are spelling;
+// humanise() fixes only what is safe to fix without changing the meaning:
+//   - a dash used as a pause between two words on the same line (an em dash, or an en dash or hyphen with a space on
+//     both sides) becomes a comma (Arabic comma in Arabic text). After a full stop, "!", "?", "…" or ":" it is
+//     simply dropped.
+//   - kept as written: hyphens inside words (nu-metal), unspaced en dashes (10–12), ranges with numbers on both
+//     sides (9am - 5pm, Dec 10 - Dec 12), dashes that start or end a line (lists, signatures), links and hashtags.
 //   - invisible watermark characters (zero-width space, word joiner, BOM, soft hyphen, tag characters) are removed.
 //     Joiners that languages need (ZWNJ in Persian, ZWJ in emoji, RTL marks) are kept.
 // slopFindings() lists stock AI phrases (from the ig-human lexicon, .claude/skills/ig-human/slop.json) so a person
 // can rewrite them; it never rewrites them itself, because the swap would change the band's voice.
 
 const INVISIBLE = /[​⁠﻿­᠎]|\uDB40[\uDC00-\uDC7F]/g;
-// a pause dash: em/en dash with or without spaces, or a spaced hyphen, between two words
-const PAUSE = /(\S)\s*[—–]\s*(?=\S)|(\S) - (?=\S)/g;
+// a pause dash between two words on one line: em dash (spaces optional), or a spaced en dash or hyphen
+const PAUSE = /([^\s—–-])(?:[ \t]*—[ \t]*|[ \t]+[–-][ \t]+)(?=[^\s—–-])/gu;
+const MONTH = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun|ian|iun|iul|noi)/i;
 
 export const humanise = (text) => {
-  let s = String(text ?? '').replace(INVISIBLE, '');
-  // keep URLs and hashtags as they are: humanise only the prose between them
-  return s.split(/(https?:\/\/\S+|#[\p{L}\p{N}_]+)/u).map((part, i) => (i % 2 ? part : part.replace(PAUSE, (m, a, b, off, str) => {
-    const before = a ?? b;
-    const rest = str.slice(off + m.length);
-    if (/[.!?…:]/.test(before)) return `${before} \u0000`; // already ends a sentence: the dash was decoration (next letter capitalised below)
-    if (/^\d/.test(rest) && /\d/.test(before)) return m; // 10 – 12: a range, keep it
-    return /^[A-Z]/.test(rest) && !/^(I|I'm|I've|I'll|DIP|RUSH|BD)\b/.test(rest) ? `${before}. ` : `${before}, `;
-  }))).join('').replace(/\u0000(\p{Ll})?/gu, (m, c) => (c ? c.toUpperCase() : ''));
+  const s = String(text ?? '').replace(INVISIBLE, '');
+  // keep links and hashtags as they are: humanise only the prose between them
+  return s.split(/(https?:\/\/\S+|www\.\S+|#[\p{L}\p{N}_]+)/u).map((part, i) => (i % 2 ? part : part.replace(PAUSE, (m, before, off, str) => {
+    const lineStart = str.lastIndexOf('\n', off) + 1;
+    const wordBefore = str.slice(lineStart, off + 1).split(/\s/).pop();
+    const wordAfter = str.slice(off + m.length).split(/\s/)[0];
+    if (/\d/.test(wordBefore) && (/^\d/.test(wordAfter) || MONTH.test(wordAfter))) return m; // a range: 9am - 5pm, Dec 10 - Dec 12
+    // the sentence already ended (but not after an abbreviation such as Mr. or D.I.P.): the dash was decoration
+    if (/[!?…:]/.test(before) || (before === '.' && !/^(?:\p{Lu}\.)+$|^(?:mr|mrs|ms|dr|st|vs)\.$/iu.test(wordBefore))) return `${before} `;
+    if (/\p{Script=Arabic}/u.test(before)) return `${before}، `;
+    return `${before}, `;
+  }))).join('');
 };
 
 // what still looks machine-made after humanise(): returns short labels, empty when the text is clean

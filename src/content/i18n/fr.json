@@ -440,7 +440,8 @@
     "newer": "Plus récents",
     "older": "Plus anciens",
     "page": "{n} sur {m}",
-    "more": "Lire la suite"
+    "more": "Lire la suite",
+    "pages": "Pages du blog"
   },
   "story": {
     "title": "Deux gars. Une mission.",

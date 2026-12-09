@@ -18,7 +18,7 @@ const msgs = {
   empty: t(lang, 'news.empty'), share: t(lang, 'news.share'), copied: t(lang, 'news.copied'),
   play: t(lang, 'wall.play'), openOn: t(lang, 'wall.openOn'), video: t(lang, 'wall.video'), loadNote: t(lang, 'ui.loadExternal'),
   comment: t(lang, 'wall.write'), loading: t(lang, 'wall.loading'),
-  newer: t(lang, 'news.newer'), older: t(lang, 'news.older'), page: t(lang, 'news.page'), more: t(lang, 'news.more'),
+  newer: t(lang, 'news.newer'), older: t(lang, 'news.older'), page: t(lang, 'news.page'), more: t(lang, 'news.more'), pages: t(lang, 'news.pages'),
 };
 ---
 <Base lang={lang} pageKey="news" pageType="CollectionPage">
@@ -48,7 +48,7 @@ const msgs = {
     const PER = 3;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const story = (p: Post) => {
-      const art = el('article', { class: 'story', id: `post-${p.id}` });
+      const art = el('article', { class: 'story', id: `post-${p.id}`, tabindex: '-1' });
       art.append(el('time', { class: 'story-date', datetime: p.date }, fmt(p.date)));
       if (p.title) art.append(el('h2', { class: 'story-title', tabindex: '-1' }, p.title));
       if (p.image) art.append(el('img', { class: 'story-img', src: p.image, alt: p.title || '', loading: 'lazy', decoding: 'async', width: '1280', height: '960' }));
@@ -59,7 +59,7 @@ const msgs = {
         art.append(txt);
         if (p.text.length > 420 || p.text.split('\n').length > 7) {
           txt.classList.add('folded');
-          const more = el('button', { type: 'button', class: 'story-more', 'aria-expanded': 'false' }, m.more);
+          const more = el('button', { type: 'button', class: 'story-more' }, m.more);
           more.addEventListener('click', () => { txt.classList.remove('folded'); more.remove(); });
           art.append(more);
         }
@@ -81,11 +81,11 @@ const msgs = {
       const posts = d.posts ?? [];
       if (!posts.length) return status(m.empty);
       const pages = Math.ceil(posts.length / PER);
-      const stage = el('div', { class: 'news-stage', 'aria-live': 'polite' });
-      const nav = el('nav', { class: 'news-pager', 'aria-label': m.older });
+      const stage = el('div', { class: 'news-stage' });
+      const nav = el('nav', { class: 'news-pager', 'aria-label': m.pages });
       const newer = el('button', { type: 'button', class: 'btn btn-small', 'data-newer': '' }, `← ${m.newer}`);
       const older = el('button', { type: 'button', class: 'btn btn-small', 'data-older': '' }, `${m.older} →`);
-      const count = el('span', { class: 'news-count muted', 'data-news-count': '' });
+      const count = el('span', { class: 'news-count muted', 'data-news-count': '', 'aria-live': 'polite' });
       nav.append(newer, count, older);
       let at = 0;
       const draw = (i: number, focus: boolean) => {
@@ -96,10 +96,13 @@ const msgs = {
         nav.hidden = pages < 2;
         if (focus) { stage.querySelector<HTMLElement>('.story-title, .story')?.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }
       };
+      let busy = false;
       const go = (i: number) => {
         if (reduce) return draw(i, true);
+        if (busy) return;
+        busy = true;
         stage.classList.add('fading');
-        setTimeout(() => { draw(i, true); stage.classList.remove('fading'); }, 220);
+        setTimeout(() => { draw(i, true); stage.classList.remove('fading'); busy = false; }, 220);
       };
       newer.addEventListener('click', () => go(at - 1));
       older.addEventListener('click', () => go(at + 1));
@@ -122,7 +125,7 @@ const msgs = {
   .news :global(.story-actions) { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
   .news :global(.news-stage) { display: grid; gap: var(--space-l); transition: opacity 0.22s ease; }
   .news :global(.news-stage.fading) { opacity: 0; }
-  .news :global(.story-title:focus) { outline: none; }
+  .news :global(.story-title:focus), .news :global(.story:focus) { outline: none; }
   .news :global(.story-text.folded) { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
   .news :global(.story-more) { justify-self: start; min-block-size: 44px; padding-inline: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
   .news :global(.news-pager) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); }
