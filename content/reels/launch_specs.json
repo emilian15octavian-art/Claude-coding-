@@ -1,0 +1,110 @@
+[
+ {
+  "id": "L1-killer-maze",
+  "song": "/home/user/bd316-media/songs/killer-maze.m4a",
+  "start": 0,
+  "dur": 15,
+  "photos": [
+   "/home/user/bd316-media/photos/bd316-04.c9kYOxw-_1LRm2Q.webp",
+   "/home/user/bd316-media/photos/bd316-09.DyXwexh4_1Pix9E.webp",
+   "/home/user/bd316-media/photos/bd316-13.3TuBSryk_1kCwjD.webp"
+  ],
+  "beats": [
+   {
+    "t": 0,
+    "text": "Nobody listens to the warning until it's too late"
+   },
+   {
+    "t": 5,
+    "text": "So we wrote a song about a world walking into its own trap"
+   },
+   {
+    "t": 10,
+    "text": "Killer Maze. Turn it up."
+   }
+  ],
+  "kicker": "Site opens 10 December",
+  "out": "out/L1-killer-maze.mp4"
+ },
+ {
+  "id": "L2-gray-gatz-be",
+  "song": "/home/user/bd316-media/songs/gray-gatz-be.m4a",
+  "start": 0,
+  "dur": 15,
+  "photos": [
+   "/home/user/bd316-media/photos/bd316-06.Dw_31mgL_1u6URC.webp",
+   "/home/user/bd316-media/photos/bd316-12.yU1OqG-h_Z1YYPBf.webp",
+   "/home/user/bd316-media/photos/bd316-22.CR_yDXk__1sPWXo.webp"
+  ],
+  "beats": [
+   {
+    "t": 0,
+    "text": "How do you carry the past without getting stuck in it?"
+   },
+   {
+    "t": 5,
+    "text": "You turn the pain into movement"
+   },
+   {
+    "t": 10,
+    "text": "Gray Gatz Be"
+   }
+  ],
+  "kicker": "Site opens 10 December",
+  "out": "out/L2-gray-gatz-be.mp4"
+ },
+ {
+  "id": "L3-cornucopium",
+  "song": "/home/user/bd316-media/songs/cornucopium.m4a",
+  "start": 0,
+  "dur": 15,
+  "photos": [
+   "/home/user/bd316-media/photos/bd316-10.D1JgjR2V_GicUF.webp",
+   "/home/user/bd316-media/photos/bd316-14.DdO4Mi70_1gsJxU.webp",
+   "/home/user/bd316-media/photos/bd316-23.BATw-YKk_1b6Ykl.webp"
+  ],
+  "beats": [
+   {
+    "t": 0,
+    "text": "Silence never changed anything. This riff will."
+   },
+   {
+    "t": 5,
+    "text": "We stopped apologising for what we think"
+   },
+   {
+    "t": 10,
+    "text": "cornucopium"
+   }
+  ],
+  "kicker": "Site opens 10 December",
+  "out": "out/L3-cornucopium.mp4"
+ },
+ {
+  "id": "L4-insurrexion",
+  "song": "/home/user/bd316-media/songs/insurrexion-mania.m4a",
+  "start": 0,
+  "dur": 15,
+  "photos": [
+   "/home/user/bd316-media/photos/bd316-18.BWtlsbmQ_1J9M4S.webp",
+   "/home/user/bd316-media/photos/bd316-24.Bq1PEVhP_Luiok.webp",
+   "/home/user/bd316-media/photos/bd316-09.DyXwexh4_1Pix9E.webp"
+  ],
+  "beats": [
+   {
+    "t": 0,
+    "text": "Why breaking a cycle starts with your ancestors' lessons"
+   },
+   {
+    "t": 5,
+    "text": "The loop you keep repeating is not your fate"
+   },
+   {
+    "t": 10,
+    "text": "InsurREXion (MANIA)"
+   }
+  ],
+  "kicker": "Site opens 10 December",
+  "out": "out/L4-insurrexion.mp4"
+ }
+]
