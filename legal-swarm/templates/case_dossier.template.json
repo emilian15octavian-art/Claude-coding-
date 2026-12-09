@@ -1,0 +1,81 @@
+{
+  "case_id": "",
+  "created_utc": "",
+  "status": "intake",
+  "consumer": {
+    "country_of_residence": "",
+    "name": "PRIVATE - fill locally only",
+    "email_used_for_purchase": "",
+    "language_for_notices": ""
+  },
+  "merchant": {
+    "trading_name": "",
+    "url": "",
+    "legal_entity_name": "",
+    "registered_address": "",
+    "country_of_establishment": "",
+    "company_registration_no": "",
+    "vat_id": "",
+    "vat_id_vies_checked_utc": "",
+    "contact_emails": { "support": "", "legal_or_compliance": "", "dpo": "" },
+    "whois": { "registrar": "", "registrar_abuse_email": "", "created": "", "checked_utc": "" },
+    "national_adr_body": "",
+    "sources": []
+  },
+  "transactions": [
+    {
+      "date_utc": "",
+      "amount": 0,
+      "currency": "EUR",
+      "descriptor_on_statement": "",
+      "payment_method": "card | sepa_direct_debit | paypal | ebay_managed_payments | bank_transfer | other",
+      "card_network": "visa | mastercard | amex | n/a",
+      "processor": "stripe | paypal | adyen | ebay | unknown",
+      "processor_reference": "",
+      "recurring": false,
+      "consented_to_recurring": "unknown",
+      "evidence_ids": []
+    }
+  ],
+  "product": {
+    "as_advertised": "e.g. one-time course",
+    "as_charged": "e.g. monthly subscription",
+    "digital_content": true,
+    "delivery_started_utc": "",
+    "art16m_express_consent_and_acknowledgement_captured": "unknown"
+  },
+  "ebay": {
+    "involved": false,
+    "item_id": "",
+    "order_id": "",
+    "paid_through_ebay_checkout": "unknown",
+    "redirected_off_platform": false
+  },
+  "checkout_flow": {
+    "order_button_label": "",
+    "art8_2_compliant_button": "unknown",
+    "recurring_terms_shown_before_payment": "unknown",
+    "pre_ticked_boxes": "unknown",
+    "tos_version_url": "",
+    "tos_archived_copy_evidence_id": null,
+    "confirmation_email_on_durable_medium": "unknown"
+  },
+  "dark_patterns_found": [],
+  "timeline": [],
+  "deadlines": {
+    "withdrawal_period_end": "",
+    "sepa_unconditional_refund_end": "",
+    "unauthorised_tx_notice_end": "",
+    "card_chargeback_window_est_end": ""
+  },
+  "claims": [],
+  "remedy_demanded": { "refund_amount": 0, "currency": "EUR", "cancel_recurring": true, "deadline_days": 14 },
+  "routes": {
+    "merchant_notice": "pending",
+    "processor_report": "pending",
+    "bank_dispute": "pending",
+    "ebay_case": "n/a",
+    "adr_or_ecc": "pending"
+  },
+  "open_questions": []
+}

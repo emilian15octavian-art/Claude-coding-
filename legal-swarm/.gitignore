@@ -1,0 +1,7 @@
+# Case data is personal: never commit it.
+cases/
+evidence.db
+evidence.db-*
+*.eml
+.venv/
+vendor/
