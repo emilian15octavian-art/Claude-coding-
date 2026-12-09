@@ -1,0 +1,133 @@
+[
+ {
+  "id": "W1-dayjob",
+  "video": "/home/user/bd316-media/videos/killer-maze.mp4",
+  "start": 26.0,
+  "dur": 13,
+  "grade": "teal",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.4,
+    "text": "When your day job ends at 5pm",
+    "size": 82,
+    "y": 0.3
+   },
+   {
+    "t": 1.4,
+    "until": 4.4,
+    "text": "and your real job starts at 7",
+    "size": 82,
+    "y": 0.44
+   },
+   {
+    "t": 4.4,
+    "until": 7.6,
+    "text": "REAL JOB.",
+    "size": 96,
+    "y": 0.34
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Who else lives two lives?",
+    "size": 82,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  LIVE 10 DEC",
+    "size": 62,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/W1-dayjob.mp4"
+ },
+ {
+  "id": "W2-psalm150",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 223.5,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 3.8,
+    "text": "Ever been asked if metal is satanic?",
+    "size": 82,
+    "y": 0.3
+   },
+   {
+    "t": 3.8,
+    "until": 8.0,
+    "text": "Psalm 150:5",
+    "size": 96,
+    "y": 0.3
+   },
+   {
+    "t": 4.6,
+    "until": 8.0,
+    "text": "Praise Him with loud, clashing cymbals.",
+    "size": 82,
+    "y": 0.4
+   },
+   {
+    "t": 8.0,
+    "until": 10.4,
+    "text": "We took it literally.",
+    "size": 96,
+    "y": 0.34
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  LIVE 10 DEC",
+    "size": 62,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/W2-psalm150.mp4"
+ },
+ {
+  "id": "W3-guess",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 213.0,
+  "dur": 13,
+  "grade": "red",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 5.0,
+    "text": "You have 5 seconds: guess where they're from",
+    "size": 82,
+    "y": 0.3
+   },
+   {
+    "t": 5.0,
+    "until": 8.0,
+    "text": "ROMANIA.",
+    "size": 96,
+    "y": 0.36
+   },
+   {
+    "t": 8.0,
+    "until": 10.4,
+    "text": "Did you get it right?",
+    "size": 96,
+    "y": 0.34
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  LIVE 10 DEC",
+    "size": 62,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/W3-guess.mp4"
+ }
+]

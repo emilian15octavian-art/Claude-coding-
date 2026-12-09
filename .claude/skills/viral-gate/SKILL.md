@@ -23,7 +23,7 @@ Nothing goes to the hive studio unless `viralgate.py` prints `"pass": true` for 
 4. **Gate**: `python3 -I content/tools/viralgate.py cand.json --history content/history/ig_hist.json --thumbs content/history/thumbs`.
    Fix every `fails` item; fix `fixes` items when cheap. Re-render, re-run.
 5. **Optional second opinion (paid)**: Higgsfield `virality_predictor` on the final file. Quote the credit cost to Dip first.
-6. Show Dip the reels + captions. On approval, queue through the hive studio route (see `.claude/memory/OWNER.md`).
+6. **Autopilot (Dip's standing order, 9 Dec):** when the gate passes, upload to Dip's Drive and hand to the hive studio straight away; send Dip the files and times at the same moment (he can veto before the slot). Never queue a FAIL.
 7. **After 48 h**: re-pull insights, add a line per reel to `.claude/memory/SESSIONS.md` (views, avg watch, shares, saves) so the gate's priors improve.
 
 ## Scoring (100; pass ≥75 and zero fails)
