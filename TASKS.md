@@ -53,6 +53,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **GROW-2** 🌱 domLab (Mr. D.O.M.) quality 50% for 16 shifts (missed founders/Ko-fi answers): fix answers + test — verify: `npm run check:dom && npm run check:worker`
 - [ ] **GROW-3** 🌱 doctor "Site check: problems" for 10 shifts and supportDesk for 16 shifts: find the real failing item, fix, test — verify: `npm run check:worker`
 - [ ] **GROW-4** ⚡ Optimiser: /en/gallery/ HTML 127 KB live (budget 120; branch had 89 KB in 837a014) — check regression — verify: `npm run check:html`
+- [ ] **GROW-5** 🌱 Promoter still posts Instagram text cards (24–67 views, 0 s watch, per the social session's 9 Dec review) and reels went out 9 Dec 00:02–00:04 UTC with the old bio caption, no 10 Dec site line: drop the text-card slot kind, refresh the caption template, test — `worker/bots.js` — verify: `npm run check:worker`
 
 ## P1 — admin hive
 - [x] **TR10** Band's list of 10 trending AI repos (Notion, 2 Dec): security-audit each, install the useful ones (skills/CLIs), record the rest — files: `SECURITY_AUDIT.md`, `.claude/skills/` — verify: `npm run check:security && node .claude/hooks/test-hooks.mjs`
