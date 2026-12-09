@@ -62,6 +62,9 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **GAME** 🎮 Games keep growing: season/holiday engine, new levels bot, full screen everywhere, phone controls — plan §2 — verify: `npm run check:play`
 - [ ] **TOK** 🪙 Token economy audit + 1–2 proven compactors — plan §3
 - [ ] **SITE** 🗞️ Curator + Herald + Humaniser gate (news, declutter, home announcements, human voice, no AI dashes) — plan §4 — verify: `npm run check:worker`
+  - [ ] **SITE-1** humaniser gate `worker/humaniser.js` + viral-exam safe fix — verify: `npm run check:worker`
+  - [ ] **SITE-2** Curator bot (TEAM, desk report, never edits) — verify: `npm run check:worker && npm run check:rules`
+  - [ ] **SITE-3** Updates panel on home (max 3, fade) replaces BlogPop; blog paged by 3 with cross-fade — verify: `npm run check:interactive && npm run check:i18n`
 - [ ] **VID-STYLE** 🎞️ bd316-video-style skill + style lab (grade, cut rate, angles, effects, b-roll from the band's own videos; Resolve Free file doors; 16 GB local AI) — plan §1b
 - [ ] **VID-STORY** 📖 Narrated faceless/story videos (8-10 min) with the game sprites (D.I.P., RUSH; villain = shadow creditor) — owner: session_017gMmfEYS8ZwasbREmFsZfm; Higgsfield `faceless-video` workflow priced 9 Dec (10 credits on the account; 9-min ≈ 1,300-1,500 cr full, ≈60-80 hybrid sprite animation, ≈200 stills); crv + VoiceStudio audited; writes into VID's OTIO timeline once committed — ⛔ needs: DIP's reference links, route + credit OK (spend stays within the 10 free credits otherwise), narrator (Arthur/Desmond/Holden)
 

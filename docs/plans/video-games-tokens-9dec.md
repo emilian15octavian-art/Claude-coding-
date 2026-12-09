@@ -192,3 +192,25 @@ JSON):
   lime.
 
 VID-STYLE starts from these numbers instead of measuring again.
+
+## 5. Site team built into the hive (SITE, DIP 9 Dec, later): what ships first
+
+DIP: the site improvement bot team must live in the hive and keep refining UX/UI, features, decluttering, posts
+arranged well, blog texts as a fading panel with at most 3 updates at a time, plus quality-of-life fixes.
+
+Slice 1 (this commit series, one release):
+1. `worker/humaniser.js`: `humanise(text)` turns pause dashes (em/en dash, or " - " between words) into a comma or a
+   full stop and strips invisible watermark characters; hyphens inside words (nu-metal) stay. `slopFindings(text)`
+   lists stock AI phrases. The viral exam's safe-fix step runs `humanise` on hive-written captions (never on posts
+   the band approved).
+2. **Curator** bot (TEAM `curator`, 24 h, 2 requests, no outside sites): every day it reads the blog posts and the
+   home, about and blog pages and reports clutter on the Claude desk: AI dashes, slop phrases, hidden characters,
+   duplicate titles, an empty or stale blog (no post in 14 days), announcements past their date. It never deletes or
+   edits anything itself; the report is stored in KV `curator` for the admin. Joins the existing Improver (one page
+   idea a day), Sweeper and Janitor as the Site team.
+3. **Updates panel** (`src/components/UpdatesPanel.astro`) on the home page replaces the corner blog pop-up (less
+   clutter): the 3 newest blog posts as cards that fade in, title + date + two lines, each linking to its post.
+4. **Blog page** shows 3 posts at a time with Newer/Older buttons that cross-fade between pages; a `#post-<id>` link
+   opens the page holding that post. Reduced motion: instant swap, same buttons.
+5. Tests: worker check (humaniser, curator never writes posts, desk card), interactive check (panel shows max 3,
+   pager, deep link, phone and desktop), i18n strings in all 14 languages.
