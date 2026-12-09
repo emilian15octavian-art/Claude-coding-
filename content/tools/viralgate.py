@@ -19,7 +19,7 @@ import json, os, re, subprocess, sys, difflib
 from statistics import mean
 import numpy as np
 
-SITE = re.compile(r"10 dec", re.I)
+SITE = re.compile(r"10 dec|bleedingdebts316\.com", re.I)  # site is live since 10 Dec: the URL line counts
 VIEWER = re.compile(r"\b(you|your|you're|pov|if you|when you|ever)\b", re.I)
 SELF = re.compile(r"\b(we|our|us|band|bleeding debts|romania\w*|our song|new song|riff|track)\b", re.I)
 CURIO = re.compile(r"\b(why|how|nobody|until|wait|doesn't|don't|never|but|secret|before|stop)\b|\?|0:\d\d", re.I)
@@ -138,7 +138,7 @@ def exam(c, hist, thumbs):
     if L is None or not (-16.5 <= L <= -11): alg -= 3; fixes.append(f"loudness {L} LUFS; target -14")
     tags = c.get("hashtags", [])
     if not (3 <= len(tags) <= 5): alg -= 2; fixes.append("use 3-5 hashtags")
-    if not SITE.search(c["caption"]): alg -= 5; fails.append("caption missing the 10 Dec site line")
+    if not SITE.search(c["caption"]): alg -= 5; fails.append("caption missing the site line (bleedingdebts316.com)")
     recent = " ".join(caps[:6]).lower()
     cta = c.get("cta", "")
     if cta in CTA_PAT and len(re.findall(CTA_PAT[cta], recent)) >= 2: alg -= 3; fixes.append(f"CTA '{cta}' used in recent posts; rotate")
