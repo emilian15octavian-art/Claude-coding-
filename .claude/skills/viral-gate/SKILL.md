@@ -23,7 +23,7 @@ Nothing goes to the hive studio unless `viralgate.py` prints `"pass": true` for 
 4. **Gate**: `python3 -I content/tools/viralgate.py cand.json --history content/history/ig_hist.json --thumbs content/history/thumbs`.
    Fix every `fails` item; fix `fixes` items when cheap. Re-render, re-run.
 5. **Optional second opinion (paid)**: Higgsfield `virality_predictor` on the final file. Quote the credit cost to Dip first.
-6. **Autopilot (Dip's standing order, 9 Dec):** when the gate passes, upload to Dip's Drive and hand to the hive studio straight away; send Dip the files and times at the same moment (he can veto before the slot). Never queue a FAIL.
+6. **Autopilot (Dip's standing order, 9 Dec):** when the gate passes, upload to Dip's Drive and hand to the hive studio straight away; send Dip the files and times at the same moment (he can veto before the slot). Never queue a FAIL. Hive Courier posts only at cron shifts 02:37, 08:37, 11:37, 16:37, 18:37, 20:37 UTC: set `when` to HH:30Z with HH in {08,11,16,18,20}, one reel per shift. Captions final before hand-off (site is live: last line `Our site is live: bleedingdebts316.com`).
 7. **After 48 h**: re-pull insights, add a line per reel to `.claude/memory/SESSIONS.md` (views, avg watch, shares, saves) so the gate's priors improve.
 
 ## Scoring (100; pass ≥75 and zero fails)
