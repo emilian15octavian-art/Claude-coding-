@@ -49,3 +49,9 @@ Photo-style posts (the ones that used to be carousels) now use the band's full m
 (hive-media branch, `audio/*.m4a`) at the drop points found by `scripts/hive/cold/pick_drops.py` (`audio/drops.json`),
 rotating so no section repeats in the same week. Footage posts keep the clip's own audio so the singing stays lip-synced.
 Test: 1207-a re-cut on InsurREXion at 39.1 s scored audio 20/20 (drop at 0.9 s, -10.9 LUFS).
+
+## 5–8 Dec 2026: nothing published (checked 9 Dec)
+Metricool refused every post from 5 Dec on: **"You have reached your Metricool account limit."** (60 network errors).
+This hit my 12 Reels (5–8 Dec) and the other automation's posts at xx:41 (TikTok, YouTube, Threads) alike.
+The 10 Dec launch posts already in Metricool (created 15 Nov) will fail the same way until the limit resets or the plan changes.
+Daily scheduling is stopped until the owner chooses a fix. The exam-passed videos stay on the hive-media branch (reels/).
