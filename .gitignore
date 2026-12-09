@@ -15,3 +15,4 @@ reports/
 .claude/settings.local.json
 .claude/logs/
 .cache/
+research/video-study/*/
