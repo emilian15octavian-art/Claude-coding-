@@ -81,13 +81,24 @@
     const H = plugin('Haptics');
     try { if (H) H.impact({ style: kind === 'heavy' ? 'MEDIUM' : 'LIGHT' }); else if (navigator.vibrate) navigator.vibrate(kind === 'heavy' ? 18 : 6); } catch (e) {}
   }
-  let wakeLock = null;
-  async function keepAwake(on) {
+  /* Screen Wake Lock: held while any reason is active (playback, stage view, warm-up...) or the user toggled Awake ON */
+  let wakeLock = null, onAwakeChange = null;
+  const reasons = new Set();
+  let userAwake = kv.get('awake', false);
+  async function applyAwake() {
+    const want = userAwake || reasons.size > 0;
     try {
-      if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
-      else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+      if (want && !wakeLock && navigator.wakeLock && document.visibilityState === 'visible') {
+        wakeLock = await navigator.wakeLock.request('screen');
+        wakeLock.addEventListener('release', () => { wakeLock = null; if (onAwakeChange) onAwakeChange(); });
+      } else if (!want && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
     } catch (e) {}
+    if (onAwakeChange) onAwakeChange();
   }
+  function keepAwake(on, reason) { reason = reason || 'play'; if (on) reasons.add(reason); else reasons.delete(reason); applyAwake(); }
+  function setUserAwake(v) { userAwake = !!v; kv.set('awake', userAwake); applyAwake(); }
+  const awakeState = () => ({ user: userAwake, held: !!wakeLock, supported: !!navigator.wakeLock, reasons: [...reasons] });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') applyAwake(); });
 
-  root.VS = { isNative, plugin, kv, mirrorSongs, readMirror, memos, share, haptic, keepAwake, blobToB64 };
+  root.VS = { isNative, plugin, kv, mirrorSongs, readMirror, memos, share, haptic, keepAwake, setUserAwake, awakeState, onAwake: fn => { onAwakeChange = fn; }, applyAwake, blobToB64 };
 })(typeof self !== 'undefined' ? self : this);

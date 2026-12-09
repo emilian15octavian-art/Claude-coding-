@@ -115,6 +115,7 @@
     dorian:     { name: 'Dorian',             iv: [0,2,3,5,7,9,10] },
     mixolydian: { name: 'Mixolydian',         iv: [0,2,4,5,7,9,10] },
     phrygian:   { name: 'Phrygian',           iv: [0,1,3,5,7,8,10] },
+    phrygDom:   { name: 'Phrygian Dominant',  iv: [0,1,4,5,7,8,10] },
     lydian:     { name: 'Lydian',             iv: [0,2,4,6,7,9,11] },
     pentMaj:    { name: 'Major pentatonic',   iv: [0,2,4,7,9] },
     pentMin:    { name: 'Minor pentatonic',   iv: [0,3,5,7,10] },
@@ -328,10 +329,36 @@
     });
   }
 
+  /* ---------- peak-vowel analysis ----------
+     Classifies the sung vowel of a line's last word: open resonant vowels (AH / OH / EH) sit well on high notes;
+     closed high vowels (EE / OO) usually need modification (EE -> IH/EH, OO -> OH). Spelling-based heuristic. */
+  const EE_WORDS = new Set(['me','be','he','she','we','free','see','sea','tea','key','tree','three','agree','degree','believe','please','knees','breathe','leave']);
+  const OO_WORDS = new Set(['you','do','to','too','two','who','through','lose','move','prove','shoe','true','blue','new','knew','view','few','soon','moon','room','tune','june','fool','cool','school','lose','choose','truth','youth','food']);
+  const OPEN_EXCEPTIONS = { door: 'OH', floor: 'OH', poor: 'OH', blood: 'AH', flood: 'AH', heart: 'AH', love: 'AH', above: 'AH', of: 'AH', enough: 'AH', come: 'AH', one: 'AH', done: 'AH', some: 'AH', none: 'AH', gone: 'AH', on: 'AH', alone: 'OH', home: 'OH', soul: 'OH', go: 'OH', know: 'OH', so: 'OH', no: 'OH', oh: 'OH', there: 'EH', where: 'EH', care: 'EH', air: 'EH', again: 'EH', said: 'EH', friend: 'EH' };
+  function peakVowel(line) {
+    const words = String(line).toLowerCase().replace(/[^a-z\s']/g, ' ').trim().split(/\s+/).filter(Boolean);
+    const w = (words[words.length - 1] || '').replace(/'/g, '');
+    if (!w) return { word: '', vowel: '', open: null };
+    const r = v => ({ word: w, vowel: v, open: v === 'EE' || v === 'OO' ? false : v === 'IH' ? null : true });
+    if (OPEN_EXCEPTIONS[w]) return r(OPEN_EXCEPTIONS[w]);
+    if (EE_WORDS.has(w)) return r('EE');
+    if (OO_WORDS.has(w)) return r('OO');
+    if (/[^aeiou]y$/.test(w)) return r(syllables(w) > 1 ? 'EE' : 'AH');          // baby/memory = EE, cry/sky/why = AI (opens on AH)
+    if (/(oo[^r]?|ew|ue|ough)$/.test(w)) return r('OO');
+    if (/(ee[a-z]?|ea[a-z]?|ie[fvl]e?|ique|eve)$/.test(w) && !/(ear|eat|ead)$/.test(w)) return r('EE');
+    if (/(ear|eat|ead)$/.test(w)) return r(/ead$/.test(w) ? 'EH' : 'EE');
+    if (/(igh[a-z]*|i[a-z]e|ind|ild|y[a-z]?e|ire)$/.test(w)) return r('AH');      // night, fire, mine, time, kind = AI diphthong
+    if (/(ay|ey|ai[a-z]*|a[^aeiou]e|eh|e[^aeiou]{1,2}|are|air|ere)$/.test(w)) return r('EH');
+    if (/(o|oh|ow|oa[a-z]*|o[^aeiou]e|old|oul[a-z]?|oor|ore|ong|orn|ord)$/.test(w)) return r('OH');
+    if (/(a|ah|ar[a-z]*|all|aw|alm|au[a-z]*|a[^aeiou]{1,2}|u[^aeiou]{1,2}|ove)$/.test(w)) return r('AH');
+    if (/(i[^aeiou]{1,3})$/.test(w)) return r('IH');
+    return { word: w, vowel: '', open: null };
+  }
+
   /* ---------- intervals (ear training) ---------- */
   const INTERVALS = ['Unison','Minor 2nd','Major 2nd','Minor 3rd','Major 3rd','Perfect 4th','Tritone','Perfect 5th','Minor 6th','Major 6th','Minor 7th','Major 7th','Octave'];
 
   return { spell, SHARPS, FLATS, PC, QUAL, QUAL_ORDER, SCALES, TUNINGS, INTERVALS, mod, useFlats, noteName, midiName, midiHz, keyName,
     parseSym, itemFromSym, symOf, roman, parseRoman, chordPcs, pianoVoicing, scalePcs, keyScale, palette, functionOf,
-    rng, voicings, melody, syllables, lineSyllables, rhymeKey, rhymeScheme };
+    rng, voicings, melody, syllables, lineSyllables, rhymeKey, rhymeScheme, peakVowel };
 });

@@ -210,18 +210,18 @@
 
   /* ---------- song forms (gen = which generator fills the section) ---------- */
   const FORMS = {
-    pop:     { name:'Verse–Pre–Chorus pop', secs:[['Intro','intro',1],['Verse','verse',2],['Pre-Chorus','pre',1],['Chorus','chorus',2],['Verse','verse',2],['Pre-Chorus','pre',1],['Chorus','chorus',2],['Bridge (Twist)','bridge',1],['Climactic Chorus','climax',2],['Outro','outro',1]] },
-    ballad:  { name:'Ballad build',          secs:[['Intro','intro',1],['Verse','verse',2],['Verse','verse',2],['Chorus','chorus',2],['Verse','verse',2],['Chorus','chorus',2],['Solo','solo',1],['Bridge (Twist)','bridge',1],['Climactic Chorus','climax',2],['Outro','outro',1]] },
-    aaba:    { name:'32-bar AABA standard',  secs:[['Intro','intro',1],['Verse','a',2],['Verse','a',2],['Bridge (Twist)','b',2],['Verse','a',2],['Solo','a',2],['Bridge (Twist)','b',2],['Verse','a',2],['Outro','outro',1]] },
+    pop:     { name:'Verse–Pre–Chorus pop', secs:[['Intro','intro',1],['Verse','verse',2],['Pre-Chorus','pre',1],['Chorus','chorus',2],['Verse','verse',2],['Pre-Chorus','pre',1],['Chorus','chorus',2],['Bridge / Breakdown','bridge',1],['Final Chorus','climax',2],['Outro','outro',1]] },
+    ballad:  { name:'Ballad build',          secs:[['Intro','intro',1],['Verse','verse',2],['Verse','verse',2],['Chorus','chorus',2],['Verse','verse',2],['Chorus','chorus',2],['Solo','solo',1],['Bridge / Breakdown','bridge',1],['Final Chorus','climax',2],['Outro','outro',1]] },
+    aaba:    { name:'32-bar AABA standard',  secs:[['Intro','intro',1],['Verse','a',2],['Verse','a',2],['Bridge / Breakdown','b',2],['Verse','a',2],['Solo','a',2],['Bridge / Breakdown','b',2],['Verse','a',2],['Outro','outro',1]] },
     blues12: { name:'12-bar blues',          secs:[['Intro','intro',1],['Verse','blues',1],['Verse','blues',1],['Solo','blues',1],['Verse','blues',1],['Solo','blues',1],['Verse','blues',1],['Outro','outro',1]] },
     strophic:{ name:'Folk / strophic',       secs:[['Intro','intro',1],['Verse','verse',2],['Verse','verse',2],['Chorus','chorus',1],['Verse','verse',2],['Solo','solo',1],['Verse','verse',2],['Chorus','chorus',2],['Outro','outro',1]] },
-    sketch:  { name:'Quick sketch',          secs:[['Verse','verse',2],['Chorus','chorus',2],['Verse','verse',2],['Chorus','chorus',2],['Bridge (Twist)','bridge',1],['Climactic Chorus','climax',2]] }
+    sketch:  { name:'Quick sketch',          secs:[['Verse','verse',2],['Chorus','chorus',2],['Verse','verse',2],['Chorus','chorus',2],['Bridge / Breakdown','bridge',1],['Final Chorus','climax',2]] }
   };
-  const SECTION_TYPES = ['Intro','Verse','Pre-Chorus','Chorus','Bridge (Twist)','Solo','Climactic Chorus','Outro'];
+  const SECTION_TYPES = ['Intro','Verse','Pre-Chorus','Chorus','Bridge / Breakdown','Solo','Final Chorus','Outro'];
   const SEC_DEF = {
     'Intro':[35,'Hum softly, no words yet'], 'Verse':[50,'Low, intimate, conversational'], 'Pre-Chorus':[65,'Build breath, rise in pitch'],
-    'Chorus':[85,'Open throat, full chest voice'], 'Bridge (Twist)':[60,'Fragile head voice over the twist'], 'Solo':[75,'Let the guitar sing; ad-libs only'],
-    'Climactic Chorus':[100,'Key-change energy, belt the top note'], 'Outro':[30,'Whispered last line, let it ring']
+    'Chorus':[85,'Open throat, full chest voice'], 'Bridge / Breakdown':[60,'Fragile head voice over the twist'], 'Solo':[75,'Let the guitar sing; ad-libs only'],
+    'Final Chorus':[100,'Key-change energy, belt the top note'], 'Outro':[30,'Whispered last line, let it ring']
   };
 
   /* ---------- lyric tools ---------- */
@@ -403,11 +403,73 @@
     'Verse':'Tell the story with concrete details: who, where, what happened. Keep the melody lower and narrower than the chorus.',
     'Pre-Chorus':'Build tension: rising melody, shorter phrases, chords that avoid the tonic. It should feel like a breath in.',
     'Chorus':'State the big emotion and the title — first or last line, ideally both. Highest notes, simplest words, most repetition.',
-    'Bridge (Twist)':'Offer a new angle: a confession, a time jump, a "but". New chords (try a borrowed iv or bVI) make the return to the chorus feel earned.',
+    'Bridge / Breakdown':'Offer a new angle: a confession, a time jump, a "but". New chords (try a borrowed iv or bVI) make the return to the chorus feel earned.',
     'Solo':'Quote the vocal melody first, then develop it. A solo is a wordless verse.',
-    'Climactic Chorus':'Same words, more power: key change, harmonies, ad-libs, a held top note. Change one line for a final twist.',
+    'Final Chorus':'Same words, more power: key change, harmonies, ad-libs, a held top note. Change one line for a final twist.',
     'Outro':'Leave on an image, not a summary. Repeat the hook softer, or end on an unresolved chord for a lingering ache.'
   };
 
-  return { CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
+  /* ---------- v4: live readiness ---------- */
+  const READINESS = [
+    { cat: 'Songwriting & Arrangement', items: [
+      { id: 1, text: 'Hook lands early and chorus lifts clearly above the verse', sub: 'Check melody range, chord shift, and drum/arrangement contrast' },
+      { id: 2, text: 'Complete song map exists from start to finish', sub: 'Intro, verses, pre-choruses, choruses, bridge, and outro/ending defined' },
+      { id: 3, text: 'Lyrics match natural syllable stress and open high vowels', sub: 'No awkward forced rhymes or strained closed vowels on peak notes' } ] },
+    { cat: 'Vocals & Instrument Coordination', items: [
+      { id: 4, text: 'Completed 10–15 minute warm-up with zero throat pain', sub: 'Straw/lip trill, forward resonance scales, and bridge glide' },
+      { id: 5, text: 'Can sing verse and chorus while playing core groove without losing beat 1', sub: 'Tested at full tempo with metronome or drum track' } ] },
+    { cat: 'Live & Studio Check', items: [
+      { id: 6, text: 'Instruments tuned and low-end / midrange space checked', sub: 'Verify exact tuning, monitor balance, and vocal clarity in mix or room' } ] }
+  ];
+  /* 12-minute zero-strain warm-up: 4 phases x 3 minutes */
+  const WARMUP = [
+    { name: 'Lip Trills / Straw SOVT', secs: 180, how: 'Gentle lip trills or phonate through a straw (semi-occluded vocal tract). Slide easy 5-note scales; keep the throat loose and the airflow steady. Zero pushing.' },
+    { name: 'Forward Mask Hum "NG-AH"', secs: 180, how: 'Hum on "NG" (as in sing) and feel buzz behind the nose and lips, then open to "AH" while keeping that forward placement. 5-note scales, comfortable range.' },
+    { name: 'Octave Bridge Glide', secs: 180, how: 'Siren on "OO" or "NG" from your low comfortable note up an octave and back, smoothly through the bridge (passaggio). Follow the glide tone; never strain at the top.', glide: true },
+    { name: 'Open Vowel Peak Placement', secs: 180, how: 'Sing your song\u2019s peak phrases on open vowels (AH / OH / EH), then add the real words. Modify closed EE/OO toward IH/OH on the highest notes.' }
+  ];
+  /* reference plucker presets (low string -> high string, MIDI) */
+  const PLUCK_PRESETS = [
+    { id: 'dropc1', name: 'Drop C1 (6-string bass)', notes: [24, 31, 36, 41, 45, 50] },
+    { id: 'stdd',   name: 'Standard D (guitar)',     notes: [38, 43, 48, 53, 57, 62] },
+    { id: 'stdb',   name: 'Standard B (baritone)',   notes: [35, 40, 45, 50, 54, 59] },
+    { id: 'dropd',  name: 'Drop D (guitar)',         notes: [38, 45, 50, 55, 59, 64] },
+    { id: 'stde',   name: 'Standard E (guitar)',     notes: [40, 45, 50, 55, 59, 64] }
+  ];
+  /* meters: pulses per bar, pulse unit and accent groups (pulse indexes that start a group) */
+  const METERS = [
+    { id: '4/4', pulses: 4, unit: 4, groups: [0, 1, 2, 3] },
+    { id: '3/4', pulses: 3, unit: 4, groups: [0, 1, 2] },
+    { id: '5/4', pulses: 5, unit: 4, groups: [0, 1, 2, 3, 4] },
+    { id: '6/8', pulses: 6, unit: 8, groups: [0, 3] },
+    { id: '7/8', pulses: 7, unit: 8, groups: [0, 2, 4] }
+  ];
+  const KITS = [['metal', 'Heavy Rock / Metal Kit'], ['half', 'Half-Time Breakdown Kit'], ['wood', 'Precision Woodblock Click']];
+  const MUTE_MODES = [['off', 'Off', 0, 0], ['3+1', '3 Play + 1 Mute', 3, 1], ['2+2', '2 Play + 2 Mute', 2, 2]];
+  /* harmony & chorus-lift builder */
+  const MODES = [
+    { id: 'minor', scale: 'minor', name: 'Natural Minor / Aeolian', lift: 'Verse on i–bVI; launch the chorus on bVI or bIII for a brighter, bigger lift. bVII → i is the classic epic resolution.',
+      arrange: 'Keep the verse low and sparse (bass + one guitar). In the chorus, open the voicings, double the vocal an octave up and switch to straight 8ths or half-time drums.' },
+    { id: 'phrygian', scale: 'phrygian', name: 'Phrygian', lift: 'The bII chord a half-step above home is the signature: alternate i–bII in the verse, then lift the chorus to bIII or bVII.',
+      arrange: 'Chug the root with palm mutes in the verse; let the bII ring as a chord stab. Breakdowns love i–bII in half-time.' },
+    { id: 'phrygDom', scale: 'phrygDom', name: 'Phrygian Dominant', lift: 'Major I with a b2 above: I–bII–I is exotic and tense. For the chorus lift, move to iv or bvii and come home through bII.',
+      arrange: 'Use a drone on the root with melodic hooks on the b2–3 interval; add a gang vocal or choir in the chorus for a cinematic lift.' },
+    { id: 'dorian', scale: 'dorian', name: 'Dorian', lift: 'Minor home with a major IV: i–IV vamp is the Dorian sound. Lift the chorus by starting on IV or bVII and keep i as a release.',
+      arrange: 'Groove-first: syncopated bass and clean chords. Bring in organ or pads in the chorus and let the major IV shine.' },
+    { id: 'harmonic', scale: 'harmonic', name: 'Harmonic Minor', lift: 'The major V (with the raised 7th) pulls hard to i. Hold V at the end of the pre-chorus so the chorus downbeat on i or bVI lands with drama.',
+      arrange: 'Neoclassical drama: arpeggiated verse, power-chord chorus, and a V–i turnaround into every chorus.' },
+    { id: 'major', scale: 'major', name: 'Major / Ionian', lift: 'Start the verse on I or vi; lift the chorus by opening on IV (or a borrowed bVI/bVII) and land the title on I.',
+      arrange: 'Fingerpick or pad the verse; strum the chorus, add harmonies a third above and push the drums from rim-clicks to full snare.' }
+  ];
+  /* song-map genre presets: [section, bars] */
+  const GENRE_PRESETS = [
+    { id: 'pop', name: 'Pop / Ballad', bpm: 76, meter: '4/4', secs: [['Intro', 4], ['Verse', 8], ['Pre-Chorus', 4], ['Chorus', 8], ['Verse', 8], ['Pre-Chorus', 4], ['Chorus', 8], ['Bridge / Breakdown', 8], ['Final Chorus', 8], ['Outro', 4]] },
+    { id: 'rock', name: 'Rock Anthem', bpm: 120, meter: '4/4', secs: [['Intro', 8], ['Verse', 8], ['Chorus', 8], ['Verse', 8], ['Chorus', 8], ['Solo', 8], ['Bridge / Breakdown', 8], ['Final Chorus', 8], ['Outro', 4]] },
+    { id: 'metal', name: 'Metal / Breakdown', bpm: 140, meter: '4/4', secs: [['Intro', 8], ['Verse', 16], ['Pre-Chorus', 8], ['Chorus', 8], ['Verse', 16], ['Chorus', 8], ['Bridge / Breakdown', 16], ['Solo', 8], ['Final Chorus', 8], ['Outro', 4]] },
+    { id: 'blues', name: 'Blues (12-bar)', bpm: 84, meter: '4/4', secs: [['Intro', 4], ['Verse', 12], ['Verse', 12], ['Solo', 12], ['Verse', 12], ['Outro', 4]] },
+    { id: 'waltz', name: 'Waltz / 6-8 Ballad', bpm: 66, meter: '6/8', secs: [['Intro', 4], ['Verse', 8], ['Chorus', 8], ['Verse', 8], ['Chorus', 8], ['Bridge / Breakdown', 8], ['Final Chorus', 8], ['Outro', 4]] },
+    { id: 'prog', name: 'Prog / Odd-meter', bpm: 112, meter: '7/8', secs: [['Intro', 8], ['Verse', 8], ['Pre-Chorus', 4], ['Chorus', 8], ['Solo', 16], ['Bridge / Breakdown', 8], ['Final Chorus', 8], ['Outro', 8]] }
+  ];
+
+  return { READINESS, WARMUP, PLUCK_PRESETS, METERS, KITS, MUTE_MODES, MODES, GENRE_PRESETS, CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
 });

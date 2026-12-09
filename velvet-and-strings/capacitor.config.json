@@ -1,10 +1,10 @@
 {
   "appId": "com.velvetstrings.studio",
-  "appName": "Velvet & Strings",
+  "appName": "Velvet & Strings Studio",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#120509",
+    "backgroundColor": "#0b090e",
     "adjustMarginsForEdgeToEdge": "force"
   },
-  "backgroundColor": "#120509"
+  "backgroundColor": "#0b090e"
 }

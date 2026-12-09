@@ -8,7 +8,7 @@
   const rand = n => Math.floor(Math.random() * n);
   const pick = arr => arr[rand(arr.length)];
   const clone = o => JSON.parse(JSON.stringify(o));
-  const VERSION = '3.0';
+  const VERSION = '4.0';
 
   const TUNINGS = [
     { id: 'std',   label: 'Standard E',             shift: 0,  drop: false, strings: ['E','A','D','G','B','e'], midi: [40,45,50,55,59,64] },
@@ -61,7 +61,8 @@
     o.tempo = Math.max(50, Math.min(160, +o.tempo || 90));
     o.title = String(o.title || '').slice(0, 80);
     o.tags = Array.isArray(o.tags) ? o.tags.map(String).slice(0, 12) : [];
-    o.sections = (Array.isArray(o.sections) ? o.sections : d.sections).filter(x => x && D.SECTION_TYPES.includes(x.type)).map(x => ({
+    const RENAMED = { 'Bridge (Twist)': 'Bridge / Breakdown', 'Climactic Chorus': 'Final Chorus' };   // v3 -> v4 section names
+    o.sections = (Array.isArray(o.sections) ? o.sections : d.sections).map(x => x && RENAMED[x.type] ? { ...x, type: RENAMED[x.type] } : x).filter(x => x && D.SECTION_TYPES.includes(x.type)).map(x => ({
       id: x.id || uid(), type: x.type, prog: (Array.isArray(x.prog) ? x.prog.map(validItem).filter(Boolean) : []),
       shift: Math.max(-6, Math.min(6, +x.shift || 0)), loops: [1, 2, 3, 4].includes(x.loops) ? x.loops : 1,
       intensity: Math.max(30, Math.min(100, +x.intensity || 60)), notes: String(x.notes || ''), lyrics: String(x.lyrics || ''),
@@ -85,7 +86,7 @@
       const bridge = C.twist(base, key, o.twist && o.twist !== 'orig' ? o.twist : 'heart');
       return sanitize({ id: o.id, title: o.title, styleId: st.id, key, tuning: o.tuning, capo: o.capo, groove: o.groove || st.groove, voice: o.voice,
         drums: o.drums !== false, metro: !!o.metro, countIn: !!o.countIn, tempo: o.tempo || st.bpm, drumStyle: st.beat, created: o.updated, updated: o.updated,
-        sections: (o.sections || []).map(x => ({ type: x.type, prog: clone(x.type === 'Bridge (Twist)' ? bridge : main), loops: x.loops || 1, intensity: x.intensity, notes: x.notes, lyrics: x.lyrics || '', mel: false })) });
+        sections: (o.sections || []).map(x => ({ type: x.type, prog: clone(x.type === 'Bridge (Twist)' || x.type === 'Bridge / Breakdown' ? bridge : main), loops: x.loops || 1, intensity: x.intensity, notes: x.notes, lyrics: x.lyrics || '', mel: false })) });
     });
   }
 
@@ -180,20 +181,20 @@
     const fp = f.findIndex(x => x >= 0), lp = f.length - 1 - f.slice().reverse().findIndex(x => x >= 0);
     if (minF > 0 && f.filter(x => x === minF).length >= 3 && f[fp] === minF && f[lp] === minF) {
       const y = T0 + (minF - base + 0.5) * fy;
-      s += '<rect x="' + (L + fp * sx - 8) + '" y="' + (y - 8) + '" width="' + ((lp - fp) * sx + 16) + '" height="16" rx="8" fill="#e6b85c"/>';
+      s += '<rect x="' + (L + fp * sx - 8) + '" y="' + (y - 8) + '" width="' + ((lp - fp) * sx + 16) + '" height="16" rx="8" fill="#eab95c"/>';
     }
     f.forEach((x, i) => {
       const cx = L + i * sx;
-      if (x < 0) s += '<text x="' + cx + '" y="' + (T0 - 12) + '" text-anchor="middle" fill="#e0517a" font-size="13" font-weight="700">×</text>';
-      else if (x === 0) s += '<circle cx="' + cx + '" cy="' + (T0 - 16) + '" r="5" fill="none" stroke="#3fd0c0" stroke-width="2"/>';
-      else if (x - base < 5) s += '<circle cx="' + cx + '" cy="' + (T0 + (x - base + 0.5) * fy) + '" r="8" fill="#e6b85c"/>';
+      if (x < 0) s += '<text x="' + cx + '" y="' + (T0 - 12) + '" text-anchor="middle" fill="#e04f5f" font-size="13" font-weight="700">×</text>';
+      else if (x === 0) s += '<circle cx="' + cx + '" cy="' + (T0 - 16) + '" r="5" fill="none" stroke="#38d3ad" stroke-width="2"/>';
+      else if (x - base < 5) s += '<circle cx="' + cx + '" cy="' + (T0 + (x - base + 0.5) * fy) + '" r="8" fill="#eab95c"/>';
     });
     return s + '</svg>';
   }
 
   /* ============================ navigation & header ============================ */
   function go(view) {
-    if (!['styles', 'studio', 'write', 'learn', 'library'].includes(view)) view = 'studio';
+    if (!['styles', 'studio', 'write', 'live', 'learn', 'library'].includes(view)) view = 'studio';
     if (S.view === 'learn' && view !== 'learn' && App.leaveLearn) App.leaveLearn();
     S.view = view; ST.kv.set('view', view);
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
@@ -206,6 +207,7 @@
     if (S.view === 'studio') renderStudio();
     if (S.view === 'write') renderWrite();
     if (S.view === 'learn' && App.renderLearn) App.renderLearn();
+    if (S.view === 'live' && App.renderLive) App.renderLive();
     if (S.view === 'library') renderLibrary();
   }
   function renderTop() {
@@ -662,7 +664,7 @@
     lyr.placeholder = 'Lyrics…'; lyr.value = x.lyrics;
     const updGut = () => {
       const lines = lyr.value.split('\n'), sch = T.rhymeScheme(lines);
-      gut.innerHTML = ''; lines.forEach((l, k) => { const row = el('div'); row.style.height = '24px'; if (l.trim()) { row.appendChild(el('b', null, sch[k])); row.appendChild(document.createTextNode(' ' + T.lineSyllables(l))); } gut.appendChild(row); });
+      gut.innerHTML = ''; lines.forEach((l, k) => { const row = el('div'); row.style.height = '24px'; if (l.trim()) { const pv = T.peakVowel(l); row.appendChild(el('b', null, sch[k])); row.appendChild(document.createTextNode(' ' + T.lineSyllables(l))); const dot = el('i', 'vdot ' + (pv.open === true ? 'open' : pv.open === false ? 'closed' : 'neutral')); dot.title = (pv.vowel || '?') + ' end vowel'; row.appendChild(dot); } gut.appendChild(row); });
     };
     lyr.style.lineHeight = '24px'; lyr.style.fontSize = '16px';
     lyr.addEventListener('focus', () => { S.lastLyric = i; snap(); }, { once: false });
@@ -724,7 +726,7 @@
     const ws = weekStart(), week = songs.filter(s => s.created >= ws && s.status !== 'practice').length, goal = P.goal || 7;
     const pct = Math.min(1, week / goal), R2 = 36, Cc = 2 * Math.PI * R2;
     const gc = $('goalCard'); gc.innerHTML = '';
-    const ring = el('div'); ring.innerHTML = '<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + R2 + '" stroke="#301521" stroke-width="8" fill="none"/><circle cx="42" cy="42" r="' + R2 + '" stroke="url(#gg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (Cc * pct) + ' ' + Cc + '" transform="rotate(-90 42 42)"/><defs><linearGradient id="gg"><stop offset="0" stop-color="#e6b85c"/><stop offset="1" stop-color="#3fd0c0"/></linearGradient></defs><text x="42" y="47" text-anchor="middle" fill="#ffd98a" font-size="18" font-weight="800">' + week + '</text></svg>';
+    const ring = el('div'); ring.innerHTML = '<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="' + R2 + '" stroke="#301521" stroke-width="8" fill="none"/><circle cx="42" cy="42" r="' + R2 + '" stroke="url(#gg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="' + (Cc * pct) + ' ' + Cc + '" transform="rotate(-90 42 42)"/><defs><linearGradient id="gg"><stop offset="0" stop-color="#eab95c"/><stop offset="1" stop-color="#38d3ad"/></linearGradient></defs><text x="42" y="47" text-anchor="middle" fill="#ffd88c" font-size="18" font-weight="800">' + week + '</text></svg>';
     const info = el('div', 'grow');
     info.append(el('b', null, week + ' of ' + goal + ' songs this week'), el('div', 'small muted', '🔥 ' + streakDays() + '-day streak · ' + songs.length + ' songs total'));
     const gsel = el('select', 'sel'); gsel.style.marginTop = '8px'; gsel.setAttribute('aria-label', 'Weekly goal');
@@ -783,7 +785,7 @@
   }
   function songSheet() {
     const p = style(), t = tuning(), s = S.song, L = [], title = (s.title || 'Untitled romance').trim();
-    L.push(title.toUpperCase(), '='.repeat(Math.min(60, title.length)), 'Velvet & Strings ' + VERSION + ' · Romance Songwriting Studio', '');
+    L.push(title.toUpperCase(), '='.repeat(Math.min(60, title.length)), 'Velvet & Strings Studio ' + VERSION + ' · Songwriting, Vocal & Live Readiness', '');
     L.push('Style    : ' + p.artist + ' — ' + p.style, 'Key      : ' + keyName(), 'Tempo    : ' + s.tempo + ' BPM' + (s.swing ? ' (swing)' : ''),
       'Guitar   : ' + t.label + (s.capo ? ', capo ' + s.capo : ''), 'Groove   : ' + GROOVES.find(g => g[0] === s.groove)[1] + (s.drums ? ' · ' + DRUMSTYLES.find(g => g[0] === s.drumStyle)[1] + ' drums' : ''),
       'Status   : ' + STATUSES.find(x => x[0] === s.status)[1] + ((s.tags || []).length ? '   Tags: ' + s.tags.join(', ') : ''), '');
@@ -833,10 +835,10 @@
     if (/under 70/.test(c.rhythm)) sg.tempo = 64;
     if (/over 115/.test(c.rhythm)) sg.tempo = 120;
     if (/Half-time/.test(c.rhythm)) sg.drumStyle = 'half';
-    if (/borrowed iv/.test(c.harmony)) find('Bridge (Twist)').forEach(x => { x.prog = C.twist(x.prog, key, 'heart'); });
+    if (/borrowed iv/.test(c.harmony)) find('Bridge / Breakdown').forEach(x => { x.prog = C.twist(x.prog, key, 'heart'); });
     if (/bVII in the chorus/.test(c.harmony)) find('Chorus').forEach(x => { if (x.prog[2]) x.prog[2] = { r: 10, q: '', b: null, d: x.prog[2].d }; });
     if (/secondary dominant/.test(c.harmony)) find('Verse').forEach(x => { x.prog = C.twist(x.prog, key, 'secondary'); });
-    if (/whole step/.test(c.harmony)) find('Climactic Chorus').forEach(x => { x.shift = 2; });
+    if (/whole step/.test(c.harmony)) find('Final Chorus').forEach(x => { x.shift = 2; });
     if (/sus4/.test(c.harmony)) find('Pre-Chorus').concat(find('Verse')).slice(0, 1).forEach(x => { const last = x.prog[x.prog.length - 1]; x.prog.splice(x.prog.length - 1, 0, { r: last.r, q: 'sus4', b: null, d: 1 }); });
     if (/End the song on the IV/.test(c.harmony)) find('Outro').forEach(x => { x.prog[x.prog.length - 1] = { r: 5, q: key.minor ? 'm' : '', b: null, d: 2 }; });
     createSong(sg); go('write'); toast('Challenge accepted: ' + sg.title);
@@ -922,7 +924,7 @@
   D.SECTION_TYPES.forEach(t => { const o = el('option', null, t); o.value = t; $('addType').appendChild(o); });
   $('addBtn').addEventListener('click', () => {
     haptic(); snap();
-    const type = $('addType').value, map = { Intro: 'intro', Verse: 'verse', 'Pre-Chorus': 'pre', Chorus: 'chorus', 'Bridge (Twist)': 'bridge', Solo: 'solo', 'Climactic Chorus': 'climax', Outro: 'outro' };
+    const type = $('addType').value, map = { Intro: 'intro', Verse: 'verse', 'Pre-Chorus': 'pre', Chorus: 'chorus', 'Bridge / Breakdown': 'bridge', Solo: 'solo', 'Final Chorus': 'climax', Outro: 'outro' };
     const g = C.generate(map[type], styleBase(style()), S.song.key); const x = mkSec(type, g.prog, g.shift, type === 'Intro' || type === 'Outro' ? 1 : 2);
     S.song.sections.push(x); S.open = { [x.id]: true }; save(); renderWrite();
     requestAnimationFrame(() => { const last = document.querySelector('#sections .sec:last-child'); if (last) last.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
@@ -961,7 +963,7 @@
     e.target.value = '';
   });
   $('aboutBtn').addEventListener('click', () => openSheet(b => {
-    b.append(el('h3', null, 'Velvet & Strings ' + VERSION), el('p', 'small muted', 'Offline romance songwriting studio. Everything is stored on this phone.'));
+    b.append(el('h3', null, 'Velvet & Strings Studio ' + VERSION), el('p', 'small muted', 'Songwriting, Vocal & Live Readiness — offline. Everything is stored on this phone.'));
     b.appendChild(el('p', 'small', 'Styles are archetypes inspired by the signature sounds of the artists named; the app is not affiliated with them. Example song titles in the progression library and trivia refer to well-known recordings; no lyrics or recordings are included.'));
     b.appendChild(el('p', 'small muted', 'Exports: .txt song sheets, ChordPro (.cho), Standard MIDI files (.mid), JSON backups and voice memos.'));
   }));
@@ -980,6 +982,22 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (A.playing) A.stop(); if (tunerOn) { tunerOn = false; A.stopTuner(); } flush(); } });
   window.addEventListener('pagehide', flush);
+
+  /* Screen Wake Lock toggle (Awake: ON/OFF) */
+  function paintAwake() {
+    const st = ST.awakeState(), b = $('awakeBtn'); if (!b) return;
+    b.textContent = 'Awake: ' + (st.user ? 'ON' : 'OFF');
+    b.classList.toggle('on', st.user); b.classList.toggle('held', st.held && !st.user);
+    b.setAttribute('aria-pressed', st.user ? 'true' : 'false');
+    b.title = st.held ? 'Screen is being kept awake' : 'Screen may sleep';
+  }
+  ST.onAwake(paintAwake);
+  $('awakeBtn').addEventListener('click', () => {
+    haptic(); const on = !ST.awakeState().user; ST.setUserAwake(on); paintAwake();
+    if (on && !ST.awakeState().supported) toast('Screen Wake Lock is not supported on this device'); else toast(on ? 'Screen stays awake' : 'Screen can sleep again');
+  });
+  paintAwake();
+  ST.applyAwake();
 
   /* public surface for learn.js and tests */
   const App = root.App = {

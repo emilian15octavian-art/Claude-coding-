@@ -135,7 +135,7 @@
       const cx = f === 0 ? (lefty ? XF(0) + 12 : XF(0) - 12) : X(f), cy = Y(i);
       if (hit) {
         const isRoot = !o.quiz && o.roots && o.roots.has(pc);
-        s += '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="' + (o.quiz ? '#3fd0c0' : isRoot ? '#e0517a' : '#e6b85c') + '"/>';
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="11" fill="' + (o.quiz ? '#38d3ad' : isRoot ? '#e04f5f' : '#eab95c') + '"/>';
         let lab = '';
         if (o.quiz) lab = '?';
         else if (L.labels === 'notes') lab = T.noteName(pc, T.useFlats(S.song.key));

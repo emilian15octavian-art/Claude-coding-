@@ -94,4 +94,35 @@ ok('ChordPro export', () => {
   const t = VX.chordpro({ title: 'X', key: 'C', tempo: 90, capo: 2, sections: [{ type: 'Chorus', chords: ['C','G'], loops: 2, lyrics: 'la la', notes: 'big' }] });
   assert(t.includes('{start_of_chorus: label="Chorus"}') && t.includes('[C] [G]') && t.includes('{capo: 2}'));
 });
+ok('v4 readiness data matches spec exactly', () => {
+  assert.deepStrictEqual(VD.READINESS.map(c => c.cat), ['Songwriting & Arrangement', 'Vocals & Instrument Coordination', 'Live & Studio Check']);
+  const items = VD.READINESS.flatMap(c => c.items);
+  assert.deepStrictEqual(items.map(i => i.id), [1, 2, 3, 4, 5, 6]);
+  assert.strictEqual(items[0].text, 'Hook lands early and chorus lifts clearly above the verse');
+  assert.strictEqual(items[4].text, 'Can sing verse and chorus while playing core groove without losing beat 1');
+  assert.strictEqual(items[5].sub, 'Verify exact tuning, monitor balance, and vocal clarity in mix or room');
+});
+ok('v4 sections, meters, presets, modes, plucker, warm-up', () => {
+  assert.deepStrictEqual(VD.SECTION_TYPES, ['Intro','Verse','Pre-Chorus','Chorus','Bridge / Breakdown','Solo','Final Chorus','Outro']);
+  assert.deepStrictEqual(VD.METERS.map(m => m.id), ['4/4','3/4','5/4','6/8','7/8']);
+  VD.GENRE_PRESETS.forEach(p => { assert(VD.METERS.find(m => m.id === p.meter)); p.secs.forEach(([t, b]) => { assert(VD.SECTION_TYPES.includes(t), p.id + ' ' + t); assert(b > 0); }); });
+  Object.values(VD.FORMS).forEach(f => f.secs.forEach(([t]) => assert(VD.SECTION_TYPES.includes(t), t)));
+  assert.deepStrictEqual(VD.MODES.map(m => m.name), ['Natural Minor / Aeolian','Phrygian','Phrygian Dominant','Dorian','Harmonic Minor','Major / Ionian']);
+  VD.MODES.forEach(m => assert(VT.SCALES[m.scale] && VT.SCALES[m.scale].iv.length === 7, m.id));
+  assert.deepStrictEqual(VD.PLUCK_PRESETS.map(p => p.name.split(' (')[0]), ['Drop C1','Standard D','Standard B','Drop D','Standard E']);
+  assert.strictEqual(VD.PLUCK_PRESETS[0].notes[0], 24);   // C1
+  assert.strictEqual(VD.WARMUP.length, 4); assert.strictEqual(VD.WARMUP.reduce((a, p) => a + p.secs, 0), 720);
+  assert.deepStrictEqual(VT.SCALES.phrygDom.iv, [0,1,4,5,7,8,10]);
+});
+ok('peak vowel analyzer', () => {
+  const v = l => VT.peakVowel(l);
+  assert.strictEqual(v('you set me free').vowel, 'EE'); assert.strictEqual(v('you set me free').open, false);
+  assert.strictEqual(v('I am losing you').vowel, 'OO');
+  assert.strictEqual(v('under the neon light').open, true);
+  assert.strictEqual(v('come back home').vowel, 'OH');
+  assert.strictEqual(v('singing in the rain').vowel, 'EH');
+  assert.strictEqual(v('into the dark').vowel, 'AH');
+  assert.strictEqual(v('my baby').vowel, 'EE'); assert.strictEqual(v('hear me cry').open, true);
+  assert.strictEqual(v('').open, null);
+});
 console.log('UNIT TESTS PASSED: ' + n);

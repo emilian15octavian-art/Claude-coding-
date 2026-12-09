@@ -1,12 +1,27 @@
-# Velvet & Strings 3.0 — Romance Songwriting Studio
+# Velvet & Strings Studio 4.0 — Songwriting, Vocal & Live Readiness
 
-Offline Android app for writing, studying and playing romance songs. Vanilla HTML/CSS/JS wrapped with Capacitor 7.
+Offline Android app for writing, studying, rehearsing and performing songs. Vanilla HTML/CSS/JS wrapped with Capacitor 7.
 
-**Install:** copy `dist/velvet-and-strings-debug.apk` to an Android phone (Android 6.0+), open it, allow "Install unknown apps". It installs over earlier versions and migrates your songs.
+**Install:** copy `dist/velvet-and-strings-debug.apk` to an Android phone (Android 6.0+), open it, allow "Install unknown apps". It installs over earlier versions and migrates your songs (v3 section names become "Bridge / Breakdown" and "Final Chorus").
 
 | Styles | Studio | Chord editor | Write | Learn | Library |
 |---|---|---|---|---|---|
 | ![](screenshots/styles.png) | ![](screenshots/studio.png) | ![](screenshots/chord-editor.png) | ![](screenshots/write.png) | ![](screenshots/learn.png) | ![](screenshots/library.png) |
+
+## New in 4.0 — Live tab
+| Readiness | Groove | Song map | Foldable split view |
+|---|---|---|---|
+| ![](screenshots/live-readiness.png) | ![](screenshots/live-groove.png) | ![](screenshots/live-song-map.png) | ![](screenshots/fold-live.png) |
+
+- **Readiness checklist**: 3 categories / 6 checks with sublines, overall `x / 6 Ready` bar, per-category counts, hide-completed filter, Reset All with confirmation. Stored under `velvet_readiness_v4` (old or corrupt data is ignored, never crashes).
+- **Chromatic & vocal tuner**: autocorrelation pitch detection (down to C1 for 6-string bass), note/octave/Hz/cents needle, pitch trail, A4 reference 432 / 440 / 442 Hz (retunes the whole synth). Reference plucker presets: Drop C1 (6-string bass), Standard D, Standard B, Drop D, Standard E, with repeat pluck.
+- **12-minute zero-strain warm-up**: 4 × 3-minute phases (Lip Trills / Straw SOVT, Forward Mask Hum "NG-AH", Octave Bridge Glide with synthesized glide tone, Open Vowel Peak Placement); finishing ticks readiness check 4.
+- **Groove & vocal coordination engine**: sample-accurate lookahead scheduler, BPM 40–240, 4/4 3/4 5/4 6/8 7/8, tap tempo, beat LEDs with beat-1 accent, Heavy Rock/Metal, Half-Time Breakdown and Precision Woodblock kits, **Mute-Bar Trainer** (3 + 1, 2 + 2).
+- **Harmony & chorus-lift builder**: root + Natural Minor/Aeolian, Phrygian, Phrygian Dominant, Dorian, Harmonic Minor, Major/Ionian; scale degrees, diatonic triads/7ths with playable voicings, lift and arrangement guidance; send the signature loop to a section.
+- **Song map**: section types incl. Bridge / Breakdown and Final Chorus, bar counts, ↑/↓, live total bars + duration (mm:ss) synced to the groove BPM/meter, 6 genre presets, JSON session export.
+- **Lyric syllable & peak-vowel analyzer**: syllables per line, open AH/OH/EH vs closed EE/OO end vowels with modification tips (also as coloured dots beside lyrics in Write).
+- **Room & mix spectrum**: real-time FFT with live dB for Low End (40–250 Hz), Vocal Mids (800 Hz–3.5 kHz) and Air/Edge (4–12 kHz) plus balance hints.
+- **Awake: ON/OFF** screen wake-lock toggle; high-contrast stage palette (`#0b090e` / `#14111a` / `#eab95c` / `#38d3ad` / `#e04f5f`); single column under 600 px and an automatic two-column workspace on unfolded foldables and tablets (pure CSS — audio and timers keep running).
 
 ## Compose
 - **Editable chords for every section**: palette of in-key chords, sevenths, borrowed colour and secondary dominants; any root × 21 qualities, slash bass, ½–4 bar lengths; undo for everything.
@@ -34,7 +49,7 @@ Weekly song goal (1–100) with streaks, ⚡ Quick Sketch (complete song skeleto
 Mic tuner (autocorrelation) + reference tones, guitar & ukulele with tunings/capo, Android back button, haptics, keep-awake, edge-to-edge, durable song mirror in app storage.
 
 ## Code
-`www/js/theory.js` (chords, Roman numerals, voicing generator, melody, lyrics helpers) · `composer.js` (section generators, song → event timeline) · `export.js` (MIDI/ChordPro) · `audio.js` (synth, scheduler, tuner, recorder) · `data.js` (content) · `store.js` · `app.js` · `learn.js`.
+`www/js/theory.js` (chords, Roman numerals, voicing generator, melody, lyrics + peak-vowel helpers) · `live.js` (v4 Live tab) · `composer.js` (section generators, song → event timeline) · `export.js` (MIDI/ChordPro) · `audio.js` (synth, scheduler, tuner, recorder) · `data.js` (content) · `store.js` · `app.js` · `learn.js`.
 
 ## Build & test
 Needs Node 18+, JDK 17+, Android SDK platform 35 (`ANDROID_HOME`).

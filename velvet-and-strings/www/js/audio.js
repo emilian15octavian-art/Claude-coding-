@@ -2,11 +2,11 @@
 (function (root) {
   'use strict';
   const VT = root.VT;
-  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const hz = m => (A.a4 || 440) * Math.pow(2, (m - 69) / 12);   // A4 reference is selectable (432 / 440 / 442)
 
   const A = {
     ctx: null, master: null, bus: null, verb: null, noise: null, ks: new Map(),
-    playing: false, volume: 0.8,
+    playing: false, volume: 0.8, a4: 440,
     ensure() {
       if (!this.ctx) {
         const AC = root.AudioContext || root.webkitAudioContext;
@@ -48,7 +48,7 @@
     },
     /* Karplus-Strong plucked string, rendered once per pitch and cached */
     ksBuffer(m, bright) {
-      const key = m + (bright ? 'b' : '');
+      const key = m + (bright ? 'b' : '') + '@' + this.a4;
       if (this.ks.has(key)) return this.ks.get(key);
       const c = this.ctx, sr = c.sampleRate, f = hz(m);
       const N = Math.max(2, Math.round(sr / f)), dur = bright ? 1.8 : 2.4, len = Math.floor(sr * dur);
@@ -245,14 +245,16 @@
       this.ensure();
       const stream = await this.mic();
       const c = this.ctx, src = c.createMediaStreamSource(stream), an = c.createAnalyser();
-      an.fftSize = 2048; src.connect(an);
-      const buf = new Float32Array(an.fftSize);
+      an.fftSize = 4096; src.connect(an);
+      const buf = new Float32Array(an.fftSize), half = new Float32Array(an.fftSize / 2);
       this.tunerOn = true; this.tunerSrc = src;
       let smooth = 0;
       const loop = () => {
         if (!this.tunerOn) return;
         an.getFloatTimeDomainData(buf);
-        const f = autoCorrelate(buf, c.sampleRate);
+        // decimate by 2 so the window covers ~85 ms: enough periods for low bass (C1 = 32.7 Hz) at half the cost
+        for (let i = 0; i < half.length; i++) half[i] = (buf[2 * i] + buf[2 * i + 1]) * 0.5;
+        const f = autoCorrelate(half, c.sampleRate / 2);
         if (f > 0) { smooth = smooth ? smooth * 0.7 + f * 0.3 : f; cb(smooth); } else cb(-1);
         setTimeout(loop, 60);
       };
@@ -276,7 +278,7 @@
         rec.stop();
       });
     },
-    releaseMic() { if (!this.tunerOn && !this.rec && this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } }
+    releaseMic() { if (!this.tunerOn && !this.rec && !this.specOn && this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } }
   };
 
   /* autocorrelation pitch detector (ACF2+ style) */
@@ -299,7 +301,7 @@
     const a = (x1 + x3 - 2 * x2) / 2, bb = (x3 - x1) / 2;
     if (a) T0 = T0 - bb / (2 * a);
     const f = sr / T0;
-    return f > 50 && f < 1400 ? f : -1;
+    return f > 27 && f < 1400 ? f : -1;
   }
   A.autoCorrelate = autoCorrelate;
   root.VA = A;
