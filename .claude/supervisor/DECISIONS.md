@@ -55,3 +55,11 @@ anything that fails the gate, deleting posts.
 The Courier runs only at `37 2,8,11,16,18,20 * * *` and posts items whose `when` <= now. An item at 17:38Z waits for
 18:37Z; two items between shifts post together. Schedule hand-offs at HH:30Z with HH in {08,11,16,18,20} (one per
 slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed (studio ids in SESSION_LOG).
+
+## 2026-12-09 Peer reel payloads must pass the hive viral exam before queuing
+- All 7 launch reels from the social session had opening lines of 16-37 words; worker/viral.js holds anything over 14
+  words, without a searchable genre word, or with a viral score under 85 (video). Killer Maze was held at 18:37Z.
+- Fix: `node scripts/tools/studio-exam.mjs` (read-only) after queuing; rewrite as hook line (5-10 words, a "why/never/
+  number" word), short lines, genre words ("Christian groove metal"), share ask, question on its own line, 3-6 tags.
+- Studio KV writes: one write per second on the `studio` key. Space POSTs by 3 s, or a remove can land without its add
+  (Day job was lost this way and re-added).
