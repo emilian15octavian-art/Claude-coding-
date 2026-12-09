@@ -148,7 +148,7 @@ const withReactions = (p, extra = {}) => ({ ...p, reactions: Object.fromEntries(
 // In-memory cache of the post list (per Cloudflare server, 20 s): with many visitors the fan wall costs a few
 // storage reads per server instead of ~30 per visit. Every write on this server clears it.
 let listCache = { t: 0, posts: null };
-const allPosts = async (env) => {
+export const allPosts = async (env) => {
   if (listCache.posts && Date.now() - listCache.t < 20000) return listCache.posts;
   const ids = (await readIndex(env)).slice(0, 30);
   const posts = (await Promise.all(ids.map((i) => env.WALL.get(`post:${i}`, 'json')))).filter(Boolean);

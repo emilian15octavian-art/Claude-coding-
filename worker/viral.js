@@ -9,6 +9,7 @@
 // Pass = text AND captions pass, and at least 4 of the 5. What can be fixed safely is fixed first (a missing share ask is
 // added). A failing post is held for the band with the reasons; the band's own approval overrides, as with the editor.
 import { withShareAsk } from './bots.js';
+import { humanise } from './humaniser.js';
 
 const GENERIC = /^(bleeding debts 316 is|bleedingdebts316 is|check out|new post|hey (guys|everyone)|hello|link in bio|follow us|we are bleeding debts)/i;
 const SEARCHABLE = /\b(metal|groove|rap ?metal|nu ?metal|christian|heavy|riff|underground|romania|romanian|rock|band|song|music)\b/i;
@@ -41,9 +42,12 @@ export const viralExam = (item) => {
 // Fix what can be fixed without inventing anything (the share ask), then examine. Mutates item.text when fixed.
 export const examAndFix = (item, k = 0) => {
   if (item.approved) return { passed: true, score: 5, checks: [], issues: [], approved: true };
+  // humaniser gate first (DIP, 9 Dec): pause dashes and hidden watermark characters out of hive-written text
+  const human = humanise(item.text);
+  if (human !== item.text) { item.text = human; item.examFixed = 'humanised (dashes, hidden characters)'; }
   const fixedText = withShareAsk(item.text, k);
-  if (fixedText !== item.text) { item.text = fixedText; item.examFixed = 'added a share ask'; }
-  for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(c, k); // per-platform captions too
+  if (fixedText !== item.text) { item.text = fixedText; item.examFixed = [item.examFixed, 'added a share ask'].filter(Boolean).join('; '); }
+  for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(humanise(c), k); // per-platform captions too
   const r = viralExam(item);
   const vs = viralScore(item);
   // The score is a gate too (band, 2 Dec 2026: low-scoring posts were going out and got no engagement):
