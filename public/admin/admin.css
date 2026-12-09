@@ -119,3 +119,16 @@ button:disabled { cursor: default; }
 #panel input[type='number'] { min-block-size: 44px; }
 /* a control reached by Tab or a jump link never ends up hidden under the sticky section menu */
 html { scroll-padding-block-start: 4.5rem; }
+
+/* AS-1 phone-first studio (9 Dec): the drop zone is the file picker (its native button only duplicated it); a focused
+   picker lights its drop zone; a thumb-reach dock jumps between the editors on phones and tablets. */
+#panel input.sr-file { position: absolute; max-inline-size: 1px; padding: 0; border: 0; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rl-drop:focus-within { outline: 3px solid #ffd166; outline-offset: 2px; }
+.dock { display: none; }
+@media (max-width: 900px) {
+  .dock { display: flex; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 6; gap: 0.25rem; padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom)); background: #0b0b0b; border-block-start: 1px solid #262626; }
+  .dock a { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; min-block-size: 52px; border-radius: 10px; color: #f2f2f2; text-decoration: none; font-size: 0.75rem; font-weight: 700; }
+  .dock a span { font-size: 1.2rem; line-height: 1; }
+  .dock a:hover, .dock a:focus-visible { background: #1c0d0e; outline: 2px solid #e5383b; outline-offset: -2px; }
+  #panel { padding-block-end: calc(5rem + env(safe-area-inset-bottom)); }
+}

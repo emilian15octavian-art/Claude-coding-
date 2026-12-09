@@ -1,4 +1,5 @@
-// Screenshots of the admin editing studios at phone and desktop width, against the real worker on simulated storage
+// Screenshots of the admin editing studios (a control inside a ≥44 px label counts as big: the label is the target;
+// inline text links are exempt as in WCAG 2.2 SC 2.5.8) at phone and desktop width, against the real worker on simulated storage
 // (same harness as scripts/checks/admin.mjs). usage: node scripts/tools/admin-shots.mjs <outdir>
 import fs from 'node:fs';
 import http from 'node:http';
@@ -25,7 +26,7 @@ await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const report = [];
-const SMALL = (root) => [...root.querySelectorAll('button, input:not([type=hidden]), select, textarea, a, summary')].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width && r.height && cs.visibility !== 'hidden' && (r.height < 44 || (r.width < 44 && e.type !== 'range')); }).length;
+const SMALL = (root) => [...root.querySelectorAll('button, input:not([type=hidden]), select, textarea, a, summary')].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); if (e.classList.contains('sr-file')) return false; if (!(r.width && r.height && cs.visibility !== 'hidden' && (r.height < 44 || (r.width < 44 && e.type !== 'range')))) return false; const lab = e.closest('label'); if (lab) { const lr = lab.getBoundingClientRect(); if (lr.height >= 44 && lr.width >= 44) return false; } return !(e.tagName === 'A' && e.closest('p, li') && getComputedStyle(e).display === 'inline'); }).length;
 for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-390', { width: 390, height: 844 }], ['desktop', { width: 1440, height: 900 }]]) {
   const page = await browser.newPage({ viewport: vp });
   await page.goto(`${base}/admin/`);

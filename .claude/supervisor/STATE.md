@@ -1,7 +1,7 @@
 # Supervisor STATE (keep < 40 lines; read first, update after every subtask or tool error)
 
 - **Objective:** launch-ready site + fan app by 10 Dec 2026, free tiers only. Top: T00 cross-platform posting.
-- **Live:** main = 85a3bfa (release a625b2d, 3 Dec; checked /version.json 4 Dec). **Branch head:** merge of supervisor hardening 075058d with Palace E1..Q4 + release tools (bf6498e).
+- **Live:** main = 6fef0a6 (released 9 Dec ~17:40 UTC with DIP's OK; merge watcher 11 pages + 28/28 files OK, live audit 22 pages x 2 widths 0 problems).
 - **Step in progress:** band request 8 Dec done: Holy Ghost cyber-security niche + admin library (4b14ecd). Brief of 2 Dec: next AI discovery (llms-full, epk.json, /epk; /feed.xml already done by TT hunter), then AI health panel; promotion waits for owner choice.
 - **Half-wired:** none in the main checkout. REFS.md being written by an agent (T19).
 - **Blockers:** band decisions T17/T18 plans; band keys T05-T09; deploy needs band OK.

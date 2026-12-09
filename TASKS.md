@@ -70,8 +70,8 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [x] **A-UX1** Admin: client-side form checks (no empty requests), busy states, "🧹 Clear cache & refresh", supervisor settle fix (phone (c) flake) — 58c0188 + 3cf38c1 — `npm run test:supervisor` twice: 14 passed, 0 failed
 - [x] **M-1** Visitor bugs from the desk: `/play/` view-transition errors; `/en/gallery/` HTML 149 KB > 120 — done 837a014 (gallery 89 KB in every language) — verify: `npm run check:play && npm run check:html`
 - [~] **AS** 🎛️ Admin editing overhaul (DIP 9 Dec: rebuild in place, templates first) — plan `docs/plans/admin-studio-overhaul.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm
-  - [ ] **AS-0** Benchmarks tool + baseline (phone 20,448 px, 175/350 small targets) — verify: `node scripts/tools/admin-shots.mjs`
-  - [ ] **AS-1** Phone-first shell in place: ≥ 44 px targets, collapsible editor cards, bottom studio dock — verify: `npm run check:admin && npm run check:a11y`
+  - [x] **AS-0** (12d6f8f) Benchmarks tool + baseline (phone 20,448 px, 175/350 small targets) — verify: `node scripts/tools/admin-shots.mjs`
+  - [~] **AS-1** (part 1: phone dock, drop zone = picker, 44 px everywhere in the editors, no overflow; next: collapsible cards for page height) Phone-first shell in place: ≥ 44 px targets, collapsible editor cards, bottom studio dock — verify: `npm run check:admin && npm run check:a11y`
   - [ ] **AS-2** Gallery manager (IndexedDB library, albums/tags/pins, aspect check) — verify: `npm run check:admin`
   - [ ] **AS-3** 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
   - [ ] **AS-4** Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`

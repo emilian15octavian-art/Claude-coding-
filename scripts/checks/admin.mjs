@@ -61,6 +61,11 @@ try {
   await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => r.error('Login with the right key does not open the admin panel', 'Check /api/wall/admin/check and the login code.'));
   await settle();
 
+  // AS-1 phone dock: visible at phone width, every link ≥ 44 px and pointing at a section that exists
+  const dock = await page.evaluate(() => { const d = document.getElementById('studio-dock'); if (!d) return null; const links = [...d.querySelectorAll('a')];
+    return { shown: getComputedStyle(d).display !== 'none', links: links.length, small: links.filter((a) => a.getBoundingClientRect().height < 44).length, dead: links.filter((a) => !document.querySelector(a.getAttribute('href'))).map((a) => a.getAttribute('href')) }; });
+  if (!dock || !dock.shown || dock.links < 5) r.error('The phone studio dock is missing or hidden at phone width', 'Check #studio-dock in index.html and .dock in admin.css.');
+  else { if (dock.small) r.error(`Studio dock: ${dock.small} link(s) under 44 px`, 'Check .dock a in admin.css.'); if (dock.dead.length) r.error(`Studio dock links to missing sections: ${dock.dead.join(', ')}`, 'Give those h2s their id in index.html.'); }
   // open every collapsible section (each one loads its data when opened)
   const n = await page.locator('#panel details').count();
   await page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => { d.open = true; }));
@@ -147,7 +152,7 @@ async function hookReel(browser, problems) {
     await page.setInputFiles('#rl-files', [vid, img]);
     if ((await page.locator('#rl-list li').count()) !== 2) r.error('Hook Reel studio: adding a video and a photo does not list 2 clips', 'Check addFiles in public/admin/reel.js.');
     await page.click('#rl-list li:nth-child(2) button[aria-label^="Move clip 2 up"]'); // photo first
-    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#rl-box button, #rl-box select, #rl-box input:not([type=checkbox]):not([type=range])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.getAttribute('aria-label') || e.tagName) }));
+    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#rl-box button, #rl-box select, #rl-box input:not([type=checkbox]):not([type=range]):not(.sr-file), label[for=rl-files]')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.getAttribute('aria-label') || e.tagName) }));
     if (layout.wide > 4) r.error(`Hook Reel studio: the page scrolls sideways on a phone with clips listed (${layout.wide}px)`, 'Fix .rl-item in public/admin/admin.css.');
     if (layout.small.length) r.error(`Hook Reel studio: touch targets under 44 px: ${layout.small.slice(0, 6).join(', ')}`, 'Give them min-block-size: 44px in admin.css.');
     if (!/photo/.test(await page.textContent('#rl-list li:first-child .rl-name'))) r.error('Hook Reel studio: ▲ does not move a clip up', 'Check move() in reel.js.');
@@ -452,7 +457,7 @@ async function photoLab(browser, problems) {
     await page.selectOption('#lab-format', 'jpg'); await page.check('#lab-autodrop'); // as the video test below expects
 
     // phone layout: no sideways scroll, touch targets of at least 44 px
-    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox])')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));
+    const layout = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, small: [...document.querySelectorAll('#lab-box button, #lab-box select, #lab-box a.button, #lab-box input:not([type=checkbox]):not(.sr-file), label[for=lab-file]')].filter((e) => e.offsetParent !== null && e.getBoundingClientRect().height < 43.5).map((e) => e.id || e.textContent.slice(0, 20) || e.tagName) }));
     if (layout.wide > 4) r.error(`Photo Lab: the page scrolls sideways on a phone (${layout.wide}px)`, 'Fix the .lab styles in public/admin/admin.css.');
     if (layout.small.length) r.error(`Photo Lab: touch targets under 44 px: ${layout.small.slice(0, 6).join(', ')}`, 'Give them min-block-size: 44px in admin.css.');
 

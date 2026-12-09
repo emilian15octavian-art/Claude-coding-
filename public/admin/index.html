@@ -70,7 +70,7 @@
       <p id="l-msg" role="status"></p>
     </div>
 
-    <h2>🎬 Clipper Studio</h2>
+    <h2 id="clipper">🎬 Clipper Studio</h2>
     <div class="post">
       <p class="small muted">Drop one long video and get the best moments ranked with a score, cut to vertical 9:16, with word-by-word captions, a hook and post text. Runs in your browser, free. One tap puts each clip in the Studio queue below.</p>
       <a class="button" href="/tools/clipper/">Open the Clipper →</a>
@@ -84,7 +84,7 @@
       <label id="rl-drop" class="rl-drop" for="rl-files">
         <span id="rl-droptext">Tap to add videos and photos, or drop them here (also the sound file)</span>
       </label>
-      <input id="rl-files" type="file" accept="video/*,image/*" multiple>
+      <input id="rl-files" class="sr-file" type="file" accept="video/*,image/*" multiple>
       <p class="small muted">Photos become 2.5-second clips with a slow zoom. Videos share the rest of the time evenly. Drag to reorder on a computer, or use ▲ ▼.</p>
       <ol id="rl-list" class="rl-list" aria-label="Clips in order"></ol>
       <label class="row"><input id="rl-zoom" type="checkbox" checked> <span>Slow zoom on photos</span></label>
@@ -143,7 +143,7 @@
     <div class="post lab" id="lab-box">
       <p class="small muted">Fix light and colour of any photo or video: one-tap Auto, simple sliders, the band's looks, or describe the edit in your own words. Everything runs in your browser; nothing is uploaded.</p>
       <label id="lab-drop" class="rl-drop" for="lab-file"><span id="lab-droptext">Tap to pick a photo (JPG, PNG, WebP) or a video (MP4, MOV, WebM), or drop it here</span></label>
-      <input id="lab-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov,.m4v">
+      <input id="lab-file" class="sr-file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.mov,.m4v">
       <label class="row"><input id="lab-autodrop" type="checkbox" checked> <span>Auto on drop: fix light and colour as soon as a file arrives, ready for a hi-res export</span></label>
       <p id="lab-meta" class="small muted" role="status"></p>
       <div id="lab-work" hidden>
@@ -223,7 +223,7 @@
       <div id="promo-list"></div>
     </div>
 
-    <h2>✝️ Cross 316 Studio (Facebook + Instagram)</h2>
+    <h2 id="studio">✝️ Cross 316 Studio (Facebook + Instagram)</h2>
     <div class="post">
       <div class="row"><button id="st-check" type="button" class="ghost">🔌 Check connected accounts</button><button id="conn-meta" type="button">🔗 Connect Facebook + Instagram</button><button id="conn-threads" type="button">🔗 Connect Threads</button></div>
       <p id="conn-msg" class="small" role="status"></p>
@@ -420,7 +420,7 @@
     <button id="run-check" type="button" class="ghost">Run check and bots now</button>
     <p id="check-msg" role="status"></p>
 
-    <h2>New post</h2>
+    <h2 id="newpost">New post</h2>
     <label for="title">Headline (shown on the News page)</label>
     <input id="title" type="text" maxlength="120" placeholder="We just finished recording…">
     <label for="text">Message</label>
@@ -506,6 +506,13 @@
 
     <h2>Posts</h2>
     <div id="posts"></div>
+    <nav id="studio-dock" class="dock" aria-label="Studio shortcuts">
+      <a href="#reel"><span aria-hidden="true">🎬</span>Reel</a>
+      <a href="#lab"><span aria-hidden="true">🎨</span>Lab</a>
+      <a href="#clipper"><span aria-hidden="true">✂️</span>Clipper</a>
+      <a href="#studio"><span aria-hidden="true">✝️</span>Studio</a>
+      <a href="#newpost"><span aria-hidden="true">📣</span>Post</a>
+    </nav>
   </section>
 </main>
 <script src="/admin/admin.js"></script>
