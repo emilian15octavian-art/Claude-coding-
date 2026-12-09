@@ -1,0 +1,41 @@
+---
+name: viral-gate
+description: Mandatory pre-post gate for every Bleeding Debts 316 reel/short. Compares the new post to our own Instagram history (no recycled hooks, captions, CTAs or visual templates), checks feed-ranking signals (full 9:16, hook at 0s, motion in second 1, cuts every 1-2s, brightness, loudness, loop), scores relatability to a stranger and shareability, and blocks anything under 75 or with a hard fail. Use before queueing any post in the hive, and when engagement is flat.
+---
+
+# viral-gate
+
+Nothing goes to the hive studio unless `viralgate.py` prints `"pass": true` for it **and** Dip has seen it.
+
+## Why (our data, 30 Nov–9 Dec 2026, 42 reels)
+- Average 100 views, 4.5 s average watch, share rate 0.03%: the feed tests us and stops.
+- Top reels: full-screen footage, bold colour grade, one big centred line, a take a stranger can argue with.
+- Bottom reels: letterboxed 16:9 in black or blurred bars, small text at the top, same "send this to the friend who…" CTA again.
+- Same caption reused ~12 times ("Bleeding Debts 316 is an independent metal band…"). Recycled = no new test audience.
+
+## Steps
+1. **Refresh history** (Composio workbench, Instagram toolkit):
+   `INSTAGRAM_GET_IG_USER_MEDIA` with `ig_user_id=me`, `limit=60`,
+   `fields=id,caption,media_type,media_product_type,timestamp,thumbnail_url,media_url,insights.metric(views,reach,saved,shares,likes,comments,ig_reels_avg_watch_time)`.
+   Save rows `{id,ts,type,cap,views,reach,shares,saved,likes,ig_reels_avg_watch_time}` to `content/history/ig_hist.json`; thumbnails to `content/history/thumbs/<id>.jpg` (download in the workbench, zip, `upload_local_file`, curl the redirect target).
+2. **Write 3+ hook variants** per reel (use `hook-writer`); the hook must be about the *viewer* (you / POV / if you / when you), ≤12 words, with tension or curiosity. Never about "we / our band / our song".
+3. **Render full-bleed** with `content/tools/reelgen2.py spec.json` from the music videos (`/home/user/bd316-media/videos`, originals in Dip's Drive). Choose windows that are loud **and** bright **and** moving; no photo slideshows in bars.
+4. **Gate**: `python3 -I content/tools/viralgate.py cand.json --history content/history/ig_hist.json --thumbs content/history/thumbs`.
+   Fix every `fails` item; fix `fixes` items when cheap. Re-render, re-run.
+5. **Optional second opinion (paid)**: Higgsfield `virality_predictor` on the final file. Quote the credit cost to Dip first.
+6. Show Dip the reels + captions. On approval, queue through the hive studio route (see `.claude/memory/OWNER.md`).
+7. **After 48 h**: re-pull insights, add a line per reel to `.claude/memory/SESSIONS.md` (views, avg watch, shares, saves) so the gate's priors improve.
+
+## Scoring (100; pass ≥75 and zero fails)
+| Part | Max | Hard fails |
+|---|---|---|
+| Novelty vs history (hook similarity, recycled 4-word phrases, thumbnail look-alike) | 25 | hook similarity >0.55 |
+| Algorithm (1080x1920, no bars, hook at 0s, motion in 1st s, shot ≤3 s, 6–20 s, luma ≥55, −14 LUFS, 3–5 tags, CTA rotation, site line) | 40 | bars, dark, no hook at 0s, no 10 Dec line |
+| Relatability (viewer-centred, emotion/situation words, curiosity, ≤12 words) | 25 | – |
+| Shareability (question, CTA type, "who/friend/person") | 10 | – |
+
+## Rules
+- Rotate CTA type: comment → save → rewatch → send. Never the same type twice in a row.
+- No caption phrase that appears in 2+ past captions.
+- True facts only; don't claim timings ("drop at 0:07") without checking the audio.
+- Label AI content. Real band footage needs no label.

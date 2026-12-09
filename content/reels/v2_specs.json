@@ -1,0 +1,179 @@
+[
+ {
+  "id": "V1-killer-maze",
+  "video": "/home/user/bd316-media/videos/killer-maze.mp4",
+  "start": 113.5,
+  "dur": 13,
+  "grade": "red",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 3.4,
+    "text": "POV: you warned them.",
+    "size": 96,
+    "y": 0.28
+   },
+   {
+    "t": 1.2,
+    "until": 3.4,
+    "text": "Nobody listened.",
+    "size": 96,
+    "y": 0.4
+   },
+   {
+    "t": 3.4,
+    "until": 7.4,
+    "text": "Now the maze has no exit.",
+    "size": 96,
+    "y": 0.32
+   },
+   {
+    "t": 7.4,
+    "until": 13,
+    "text": "Killer Maze",
+    "size": 96,
+    "y": 0.3
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  10 DEC",
+    "size": 64,
+    "y": 0.8,
+    "wrap": 30
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/V1-killer-maze.mp4"
+ },
+ {
+  "id": "V2-gray-gatz-be",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 198.0,
+  "dur": 13,
+  "grade": "teal",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 3.6,
+    "text": "If you keep replaying the same mistake",
+    "size": 84,
+    "y": 0.28
+   },
+   {
+    "t": 3.6,
+    "until": 7.4,
+    "text": "The past is a teacher.",
+    "size": 96,
+    "y": 0.32
+   },
+   {
+    "t": 5.2,
+    "until": 7.4,
+    "text": "Not a prison cell.",
+    "size": 96,
+    "y": 0.44
+   },
+   {
+    "t": 7.4,
+    "until": 13,
+    "text": "Gray Gatz Be",
+    "size": 96,
+    "y": 0.3
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  10 DEC",
+    "size": 64,
+    "y": 0.8,
+    "wrap": 30
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/V2-gray-gatz-be.mp4"
+ },
+ {
+  "id": "V3-cornucopium",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 50.0,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 3.6,
+    "text": "Play this at the gym",
+    "size": 96,
+    "y": 0.28
+   },
+   {
+    "t": 1.0,
+    "until": 3.6,
+    "text": "and tell me you didn't lift heavier",
+    "size": 84,
+    "y": 0.4
+   },
+   {
+    "t": 3.6,
+    "until": 7.4,
+    "text": "Your playlist needed this.",
+    "size": 90,
+    "y": 0.32
+   },
+   {
+    "t": 7.4,
+    "until": 10.4,
+    "text": "cornucopium",
+    "size": 96,
+    "y": 0.3
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  10 DEC",
+    "size": 64,
+    "y": 0.8,
+    "wrap": 30
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/V3-cornucopium.mp4"
+ },
+ {
+  "id": "V4-insurrexion",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 157.5,
+  "dur": 13,
+  "grade": "magenta",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.0,
+    "text": "When your prayers need distortion",
+    "size": 84,
+    "y": 0.28
+   },
+   {
+    "t": 4.0,
+    "until": 8.0,
+    "text": "Faith doesn't have to whisper.",
+    "size": 84,
+    "y": 0.32
+   },
+   {
+    "t": 8.0,
+    "until": 13,
+    "text": "InsurREXion (MANIA)",
+    "size": 96,
+    "y": 0.3
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com  10 DEC",
+    "size": 64,
+    "y": 0.8,
+    "wrap": 30
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/V4-insurrexion.mp4"
+ }
+]
