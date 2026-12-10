@@ -47,3 +47,6 @@ The hive holds any reel scoring < 85 on its own exam. Caption rules:
 - Exactly one send/share/tag ask; the question on its own line ending in "?" (no emoji after it).
 - 3–6 hashtags.
 - Check with `node scripts/tools/studio-exam.mjs` (read-only, site work branch) or ask the site session. Space studio POSTs 3 s apart.
+
+## Stylekit grade (Dip's rule, 10 Dec 2026, relayed by the site session)
+After reelgen2 and before the gate, grade with Dip's DaVinci plugin pack (site repo branch ccr-31f08bec-3on9cf): `node scripts/tools/stylekit.mjs need red-room` → download those Drive ids (GOOGLEDRIVE_DOWNLOAD_FILE) into scratchpad/kit/ → `stylekit.mjs apply --look red-room --in <reel> --out <reel> --kit <dir>`. Looks: red-room (default), nolan-grit, vhs-memory, cyber-glitch, church-light, mono-steel. Check one frame. Licence: finished media only; never commit, publish or send the raw LUT/overlay/SFX files to a third-party AI service.
