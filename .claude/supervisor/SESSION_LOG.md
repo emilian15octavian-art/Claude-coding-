@@ -32,3 +32,8 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-09 17:50 release 6fef0a6 live (session_017gMmfEYS8ZwasbREmFsZfm)
 - DIP approved all: release-gate 6fef0a6 23/23 + hive:sim clear, pushed GitLab main (Codeberg already in sync), live after ~9 min; merge watcher + live audit clean. AS-1 part 1 (phone dock, hidden duplicate file buttons, 44 px editor targets, overflow fixed) committed next.
+
+## 2026-12-10T03:20Z release 6aeafbb (SITE slice 1) - DIP approved via question box
+- release-gate 6aeafbb 23/23 + hive:sim clear; independent review FIX findings resolved in 6aeafbb (humaniser lines,
+  ranges, abbreviations, Arabic comma; pager a11y). Pushed to GitLab + Codeberg main (fast-forward from 6fef0a6).
+- Rollback: revert on main (or push 6fef0a6) and Cloudflare redeploys.
