@@ -41,3 +41,20 @@ Measured claims are the authors' own; we measure our own before/after with ccusa
 3. Skills: Cinematic Skill and earshot registered in `.claude/skills/tool-registry` with how to call them.
 4. DIP's PC list (VideoLingo, OpenMontage, LLMLingua, Serena) goes into the VID plan for the PC stack.
 5. Measure: ccusage before/after a week; keep only what pays.
+
+## Done 10 Dec (cloud session)
+- earshot installed from the pinned commit into `.claude/tools/.venv`; tested offline (`EARSHOT_OFFLINE=1`): a game coin chime (0.69 s, -14 LUFS) and a heavy whoosh, both clean, CPU only.
+- Cinematic Skill copied into `.claude/skills/cinematic-film/` (MIT, pin bf43556, `SOURCE.md` + upstream licence). Its skia-python renderer needs its own audit row before the first render.
+- Both registered in `.claude/skills/tool-registry`.
+- TokenEconomizer NOT installed in the cloud: its learning store lives in `~/.tokeneconomizer`, which a cloud container loses, so it belongs on DIP's PC.
+- ccusage moved to TOK-2: needs its own audit row first (read-only usage report).
+
+## TokenEconomizer on DIP's PC (step by step)
+1. `git clone https://github.com/microsoft/TokenEconomizer && cd TokenEconomizer && git checkout 7993da5` (the audited commit; never `latest`).
+2. In Claude Code: `claude plugin marketplace add ./` from that folder, then install the plugin it lists.
+3. Turn tool hiding off: `te config set toolprune off` (or set `TE_TOOLPRUNE=off`). At most `propose` later; any deny rule it suggests needs DIP's OK.
+4. Loop guard: off (`TE_LOOPGUARD=off`) unless DIP accepts its small extra calls to a cheap model.
+5. After a week, compare with ccusage; keep it only if the bill is lower.
+
+## PC video stack (feeds VID)
+VideoLingo (dub/subtitle reels into our 14 languages, uses the 16 GB GPU), OpenMontage (AGPL, PC only, never in the site code), LLMLingua (prompt compression), Serena (code by symbol). Each gets an audit row before install.

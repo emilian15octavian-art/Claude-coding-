@@ -1,0 +1,1 @@
+Source: github.com/Moh4696/cinematic-skill @ bf43556 (v1.0.1), MIT, audited 10 Dec 2026 (SECURITY_AUDIT.md). Copied from the pinned clone; never update via curl|sh, npx skills add or the unpinned marketplace. skia-python needs its own audit row before pip install.

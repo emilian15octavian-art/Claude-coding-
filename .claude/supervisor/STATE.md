@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-09T22:02:43Z (auto)
+- at: 2026-12-10T11:06:47Z (auto)
 - diff: no diff
-- dirty (0):
+- dirty (1): .claude/skills/cinematic-film/
 <!-- /AUTO-SNAPSHOT -->
