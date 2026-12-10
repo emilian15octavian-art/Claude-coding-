@@ -2,7 +2,7 @@
 
 - **Objective:** launch-ready site + fan app by 10 Dec 2026, free tiers only. Top: T00 cross-platform posting.
 - **Live:** main = 6fef0a6 (released 9 Dec ~17:40 UTC with DIP's OK; merge watcher 11 pages + 28/28 files OK, live audit 22 pages x 2 widths 0 problems).
-- **Step in progress:** band request 8 Dec done: Holy Ghost cyber-security niche + admin library (4b14ecd). Brief of 2 Dec: next AI discovery (llms-full, epk.json, /epk; /feed.xml already done by TT hunter), then AI health panel; promotion waits for owner choice.
+- **Step in progress:** SITE slice 1 (humaniser gate, Curator bot, updates panel, blog by 3) gated 23/23 on 6aeafbb; waiting for DIP release OK. VID waits for the Resolve plugin folder (re-check 10 Dec 14:00Z).
 - **Half-wired:** none in the main checkout. REFS.md being written by an agent (T19).
 - **Blockers:** band decisions T17/T18 plans; band keys T05-T09; deploy needs band OK.
 - **Cooldown resume:** 5-hour limits hit agents twice on 2 Dec; resume them with SendMessage after the reset
