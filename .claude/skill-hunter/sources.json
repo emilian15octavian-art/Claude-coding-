@@ -180,7 +180,21 @@
       "topic:text-to-speech self-hosted",
       "remotion storyboard in:readme",
       "topic:self-hosted open-source-alternative",
-      "topic:awesome-claude-code"
+      "topic:awesome-claude-code",
+      "topic:mcp-server video editing",
+      "beat sync video ffmpeg in:readme",
+      "topic:sound-effects cc0",
+      "short video template automation in:readme",
+      "topic:browser-automation mcp",
+      "topic:claude-code created:>2026-11-01",
+      "topic:agent-skills created:>2026-11-01"
     ]
-  }
+  },
+  "watch": [
+    {
+      "repo": "storytold/craft-anything",
+      "why": "AI studies software and rebuilds it (desktop/CLI/MCP, Rust, early alpha, MIT/Apache per third parties). Watch only: not installed; never used to recreate other people's sites or games.",
+      "added": "2026-12-10"
+    }
+  ]
 }
