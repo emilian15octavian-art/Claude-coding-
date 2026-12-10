@@ -94,7 +94,8 @@ export const build = (templateId, input) => {
       const usePerf = perf.length && (T.layout === 'split' || i % 2 === 0 || !other.length);
       const c = usePerf ? pick(perf, i) : pick(other.length ? other : clips, i);
       const isRaw = c.kind === 'raw' && typeof c.syncOffset === 'number';
-      const start = isRaw ? F(winStart + a + c.syncOffset) : F((i * 1.7) % Math.max(1, (c.duration || 10) - (b - a)));
+      const room = (c.duration || 10) - (b - a); // seconds of the clip left after this shot: never start so late the shot runs off the end
+      const start = isRaw ? F(winStart + a + c.syncOffset) : (room > 0 ? F((i * 1.7) % room) : 0);
       const fx = [];
       if (T.beatLock >= 0.7 && winBeats.some((x) => Math.abs(x - a) < 0.05)) fx.push('beat-zoom');
       if (T.id === 'studio-raw-cut') fx.push('grain');
