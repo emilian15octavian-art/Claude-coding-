@@ -1,0 +1,119 @@
+[
+ {
+  "id": "X1-rate",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 87,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.5,
+    "text": "You get one listen: skip or replay?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.5,
+    "until": 7.5,
+    "text": "No skipping the drop.",
+    "size": 100,
+    "y": 0.34
+   },
+   {
+    "t": 7.5,
+    "until": 10.4,
+    "text": "Replay count in the comments",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/X1-rate.mp4"
+ },
+ {
+  "id": "X2-pov-mom",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 86,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.5,
+    "text": "POV: your mom finds your metal playlist",
+    "size": 84,
+    "y": 0.3
+   },
+   {
+    "t": 4.5,
+    "until": 7.8,
+    "text": "Every song is about faith.",
+    "size": 92,
+    "y": 0.34
+   },
+   {
+    "t": 7.8,
+    "until": 10.4,
+    "text": "Relieved or confused?",
+    "size": 92,
+    "y": 0.34
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/X2-pov-mom.mp4"
+ },
+ {
+  "id": "X3-church",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 125,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.5,
+    "text": "Would you play this in church?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.5,
+    "until": 7.8,
+    "text": "YES or NO",
+    "size": 110,
+    "y": 0.34
+   },
+   {
+    "t": 7.8,
+    "until": 10.4,
+    "text": "Your answer in the comments",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/home/user/claude-coding-/content/reels/out/X3-church.mp4"
+ }
+]

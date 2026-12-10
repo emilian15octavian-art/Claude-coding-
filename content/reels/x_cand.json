@@ -1,0 +1,95 @@
+[
+ {
+  "id": "X1-rate",
+  "video": "/home/user/claude-coding-/content/reels/out/X1-rate.mp4",
+  "hook": "You get one listen: skip or replay?",
+  "onscreen": [
+   {
+    "t": 0,
+    "text": "You get one listen: skip or replay?"
+   },
+   {
+    "t": 4.5,
+    "text": "No skipping the drop."
+   },
+   {
+    "t": 7.5,
+    "text": "Replay count in the comments"
+   },
+   {
+    "t": 10.4,
+    "text": "bleedingdebts316.com"
+   }
+  ],
+  "caption": "You get one listen of Gray Gatz Be.\nSkip it or replay it?\nChristian groove metal from Romania.\nOur site is live: bleedingdebts316.com\nSend this to your heaviest playlist buddy.\nHow many replays did it take?\n#ChristianMetal #GrooveMetal #MetalRiffs #RomanianMetal",
+  "hashtags": [
+   "#ChristianMetal",
+   "#GrooveMetal",
+   "#MetalRiffs",
+   "#RomanianMetal"
+  ],
+  "cta": "send"
+ },
+ {
+  "id": "X2-pov-mom",
+  "video": "/home/user/claude-coding-/content/reels/out/X2-pov-mom.mp4",
+  "hook": "POV: your mom finds your metal playlist",
+  "onscreen": [
+   {
+    "t": 0,
+    "text": "POV: your mom finds your metal playlist"
+   },
+   {
+    "t": 4.5,
+    "text": "Every song is about faith."
+   },
+   {
+    "t": 7.8,
+    "text": "Relieved or confused?"
+   },
+   {
+    "t": 10.4,
+    "text": "bleedingdebts316.com"
+   }
+  ],
+  "caption": "POV: your mom finds your metal playlist.\nEvery song is about faith.\nChristian metal from Romania, loud on purpose.\nOur site is live: bleedingdebts316.com\nTag the friend whose mom would approve.\nWould yours be relieved or confused?\n#ChristianMetal #MetalHumor #POV #RomanianMetal",
+  "hashtags": [
+   "#ChristianMetal",
+   "#MetalHumor",
+   "#POV",
+   "#RomanianMetal"
+  ],
+  "cta": "tag"
+ },
+ {
+  "id": "X3-church",
+  "video": "/home/user/claude-coding-/content/reels/out/X3-church.mp4",
+  "hook": "Would you play this in church?",
+  "onscreen": [
+   {
+    "t": 0,
+    "text": "Would you play this in church?"
+   },
+   {
+    "t": 4.5,
+    "text": "YES or NO"
+   },
+   {
+    "t": 7.8,
+    "text": "Your answer in the comments"
+   },
+   {
+    "t": 10.4,
+    "text": "bleedingdebts316.com"
+   }
+  ],
+  "caption": "Never heard metal in church? Start here.\nChristian groove metal from Romania.\nThis is InsurREXion by Bleeding Debts 316.\nOur site is live: bleedingdebts316.com\nShare it with your worship leader.\nWould you play it on Sunday?\n#ChristianMetal #ChurchMusic #GrooveMetal #MetalReels",
+  "hashtags": [
+   "#ChristianMetal",
+   "#ChurchMusic",
+   "#GrooveMetal",
+   "#MetalReels"
+  ],
+  "cta": "share"
+ }
+]
