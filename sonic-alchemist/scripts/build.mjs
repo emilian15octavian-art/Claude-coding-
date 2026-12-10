@@ -15,7 +15,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 let css = list(src('css'), '.css').map((f) => readFileSync(src('css', f), 'utf8')).join('\n');
 const workers = {};
 for (const f of list(src('workers'), '.js')) {
-  let code = readFileSync(src('workers', f), 'utf8');
+  let code = readFileSync(src('workers', f), 'utf8').replace(/\/\*@INCLUDE:([\w./-]+)\*\//g, (_, p) => readFileSync(src(p), 'utf8'));
   if (!dev) code = transformSync(code, { minify: true, target: 'es2020' }).code;
   workers[f.replace(/\.js$/, '')] = code;
 }

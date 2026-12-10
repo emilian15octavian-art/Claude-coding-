@@ -1,46 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="studio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b090e">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'self'; worker-src blob:">
 <title>The Sonic Alchemist — Master Teacher's 0-to-Hero Composing &amp; Performance Companion</title>
 <style>
 /*@CSS*/
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="topbar">
-    <div class="brand">
-      <h1>The Sonic Alchemist</h1>
-      <small>Master Teacher's 0-to-Hero Composing &amp; Performance Companion</small>
-    </div>
-    <div class="row tight actions">
-      <span id="audioBadge" class="badge bad" role="status">Audio: tap to start</span>
-      <button id="wakeBtn" class="small" aria-pressed="false" title="Keep the screen on during practice">Wake Lock <span id="wakeBadge" class="badge">Awake: OFF</span></button>
-      <button id="exportBtn" class="small" title="Download your whole session as a JSON file">Export JSON</button>
-      <button id="importBtn" class="small" title="Load a session JSON file">Import JSON</button>
-      <input id="importFile" type="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
-      <span id="saveBadge" class="badge ok">Saved</span>
-    </div>
+<header class="appbar" id="appbar">
+  <button id="backBtn" class="icon" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="appbar-title">
+    <div id="screenKicker" class="kicker"></div>
+    <h1 id="screenTitle">The Sonic Alchemist</h1>
+  </div>
+  <div class="appbar-badges">
+    <span id="soundBadge" class="badge" hidden></span>
+    <span id="audioBadge" class="badge bad" role="status">Audio: tap to start</span>
+    <span id="saveBadge" class="badge ok">Saved</span>
   </div>
 </header>
-  <nav class="chapters" id="chapNav" role="tablist" aria-label="Chapters">
-    <button role="tab" data-ch="1" aria-selected="true">1 · Ear, Body &amp; Brain</button>
-    <button role="tab" data-ch="2" aria-selected="false">2 · Pulse &amp; Drums</button>
-    <button role="tab" data-ch="3" aria-selected="false">3 · Harmonic Map</button>
-    <button role="tab" data-ch="4" aria-selected="false">4 · Piano &amp; Keys</button>
-    <button role="tab" data-ch="5" aria-selected="false">5 · Guitar &amp; Bass</button>
-    <button role="tab" data-ch="6" aria-selected="false">6 · Vocals &amp; Lyrics</button>
-    <button role="tab" data-ch="7" aria-selected="false">7 · Recipes &amp; Song Map</button>
-    <button role="tab" data-ch="8" aria-selected="false">8 · 0-to-Hero Gate</button>
-  </nav>
 
-<main>
+<main id="main">
+<!-- ============ TODAY ============ -->
+<section class="view" id="view-today">
+  <div class="hero card">
+    <div class="hero-top">
+      <div><div class="kicker" id="todayDate"></div><h2 id="todayHello">Ready to practise?</h2></div>
+      <div class="streak" id="streakBox" title="Practice streak"><b id="streakNum">0</b><small data-i18n="streakDays">day streak</small></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><b id="minToday">0</b><small data-i18n="minToday">min today</small></div>
+      <div class="stat"><b id="minWeek">0</b><small data-i18n="minWeek">min this week</small></div>
+      <div class="stat"><b id="stageNow">0</b><small data-i18n="stageNow">current stage</small></div>
+    </div>
+    <div class="week" id="weekBars" aria-label="Minutes practised in the last 7 days"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h3 data-i18n="todayPlan">Today's session</h3>
+      <div class="seg" id="sessLen" role="radiogroup" aria-label="Session length">
+        <button data-min="10" role="radio">10′</button><button data-min="20" role="radio">20′</button><button data-min="30" role="radio">30′</button>
+      </div>
+    </div>
+    <ol class="plan" id="planList"></ol>
+    <div class="bar" style="margin-top:10px"><i id="planBar"></i></div>
+    <p class="muted" id="planNote"></p>
+  </div>
+  <div class="card" id="continueCard" hidden>
+    <h3 data-i18n="continueTitle">Pick up where you left off</h3>
+    <button id="continueBtn" class="primary wide"></button>
+  </div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<section class="view" id="view-learn">
+  <p class="muted" data-i18n="learnIntro">Eight chapters, in the order a master teacher uses. Each chapter ends with a Trap → Fix quiz. Tick a chapter when you finish it.</p>
+  <div class="path" id="learnPath"></div>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section class="view" id="view-studio">
+  <p class="muted" data-i18n="studioIntro">Every tool full-screen. The play bar at the bottom keeps the groove running while you switch tools.</p>
+  <div class="tools" id="toolGrid"></div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section class="view" id="view-progress">
+  <div class="card">
+    <h3 data-i18n="statsTitle">Your practice</h3>
+    <div class="stat-row">
+      <div class="stat"><b id="pStreak">0</b><small data-i18n="streakDays">day streak</small></div>
+      <div class="stat"><b id="pBest">0</b><small data-i18n="bestStreak">best streak</small></div>
+      <div class="stat"><b id="pTotal">0</b><small data-i18n="totalMin">total minutes</small></div>
+      <div class="stat"><b id="pDays">0</b><small data-i18n="daysPractised">days practised</small></div>
+    </div>
+    <div class="week" id="pWeekBars" aria-label="Minutes practised in the last 7 days"></div>
+    <h4 style="margin-top:14px" data-i18n="bySkill">Minutes by skill</h4>
+    <div class="skills" id="skillBars"></div>
+    <h4 style="margin-top:14px" data-i18n="measured">Measured results</h4>
+    <div class="stat-row">
+      <div class="stat"><b id="pMuteBars">0</b><small data-i18n="muteBars">silent bars survived</small></div>
+      <div class="stat"><b id="pTunerHits">0</b><small data-i18n="tunerHits">notes held in tune</small></div>
+      <div class="stat"><b id="pWarmups">0</b><small data-i18n="warmupsDone">warm-ups finished</small></div>
+    </div>
+  </div>
+</section>
 <!-- ============ CHAPTER 1 ============ -->
-<section class="chapter active" id="ch1" role="tabpanel" aria-label="Chapter 1">
+<section class="chapter" id="ch1" role="tabpanel" aria-label="Chapter 1">
   <div class="chapter-head">
     <div class="kicker">Chapter 1</div>
     <h2>The Ear, Body &amp; Brain — How Music Actually Moves People</h2>
@@ -114,7 +164,7 @@
     <p class="muted">Harmony sits on top of time. If your time is unstable, no chord will save the song. Build grooves here, then use the Mute-Bar Trainer to prove your internal clock holds Beat 1 through silence.</p>
   </div>
   <div class="grid">
-    <div class="card span2">
+    <div data-tool="groove" class="card span2">
       <h3>16-Step Drum &amp; Groove Sequencer</h3>
       <div class="row">
         <button id="playBtn" class="go">▶ Play</button>
@@ -151,7 +201,7 @@
       <div id="beatDots" class="beatdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <p class="muted" style="margin-top:8px">Tap cells to program. Lanes: Kick, Snare, Ghost Snare, Closed Hi-Hat, Open Hi-Hat (choked by the closed hat), Crash/Ride. Gold beat columns mark the quarter notes.</p>
     </div>
-    <div class="card">
+    <div data-tool="groove" class="card">
       <h3>Mute-Bar Test · How to use it</h3>
       <ol class="lesson-list">
         <li>Start at 70–80 BPM with <b>3 Play + 1 Mute</b>. Clap or play on every beat.</li>
@@ -171,7 +221,7 @@
       </ul>
       <button id="demoLiftBtn" class="primary">Hear the lift: Verse ×2 → Drop → Fill → Chorus ×2</button>
     </div>
-    <div class="card">
+    <div data-tool="groove" class="card">
       <h3>Kit check</h3>
       <div class="row" id="kitTest">
         <button data-drum="kick">Kick</button><button data-drum="snare">Snare</button><button data-drum="ghost">Ghost</button><button data-drum="hatC">Closed Hat</button><button data-drum="hatO">Open Hat</button><button data-drum="cym">Crash/Ride</button>
@@ -194,7 +244,7 @@
     <p class="muted">Pick a scale by the emotion you want, not by its name. Every scale gives you a family of chords. Build a 4–8 bar progression, loop it over your Chapter 2 groove, and send it to a Song Map section.</p>
   </div>
   <div class="grid">
-    <div class="card">
+    <div data-tool="harmony" class="card">
       <h3>Root &amp; Scale / Mode Decoder</h3>
       <div class="row">
         <label class="field"><span>Root</span><select id="rootSel"></select></label>
@@ -204,12 +254,12 @@
       <div id="scaleInfo" style="margin-top:10px"></div>
       <div class="row" style="margin-top:8px"><button id="playScaleBtn">Play scale up &amp; down</button></div>
     </div>
-    <div class="card">
+    <div data-tool="harmony" class="card">
       <h3>Diatonic Chord Deck</h3>
       <p class="muted">Tap a chord to hear it. Tap <b>+ Add</b> under it to put it in the progression (one chord = one bar).</p>
       <div id="chordDeck" class="deck"></div>
     </div>
-    <div class="card span2">
+    <div data-tool="harmony" class="card span2">
       <h3>Progression Sequencer <span class="chip" id="progCount">0 / 8 bars</span></h3>
       <div id="progList" class="prog"></div>
       <div class="row" style="margin-top:10px">
@@ -240,17 +290,18 @@
     <p class="muted">Three playable octaves (C2–B4). The keyboard shows the root (gold), chord tones (teal) and scale tones (lavender) of the chord you select. Slide a finger or the mouse across the keys for a glissando.</p>
   </div>
   <div class="grid">
-    <div class="card span2">
+    <div data-tool="keys" class="card span2">
       <div class="row">
         <button id="sustainBtn" aria-pressed="false">Sustain: OFF</button>
         <label class="field" style="max-width:240px"><span>Timbre</span>
-          <select id="timbreSel"><option value="piano">Acoustic/Electric Piano</option><option value="pad">Warm Pad</option><option value="clav">Clav/Pluck</option></select></label>
+          <select id="timbreSel"><option value="piano">Acoustic Grand Piano</option><option value="epiano">Electric Piano</option><option value="pad">Warm Pad</option><option value="clav">Clav/Pluck</option></select></label>
         <label class="field" style="max-width:240px"><span>Chord</span><select id="chordSel4"></select></label>
       </div>
-      <div class="kbwrap" style="margin-top:10px"><div id="keyboard" class="keyboard" aria-label="Three octave keyboard"></div></div>
+      <div class="winnav" id="kbNav"><button id="kbDown" class="small" aria-label="Lower octave">◀</button><span id="kbRange" class="mono">C3 – C4</span><button id="kbUp" class="small" aria-label="Higher octave">▶</button><small class="muted" data-i18n="rotateHint">Turn the phone sideways to see more</small></div>
+      <div class="kbwrap" id="kbWrap" style="margin-top:6px"><div id="keyboard" class="keyboard" aria-label="Three octave keyboard"></div></div>
       <div class="legend"><span><i style="background:#f3cd7c"></i>Root</span><span><i style="background:#7fe6cb"></i>Chord tone</span><span><i style="background:#cfc2f2"></i>Scale tone</span><span><b>L</b>/<b>R</b> = left/right-hand voicing note</span></div>
     </div>
-    <div class="card">
+    <div data-tool="keys" class="card">
       <h3>Two-Hand Voicing &amp; Inversion Generator</h3>
       <label class="field"><span>Voicing</span>
         <select id="voicingSel">
@@ -295,7 +346,7 @@
     <p class="muted">Frets 0–15 in the standard project tunings. Tap any fret to pluck its exact pitch. Gold = root, teal = tones of the selected chord, lavender = scale tones (from Chapter 3).</p>
   </div>
   <div class="grid">
-    <div class="card span2">
+    <div data-tool="fretboard" class="card span2">
       <div class="row">
         <label class="field"><span>Tuning</span><select id="tuningSel"></select></label>
         <label class="crit" style="border:0;min-width:220px"><input type="checkbox" id="extChk"><span>Show Extended / Heavy Tunings</span></label>
@@ -303,7 +354,8 @@
           <select id="labelSel"><option value="names">Note names</option><option value="degrees">Scale degrees</option></select></label>
         <label class="field" style="max-width:220px"><span>Highlight chord</span><select id="chordSel5"></select></label>
       </div>
-      <div class="fbwrap" style="margin-top:10px">
+      <div class="winnav" id="fbNav"><button id="fbLeft" class="small" aria-label="Lower frets">◀</button><input id="fbPos" type="range" min="0" max="10" value="0" aria-label="Fret position"><span id="fbRange" class="mono">0–5</span><button id="fbRight" class="small" aria-label="Higher frets">▶</button></div>
+      <div class="fbwrap" id="fbWrap" style="margin-top:6px">
         <div id="fbMarks" class="fmarks"></div>
         <div id="fretboard" class="fretboard" aria-label="Fretboard"></div>
       </div>
@@ -347,7 +399,7 @@
     <p class="muted">Tune everything with one tool, warm up without strain, and shape lyrics so the high notes fall on vowels your throat can open.</p>
   </div>
   <div class="grid">
-    <div class="card">
+    <div data-tool="tune" class="card">
       <h3>Chromatic &amp; Vocal Pitch Tuner</h3>
       <div class="row">
         <button id="tunerStart" class="go">🎤 Start tuner</button>
@@ -357,11 +409,12 @@
       <div class="tuner" style="margin-top:10px">
         <div class="tnote" id="tNote">–</div>
         <canvas id="tunerCanvas" width="840" height="420" aria-label="Cents deviation needle"></canvas>
+        <canvas id="tunerTrail" class="trail" width="840" height="140" aria-label="Pitch trail over the last few seconds"></canvas>
         <div class="row"><span class="chip" id="tHz">– Hz</span><span class="chip" id="tCents">– cents</span></div>
         <p class="muted" id="tunerMsg">The microphone stays on this device. Nothing is recorded or sent.</p>
       </div>
     </div>
-    <div class="card">
+    <div data-tool="tune" class="card">
       <h3>Instrument Reference Plucker</h3>
       <p class="muted">Reference pitches follow the A4 setting.</p>
       <h4>6-String Guitar (Standard E)</h4>
@@ -371,7 +424,7 @@
       <h4 style="margin-top:10px">Piano / Voice</h4>
       <div class="row" id="refPiano"></div>
     </div>
-    <div class="card">
+    <div data-tool="tune" class="card">
       <h3>12-Minute Zero-Strain Vocal Warm-Up</h3>
       <div class="row" style="justify-content:space-between">
         <div class="timer" id="wuTimer">12:00</div>
@@ -388,7 +441,7 @@
       </div>
       <div id="wuPhases" class="phases" style="margin-top:10px"></div>
     </div>
-    <div class="card">
+    <div data-tool="lyrics" class="card">
       <h3>Lyric Syllable &amp; High-Note Vowel Analyzer</h3>
       <p class="muted">One lyric line per line. Lines next to each other should have similar syllable counts. <span class="w-open">Teal</span> = open, resonant belt vowels (AH / OH / EH / AW). <span class="w-closed">Crimson</span> = closed high vowels (EE / OO / I) that squeeze on high notes.</p>
       <textarea id="lyricIn" aria-label="Lyrics" placeholder="Type or paste your lyrics here..."></textarea>
@@ -412,13 +465,13 @@
     <p class="muted">Each recipe covers all five instruments: harmony/riff, keys, drums, guitar + bass, vocals. Loading one sets the tempo, groove, scale, progression, voicing, tuning and song structure across the studio.</p>
   </div>
   <div class="grid">
-    <div class="card span2 recipe">
+    <div data-tool="recipes" class="card span2 recipe">
       <h3>5-Instrument Genre Composition Recipes</h3>
       <div class="tabs" id="recipeTabs" role="tablist"></div>
       <div id="recipeBody" style="margin-top:10px"></div>
       <div class="row" style="margin-top:12px"><button id="loadRecipeBtn" class="primary">Load Recipe into Studio</button></div>
     </div>
-    <div class="card span2">
+    <div data-tool="songmap" class="card span2">
       <h3>Complete Song Map Builder</h3>
       <div class="row">
         <label class="field" style="max-width:120px"><span>BPM</span><input id="smBpm" type="number" min="40" max="260" value="100"></label>
@@ -466,7 +519,7 @@
     <p class="muted">Six stages with clear PASS / FAIL rubrics, so you always know whether to move on. Tick a criterion only when you can do it three times in a row on a different day. If you see a FAIL sign, open the fix and work on that bottleneck before going further.</p>
   </div>
   <div class="grid">
-    <div class="card span2">
+    <div data-tool="gate" class="card span2">
       <div class="row" style="justify-content:space-between">
         <div><small>Overall completion</small><div class="big" id="overallPct">0%</div></div>
         <div class="row">
@@ -477,8 +530,8 @@
       <div class="bar" style="margin-top:6px"><i id="overallBar"></i></div>
       <div class="row" id="stageBadges" style="margin-top:10px"></div>
     </div>
-    <div id="stagesWrap" class="span2 grid"></div>
-    <div class="card span2">
+    <div id="stagesWrap" data-tool="gate" class="span2 grid"></div>
+    <div data-tool="gate" class="card span2">
       <h3>Common Bottlenecks &amp; Fixes</h3>
       <div class="scrollx">
         <table style="width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px">
@@ -494,11 +547,70 @@
     </div>
   </div>
 </section>
+
+<!-- ============ SETTINGS (shown under Progress) ============ -->
+<section class="view" id="view-settings">
+  <div class="card">
+    <h3 data-i18n="settings">Settings</h3>
+    <div class="setting"><span data-i18n="language">Language</span>
+      <div class="seg" id="langSeg" role="radiogroup" aria-label="Language"><button data-lang="en" role="radio">English</button><button data-lang="ro" role="radio">Română</button></div></div>
+    <p class="muted small-note" data-i18n="langNote">Menus, Today and Progress are translated. Lesson text is English for now.</p>
+    <div class="setting"><span data-i18n="theme">Theme</span>
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Theme"><button data-theme="studio" role="radio" data-i18n="themeStudio">Studio dark</button><button data-theme="stage" role="radio" data-i18n="themeStage">Stage</button><button data-theme="day" role="radio" data-i18n="themeDay">Daylight</button></div></div>
+    <div class="setting"><span data-i18n="guitarTone">Guitar sound</span>
+      <select id="guitarToneSel" aria-label="Guitar sound"><option value="steel">Acoustic steel</option><option value="clean">Clean electric</option><option value="synth">Synth pluck</option></select></div>
+    <label class="setting"><span data-i18n="hapticsTap">Vibrate on taps</span><input type="checkbox" id="hapticChk"></label>
+    <label class="setting"><span data-i18n="hapticsBeat">Vibrate on beat 1 while the groove plays</span><input type="checkbox" id="beatHapticChk"></label>
+    <label class="setting"><span data-i18n="leftHanded">Left-handed fretboard</span><input type="checkbox" id="leftyChk"></label>
+    <div class="setting"><span data-i18n="keepAwake">Keep screen on</span>
+      <button id="wakeBtn" class="small" aria-pressed="false" title="Keep the screen on during practice">Wake Lock <span id="wakeBadge" class="badge">Awake: OFF</span></button></div>
+    <div class="setting"><span data-i18n="backup">Backup</span>
+      <div class="row tight"><button id="exportBtn" class="small" data-i18n="exportBtn">Export JSON</button><button id="importBtn" class="small" data-i18n="importBtn">Import JSON</button></div>
+      <input id="importFile" type="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true"></div>
+    <div class="setting"><span data-i18n="setupAgain">First-run setup</span><button id="redoOnboard" class="small" data-i18n="redo">Run again</button></div>
+    <p class="muted small-note" id="aboutLine"></p>
+  </div>
+</section>
 </main>
 
-<footer>
-  <p>The Sonic Alchemist · Runs entirely in your browser: no network, no external files. Progress saves on this device (key <span class="mono">sonic_alchemist_master_v1</span>). Use Export JSON to back it up.</p>
+<footer id="credits">
+  <p>The Sonic Alchemist · Works offline; nothing leaves this device. Instrument samples: FluidR3 GM by Frank Wen (CC BY 3.0). Pitch detection: pitchy by Ian Johnson (MIT).</p>
 </footer>
+
+<div class="transport" id="transport" role="region" aria-label="Play bar">
+  <button id="tpPlay" class="go tp-play" aria-label="Play groove" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 4l13 8-13 8z"/><path class="ic-stop" d="M6 6h12v12H6z"/></svg></button>
+  <button id="tpInfo" class="tp-info" aria-label="Open the groove tool"><b id="tpLabel">4/4 Rock Drive</b><span id="tpBar">Stopped</span></button>
+  <div class="tp-dots" id="tpDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="tp-bpm">
+    <button id="tpMinus" class="small" aria-label="Slower">−</button>
+    <button id="tpBpm" class="small mono" aria-label="Tap tempo">100</button>
+    <button id="tpPlus" class="small" aria-label="Faster">+</button>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span data-i18n="tabToday">Today</span></button>
+  <button data-tab="learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 013 3v12a2 2 0 00-2-2H3zM21 5h-6a3 3 0 00-3 3v12a2 2 0 012-2h7z"/></svg><span data-i18n="tabLearn">Learn</span></button>
+  <button data-tab="studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span data-i18n="tabStudio">Studio</span></button>
+  <button data-tab="tune"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5M8 22h8"/></svg><span data-i18n="tabTune">Tune</span></button>
+  <button data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 16v-4M11 16V8M16 16v-6M21 16V4"/></svg><span data-i18n="tabProgress">Progress</span></button>
+</nav>
+
+<div class="onboard" id="onboard" hidden role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="ob-card">
+    <div class="ob-dots" id="obDots"><i></i><i></i><i></i><i></i></div>
+    <div class="kicker" id="obKicker"></div>
+    <h2 id="obTitle"></h2>
+    <p class="muted" id="obText"></p>
+    <div class="ob-options" id="obOptions"></div>
+    <div class="row ob-nav">
+      <button id="obSkip" class="small" data-i18n="skip">Skip</button>
+      <span style="flex:1"></span>
+      <button id="obBack" class="small" data-i18n="back">Back</button>
+      <button id="obNext" class="primary" data-i18n="next">Next</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 /*@JS*/

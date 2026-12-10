@@ -42,7 +42,7 @@ function renderFretboard() {
       const label = S.fretLabel === 'degrees' ? DEGREE_NAMES[pc(m - S.root)] : SPELL[p];
       const b = el('button', { class: cls, 'data-m': String(m), 'aria-label': names[s] + ' string fret ' + f + ' ' + noteName(m) }, label);
       b.addEventListener('click', () => {
-        pluck(m, undefined, T.kind, 0.7);
+        pluck(m, undefined, T.kind, 0.7); buzz('tap');
         b.classList.add('ping'); setTimeout(() => b.classList.remove('ping'), 250);
         $('fbInfo').innerHTML = '<b>' + esc(names[s]) + ' string, fret ' + f + '</b> = ' + noteName(m) + ' · scale degree ' + DEGREE_NAMES[pc(m - S.root)] + ' in ' + SPELL[S.root] + ' ' + esc(SCALES[S.scale].name) + ' · ' + mtof(m).toFixed(2) + ' Hz' + (scale.includes(p) ? '' : ' <span class="chip red">outside the scale</span>');
       });
@@ -94,5 +94,35 @@ function initCh5() {
   $('coachNext').addEventListener('click', () => { S.coachStep = Math.min(COACH.length - 1, S.coachStep + 1); renderCoach(); save(); });
   $('coachBusy').addEventListener('click', () => coachDemo(true));
   $('coachAnchor').addEventListener('click', () => coachDemo(false));
+  $('fbPos').addEventListener('input', (e) => { S.fbPos = +e.target.value; applyFbWindow(true); save(); });
+  $('fbLeft').addEventListener('click', () => { S.fbPos = Math.max(0, S.fbPos - 3); applyFbWindow(true); save(); });
+  $('fbRight').addEventListener('click', () => { S.fbPos = Math.min(10, S.fbPos + 3); applyFbWindow(true); save(); });
+  let scrollT = 0;
+  $('fbWrap').addEventListener('scroll', () => {
+    if (fbAutoScroll) return;
+    clearTimeout(scrollT);
+    scrollT = setTimeout(() => { const p = fbPosFromScroll(); if (p !== S.fbPos) { S.fbPos = p; updateFbNav(); save(); } }, 120);
+  }, { passive: true });
+  window.matchMedia('(max-width: 599px)').addEventListener('change', () => applyFbWindow(false));
   renderChordSelects(); renderFretboard(); renderCoach();
+  requestAnimationFrame(() => applyFbWindow(false));
+}
+/* Phones show a 6-fret window (open + 5 frets) that you swipe or step along; landscape and tablets show frets 0-15. */
+const fbPhone = () => window.matchMedia('(max-width: 599px)').matches;
+let fbAutoScroll = false;
+function fretWidth() { const fb = $('fretboard'); return (fb.scrollWidth - 57) / 16; }
+function fbPosFromScroll() {
+  const w = $('fbWrap'), max = w.scrollWidth - w.clientWidth, x = S.lefty ? max - w.scrollLeft : w.scrollLeft;
+  return clamp(Math.round(x / fretWidth()), 0, 10);
+}
+function updateFbNav() { $('fbPos').value = S.fbPos; $('fbRange').textContent = S.fbPos + '–' + (S.fbPos + 5); }
+function applyFbWindow(smooth) {
+  const w = $('fbWrap'); if (!w) return;
+  w.classList.toggle('lefty', !!S.lefty);
+  updateFbNav();
+  if (!fbPhone()) return;
+  const max = w.scrollWidth - w.clientWidth, x = clamp(S.fbPos * fretWidth(), 0, max);
+  fbAutoScroll = true;
+  w.scrollTo({ left: S.lefty ? max - x : x, behavior: smooth ? 'smooth' : 'auto' });
+  setTimeout(() => { fbAutoScroll = false; }, smooth ? 450 : 50);
 }

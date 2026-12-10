@@ -1,0 +1,145 @@
+{
+ "source": "FluidR3_GM via gleitz/midi-js-soundfonts",
+ "license": "CC BY 3.0",
+ "instruments": {
+  "piano": {
+   "label": "Grand Piano",
+   "group": "keys",
+   "notes": [
+    33,
+    36,
+    39,
+    42,
+    45,
+    48,
+    51,
+    54,
+    57,
+    60,
+    63,
+    66,
+    69,
+    72,
+    75,
+    78,
+    81,
+    84,
+    87,
+    90,
+    93,
+    96
+   ]
+  },
+  "epiano": {
+   "label": "Electric Piano",
+   "group": "keys",
+   "notes": [
+    36,
+    39,
+    42,
+    45,
+    48,
+    51,
+    54,
+    57,
+    60,
+    63,
+    66,
+    69,
+    72,
+    75,
+    78,
+    81,
+    84,
+    87,
+    90,
+    93
+   ]
+  },
+  "pad": {
+   "label": "Warm Pad",
+   "group": "synth",
+   "notes": [
+    36,
+    39,
+    42,
+    45,
+    48,
+    51,
+    54,
+    57,
+    60,
+    63,
+    66,
+    69,
+    72,
+    75,
+    78,
+    81,
+    84
+   ]
+  },
+  "steel": {
+   "label": "Steel Guitar",
+   "group": "guitar",
+   "notes": [
+    40,
+    43,
+    46,
+    49,
+    52,
+    55,
+    58,
+    61,
+    64,
+    67,
+    70,
+    73,
+    76,
+    79,
+    82,
+    85
+   ]
+  },
+  "clean": {
+   "label": "Clean Electric",
+   "group": "guitar",
+   "notes": [
+    40,
+    43,
+    46,
+    49,
+    52,
+    55,
+    58,
+    61,
+    64,
+    67,
+    70,
+    73,
+    76,
+    79,
+    82,
+    85
+   ]
+  },
+  "bass": {
+   "label": "Finger Bass",
+   "group": "bass",
+   "notes": [
+    28,
+    31,
+    34,
+    37,
+    40,
+    43,
+    46,
+    49,
+    52,
+    55,
+    58,
+    61
+   ]
+  }
+ }
+}

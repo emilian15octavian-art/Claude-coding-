@@ -34,10 +34,11 @@ function initNative() {
   if (app) {
     app.addListener('backButton', () => {
       if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { document.activeElement.blur(); return; }
-      if (S.chapter > 1) showChapter(S.chapter - 1); else app.exitApp();
+      if (!$('onboard').hidden) { finishOnboard(true); return; }
+      if (!goBack()) app.exitApp();
     });
     app.addListener('pause', () => {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+      saveNow();
       if (tuner.on) toggleTuner();
       if (seq.playing) stopSeq();
       stopBand(); stopAllVoices();
@@ -61,41 +62,55 @@ function importSession(file) {
       const obj = JSON.parse(rd.result), st = obj && obj.state ? obj.state : obj;
       if (!st || typeof st !== 'object' || !('bpm' in st)) throw new Error('not a Sonic Alchemist session file');
       if (st.v && st.v > STATE_VERSION) throw new Error('file is from a newer version');
-      stopSeq(); S = mergeState(st); refreshAll(); save(); toast('Session imported.');
+      stopSeq(); S = mergeState(st); LANG = S.lang || LANG; refreshAll(); save(); toast('Session imported.');
     } catch (e) { toast('Import failed: ' + e.message); }
   };
   rd.readAsText(file);
 }
 function refreshAll() {
   updateSpell();
-  syncCh2Controls(); renderSeqGrid();
-  $('rootSel').value = String(S.root); $('scaleSel').value = S.scale; renderScale(); renderDeck(); renderProgression(); renderProgTarget();
-  $('timbreSel').value = S.timbre; $('voicingSel').value = S.voicing; $('bassOnChk').checked = S.bassOn; setSustain(S.sustain);
-  $('extChk').checked = S.extended; $('labelSel').value = S.fretLabel; renderTuningSel();
-  renderChordSelects(); highlightKeyboard(); renderVoicingInfo(); renderFretboard(); renderCoach();
-  $('a4Sel').value = String(S.a4); pluckCache.clear(); renderRefButtons();
-  wu.running = false; clearInterval(wu.timer); wu.base = S.warmup.elapsed || 0; $('wuStart').textContent = wu.base > 0 && wu.base < WU_TOTAL ? '▶ Resume' : '▶ Start'; $('wuStart').classList.remove('on');
-  $('rangeSel').value = S.glideRange; renderWarmup();
-  $('lyricIn').value = S.lyrics; analyzeLyrics();
-  $('smBpm').value = S.bpm; $('smMeter').value = S.meter; $('smPresetSel').value = S.smPreset; renderRecipe(); renderSongMap();
-  renderAuthChecks(); renderCurriculum();
-  showChapter(S.chapter, true);
+  // Re-render only the chapters that have been built; the others build from S when first opened.
+  if (chInited.has(2)) { syncCh2Controls(); renderSeqGrid(); }
+  if (chInited.has(3)) { $('rootSel').value = String(S.root); $('scaleSel').value = S.scale; renderScale(); renderDeck(); renderProgression(); }
+  renderProgTarget();
+  if (chInited.has(4)) { $('timbreSel').value = S.timbre; $('voicingSel').value = S.voicing; $('bassOnChk').checked = S.bassOn; setSustain(S.sustain); }
+  if (chInited.has(5)) { $('extChk').checked = S.extended; $('labelSel').value = S.fretLabel; renderTuningSel(); }
+  if (chInited.has(4) || chInited.has(5)) renderChordSelects();
+  if (chInited.has(4)) { highlightKeyboard(); renderVoicingInfo(); }
+  if (chInited.has(5)) { renderFretboard(); renderCoach(); }
+  pluckCache.clear();
+  if (chInited.has(6)) {
+    $('a4Sel').value = String(S.a4); renderRefButtons();
+    wu.running = false; clearInterval(wu.timer); wu.base = S.warmup.elapsed || 0; $('wuStart').textContent = wu.base > 0 && wu.base < WU_TOTAL ? '▶ Resume' : '▶ Start'; $('wuStart').classList.remove('on');
+    $('rangeSel').value = S.glideRange; renderWarmup();
+    $('lyricIn').value = S.lyrics; analyzeLyrics();
+  }
+  if (chInited.has(7)) { $('smBpm').value = S.bpm; $('smMeter').value = S.meter; $('smPresetSel').value = S.smPreset; renderRecipe(); renderSongMap(); }
+  if (chInited.has(1)) renderAuthChecks();
+  if (chInited.has(8)) renderCurriculum();
+  refreshShell();
+  go(S.screen.name, S.screen.arg, { keepScroll: true });
+  if (!S.profile) showOnboard();
   save();
 }
-function boot() {
-  loadState(); updateSpell();
-  initCh1(); initCh2(); initCh3(); initCh4(); initCh5(); initCh6(); initCh7(); initCh8();
-  document.querySelectorAll('#chapNav button').forEach((b) => b.addEventListener('click', () => showChapter(b.dataset.ch)));
-  $('chapNav').addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const n = clamp(S.chapter + (e.key === 'ArrowRight' ? 1 : -1), 1, 8); showChapter(n); document.querySelector('#chapNav button[data-ch="' + n + '"]').focus();
-  });
+const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 200));
+async function boot() {
+  await loadState();
+  LANG = S.lang || ((navigator.language || '').toLowerCase().startsWith('ro') ? 'ro' : 'en'); S.lang = LANG;
+  updateSpell(); applyTheme(); applyI18n();
+  initShell();
   $('wakeBtn').addEventListener('click', () => setWake(!wakeLock));
   $('exportBtn').addEventListener('click', exportSession);
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importSession(f); e.target.value = ''; });
   updateWake(); updateAudioBadge(); initNative();
-  showChapter(S.chapter, true);
-  window.addEventListener('pagehide', () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} });
+  go(S.screen.name, S.screen.arg, { keepScroll: true });
+  if (!S.profile) showOnboard();
+  if (migratedFromV1) { toast(t('migrated')); save(); }
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+  // Build the remaining chapters one at a time while the phone is idle, so opening them later is instant.
+  setTimeout(() => { const queue = [2, 6, 3, 4, 5, 7, 8, 1]; const nextOne = () => { const n = queue.shift(); if (n === undefined) return; if (!chInited.has(n)) ensureCh(n); idle(nextOne); }; idle(nextOne); }, 1500);
+  document.documentElement.classList.add('ready');
 }
 boot();

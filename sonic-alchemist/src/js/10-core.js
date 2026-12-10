@@ -42,7 +42,7 @@ function toast(msg) {
 
 /* ---------------- State & persistence ---------------- */
 const STORE_KEY = 'sonic_alchemist_master_v1';
-const STATE_VERSION = 1;
+const STATE_VERSION = 2;
 function str16(s) { const a = []; for (let i = 0; i < 16; i++) a.push(s[i] === 'x'); return a; }
 const DRUM_PRESETS = {
   rock: { name: '4/4 Rock Drive', bpm: 120, subdiv: '16', swing: 0, cym: 'crash', p: {
@@ -86,7 +86,13 @@ function defaultState() {
     songMap: songFromPreset('rock'), meter: '4/4', smPreset: 'rock',
     recipe: 'rock', coachStep: 0,
     authChecks: [false, false, false, false, false, false],
-    checks: {}, fails: {}
+    checks: {}, fails: {},
+    // v2
+    screen: { name: 'today', arg: '' }, lastWhere: null,
+    profile: null, sessMin: 20, plan: { date: '', done: {} },
+    practice: { days: {}, skills: {}, muteBars: 0, tunerHits: 0, warmups: 0, best: 0 },
+    learnDone: [false, false, false, false, false, false, false, false], quiz: {},
+    lang: '', theme: 'studio', guitarTone: 'steel', haptics: true, beatHaptic: false, lefty: false, kbOct: 1, fbPos: 0
   };
 }
 let S = defaultState();
@@ -100,20 +106,59 @@ function mergeState(src) {
   d.progression = d.progression.filter((c) => c && typeof c.root === 'number' && Array.isArray(c.tones)).slice(0, 8);
   d.songMap = d.songMap.filter((s) => s && typeof s.name === 'string').map((s) => ({ name: s.name, bars: clamp(Math.round(+s.bars || 4), 1, 64), prog: typeof s.prog === 'string' ? s.prog : '' }));
   if (!d.warmup || typeof d.warmup.elapsed !== 'number') d.warmup = { elapsed: 0, done: false, doneAt: '' };
+  // v2 fields
+  const dp = defaultState().practice;
+  if (!d.practice || typeof d.practice !== 'object' || Array.isArray(d.practice)) d.practice = dp;
+  for (const k in dp) if (typeof d.practice[k] !== typeof dp[k]) d.practice[k] = dp[k];
+  if (!d.screen || typeof d.screen.name !== 'string') d.screen = { name: 'today', arg: '' };
+  if (!d.plan || typeof d.plan.done !== 'object' || !d.plan.done) d.plan = { date: '', done: {} };
+  if (d.learnDone.length !== 8) d.learnDone = defaultState().learnDone;
+  if (d.profile && (typeof d.profile !== 'object' || !Array.isArray(d.profile.inst))) d.profile = null;
+  if (![10, 20, 30].includes(d.sessMin)) d.sessMin = 20;
+  if (!['studio', 'stage', 'day'].includes(d.theme)) d.theme = 'studio';
+  if (!['steel', 'clean', 'synth'].includes(d.guitarTone)) d.guitarTone = 'steel';
+  d.kbOct = clamp(Math.round(+d.kbOct || 0), 0, 2); d.fbPos = clamp(Math.round(+d.fbPos || 0), 0, 10);
+  d.v = STATE_VERSION;
   return d;
 }
-function loadState() {
-  try { const raw = localStorage.getItem(STORE_KEY); if (raw) S = mergeState(JSON.parse(raw)); } catch (e) { S = defaultState(); }
+/* ---- Storage: IndexedDB first (room for practice history), localStorage mirror on exit.
+   v1 data (localStorage key above) is migrated on first v2 launch and left in place as a backup. ---- */
+let idbP = null;
+function idb() {
+  if (idbP) return idbP;
+  idbP = new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('no IndexedDB'));
+    const r = indexedDB.open('sonic_alchemist', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return idbP;
 }
+function idbGet(key) { return idb().then((db) => new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(key); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); })); }
+function idbSet(key, val) { return idb().then((db) => new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); })); }
+let migratedFromV1 = false;
+async function loadState() {
+  let raw = null;
+  try { const v = await Promise.race([idbGet('state'), new Promise((r) => setTimeout(() => r(null), 1500))]); if (v) raw = JSON.parse(v); } catch (e) { raw = null; }
+  if (!raw) {
+    try { const ls = localStorage.getItem(STORE_KEY); if (ls) { raw = JSON.parse(ls); migratedFromV1 = !raw.v || raw.v < 2; } } catch (e) { raw = null; }
+  }
+  S = raw ? mergeState(raw) : defaultState();
+}
+function setSaveBadge(k, cls) { const b = $('saveBadge'); if (b) { b.textContent = t(k); b.className = 'badge ' + cls; } }
 let saveTimer = 0;
 function save() {
-  $('saveBadge').textContent = 'Saving…'; $('saveBadge').className = 'badge gold';
+  setSaveBadge('saving', 'gold');
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); $('saveBadge').textContent = 'Saved'; $('saveBadge').className = 'badge ok'; }
-    catch (e) { $('saveBadge').textContent = 'Not saved'; $('saveBadge').className = 'badge bad'; }
+    const json = JSON.stringify(S);
+    idbSet('state', json).then(() => setSaveBadge('saved', 'ok')).catch(() => {
+      try { localStorage.setItem(STORE_KEY, json); setSaveBadge('saved', 'ok'); } catch (e) { setSaveBadge('notSaved', 'bad'); }
+    });
   }, 300);
 }
+function saveNow() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} idbSet('state', JSON.stringify(S)).catch(() => {}); }
 
 /* ---------------- Shared Web Audio engine ---------------- */
 let ctx = null, master = null, comp = null, noiseBuf = null;
@@ -135,10 +180,10 @@ function audio() {
 }
 function updateAudioBadge() {
   const b = $('audioBadge');
-  if (ctx && ctx.state === 'running') { b.textContent = 'Audio: ready'; b.className = 'badge ok'; }
-  else { b.textContent = 'Audio: tap to start'; b.className = 'badge bad'; }
+  if (ctx && ctx.state === 'running') { b.textContent = t('audioReady'); b.className = 'badge ok'; b.hidden = true; const sb = $('soundBadge'); if (sb) { sb.hidden = false; updateSoundBadge(); } }
+  else { b.textContent = t('audioTap'); b.className = 'badge bad'; b.hidden = false; }
 }
-function unlockOnce() { audio(); updateAudioBadge(); }
+function unlockOnce() { if (audio()) preloadSounds(); updateAudioBadge(); }
 document.addEventListener('pointerdown', unlockOnce, { capture: true });
 document.addEventListener('keydown', unlockOnce, { capture: true });
 
@@ -205,6 +250,8 @@ const activeVoices = [];
 function startVoice(midi, t, vel, timbre) {
   if (!audio()) return null;
   timbre = timbre || S.timbre; vel = vel === undefined ? 0.5 : vel;
+  const bank = bankForTimbre(timbre);
+  if (bank && sampleReady(bank)) return sampleVoice(bank, midi, t, vel, bank === 'pad' ? { attack: 0.22, release: 0.9, gain: 0.75 } : { gain: 1.0, release: 0.3 });
   const f = mtof(midi);
   const out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t); out.connect(master);
   const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.connect(out);
@@ -284,6 +331,12 @@ function pluck(midi, t, kind, vel, dur) {
   if (!audio()) return;
   t = t === undefined ? ctx.currentTime + 0.01 : t;
   kind = kind || (midi < 40 ? 'bass' : 'guitar');
+  const bank = bankForPluck(kind);
+  if (bank && sampleReady(bank)) {
+    const v = sampleVoice(bank, midi, t, vel, { gain: kind === 'bass' ? 1.05 : 0.85, release: 0.12, lowpass: kind === 'bass' ? 2600 : 0 });
+    if (v) v.release(t + (dur || 2));
+    return;
+  }
   const { buf, rate } = pluckBuffer(midi, kind);
   const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate;
   const g = ctx.createGain(); const peak = (vel === undefined ? 0.6 : vel) * (kind === 'bass' ? 0.75 : 0.5);

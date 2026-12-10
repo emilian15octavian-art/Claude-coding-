@@ -1,0 +1,37 @@
+/* =================== themes =================== */
+#toast{bottom:calc(var(--tabh) + var(--tph) + var(--safe-b) + 12px)}
+body.typing #toast,body.ob-open #toast{bottom:calc(18px + var(--safe-b))}
+
+/* Stage: pure black, brighter text, larger type for reading at arm's length */
+[data-theme=stage]{--bg:#000;--card:#0c0a0f;--ctl:#17131d;--ctl2:#221c2b;--line:#3a3146;--text:#fff;--muted:#d4cbe0;--dim:#a49bb3}
+[data-theme=stage] body{font-size:18.5px}
+[data-theme=stage] .tabbar button{font-size:.78rem}
+[data-theme=stage] .fret{font-size:.9rem}
+[data-theme=stage] .tnote{font-size:3.6rem}
+
+/* Daylight: warm paper for practice by a window */
+[data-theme=day]{--bg:#f6f2ea;--card:#fffdf9;--ctl:#efe8dc;--ctl2:#e4dccd;--line:#d6cbb8;--gold:#9a6a12;--teal:#0d7f63;--red:#bd2f42;--lav:#6450a8;--text:#211b29;--muted:#5d5468;--dim:#857c90}
+[data-theme=day] button:hover{border-color:#bcae97}
+[data-theme=day] button.primary,[data-theme=day] .tabs button[aria-selected=true],[data-theme=day] .status.PROG{background:#f6e3bb}
+[data-theme=day] button.go,[data-theme=day] button.on,[data-theme=day] .mute-banner.one,[data-theme=day] .status.PASS{background:#d3f1e7}
+[data-theme=day] button.warn,[data-theme=day] .mute-banner.muted,[data-theme=day] .status.FAIL,[data-theme=day] .tp-play.playing{background:#f8d7dc;color:#9c1f31}
+[data-theme=day] .badge.bad,[data-theme=day] .chip.red,[data-theme=day] .trap .t{color:#a3233a}
+[data-theme=day] .trap{background:linear-gradient(180deg,#fdeef0,#fbf4f1)}
+[data-theme=day] .trap h3{color:#a3233a}
+[data-theme=day] .trap .pair{border-top-color:#efc4ca}
+[data-theme=day] .failbox{background:#fdeef0}
+[data-theme=day] .seq .cell{background:#ebe3d6;border-color:#d6cbb8}
+[data-theme=day] .seq .cell.beat{background:#e0d6c6}
+[data-theme=day] .seq .cell.now{box-shadow:inset 0 0 0 2px #211b29}
+[data-theme=day] .seq .l-ghost.hit{background:#d8b77a;border-color:#d8b77a}
+[data-theme=day] .beatdots i{background:#d6cbb8}
+[data-theme=day] .fret{background:#ece4d7;border-color:#d6cbb8;color:#7d7389}
+[data-theme=day] .fret.open{background:#f8f4ec}
+[data-theme=day] .fret.scale{background:#e2dbf6;color:#3e2f7c}
+[data-theme=day] .fret.chord{color:#fff}
+[data-theme=day] .fret.root{color:#fff}
+[data-theme=day] .fret.ping{box-shadow:0 0 0 2px #211b29}
+[data-theme=day] .bar{background:#e4dccd}
+[data-theme=day] .crit,[data-theme=day] .checklist label{border-top-color:#e4dccd}
+[data-theme=day] #toast{background:#fffdf9}
+[data-theme=day] .onboard{background:rgba(246,242,234,.9)}

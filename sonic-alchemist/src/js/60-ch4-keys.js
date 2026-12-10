@@ -100,7 +100,7 @@ function renderVoicingInfo() {
 const held = new Map(), sustained = [], pointers = new Map();
 function keyOn(m) {
   if (held.has(m)) return; const v = startVoice(m, audio() ? ctx.currentTime + 0.005 : 0, 0.6); if (!v) return;
-  held.set(m, v); const k = document.querySelector('#keyboard [data-m="' + m + '"]'); if (k) k.classList.add('down');
+  buzz('tap'); held.set(m, v); const k = document.querySelector('#keyboard [data-m="' + m + '"]'); if (k) k.classList.add('down');
 }
 function keyOff(m) {
   const v = held.get(m); if (!v) return; held.delete(m);
@@ -130,13 +130,13 @@ function initCh4() {
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   kb.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') end(e); });
   window.addEventListener('keydown', (e) => {
-    if (S.chapter !== 4 || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!isShowing('keys') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
     const m = QWERTY[e.key.toLowerCase()]; if (m !== undefined) { keyOn(m); e.preventDefault(); }
   });
   window.addEventListener('keyup', (e) => { const m = QWERTY[e.key.toLowerCase()]; if (m !== undefined) keyOff(m); });
   $('sustainBtn').addEventListener('click', () => setSustain(!S.sustain));
-  $('timbreSel').addEventListener('change', (e) => { S.timbre = e.target.value; save(); });
+  $('timbreSel').addEventListener('change', (e) => { S.timbre = e.target.value; const bk = bankForTimbre(S.timbre); if (bk && audio()) loadInstrument(bk); save(); });
   $('voicingSel').addEventListener('change', (e) => { S.voicing = e.target.value; highlightKeyboard(); renderVoicingInfo(); save(); });
   $('chordSel4').addEventListener('change', (e) => { S.chord4 = e.target.value; highlightKeyboard(); renderVoicingInfo(); save(); });
   $('bassOnChk').addEventListener('change', (e) => { S.bassOn = e.target.checked; highlightKeyboard(); renderVoicingInfo(); save(); });
@@ -152,6 +152,19 @@ function initCh4() {
   $('mudDemoBad').addEventListener('click', () => mudDemo(false));
   $('mudDemoGood').addEventListener('click', () => mudDemo(true));
   $('timbreSel').value = S.timbre; $('voicingSel').value = S.voicing; $('bassOnChk').checked = S.bassOn; setSustain(S.sustain);
+  $('kbDown').addEventListener('click', () => { S.kbOct = Math.max(0, S.kbOct - 1); applyKbWindow(true); save(); });
+  $('kbUp').addEventListener('click', () => { S.kbOct = Math.min(2, S.kbOct + 1); applyKbWindow(true); save(); });
+  window.matchMedia('(max-width: 599px)').addEventListener('change', () => applyKbWindow(false));
   renderChordSelects(); renderVoicingInfo();
+  requestAnimationFrame(() => applyKbWindow(false));
+}
+/* Phones show one octave (8 white keys) with octave buttons; landscape and tablets show all three octaves. */
+function applyKbWindow(smooth) {
+  const w = $('kbWrap'), kb = $('keyboard'); if (!w) return;
+  const lo = KB_LO + S.kbOct * 12;
+  $('kbRange').textContent = noteName(lo) + ' – ' + noteName(Math.min(lo + 12, KB_HI));
+  $('kbDown').disabled = S.kbOct === 0; $('kbUp').disabled = S.kbOct === 2;
+  if (!window.matchMedia('(max-width: 599px)').matches) { w.scrollLeft = 0; return; }
+  w.scrollTo({ left: S.kbOct * 7 * (kb.offsetWidth / 21), behavior: smooth ? 'smooth' : 'auto' });
 }
 

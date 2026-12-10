@@ -27,6 +27,9 @@ function onBarStart(t) {
     seq.cur = { pattern: demoPat(seq.demo[idx]), sd: '16', label: seq.demo[idx] };
   } else seq.cur = null;
   seq.muted = barIsMuted(seq.bar);
+  if (!seq.demo && seq.prevMuted && seq.bar > 0) { practiceStat('muteBars', 1); planMuteBar(); }
+  seq.prevMuted = seq.muted;
+  if (S.beatHaptic && !seq.muted) { const run = seq.run; setTimeout(() => { if (seq.run === run && seq.playing) buzz('beat'); }, Math.max(0, (t - ctx.currentTime) * 1000)); }
   if (seq.progLoop && S.progression.length && !seq.muted) {
     const ch = S.progression[seq.bar % S.progression.length];
     playChordVoiced(ch, t, stepDurFor(curSubdiv()) * stepsFor(curSubdiv()), true);
@@ -55,7 +58,9 @@ function startSeq(opts) {
   seq.next = ctx.currentTime + 0.08;
   scheduler(); seq.timer = setInterval(scheduler, 25);
   cancelAnimationFrame(seq.raf); seq.raf = requestAnimationFrame(drawSeq);
+  seq.prevMuted = false;
   $('playBtn').classList.add('on'); $('progPlayBtn').classList.toggle('on', seq.progLoop);
+  updateTransport();
 }
 function stopSeq() {
   seq.playing = false; seq.halt = false; clearInterval(seq.timer); seq.timer = 0; seq.queue = []; seq.demo = null; seq.cur = null; seq.progLoop = false;
@@ -63,8 +68,9 @@ function stopSeq() {
   document.querySelectorAll('.seq .cell.now').forEach((c) => c.classList.remove('now'));
   document.querySelectorAll('.pchip.now').forEach((c) => c.classList.remove('now'));
   $('muteBanner').className = 'mute-banner'; $('muteBanner').innerHTML = 'Stopped · Bar <span id="barCount">0</span>';
-  document.querySelectorAll('#beatDots i').forEach((d) => d.className = '');
+  document.querySelectorAll('#beatDots i, #tpDots i').forEach((d) => d.className = '');
   $('playBtn').classList.remove('on'); $('progPlayBtn').classList.remove('on');
+  updateTransport();
 }
 let lastDrawStep = -1;
 function drawSeq() {
@@ -78,7 +84,8 @@ function drawSeq() {
     if (!cur.label) document.querySelectorAll('.seq .cell[data-s="' + cur.step + '"]').forEach((c) => c.classList.add('now'));
     const banner = $('muteBanner');
     const perBeat = n / 4, beat = Math.floor(cur.step / perBeat);
-    document.querySelectorAll('#beatDots i').forEach((d, i) => { d.className = i === beat ? (i === 0 ? 'lit first' : 'lit') : ''; });
+    document.querySelectorAll('#beatDots i, #tpDots i').forEach((d) => { const i = +d.dataset.i; d.className = i === beat ? (i === 0 ? 'lit first' : 'lit') : ''; });
+    if (cur.step === 0) $('tpBar').textContent = cur.muted ? t('tpSilent', { n: cur.bar + 1 }) : (seq.lastMuted ? t('tpOne') : t('tpBar', { n: cur.bar + 1 }));
     if (cur.step === 0 || lastDrawStep === -1) {
       if (cur.muted) { banner.className = 'mute-banner muted'; banner.textContent = 'SILENT BAR — keep counting 1-2-3-4 · Bar ' + (cur.bar + 1); }
       else if (seq.lastMuted && cur.step === 0) { banner.className = 'mute-banner one'; banner.textContent = 'BEAT 1 — did you land exactly here? · Bar ' + (cur.bar + 1); }
@@ -91,45 +98,69 @@ function drawSeq() {
   }
   seq.raf = requestAnimationFrame(drawSeq);
 }
+const LANE_SHORT = { kick: 'K', snare: 'S', ghost: 'G', hatC: 'HH', hatO: 'OH', cym: 'CY' };
+// Phones get vertical lanes (steps run down the screen, big cells); wider screens keep the classic horizontal grid.
+const seqVertical = () => window.matchMedia('(max-width: 599px)').matches;
+function stepLabel(i, perBeat) {
+  const b = Math.floor(i / perBeat) + 1, sub = i % perBeat;
+  return sub === 0 ? String(b) : (S.subdiv === '16' ? ['', 'e', '&', 'a'][sub] : S.subdiv === '8' ? '&' : ['', 'trip', 'let'][sub]);
+}
+function seqCell(l, i, n, perBeat) {
+  const c = el('button', { class: 'cell l-' + l.id + (i % perBeat === 0 ? ' beat' : '') + (S.pattern[l.id][i] ? ' hit' : ''), 'data-s': String(i), 'data-l': l.id, 'aria-label': l.name + ' step ' + (i + 1), 'aria-pressed': String(!!S.pattern[l.id][i]) });
+  return c;
+}
+function onSeqCellClick(e) {
+  const c = e.target.closest('.cell'); if (!c) return;
+  const id = c.dataset.l, i = +c.dataset.s, n = stepsFor(S.subdiv);
+  S.pattern[id][i] = !S.pattern[id][i]; c.classList.toggle('hit', S.pattern[id][i]); c.setAttribute('aria-pressed', String(S.pattern[id][i]));
+  buzz('tap');
+  if (S.pattern[id][i] && !seq.playing) hitDrum(id, undefined, LANE_VEL[id](i, n));
+  save();
+}
 function renderSeqGrid() {
-  const n = stepsFor(S.subdiv), perBeat = n / 4;
-  const cols = '96px repeat(' + n + ', minmax(0,1fr))';
-  const head = $('seqHead'); head.innerHTML = ''; head.style.gridTemplateColumns = cols; head.style.minWidth = '560px';
-  head.appendChild(el('span'));
-  for (let i = 0; i < n; i++) {
-    const b = Math.floor(i / perBeat) + 1, sub = i % perBeat;
-    const lab = sub === 0 ? String(b) : (S.subdiv === '16' ? ['', 'e', '&', 'a'][sub] : S.subdiv === '8' ? '&' : ['', 'trip', 'let'][sub]);
-    head.appendChild(el('span', { text: lab }));
-  }
-  const g = $('seqGrid'); g.innerHTML = '';
-  LANES.forEach((l) => {
-    const lane = el('div', { class: 'lane ' + l.id }); lane.style.gridTemplateColumns = cols;
-    lane.appendChild(el('div', { class: 'lname', text: l.id === 'cym' ? (S.cym === 'ride' ? 'Ride' : 'Crash') : l.name }));
+  const n = stepsFor(S.subdiv), perBeat = n / 4, vert = seqVertical();
+  const head = $('seqHead'), g = $('seqGrid');
+  head.innerHTML = ''; g.innerHTML = '';
+  g.className = 'seq ' + (vert ? 'vert' : 'horiz'); head.className = 'seqhead ' + (vert ? 'vert' : 'horiz');
+  const frag = document.createDocumentFragment();
+  if (vert) {
+    const cols = '44px repeat(' + LANES.length + ', minmax(0,1fr))';
+    head.style.gridTemplateColumns = cols;
+    head.appendChild(el('span'));
+    LANES.forEach((l) => head.appendChild(el('span', { text: l.id === 'cym' ? (S.cym === 'ride' ? 'RD' : 'CR') : LANE_SHORT[l.id], title: l.name })));
     for (let i = 0; i < n; i++) {
-      const c = el('button', { class: 'cell' + (i % perBeat === 0 ? ' beat' : '') + (S.pattern[l.id][i] ? ' hit' : ''), 'data-s': String(i), 'aria-label': l.name + ' step ' + (i + 1), 'aria-pressed': String(!!S.pattern[l.id][i]) });
-      c.addEventListener('click', () => {
-        S.pattern[l.id][i] = !S.pattern[l.id][i]; c.classList.toggle('hit', S.pattern[l.id][i]); c.setAttribute('aria-pressed', String(S.pattern[l.id][i]));
-        if (S.pattern[l.id][i] && !seq.playing) hitDrum(l.id, undefined, LANE_VEL[l.id](i, n));
-        save();
-      });
-      lane.appendChild(c);
+      const row = el('div', { class: 'srow' + (i % perBeat === 0 ? ' beatrow' : '') }); row.style.gridTemplateColumns = cols;
+      row.appendChild(el('div', { class: 'lname', text: stepLabel(i, perBeat) }));
+      LANES.forEach((l) => row.appendChild(seqCell(l, i, n, perBeat)));
+      frag.appendChild(row);
     }
-    g.appendChild(lane);
-  });
+  } else {
+    const cols = '96px repeat(' + n + ', minmax(0,1fr))';
+    head.style.gridTemplateColumns = cols;
+    head.appendChild(el('span'));
+    for (let i = 0; i < n; i++) head.appendChild(el('span', { text: stepLabel(i, perBeat) }));
+    LANES.forEach((l) => {
+      const lane = el('div', { class: 'lane ' + l.id }); lane.style.gridTemplateColumns = cols;
+      lane.appendChild(el('div', { class: 'lname', text: l.id === 'cym' ? (S.cym === 'ride' ? 'Ride' : 'Crash') : l.name }));
+      for (let i = 0; i < n; i++) lane.appendChild(seqCell(l, i, n, perBeat));
+      frag.appendChild(lane);
+    });
+  }
+  g.appendChild(frag);
 }
 function setBpm(v, from) {
   S.bpm = clamp(Math.round(+v || 100), 40, 260);
   if (from !== 'range') $('bpmRange').value = S.bpm;
   if (from !== 'num') $('bpmNum').value = S.bpm;
   if (from !== 'sm') $('smBpm').value = S.bpm;
-  $('bpmOut').textContent = S.bpm;
+  $('bpmOut').textContent = S.bpm; $('tpBpm').textContent = S.bpm;
   renderSongTotals(); save();
 }
 function loadDrumPreset(key, keepTempo) {
   const p = DRUM_PRESETS[key]; if (!p) return;
   S.drumPreset = key; S.pattern = patternFromPreset(key); S.subdiv = p.subdiv; S.swing = p.swing; S.cym = p.cym;
   if (!keepTempo) setBpm(p.bpm);
-  syncCh2Controls(); renderSeqGrid(); save();
+  syncCh2Controls(); renderSeqGrid(); updateTransport(); save();
 }
 function syncCh2Controls() {
   $('presetSel').value = S.drumPreset; $('subdivSel').value = S.subdiv; $('swingRange').value = S.swing; $('swingOut').textContent = S.swing;
@@ -161,5 +192,7 @@ function initCh2() {
   $('cymSel').addEventListener('change', (e) => { S.cym = e.target.value; renderSeqGrid(); save(); });
   $('demoLiftBtn').addEventListener('click', () => { stopSeq(); startSeq({ demo: ['verse', 'verse', 'drop', 'fill', 'chorus', 'chorus'] }); });
   document.querySelectorAll('#kitTest [data-drum]').forEach((b) => b.addEventListener('click', () => hitDrum(b.dataset.drum)));
+  $('seqGrid').addEventListener('click', onSeqCellClick);
+  window.matchMedia('(max-width: 599px)').addEventListener('change', renderSeqGrid);
   syncCh2Controls(); renderSeqGrid();
 }

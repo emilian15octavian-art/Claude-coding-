@@ -1,7 +1,7 @@
 /* =====================================================================
    CHAPTER 6 — Vocal Mechanics, Pitch & Lyric Phrasing
    ===================================================================== */
-const tuner = { on: false, stream: null, src: null, an: null, buf: null, raf: 0, hist: [], last: 0 };
+const tuner = { on: false, stream: null, src: null, an: null, buf: null, spare: null, raf: 0, hist: [], last: 0, lastDraw: 0, trail: [], cents: 0, active: false, lastName: '', inTuneSince: 0, buzzed: false };
 function detectPitch(buf, sr) {
   let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / buf.length); if (rms < 0.008) return -1;
@@ -42,25 +42,78 @@ function drawNeedle(cents, active) {
   g.fillStyle = '#eab95c'; g.beginPath(); g.arc(cx, cy, 14, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#a097ad'; g.font = '24px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText('flat', 30, H - 14); g.textAlign = 'right'; g.fillText('sharp', W - 30, H - 14);
 }
+/* Pitch detection runs in a Web Worker (pitchy / McLeod method) so the screen never stutters.
+   The main thread only copies the analyser buffer (cheap) and draws. Falls back to detectPitch() if workers are blocked. */
+let pitchWorker = null, pitchBusy = false, pitchFailed = false;
+function getPitchWorker() {
+  if (pitchWorker || pitchFailed) return pitchWorker;
+  try {
+    const url = URL.createObjectURL(new Blob([WORKER_SRC.pitch], { type: 'text/javascript' }));
+    pitchWorker = new Worker(url);
+    pitchWorker.onmessage = (e) => { pitchBusy = false; const d = e.data; tuner.spare = d.buf; onPitch(d.clarity > 0.88 && d.rms > 0.006 ? d.pitch : -1); };
+    pitchWorker.onerror = () => { pitchFailed = true; pitchWorker = null; pitchBusy = false; };
+  } catch (e) { pitchFailed = true; pitchWorker = null; }
+  return pitchWorker;
+}
+function onPitch(f) {
+  if (!tuner.on) return;
+  if (f > 30 && f < 1500) {
+    tuner.hist.push(f); if (tuner.hist.length > 5) tuner.hist.shift();
+    const sorted = tuner.hist.slice().sort((a, b) => a - b), fm = sorted[Math.floor(sorted.length / 2)];
+    const midiF = 69 + 12 * Math.log2(fm / S.a4), n = Math.round(midiF), cents = Math.round((midiF - n) * 100);
+    const name = SPELL[pc(n)] + '<sub>' + (Math.floor(n / 12) - 1) + '</sub>';
+    if (name !== tuner.lastName) { $('tNote').innerHTML = name; tuner.lastName = name; tuner.inTuneSince = 0; tuner.buzzed = false; }
+    $('tHz').textContent = fm.toFixed(1) + ' Hz';
+    $('tCents').textContent = (cents > 0 ? '+' : '') + cents + ' cents';
+    $('tCents').className = 'chip ' + (Math.abs(cents) < 5 ? 'teal' : Math.abs(cents) < 15 ? 'gold' : 'red');
+    $('tunerMsg').textContent = Math.abs(cents) < 5 ? t('tunerIn') : cents < 0 ? t('tunerFlat') : t('tunerSharp');
+    tuner.cents = cents; tuner.active = true;
+    if (Math.abs(cents) < 5) {
+      const now = performance.now();
+      if (!tuner.inTuneSince) tuner.inTuneSince = now;
+      else if (!tuner.buzzed && now - tuner.inTuneSince > 500) { tuner.buzzed = true; buzz('success'); practiceStat('tunerHits', 1); }
+    } else tuner.inTuneSince = 0;
+    tuner.trail.push(cents);
+  } else {
+    tuner.hist.length = 0; tuner.active = false; tuner.trail.push(null);
+    $('tunerMsg').textContent = t('tunerListen');
+  }
+  if (tuner.trail.length > 150) tuner.trail.shift();
+}
+function drawTrail() {
+  const cv = $('tunerTrail'); if (!cv || !cv.offsetParent) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, mid = H / 2;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(56,211,173,.14)'; g.fillRect(0, mid - H * 0.05, W, H * 0.1);
+  g.strokeStyle = '#2c2437'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+  g.lineWidth = 3; g.lineJoin = 'round';
+  let started = false; const step = W / 150;
+  tuner.trail.forEach((c, i) => {
+    if (c === null) { if (started) g.stroke(); started = false; return; }
+    const x = i * step, y = mid - (clamp(c, -50, 50) / 50) * (mid - 4);
+    if (!started) { g.beginPath(); g.strokeStyle = '#eab95c'; g.moveTo(x, y); started = true; } else g.lineTo(x, y);
+  });
+  if (started) g.stroke();
+}
 function tunerLoop() {
   if (!tuner.on) return;
   const now = performance.now();
-  if (now - tuner.last > 45) {
+  if (now - tuner.last > 40) {
     tuner.last = now;
-    tuner.an.getFloatTimeDomainData(tuner.buf);
-    const f = detectPitch(tuner.buf, ctx.sampleRate);
-    if (f > 30 && f < 1500) {
-      tuner.hist.push(f); if (tuner.hist.length > 5) tuner.hist.shift();
-      const sorted = tuner.hist.slice().sort((a, b) => a - b), fm = sorted[Math.floor(sorted.length / 2)];
-      const midiF = 69 + 12 * Math.log2(fm / S.a4), n = Math.round(midiF), cents = Math.round((midiF - n) * 100);
-      $('tNote').innerHTML = SPELL[pc(n)] + '<sub>' + (Math.floor(n / 12) - 1) + '</sub>';
-      $('tHz').textContent = fm.toFixed(1) + ' Hz';
-      $('tCents').textContent = (cents > 0 ? '+' : '') + cents + ' cents';
-      $('tCents').className = 'chip ' + (Math.abs(cents) < 5 ? 'teal' : Math.abs(cents) < 15 ? 'gold' : 'red');
-      $('tunerMsg').textContent = Math.abs(cents) < 5 ? 'In tune.' : cents < 0 ? 'Flat: tune up / sing slightly higher.' : 'Sharp: tune down / relax and sing slightly lower.';
-      drawNeedle(cents, true);
-    } else if (f < 0) { tuner.hist.length = 0; $('tunerMsg').textContent = 'Listening… play one string or sing one steady note.'; }
+    const w = getPitchWorker();
+    if (w) {
+      if (!pitchBusy) {
+        const buf = tuner.spare && tuner.spare.length === tuner.an.fftSize ? tuner.spare : new Float32Array(tuner.an.fftSize);
+        tuner.spare = null;
+        tuner.an.getFloatTimeDomainData(buf);
+        pitchBusy = true; w.postMessage({ buf, sr: ctx.sampleRate }, [buf.buffer]);
+      }
+    } else {
+      tuner.an.getFloatTimeDomainData(tuner.buf);
+      onPitch(detectPitch(tuner.buf, ctx.sampleRate));
+    }
   }
+  if (now - tuner.lastDraw > 33) { tuner.lastDraw = now; drawNeedle(tuner.cents || 0, tuner.active); drawTrail(); }
   tuner.raf = requestAnimationFrame(tunerLoop);
 }
 async function toggleTuner() {
@@ -69,8 +122,8 @@ async function toggleTuner() {
     if (tuner.stream) tuner.stream.getTracks().forEach((t) => t.stop());
     if (tuner.src) try { tuner.src.disconnect(); } catch (e) {}
     tuner.stream = tuner.src = null;
-    $('tunerStart').textContent = '🎤 Start tuner'; $('tunerStart').classList.remove('on');
-    $('tunerMsg').textContent = 'Tuner stopped. The microphone is off.'; drawNeedle(0, false); return;
+    $('tunerStart').textContent = t('tunerStart'); $('tunerStart').classList.remove('on');
+    $('tunerMsg').textContent = t('tunerOff'); drawNeedle(0, false); return;
   }
   if (!audio()) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Microphone access needs a secure page (https or a local file) and a modern browser.'); return; }
@@ -79,9 +132,9 @@ async function toggleTuner() {
     tuner.src = ctx.createMediaStreamSource(tuner.stream);
     tuner.an = ctx.createAnalyser(); tuner.an.fftSize = 4096; tuner.buf = new Float32Array(tuner.an.fftSize);
     tuner.src.connect(tuner.an);
-    tuner.on = true; tuner.hist = [];
-    $('tunerStart').textContent = '■ Stop tuner'; $('tunerStart').classList.add('on');
-    $('tunerMsg').textContent = 'Listening… play one string or sing one steady note.';
+    tuner.on = true; tuner.hist = []; tuner.trail = []; tuner.active = false; pitchBusy = false;
+    $('tunerStart').textContent = t('tunerStop'); $('tunerStart').classList.add('on');
+    $('tunerMsg').textContent = t('tunerListen');
     tunerLoop();
   } catch (e) { toast('Microphone unavailable: ' + (e.message || e.name)); }
 }
@@ -128,6 +181,7 @@ function wuTick() {
     S.warmup = { elapsed: WU_TOTAL, done: true, doneAt: new Date().toISOString().slice(0, 10) };
     playNotes([60, 64, 67, 72], undefined, 1.5, 0.3, 'piano');
     toast('Warm-up complete. Zero strain? Tick it in Chapter 8.');
+    practiceStat('warmups', 1); buzz('success'); planAutoDone('warm');
     $('wuStart').textContent = '▶ Start'; $('wuStart').classList.remove('on');
     save();
   } else S.warmup.elapsed = e;
@@ -173,7 +227,7 @@ function vowelOf(word) {
 }
 function analyzeLyrics() {
   const lines = S.lyrics.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length);
-  const out = $('lyricOut'); out.innerHTML = '';
+  const out = $('lyricOut'), rows = [];
   const counts = lines.map((l) => l.split(/\s+/).reduce((a, w) => a + syllables(w), 0));
   let closedEnds = 0, offPairs = 0;
   lines.forEach((line, i) => {
@@ -191,9 +245,9 @@ function analyzeLyrics() {
     else if (lastInfo && lastInfo.diph) tips += 'Ends on the "eye" diphthong ("' + esc(lastWord) + '"): ' + esc(lastInfo.mod) + '.';
     else if (lastInfo) tips += 'Ends on an open <b style="color:var(--teal)">' + lastInfo.v + '</b>: great for a held or high note.';
     if (off) tips += (tips ? ' ' : '') + '<span style="color:var(--red)">Syllables ' + counts[i] + ' vs ' + pc2 + ' in its partner line: trim or extend for symmetry.</span>';
-    const row = el('div', { class: 'lyline' + (off ? ' off' : '') }, '<div class="cnt">' + counts[i] + '<small>syll.</small></div><div><div>' + html + '</div><div class="lytips">' + tips + '</div></div>');
-    out.appendChild(row);
+    rows.push('<div class="lyline' + (off ? ' off' : '') + '"><div class="cnt">' + counts[i] + '<small>syll.</small></div><div><div>' + html + '</div><div class="lytips">' + tips + '</div></div></div>');
   });
+  out.innerHTML = rows.join('');
   const avg = counts.length ? (counts.reduce((a, b) => a + b, 0) / counts.length).toFixed(1) : '0';
   $('lyricSummary').innerHTML = '<span class="chip gold">' + lines.length + ' lines</span><span class="chip">avg ' + avg + ' syllables</span>' +
     '<span class="chip ' + (offPairs ? 'red' : 'teal') + '">' + offPairs + ' uneven line pairs</span><span class="chip ' + (closedEnds ? 'red' : 'teal') + '">' + closedEnds + ' closed line endings</span>';
@@ -213,6 +267,6 @@ function initCh6() {
   $('glideBtn').addEventListener('click', playGlide);
   renderWarmup();
   $('lyricIn').value = S.lyrics;
-  let lt = 0; $('lyricIn').addEventListener('input', (e) => { S.lyrics = e.target.value; clearTimeout(lt); lt = setTimeout(() => { analyzeLyrics(); save(); }, 200); });
+  let lt = 0; $('lyricIn').addEventListener('input', (e) => { S.lyrics = e.target.value; clearTimeout(lt); lt = setTimeout(() => { analyzeLyrics(); save(); }, 450); });
   analyzeLyrics();
 }

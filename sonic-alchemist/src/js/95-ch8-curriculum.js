@@ -52,36 +52,56 @@ function stageStatus(st) {
   return n > 0 ? 'PROG' : 'NONE';
 }
 const STATUS_TXT = { PASS: 'PASS', FAIL: 'FAIL', PROG: 'IN PROGRESS', NONE: 'NOT STARTED' };
-function renderCurriculum() {
-  const wrap = $('stagesWrap'); wrap.innerHTML = '';
-  let total = 0, done = 0;
-  STAGES.forEach((st) => {
-    if (!Array.isArray(S.checks[st.id])) S.checks[st.id] = new Array(st.crit.length).fill(false);
-    const status = stageStatus(st);
-    const box = el('div', { class: 'stage' + (st.gate ? ' span2' : '') + (status === 'PASS' ? ' pass' : status === 'FAIL' ? ' fail' : '') });
-    const hd = el('header'); hd.appendChild(el('h3', { text: st.title })); hd.appendChild(el('span', { class: 'status ' + status, text: STATUS_TXT[status] })); box.appendChild(hd);
-    if (st.gate) box.appendChild(el('p', { class: 'muted' }, '<b style="color:var(--gold)">6-Point Pre-Rehearsal, Studio &amp; Live Readiness Gate</b>: all six gates plus the balance check must pass before you book the room.'));
-    st.crit.forEach((txt, i) => {
-      total++; if (S.checks[st.id][i]) done++;
-      const lab = el('label', { class: 'crit' }); const cb = el('input', { type: 'checkbox' }); cb.checked = !!S.checks[st.id][i];
-      cb.addEventListener('change', () => { S.checks[st.id][i] = cb.checked; if (stageStatus(st) === 'PASS') { S.fails[st.id] = false; toast(st.title.split(' · ')[0] + ' PASSED.'); } renderCurriculum(); save(); });
-      const span = el('span', null, esc(txt));
-      const ev = stageEvidence(st, i);
-      if (ev) span.appendChild(el('span', { class: 'chip ' + (ev[0] === 'ok' ? 'teal' : 'red'), style: 'margin-left:6px;font-size:.72rem' }, 'App evidence: ' + esc(ev[1])));
-      lab.appendChild(cb); lab.appendChild(span); box.appendChild(lab);
+// Ticking a box re-renders only that stage and the summary (v1 rebuilt all six stages: 175 ms on a slow phone).
+function renderStage(st) {
+  if (!Array.isArray(S.checks[st.id])) S.checks[st.id] = new Array(st.crit.length).fill(false);
+  const status = stageStatus(st);
+  const box = el('div', { class: 'stage' + (st.gate ? ' span2' : '') + (status === 'PASS' ? ' pass' : status === 'FAIL' ? ' fail' : ''), 'data-stage': st.id });
+  const hd = el('header'); hd.appendChild(el('h3', { text: st.title })); hd.appendChild(el('span', { class: 'status ' + status, text: STATUS_TXT[status] })); box.appendChild(hd);
+  if (st.gate) box.appendChild(el('p', { class: 'muted' }, '<b style="color:var(--gold)">6-Point Pre-Rehearsal, Studio &amp; Live Readiness Gate</b>: all six gates plus the balance check must pass before you book the room.'));
+  st.crit.forEach((txt, i) => {
+    const lab = el('label', { class: 'crit' }); const cb = el('input', { type: 'checkbox' }); cb.checked = !!S.checks[st.id][i];
+    cb.addEventListener('change', () => {
+      const before = stageStatus(st);
+      S.checks[st.id][i] = cb.checked;
+      if (stageStatus(st) === 'PASS' && before !== 'PASS') { S.fails[st.id] = false; toast(st.title.split(' · ')[0] + ' PASSED.'); buzz('success'); }
+      updateStage(st); save();
     });
-    const r = el('div', { class: 'row', style: 'margin-top:8px' });
-    const fb = el('button', { class: 'small ' + (S.fails[st.id] ? 'warn' : '') }, S.fails[st.id] ? 'FAIL flagged · Clear it' : 'I hit a FAIL sign');
-    fb.addEventListener('click', () => { S.fails[st.id] = !S.fails[st.id]; renderCurriculum(); save(); });
-    const go = el('button', { class: 'small' }, 'Open Chapter ' + st.ch); go.addEventListener('click', () => showChapter(st.ch));
-    r.appendChild(fb); r.appendChild(go); box.appendChild(r);
-    box.appendChild(el('div', { class: 'failbox' + (S.fails[st.id] ? ' show' : '') }, '<b style="color:#ff9aa5">FAIL signs:</b> ' + esc(st.fail) + '<br><b style="color:var(--teal)">Bottleneck fix:</b> ' + esc(st.fix)));
-    wrap.appendChild(box);
+    const span = el('span', null, esc(txt));
+    const ev = stageEvidence(st, i);
+    if (ev) span.appendChild(el('span', { class: 'chip ' + (ev[0] === 'ok' ? 'teal' : 'red'), style: 'margin-left:6px;font-size:.72rem' }, 'App evidence: ' + esc(ev[1])));
+    lab.appendChild(cb); lab.appendChild(span); box.appendChild(lab);
   });
-  const pct = total ? Math.round(done / total * 100) : 0;
+  const r = el('div', { class: 'row', style: 'margin-top:8px' });
+  const fb = el('button', { class: 'small ' + (S.fails[st.id] ? 'warn' : '') }, S.fails[st.id] ? 'FAIL flagged · Clear it' : 'I hit a FAIL sign');
+  fb.addEventListener('click', () => { S.fails[st.id] = !S.fails[st.id]; updateStage(st); save(); });
+  const go = el('button', { class: 'small' }, 'Open Chapter ' + st.ch); go.addEventListener('click', () => showChapter(st.ch));
+  r.appendChild(fb); r.appendChild(go); box.appendChild(r);
+  box.appendChild(el('div', { class: 'failbox' + (S.fails[st.id] ? ' show' : '') }, '<b style="color:#ff9aa5">FAIL signs:</b> ' + esc(st.fail) + '<br><b style="color:var(--teal)">Bottleneck fix:</b> ' + esc(st.fix)));
+  return box;
+}
+function updateStage(st) {
+  const old = document.querySelector('#stagesWrap [data-stage="' + st.id + '"]');
+  if (old) old.replaceWith(renderStage(st)); else renderCurriculum();
+  renderCurriculumSummary();
+}
+function curriculumPct() {
+  let total = 0, done = 0;
+  STAGES.forEach((st) => st.crit.forEach((_, i) => { total++; if (S.checks[st.id] && S.checks[st.id][i]) done++; }));
+  return total ? Math.round(done / total * 100) : 0;
+}
+function currentStage() { for (let i = 0; i < STAGES.length; i++) if (stageStatus(STAGES[i]) !== 'PASS') return i; return STAGES.length - 1; }
+function renderCurriculumSummary() {
+  const pct = curriculumPct();
   $('overallPct').textContent = pct + '%'; $('overallBar').style.width = pct + '%';
   const sb = $('stageBadges'); sb.innerHTML = '';
   STAGES.forEach((st) => { const s = stageStatus(st); sb.appendChild(el('span', { class: 'status ' + s }, 'S' + st.id.slice(1) + ' ' + STATUS_TXT[s])); });
+}
+function renderCurriculum() {
+  const wrap = $('stagesWrap'), frag = document.createDocumentFragment();
+  STAGES.forEach((st) => frag.appendChild(renderStage(st)));
+  wrap.innerHTML = ''; wrap.appendChild(frag);
+  renderCurriculumSummary();
 }
 const BOTTLENECKS = [
   ['Chorus lands early after a fill', 'Rushing: the fill starts on beat 1 and runs out of space', 'Start fills on beat 3. Mute-Bar Trainer (Ch.2)'],
@@ -98,6 +118,7 @@ function initCh8() {
   $('resetProgress').addEventListener('click', () => {
     if (!confirm('Reset ALL progress? This clears every Pass/Fail check, FAIL flag, warm-up completion and authenticity check. Your songs, progressions, grooves and lyrics are kept.')) return;
     S.checks = {}; S.fails = {}; S.warmup = { elapsed: 0, done: false, doneAt: '' }; S.authChecks = [false, false, false, false, false, false];
+    S.learnDone = defaultState().learnDone; S.quiz = {}; S.plan = { date: '', done: {} }; refreshShell();
     wu.running = false; clearInterval(wu.timer); wu.base = 0;
     renderCurriculum(); renderAuthChecks(); renderWarmup(); $('wuStart').textContent = '▶ Start'; save(); toast('All progress reset.');
   });
@@ -105,6 +126,7 @@ function initCh8() {
     if (!confirm('Factory reset: erase EVERYTHING (progress, songs, grooves, lyrics, settings) on this device? Export your session first if you want a backup.')) return;
     stopSeq(); clearTimeout(saveTimer); S = defaultState();
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    idbSet('state', JSON.stringify(S)).catch(() => {});
     refreshAll(); toast('Factory reset complete.');
   });
   renderCurriculum();
