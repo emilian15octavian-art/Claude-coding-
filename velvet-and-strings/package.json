@@ -1,0 +1,27 @@
+{
+  "name": "velvet-and-strings",
+  "version": "5.0.0",
+  "description": "Velvet & Strings: Romance Songwriting Studio (Capacitor Android app)",
+  "private": true,
+  "scripts": {
+    "test": "node tests/unit.test.cjs && node scripts/smoke-test.cjs",
+    "test:unit": "node tests/unit.test.cjs",
+    "sync": "cap sync android",
+    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug",
+    "build:soundbank": "python3 -I scripts/extract-soundbank.py <dir-with-FluidR3_GM-mp3.js-files> www/sounds",
+    "build:vendor": "esbuild scripts/pitchy-entry.mjs --bundle --minify --format=iife --legal-comments=inline --outfile=www/vendor/pitchy.min.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/haptics": "^7.0.5",
+    "@capacitor/share": "^7.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0",
+    "esbuild": "^0.24.2",
+    "pitchy": "^4.1.0"
+  }
+}
