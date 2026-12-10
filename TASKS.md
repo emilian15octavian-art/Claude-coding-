@@ -61,6 +61,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **VID-2** `/api/fans/admin/timeline`: POST validate+save (422 with reasons), GET ?id= reopen, GET newest-20 list; 6 endpoint tests
 - [ ] **GAME** 🎮 Games keep growing: season/holiday engine, new levels bot, full screen everywhere, phone controls — plan §2 — verify: `npm run check:play`
 - [ ] **TOK** 🪙 Token economy audit + 1–2 proven compactors — plan §3
+  - [ ] **TOK-1** DIP 10 Dec: TokenEconomizer + full list hunt + video tools (earshot, Cinematic Skill, VideoLingo, OpenMontage, BLA) — plan `docs/plans/token-and-video-tools-10dec.md` — audit rows, install ccusage + TokenEconomizer (pruning off), register skills
 - [ ] **SITE** 🗞️ Curator + Herald + Humaniser gate (news, declutter, home announcements, human voice, no AI dashes) — plan §4 — verify: `npm run check:worker`
   - [x] **SITE-1** humaniser gate `worker/humaniser.js` + viral-exam safe fix — verify: `npm run check:worker`
   - [x] **SITE-2** Curator bot (TEAM, desk report, never edits) — verify: `npm run check:worker && npm run check:rules`
