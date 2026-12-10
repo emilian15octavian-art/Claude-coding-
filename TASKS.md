@@ -114,6 +114,13 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
 - [ ] **T13** Pixabay search caching (429s)
+- [ ] **HC** 🔌 Hive Connectors: our own Metricool in the admin (plan: docs/plans/hive-connectors.md; DIP 10 Dec: "connect all media from the hive, not Composio")
+  - [ ] **HC-0** DIP creates the TikTok for Developers app + Google Cloud OAuth client and pastes the keys in admin (only the owner can) — blocked on DIP
+  - [ ] **HC-1** worker/oauth.js: start/callback/state+PKCE, encrypted tokens in KV, refresh, revoke — owner: session_017gMmfEepqpnnd4c8LNxGF5 (worker/)
+  - [ ] **HC-2** Courier: TikTok inbox upload (+ direct after audit), YouTube resumable upload to DIP8ONE, honest read-back, Metricool off while "account limit" — owner: session_017gMmfEepqpnnd4c8LNxGF5
+  - [ ] **HC-3** Admin 🔌 Connections hub card (status, connect/reconnect/disconnect, audit state, last result) — owner: session_017gMmfEYS8ZwasbREmFsZfm
+  - [ ] **HC-4** TikTok + YouTube audit packs (texts, demo script) — owner: session_017gMmfEYS8ZwasbREmFsZfm; DIP submits
+  - [ ] **HC-5** e2e mocked OAuth → publish → read-back, then one real post per platform with DIP watching
 - [x] **T20** Runtime check runs on Miniflare 5 (v4 converter + explicit module list; 15 features in workerd) — see commit
 - [!] **T11** Lab on real phones — blocked: needs a physical phone.
 - [!] **BG** Bulgarian public-domain Bible — blocked: no free source found (getbible, eBible checked).
