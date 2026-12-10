@@ -73,6 +73,36 @@ be compatible and tested.
 - tests for OTIO round trips, beat cutting, b-roll licence lines and plugin entries;
 - the admin flow checked in a real browser at phone and desktop widths.
 
+### 1c. DIP's plugin pack arrived (10 Dec 15:00 UTC): what it is and what works
+Drive folder "da vinci plugins" / DaVinciResolvePlugins: 5,678 files, 23.7 GB, all from Four Editors. Read in this session:
+the licence (6 copies, identical), the fonts list, all 5 `.drfx` bundles (every macro scanned), a sample LUT tested with ffmpeg.
+
+**Licence (Four Editors):** use, change and put into our own videos, published anywhere, royalty free. Never sell,
+redistribute, give away, put in a product, or pass the raw files to anyone (no transfer to third parties over networks).
+So: nothing from this pack goes into the repo, the public site, the Clipper or any download. Finished videos only.
+Files stay in DIP's Drive and on his PC; cloud sessions read them into the session scratchpad only, never commit them.
+
+| Part | Count | Format | Free Resolve | Hive (ffmpeg / Remotion) |
+|---|---|---|---|---|
+| Exclusive Transitions Bundle | 532 macros | `.drfx` Fusion (Edit/Transitions) | 422 work fully; 110 use ResolveFX (Mosaic/Radial/Zoom/Directional blur, Film Damage, Light Rays, Scanlines, Color Compressor...): if one is Studio-only, free Resolve shows a watermark. DIP checks on his PC | No (Fusion only). Hive uses its own transitions or the pack's video transitions below |
+| Plugin Titles / Cinematic Titles / Callouts | 47 + 16 + 27 | `.drfx` titles | Yes (a few use ResolveFX: Lightray, PrismBlur, ChromaticAdaptation, FlickerAddition) | No |
+| Ultimate Lower Thirds | 311 | `.drfx`, 16:9, 1:1, 9:16 | Yes | No |
+| IMDB Movie Titles | 1 | `.drp` project | Yes | No |
+| LUT packs (11: Nolan looks, IMDB movie, Cinematic, Urban Moody, Ultra Cyber, Retro, Vintage log, Thermal...) | 2,274 | `.cube` 3D LUT (16 to 33 points) | Yes | **Yes**: ffmpeg `lut3d` tested OK on a band reel still. Best match for our dark red/black look: Urban Moody, Ultra Cyber, Nolan looks |
+| Video transitions (Film Burn, Analog Light, Cyber Strokes, Granular, Paint Swipes...) | 438 + 80 | mp4 (4K, HD, square, vertical, story) | Yes (drop on timeline, Screen/Add blend) | **Yes**: ffmpeg overlay/blend; vertical versions fit reels |
+| Overlays (CRT, light leaks, 16mm grain, lightning, glitch...) | 614 | mp4/mov/png | Yes | **Yes**: ffmpeg blend (screen/overlay) |
+| Film textures (35mm, Super 8, analog frames, fisheye, grunge) | 317 | mp4/mov/png | Yes | **Yes** |
+| Sound effects (Hollywood essentials, cinematic, risers, impacts, drones...) | 1,872 | wav/mp3 | Yes | **Yes**: ffmpeg amix; also feeds earshot-style SFX picks |
+| Fonts | listed only | links to dafont etc. | DIP installs | Licences differ per font; Bebas Neue, Open Sans are open (OFL); others stay on DIP's PC |
+
+Safety: no macro runs scripts (0 hits for os.execute, io.open, require, loadstring in 933 macros); 113 use plain
+Fusion expressions. Nothing to install in the cloud.
+
+**How the hive uses it (plan):** a private "style kit" manifest (pack names + chosen LUT/overlay/SFX per BD316 look,
+no files) in the repo; the media itself stays in Drive. On DIP's PC the render script pulls the chosen files from his
+Drive folder, grades with the LUT, cuts with transitions/overlays and mixes SFX, then uploads only the finished video.
+In Resolve, DIP installs the 5 `.drfx` by double-click (Resolve 18.5+) and the LUT folders into Resolve's LUT folder.
+
 ## 2. Games that keep growing (GAME)
 
 **What DIP asked.** Constant updates, improvements, features, new levels and gimmicks, with themes for the
