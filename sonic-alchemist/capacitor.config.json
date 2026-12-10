@@ -1,0 +1,10 @@
+{
+  "appId": "com.sonicalchemist.companion",
+  "appName": "Sonic Alchemist",
+  "webDir": "www",
+  "backgroundColor": "#0b090e",
+  "android": {
+    "backgroundColor": "#0b090e",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b090e">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'self'">
 <title>The Sonic Alchemist — Master Teacher's 0-to-Hero Composing &amp; Performance Companion</title>
 <style>
 :root{
@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%}
-body{line-height:1.5;font-size:16px;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+body{line-height:1.5;font-size:16px;min-height:100vh;padding-bottom:env(safe-area-inset-bottom);overscroll-behavior-y:none}
 h1,h2,h3,h4{color:var(--gold);line-height:1.25;margin:0 0 .5em}
 h1{font-size:1.15rem;letter-spacing:.01em}
 h2{font-size:1.35rem}
@@ -2216,6 +2216,8 @@ function initCh8() {
 /* =====================================================================
    SESSION: wake lock, export / import, refresh, boot
    ===================================================================== */
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const plug = (n) => (window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins[n] : null);
 let wakeLock = null, wantWake = false;
 function updateWake() {
   const on = !!wakeLock; $('wakeBadge').textContent = 'Awake: ' + (on ? 'ON' : 'OFF');
@@ -2223,7 +2225,10 @@ function updateWake() {
 }
 async function setWake(on) {
   wantWake = on;
-  if (on) {
+  if (on && NATIVE && plug('KeepAwake')) {
+    try { await plug('KeepAwake').keepAwake(); wakeLock = { native: true, release: () => plug('KeepAwake').allowSleep() }; toast('Screen will stay awake.'); }
+    catch (e) { wantWake = false; toast('Keep-awake failed: ' + (e.message || e)); }
+  } else if (on) {
     if (!('wakeLock' in navigator)) { toast('Screen Wake Lock is not supported in this browser.'); wantWake = false; updateWake(); return; }
     try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; updateWake(); }); toast('Screen will stay awake.'); }
     catch (e) { wantWake = false; toast('Wake Lock refused: ' + (e.message || e.name)); }
@@ -2231,8 +2236,27 @@ async function setWake(on) {
   updateWake();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wantWake && !wakeLock) setWake(true); });
+async function nativeExport(name, json) {
+  const fs = plug('Filesystem'), sh = plug('Share');
+  const res = await fs.writeFile({ path: name, data: json, directory: 'CACHE', encoding: 'utf8' });
+  await sh.share({ title: 'Sonic Alchemist session', text: 'The Sonic Alchemist session backup', url: res.uri, dialogTitle: 'Save or send your session' });
+}
+function initNative() {
+  if (!NATIVE) return;
+  document.body.classList.add('native');
+  const app = plug('App');
+  if (app) {
+    app.addListener('backButton', () => {
+      if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { document.activeElement.blur(); return; }
+      if (S.chapter > 1) showChapter(S.chapter - 1); else app.exitApp();
+    });
+    app.addListener('pause', () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} if (tuner.on) toggleTuner(); });
+  }
+}
 function exportSession() {
   const data = { app: 'The Sonic Alchemist', key: STORE_KEY, version: STATE_VERSION, exportedAt: new Date().toISOString(), state: S };
+  const fname = 'sonic-alchemist-session-' + new Date().toISOString().slice(0, 10) + '.json';
+  if (NATIVE && plug('Filesystem') && plug('Share')) { nativeExport(fname, JSON.stringify(data, null, 2)).catch((e) => { if (!/cancel/i.test(String(e && e.message))) toast('Export failed: ' + (e.message || e)); }); return; }
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob), a = el('a', { href: url, download: 'sonic-alchemist-session-' + new Date().toISOString().slice(0, 10) + '.json' });
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -2278,7 +2302,7 @@ function boot() {
   $('exportBtn').addEventListener('click', exportSession);
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) importSession(f); e.target.value = ''; });
-  updateWake(); updateAudioBadge();
+  updateWake(); updateAudioBadge(); initNative();
   showChapter(S.chapter, true);
   window.addEventListener('pagehide', () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} });
 }

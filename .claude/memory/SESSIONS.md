@@ -12,10 +12,11 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
-| session_017gMmfESMG35miT4YkR6yAQ | Sonic Alchemist music teaching app | Single-file offline teaching app sonic-alchemist/index.html (branch claude/sonic-alchemist-master-app-scjyrw) | done |
+| session_017gMmfESMG35miT4YkR6yAQ | Sonic Alchemist music teaching app | Offline teaching app + Android APK sonic-alchemist/ (branch claude/sonic-alchemist-master-app-scjyrw) | done |
 
 ## Notes per session
 ### session_017gMmfESMG35miT4YkR6yAQ (Sonic Alchemist app)
+- 2026-12-10: Android APK built like Velvet & Strings (Capacitor 7, platform 35): sonic-alchemist/dist/sonic-alchemist-debug.apk; web app moved to sonic-alchemist/www/index.html. Native keep-awake, share-sheet export, back button, mic permission. Android SDK install needs the SDK licence accepted (DIP approved it this session). No KVM here, so no emulator run; smoke test with a fake native bridge passed.
 - 2026-12-10: canary read OK. Built sonic-alchemist/index.html: 8-chapter music teaching app (drums sequencer, scales/progressions, 3-octave keys, fretboard, mic tuner, warm-up, lyric analyzer, recipes, song map, 0-to-Hero gate). Zero network; Playwright test passed with 0 console errors. Not part of the band site.
 
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sonic Alchemist</string>
+    <string name="title_activity_main">Sonic Alchemist</string>
+    <string name="package_name">com.sonicalchemist.companion</string>
+    <string name="custom_url_scheme">com.sonicalchemist.companion</string>
+</resources>
