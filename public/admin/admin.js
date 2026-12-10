@@ -5,6 +5,9 @@
   const $ = (id) => document.getElementById(id);
   let key = '';
   try { key = localStorage.getItem('bd316-admin') || ''; } catch { key = ''; }
+  // a saved key means "Remember" was ticked: show it ticked, or the next login would delete the saved key (browsers do
+  // not always restore a checkbox on reload, e.g. pages run by the admin service worker)
+  if (key && $('remember')) $('remember').checked = true;
   // the key that is logged in right now, for the other admin tools (Lab AI helper); kept in memory only, never in storage
   Object.defineProperty(window, 'bd316AdminKey', { get: () => key, configurable: true });
   const api = (path, opts = {}) => fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, ...(opts.headers || {}) } });

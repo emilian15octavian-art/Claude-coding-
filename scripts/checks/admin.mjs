@@ -26,7 +26,7 @@ for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], 
 
 // ---------- 1b) admin cores (templates, Lyric Studio): unit + property tests (fast-check) + coverage floor ----------
 {
-  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs'];
+  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs', 'tests/media-store.test.mjs', 'tests/viral.test.mjs'];
   const t = spawnSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-include=public/admin/*-core.mjs',
     '--test-coverage-lines=90', '--test-coverage-branches=80', '--test-coverage-functions=90', ...files], { cwd: root, encoding: 'utf8' });
   const out = t.stdout + t.stderr;
@@ -91,13 +91,15 @@ try {
   // AS-3 music templates: build the hook-first template from a photo, save it, and the server accepts it
   {
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-    await page.waitForFunction(() => document.querySelectorAll('#tp-song option').length >= 2 && document.querySelectorAll('#tp-list button').length >= 11, null, { timeout: 10000 })
-      .catch(() => r.error('Music templates: the 11 templates or the band songs did not load', 'Check templates.js and /tools/clipper/hooks.json.'));
+    await page.waitForFunction(() => document.querySelectorAll('#tp-song option').length >= 2 && document.querySelectorAll('#tp-list button').length >= 15, null, { timeout: 10000 })
+      .catch(() => r.error('Music templates: the 15 templates or the band songs did not load', 'Check templates.js and /tools/clipper/hooks.json.'));
     await page.selectOption('#tp-song', 'killer-maze').catch(() => {});
     await page.setInputFiles('#tp-files', [{ name: 'promo.png', mimeType: 'image/png', buffer: png }]);
     await page.click('#tp-build');
     await page.waitForFunction(() => /^Built 1 timeline/.test(document.getElementById('tp-msg').textContent) && document.querySelectorAll('#tp-out .tp-shots li').length > 3, null, { timeout: 10000 })
       .catch(async () => r.error(`Music templates: Build did not produce a storyboard (${await page.textContent('#tp-msg')})`, 'Check templates.js / templates-core.mjs.'));
+    const viral = await page.textContent('#tp-out .tp-viral').catch(() => '');
+    if (!/Viral check 10\/10/.test(viral || '')) r.error(`Music templates: the built reel scores "${viral}" on the viral check, want 10/10`, 'Check viral-core.mjs and the template recipe.');
     await page.click('#tp-save');
     await page.waitForFunction(() => /Saved in the hive/.test(document.getElementById('tp-msg').textContent), null, { timeout: 10000 })
       .catch(async () => r.error(`Music templates: saving was refused (${await page.textContent('#tp-msg')})`, 'The timeline must pass worker/timeline.js validate() via POST /api/fans/admin/timeline.'));
@@ -109,6 +111,9 @@ try {
     if (!got.lyr) r.error('Music templates → Hook Reel: the lyric lines did not arrive', 'Check toReel lyrics in templates.js.');
     if (!(got.len >= 8 && got.len <= 10) || got.fmt !== '9:16') r.error(`Music templates → Hook Reel: window ${got.len} s / format ${got.fmt} (expected ~9 s, 9:16 for hook-first)`, 'Check toReel in templates.js.');
   }
+  // E0 gallery bridge: no media input may open Android's raw file explorer; the tray caches, numbers and hands over picks;
+  // the AI-Hive share target stores shared files and reopens the page with them picked.
+  await gallery(page, base);
   // open every collapsible section (each one loads its data when opened)
   const n = await page.locator('#panel details').count();
   await page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => { d.open = true; }));
@@ -233,10 +238,12 @@ async function hookReel(browser, problems) {
     await page.waitForFunction(() => /^Built 1 timeline/.test(document.getElementById('tp-msg').textContent), null, { timeout: 10000 });
     const want = await page.evaluate(() => +(/· ([\d.]+) s ·/.exec(document.querySelector('#tp-out .tp-card p').textContent) || [])[1]);
     await page.click('#tp-reel');
+    const prevSrc = await page.evaluate(() => document.getElementById('rl-out').currentSrc || document.getElementById('rl-out').src);
     const t1 = Date.now();
     await page.click('#rl-render');
-    await page.waitForFunction(() => /^Done/.test(document.getElementById('rl-phase').textContent) || /fail|error|❌/i.test(document.getElementById('rl-msg').textContent), null, { timeout: 360000 }).catch(() => {});
-    await page.waitForFunction(() => { const v = document.getElementById('rl-out'); return v.readyState >= 1 && v.duration > 0; }, null, { timeout: 15000 }).catch(() => {});
+    // wait for a NEW finished video (the previous render's "Done" and video are still on the page)
+    await page.waitForFunction((prev) => { const v = document.getElementById('rl-out'); return ((v.currentSrc || v.src) !== prev && v.readyState >= 1 && v.duration > 0) || /fail|error|❌/i.test(document.getElementById('rl-msg').textContent); }, prevSrc, { timeout: 360000 })
+      .catch(async () => r.error(`Music template → MP4: no new render finished (${await page.textContent('#rl-msg')})`, 'Check HookReel.load and the Make the reel button in reel.js.'));
     const tdur = await page.evaluate(() => document.getElementById('rl-out').duration);
     r.note(`Music template → MP4: hook-first rendered ${tdur?.toFixed(2)} s (template ${want} s) in ${Math.round((Date.now() - t1) / 1000)} s.`);
     if (!(Math.abs(tdur - want) <= 0.3)) r.error(`Music template → MP4: the render is ${tdur?.toFixed(2)} s, the template is ${want} s`, 'Check HookReel.load (exact shot lengths) in reel.js and toReel in templates.js.');
@@ -541,4 +548,98 @@ async function photoLab(browser, problems) {
   } catch (e) {
     r.error(`Photo Lab test crashed: ${String(e?.message || e).slice(0, 200)}`, 'Run npm run check:admin and fix the cause.');
   } finally { await ctx.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+}
+
+async function gallery(page, base) {
+  const fail = (m, fix = 'Check public/admin/tray.js, media-store.mjs, sw-admin.js and the file inputs in index.html.') => r.error(`Gallery: ${m}`, fix);
+  // 1) every file input: only image/*, video/*, audio/* (extension lists such as ".mov" open Android's file explorer)
+  const badAccept = await page.evaluate(() => [...document.querySelectorAll('input[type=file]')]
+    .filter((i) => !(i.accept || '').split(',').map((s) => s.trim()).every((s) => ['image/*', 'video/*', 'audio/*'].includes(s)))
+    .map((i) => `#${i.id} accept="${i.accept}"`));
+  if (badAccept.length) fail(`input(s) that open the raw folder browser: ${badAccept.join(', ')}`, 'Use accept="image/*,video/*" (or "audio/*") only.');
+  const btns = await page.locator('.gal-btn').count();
+  if (btns < 5) fail(`only ${btns} 🖼 Gallery buttons (want one per media editor)`);
+  // 2) tray: open from Templates, add 2 photos + (if ffmpeg) a 2 s video through the phone-gallery picker
+  const vh = 900;
+  const png = (c) => { const b = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'); return { name: `g${c}.png`, mimeType: 'image/png', buffer: b }; };
+  const files = [png(1), png(2)];
+  if (spawnSync('ffmpeg', ['-version']).status === 0) {
+    const v = path.join(os.tmpdir(), 'bd316-tray.mp4');
+    spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x568:r=25:d=2', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', v]);
+    if (fs.existsSync(v)) files.push({ name: 'clip.mp4', mimeType: 'video/mp4', buffer: fs.readFileSync(v) });
+  }
+  await page.click('[data-gal-for="tp-files"]');
+  const sheet = page.locator('.tray');
+  if (!(await sheet.isVisible())) { fail('the tray does not open from the Templates 🖼 Gallery button'); return; }
+  await page.waitForTimeout(400);
+  const h1 = (await sheet.boundingBox())?.height || 0;
+  if (Math.abs(h1 - vh * 0.5) > 4) fail(`half-open tray is ${Math.round(h1)} px, want 50 % of ${vh}`);
+  const pickerAccept = await page.getAttribute('#tray-picker', 'accept');
+  if (pickerAccept !== 'image/*,video/*') fail(`phone-gallery picker accept is "${pickerAccept}"`);
+  const t0 = Date.now();
+  await page.setInputFiles('#tray-picker', files);
+  await page.waitForFunction((n) => document.querySelectorAll('#tray-grid .tray-tile.on').length === n, files.length, { timeout: 20000 })
+    .catch(async () => fail(`picked items did not appear numbered (${await page.textContent('#tray-msg')})`));
+  const tiles = await page.evaluate(() => [...document.querySelectorAll('#tray-grid .tray-tile')].map((t) => ({ n: t.querySelector('.tray-num').textContent, dur: t.querySelector('.tray-dur')?.textContent || '', img: !!t.querySelector('img'), w: t.getBoundingClientRect().width })));
+  const ms = Date.now() - t0;
+  const nums = tiles.map((t) => t.n).filter(Boolean).sort();
+  if (nums.join() !== files.map((_, i) => String(i + 1)).join()) fail(`numbers ${nums.join()} (want 1..${files.length} in tap order)`);
+  if (files.length > 2 && !tiles.some((t) => t.dur === '0:02')) fail(`no 0:02 duration badge on the video (${tiles.map((t) => t.dur).join('|')})`);
+  if (tiles.filter((t) => t.img).length < files.length) fail('thumbnails missing');
+  if (tiles.some((t) => t.w < 44)) fail('grid tiles under 44 px');
+  const small = await page.evaluate(() => [...document.querySelectorAll('.tray button, .tray select')].filter((b) => b.offsetParent && !b.classList.contains('tray-tile') && b.getBoundingClientRect().height < 44).map((b) => b.className));
+  if (small.length) fail(`tray controls under 44 px: ${small.join(', ')}`);
+  await page.click('.tray-grab');
+  await page.waitForTimeout(400); // height transition
+  const h2 = (await sheet.boundingBox())?.height || 0;
+  if (Math.abs(h2 - vh * 0.85) > 4) fail(`full tray is ${Math.round(h2)} px, want 85 % of ${vh}`);
+  await page.click('#tray-use');
+  const got = await page.evaluate(() => [...document.getElementById('tp-files').files].map((f) => f.name));
+  if (got.join() !== files.map((f) => f.name).join()) fail(`Use gave Templates [${got.join()}], want [${files.map((f) => f.name).join()}] in tap order`);
+  if (await sheet.isVisible()) fail('tray stays open after Use');
+  // 3) cached: reopen and the same items are there without the phone picker
+  await page.click('[data-gal-for="lab-file"]');
+  const cached = await page.locator('#tray-grid .tray-tile').count();
+  if (cached < files.length) fail(`only ${cached} item(s) cached after reopening (IndexedDB)`);
+  await page.locator('#tray-grid .tray-tile').first().click(); await page.locator('#tray-grid .tray-tile').nth(1).click();
+  const single = await page.locator('#tray-grid .tray-tile.on').count();
+  if (single !== 1) fail(`the Lab takes one file but ${single} are picked`);
+  await page.keyboard.press('Escape');
+  if (await sheet.isVisible()) fail('Escape does not close the tray');
+  // 3b) 🏦 sound bank: CC0 only, every file present, 4 groups, tap → Use hands an MP3 to the Reel's sound input
+  const sfx = JSON.parse(fs.readFileSync(path.join(root, 'public/admin/banks/sfx.json'), 'utf8'));
+  const notCc0 = sfx.items.filter((i) => i.license !== 'CC0 1.0'), missing = sfx.items.filter((i) => !fs.existsSync(path.join(root, 'public', i.src)));
+  if (sfx.items.length < 24 || notCc0.length || missing.length || sfx.groups.length !== 4) fail(`sound bank: ${sfx.items.length} sounds, ${notCc0.length} not CC0, ${missing.length} missing, ${sfx.groups.length} groups`, 'Re-run NODE_USE_ENV_PROXY=1 node scripts/tools/build-sfx-bank.mjs.');
+  await page.click('[data-gal-for="rl-audio"]');
+  await page.waitForSelector('[data-bank]', { timeout: 10000 }).catch(() => fail('the sound bank does not open for the Reel sound'));
+  const bankTiles = await page.locator('[data-bank]').count();
+  const squashed = await page.evaluate(() => [...document.querySelectorAll('[data-bank]')].filter((t) => { const b = t.getBoundingClientRect(); return Math.abs(b.height - b.width) > 2; }).length);
+  if (squashed) fail(`${squashed} sound-bank tiles are squashed (not square): the grid rows shrink when the tray is full`);
+  await page.locator('[data-bank]').first().click();
+  await page.click('#tray-use');
+  await page.waitForFunction(() => document.getElementById('rl-audio').files[0]?.size > 1000, null, { timeout: 10000 }).catch(() => fail('Use did not hand the bank sound to the Reel'));
+  const snd = await page.evaluate(() => document.getElementById('rl-audio').files[0]?.name);
+  if (!/\.mp3$/.test(snd || '')) fail(`Reel sound got "${snd}"`);
+  if (bankTiles !== sfx.items.length) fail(`${bankTiles} bank tiles for ${sfx.items.length} sounds`);
+  // 4) AI-Hive share target: Share → AI-Hive posts to /admin/share; the service worker stores it and reopens the tray
+  const swOk = await page.evaluate(() => Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((ok) => setTimeout(() => ok(false), 10000))]));
+  if (!swOk) { fail('the admin service worker did not activate'); return; }
+  const man = await (await fetch(`${base}/admin/admin.webmanifest`)).json().catch(() => null);
+  if (man?.share_target?.action !== '/admin/share' || man?.scope !== '/admin/') fail('admin.webmanifest has no /admin/ share_target');
+  await page.evaluate(async () => {
+    const f = document.createElement('form'); f.method = 'POST'; f.action = '/admin/share'; f.enctype = 'multipart/form-data';
+    const i = document.createElement('input'); i.type = 'file'; i.name = 'media';
+    const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'shared-from-gallery.png', { type: 'image/png' })); i.files = dt.files;
+    f.append(i); document.body.append(f); f.submit();
+  });
+  await page.waitForURL(/\/admin\/(\?shared=1)?#gallery$/, { timeout: 15000 }).catch(() => fail(`share did not redirect back to the admin page (${page.url()})`));
+  // "Remember" must log back in by itself after the share redirect (a manual login here would hide that bug)
+  await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => fail('after Share → AI-Hive the remembered login did not come back'));
+  await page.waitForFunction(() => /1 item\(s\) shared/.test(document.getElementById('tray-msg')?.textContent || ''), null, { timeout: 15000 })
+    .catch(async () => fail(`the tray did not open with the shared file (${await page.textContent('#tray-msg').catch(() => '')})`));
+  const sharedPicked = await page.evaluate(() => [...document.querySelectorAll('#tray-grid .tray-tile.on')].map((t) => t.getAttribute('aria-label')));
+  if (!sharedPicked.some((l) => /shared-from-gallery/.test(l))) fail(`the shared file is not picked (${sharedPicked.join(' | ')})`);
+  if (new URL(page.url()).search) fail('the ?shared= query stays in the address bar');
+  await page.keyboard.press('Escape');
+  r.note(`Gallery: no raw-folder inputs, ${btns} editor buttons, ${files.length} picks cached + numbered + handed over in ${ms} ms, 50/85 % snap, ${sfx.items.length} CC0 bank sounds in ${sfx.groups.length} groups, Share → AI-Hive works.`);
 }

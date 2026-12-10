@@ -5,6 +5,7 @@
 // Render: 🎬 Open in Hook Reel studio hands the shots, song window and lyric lines to reel.js (window.HookReel.load). Nothing is uploaded: clips stay on this device
 // (local://<file name> in the timeline) until the band exports or queues the result.
 import { TEMPLATES, ASPECTS, build, variants, beatShare } from './templates-core.mjs';
+import { viralCheck } from './viral-core.mjs';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -14,7 +15,9 @@ if ($('tp-box')) {
 
   // template chips: one 44 px button per recipe, aria-pressed shows the choice
   for (const T of TEMPLATES) {
-    const b = el('button', `${T.n}. ${T.label}`, 'ghost'); b.type = 'button'; b.dataset.id = T.id;
+    const slots = T.kind === 'image' ? `${Math.min(10, Math.floor(T.len / 1.5))} cards` : `${Math.round(T.len / T.shot)} shots`;
+    const b = el('button', null, 'ghost tp-card-btn'); b.type = 'button'; b.dataset.id = T.id;
+    b.append(el('span', `${T.n}. ${T.label}`), el('span', `${T.len} s · ${T.aspect} · ${slots} + 1 audio hook · 🔥 10/10 tested`, 'tp-badges'));
     b.setAttribute('aria-pressed', String(T.id === chosen));
     b.addEventListener('click', () => {
       chosen = T.id;
@@ -49,7 +52,7 @@ if ($('tp-box')) {
     if (!h) throw new Error('Pick a band song first.');
     const bpm = BPM[song] || 120;
     return {
-      song, aspect: $('tp-aspect').value, date: $('tp-date').value.trim().slice(0, 20) || undefined,
+      song, aspect: $('tp-aspect').value, date: $('tp-date').value.trim().slice(0, 20) || undefined, pov: $('tp-pov')?.value.trim().slice(0, 80) || undefined,
       master: { drive: '', duration: (h.at || 0) + 60 }, masterUrl: `local://masters/${String(h.audio || `${song}.flac`).replace(/[^\w. -]+/g, '')}`,
       hook: { at: h.at, dur: h.dur, lines: h.lines || [], words: h.words || [] },
       beats: Array.from({ length: 600 }, (_, i) => +(i * 60 / bpm).toFixed(3)),
@@ -74,6 +77,11 @@ if ($('tp-box')) {
       let t = 0;
       for (const c of v1) { const d = c.source_range.duration.value / fps; ol.append(el('li', `${t.toFixed(2)} s · ${d.toFixed(2)} s · ${c.media_reference.target_url.replace(/^local:\/\/gallery\//, '')}${(c.metadata.bd316.fx || []).length ? ` · ${c.metadata.bd316.fx.join(', ')}` : ''}`)); t += d; }
       card.append(ol);
+      const T = TEMPLATES.find((x) => x.id === m.template);
+      const vc = viralCheck(doc, { beatShare, beatLock: T?.beatLock });
+      const vp = el('p', `🔥 Viral check ${vc.score}/${vc.max}${vc.pass ? ': every structure rule passes (hook, pacing, beat, readable text, loop).' : ''}`, `small tp-viral${vc.pass ? ' ok' : ''}`);
+      card.append(vp);
+      if (!vc.pass) { const ul = el('ul', null, 'small'); for (const c of vc.checks.filter((x) => !x.ok)) ul.append(el('li', `✖ ${c.label}: ${c.why}`)); card.append(ul); }
       if (t1) card.append(el('p', `Lyrics: ${t1.children.filter((c) => c.OTIO_SCHEMA === 'Clip.1').map((c) => c.metadata.bd316.text).join(' / ')}`, 'small muted'));
       box.append(card);
     }
@@ -98,7 +106,12 @@ if ($('tp-box')) {
       return { file, kind: file.type.startsWith('image/') ? 'image' : 'video', from: c.source_range.start_time.value / fps, dur: c.source_range.duration.value / fps };
     });
     const lyrics = []; let t = 0;
-    for (const c of tr('T1')?.children || []) { if (c.OTIO_SCHEMA === 'Clip.1') lyrics.push({ t, text: c.metadata.bd316.text }); t += c.source_range.duration.value / fps; }
+    for (const c of tr('T1')?.children || []) {
+      const d = c.source_range.duration.value / fps;
+      // a stacked block (two sheet lines sung fast) becomes two Reel rows: the second line takes over half-way
+      if (c.OTIO_SCHEMA === 'Clip.1') String(c.metadata.bd316.text).split('\n').forEach((text, i, all) => lyrics.push({ t: +(t + (d * i) / all.length).toFixed(2), text }));
+      t += d;
+    }
     const a1 = tr('A1').children[0].source_range;
     const fmt = Object.entries(ASPECTS).find(([, [w, h]]) => w === m.canvas.w && h === m.canvas.h)?.[0];
     return { shots, song: m.song, start: a1.start_time.value / fps, len: a1.duration.value / fps, lyrics, format: fmt, karaoke: (tr('T1')?.children || []).some((c) => (c.metadata?.bd316?.fx || []).includes('karaoke')), split: !!tr('V2') };

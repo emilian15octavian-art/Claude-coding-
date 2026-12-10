@@ -141,3 +141,46 @@ html { scroll-padding-block-start: 4.5rem; }
 .tp-card { border: 1px solid #333; border-radius: 10px; padding: 0.6rem 0.8rem; margin-block: 0.6rem; overflow-wrap: anywhere; }
 .tp-card h4 { margin: 0 0 0.2rem; font-size: 0.95rem; }
 .tp-shots { max-block-size: 14rem; overflow-y: auto; padding-inline-start: 1.4rem; margin: 0.3rem 0; }
+
+/* 🖼 Hive gallery tray (tray.js): Instagram-style bottom sheet, 50 / 85 dvh snap, 3-column square grid. */
+.gal-btn { margin-block: 0.5rem 0; }
+html.tray-open, html.tray-open body { overflow: hidden; }
+.tray-back { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.6); }
+.tray { box-sizing: border-box; position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 21; display: flex; flex-direction: column; max-inline-size: 760px; margin-inline: auto; background: #111; border: 1px solid #2a2a2a; border-block-end: 0; border-radius: 18px 18px 0 0; padding: 0 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); box-shadow: 0 -8px 30px rgb(0 0 0 / 0.5); }
+.tray.half { block-size: 50dvh; }
+.tray.full { block-size: 85dvh; }
+@media (prefers-reduced-motion: no-preference) { .tray { transition: block-size 0.22s ease; } }
+.tray-grab { flex: none; align-self: center; inline-size: 100%; min-block-size: 44px; padding: 0; background: none; border: 0; cursor: grab; touch-action: none; }
+.tray-grab::before { content: ''; display: block; inline-size: 44px; block-size: 5px; margin-inline: auto; border-radius: 3px; background: #555; }
+.tray-head { display: flex; align-items: center; gap: 0.5rem; }
+.tray-head h3 { margin: 0; flex: 1; font-size: 1.05rem; }
+.tray-head button, .tray-foot button, .tray-foot select { min-block-size: 44px; }
+.tray-x { min-inline-size: 44px; }
+.tray-pills { display: flex; gap: 0.4rem; overflow-x: auto; padding-block: 0.5rem; scrollbar-width: none; }
+.tray-pill { flex: none; min-block-size: 44px; border-radius: 999px; padding-inline: 0.9rem; background: #1d1d1d; border: 1px solid #333; white-space: nowrap; }
+.tray-pill[aria-selected="true"] { background: #f2f2f2; color: #0b0b0b; border-color: #f2f2f2; }
+.tray-grid { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 3px; align-content: start; }
+.tray-tile { justify-self: stretch; inline-size: 100%; position: relative; aspect-ratio: 1; min-block-size: 44px; padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: #1d1d1d; color: #ddd; }
+.tray-tile img { inline-size: 100%; block-size: 100%; object-fit: cover; display: block; }
+.tray-tile.on img { opacity: 0.75; }
+.tray-tile.on { outline: 3px solid #f2f2f2; outline-offset: -3px; }
+.tray-wave { display: grid; place-items: center; block-size: 100%; font-size: 1.6rem; letter-spacing: 1px; color: #ffd166; }
+.tray-name { position: absolute; inset-inline: 4px; inset-block-start: 4px; font-size: 0.7rem; text-align: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tray-dur { position: absolute; inset-inline-end: 4px; inset-block-end: 4px; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.7); font-size: 0.72rem; font-weight: 700; }
+.tray-star { position: absolute; inset-inline-start: 5px; inset-block-end: 3px; color: #ffd166; }
+.tray-num { position: absolute; inset-inline-end: 5px; inset-block-start: 5px; inline-size: 24px; block-size: 24px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / 0.35); font-size: 0.8rem; font-weight: 800; line-height: 20px; text-align: center; }
+.tray-tile.on .tray-num { background: #e5383b; border-color: #e5383b; color: #fff; }
+.tray-empty { margin: 1rem 0; text-align: center; }
+.tray-msg { margin: 0.25rem 0 0; min-block-size: 1.2em; }
+.tray-foot { display: flex; gap: 0.4rem; padding-block-start: 0.5rem; }
+.tray-target { flex: 1; min-inline-size: 0; }
+.tray-del { min-inline-size: 44px; }
+.tray-use { background: #e5383b; border-color: #e5383b; font-weight: 800; }
+.tray-use:disabled, .tray-save:disabled, .tray-del:disabled { opacity: 0.45; }
+.tray-group { grid-column: 1 / -1; margin: 0.6rem 0 0.2rem; font-size: 0.85rem; color: #ffd166; }
+.tray-tile.k-audio .tray-name { inset-block-start: auto; inset-block-end: 26px; text-align: center; font-weight: 700; white-space: normal; }
+.tp-card-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+.tp-badges { font-size: 0.75rem; font-weight: 600; color: #bbb; }
+.tp-list button[aria-pressed='true'] .tp-badges { color: #fff; }
+.tp-viral { font-weight: 700; color: #ffd166; }
+.tp-viral.ok { color: #7ee787; }

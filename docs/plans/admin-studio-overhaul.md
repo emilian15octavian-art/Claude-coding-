@@ -50,3 +50,16 @@ Stage command (Dickinson, Halford, Axl Rose, Ann Wilson, Led Zeppelin, Aerosmith
 cut on the drum fill. Raw alternative (Cobain, Staley, Vedder, Buckley) → longer unpolished takes, grain, fewer effects.
 Hook architecture (Michael Jackson, Madonna, Elvis, Orbison, Chris Isaak, The Beatles) → hook in the first second,
 clean silhouette framing, one strong visual idea per section.
+
+## v2 brief (DIP, 10 Dec 2026): phone gallery bridge + full-screen CapCut-style editor
+
+Still "rebuild in place" (DIP, 9 Dec): everything lives on /admin/. The 100dvh editor is a full-screen
+**Editor mode** that opens over the admin page (dock button / #editor), not a new route.
+
+| Step | Files | What |
+|---|---|---|
+| E0 gallery bridge (critical) | index.html, lab.js accept, `media-store.mjs` (new, IndexedDB), `tray.js` (new, bottom sheet), `admin.webmanifest` + `sw-admin.js` (new, scope /admin/), check:admin | Every media input `accept="image/*,video/*"` (audio `audio/*`), no extension lists (they open Android's file explorer). Instagram-style tray: 50/85 vh snap, 3-column grid, duration badges, numbered multi-select, filter pills, IndexedDB cache + thumbnails; "Use" injects the picks into the editor's own input (DataTransfer), so every editor works unchanged. Web Share Target on an admin-only manifest (never the fan app's: fans must not see "AI-Hive" in their share sheet); the admin service worker stores shared files in the same IndexedDB and opens /admin/?shared=N. |
+| E1 editor shell | `editor.js`/`editor.css` (new) | 100dvh, no page scroll, safe-area padding: 48 px top bar (title, 9:16/1:1/16:9 pill, undo/redo, Export), preview 45 % (pinch/drag, centre snap, safe-zone overlay), timeline 28 % (centre needle, scrub, pinch scale, waveform + beats, V/T/A tracks, trim handles), drill-down dock (Templates, Edit, Audio, Text, Effects, Canvas; `< Back`). State = timeline schema v1 doc with an undo stack. |
+| E2 template slots | templates-core (exists), editor.js | Cards with duration, aspect and slot badge; Use Template → slot strip with exact slot lengths; tray picks fill slots in tap order; beat-locked; official lyrics. |
+| E3 tools + export | editor.js, reel.js engine | split/speed/crop/delete/trim, beat sync/volume, lyric styles (lyric-core), LUT/shake/flash/vignette, format; export through the Hook Reel ffmpeg engine (add 16:9 + split-screen). |
+| E4 verification | check:admin, admin-shots | 375x812, 390x844, Fold 344 cover / 673 inner, 1440; targets ≥ 44 px; guard: no media input with an extension accept; share-target e2e; render benchmark. |

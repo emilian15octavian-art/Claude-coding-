@@ -15,7 +15,8 @@ export default [
   { ignores: ['dist/**', 'node_modules/**', 'reports/**', '.astro/**', 'public/tools/clipper/vendor/**', 'public/admin/vendor/**', 'public/sw.js'] },
   { files: ['worker/**/*.js'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.serviceworker, ...globals.browser, crypto: 'readonly' } }, rules: bugs },
   { files: ['public/**/*.js'], languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: { ...globals.browser, FFmpegWASM: 'readonly', FFmpegUtil: 'readonly', ClipFast: 'readonly', ClipBuild: 'readonly', ClipLooks: 'readonly', module: 'writable', globalThis: 'readonly' } }, rules: bugs },
-  { files: ['public/admin/templates.js', 'public/**/*.mjs'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.browser } }, rules: bugs },
+  { files: ['public/admin/templates.js', 'public/admin/tray.js', 'public/**/*.mjs'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.browser } }, rules: bugs },
+  { files: ['public/admin/sw-admin.js'], languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: { ...globals.serviceworker } }, rules: bugs },
   { files: ['public/admin/sr-worker.js'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.worker } }, rules: bugs },
   { files: ['scripts/**/*.mjs'], languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node, ...globals.browser } }, rules: bugs },
 ];
