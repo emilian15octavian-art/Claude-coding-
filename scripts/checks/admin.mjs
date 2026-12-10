@@ -26,7 +26,7 @@ for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], 
 
 // ---------- 1b) admin cores (templates, Lyric Studio): unit + property tests (fast-check) + coverage floor ----------
 {
-  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs', 'tests/media-store.test.mjs', 'tests/viral.test.mjs'];
+  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs', 'tests/media-store.test.mjs', 'tests/viral.test.mjs', 'tests/menu.test.mjs'];
   const t = spawnSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-include=public/admin/*-core.mjs',
     '--test-coverage-lines=90', '--test-coverage-branches=80', '--test-coverage-functions=90', ...files], { cwd: root, encoding: 'utf8' });
   const out = t.stdout + t.stderr;
@@ -83,6 +83,24 @@ try {
   await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => r.error('Login with the right key does not open the admin panel', 'Check /api/wall/admin/check and the login code.'));
   await settle();
 
+  // 🧭 decluttered menu: opens on one category with folded cards; search finds tools by plain words; a link opens its card
+  {
+    const m = await page.evaluate(() => ({ api: !!window.AdminMenu, cards: document.querySelectorAll('.adm-card').length, shown: [...document.querySelectorAll('.adm-card')].filter((c) => !c.hidden).length, open: [...document.querySelectorAll('.adm-body')].filter((b) => !b.hidden).length, tabs: document.querySelectorAll('.adm-tab').length, h: document.documentElement.scrollHeight }));
+    if (!m.api || m.cards < 25 || m.tabs !== 6) r.error(`Admin menu: ${m.cards} cards, ${m.tabs} tabs`, 'Check public/admin/menu.js / menu-core.mjs.');
+    if (m.shown >= m.cards / 2) r.error(`Admin menu: ${m.shown} of ${m.cards} cards shown at start (one category should be)`, 'Check show() in menu.js.');
+    await page.fill('#adm-search', 'lyrics karaoke'); await page.waitForTimeout(300);
+    const hits = await page.evaluate(() => [...document.querySelectorAll('.adm-card')].filter((c) => !c.hidden).map((c) => c.dataset.sec));
+    if (!hits.includes('reel')) r.error(`Admin search "lyrics karaoke" shows [${hits.join(', ')}], not the Hook Reel studio`, 'Check search() and the aliases in menu-core.mjs.');
+    await page.fill('#adm-search', 'token'); await page.waitForTimeout(300);
+    if (!(await page.evaluate(() => !document.querySelector('.adm-card[data-sec="keys"]').hidden))) r.error('Admin search "token" does not find Connections and keys', 'Check the aliases in menu-core.mjs.');
+    await page.fill('#adm-search', ''); await page.waitForTimeout(200);
+    await page.click('#studio-dock a[href="#studio"]'); await page.waitForTimeout(300);
+    if (!(await page.evaluate(() => { const c = document.querySelector('.adm-card[data-sec="studio"]'); return !c.hidden && !c.querySelector('.adm-body').hidden; }))) r.error('The dock link to the Studio does not open its card', 'Check reveal() in menu.js.');
+    const small = await page.evaluate(() => [...document.querySelectorAll('.adm-tab, .adm-toggle, #adm-search')].filter((b) => b.offsetParent !== null && b.getBoundingClientRect().height < 44).length); // folded / hidden cards measure 0: only visible controls count
+    if (small) r.error(`Admin menu: ${small} control(s) under 44 px`, 'Check .adm-tab / .adm-toggle in admin.css.');
+    r.note(`Admin menu: ${m.cards} tools in 5 categories, ${m.shown} shown at start, page ${m.h} px folded; search and dock links open the right card.`);
+    await page.evaluate(() => window.AdminMenu.openAll()); // the rest of this check uses every section
+  }
   // AS-1 phone dock: visible at phone width, every link ≥ 44 px and pointing at a section that exists
   const dock = await page.evaluate(() => { const d = document.getElementById('studio-dock'); if (!d) return null; const links = [...d.querySelectorAll('a')];
     return { shown: getComputedStyle(d).display !== 'none', links: links.length, small: links.filter((a) => a.getBoundingClientRect().height < 44).length, dead: links.filter((a) => !document.querySelector(a.getAttribute('href'))).map((a) => a.getAttribute('href')) }; });
@@ -145,6 +163,7 @@ try {
   await settle();
 
   await page.reload(); await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => r.error('“Remember” does not log in again after a reload', 'Check the localStorage login in admin.js.'));
+  await page.evaluate(() => window.AdminMenu?.openAll()); // folded cards: open every section for the test
   await settle();
   if (!(await page.locator('#cd-list').textContent()).includes('Test job for Claude')) r.error('The Claude desk is empty after a reload: jobs are only shown after adding one', 'Call loadDesk() at login in admin.js.');
 
@@ -195,6 +214,7 @@ async function hookReel(browser, problems) {
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Hook Reel: console error: ${m.text().slice(0, 200)}`); });
     await page.goto(`${base}/admin/`);
     await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+    await page.evaluate(() => window.AdminMenu?.openAll()); // folded cards: open every section for the test
     await page.waitForFunction(() => document.querySelectorAll('#rl-song option').length >= 5 && document.querySelectorAll('#rl-look option').length >= 6, null, { timeout: 10000 })
       .catch(() => r.error('Hook Reel studio: the band song hooks or the colour grades did not load', 'Check /tools/clipper/hooks.json, /tools/clipper/looks.js and reel.js.'));
     await page.setInputFiles('#rl-files', [vid, img]);
@@ -389,6 +409,7 @@ async function photoLab(browser, problems) {
     page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Photo Lab: console error: ${m.text().slice(0, 200)}`); });
     await page.goto(`${base}/admin/`);
     await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+    await page.evaluate(() => window.AdminMenu?.openAll()); // folded cards: open every section for the test
     if ((await page.locator('#lab-looks button').count()) < 6) r.error('Photo Lab: the band looks are not offered as buttons', 'Check /tools/clipper/looks.js and the looks loop in lab.js.');
 
     // a neutral test scene (gray ramp + balanced colour patches) with a dark blue cast, made in the page
@@ -516,6 +537,7 @@ async function photoLab(browser, problems) {
       wp.on('pageerror', (e) => problems.push(`Photo Lab (1280 px): script error: ${e.message}`));
       wp.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Photo Lab (1280 px): console error: ${m.text().slice(0, 200)}`); });
       await wp.goto(`${base}/admin/`); await wp.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+      await wp.evaluate(() => window.AdminMenu?.openAll()); // folded cards: open every section for the test
       await labAi(wp, 1280, false);
     } finally { await wideCtx.close(); }
     await page.selectOption('#lab-format', 'jpg'); await page.check('#lab-autodrop'); // as the video test below expects
@@ -635,6 +657,7 @@ async function gallery(page, base) {
   await page.waitForURL(/\/admin\/(\?shared=1)?#gallery$/, { timeout: 15000 }).catch(() => fail(`share did not redirect back to the admin page (${page.url()})`));
   // "Remember" must log back in by itself after the share redirect (a manual login here would hide that bug)
   await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 }).catch(() => fail('after Share → AI-Hive the remembered login did not come back'));
+  await page.evaluate(() => window.AdminMenu?.openAll()); // folded cards: open every section for the test
   await page.waitForFunction(() => /1 item\(s\) shared/.test(document.getElementById('tray-msg')?.textContent || ''), null, { timeout: 15000 })
     .catch(async () => fail(`the tray did not open with the shared file (${await page.textContent('#tray-msg').catch(() => '')})`));
   const sharedPicked = await page.evaluate(() => [...document.querySelectorAll('#tray-grid .tray-tile.on')].map((t) => t.getAttribute('aria-label')));

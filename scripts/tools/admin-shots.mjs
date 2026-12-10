@@ -37,6 +37,8 @@ for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-3
   await page.goto(`${base}/admin/`);
   await page.fill('#key', ADMIN_KEY); await page.click('#enter');
   await page.waitForSelector('#panel:not([hidden])', { timeout: 15000 });
+  const folded = await page.evaluate(() => document.documentElement.scrollHeight); // the decluttered page as DIP sees it first
+  await page.evaluate(() => window.AdminMenu?.openAll()); // then every card open, so each editor can be measured
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const small = await page.evaluate(`(${SMALL.toString()})(document.getElementById('panel'))`);
@@ -49,7 +51,7 @@ for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-3
     // hide the sticky jump bar and phone dock so the reference shows only the editor, at any scroll position
     await loc.screenshot({ path: `${out}/${label}-${id}.png`, animations: 'disabled', caret: 'hide', style: '.jump, .dock { visibility: hidden !important; }' });
   }
-  report.push({ label, overflow, smallTargets: small, totalTargets: total, pageHeightPx: height, smallInEditors: sections });
+  report.push({ label, foldedHeightPx: folded, overflow, smallTargets: small, totalTargets: total, pageHeightPx: height, smallInEditors: sections });
   await page.close();
 }
 // visual regression: each studio screenshot against the committed reference (same Chromium build, same fonts)
