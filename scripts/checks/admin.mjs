@@ -24,11 +24,26 @@ for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], 
   for (const id of used) if (!ids.has(id) && !made.has(id)) r.error(`${js} uses #${id}, which is not in ${html}`, 'Add the element to the HTML or remove the code: one missing element stops the whole script.');
 }
 
-// ---------- 1b) AS-3 music templates: every recipe builds a timeline the VID validator accepts ----------
+// ---------- 1b) admin cores (templates, Lyric Studio): unit + property tests (fast-check) + coverage floor ----------
 {
-  const t = spawnSync(process.execPath, [path.join(root, 'tests/templates.test.mjs')], { encoding: 'utf8' });
-  if (t.status !== 0) r.error(`Music templates: ${(t.stdout + t.stderr).split('\n').filter((l) => /^BAD|Error/.test(l)).slice(0, 4).join(' | ') || 'tests failed'}`, 'Run node tests/templates.test.mjs and fix public/admin/templates-core.mjs.');
-  else r.note((t.stdout.trim().split('\n').pop() || '').replace(/^✅ /, ''));
+  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs'];
+  const t = spawnSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-include=public/admin/*-core.mjs',
+    '--test-coverage-lines=90', '--test-coverage-branches=80', '--test-coverage-functions=90', ...files], { cwd: root, encoding: 'utf8' });
+  const out = t.stdout + t.stderr;
+  if (t.status !== 0) r.error(`Admin cores: ${out.split('\n').filter((l) => /BAD|counterexample|threshold|not ok|Error/.test(l)).slice(0, 5).join(' | ') || 'tests failed'}`, 'Run the node test files named here and fix public/admin/*-core.mjs (a coverage drop means new code without tests).');
+  const cov = out.match(/all files\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)/);
+  r.note(`Admin cores: unit + property tests ${t.status === 0 ? 'passed' : 'FAILED'}${cov ? `, coverage lines ${cov[1]} % · branches ${cov[2]} % · functions ${cov[3]} %` : ''}.`);
+}
+
+// ---------- 1c) visual regression: each studio at 375 / 390 / 1440 px against tests/visual (pixelmatch) ----------
+// Separate process (own server + browser). After an INTENDED look change: run
+// `node scripts/tools/admin-shots.mjs reports/admin-shots --update tests/visual`, look at the new images, commit them.
+if (fs.existsSync(path.join(root, 'tests/visual')) && fs.existsSync(path.join(dist, 'admin/index.html'))) {
+  const v = spawnSync(process.execPath, ['--no-warnings', 'scripts/tools/admin-shots.mjs', 'reports/admin-shots', '--compare', 'tests/visual'], { cwd: root, encoding: 'utf8', timeout: 180000 });
+  let rep = null; try { rep = JSON.parse(v.stdout.slice(v.stdout.indexOf('{'))); } catch { /* reported below */ }
+  const vis = rep?.visual || [], bad = vis.filter((x) => x.fail);
+  if (v.status !== 0 || !vis.length) r.error(`Visual regression: ${bad.map((x) => `${x.f} ${x.fail}`).slice(0, 4).join(' | ') || (v.stderr || 'no report').slice(0, 300)}`, 'Open the *-diff.png in reports/admin-shots. A bug: fix the CSS/HTML. An intended change: re-run admin-shots with --update tests/visual after checking the images.');
+  r.note(`Visual regression: ${vis.length - bad.length}/${vis.length} studio screenshots match tests/visual.`);
 }
 
 // ---------- 2) live: the real worker behind a local server ----------

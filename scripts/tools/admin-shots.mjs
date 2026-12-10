@@ -5,10 +5,15 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
 import { root } from '../checks/lib.mjs';
 import { makeEnv, ADMIN_KEY } from '../checks/mock-cf.mjs';
 
-const out = process.argv[2] || 'reports/admin-shots';
+// usage: node scripts/tools/admin-shots.mjs [outdir] [--compare <baselineDir> | --update <baselineDir>]
+const argv = process.argv.slice(2), flag = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : null; };
+const compareDir = flag('--compare'), updateDir = flag('--update');
+const out = argv[0] && !argv[0].startsWith('--') ? argv[0] : 'reports/admin-shots';
 fs.mkdirSync(out, { recursive: true });
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, o) => (/^https?:\/\/(127\.0\.0\.1|localhost)/.test(String(u)) ? realFetch(u, o) : Response.json({}));
@@ -41,10 +46,28 @@ for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-3
   for (const id of ['tp-box', 'rl-box', 'lab-box']) {
     const loc = page.locator(`#${id}`); if (!(await loc.count())) continue;
     sections[id] = await page.evaluate(`(${SMALL.toString()})(document.getElementById('${id}'))`);
-    await loc.screenshot({ path: `${out}/${label}-${id}.png` });
+    // hide the sticky jump bar and phone dock so the reference shows only the editor, at any scroll position
+    await loc.screenshot({ path: `${out}/${label}-${id}.png`, animations: 'disabled', caret: 'hide', style: '.jump, .dock { visibility: hidden !important; }' });
   }
   report.push({ label, overflow, smallTargets: small, totalTargets: total, pageHeightPx: height, smallInEditors: sections });
   await page.close();
 }
-console.log(JSON.stringify(report, null, 1));
+// visual regression: each studio screenshot against the committed reference (same Chromium build, same fonts)
+const visual = [];
+if (compareDir || updateDir) {
+  for (const f of fs.readdirSync(out).filter((n) => /^(phone-375|phone-390|desktop)-(tp|rl|lab)-box\.png$/.test(n))) {
+    if (updateDir) { fs.mkdirSync(updateDir, { recursive: true }); fs.copyFileSync(path.join(out, f), path.join(updateDir, f)); visual.push({ f, updated: true }); continue; }
+    const refPath = path.join(compareDir, f);
+    if (!fs.existsSync(refPath)) { visual.push({ f, fail: 'no reference image (run with --update after checking the screenshot)' }); continue; }
+    const a = PNG.sync.read(fs.readFileSync(path.join(out, f))), b = PNG.sync.read(fs.readFileSync(refPath));
+    if (a.width !== b.width || a.height !== b.height) { visual.push({ f, fail: `size ${a.width}x${a.height} vs reference ${b.width}x${b.height}` }); continue; }
+    const diff = new PNG({ width: a.width, height: a.height });
+    const px = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.12 });
+    const ratio = px / (a.width * a.height);
+    if (ratio > 0.005) { fs.writeFileSync(path.join(out, f.replace('.png', '-diff.png')), PNG.sync.write(diff)); visual.push({ f, fail: `${(ratio * 100).toFixed(2)} % of pixels changed (diff image in ${out})` }); }
+    else visual.push({ f, ok: `${(ratio * 100).toFixed(3)} % changed` });
+  }
+}
+console.log(JSON.stringify({ report, visual }, null, 1));
+if (visual.some((v) => v.fail)) process.exitCode = 1;
 await browser.close(); server.close();
