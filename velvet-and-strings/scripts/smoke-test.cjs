@@ -21,6 +21,7 @@ const server = http.createServer((req, res) => {
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  const downloads = []; page.on('download', d => downloads.push(d));
   await page.goto(url);
   await page.waitForFunction(() => window.App && document.querySelector('.view.on'));
 
@@ -69,11 +70,11 @@ const server = http.createServer((req, res) => {
     out.secondaryLen = song().sections[1].prog.length;
     const k0 = $('keyPill').textContent; click('#studioActions .btn', 'Key +'); out.keyChange = k0 + ' -> ' + $('keyPill').textContent; click('#studioActions .btn', 'Key −');
     // grooves & playback
-    for (const g of ['Arpeggio', 'Strummed', 'Lush', '6/8', 'Boom', 'Blues']) { click('#grooveChips .chip', g); App.playLoop(); await wait(180); check(App.A.playing, 'playing ' + g); App.stopAll(); }
+    for (const g of ['Arpeggio', 'Strummed', 'Lush', '6/8', 'Boom', 'Blues']) { click('#grooveChips .chip', g); App.playLoop(); for (let k = 0; k < 60 && !App.A.playing; k++) await wait(100); await wait(150); check(App.A.playing, 'playing ' + g); App.stopAll(); }
     click('#grooveChips .chip', 'Strummed');
     for (const d of ['Ballad', 'Four', 'Half', 'Shuffle', 'Train']) click('#drumChips .chip', d);
     for (const v of ['Off', 'Lead', 'Harmony', 'Choir']) click('#voiceSeg button', v);
-    click('#countTog'); click('#metroTog'); App.playLoop(); await wait(300); App.stopAll(); click('#countTog'); click('#metroTog');
+    click('#countTog'); click('#metroTog'); App.playLoop(); for (let k = 0; k < 60 && !App.A.playing; k++) await wait(100); await wait(300); App.stopAll(); click('#countTog'); click('#metroTog');
     click('#instrSeg button', 'Ukulele'); await wait(20); out.uke = document.querySelector('#instPanel svg') !== null; click('#instrSeg button', 'Guitar');
     click('#capoUp'); out.capoKey = $('keyPill').textContent; click('#capoDn');
     // tuner with fake mic
@@ -94,7 +95,7 @@ const server = http.createServer((req, res) => {
     click('#formBtn'); click('#sheetBody .libitem', '12-bar'); await wait(30);
     out.blues = song().sections.map(x => x.type).join(',') + ' | ' + song().sections[1].prog.length + ' bars';
     out.lyricKept = song().sections.some(x => x.lyrics.includes('neon'));
-    App.playSong(); await wait(700); out.songPlay = App.A.playing && App.S.mode === 'song'; App.stopAll();
+    App.playSong(); for (let k = 0; k < 60 && !App.A.playing; k++) await wait(100); await wait(300); out.songPlay = App.A.playing && App.S.mode === 'song'; App.stopAll();
     click('#perfBtn'); out.stage = $('perf').classList.contains('on') && $('perfBody').textContent.includes('neon'); App.handleBack();
 
     // ---- Learn ----
@@ -167,6 +168,23 @@ const server = http.createServer((req, res) => {
     click('#liveBody .btn', '■');
     click('#awakeBtn'); out.awake = document.getElementById('awakeBtn').textContent + ' ' + localStorage.getItem('vs3_awake'); click('#awakeBtn');
     chip('Groove');
+    // ---- v5 mixer & sound banks ----
+    tab('studio');
+    const bank = await App.A.loadBank('strings');
+    out.bank = bank.notes.length + ' notes, durations ' + [...bank.buf.values()].slice(0, 3).map(b => b.duration.toFixed(2)).join('/') + 's';
+    out.strips = document.querySelectorAll('#mixerCard .strip-ch').length;
+    click('#mixerCard .chip', 'Orchestral'); await wait(20);
+    out.pack = App.S.song.mix.pack + ':' + ['chords', 'pad', 'bass', 'drums', 'lead', 'harmony'].map(t => App.S.song.mix[t].inst).join(',');
+    App.playLoop(); await wait(2500); out.sampledPlay = App.A.playing + ' piano=' + !!(App.A.banks.piano && App.A.banks.piano.ready) + ' strings=' + !!(App.A.banks.strings && App.A.banks.strings.ready);
+    App.stopAll();
+    const firstSel = document.querySelector('#mixerCard .strip-ch select'); firstSel.value = 'fmkeys'; firstSel.dispatchEvent(new Event('change')); await wait(50);
+    out.instChange = App.S.song.mix.chords.inst + ' pack=' + JSON.stringify(App.S.song.mix.pack);
+    document.querySelectorAll('#mixerCard .strip-ch')[1].querySelector('.ms.solo').click(); out.solo = ['chords','pad'].filter(t => App.S.song.mix[t].solo).join(','); document.querySelectorAll('#mixerCard .strip-ch')[1].querySelector('.ms.solo').click();
+    click('#mixerCard .seg button', 'Cathedral'); out.space = App.A.spaceName;
+    for (const pk of ['Synthwave', 'Gospel', 'Blues', 'Nylon']) { click('#mixerCard .chip', pk); App.playLoop(); for (let k = 0; k < 60 && !App.A.playing; k++) await wait(100); await wait(400); check(App.A.playing, 'pack play ' + pk); App.stopAll(); }
+    click('#mixerCard .chip', 'Orchestral'); await wait(20);
+    await App.bounceWav('section'); await wait(300);
+    out.bounce = App.lastBounce ? App.lastBounce.name + ' ' + App.lastBounce.size : 'none';
     out.sheet = App.songSheet().split('\n').slice(0, 30).join('\n');
     out.chordpro = App.chordPro().split('\n').slice(0, 12).join('\n');
     return out;
@@ -178,6 +196,15 @@ const server = http.createServer((req, res) => {
   const d = await dl; let midiBytes = 0;
   if (d) { const p = await d.path(); midiBytes = fs.statSync(p).size; r.midiHeader = fs.readFileSync(p).slice(0, 4).toString(); }
   r.midiBytes = midiBytes;
+  if (d) { const mb = fs.readFileSync(await d.path()); r.midiPiano = mb.includes(Buffer.from([0x00, 0xc0, 0x00])); }   // chords channel carries GM program 0 (Grand Piano) from the Orchestral pack
+  // inspect the bounced WAV: RIFF header and real (non-silent) audio
+  const wavDl = downloads.find(x => /\.wav$/.test(x.suggestedFilename()));
+  if (wavDl) {
+    const wb = fs.readFileSync(await wavDl.path());
+    let peak = 0; for (let i = 44; i < wb.length - 1; i += 2) peak = Math.max(peak, Math.abs(wb.readInt16LE(i)));
+    r.wav = { header: wb.slice(0, 4).toString() + '/' + wb.slice(8, 12).toString(), channels: wb.readUInt16LE(22), rate: wb.readUInt32LE(24), seconds: +((wb.length - 44) / (wb.readUInt32LE(28))).toFixed(1), peak: +(peak / 32768).toFixed(3) };
+  }
+  console.log('wav:', JSON.stringify(r.wav), 'midi programs follow mixer:', r.midiPiano);
 
   const { sheet, chordpro, ...summary } = r;
   console.log(JSON.stringify(summary, null, 1));
@@ -186,7 +213,7 @@ const server = http.createServer((req, res) => {
   // foldable: widen to an unfolded width while the groove keeps playing; layout must split into two columns without stopping audio
   await page.screenshot({ path: path.join(SHOTS, 'live-groove.png') });
   await page.setViewportSize({ width: 900, height: 760 }); await page.waitForTimeout(400);
-  r.fold = await page.evaluate(() => ({ cols: getComputedStyle(document.querySelector('#liveBody .panes')).gridTemplateColumns.split(' ').length, companion: getComputedStyle(document.querySelector('#liveBody .companion')).display, grooveStillOn: window.App.live.LV.g.on }));
+  r.fold = await page.evaluate(() => ({ cols: (() => { const a = document.querySelector('#liveBody .pane-a').getBoundingClientRect(), b = document.querySelector('#liveBody .pane-b').getBoundingClientRect(); return b.left >= a.right - 1 && Math.abs(a.top - b.top) < 5 ? 2 : 1; })(), companion: getComputedStyle(document.querySelector('#liveBody .companion')).display, grooveStillOn: window.App.live.LV.g.on }));
   await page.screenshot({ path: path.join(SHOTS, 'fold-live.png') });
   await page.evaluate(() => document.querySelector('#tabs [data-v="studio"]').click()); await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SHOTS, 'fold-studio.png') });
@@ -205,7 +232,11 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(SHOTS, v + '.png') });
   }
-  await page.evaluate(() => { document.querySelector('#tabs [data-v="studio"]').click(); const c = document.querySelector('#strip .ch:not(.add)'); c.click(); c.click(); });
+  await page.evaluate(() => { window.App.closeSheet(); document.querySelector('#tabs [data-v="studio"]').click(); });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => { const m = document.getElementById('mixerCard'); window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - 70); });
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'mixer.png') });
+  await page.evaluate(() => { window.scrollTo(0, 0); const c = document.querySelector('#strip .ch:not(.add)'); c.click(); c.click(); });
   await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'chord-editor.png') });
   await page.evaluate(() => { window.App.closeSheet(); document.querySelector('#tabs [data-v="learn"]').click(); [...document.querySelectorAll('#learnTabs .chip')].find(c => c.textContent === 'Fretboard').click(); });
   await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'fretboard.png') });
@@ -222,13 +253,13 @@ const server = http.createServer((req, res) => {
     localStorage.setItem('vs3_songs', JSON.stringify([{ id: 's3', title: 'V3 Song', styleId: 'elvis', key: { tonic: 0, minor: false }, sections: [{ type: 'Bridge (Twist)', prog: [{ r: 5, q: 'm', b: null, d: 1 }], loops: 1, intensity: 60, notes: '', lyrics: 'bridge words' }, { type: 'Climactic Chorus', prog: [{ r: 0, q: '', b: null, d: 2 }], loops: 2, intensity: 100, notes: '', lyrics: '' }] }]));
     localStorage.setItem('velvet_readiness_v4', '{"v":3,"checked":[1,2]}'); localStorage.setItem('velvet_readiness', 'garbage{'); } });
   await p3.goto(url); await p3.waitForFunction(() => window.App && window.App.live);
-  r.v3 = await p3.evaluate(() => { document.querySelector('#tabs [data-v="live"]').click(); return window.App.S.song.sections.map(x => x.type).join(',') + ' | ' + document.querySelector('.readyscore').textContent; });
+  r.v3 = await p3.evaluate(() => { document.querySelector('#tabs [data-v="live"]').click(); return window.App.S.song.sections.map(x => x.type).join(',') + ' | ' + document.querySelector('.readyscore').textContent + ' | mix=' + window.App.S.song.mix.pack; });
   console.log('v3 data:', r.v3, '| fold:', JSON.stringify(r.fold));
 
   await browser.close(); server.close();
   const fail = errors.length || r.issues.length || r.styles !== 26 || !r.songPlay || !r.stage || r.memos < 1 || r.midiHeader !== 'MThd' || !/Old Flame \| orbison/.test(r.migrated) || r.undone === r.edited
     || r.ready1.indexOf('1 / 6 Ready') !== 0 || r.readyReset !== '0 / 6 Ready' || r.tapTarget < 48 || !r.warmDone || r.fold.cols !== 2 || !r.fold.grooveStillOn
-    || r.v3 !== 'Bridge / Breakdown,Final Chorus | 0 / 6 Ready' || !/Hz/.test(r.liveTuner) || !/dB/.test(r.spec) || !/^Awake: ON true/.test(r.awake);
+    || r.v3 !== 'Bridge / Breakdown,Final Chorus | 0 / 6 Ready | mix=classic' || !r.wav || r.wav.header !== 'RIFF/WAVE' || r.wav.peak < 0.02 || !r.midiPiano || r.strips !== 7 || r.solo !== 'pad' || !/Hz/.test(r.liveTuner) || !/dB/.test(r.spec) || !/^Awake: ON true/.test(r.awake);
   if (fail) { console.error('FAIL', errors, r.issues); process.exit(1); }
   console.log('SMOKE TEST PASSED');
 })().catch(e => { console.error(e); server.close(); process.exit(1); });

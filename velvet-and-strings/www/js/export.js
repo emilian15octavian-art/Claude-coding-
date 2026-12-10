@@ -47,12 +47,13 @@
     const harm = pick(e => e.k === 'voice' && e.part > 0, e => [{ t: e.t, d: e.d, m: e.m, v: e.v }]);
     const solo = pick(e => e.k === 'lead', e => [{ t: e.t, d: e.d, m: e.m, v: e.v }]);
     const drums = pick(e => e.k === 'kick' || e.k === 'snare' || e.k === 'hat', e => [{ t: e.t, d: 0.1, m: e.k === 'kick' ? 36 : e.k === 'snare' ? (e.brush ? 40 : 38) : 42, v: Math.min(1, e.v) }]);
-    if (guitar.length) tracks.push(track('Guitar / Keys', guitar, 0, 25));
-    if (pad.length) tracks.push(track('Pad', pad, 1, 89));
-    if (bass.length) tracks.push(track('Bass', bass, 2, 33));
-    if (lead.length) tracks.push(track('Lead melody', lead, 3, 53));
-    if (harm.length) tracks.push(track('Harmony / Choir', harm, 4, 52));
-    if (solo.length) tracks.push(track('Solo guitar', solo, 5, 27));
+    const pr = Object.assign({ chords: 25, pad: 89, bass: 33, lead: 53, harmony: 52, solo: 27 }, opts.programs || {});   // GM programs follow the mixer
+    if (guitar.length) tracks.push(track('Chords / Rhythm', guitar, 0, pr.chords));
+    if (pad.length) tracks.push(track('Pad / Strings', pad, 1, pr.pad));
+    if (bass.length) tracks.push(track('Bass', bass, 2, pr.bass));
+    if (lead.length) tracks.push(track('Lead melody', lead, 3, pr.lead));
+    if (harm.length) tracks.push(track('Harmony / Choir', harm, 4, pr.harmony));
+    if (solo.length) tracks.push(track('Solo', solo, 5, pr.solo));
     if (drums.length) tracks.push(track('Drums', drums, 9, null));
     const header = [0x4d, 0x54, 0x68, 0x64, ...u32(6), ...u16(1), ...u16(tracks.length), ...u16(PPQ)];
     const all = header.concat(...tracks);

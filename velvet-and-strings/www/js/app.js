@@ -8,7 +8,7 @@
   const rand = n => Math.floor(Math.random() * n);
   const pick = arr => arr[rand(arr.length)];
   const clone = o => JSON.parse(JSON.stringify(o));
-  const VERSION = '4.0';
+  const VERSION = '5.0';
 
   const TUNINGS = [
     { id: 'std',   label: 'Standard E',             shift: 0,  drop: false, strings: ['E','A','D','G','B','e'], midi: [40,45,50,55,59,64] },
@@ -36,13 +36,33 @@
     const base = styleBase(st), key = styleKey(st);
     return D.FORMS[formId].secs.map(([type, gen, loops]) => { const g = C.generate(gen, base, key); return mkSec(type, g.prog, g.shift, loops); });
   }
+  /* v5 mixer: one strip per track (instrument, volume, pan, mute, solo, reverb send) + master EQ / space */
+  function packMix(packId) {
+    const pk = D.SOUND_PACKS.find(p => p.id === packId) || D.SOUND_PACKS[0], m = {};
+    D.TRACK_DEFS.forEach(t => { m[t.id] = { inst: pk.mix[t.id], vol: t.id === 'harmony' ? 0.7 : t.id === 'pad' ? 0.75 : 0.8, pan: { chords: -0.15, harmony: 0.2, pad: 0.1 }[t.id] || 0, mute: false, solo: false, rev: t.id === 'bass' ? 0.1 : t.id === 'drums' ? 0.25 : 0.55 }; });
+    m.master = { low: pk.mix.low || 0, mid: pk.mix.mid || 0, high: pk.mix.high || 0, space: pk.mix.space || 'hall' }; m.pack = pk.id;
+    return m;
+  }
+  function sanitizeMix(mx) {
+    const d = packMix('classic');
+    if (!mx || typeof mx !== 'object') return d;
+    const out = { pack: typeof mx.pack === 'string' ? mx.pack : '' };
+    const num = (v, lo, hi, df) => Number.isFinite(+v) ? Math.max(lo, Math.min(hi, +v)) : df;
+    D.TRACK_DEFS.forEach(t => {
+      const s = mx[t.id] || {}, dd = d[t.id];
+      out[t.id] = { inst: t.options.includes(s.inst) ? s.inst : dd.inst, vol: num(s.vol, 0, 1, dd.vol), pan: num(s.pan, -1, 1, dd.pan), mute: !!s.mute, solo: !!s.solo, rev: num(s.rev, 0, 1, dd.rev) };
+    });
+    const m = mx.master || {};
+    out.master = { low: num(m.low, -12, 12, 0), mid: num(m.mid, -12, 12, 0), high: num(m.high, -12, 12, 0), space: ['room', 'plate', 'hall', 'cathedral'].includes(m.space) ? m.space : 'hall' };
+    return out;
+  }
   function newSong(styleId, o) {
     o = o || {};
     const st = STY(styleId);
     return { id: uid(), title: o.title || '', status: o.status || 'sketch', tags: o.tags || [], styleId: st.id, key: styleKey(st),
       tuning: 'std', capo: 0, instrument: 'guitar', lefty: false, groove: st.groove, swing: !!st.swing, drumStyle: st.beat === 'shuffle' && st.groove !== 'shuffle' ? 'shuffle' : st.beat,
       drums: true, voice: 'lead', metro: false, countIn: false, tempo: st.bpm, created: Date.now(), updated: Date.now(),
-      challenge: o.challenge || '', sections: buildSections(st, o.form || st.form || 'pop') };
+      challenge: o.challenge || '', mix: packMix(o.pack || D.STYLE_PACK[st.id] || D.CAT_PACK[st.cat] || 'classic'), sections: buildSections(st, o.form || st.form || 'pop') };
   }
   const validItem = c => c && Number.isFinite(c.r) && (c.q in T.QUAL) ? { r: T.mod(Math.round(c.r), 12), q: c.q, b: Number.isFinite(c.b) ? T.mod(Math.round(c.b), 12) : null, d: [0.5, 1, 2, 4].includes(c.d) ? c.d : 1, ...(c.tw ? { tw: true } : {}) } : null;
   function sanitize(s) {
@@ -69,6 +89,7 @@
       mel: x.mel !== undefined ? !!x.mel : isVocal(x.type), melSeed: +x.melSeed || 1 + rand(99999) }));
     if (!o.id) o.id = uid();
     if (!o.created) o.created = o.updated || Date.now();
+    o.mix = sanitizeMix(s.mix);      // songs from v1–v4 have no mix yet: they keep the classic synth sound
     return o;
   }
   /* migrate songs saved by 2.x (and the single song of 1.x) */
@@ -286,7 +307,7 @@
     if (S.sec >= s.sections.length) S.sec = Math.max(0, s.sections.length - 1);
     $('vibe').textContent = p.vibe; $('secret').textContent = p.secret;
     chips($('secChips'), s.sections.map((x, i) => [i, (i + 1) + ' ' + x.type + (x.loops > 1 ? ' ×' + x.loops : '')]), S.sec, i => { S.sec = i; S.sel = 0; if (A.playing && S.mode === 'loop') playLoop(); renderStudio(); });
-    renderStrip(); renderActions(); renderInst();
+    renderStrip(); renderActions(); renderInst(); renderMixer();
     seg($('instSeg'), INSTS, S.inst, id => { if (S.inst === 'tuner' && id !== 'tuner') A.stopTuner(); S.inst = id; ST.kv.set('inst', id); renderStudio(); });
     $('tempo').value = s.tempo; $('tempoVal').textContent = s.tempo;
     chips($('grooveChips'), GROOVES, s.groove, id => { s.groove = id; if (id === 'shuffle') s.swing = true; save(); refreshPlayback(); renderStudio(); });
@@ -556,8 +577,19 @@
     return C.render(S.song, { section: mode === 'loop' ? S.sec : undefined, offset: off(), countIn: S.song.countIn, guitarMidis });
   }
   let speedHook = null;
+  let loadingT = null;
   function playRender(r, mode, loop) {
-    A.ensure();
+    A.ensure(); A.setMix(S.song.mix);
+    const needs = D.TRACK_DEFS.some(t => A.isSample(S.song.mix[t.id].inst) && !(A.banks[S.song.mix[t.id].inst] || {}).ready);
+    if (needs || !A.manifest) {
+      clearTimeout(loadingT); loadingT = setTimeout(() => toast('Loading sound bank…'), 250);
+      A.preload(S.song.mix).then(() => { clearTimeout(loadingT); startRender(renderAgain(r, mode), mode, loop); });
+      return;
+    }
+    startRender(r, mode, loop);
+  }
+  const renderAgain = (r, mode) => mode === 'loop' ? renderFor('loop') : mode === 'song' ? renderFor('song') : r;
+  function startRender(r, mode, loop) {
     S.mode = mode; S.playSi = -1; S.playCi = -1;
     A.play(r, {
       loop, tempo: S.song.tempo,
@@ -605,6 +637,79 @@
     if (S.loopCount >= 4 && !P.played[tag]) { P.played[tag] = Date.now(); saveProgress(); toast('Practice song complete ✓'); }
   }
   setInterval(() => { if (A.playing || (App.practiceActive && App.practiceActive())) { const d = new Date().toISOString().slice(0, 10); P.practice[d] = (P.practice[d] || 0) + 5; saveProgress(); } }, 5000);
+
+  /* ============================ Mixer & sound banks (v5 mini-DAW) ============================ */
+  function applyMixLive() { save(); A.setMix(S.song.mix); }
+  function renderMixer() {
+    const box = $('mixerCard'); if (!box) return;
+    box.innerHTML = '';
+    const mx = S.song.mix;
+    box.appendChild(el('div', 'lbl')).textContent = 'Sound pack';
+    const packs = el('div', 'chips');
+    D.SOUND_PACKS.forEach(pk => {
+      const c = el('button', 'chip' + (mx.pack === pk.id ? ' on' : ''), pk.name); c.title = pk.desc;
+      c.addEventListener('click', () => { haptic(); snap(); S.song.mix = packMix(pk.id); applyMixLive(); A.preload(S.song.mix); renderMixer(); toast(pk.name + ' — ' + pk.desc); });
+      packs.appendChild(c);
+    });
+    box.appendChild(packs);
+    D.TRACK_DEFS.forEach(t => {
+      const s = mx[t.id], strip = el('div', 'strip-ch' + (s.mute ? ' muted' : '') + (s.solo ? ' solo' : ''));
+      const top = el('div', 'row');
+      top.appendChild(el('span', 'tname', t.icon + ' ' + t.name));
+      const sel = el('select', 'sel grow'); sel.setAttribute('aria-label', t.name + ' instrument');
+      const gS = el('optgroup'); gS.label = 'Sampled'; const gY = el('optgroup'); gY.label = 'Synth & kits';
+      t.options.forEach(id => { const o = el('option', null, D.instLabel(id)); o.value = id; (D.SAMPLES[id] ? gS : gY).appendChild(o); });
+      if (gS.children.length) sel.appendChild(gS); sel.appendChild(gY); sel.value = s.inst;
+      sel.addEventListener('change', () => { snap(); s.inst = sel.value; mx.pack = ''; applyMixLive(); A.audition(s.inst, t.id === 'bass' ? [40] : [55, 59, 62, 67]).catch(() => {}); renderMixer(); });
+      const aud = btn('▶', 'sm', () => A.audition(s.inst, t.id === 'bass' ? [40] : t.id === 'lead' ? [72] : [55, 59, 62, 67]).catch(() => toast('Could not load that sound')));
+      aud.setAttribute('aria-label', 'Audition ' + t.name);
+      const m = el('button', 'ms' + (s.mute ? ' on' : ''), 'M'), so = el('button', 'ms solo' + (s.solo ? ' on' : ''), 'S');
+      m.setAttribute('aria-label', 'Mute ' + t.name); so.setAttribute('aria-label', 'Solo ' + t.name);
+      m.addEventListener('click', () => { s.mute = !s.mute; applyMixLive(); renderMixer(); });
+      so.addEventListener('click', () => { s.solo = !s.solo; applyMixLive(); renderMixer(); });
+      top.append(sel, aud, m, so);
+      const sl = el('div', 'faders');
+      [['Vol', 'vol', 0, 1, 0.01], ['Pan', 'pan', -1, 1, 0.05], ['Verb', 'rev', 0, 1, 0.01]].forEach(([lab, k, lo, hi, st]) => {
+        const w = el('label', 'fader'); const r = el('input'); r.type = 'range'; r.min = lo; r.max = hi; r.step = st; r.value = s[k]; r.setAttribute('aria-label', t.name + ' ' + lab);
+        r.addEventListener('input', () => { s[k] = +r.value; applyMixLive(); });
+        w.append(el('span', null, lab), r); sl.appendChild(w);
+      });
+      strip.append(top, sl); box.appendChild(strip);
+    });
+    const ms = el('div', 'strip-ch master');
+    ms.appendChild(el('div', 'row')).appendChild(el('span', 'tname', '🎛 Master'));
+    const eq = el('div', 'faders');
+    [['Low', 'low'], ['Mid', 'mid'], ['High', 'high']].forEach(([lab, k]) => {
+      const w = el('label', 'fader'); const r = el('input'); r.type = 'range'; r.min = -12; r.max = 12; r.step = 0.5; r.value = mx.master[k]; r.setAttribute('aria-label', 'Master EQ ' + lab);
+      const v = el('b', null, (mx.master[k] > 0 ? '+' : '') + mx.master[k] + ' dB');
+      r.addEventListener('input', () => { mx.master[k] = +r.value; v.textContent = (r.value > 0 ? '+' : '') + r.value + ' dB'; applyMixLive(); });
+      w.append(el('span', null, lab), r, v); eq.appendChild(w);
+    });
+    ms.appendChild(eq);
+    const sp = el('div', 'seg'); sp.style.marginTop = '8px';
+    seg(sp, [['room', 'Room'], ['plate', 'Plate'], ['hall', 'Hall'], ['cathedral', 'Cathedral']], mx.master.space, id => { mx.master.space = id; applyMixLive(); renderMixer(); });
+    ms.appendChild(sp); box.appendChild(ms);
+    const bounce = el('div', 'grid2'); bounce.style.marginTop = '10px';
+    bounce.append(btn('⬇ Bounce song (WAV)', 'gold', () => bounceWav('song')), btn('⬇ Bounce section', '', () => bounceWav('section')));
+    box.appendChild(bounce);
+    box.appendChild(el('p', 'tiny muted', 'Bounces render faster than real time and respect Mute / Solo — solo one track to export a stem. Sampled instruments: FluidR3 GM (CC BY 3.0).')).style.margin = '8px 0 0';
+  }
+  let bouncing = false;
+  async function bounceWav(what) {
+    if (bouncing) return;
+    const s = S.song;
+    if (what === 'section' && (!sec() || !sec().prog.length)) { toast('This section has no chords yet'); return; }
+    bouncing = true; toast('Rendering ' + (what === 'song' ? 'song' : sec().type) + '…');
+    try {
+      A.setMix(s.mix);
+      const r = C.render(s, { section: what === 'section' ? S.sec : undefined, offset: off(), guitarMidis });
+      const bytes = await A.renderWav(r, s.tempo, { click: false });
+      const name = fname(s) + (what === 'section' ? '-' + sec().type.toLowerCase().replace(/[^a-z]+/g, '-') : '') + '.wav';
+      App.lastBounce = { name, size: bytes.length };
+      await ST.share(name, bytes, 'audio/wav', toast);
+    } catch (e) { toast('Bounce failed: ' + (e && e.message ? e.message : e)); }
+    finally { bouncing = false; setPlayUI(false); }
+  }
 
   /* ============================ Write ============================ */
   function renderWrite() {
@@ -778,16 +883,17 @@
     });
   }
   const fname = sg => ((sg.title || 'velvet-song').trim().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'velvet-song');
+  const midiPrograms = mx => ({ chords: D.GM_PROGRAM[mx.chords.inst], pad: D.GM_PROGRAM[mx.pad.inst] || 89, bass: D.GM_PROGRAM[mx.bass.inst], lead: D.GM_PROGRAM[mx.lead.inst], harmony: D.GM_PROGRAM[mx.harmony.inst], solo: D.GM_PROGRAM[mx.chords.inst] });
   function exportMidi(sg) {
     const r = C.render(sg, { offset: (sg.instrument === 'ukulele' ? 0 : (TUNINGS.find(t => t.id === sg.tuning) || TUNINGS[0]).shift) + sg.capo, guitarMidis });
-    const bytes = X.midi(r.events, { tempo: sg.tempo, title: sg.title || 'Velvet & Strings', bpb: r.bpb });
+    const bytes = X.midi(r.events, { tempo: sg.tempo, title: sg.title || 'Velvet & Strings', bpb: r.bpb, programs: midiPrograms(sg.mix) });
     ST.share(fname(sg) + '.mid', bytes, 'audio/midi', toast);
   }
   function songSheet() {
     const p = style(), t = tuning(), s = S.song, L = [], title = (s.title || 'Untitled romance').trim();
     L.push(title.toUpperCase(), '='.repeat(Math.min(60, title.length)), 'Velvet & Strings Studio ' + VERSION + ' · Songwriting, Vocal & Live Readiness', '');
     L.push('Style    : ' + p.artist + ' — ' + p.style, 'Key      : ' + keyName(), 'Tempo    : ' + s.tempo + ' BPM' + (s.swing ? ' (swing)' : ''),
-      'Guitar   : ' + t.label + (s.capo ? ', capo ' + s.capo : ''), 'Groove   : ' + GROOVES.find(g => g[0] === s.groove)[1] + (s.drums ? ' · ' + DRUMSTYLES.find(g => g[0] === s.drumStyle)[1] + ' drums' : ''),
+      'Guitar   : ' + t.label + (s.capo ? ', capo ' + s.capo : ''), 'Sound    : ' + D.TRACK_DEFS.map(tr => tr.name.split(' /')[0] + ' ' + D.instLabel(s.mix[tr.id].inst).replace(' (synth)', '')).join(' · '), 'Groove   : ' + GROOVES.find(g => g[0] === s.groove)[1] + (s.drums ? ' · ' + DRUMSTYLES.find(g => g[0] === s.drumStyle)[1] + ' drums' : ''),
       'Status   : ' + STATUSES.find(x => x[0] === s.status)[1] + ((s.tags || []).length ? '   Tags: ' + s.tags.join(', ') : ''), '');
     if (s.challenge) L.push('Challenge: ' + s.challenge, '');
     L.push('CHORD SHAPES (' + t.strings.join(' ') + (s.capo ? ', capo ' + s.capo : '') + ')');
@@ -965,7 +1071,8 @@
   $('aboutBtn').addEventListener('click', () => openSheet(b => {
     b.append(el('h3', null, 'Velvet & Strings Studio ' + VERSION), el('p', 'small muted', 'Songwriting, Vocal & Live Readiness — offline. Everything is stored on this phone.'));
     b.appendChild(el('p', 'small', 'Styles are archetypes inspired by the signature sounds of the artists named; the app is not affiliated with them. Example song titles in the progression library and trivia refer to well-known recordings; no lyrics or recordings are included.'));
-    b.appendChild(el('p', 'small muted', 'Exports: .txt song sheets, ChordPro (.cho), Standard MIDI files (.mid), JSON backups and voice memos.'));
+    b.appendChild(el('p', 'small muted', 'Exports: .txt song sheets, ChordPro (.cho), Standard MIDI files (.mid), WAV bounces, JSON backups and voice memos.'));
+    b.appendChild(el('p', 'small', 'Sound bank: samples from the Fluid (R3) General MIDI SoundFont by Frank Wen, via gleitz/midi-js-soundfonts — Creative Commons Attribution 3.0. Tuner pitch detection: pitchy by Ian Johnson (MIT). Full notices: vendor/THIRD_PARTY_NOTICES.txt.'));
   }));
   $('scrim').addEventListener('click', closeSheet);
 
@@ -1003,7 +1110,7 @@
   const App = root.App = {
     S, P, D, T, C, A, ST, TUNINGS, get songs() { return songs; }, el, $, btn, chips, seg, toast, haptic, openSheet, closeSheet, chordSVG, go, renderAll,
     save, saveProgress, snap, newSong, createSong, sanitize, songSheet, chordPro, exportMidi, playRender, playLoop, playSong, stopAll, handleBack,
-    guitarMidisFor, keyName, styleBase, VERSION, migrateLegacy, quickSketch, acceptChallenge, setSpeedHook: fn => { speedHook = fn; }
+    guitarMidisFor, keyName, styleBase, VERSION, packMix, sanitizeMix, bounceWav, renderMixer, migrateLegacy, quickSketch, acceptChallenge, setSpeedHook: fn => { speedHook = fn; }
   };
   document.addEventListener('DOMContentLoaded', async () => {
     if (!ST.kv.get('songs', null) && ST.isNative) { const m = await ST.readMirror(); if (m && m.length) { songs = m.map(sanitize); S.song = songs[0]; } }

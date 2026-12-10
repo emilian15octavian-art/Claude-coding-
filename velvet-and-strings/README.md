@@ -1,4 +1,4 @@
-# Velvet & Strings Studio 4.0 — Songwriting, Vocal & Live Readiness
+# Velvet & Strings Studio 5.0 — Songwriting, Vocal & Live Readiness
 
 Offline Android app for writing, studying, rehearsing and performing songs. Vanilla HTML/CSS/JS wrapped with Capacitor 7.
 
@@ -8,7 +8,18 @@ Offline Android app for writing, studying, rehearsing and performing songs. Vani
 |---|---|---|---|---|---|
 | ![](screenshots/styles.png) | ![](screenshots/studio.png) | ![](screenshots/chord-editor.png) | ![](screenshots/write.png) | ![](screenshots/learn.png) | ![](screenshots/library.png) |
 
-## New in 4.0 — Live tab
+## New in 5.0 — mini-DAW & sound banks
+![](screenshots/mixer.png)
+
+- **16 sampled instruments** (offline, 5.9 MB): grand piano, electric piano, drawbar organ, nylon / steel / clean electric guitar, string ensemble, solo violin, cello, finger bass, choir aahs, warm pad, saw lead, brass section, harmonica, whistle — FluidR3 GM, CC BY 3.0.
+- **New synths**: FM electric piano, supersaw pad, analog bass; **5 drum kits**: Classic, Acoustic, Brush, 808 Machine, Electro/909.
+- **Mixer**: 6 tracks (Chords, Pad/Strings, Bass, Drums, Lead, Harmony) with instrument, volume, pan, reverb send, mute and solo; master 3-band EQ, compressor + limiter and Room / Plate / Hall / Cathedral spaces. Saved per song.
+- **10 sound packs** in one tap (Orchestral Ballad, Acoustic Duo, Nylon Serenade, Gospel & Soul, Rock Ballad, Synthwave Night, Dark Electro, Blues Room, Jazz Club, Classic Synth). New songs pick a pack that suits their style; older songs keep the classic sound.
+- **WAV bounce** of the song or a section, faster than real time (OfflineAudioContext); solo a track to export a stem. MIDI export now uses the mixer's General MIDI instruments.
+- **Tuner** upgraded to the pitchy (McLeod) detector with noise rejection.
+- See [RESOURCES.md](RESOURCES.md) for the open-source projects and MCP servers researched for the app.
+
+## Added in 4.0 — Live tab
 | Readiness | Groove | Song map | Foldable split view |
 |---|---|---|---|
 | ![](screenshots/live-readiness.png) | ![](screenshots/live-groove.png) | ![](screenshots/live-song-map.png) | ![](screenshots/fold-live.png) |
@@ -49,7 +60,7 @@ Weekly song goal (1–100) with streaks, ⚡ Quick Sketch (complete song skeleto
 Mic tuner (autocorrelation) + reference tones, guitar & ukulele with tunings/capo, Android back button, haptics, keep-awake, edge-to-edge, durable song mirror in app storage.
 
 ## Code
-`www/js/theory.js` (chords, Roman numerals, voicing generator, melody, lyrics + peak-vowel helpers) · `live.js` (v4 Live tab) · `composer.js` (section generators, song → event timeline) · `export.js` (MIDI/ChordPro) · `audio.js` (synth, scheduler, tuner, recorder) · `data.js` (content) · `store.js` · `app.js` · `learn.js`.
+`www/js/theory.js` (chords, Roman numerals, voicing generator, melody, lyrics + peak-vowel helpers) · `live.js` (v4 Live tab) · `www/sounds/` sample bank · `www/vendor/` (pitchy) · `composer.js` (section generators, song → event timeline) · `export.js` (MIDI/ChordPro) · `audio.js` (synth, scheduler, tuner, recorder) · `data.js` (content) · `store.js` · `app.js` · `learn.js`.
 
 ## Build & test
 Needs Node 18+, JDK 17+, Android SDK platform 35 (`ANDROID_HOME`).

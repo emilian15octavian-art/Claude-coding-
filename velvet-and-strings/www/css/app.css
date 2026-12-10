@@ -371,3 +371,24 @@ canvas.spec{width:100%;height:auto;aspect-ratio:720/260;border-radius:12px;backg
 .maprow.edit .step{flex:1 1 auto}
 .maprow.edit .step span{flex:1}
 @media (min-width:900px){ .maprow.edit{flex-wrap:nowrap} .maprow.edit .sel{flex:1 1 auto} .maprow.edit .step{flex:0 0 auto} }
+
+/* ---------- v5: mixer / mini-DAW ---------- */
+#mixerCard .chips{margin-bottom:4px}
+.strip-ch{background:var(--s2);border:1px solid var(--hair);border-radius:12px;padding:8px 8px 6px;margin-top:8px}
+.strip-ch.muted{opacity:.5}
+.strip-ch.solo{border-color:var(--gold)}
+.strip-ch.master{border-color:rgba(56,211,173,.35)}
+.strip-ch .row{gap:6px}
+.tname{flex:0 0 auto;width:92px;font-size:.78rem;font-weight:700;line-height:1.2}
+.strip-ch .sel{height:38px;font-size:.8rem;padding-left:8px}
+.ms{width:36px;height:36px;border-radius:9px;border:1px solid var(--hair);background:var(--s1);font-weight:800;font-size:.8rem;color:var(--muted);flex:0 0 auto}
+.ms.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.ms.solo.on{background:var(--gold);border-color:var(--gold);color:#120f17}
+.faders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.fader{display:flex;flex-direction:column;font-size:.66rem;color:var(--muted);font-weight:700}
+.fader input{width:100%;height:26px}
+.fader b{font-size:.68rem;color:var(--gold2);font-weight:700}
+.strip-ch .row{flex-wrap:wrap}
+.strip-ch .tname{flex:1 1 auto;width:auto}
+.strip-ch .row .sel{order:5;flex:1 1 100%;margin-top:2px}
+@media (min-width:900px){ .strip-ch .row{flex-wrap:nowrap} .strip-ch .tname{flex:0 0 auto;width:110px} .strip-ch .row .sel{order:0;flex:1 1 auto;margin-top:0} }

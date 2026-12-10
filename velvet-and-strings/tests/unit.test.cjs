@@ -125,4 +125,19 @@ ok('peak vowel analyzer', () => {
   assert.strictEqual(v('my baby').vowel, 'EE'); assert.strictEqual(v('hear me cry').open, true);
   assert.strictEqual(v('').open, null);
 });
+ok('v5 sound bank, tracks and packs are consistent', () => {
+  const fs = require('fs'), path = require('path');
+  const man = JSON.parse(fs.readFileSync(path.join(__dirname, '../www/sounds/manifest.json'), 'utf8'));
+  assert.strictEqual(man.license, 'CC BY 3.0');
+  Object.entries(man.instruments).forEach(([id, info]) => {
+    assert(VD.SAMPLES[id], 'label for ' + id);
+    info.notes.forEach((m, i) => { assert(fs.existsSync(path.join(__dirname, '../www/sounds', id, m + '.mp3')), id + ' ' + m); if (i) assert(m - info.notes[i - 1] <= 3, 'gap ' + id); });
+  });
+  Object.keys(VD.SAMPLES).forEach(id => assert(man.instruments[id], 'sample in manifest ' + id));
+  assert.deepStrictEqual(VD.TRACK_DEFS.map(t => t.id), ['chords', 'pad', 'bass', 'drums', 'lead', 'harmony']);
+  VD.TRACK_DEFS.forEach(t => t.options.forEach(o => assert(VD.SYNTHS[o] || VD.SAMPLES[o], t.id + ' ' + o)));
+  VD.SOUND_PACKS.forEach(p => VD.TRACK_DEFS.forEach(t => assert(t.options.includes(p.mix[t.id]), p.id + ' ' + t.id)));
+  Object.values(VD.STYLE_PACK).concat(Object.values(VD.CAT_PACK)).forEach(id => assert(VD.SOUND_PACKS.find(p => p.id === id), 'pack ' + id));
+  Object.keys(VD.SAMPLES).concat(['ks', 'fmkeys', 'synthpad', 'supersaw', 'synthbass', 'analog', 'voice']).forEach(id => assert(Number.isInteger(VD.GM_PROGRAM[id]), 'GM ' + id));
+});
 console.log('UNIT TESTS PASSED: ' + n);

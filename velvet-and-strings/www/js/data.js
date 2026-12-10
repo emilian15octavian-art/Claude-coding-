@@ -471,5 +471,40 @@
     { id: 'prog', name: 'Prog / Odd-meter', bpm: 112, meter: '7/8', secs: [['Intro', 8], ['Verse', 8], ['Pre-Chorus', 4], ['Chorus', 8], ['Solo', 16], ['Bridge / Breakdown', 8], ['Final Chorus', 8], ['Outro', 8]] }
   ];
 
-  return { READINESS, WARMUP, PLUCK_PRESETS, METERS, KITS, MUTE_MODES, MODES, GENRE_PRESETS, CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
+  /* ---------- v5: mini-DAW tracks, instruments and sound packs ---------- */
+  // instrument ids: synth voices (built into audio.js) or sampled banks from www/sounds/manifest.json
+  const SYNTHS = { ks: 'Plucked Guitar (synth)', synthkeys: 'Soft Keys (synth)', fmkeys: 'FM Electric Piano (synth)', synthpad: 'Analog Pad (synth)', supersaw: 'Supersaw (synth)',
+    synthbass: 'Round Bass (synth)', analog: 'Analog Bass (synth)', voice: 'Formant Voice (synth)', off: 'Off',
+    classic: 'Classic Kit', '808': '808 Machine', acoustic: 'Acoustic Kit', brush: 'Brush Kit', electro: 'Electro / 909 Kit' };
+  const SAMPLES = { piano: 'Grand Piano', epiano: 'Electric Piano', organ: 'Drawbar Organ', nylon: 'Nylon Guitar', steel: 'Steel Guitar', clean: 'Clean Electric',
+    strings: 'String Ensemble', violin: 'Solo Violin', cello: 'Cello', bass: 'Finger Bass', choir: 'Choir Aahs', pad: 'Warm Pad', saw: 'Saw Lead',
+    brass: 'Brass Section', harmonica: 'Harmonica', whistle: 'Whistle' };
+  const TRACK_DEFS = [
+    { id: 'chords', name: 'Chords / Rhythm', icon: '🎸', options: ['ks', 'nylon', 'steel', 'clean', 'piano', 'epiano', 'fmkeys', 'organ', 'synthkeys', 'strings', 'brass'] },
+    { id: 'pad', name: 'Pad / Strings', icon: '🎻', options: ['synthpad', 'strings', 'pad', 'supersaw', 'choir', 'organ', 'cello', 'brass', 'off'] },
+    { id: 'bass', name: 'Bass', icon: '🎚', options: ['synthbass', 'bass', 'analog', 'cello'] },
+    { id: 'drums', name: 'Drums', icon: '🥁', options: ['classic', 'acoustic', 'brush', '808', 'electro'] },
+    { id: 'lead', name: 'Lead melody', icon: '🎤', options: ['voice', 'violin', 'whistle', 'harmonica', 'saw', 'brass', 'choir', 'piano', 'epiano', 'clean'] },
+    { id: 'harmony', name: 'Harmony / Choir', icon: '👥', options: ['voice', 'choir', 'strings', 'violin', 'cello', 'brass', 'pad'] }
+  ];
+  const instLabel = id => SYNTHS[id] || SAMPLES[id] || id;
+  const P = (chords, pad, bass, drums, lead, harmony, extra) => Object.assign({ chords, pad, bass, drums, lead, harmony }, extra || {});
+  const SOUND_PACKS = [
+    { id: 'classic', name: 'Classic Synth', desc: 'The original Velvet & Strings synth sound.', mix: P('ks', 'synthpad', 'synthbass', 'classic', 'voice', 'voice', { space: 'hall' }) },
+    { id: 'orchestral', name: 'Orchestral Ballad', desc: 'Grand piano, string ensemble, cello bass, brushes and a solo violin.', mix: P('piano', 'strings', 'cello', 'brush', 'violin', 'strings', { space: 'cathedral', high: 1.5 }) },
+    { id: 'acoustic', name: 'Acoustic Duo', desc: 'Steel-string guitar, warm pad, finger bass, acoustic kit and voices.', mix: P('steel', 'pad', 'bass', 'acoustic', 'voice', 'voice', { space: 'room' }) },
+    { id: 'nylon', name: 'Nylon Serenade', desc: 'Nylon guitar, strings, finger bass, brushes and whistle — Latin and western romance.', mix: P('nylon', 'strings', 'bass', 'brush', 'whistle', 'choir', { space: 'hall' }) },
+    { id: 'soul', name: 'Gospel & Soul', desc: 'Drawbar organ, choir pad, finger bass, acoustic kit and brass answers.', mix: P('organ', 'choir', 'bass', 'acoustic', 'voice', 'choir', { space: 'plate', low: 1.5 }) },
+    { id: 'rock', name: 'Rock Ballad', desc: 'Clean electric, string pad, finger bass, acoustic kit and saw lead.', mix: P('clean', 'strings', 'bass', 'acoustic', 'saw', 'voice', { space: 'plate', low: 2, high: 1.5 }) },
+    { id: 'synthwave', name: 'Synthwave Night', desc: 'FM electric piano, supersaw pad, analog bass, 808 and saw lead.', mix: P('fmkeys', 'supersaw', 'analog', '808', 'saw', 'pad', { space: 'hall', low: 2.5, high: 2 }) },
+    { id: 'electro', name: 'Dark Electro', desc: 'Electric piano, warm pad, analog bass, 909-style kit and choir.', mix: P('epiano', 'pad', 'analog', 'electro', 'choir', 'choir', { space: 'plate', low: 3, mid: -1.5 }) },
+    { id: 'blues', name: 'Blues Room', desc: 'Clean electric, organ pad, finger bass, acoustic kit and harmonica.', mix: P('clean', 'organ', 'bass', 'acoustic', 'harmonica', 'voice', { space: 'room', mid: 1.5 }) },
+    { id: 'jazz', name: 'Jazz Club', desc: 'Electric piano, soft strings, upright-style cello bass, brushes and brass.', mix: P('epiano', 'strings', 'cello', 'brush', 'brass', 'voice', { space: 'room' }) }
+  ];
+  const CAT_PACK = { crooner: 'orchestral', soul: 'soul', rock: 'rock', dark: 'electro', dream: 'synthwave', pop: 'acoustic' };
+  const STYLE_PACK = { muddy: 'blues', cash: 'acoustic', morricone: 'nylon', isaak: 'rock', sinatra: 'jazz', etta: 'orchestral', modern: 'synthwave', depeche: 'electro', cure: 'synthwave', everly: 'acoustic', beatles: 'orchestral', zeppelin: 'nylon', buckley: 'rock', sade: 'jazz', barry: 'soul' };
+  const GM_PROGRAM = { ks: 25, synthkeys: 4, fmkeys: 5, synthpad: 89, supersaw: 81, synthbass: 33, analog: 38, voice: 53, piano: 0, epiano: 4, organ: 16, nylon: 24, steel: 25, clean: 27,
+    strings: 48, violin: 40, cello: 42, bass: 33, choir: 52, pad: 89, saw: 81, brass: 61, harmonica: 22, whistle: 78 };
+
+  return { SYNTHS, SAMPLES, TRACK_DEFS, instLabel, SOUND_PACKS, CAT_PACK, STYLE_PACK, GM_PROGRAM, READINESS, WARMUP, PLUCK_PRESETS, METERS, KITS, MUTE_MODES, MODES, GENRE_PRESETS, CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
 });
