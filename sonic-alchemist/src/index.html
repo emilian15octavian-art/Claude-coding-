@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b090e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob: mediastream:; connect-src 'self'">
+<title>The Sonic Alchemist — Master Teacher's 0-to-Hero Composing &amp; Performance Companion</title>
+<style>
+/*@CSS*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <div class="brand">
+      <h1>The Sonic Alchemist</h1>
+      <small>Master Teacher's 0-to-Hero Composing &amp; Performance Companion</small>
+    </div>
+    <div class="row tight actions">
+      <span id="audioBadge" class="badge bad" role="status">Audio: tap to start</span>
+      <button id="wakeBtn" class="small" aria-pressed="false" title="Keep the screen on during practice">Wake Lock <span id="wakeBadge" class="badge">Awake: OFF</span></button>
+      <button id="exportBtn" class="small" title="Download your whole session as a JSON file">Export JSON</button>
+      <button id="importBtn" class="small" title="Load a session JSON file">Import JSON</button>
+      <input id="importFile" type="file" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+      <span id="saveBadge" class="badge ok">Saved</span>
+    </div>
+  </div>
+</header>
+  <nav class="chapters" id="chapNav" role="tablist" aria-label="Chapters">
+    <button role="tab" data-ch="1" aria-selected="true">1 · Ear, Body &amp; Brain</button>
+    <button role="tab" data-ch="2" aria-selected="false">2 · Pulse &amp; Drums</button>
+    <button role="tab" data-ch="3" aria-selected="false">3 · Harmonic Map</button>
+    <button role="tab" data-ch="4" aria-selected="false">4 · Piano &amp; Keys</button>
+    <button role="tab" data-ch="5" aria-selected="false">5 · Guitar &amp; Bass</button>
+    <button role="tab" data-ch="6" aria-selected="false">6 · Vocals &amp; Lyrics</button>
+    <button role="tab" data-ch="7" aria-selected="false">7 · Recipes &amp; Song Map</button>
+    <button role="tab" data-ch="8" aria-selected="false">8 · 0-to-Hero Gate</button>
+  </nav>
+
+<main>
+<!-- ============ CHAPTER 1 ============ -->
+<section class="chapter active" id="ch1" role="tabpanel" aria-label="Chapter 1">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 1</div>
+    <h2>The Ear, Body &amp; Brain — How Music Actually Moves People</h2>
+    <p class="muted">Before theory, learn what a listener's nervous system responds to: tension that resolves, expectations that are met or cleverly broken, and contrast between sections. A simple song with strong contrast beats a complicated song with none.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Lesson 1 · Tension vs. Release</h3>
+      <p>The ear predicts where music will go. <b>Tension</b> is a sound that "leans" (a dominant 7th, a suspended 4th, a clash). <b>Release</b> is the arrival home. Feel it in your chest: the shoulders rise on tension and drop on release.</p>
+      <div class="row">
+        <button data-tension="v7">G7 → C (dominant pull)</button>
+        <button data-tension="sus">Csus4 → C (suspension)</button>
+        <button data-tension="clash">Clash → Resolve</button>
+        <button data-tension="deny">Deceptive: G7 → Am</button>
+      </div>
+      <p class="muted" id="tensionInfo">Tap a demo. Listen for the moment your body "lands".</p>
+    </div>
+    <div class="card">
+      <h3>Lesson 2 · Melodic Leap &amp; Chorus Lift</h3>
+      <p>Verses talk, choruses announce. A verse melody moves by small steps in a lower range. The chorus <b>leaps</b> (a 4th, 5th or 6th) into a higher range, on stronger, longer notes, while the drums open up.</p>
+      <div class="row">
+        <button id="btnVerseMel">Play Verse (steps, low)</button>
+        <button id="btnChorusMel">Play Chorus (leap, high)</button>
+        <button id="btnBothMel" class="primary">Verse → Chorus</button>
+      </div>
+      <ul class="lesson-list">
+        <li>Lift tools, from cheapest to most powerful: higher register → longer notes → wider leap → denser drums/cymbals → new chord colour.</li>
+        <li>Leave the verse room to grow: if the verse is already loud and high, the chorus has nowhere to go.</li>
+      </ul>
+    </div>
+    <div class="card span2">
+      <h3>Lesson 3 · Full-Band Frequency Carving</h3>
+      <p>Five instruments cannot all live in the same frequencies. Tap a band to hear its range (filtered noise) and read its job. Turn on the mud zone to see where most rehearsal mixes go wrong.</p>
+      <div class="row">
+        <button id="mudToggle" aria-pressed="false">Show mud zone (200–400 Hz)</button>
+        <button id="bandStop" class="small">Stop sound</button>
+      </div>
+      <div class="bandmap" id="bandMap" aria-label="Band frequency map"></div>
+      <div id="bandInfo" class="muted">Tap a coloured band.</div>
+    </div>
+    <div class="card">
+      <h3>Anti-Formulaic Authenticity Filter</h3>
+      <p>Formulas get you started; humans get you remembered. Draw a prompt before every writing session and tick the checks before you call a song finished.</p>
+      <div class="row"><button id="authDraw" class="primary">Draw a prompt</button></div>
+      <p id="authPrompt" class="big" style="font-size:1.05rem;color:var(--text);min-height:3em"></p>
+      <div id="authChecks" class="checklist"></div>
+    </div>
+    <div class="card">
+      <h3>Why contrast beats complicated theory</h3>
+      <ul class="lesson-list">
+        <li><b>Expectancy:</b> the brain rewards a prediction that comes true right after a short delay. Repetition sets up the prediction, so repeat your hook.</li>
+        <li><b>Surprise needs a baseline:</b> a "wrong" chord only feels exciting after the ear has learned the "right" one.</li>
+        <li><b>Body first:</b> a steady pulse makes people move before they understand any harmony. That is why Chapter 2 comes before Chapter 3.</li>
+        <li><b>Contrast is free:</b> loud/soft, sparse/dense, low/high, short/long notes. Four chords with strong contrast beat twelve chords without it.</li>
+      </ul>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Adding more chords or theory to fix a "boring" song.</div><div class="f"><b>Instant Fix</b>Keep the chords. Change the contrast: drop the verse to half the instruments, raise the chorus melody a 4th, open the hi-hat.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Every instrument plays full-range all the time, so the mix is mud at 200–400 Hz.</div><div class="f"><b>Instant Fix</b>Give each instrument one main zone: bass owns 60–250 Hz, piano left hand moves up, guitar plays smaller voicings higher up the neck.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Resolving every tension instantly, so nothing feels earned.</div><div class="f"><b>Instant Fix</b>Hold the tension chord one extra bar (or use the deceptive move) before the chorus lands home.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 2 ============ -->
+<section class="chapter" id="ch2" role="tabpanel" aria-label="Chapter 2">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 2</div>
+    <h2>Pulse, Pocket &amp; Drums Lab — Rhythm First</h2>
+    <p class="muted">Harmony sits on top of time. If your time is unstable, no chord will save the song. Build grooves here, then use the Mute-Bar Trainer to prove your internal clock holds Beat 1 through silence.</p>
+  </div>
+  <div class="grid">
+    <div class="card span2">
+      <h3>16-Step Drum &amp; Groove Sequencer</h3>
+      <div class="row">
+        <button id="playBtn" class="go">▶ Play</button>
+        <button id="stopBtn">■ Stop</button>
+        <label class="field"><span>Groove preset</span>
+          <select id="presetSel">
+            <option value="rock">4/4 Rock Drive</option>
+            <option value="pop">Pop Four-on-the-Floor</option>
+            <option value="half">Half-Time Heavy Breakdown</option>
+            <option value="shuffle">12/8 Blues Shuffle</option>
+            <option value="funk">Syncopated Alt/Funk</option>
+          </select></label>
+        <button id="clearBtn" class="small">Clear grid</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="field"><span>Tempo: <b id="bpmOut">100</b> BPM</span><input id="bpmRange" type="range" min="40" max="260" step="1" value="100" aria-label="Tempo"></label>
+        <label class="field" style="max-width:110px"><span>BPM</span><input id="bpmNum" type="number" min="40" max="260" value="100"></label>
+        <button id="tapBtn" class="primary">Tap Tempo</button>
+      </div>
+      <div class="row">
+        <label class="field"><span>Swing: <b id="swingOut">0</b>% (0 straight → 100 full triplet feel)</span><input id="swingRange" type="range" min="0" max="100" value="0" aria-label="Swing"></label>
+        <label class="field" style="max-width:170px"><span>Subdivision</span>
+          <select id="subdivSel"><option value="8">8ths</option><option value="16" selected>16ths</option><option value="trip">Triplets</option></select></label>
+        <label class="field" style="max-width:200px"><span>Mute-Bar Trainer</span>
+          <select id="muteSel"><option value="off">Off</option><option value="3-1">3 Play + 1 Mute</option><option value="2-2">2 Play + 2 Mute</option></select></label>
+        <label class="field" style="max-width:160px"><span>Cymbal voice</span>
+          <select id="cymSel"><option value="crash">Crash</option><option value="ride">Ride</option></select></label>
+      </div>
+      <div class="scrollx" style="margin-top:10px">
+        <div id="seqHead" class="seqhead"></div>
+        <div id="seqGrid" class="seq" aria-label="Drum step grid"></div>
+      </div>
+      <div id="muteBanner" class="mute-banner">Stopped · Bar <span id="barCount">0</span></div>
+      <div id="beatDots" class="beatdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="muted" style="margin-top:8px">Tap cells to program. Lanes: Kick, Snare, Ghost Snare, Closed Hi-Hat, Open Hi-Hat (choked by the closed hat), Crash/Ride. Gold beat columns mark the quarter notes.</p>
+    </div>
+    <div class="card">
+      <h3>Mute-Bar Test · How to use it</h3>
+      <ol class="lesson-list">
+        <li>Start at 70–80 BPM with <b>3 Play + 1 Mute</b>. Clap or play on every beat.</li>
+        <li>When the bar goes silent, keep counting out loud: "1-2-3-4".</li>
+        <li>PASS when you land exactly on the teal <b>Beat 1</b> flash as the groove returns, 8 times in a row.</li>
+        <li>Then move to <b>2 Play + 2 Mute</b>, then raise the tempo by 8 BPM.</li>
+      </ol>
+      <p class="muted">Early on Beat 1 = you rush. Late = you drag. Most students rush in the silent bar.</p>
+    </div>
+    <div class="card">
+      <h3>Drum Arrangement &amp; Transition Blueprint</h3>
+      <ul class="lesson-list">
+        <li><b>Verse:</b> closed hi-hat, kick sparse, snare on 2 &amp; 4 (or half-time snare on 3).</li>
+        <li><b>Pre-chorus:</b> build or <b>drop</b>: pull the hats and kick for 1–2 bars so the chorus hits harder.</li>
+        <li><b>1-bar fill:</b> start the fill on beat 3 (not beat 1) and land on a crash on the chorus Beat 1.</li>
+        <li><b>Chorus:</b> closed hat → open hat or ride, kick more driving, half-time verse → full-time chorus (or the reverse for heavy breakdowns).</li>
+      </ul>
+      <button id="demoLiftBtn" class="primary">Hear the lift: Verse ×2 → Drop → Fill → Chorus ×2</button>
+    </div>
+    <div class="card">
+      <h3>Kit check</h3>
+      <div class="row" id="kitTest">
+        <button data-drum="kick">Kick</button><button data-drum="snare">Snare</button><button data-drum="ghost">Ghost</button><button data-drum="hatC">Closed Hat</button><button data-drum="hatO">Open Hat</button><button data-drum="cym">Crash/Ride</button>
+      </div>
+    </div>
+    <div class="trap">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Rushing fills: the fill speeds up and the chorus lands early.</div><div class="f"><b>Instant Fix</b>Play fills as quiet 8ths first, starting on beat 3. Say "three-and-four-and ONE" out loud. Add 16ths only after 8 clean landings.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Practising only with the click, so time falls apart in silence.</div><div class="f"><b>Instant Fix</b>Use the Mute-Bar Trainer every session. Silence is the real test of time.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Ghost notes as loud as the backbeat.</div><div class="f"><b>Instant Fix</b>Ghosts are felt, not heard: stick 2–3 cm off the head, about a quarter of the backbeat's volume.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 3 ============ -->
+<section class="chapter" id="ch3" role="tabpanel" aria-label="Chapter 3">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 3</div>
+    <h2>The Harmonic Map — Scales &amp; Progression Builder</h2>
+    <p class="muted">Pick a scale by the emotion you want, not by its name. Every scale gives you a family of chords. Build a 4–8 bar progression, loop it over your Chapter 2 groove, and send it to a Song Map section.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Root &amp; Scale / Mode Decoder</h3>
+      <div class="row">
+        <label class="field"><span>Root</span><select id="rootSel"></select></label>
+        <label class="field"><span>Scale / Mode</span><select id="scaleSel"></select></label>
+      </div>
+      <div id="scaleNotes" class="notes" style="margin-top:10px"></div>
+      <div id="scaleInfo" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:8px"><button id="playScaleBtn">Play scale up &amp; down</button></div>
+    </div>
+    <div class="card">
+      <h3>Diatonic Chord Deck</h3>
+      <p class="muted">Tap a chord to hear it. Tap <b>+ Add</b> under it to put it in the progression (one chord = one bar).</p>
+      <div id="chordDeck" class="deck"></div>
+    </div>
+    <div class="card span2">
+      <h3>Progression Sequencer <span class="chip" id="progCount">0 / 8 bars</span></h3>
+      <div id="progList" class="prog"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="progPlayBtn" class="go">▶ Loop with Ch.2 groove</button>
+        <button id="progStopBtn">■ Stop</button>
+        <button id="progQuick">Quick-start progression</button>
+        <button id="progClear" class="warn small">Clear</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="field"><span>Send to Song Map section</span><select id="progTarget"></select></label>
+        <button id="progSend" class="primary">Send to Chapter 7 Song Map</button>
+      </div>
+      <p class="muted" id="progHint">A progression needs 4–8 bars. Verse-to-chorus lift: start the verse on a minor or tonic chord, start the chorus on a brighter chord (IV, bVI or bIII), or move the chorus to the relative major.</p>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Using the same progression for verse and chorus, so the chorus doesn't lift.</div><div class="f"><b>Instant Fix</b>Keep the chords but start the chorus on a different one (e.g. verse i–bVI–bIII–bVII, chorus bVI–bVII–i). The new first chord announces the section.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Learning modes as "the major scale from a different note", so they all sound the same.</div><div class="f"><b>Instant Fix</b>Learn each mode by its <b>tension tone</b>: Dorian = natural 6, Mixolydian = b7, Phrygian = b2, Harmonic Minor = raised 7. Lean on that note.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 4 ============ -->
+<section class="chapter" id="ch4" role="tabpanel" aria-label="Chapter 4">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 4</div>
+    <h2>Piano &amp; Keys Studio — Two-Hand Voicings &amp; Comping</h2>
+    <p class="muted">Three playable octaves (C2–B4). The keyboard shows the root (gold), chord tones (teal) and scale tones (lavender) of the chord you select. Slide a finger or the mouse across the keys for a glissando.</p>
+  </div>
+  <div class="grid">
+    <div class="card span2">
+      <div class="row">
+        <button id="sustainBtn" aria-pressed="false">Sustain: OFF</button>
+        <label class="field" style="max-width:240px"><span>Timbre</span>
+          <select id="timbreSel"><option value="piano">Acoustic/Electric Piano</option><option value="pad">Warm Pad</option><option value="clav">Clav/Pluck</option></select></label>
+        <label class="field" style="max-width:240px"><span>Chord</span><select id="chordSel4"></select></label>
+      </div>
+      <div class="kbwrap" style="margin-top:10px"><div id="keyboard" class="keyboard" aria-label="Three octave keyboard"></div></div>
+      <div class="legend"><span><i style="background:#f3cd7c"></i>Root</span><span><i style="background:#7fe6cb"></i>Chord tone</span><span><i style="background:#cfc2f2"></i>Scale tone</span><span><b>L</b>/<b>R</b> = left/right-hand voicing note</span></div>
+    </div>
+    <div class="card">
+      <h3>Two-Hand Voicing &amp; Inversion Generator</h3>
+      <label class="field"><span>Voicing</span>
+        <select id="voicingSel">
+          <option value="root">Root Position</option>
+          <option value="inv1">1st Inversion</option>
+          <option value="inv2">2nd Inversion</option>
+          <option value="shell">Shell Voicing (1–3–7)</option>
+          <option value="spread">Spread: Octave Bass + Upper Triad</option>
+          <option value="arp">Arpeggiated Pattern (1–5–8–3)</option>
+        </select></label>
+      <dl class="kv" style="margin-top:10px">
+        <dt>Left Hand</dt><dd id="lhNotes" class="mono">–</dd>
+        <dt>Right Hand</dt><dd id="rhNotes" class="mono">–</dd>
+      </dl>
+      <div class="row" style="margin-top:10px"><button id="auditionBtn" class="primary">▶ Audition voicing</button></div>
+      <p class="muted" id="voicingTip"></p>
+    </div>
+    <div class="card">
+      <h3>Anti-Mud Left-Hand Rules</h3>
+      <label class="crit" style="border:0"><input type="checkbox" id="bassOnChk" checked><span><b>4-string bass is playing</b> — keep the left hand above C2/G2 and lift the root up an octave.</span></label>
+      <div id="mudReport" class="chip teal" style="margin:6px 0">Low end: clear</div>
+      <ul class="lesson-list">
+        <li>Below about C3, only one note at a time sounds clean. Never stack a 3rd down there.</li>
+        <li>With a bass player, the bass owns the root. Your left hand plays a shell or 5th from G2 upward, or rests.</li>
+        <li>Comp in the middle register (C3–C5) and leave 1–3.5 kHz for the vocal.</li>
+      </ul>
+      <div class="row"><button id="mudDemoBad" class="warn">Hear the mud</button><button id="mudDemoGood" class="go">Hear the fix</button></div>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Muddy left hand: a close triad around C2 fights the bass guitar's root an octave below.</div><div class="f"><b>Instant Fix</b>Turn on "bass is playing": the root moves up to C3, the left hand plays a shell or octave, and the low end opens up. Use "Hear the mud / Hear the fix" to compare.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Jumping in root position between every chord, so the comping sounds choppy.</div><div class="f"><b>Instant Fix</b>Use the inversion that keeps the right hand closest to the last chord. Common tones stay, the other notes move by a step.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 5 ============ -->
+<section class="chapter" id="ch5" role="tabpanel" aria-label="Chapter 5">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 5</div>
+    <h2>Guitar &amp; 4-String Bass Fretboard Lab</h2>
+    <p class="muted">Frets 0–15 in the standard project tunings. Tap any fret to pluck its exact pitch. Gold = root, teal = tones of the selected chord, lavender = scale tones (from Chapter 3).</p>
+  </div>
+  <div class="grid">
+    <div class="card span2">
+      <div class="row">
+        <label class="field"><span>Tuning</span><select id="tuningSel"></select></label>
+        <label class="crit" style="border:0;min-width:220px"><input type="checkbox" id="extChk"><span>Show Extended / Heavy Tunings</span></label>
+        <label class="field" style="max-width:200px"><span>Fret labels</span>
+          <select id="labelSel"><option value="names">Note names</option><option value="degrees">Scale degrees</option></select></label>
+        <label class="field" style="max-width:220px"><span>Highlight chord</span><select id="chordSel5"></select></label>
+      </div>
+      <div class="fbwrap" style="margin-top:10px">
+        <div id="fbMarks" class="fmarks"></div>
+        <div id="fretboard" class="fretboard" aria-label="Fretboard"></div>
+      </div>
+      <p id="fbInfo" class="muted">Tap a fret.</p>
+    </div>
+    <div class="card">
+      <h3>Sing-and-Play Simplification Coach</h3>
+      <div id="coachSteps" class="phases"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="coachPrev" class="small">◀ Prev</button>
+        <button id="coachNext" class="small">Next ▶</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="coachBusy" class="warn">Hear: busy riff</button>
+        <button id="coachAnchor" class="go">Hear: root-fifth anchor</button>
+      </div>
+      <p class="muted">Both demos use the first chord of your Chapter 3 progression (or the scale root).</p>
+    </div>
+    <div class="card">
+      <h3>Lock the guitar &amp; bass</h3>
+      <ul class="lesson-list">
+        <li>Bass plays on the kick drum. Look at your Chapter 2 kick lane: those are your bass notes.</li>
+        <li>Guitar strums on the snare and the hats. Leave the kick hits to the bass.</li>
+        <li>In Drop D, the root-fifth "power anchor" is one finger across the lowest two strings (plus the octave on the third string).</li>
+        <li>Bass and guitar in unison riffs: same rhythm, octave apart. Above fret 12 on bass, move down a string to stay out of the guitar's range.</li>
+      </ul>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Overplaying guitar or bass while singing: the riff falls apart and so does the vocal.</div><div class="f"><b>Instant Fix</b>Cut the part to root on beat 1 and fifth on beat 3 (the anchor). Add notes back one per week, only on beats where you are not singing a long note.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Memorising fret numbers instead of notes, then getting lost in a new tuning.</div><div class="f"><b>Instant Fix</b>Switch the labels to scale degrees and find every "1" on the neck. Roots first, then 5ths, then 3rds.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 6 ============ -->
+<section class="chapter" id="ch6" role="tabpanel" aria-label="Chapter 6">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 6</div>
+    <h2>Vocal Mechanics, Pitch &amp; Lyric Phrasing</h2>
+    <p class="muted">Tune everything with one tool, warm up without strain, and shape lyrics so the high notes fall on vowels your throat can open.</p>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Chromatic &amp; Vocal Pitch Tuner</h3>
+      <div class="row">
+        <button id="tunerStart" class="go">🎤 Start tuner</button>
+        <label class="field" style="max-width:160px"><span>Reference</span>
+          <select id="a4Sel"><option value="440">A4 = 440 Hz</option><option value="432">A4 = 432 Hz</option><option value="442">A4 = 442 Hz</option></select></label>
+      </div>
+      <div class="tuner" style="margin-top:10px">
+        <div class="tnote" id="tNote">–</div>
+        <canvas id="tunerCanvas" width="840" height="420" aria-label="Cents deviation needle"></canvas>
+        <div class="row"><span class="chip" id="tHz">– Hz</span><span class="chip" id="tCents">– cents</span></div>
+        <p class="muted" id="tunerMsg">The microphone stays on this device. Nothing is recorded or sent.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Instrument Reference Plucker</h3>
+      <p class="muted">Reference pitches follow the A4 setting.</p>
+      <h4>6-String Guitar (Standard E)</h4>
+      <div class="row" id="refGuitar"></div>
+      <h4 style="margin-top:10px">4-String Bass (Standard E)</h4>
+      <div class="row" id="refBass"></div>
+      <h4 style="margin-top:10px">Piano / Voice</h4>
+      <div class="row" id="refPiano"></div>
+    </div>
+    <div class="card">
+      <h3>12-Minute Zero-Strain Vocal Warm-Up</h3>
+      <div class="row" style="justify-content:space-between">
+        <div class="timer" id="wuTimer">12:00</div>
+        <div class="row">
+          <button id="wuStart" class="go">▶ Start</button>
+          <button id="wuReset" class="small">Reset</button>
+        </div>
+      </div>
+      <div class="bar" style="margin:8px 0"><i id="wuBar"></i></div>
+      <div class="row">
+        <label class="field" style="max-width:250px"><span>Glide range</span>
+          <select id="rangeSel"><option value="low">Low voice (E3 → E4)</option><option value="mid" selected>Middle voice (A3 → A4)</option><option value="high">High voice (C4 → C5)</option></select></label>
+        <button id="glideBtn" class="primary">Play reference glide</button>
+      </div>
+      <div id="wuPhases" class="phases" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Lyric Syllable &amp; High-Note Vowel Analyzer</h3>
+      <p class="muted">One lyric line per line. Lines next to each other should have similar syllable counts. <span class="w-open">Teal</span> = open, resonant belt vowels (AH / OH / EH / AW). <span class="w-closed">Crimson</span> = closed high vowels (EE / OO / I) that squeeze on high notes.</p>
+      <textarea id="lyricIn" aria-label="Lyrics" placeholder="Type or paste your lyrics here..."></textarea>
+      <div id="lyricSummary" class="row" style="margin-top:8px"></div>
+      <div id="lyricOut" class="lyout"></div>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Squeezing the throat on high EE / OO vowels ("free", "you").</div><div class="f"><b>Instant Fix</b>Modify toward an open vowel on the high note: EE → "ih/eh", OO → "oh/uh", I (as in "fly") → hold "ah", close to "ee" only on the release.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Warming up with loud belting.</div><div class="f"><b>Instant Fix</b>Start with lip trills or a straw (semi-occluded vocal tract). Pressure stays low and the folds warm without strain. Volume comes last.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Cramming extra syllables into line 2, so the singer rushes.</div><div class="f"><b>Instant Fix</b>Match syllable counts within ±2 between paired lines and put stressed syllables on strong beats.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 7 ============ -->
+<section class="chapter" id="ch7" role="tabpanel" aria-label="Chapter 7">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 7</div>
+    <h2>Full-Band Genre Recipes &amp; Song Map Architect</h2>
+    <p class="muted">Each recipe covers all five instruments: harmony/riff, keys, drums, guitar + bass, vocals. Loading one sets the tempo, groove, scale, progression, voicing, tuning and song structure across the studio.</p>
+  </div>
+  <div class="grid">
+    <div class="card span2 recipe">
+      <h3>5-Instrument Genre Composition Recipes</h3>
+      <div class="tabs" id="recipeTabs" role="tablist"></div>
+      <div id="recipeBody" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:12px"><button id="loadRecipeBtn" class="primary">Load Recipe into Studio</button></div>
+    </div>
+    <div class="card span2">
+      <h3>Complete Song Map Builder</h3>
+      <div class="row">
+        <label class="field" style="max-width:120px"><span>BPM</span><input id="smBpm" type="number" min="40" max="260" value="100"></label>
+        <label class="field" style="max-width:150px"><span>Meter</span>
+          <select id="smMeter"><option value="4/4">4/4</option><option value="3/4">3/4</option><option value="6/8">6/8</option><option value="12/8">12/8</option></select></label>
+        <label class="field"><span>Structure preset</span>
+          <select id="smPresetSel">
+            <option value="rock">Rock (Verse–Chorus with Solo)</option>
+            <option value="pop">Pop (Radio, early hook)</option>
+            <option value="blues">Blues (12-bar choruses)</option>
+            <option value="metal">Heavy Metal (Riff intro + breakdown)</option>
+            <option value="alt">Alternative / Indie (Build &amp; release)</option>
+          </select></label>
+        <button id="smPresetBtn">Load structure</button>
+      </div>
+      <div class="totals" style="margin:12px 0">
+        <div><small>Total Bars</small><div class="big" id="smTotalBars">0</div></div>
+        <div><small>Exact Track Runtime</small><div class="big" id="smRuntime">0:00</div></div>
+        <div><small id="smPulseInfo">BPM counts quarter notes</small></div>
+      </div>
+      <div class="timeline" id="smTimeline" aria-hidden="true"></div>
+      <div class="row" style="margin-top:12px">
+        <label class="field"><span>Add section</span>
+          <select id="smAddSel">
+            <option>Intro</option><option>Verse 1</option><option>Pre-Chorus</option><option>Chorus 1</option><option>Verse 2</option><option>Chorus 2</option><option>Bridge</option><option>Solo / Break</option><option>Final Chorus</option><option>Outro</option>
+          </select></label>
+        <button id="smAddBtn" class="go">+ Add</button>
+        <button id="smClear" class="warn small">Clear map</button>
+      </div>
+      <div id="smList" class="smlist" style="margin-top:10px"></div>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>A 90-second intro before the hook: listeners leave.</div><div class="f"><b>Instant Fix</b>Get to the first chorus (or a hook riff) within about 45–60 seconds. Check the runtime here: if Chorus 1 starts after 1:00, cut the intro or a verse in half.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Every instrument plays the recipe at once, all the time.</div><div class="f"><b>Instant Fix</b>Use the recipe as a menu: verse uses 3 of the 5 roles, chorus uses all 5, bridge swaps one role out.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 8 ============ -->
+<section class="chapter" id="ch8" role="tabpanel" aria-label="Chapter 8">
+  <div class="chapter-head">
+    <div class="kicker">Chapter 8</div>
+    <h2>The 0-to-Hero Diagnostic Curriculum &amp; Readiness Gate</h2>
+    <p class="muted">Six stages with clear PASS / FAIL rubrics, so you always know whether to move on. Tick a criterion only when you can do it three times in a row on a different day. If you see a FAIL sign, open the fix and work on that bottleneck before going further.</p>
+  </div>
+  <div class="grid">
+    <div class="card span2">
+      <div class="row" style="justify-content:space-between">
+        <div><small>Overall completion</small><div class="big" id="overallPct">0%</div></div>
+        <div class="row">
+          <button id="resetProgress" class="warn">Reset All Progress</button>
+          <button id="factoryReset" class="warn small">Factory reset (all data)</button>
+        </div>
+      </div>
+      <div class="bar" style="margin-top:6px"><i id="overallBar"></i></div>
+      <div class="row" id="stageBadges" style="margin-top:10px"></div>
+    </div>
+    <div id="stagesWrap" class="span2 grid"></div>
+    <div class="card span2">
+      <h3>Common Bottlenecks &amp; Fixes</h3>
+      <div class="scrollx">
+        <table style="width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px">
+          <thead><tr style="text-align:left;color:var(--gold)"><th style="padding:6px">Symptom</th><th style="padding:6px">Real cause</th><th style="padding:6px">Fix (where in this app)</th></tr></thead>
+          <tbody id="bottleneckBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="trap span2">
+      <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+      <div class="pair"><div class="t"><b>Trap</b>Ticking boxes because a skill worked once.</div><div class="f"><b>Instant Fix</b>Rule of three: three clean runs, on two different days, at the target tempo. Only then mark it PASS.</div></div>
+      <div class="pair"><div class="t"><b>Trap</b>Skipping Stage 1 because "I already have rhythm".</div><div class="f"><b>Instant Fix</b>Take the 2 Play + 2 Mute test at 90 BPM. If you don't land Beat 1 eight times in a row, Stage 1 is your bottleneck.</div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>The Sonic Alchemist · Runs entirely in your browser: no network, no external files. Progress saves on this device (key <span class="mono">sonic_alchemist_master_v1</span>). Use Export JSON to back it up.</p>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*@JS*/
+</script>
+</body>
+</html>
