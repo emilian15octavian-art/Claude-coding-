@@ -28,8 +28,8 @@ site, the public Clipper, a download, or a third-party AI/upload service. Finish
 6. **Automation:** lyric-reel and the reel builders call `stylekit apply` with the song's look before upload.
 
 ## Steps
-- [ ] S1 catalog + looks + tool + skill, tested on a real band reel and photo (cloud).
-- [ ] S2 tell every chat (send_message) + tool-registry + DECISIONS rule.
+- [x] S1 catalog + looks + tool + skill, tested on a real band reel and photo (cloud).
+- [x] S2 tell every chat (send_message) + tool-registry + DECISIONS rule.
 - [ ] S3 PC compress guide + run on DIP's PC (needs his PC online).
 - [ ] S4 admin Look picker + admin-only route (worker), tests, release with DIP's OK.
 - [ ] S5 lyric-reel / reel builders use looks by default.

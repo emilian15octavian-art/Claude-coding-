@@ -1,0 +1,136 @@
+{
+ "licence": "Four Editors: own videos only; never redistribute raw files.",
+ "looks": {
+  "red-room": {
+   "about": "BD316 default: dark, crushed blacks, red kept hot. Live/rehearsal footage, lyric reels.",
+   "lut": {
+    "title": "The Batman.cube",
+    "id": "1b5Gh2IO_He0ZstqU1y9vdjW0ev8-vaIE"
+   },
+   "overlay": {
+    "title": "Grain 32mm Grey Grain.mp4",
+    "id": "1BMTAov6ovNsEfiYEjlFVmVMfr6IbKfUD",
+    "mode": "softlight",
+    "opacity": 0.6
+   },
+   "transition": {
+    "title": "Film Burn All Over.mp4",
+    "id": "1AwXGOnyBrbdxawnp1445wCBFWuqTaIZu"
+   },
+   "sfx": {
+    "title": "FLOW_HIT_DEEP_Whoosh 02.wav",
+    "id": "1ro_onAxY3-yrhqotyqB3DP5tr5pMKDJu"
+   },
+   "lutAlt": {
+    "title": "Joker.cube",
+    "id": "1h34H_CTWzPgGB4djcc7uiO7Izt7nIYSj"
+   },
+   "tested": "10 Dec: The Batman keeps #e5383b hot and blacks true; Urban Black Grey Dark greyed everything (dropped)."
+  },
+  "nolan-grit": {
+   "about": "Cinematic, cold steel, story scenes and long-form.",
+   "lut": {
+    "title": "Dunkirk 01.cube",
+    "id": "1kPO-ViQH_LbLBdq1ZZjt7HNfsZcwVKCT"
+   },
+   "overlay": {
+    "title": "35mm Dark.mp4",
+    "id": "179JW4cBkJjTLFur7A5y6EjK5roIXNXnO",
+    "mode": "softlight",
+    "opacity": 0.5
+   },
+   "transition": {
+    "title": "Analog Light 1.mp4",
+    "id": "1TXwDqtY5cJuA0uv5o-sH9VBBnkpIyrAE"
+   },
+   "sfx": {
+    "title": "Atmosphere Deep Bass.wav",
+    "id": "1kO5Ue3aK9u77aTr0-bH6PJAGH_cdQ7MD"
+   }
+  },
+  "vhs-memory": {
+   "about": "Home-video nostalgia, behind the scenes, POV reels.",
+   "lut": {
+    "title": "BW 09 - Faded Mono.cube",
+    "id": "1OYtnORiQ6TJfAquK-PQFhiraQrafQ7rK"
+   },
+   "overlay": {
+    "title": "VHS Analog.mp4",
+    "id": "1QspYS2wmDq-QTztakqYj3HuVoqgwCjQW",
+    "mode": "overlay",
+    "opacity": 0.45
+   },
+   "transition": {
+    "title": "Signal Flash.mp4",
+    "id": "1v5eG5rLO1199BudS6qEQewPqyEqMhhgO"
+   },
+   "sfx": {
+    "title": "Click.wav",
+    "id": "1pIzPEmUfR7HN3jgBDOM6RXM_qrWUpliq"
+   }
+  },
+  "cyber-glitch": {
+   "about": "Games, tech, fast hooks.",
+   "lut": {
+    "title": "Contrast 01 - Cyber Teal.cube",
+    "id": "1Tu3kExF3QTsxSGDSrKQnAOAEBQOqhYTz"
+   },
+   "overlay": {
+    "title": "Viewfinder All Over.mp4",
+    "id": "1Ah49MGpyfjxniozBgkapEDKN2lEoFRZ3",
+    "mode": "screen",
+    "opacity": 0.3
+   },
+   "transition": {
+    "title": "Cyber Strokes Dark.mp4",
+    "id": "1YfLwV6esdZ1l6hkg53kDUK1WVnoQgz7D"
+   },
+   "sfx": {
+    "title": "Echo Bass.wav",
+    "id": "1HeU-WQTf4l59K56IwpvpkIZ8Esc1rfsW"
+   }
+  },
+  "church-light": {
+   "about": "Faith posts, worship, Psalm content: warm light, soft leaks.",
+   "lut": {
+    "title": "Allround 003 - Natural Creamy.cube",
+    "id": "1IIxSut8tT6c7V5upPzKoIGYBf6YVKgLO"
+   },
+   "overlay": {
+    "title": "Light Leaks Above.mov",
+    "id": "11G3Gze7DrOaE9uwtMbC-7DGYNDzTbin3",
+    "mode": "screen",
+    "opacity": 0.35
+   },
+   "transition": {
+    "title": "Wipe And Light Bubbles.mp4",
+    "id": "19nV7qomoTZcw7qlGk4E1ht8_YlMnkeAj"
+   },
+   "sfx": {
+    "title": "Atmosphere Build Up.wav",
+    "id": "1xzq3cMiG2TIyXkV0aa3avm1O5n8C95wi"
+   }
+  },
+  "mono-steel": {
+   "about": "Black and white, heavy, announcements and photos.",
+   "lut": {
+    "title": "BW 03 - Deep Mono.cube",
+    "id": "1W2jOihjtzK7OfYLmu3plTw-IztMtkNeA"
+   },
+   "overlay": {
+    "title": "Grunge All Over.mp4",
+    "id": "1vL_lyoVSRMmCXvs0kZzYWhbnZmMJsSqT",
+    "mode": "softlight",
+    "opacity": 0.55
+   },
+   "transition": {
+    "title": "Swipe Fast.mp4",
+    "id": "1pOCg6eY7pxh9URkbS4sp8Jey5DgnwnO3"
+   },
+   "sfx": {
+    "title": "Bold Brush.wav",
+    "id": "1HrpEPcOL3PhUZIO_DBeZAcyUHKfvpcBs"
+   }
+  }
+ }
+}

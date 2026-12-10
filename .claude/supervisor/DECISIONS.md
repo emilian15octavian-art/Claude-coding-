@@ -63,3 +63,11 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
   number" word), short lines, genre words ("Christian groove metal"), share ask, question on its own line, 3-6 tags.
 - Studio KV writes: one write per second on the `studio` key. Space POSTs by 3 s, or a remove can land without its add
   (Day job was lost this way and re-added).
+
+## 2026-12-10 DIP's Four Editors plugin pack: every content path uses the BD316 Style Kit
+- DIP: all content creation, editing and scheduling, in every chat and the hive admin page, uses the plugins.
+- Rule: before any video/photo/audio goes to the studio or Drive reels, apply a look with the `bd316-stylekit` skill
+  (`scripts/tools/stylekit.mjs`); default `red-room`.
+- Licence: raw pack files never in git, the public site, the public Clipper, downloads, or third-party AI/upload
+  services. Finished media only. Catalog/looks hold names + Drive ids only.
+- Lesson: the first LUT pick (Urban Black Grey Dark) greyed the band red; always view a before/after frame.

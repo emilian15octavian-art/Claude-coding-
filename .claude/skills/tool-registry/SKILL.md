@@ -20,6 +20,7 @@ description: Index of the tools, CLIs, MCP connectors and skills installed for t
 | Google Drive MCP | Read/write the band's Drive (lyrics, reels) | `mcp__Google_Drive__*` (upload ≤ ~3 MB per call) | connector |
 | earshot | Sound effects from a text description (offline, CPU, CC0 sources) | `EARSHOT_OFFLINE=1 .claude/tools/.venv/bin/earshot make "coin pickup chime" -o out.ogg` | `.claude/tools/.venv` (pinned 7a7f7c5; audit row in SECURITY_AUDIT.md) |
 | cinematic-film | Narrated code-drawn documentary films (one camera over one designed world) | skill `/cinematic-film` | `.claude/skills/cinematic-film/` (MIT, pin bf43556; skia-python needs its own audit row before use) |
+| BD316 Style Kit | DIP's Four Editors pack (LUTs, overlays, transitions, SFX) applied to any video/photo/audio; licence-safe | skill `/bd316-stylekit`; `node scripts/tools/stylekit.mjs need|apply|compress|selftest` | `.claude/library/stylekit/` (names + Drive ids only; files stay in DIP's Drive) |
 | Hook tests | Guard/cooldown hooks regression tests | `node .claude/hooks/test-hooks.mjs` | repo |
 
 Approved for the band's PC (not in the cloud container): Open Notebook, Postiz, Ollama, LiteLLM, ComfyUI, Manim, TokenEconomizer (see `docs/plans/token-and-video-tools-10dec.md`). Candidates for the PC after their own audit: VideoLingo, OpenMontage (AGPL: never in the site code), Serena, codebase-memory-mcp.
