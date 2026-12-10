@@ -16,6 +16,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 
 ## Notes per session
 ### session_017gMmfESMG35miT4YkR6yAQ (Sonic Alchemist app)
+- 2026-12-10: Released v1.0.0 (signed release APK, GitHub release tag sonic-alchemist-v1.0.0). Phone fixes: dark system bars, sticky tabs only, background audio stop, import picker shows all files. Release key is NOT in git: DIP holds sonic-alchemist-release.jks + passwords (cert SHA-256 a8252684...c84a). Future updates must use that key and raise versionCode.
 - 2026-12-10: Android APK built like Velvet & Strings (Capacitor 7, platform 35): sonic-alchemist/dist/sonic-alchemist-debug.apk; web app moved to sonic-alchemist/www/index.html. Native keep-awake, share-sheet export, back button, mic permission. Android SDK install needs the SDK licence accepted (DIP approved it this session). No KVM here, so no emulator run; smoke test with a fake native bridge passed.
 - 2026-12-10: canary read OK. Built sonic-alchemist/index.html: 8-chapter music teaching app (drums sequencer, scales/progressions, 3-octave keys, fretboard, mic tuner, warm-up, lyric analyzer, recipes, song map, 0-to-Hero gate). Zero network; Playwright test passed with 0 console errors. Not part of the band site.
 

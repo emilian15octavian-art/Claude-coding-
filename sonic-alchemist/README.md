@@ -2,7 +2,9 @@
 
 Offline Android app (and a single-file web app) that teaches composing and performing in 8 chapters, built like Velvet & Strings: vanilla HTML/CSS/JS wrapped with Capacitor 7.
 
-**Install on a phone:** copy `dist/sonic-alchemist-debug.apk` to an Android phone (Android 6.0+), open it and allow "Install unknown apps". It's a debug build signed with a debug key, so Android may warn that it's from an unknown developer.
+**Install on a phone (Android 6.0+):** download `sonic-alchemist-v1.0.0.apk` from the GitHub release **Sonic Alchemist v1.0.0** (or `dist/` here), open it and allow "Install unknown apps" for your browser or file manager. If you installed the earlier test (debug) build, uninstall it first: the release build is signed with a different key, so Android won't install it over the test build. Play Protect may show "unknown app" because the app isn't on the Play Store. Tap "Install anyway".
+
+Release signing certificate SHA-256: `a82526841711bfea7289b6380b5da4d3551c2e577fefb6e18aa402865198c84a`
 
 **Use in a browser:** open `www/index.html` directly. It's one file with no network access.
 
@@ -31,4 +33,13 @@ npm test                 # Playwright smoke test (browser + phone with a fake na
 npm run icons            # regenerate icons/splash from assets/
 npx cap sync android
 cd android && ./gradlew assembleDebug   # -> android/app/build/outputs/apk/debug/app-debug.apk
+# signed release (key kept outside the repo):
+SONIC_KEYSTORE_PROPERTIES=/path/to/keystore.properties ./gradlew assembleRelease
 ```
+Updates must be signed with the same release key (`sonic-alchemist-release.jks`, kept by the owner, never committed). Raise `versionCode` in `android/app/build.gradle` for every new release.
+
+## Phone compatibility (checked for 1.0.0)
+- Android 6.0 (API 23) to Android 15 (API 35). v1 + v2 APK signatures, 16 KB page aligned, no native libraries, not debuggable.
+- Layout checked at 280 px (Galaxy Fold cover), 320, 360, 412 px phones, an unfolded foldable and a landscape tablet: no sideways scrolling in any chapter. Only the chapter tabs stay pinned while scrolling.
+- Dark status and navigation bars with light icons whatever the phone's light/dark setting.
+- Audio, drums and the tuner stop when the app goes to the background. Import shows all files, so JSON backups from Drive or downloads aren't greyed out.

@@ -47,7 +47,7 @@ label{display:block}
 .field{display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1}
 .field>span{font-size:.82rem;color:var(--muted)}
 /* header */
-header.top{position:sticky;top:0;z-index:30;background:rgba(11,9,14,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header.top{background:var(--bg)}
 .topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px}
 .brand{display:flex;flex-direction:column;min-width:0}
 .brand small{font-size:.78rem}
@@ -55,7 +55,8 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(11,9,14,.96);border-
 .badge.ok{color:var(--teal);border-color:var(--teal)}
 .badge.bad{color:#ff9aa5;border-color:var(--red)}
 .badge.gold{color:var(--gold);border-color:var(--gold)}
-nav.chapters{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 10px;scrollbar-width:thin}
+nav.chapters{position:sticky;top:0;z-index:30;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;background:rgba(11,9,14,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.chapters::-webkit-scrollbar{display:none}
 nav.chapters button{flex:none;font-size:.88rem;white-space:nowrap}
 nav.chapters button[aria-selected=true]{background:#3a2d12;border-color:var(--gold);color:var(--gold);font-weight:600}
 main{max-width:1280px;margin:0 auto;padding:14px 12px 60px}
@@ -234,6 +235,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 12px 30px;color:var(--dim);font-
 @media (max-width:599px){
   h2{font-size:1.2rem}
   .topbar .actions button{padding:0 10px;font-size:.85rem}
+  .brand small{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -254,6 +256,7 @@ footer{max-width:1280px;margin:0 auto;padding:0 12px 30px;color:var(--dim);font-
       <span id="saveBadge" class="badge ok">Saved</span>
     </div>
   </div>
+</header>
   <nav class="chapters" id="chapNav" role="tablist" aria-label="Chapters">
     <button role="tab" data-ch="1" aria-selected="true">1 · Ear, Body &amp; Brain</button>
     <button role="tab" data-ch="2" aria-selected="false">2 · Pulse &amp; Drums</button>
@@ -264,7 +267,6 @@ footer{max-width:1280px;margin:0 auto;padding:0 12px 30px;color:var(--dim);font-
     <button role="tab" data-ch="7" aria-selected="false">7 · Recipes &amp; Song Map</button>
     <button role="tab" data-ch="8" aria-selected="false">8 · 0-to-Hero Gate</button>
   </nav>
-</header>
 
 <main>
 <!-- ============ CHAPTER 1 ============ -->
@@ -2244,13 +2246,20 @@ async function nativeExport(name, json) {
 function initNative() {
   if (!NATIVE) return;
   document.body.classList.add('native');
+  $('importFile').removeAttribute('accept');
   const app = plug('App');
   if (app) {
     app.addListener('backButton', () => {
       if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { document.activeElement.blur(); return; }
       if (S.chapter > 1) showChapter(S.chapter - 1); else app.exitApp();
     });
-    app.addListener('pause', () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} if (tuner.on) toggleTuner(); });
+    app.addListener('pause', () => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {}
+      if (tuner.on) toggleTuner();
+      if (seq.playing) stopSeq();
+      stopBand(); stopAllVoices();
+      if (ctx && ctx.state === 'running') ctx.suspend().then(updateAudioBadge).catch(() => {});
+    });
   }
 }
 function exportSession() {

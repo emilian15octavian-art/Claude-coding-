@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,26 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: the key lives OUTSIDE the repo. Point SONIC_KEYSTORE_PROPERTIES at a
+    // keystore.properties file (storeFile, storePassword, keyAlias, keyPassword), or put one
+    // at android/keystore.properties (git-ignored). Without it the release APK is unsigned.
+    def ksFile = file(System.getenv('SONIC_KEYSTORE_PROPERTIES') ?: rootProject.file('keystore.properties').path)
+    def ksProps = new Properties()
+    if (ksFile.exists()) { ksFile.withInputStream { ksProps.load(it) } }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ksFile.exists()) { signingConfig signingConfigs.release }
+            debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
