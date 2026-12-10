@@ -8,14 +8,16 @@
 | verify_before_stop.py | scripts | `.claude/library/scripts/verify_before_stop.py` | Zero-token verify gate (Stop hook, run by .claude/supervisor/hooks/ledger.mjs). Before a turn ends it checks the work | 2026-12-09 |
 | autonomous-core | skill | `.claude/skills/autonomous-core/SKILL.md` | Entry point for the band's autonomous protocol - routes to the right engine: social swarm (outliers, hooks, comments, virality score, 14-day calendar), course i | 2026-12-08 |
 | autonomous-growth | skill | `.claude/skills/autonomous-growth/SKILL.md` | Daily self-improvement and capability scouting for this workspace - retrospect the last 24 h (repeated errors, corrections, retry loops) and fix their root caus | 2026-12-08 |
-| clipper-e2e | skill | `.claude/skills/clipper-e2e/SKILL.md` | Test Clipper Studio (public/tools/clipper) in a real headless browser, from dropping a video to finished clips. Use after any change to the Clipper's JS, HTML o | 2026-12-08 |
+| bd316-stylekit | skill | `.claude/skills/bd316-stylekit/SKILL.md` | Apply the BD316 look (DIP's Four Editors DaVinci Resolve pack - LUTs, overlays, transitions, sound effects) to any video, photo or audio before it is posted or  | 2026-12-10 |
+| cinematic-film | skill | `.claude/skills/cinematic-film/SKILL.md` | Makes narrated cinematic films entirely from code, on any subject. One continuous camera glides over one designed world of photos, documents, cards, maps with r | 2026-12-10 |
+| clipper-e2e | skill | `.claude/skills/clipper-e2e/SKILL.md` | Test Clipper Studio (public/tools/clipper) in a real headless browser, from dropping a video to finished clips. Use after any change to the Clipper's JS, HTML o | 2026-12-09 |
 | clone-partner | skill | `.claude/skills/clone-partner/SKILL.md` | Pair or triple up on hard work - x2 couple (Alpha builds, Beta adversarially verifies) or x3 triad (+ Gamma harvests data/heavy jobs) in isolated git worktrees, | 2026-12-08 |
 | connect-apps | skill | `.claude/skills/connect-apps/SKILL.md` | Reach an outside app (Canva, YouTube, Instagram, TikTok, Gmail, Notion, Drive and others) when its own connector is missing or failed to connect. Use before say | 2026-12-08 |
 | course-ingest | skill | `.claude/skills/course-ingest/SKILL.md` | Learn from courses, decks and videos - turn .pptx (slides + speaker notes), PDFs, audio/video and permitted course videos into cited notebooks, then into skills | 2026-12-08 |
 | fable-playbook | skill | `.claude/skills/fable-playbook/SKILL.md` | How to plan a task, break it into steps and check your own work before saying it is done. Use for any multi-step build, fix or investigation, especially on the  | 2026-12-08 |
 | frontend-design | skill | `.claude/skills/frontend-design/SKILL.md` | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making ch | 2026-12-08 |
 | graphify | skill | `.claude/skills/graphify/SKILL.md` | "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question shou | 2026-12-08 |
-| hive-desk | skill | `.claude/skills/hive-desk/SKILL.md` | Work inside the Bleeding Debts 316 hive from a Claude session - read and answer the Claude desk on the admin page, check the hive and AI status, and act through | 2026-12-08 |
+| hive-desk | skill | `.claude/skills/hive-desk/SKILL.md` | Work inside the Bleeding Debts 316 hive from a Claude session - read and answer the Claude desk on the admin page, check the hive and AI status, and act through | 2026-12-09 |
 | hive-evolution | skill | `.claude/skills/hive-evolution/SKILL.md` | Cross-history recall and hive co-creation - search past Claude chats before solving, discover peer sessions and the site's bot hive, share upgrades (path + comm | 2026-12-08 |
 | hive-growth | skill | `.claude/skills/hive-growth/SKILL.md` | The Bleeding Debts 316 growth playbook learned from real results - what to post, how to open, the viral exam, posting routes (Composio, Metricool, Drive reels,  | 2026-12-08 |
 | ig-audit | skill | `.claude/skills/ig-audit/SKILL.md` | >- | 2026-12-08 |
@@ -117,10 +119,10 @@
 | replica-recon | skill | `.claude/skills/replica-recon/SKILL.md` | >- | 2026-12-08 |
 | replica-test | skill | `.claude/skills/replica-test/SKILL.md` | >- | 2026-12-08 |
 | security-audit | skill | `.claude/skills/security-audit/SKILL.md` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulner | 2026-12-08 |
-| ship-site | skill | `.claude/skills/ship-site/SKILL.md` | Check, commit and push a change to the live Bleeding Debts 316 site. Use every time site, worker, admin or tool files changed and the work is ready to go live. | 2026-12-08 |
+| ship-site | skill | `.claude/skills/ship-site/SKILL.md` | Check, commit and push a change to the live Bleeding Debts 316 site. Use every time site, worker, admin or tool files changed and the work is ready to go live. | 2026-12-09 |
 | skill-creator | skill | `.claude/skills/skill-creator/SKILL.md` | Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an e | 2026-12-08 |
 | social-swarm | skill | `.claude/skills/social-swarm/SKILL.md` | Social intelligence for the band - find outlier posts (3-10x an account's own baseline) from official sources, deconstruct hooks and pacing in the band's own re | 2026-12-08 |
-| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Index of the tools, CLIs, MCP connectors and skills installed for this workspace, with how to invoke each and where it was audited. Check it before searching fo | 2026-12-08 |
+| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Index of the tools, CLIs, MCP connectors and skills installed for this workspace, with how to invoke each and where it was audited. Check it before searching fo | 2026-12-10 |
 | video-captions | skill | `.claude/skills/video-captions/SKILL.md` | "Make the captions for a talking-head Reel: two or three words a screen and never more than three visible, built from the cut's word timings, placed where they  | 2026-12-08 |
 | video-cut | skill | `.claude/skills/video-cut/SKILL.md` | "Cut raw talking-head footage into a tight spoken edit. Finds the best complete take of every line, removes every bit of dead air down to the frame, never clips | 2026-12-08 |
 | video-sound-effects | skill | `.claude/skills/video-sound-effects/SKILL.md` | "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank for what actually fits. One riser after the ho | 2026-12-08 |
@@ -131,11 +133,15 @@
 | hook-gray-gatz-be.json | social | `.claude/library/social/bleeding-debts-316/research/hook-gray-gatz-be.json` | video": "gray-gatz-be-hook.mp4", | 2026-12-08 |
 | hook-insurrexion-mania.json | social | `.claude/library/social/bleeding-debts-316/research/hook-insurrexion-mania.json` | video": "insurrexion-mania-hook.mp4", | 2026-12-08 |
 | hook-killer-maze.json | social | `.claude/library/social/bleeding-debts-316/research/hook-killer-maze.json` | video": "killer-maze-hook.mp4", | 2026-12-08 |
+| catalog.json | stylekit | `.claude/library/stylekit/catalog.json` |  | 2026-12-10 |
+| looks.json | stylekit | `.claude/library/stylekit/looks.json` | licence": "Four Editors: own videos only; never redistribute raw files.", | 2026-12-10 |
+| admin-shots.mjs | tool | `scripts/tools/admin-shots.mjs` | inline text links are exempt as in WCAG 2.2 SC 2.5.8) at phone and desktop width, against the real worker on simulated storage | 2026-12-10 |
 | admin-wide.mjs | tool | `scripts/tools/admin-wide.mjs` | import http from 'node:http'; | 2026-12-08 |
 | ambient-shot.mjs | tool | `scripts/tools/ambient-shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
+| build-sfx-bank.mjs | tool | `scripts/tools/build-sfx-bank.mjs` | the Openverse API (https://api.openverse.org/v1/audio/, license=cc0) and downloaded from Freesound's CDN, then | 2026-12-10 |
 | clean-stills.py | tool | `scripts/tools/clean-stills.py` | Usage: pip install opencv-python-headless && python3 scripts/tools/clean-stills.py still1.jpg still2.jpg ... | 2026-12-05 |
 | clean.mjs | tool | `scripts/tools/clean.mjs` | clean state. Cross-platform (Node fs, no rm -rf): dist/, .astro/, node_modules/.cache/, reports/*.png. | 2026-12-08 |
-| clipper-e2e.mjs | tool | `scripts/tools/clipper-e2e.mjs` | the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size), | 2026-12-08 |
+| clipper-e2e.mjs | tool | `scripts/tools/clipper-e2e.mjs` | the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size), | 2026-12-09 |
 | compact-svg.cjs | tool | `scripts/tools/compact-svg.cjs` | const [, , input, output] = process.argv; | 2026-12-05 |
 | doctor.mjs | tool | `scripts/tools/doctor.mjs` | Zero AI tokens, read-only: it changes no code and writes no live data. The daily scheduled Claude session runs it | 2026-12-09 |
 | drawer-shot.mjs | tool | `scripts/tools/drawer-shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
@@ -146,11 +152,11 @@
 | games-debug.mjs | tool | `scripts/tools/games-debug.mjs` | import path from 'node:path'; | 2026-12-08 |
 | hero-frames.mjs | tool | `scripts/tools/hero-frames.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | hero-smooth.mjs | tool | `scripts/tools/hero-smooth.mjs` | plus a short sped-up video of one full cycle for a visual check. | 2026-12-08 |
-| hive-sim.mjs | tool | `scripts/tools/hive-sim.mjs` | (simulated Cloudflare storage and AI, no outside requests) and prints what each would report on the live site. | 2026-12-08 |
+| hive-sim.mjs | tool | `scripts/tools/hive-sim.mjs` | (simulated Cloudflare storage and AI, no outside requests) and prints what each would report on the live site. | 2026-12-09 |
 | hook-analyze.py | tool | `scripts/tools/hook-analyze.py` | 🔬 Hook deconstructor (social-swarm skill): what happens in a reel's first seconds and where it cuts. | 2026-12-08 |
 | ingest.py | tool | `scripts/tools/ingest.py` | 📚 Ingest (course-ingest skill): turn a deck, PDF, audio/video file or a permitted video URL into a Markdown notebook | 2026-12-08 |
 | listen.py | tool | `scripts/tools/listen.py` | 👂 Listener: open-source models "listen" to sounds and reels so a human isn't the only check. | 2026-12-08 |
-| live-audit.mjs | tool | `scripts/tools/live-audit.mjs` | reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling. | 2026-12-08 |
+| live-audit.mjs | tool | `scripts/tools/live-audit.mjs` | reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling. | 2026-12-09 |
 | lyric-align.py | tool | `scripts/tools/lyric-align.py` | 🎯 Lyric aligner: the band's REAL lyrics + the song → word-by-word timings that follow the singing. | 2026-12-08 |
 | lyric-reel.mjs | tool | `scripts/tools/lyric-reel.mjs` | 🎤 Lyric reel: any free-to-use or own video + a band song + lyric lines → a 9:16 reel with big word-by-word lyric | 2026-12-08 |
 | maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-12-09 |
@@ -170,6 +176,8 @@
 | screens.mjs | tool | `scripts/tools/screens.mjs` | Usage: node scripts/tools/screens.mjs <baseUrl> <outDir> <width> <theme> <path...> | 2026-12-05 |
 | section-heights.mjs | tool | `scripts/tools/section-heights.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | shot.mjs | tool | `scripts/tools/shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
+| studio-exam.mjs | tool | `scripts/tools/studio-exam.mjs` | Courier holds it at the shift. Usage: node scripts/tools/studio-exam.mjs [from-date]   (default: now) | 2026-12-09 |
+| stylekit.mjs | tool | `scripts/tools/stylekit.mjs` | BD316 Style Kit: applies DIP's Four Editors looks (LUT + overlay + transition + SFX) to any media with ffmpeg. | 2026-12-10 |
 | subset-arabic.mjs | tool | `scripts/tools/subset-arabic.mjs` | Makes small Arabic font files (≈14 KB instead of ≈49 KB each) with only the letters Arabic text needs, | 2026-12-05 |
 | tenten-audit.mjs | tool | `scripts/tools/tenten-audit.mjs` | built site (dist/, served by scripts/checks/serve.mjs) at 1440×900 and 390×844 and measures, per page view: | 2026-12-08 |
 | trace-logo.cjs | tool | `scripts/tools/trace-logo.cjs` | Usage: npm i --no-save potrace && node scripts/tools/trace-logo.cjs input.png output.svg | 2026-12-05 |
