@@ -39,6 +39,7 @@ const RULES = [
   ['hive', /holy ghost/i, 'holy ghost security cyber safety passwords phishing'],
   ['hive', /site health/i, 'health uptime errors status speed checks'],
   ['hive', /^to do/i, 'to do todo tasks list'],
+  ['settings', /connections hub/i, 'connections hub tiktok youtube instagram facebook threads bluesky x connect accounts status posting metricool'],
   ['settings', /connections and keys|^keys$/i, 'keys token api key composio connect password login accounts instagram facebook settings'],
 ];
 const BY_ID = { keys: /connections and keys/i, clipper: /clipper/i, gallery: /hive gallery/i, templates: /music templates/i, reel: /hook reel/i, lab: /photo .*video lab/i, studio: /cross 316 studio/i, newpost: /^new post/i };

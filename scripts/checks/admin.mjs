@@ -26,7 +26,7 @@ for (const [js, html] of [['public/admin/admin.js', 'public/admin/index.html'], 
 
 // ---------- 1b) admin cores (templates, Lyric Studio): unit + property tests (fast-check) + coverage floor ----------
 {
-  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs', 'tests/media-store.test.mjs', 'tests/viral.test.mjs', 'tests/menu.test.mjs'];
+  const files = ['tests/templates.test.mjs', 'tests/lyric.test.mjs', 'tests/templates.prop.mjs', 'tests/media-store.test.mjs', 'tests/viral.test.mjs', 'tests/menu.test.mjs', 'tests/connections.test.mjs'];
   const t = spawnSync(process.execPath, ['--test', '--experimental-test-coverage', '--test-coverage-include=public/admin/*-core.mjs',
     '--test-coverage-lines=90', '--test-coverage-branches=80', '--test-coverage-functions=90', ...files], { cwd: root, encoding: 'utf8' });
   const out = t.stdout + t.stderr;
@@ -128,6 +128,13 @@ try {
     if (got.items !== shots) r.error(`Music templates → Hook Reel: ${got.items} clips arrived for ${shots} template shots (${got.msg})`, 'Check toReel in templates.js and HookReel.load in reel.js.');
     if (!got.lyr) r.error('Music templates → Hook Reel: the lyric lines did not arrive', 'Check toReel lyrics in templates.js.');
     if (!(got.len >= 8 && got.len <= 10) || got.fmt !== '9:16') r.error(`Music templates → Hook Reel: window ${got.len} s / format ${got.fmt} (expected ~9 s, 9:16 for hook-first)`, 'Check toReel in templates.js.');
+  }
+  // 🔌 Connections hub: one honest row per platform (7), loaded after login
+  {
+    await page.waitForFunction(() => document.querySelectorAll('#conn-list .conn-row').length === 7 && /of 7 platforms/.test(document.getElementById('conn-msg').textContent), null, { timeout: 10000 })
+      .catch(async () => r.error(`Connections hub: ${await page.locator('#conn-list .conn-row').count()} rows, "${await page.textContent('#conn-msg')}"`, 'Check public/admin/connections.js.'));
+    const tk = await page.evaluate(() => document.querySelector('#conn-list [data-platform="tiktok"]')?.textContent || '');
+    if (!/Not connected/.test(tk)) r.error(`Connections hub: TikTok row says "${tk.slice(0, 80)}" (it must not claim posting before the hive connector exists)`, 'Check rowState() in connections.js.');
   }
   // E0 gallery bridge: no media input may open Android's raw file explorer; the tray caches, numbers and hands over picks;
   // the AI-Hive share target stores shared files and reopens the page with them picked.

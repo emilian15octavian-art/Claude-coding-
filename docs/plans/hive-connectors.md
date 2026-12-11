@@ -39,3 +39,8 @@ design in the open; we use it as a **reference only** (no AGPL code copied into 
 - Instagram, Facebook, Bluesky: posting today.
 - TikTok: inbox flow (DIP taps publish) as soon as HC-0..HC-2 land; fully automatic public posts only after TikTok's audit.
 - YouTube: private uploads until Google's audit, so until then YouTube stays manual or needs Metricool (paid) as a stop-gap.
+
+## HC-1 ↔ HC-3 contract (the admin card is built to this, 11 Dec)
+- `GET /api/fans/admin/studio` adds `oauth: true` once the connector routes are deployed (the card never calls a route that is not there).
+- `GET /api/fans/admin/oauth/status` → `{ platforms: [{ id: 'tiktok'|'youtube'|…, connected, handle?, expires?, audit?: 'inbox'|'private'|'public', configured?: false when the app keys are missing, lastPost?: { ok, at, error? } }] }`
+- `POST /api/fans/admin/oauth/<id>/start` → `{ url }` (the card opens it); `POST /api/fans/admin/oauth/<id>/disconnect` → `{ ok }`.

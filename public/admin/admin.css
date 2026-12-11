@@ -200,3 +200,14 @@ html.tray-open, html.tray-open body { overflow: hidden; }
 .adm-toggle:hover, .adm-toggle:focus-visible { background: #1a1a1a; }
 .adm-body { padding: 0 0.75rem 0.75rem; }
 .adm-card[hidden] { display: none; }
+
+/* 🔌 Connections hub (connections.js) */
+.conn-list { display: grid; gap: 0.5rem; margin-block-start: 0.5rem; }
+.conn-row { border: 1px solid #2a2a2a; border-radius: 12px; padding: 0.6rem 0.8rem; background: #141414; }
+.conn-row.ok { border-color: #1f4d2a; } .conn-row.fix { border-color: #6b4f12; }
+.conn-head { display: flex; align-items: center; gap: 0.5rem; justify-content: space-between; }
+.conn-name { font-weight: 800; }
+.conn-pill { font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.conn-row p { margin: 0.25rem 0 0; }
+.conn-err { color: #ff8a8a; }
+.conn-row button { margin: 0.4rem 0.4rem 0 0; }

@@ -40,6 +40,14 @@
       </details>
     </div>
 
+    <h2 id="connections">🔌 Connections hub</h2>
+    <div class="post conn-box" id="conn-box">
+      <p class="small muted">Where every post can really go, checked live: posting, needs a fix, or not connected. TikTok and YouTube move to the hive's own connectors (no Composio, no Metricool limit) once the AI-Hive apps exist.</p>
+      <button id="conn-refresh" type="button" class="ghost">↻ Check again</button>
+      <p id="conn-msg" class="small" role="status"></p>
+      <div id="conn-list" class="conn-list"></div>
+    </div>
+
     <h2>To do</h2>
     <div id="todo" class="post">
       <label class="row"><input id="todo-kofi" type="checkbox"> <span><b>Ko-fi setup</b>: connect PayPal or Stripe, currency EUR, 1 coffee = €5, add your thank-you message.
@@ -552,6 +560,7 @@
 <script src="/admin/lab.js"></script>
 <script type="module" src="/admin/templates.js"></script>
 <script type="module" src="/admin/tray.js"></script>
+<script type="module" src="/admin/connections.js"></script>
 <script type="module" src="/admin/menu.js"></script>
 </body>
 </html>

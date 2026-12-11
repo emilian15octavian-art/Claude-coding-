@@ -48,8 +48,13 @@ for (const [label, vp] of [['phone-375', { width: 375, height: 812 }], ['phone-3
   for (const id of ['tp-box', 'rl-box', 'lab-box']) {
     const loc = page.locator(`#${id}`); if (!(await loc.count())) continue;
     sections[id] = await page.evaluate(`(${SMALL.toString()})(document.getElementById('${id}'))`);
+    // isolate the editor: every other card (and the page header) is hidden while the shot is taken, so the box always sits
+    // at the same spot and sections added elsewhere can never change its pixels (Chrome's text raster depends on position)
+    await page.addStyleTag({ content: `.adm-card:not(:has(#${id})), .admin-bar, #alerts, main > h1, main > p.muted { display: none !important; }`, }).then((h) => h.evaluate((n) => { n.dataset.isolate = '1'; }));
+    await loc.scrollIntoViewIfNeeded();
     // hide the sticky jump bar and phone dock so the reference shows only the editor, at any scroll position
     await loc.screenshot({ path: `${out}/${label}-${id}.png`, animations: 'disabled', caret: 'hide', style: '.jump, .dock { visibility: hidden !important; }' });
+    await page.evaluate(() => document.querySelectorAll('style[data-isolate]').forEach((n) => n.remove()));
   }
   report.push({ label, foldedHeightPx: folded, overflow, smallTargets: small, totalTargets: total, pageHeightPx: height, smallInEditors: sections });
   await page.close();
