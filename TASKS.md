@@ -119,7 +119,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [ ] **HC-1** worker/oauth.js: start/callback/state+PKCE, encrypted tokens in KV, refresh, revoke — owner: session_017gMmfEepqpnnd4c8LNxGF5 (worker/)
   - [ ] **HC-2** Courier: TikTok inbox upload (+ direct after audit), YouTube resumable upload to DIP8ONE, honest read-back, Metricool off while "account limit" — owner: session_017gMmfEepqpnnd4c8LNxGF5
   - [ ] **HC-3** Admin 🔌 Connections hub card (status, connect/reconnect/disconnect, audit state, last result) — owner: session_017gMmfEYS8ZwasbREmFsZfm
-  - [ ] **HC-4** TikTok + YouTube audit packs (texts, demo script) — owner: session_017gMmfEYS8ZwasbREmFsZfm; DIP submits
+  - [x] **HC-4** TikTok + YouTube audit packs (docs/plans/hc-audit-packs.md: app setup steps, review texts, demo script) — owner: session_017gMmfEYS8ZwasbREmFsZfm; DIP submits
   - [ ] **HC-5** e2e mocked OAuth → publish → read-back, then one real post per platform with DIP watching
 - [x] **T20** Runtime check runs on Miniflare 5 (v4 converter + explicit module list; 15 features in workerd) — see commit
 - [!] **T11** Lab on real phones — blocked: needs a physical phone.
