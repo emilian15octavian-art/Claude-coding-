@@ -29,7 +29,7 @@ function loadInstrument(name) {
           if (!r.ok) return;
           const buf = await ctx.decodeAudioData(await r.arrayBuffer());
           bank.buffers.set(n, buf);
-        } catch (e) { /* missing note: neighbours cover it */ }
+        } catch (e) { ignoreErr(e, 'missing note: neighbours cover it'); }
       }));
       bank.notes = [...bank.buffers.keys()].sort((a, b) => a - b);
     }
@@ -69,8 +69,8 @@ function sampleVoice(name, midi, t, vel, opts) {
       const gp = out.gain;
       if (gp.cancelAndHoldAtTime) gp.cancelAndHoldAtTime(at); else { gp.cancelScheduledValues(at); gp.setValueAtTime(gp.value, at); }
       gp.setTargetAtTime(0.0001, at, rel / 4);
-      try { src.stop(at + rel + 0.1); } catch (e) {}
-      src.onended = () => { const i = activeVoices.indexOf(v); if (i >= 0) activeVoices.splice(i, 1); try { out.disconnect(); } catch (e) {} };
+      try { src.stop(at + rel + 0.1); } catch (e) { ignoreErr(e); }
+      src.onended = () => { const i = activeVoices.indexOf(v); if (i >= 0) activeVoices.splice(i, 1); try { out.disconnect(); } catch (e) { ignoreErr(e); } };
     }
   };
   activeVoices.push(v);

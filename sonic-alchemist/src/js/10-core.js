@@ -2,6 +2,9 @@
    THE SONIC ALCHEMIST — core: utilities, state, audio engine
    ===================================================================== */
 const $ = (id) => document.getElementById(id);
+// Expected, harmless failures (stopping an already-stopped audio node, storage blocked in private mode...).
+// Logged at debug level so they stay visible in DevTools without alarming the user.
+function ignoreErr(e, why) { if (typeof console !== 'undefined' && console.debug) console.debug('[sonic-alchemist] ignored' + (why ? ' (' + why + ')' : '') + ':', e && e.message ? e.message : e); }
 const el = (tag, attrs, html) => {
   const e = document.createElement(tag);
   if (attrs) for (const k in attrs) {
@@ -158,7 +161,7 @@ function save() {
     });
   }, 300);
 }
-function saveNow() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} idbSet('state', JSON.stringify(S)).catch(() => {}); }
+function saveNow() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { ignoreErr(e); } idbSet('state', JSON.stringify(S)).catch(() => {}); }
 
 /* ---------------- Shared Web Audio engine ---------------- */
 let ctx = null, master = null, comp = null, noiseBuf = null;
@@ -217,7 +220,7 @@ const Drums = {
   },
   ghost(t, v) { Drums.snare(t, 0.22 * v); },
   hatC(t, v) {
-    if (openHatGain) { try { openHatGain.gain.cancelScheduledValues(t); openHatGain.gain.setTargetAtTime(0.0001, t, 0.012); } catch (e) {} openHatGain = null; }
+    if (openHatGain) { try { openHatGain.gain.cancelScheduledValues(t); openHatGain.gain.setTargetAtTime(0.0001, t, 0.012); } catch (e) { ignoreErr(e); } openHatGain = null; }
     const n = noiseSrc(t), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7500;
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 10500; bp.Q.value = 0.8;
     const g = envGain(t, 0.32 * v, 0.001, 0.05); n.connect(hp); hp.connect(bp); bp.connect(g); n.start(t); n.stop(t + 0.1);
@@ -287,8 +290,8 @@ function startVoice(midi, t, vel, timbre) {
       const gp = out.gain;
       if (gp.cancelAndHoldAtTime) gp.cancelAndHoldAtTime(at); else { gp.cancelScheduledValues(at); gp.setValueAtTime(gp.value, at); }
       gp.setTargetAtTime(0.0001, at, rel / 4);
-      oscs.forEach((o) => { try { o.stop(at + rel + 0.2); } catch (e) {} });
-      setTimeout(() => { const i = activeVoices.indexOf(v); if (i >= 0) activeVoices.splice(i, 1); try { out.disconnect(); } catch (e) {} }, (at - ctx.currentTime + rel + 0.4) * 1000);
+      oscs.forEach((o) => { try { o.stop(at + rel + 0.2); } catch (e) { ignoreErr(e); } });
+      setTimeout(() => { const i = activeVoices.indexOf(v); if (i >= 0) activeVoices.splice(i, 1); try { out.disconnect(); } catch (e) { ignoreErr(e); } }, (at - ctx.currentTime + rel + 0.4) * 1000);
     }
   };
   activeVoices.push(v);

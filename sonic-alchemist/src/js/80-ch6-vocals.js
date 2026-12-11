@@ -120,7 +120,7 @@ async function toggleTuner() {
   if (tuner.on) {
     tuner.on = false; cancelAnimationFrame(tuner.raf);
     if (tuner.stream) tuner.stream.getTracks().forEach((t) => t.stop());
-    if (tuner.src) try { tuner.src.disconnect(); } catch (e) {}
+    if (tuner.src) try { tuner.src.disconnect(); } catch (e) { ignoreErr(e); }
     tuner.stream = tuner.src = null;
     $('tunerStart').textContent = t('tunerStart'); $('tunerStart').classList.remove('on');
     $('tunerMsg').textContent = t('tunerOff'); drawNeedle(0, false); return;

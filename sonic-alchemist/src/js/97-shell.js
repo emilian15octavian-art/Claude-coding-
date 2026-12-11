@@ -15,7 +15,7 @@ function buzz(kind) {
       return;
     }
     if (navigator.vibrate) navigator.vibrate(kind === 'success' ? [18, 40, 18] : kind === 'beat' ? 22 : 6);
-  } catch (e) { /* vibration is optional */ }
+  } catch (e) { ignoreErr(e, 'vibration is optional'); }
 }
 
 /* ---------------- practice tracking ---------------- */

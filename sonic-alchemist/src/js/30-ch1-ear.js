@@ -58,7 +58,7 @@ function renderBandMap() {
   m.appendChild(ax);
 }
 function fmtHz(f) { return f >= 1000 ? (f / 1000) + ' kHz' : f + ' Hz'; }
-function stopBand() { if (bandNoise) { const { src, g } = bandNoise; try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); src.stop(ctx.currentTime + 0.3); } catch (e) {} bandNoise = null; } }
+function stopBand() { if (bandNoise) { const { src, g } = bandNoise; try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05); src.stop(ctx.currentTime + 0.3); } catch (e) { ignoreErr(e); } bandNoise = null; } }
 function playBand(b, node) {
   document.querySelectorAll('.band').forEach((x) => x.classList.remove('sel')); node.classList.add('sel');
   $('bandInfo').innerHTML = '<b style="color:' + b.col + '">' + esc(b.name) + ' (' + fmtHz(b.lo) + '–' + fmtHz(b.hi) + ')</b><br>' + esc(b.tip);

@@ -125,7 +125,7 @@ function initCh8() {
   $('factoryReset').addEventListener('click', () => {
     if (!confirm('Factory reset: erase EVERYTHING (progress, songs, grooves, lyrics, settings) on this device? Export your session first if you want a backup.')) return;
     stopSeq(); clearTimeout(saveTimer); S = defaultState();
-    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { ignoreErr(e); }
     idbSet('state', JSON.stringify(S)).catch(() => {});
     refreshAll(); toast('Factory reset complete.');
   });

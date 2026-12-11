@@ -17,7 +17,7 @@ async function setWake(on) {
     if (!('wakeLock' in navigator)) { toast('Screen Wake Lock is not supported in this browser.'); wantWake = false; updateWake(); return; }
     try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; updateWake(); }); toast('Screen will stay awake.'); }
     catch (e) { wantWake = false; toast('Wake Lock refused: ' + (e.message || e.name)); }
-  } else if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+  } else if (wakeLock) { try { await wakeLock.release(); } catch (e) { ignoreErr(e); } wakeLock = null; }
   updateWake();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wantWake && !wakeLock) setWake(true); });
