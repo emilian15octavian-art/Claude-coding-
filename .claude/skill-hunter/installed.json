@@ -377,6 +377,24 @@
       "triggers": "Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta",
       "installed": "2026-12-09",
       "updated": "2026-12-09"
+    },
+    "high-output-management": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "High Output Management, high output management, managerial leverage, one-on-ones",
+      "installed": "2026-12-11",
+      "updated": "2026-12-11"
+    },
+    "improve-app": {
+      "repo": "wondelai/skills",
+      "sha": "436074a",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "Guided journey from a shipped app that works but feels rough to a product that fits the jo",
+      "installed": "2026-12-11",
+      "updated": "2026-12-11"
     }
   },
   "seen": {
@@ -403,6 +421,10 @@
     "wondelai/skills/grow-app": "2026-12-08",
     "wondelai/skills/grow-business": "2026-12-09",
     "wondelai/skills/grow-website": "2026-12-09",
-    "wondelai/skills/harness-audit": "2026-12-09"
+    "wondelai/skills/harness-audit": "2026-12-09",
+    "wondelai/skills/high-output-management": "2026-12-11",
+    "wondelai/skills/high-perf-browser": "2026-12-11",
+    "wondelai/skills/hundred-million-offers": "2026-12-11",
+    "wondelai/skills/improve-app": "2026-12-11"
   }
 }

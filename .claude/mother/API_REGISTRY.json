@@ -1,11 +1,12 @@
 {
-  "generated": "2026-12-04T00:33:52.366Z",
+  "generated": "2026-12-11T20:26:39.069Z",
   "note": "health_status: ok | needs_key | oauth_setup | rate_limited | error | blocked_here (this environment's network refused it; probe from GitHub Actions) | listed (public-apis docs link, not probed). Limits marked 'verify' need checking in the docs.",
   "summary": {
-    "blocked_here": 9,
-    "needs_key": 3,
+    "error": 1,
+    "ok": 5,
+    "needs_key": 6,
     "oauth_setup": 1,
-    "listed": 442
+    "listed": 456
   },
   "apis": [
     {
@@ -16,9 +17,9 @@
       "use_case": "Canonical artist/release IDs for JSON-LD sameAs and metadata checks",
       "docs": "https://musicbrainz.org/doc/MusicBrainz_API",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.846Z"
+      "health_status": "error",
+      "http": 503,
+      "checked": "2026-12-11T20:26:36.594Z"
     },
     {
       "name": "iTunes Search",
@@ -28,9 +29,9 @@
       "use_case": "Apple Music links and artwork lookup once the music is distributed",
       "docs": "https://performance-partners.apple.com/search-api",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.890Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-11T20:26:36.874Z"
     },
     {
       "name": "Deezer",
@@ -40,9 +41,9 @@
       "use_case": "Catalog search and similar-artist discovery for playlist pitching research",
       "docs": "https://developers.deezer.com/api",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:49.938Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-11T20:26:37.177Z"
     },
     {
       "name": "Wikipedia REST",
@@ -52,9 +53,9 @@
       "use_case": "Genre/history facts for essays and llms.txt context",
       "docs": "https://en.wikipedia.org/api/rest_v1/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.230Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-11T20:26:37.227Z"
     },
     {
       "name": "Openverse",
@@ -64,9 +65,9 @@
       "use_case": "CC-licensed images for social posts with attribution",
       "docs": "https://api.openverse.org/v1/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.524Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-11T20:26:37.303Z"
     },
     {
       "name": "Internet Archive search",
@@ -76,9 +77,9 @@
       "use_case": "Public-domain audio/footage for creative edits",
       "docs": "https://archive.org/developers/",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:50.818Z"
+      "health_status": "ok",
+      "http": 200,
+      "checked": "2026-12-11T20:26:38.278Z"
     },
     {
       "name": "OpenRouter models",
@@ -90,9 +91,9 @@
       "signup": "https://openrouter.ai/keys",
       "key_env": "OPENROUTER_API_KEY",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.111Z"
+      "health_status": "needs_key",
+      "http": 200,
+      "checked": "2026-12-11T20:26:38.388Z"
     },
     {
       "name": "Groq",
@@ -104,9 +105,9 @@
       "signup": "https://console.groq.com/keys",
       "key_env": "GROQ_API_KEY",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.404Z"
+      "health_status": "needs_key",
+      "http": 401,
+      "checked": "2026-12-11T20:26:38.567Z"
     },
     {
       "name": "Hugging Face Inference",
@@ -120,7 +121,7 @@
       "source": "catalog",
       "health_status": "needs_key",
       "http": 200,
-      "checked": "2026-12-04T00:33:51.572Z"
+      "checked": "2026-12-11T20:26:38.620Z"
     },
     {
       "name": "Last.fm",
@@ -144,9 +145,9 @@
       "signup": "https://genius.com/api-clients",
       "key_env": "GENIUS_ACCESS_TOKEN",
       "source": "catalog",
-      "health_status": "blocked_here",
-      "http": 0,
-      "checked": "2026-12-04T00:33:51.811Z"
+      "health_status": "needs_key",
+      "http": 401,
+      "checked": "2026-12-11T20:26:38.733Z"
     },
     {
       "name": "Freesound",
@@ -315,6 +316,16 @@
       "name": "Favicondl",
       "docs": "https://favicondl.com/documentation.html",
       "description": "Get any website's favicon by URL (SVG/PNG/ICO), with JSON metadata and fallbacks",
+      "category": "Art & Design",
+      "auth_type": "none",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "favicons",
+      "docs": "https://github.com/peleda-app/favicons/blob/main/docs/API.md",
+      "description": "Any website's icon as a sandboxed 128x128 SVG with light/dark theme colors, plus 17 icon packs",
       "category": "Art & Design",
       "auth_type": "none",
       "https": true,
@@ -615,6 +626,16 @@
       "name": "Audexum",
       "docs": "https://audexum.com/docs",
       "description": "Speech-to-text in 25 languages and text-to-speech with 43 voices in 32 languages",
+      "category": "Machine Learning",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "Autelica Capture QA",
+      "docs": "https://app.autelica.com/check/docs/api",
+      "description": "Scores multi-camera robot-learning video per second as usable or unusable, with a free tier",
       "category": "Machine Learning",
       "auth_type": "free_api_key",
       "https": true,
@@ -1152,6 +1173,16 @@
       "health_status": "listed"
     },
     {
+      "name": "TeamoRouter",
+      "docs": "https://teamorouter.com/docs",
+      "description": "One API key for Claude, GPT, Gemini, DeepSeek and more via OpenAI and Anthropic-compatible APIs",
+      "category": "Machine Learning",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
       "name": "TensorFeed",
       "docs": "https://tensorfeed.ai/developers",
       "description": "Real-time AI news, model pricing, service status, and agent activity feeds",
@@ -1185,6 +1216,16 @@
       "name": "TokenRoute",
       "docs": "https://tokenroute.app/docs/quickstart",
       "description": "One OpenAI-compatible endpoint for hundreds of LLMs, with a free tier and per-token pricing",
+      "category": "Machine Learning",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "TrustedRouter",
+      "docs": "https://trustedrouter.com/docs",
+      "description": "OpenAI-compatible gateway to hundreds of LLMs from many vendors, with a free model and free tier",
       "category": "Machine Learning",
       "auth_type": "free_api_key",
       "https": true,
@@ -2252,6 +2293,16 @@
       "health_status": "listed"
     },
     {
+      "name": "Palimpsest",
+      "docs": "https://www.palimpsest.info",
+      "description": "Revision-safe China economic observations and censorship measurement datasets with keyless MCP",
+      "category": "Open Data",
+      "auth_type": "none",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
       "name": "Pan Africa Data",
       "docs": "https://panafricadata.com",
       "description": "Macroeconomic and subnational income distribution data for all 54 African countries",
@@ -2285,6 +2336,16 @@
       "name": "PeakMetrics",
       "docs": "https://rapidapi.com/peakmetrics-peakmetrics-default/api/peakmetrics-news",
       "description": "News articles and public datasets",
+      "category": "Open Data",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "PetrolCast",
+      "docs": "https://petrolcast.com/developers",
+      "description": "Official fuel prices by country, with history, forecasts and their accuracy record",
       "category": "Open Data",
       "auth_type": "free_api_key",
       "https": true,
@@ -2415,6 +2476,16 @@
       "name": "StatOrigin",
       "docs": "https://statorigin.org/docs/api",
       "description": "Industry statistics, each traced to its primary source with a verbatim quote, CC BY 4.0",
+      "category": "Open Data",
+      "auth_type": "none",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "STK",
+      "docs": "https://stk-evidence.com/docs#rules",
+      "description": "Which laws give each customer-service action to a person, per jurisdiction; signed, CC BY 4.0",
       "category": "Open Data",
       "auth_type": "none",
       "https": true,
@@ -2793,7 +2864,7 @@
     },
     {
       "name": "Image Upload",
-      "docs": "https://apilayer.com/marketplace/image_upload-api",
+      "docs": "https://apilayer.com/developers/suite",
       "description": "Image Optimization",
       "category": "Photography",
       "auth_type": "free_api_key",
@@ -2947,6 +3018,16 @@
       "description": "Customizable typing and deleting text SVG",
       "category": "Photography",
       "auth_type": "none",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "remove.ac",
+      "docs": "https://remove.ac/api-info",
+      "description": "Remove image backgrounds up to 50 MP with a remove.bg-compatible REST API",
+      "category": "Photography",
+      "auth_type": "free_api_key",
       "https": true,
       "source": "public-apis",
       "health_status": "listed"
@@ -3252,11 +3333,31 @@
       "health_status": "listed"
     },
     {
+      "name": "Groundsocial",
+      "docs": "https://groundsocial.dev/docs",
+      "description": "Public posts, comments, profiles and search from 77 social and web platforms as JSON",
+      "category": "Social",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
       "name": "HackerNews",
       "docs": "https://github.com/HackerNews/API",
       "description": "Social news for CS and entrepreneurship",
       "category": "Social",
       "auth_type": "none",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "Handles",
+      "docs": "https://handlesapi.com/docs",
+      "description": "Public social data from X, Instagram, TikTok, YouTube, Telegram, Bluesky, Twitch, Kick and LinkedIn",
+      "category": "Social",
+      "auth_type": "free_api_key",
       "https": true,
       "source": "public-apis",
       "health_status": "listed"
@@ -3495,6 +3596,16 @@
       "name": "ShortsIntel",
       "docs": "https://www.shortsintel.com/docs",
       "description": "TikTok, Instagram Reels, YouTube Shorts and Meta ad data, plus AI video analysis",
+      "category": "Social",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "ShortSync",
+      "docs": "https://www.shortsync.app/docs/api",
+      "description": "Publish and schedule videos, images and posts to TikTok, YouTube, Instagram, Snapchat and more",
       "category": "Social",
       "auth_type": "free_api_key",
       "https": true,
@@ -3882,6 +3993,16 @@
       "health_status": "listed"
     },
     {
+      "name": "Sapling",
+      "docs": "https://sapling.ai/docs/",
+      "description": "Grammar and spell checking, AI-generated text detection, paraphrasing and other writing APIs",
+      "category": "Text Analysis",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
       "name": "Semantria",
       "docs": "https://semantria.readme.io/docs",
       "description": "Text Analytics with sentiment analysis, categorization & named entity extraction",
@@ -3897,6 +4018,16 @@
       "description": "Multilingual sentiment analysis of texts from different sources",
       "category": "Text Analysis",
       "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "SlopCheck",
+      "docs": "https://slopcheck.io/developers",
+      "description": "Score an X (Twitter) post for slop: engagement bait and filler. 50 calls a day, no key",
+      "category": "Text Analysis",
+      "auth_type": "none",
       "https": true,
       "source": "public-apis",
       "health_status": "listed"
@@ -4515,6 +4646,16 @@
       "name": "uNoGS",
       "docs": "https://rapidapi.com/unogs/api/unogsng",
       "description": "Unofficial Netflix Online Global Search, Search all netflix regions in one place",
+      "category": "Video",
+      "auth_type": "free_api_key",
+      "https": true,
+      "source": "public-apis",
+      "health_status": "listed"
+    },
+    {
+      "name": "Vertov",
+      "docs": "https://vertov.app/docs/api",
+      "description": "List and upload workspace videos, get share links, and subscribe to video events",
       "category": "Video",
       "auth_type": "free_api_key",
       "https": true,
