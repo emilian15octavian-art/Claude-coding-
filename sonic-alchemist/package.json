@@ -1,13 +1,17 @@
 {
   "name": "sonic-alchemist",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "The Sonic Alchemist: Master Teacher's 0-to-Hero Composing & Performance Companion (Capacitor Android app)",
   "private": true,
   "scripts": {
-    "test": "node scripts/smoke-test.cjs",
+    "build": "node scripts/build.mjs",
+    "build:dev": "node scripts/build.mjs --dev",
+    "test": "node scripts/build.mjs && node scripts/smoke-test.cjs",
+    "perf": "node scripts/perf-test.cjs",
     "sync": "cap sync android",
     "icons": "capacitor-assets generate --android --iconBackgroundColor '#0b090e' --iconBackgroundColorDark '#0b090e' --splashBackgroundColor '#0b090e' --splashBackgroundColorDark '#0b090e'",
-    "build:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+    "build:apk": "node scripts/build.mjs && cap sync android && cd android && ./gradlew assembleDebug",
+    "build:release": "node scripts/build.mjs && cap sync android && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^7.0.0",
@@ -15,6 +19,7 @@
     "@capacitor/app": "^7.1.0",
     "@capacitor/core": "^7.4.0",
     "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/haptics": "^7.0.5",
     "@capacitor/share": "^7.0.0"
   },
   "devDependencies": {
