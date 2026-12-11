@@ -131,9 +131,9 @@ try {
   }
   // 🔌 Connections hub: one honest row per platform (7), loaded after login
   {
-    await page.waitForFunction(() => document.querySelectorAll('#conn-list .conn-row').length === 7 && /of 7 platforms/.test(document.getElementById('conn-msg').textContent), null, { timeout: 10000 })
-      .catch(async () => r.error(`Connections hub: ${await page.locator('#conn-list .conn-row').count()} rows, "${await page.textContent('#conn-msg')}"`, 'Check public/admin/connections.js.'));
-    const tk = await page.evaluate(() => document.querySelector('#conn-list [data-platform="tiktok"]')?.textContent || '');
+    await page.waitForFunction(() => document.querySelectorAll('#hub-list .conn-row').length === 7 && /of 7 platforms/.test(document.getElementById('hub-msg').textContent), null, { timeout: 10000 })
+      .catch(async () => r.error(`Connections hub: ${await page.locator('#hub-list .conn-row').count()} rows, "${await page.textContent('#hub-msg')}"`, 'Check public/admin/connections.js.'));
+    const tk = await page.evaluate(() => document.querySelector('#hub-list [data-platform="tiktok"]')?.textContent || '');
     if (!/Not connected/.test(tk)) r.error(`Connections hub: TikTok row says "${tk.slice(0, 80)}" (it must not claim posting before the hive connector exists)`, 'Check rowState() in connections.js.');
   }
   // E0 gallery bridge: no media input may open Android's raw file explorer; the tray caches, numbers and hands over picks;

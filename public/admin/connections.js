@@ -43,20 +43,20 @@ export function rowState(p, { oauth, health, last }) {
 }
 
 // ---------- browser ----------
-if (typeof document !== 'undefined' && document.getElementById('conn-box')) {
+if (typeof document !== 'undefined' && document.getElementById('hub-box')) {
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const auth = () => ({ Authorization: `Bearer ${window.bd316AdminKey || ''}` });
   const ago = (t) => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   async function load() {
-    $('conn-msg').textContent = 'Checking every platform…';
+    $('hub-msg').textContent = 'Checking every platform…';
     let oauth = null, health = null, list = [];
     let hasOauth = false;
     try { const d = await (await fetch('/api/fans/admin/studio', { headers: auth() })).json(); health = d.health?.report || null; list = d.list || []; hasOauth = d.oauth === true; } catch { /* offline */ }
     // the hive connectors announce themselves with studio.oauth === true (HC-1); never call a route that is not there
     if (hasOauth) { try { const r = await fetch('/api/fans/admin/oauth/status', { headers: auth() }); if (r.ok) oauth = (await r.json()).platforms || null; } catch { /* keep the health view */ } }
     const last = lastResults(list);
-    const box = $('conn-list'); box.replaceChildren();
+    const box = $('hub-list'); box.replaceChildren();
     let ok = 0;
     for (const p of PLATFORMS) {
       const s = rowState(p, { oauth, health, last });
@@ -72,15 +72,15 @@ if (typeof document !== 'undefined' && document.getElementById('conn-box')) {
       if (oauth) {
         const o = oauth.find((x) => x.id === p.id);
         const b = el('button', 'ghost', o?.connected ? 'Reconnect' : 'Connect'); b.type = 'button'; b.disabled = !s.canConnect;
-        b.addEventListener('click', async () => { const r = await fetch(`/api/fans/admin/oauth/${p.id}/start`, { method: 'POST', headers: auth() }); const d = await r.json().catch(() => ({})); if (d.url) location.href = d.url; else $('conn-msg').textContent = d.error || 'Could not start the login.'; });
+        b.addEventListener('click', async () => { const r = await fetch(`/api/fans/admin/oauth/${p.id}/start`, { method: 'POST', headers: auth() }); const d = await r.json().catch(() => ({})); if (d.url) location.href = d.url; else $('hub-msg').textContent = d.error || 'Could not start the login.'; });
         row.append(b);
         if (o?.connected) { const x = el('button', 'ghost', 'Disconnect'); x.type = 'button'; x.addEventListener('click', async () => { if (!confirm(`Disconnect ${p.label}? Posts stop going there until you connect again.`)) return; await fetch(`/api/fans/admin/oauth/${p.id}/disconnect`, { method: 'POST', headers: auth() }); load(); }); row.append(x); }
       }
       box.append(row);
     }
-    $('conn-msg').textContent = `${ok} of ${PLATFORMS.length} platforms posting now.${oauth ? '' : ' (The hive’s own TikTok/YouTube connectors are not deployed yet.)'}`;
+    $('hub-msg').textContent = `${ok} of ${PLATFORMS.length} platforms posting now.${oauth ? '' : ' (The hive’s own TikTok/YouTube connectors are not deployed yet.)'}`;
   }
-  $('conn-refresh').addEventListener('click', load);
+  $('hub-refresh').addEventListener('click', load);
   const panel = $('panel');
   const start = () => load();
   if (panel && panel.hidden) new MutationObserver((_, ob) => { if (!panel.hidden) { ob.disconnect(); start(); } }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
