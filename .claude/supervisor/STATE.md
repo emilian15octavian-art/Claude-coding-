@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-10T11:06:47Z (auto)
-- diff: no diff
-- dirty (1): .claude/skills/cinematic-film/
+- at: 2026-12-11T01:03:54Z (auto)
+- diff:  1 file changed, 2 insertions(+), 2 deletions(-)
+- dirty (1): claude/supervisor/STATE.md
 <!-- /AUTO-SNAPSHOT -->
