@@ -4,17 +4,17 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 
 | Intent | Skills |
 | :--- | :--- |
-| viral-hooks | `caption-writer` `contagious` `content-calendar` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-reverse-engineering` `youtube-shorts` |
-| cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `improve-retention` `marketing-psychology` |
-| music-seo | `launch` `refactoring-ui` `skill-finder` `tiktok-growth` |
-| copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `trend-jacking` `viral-reverse-engineering` |
+| viral-hooks | `caption-writer` `contagious` `content-calendar` `ffmpeg-skill` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-gate` `viral-reverse-engineering` `youtube-shorts` |
+| cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `grow-website` `high-output-management` `improve-app` `improve-retention` `marketing-psychology` |
+| music-seo | `harness-audit` `hyperframes` `launch` `refactoring-ui` `skill-finder` `tiktok-growth` |
+| copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `trend-jacking` `viral-reverse-engineering` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-| cro-ux | `community-management` `conversion-optimization` `copywriting` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `grow-app` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` |
-| beat-sync | `autonomous-core` |
-| cloud-failover | `autonomous-core` `claude-code-automation` |
+| cro-ux | `community-management` `conversion-optimization` `copywriting` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `grow-app` `grow-website` `hooked-ux` `improve-app` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` |
+| beat-sync | `autonomous-core` `ffmpeg-skill` `media-use` |
+| cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
 | api-integration | `claude-api-tool-use` `mcp-server-python` `skill-authoring` `tool-registry` |
-| verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
-| brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
+| verify-ship | `claude-code-automation` `debugging-and-error-recovery` `harness-audit` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` `viral-gate` |
+| brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 
 ## Pairs (a skill names these; load them together)
 
@@ -24,17 +24,17 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`
 - `community-management` → `social-strategy`
 - `content-calendar` → `caption-writer`, `reels-script`, `social`, `social-strategy`
-- `conversion-optimization` → `create-website`, `cro-methodology`, `design-everyday-things`, `hooked-ux`
-- `create-website` → `conversion-optimization`, `cro-methodology`, `design-everyday-things`, `refactoring-ui`
+- `conversion-optimization` → `create-website`, `cro-methodology`, `design-everyday-things`, `grow-website`
+- `create-website` → `conversion-optimization`, `cro-methodology`, `design-everyday-things`, `grow-website`
 - `drive-motivation` → `hooked-ux`, `improve-retention`
-- `grow-app` → `drive-motivation`, `hooked-ux`, `improve-retention`, `jobs-to-be-done`
+- `grow-app` → `drive-motivation`, `hooked-ux`, `improve-app`, `improve-retention`
+- `grow-website` → `contagious`, `conversion-optimization`, `create-website`, `cro-methodology`
+- `high-output-management` → `drive-motivation`
 - `hook-writer` → `caption-writer`, `reels-script`, `short-form-video-script`
 - `hooked-ux` → `contagious`, `improve-retention`
+- `hyperframes` → `hyperframes-cli`, `media-use`, `reverse-any-video`, `style-sampling`
+- `hyperframes-cli` → `media-use`
+- `improve-app` → `conversion-optimization`, `design-everyday-things`, `grow-app`, `improve-retention`
 - `improve-retention` → `drive-motivation`, `hooked-ux`
-- `instagram-growth` → `caption-writer`, `content-calendar`, `hook-writer`, `reels-script`
-- `launch` → `marketing-ideas`, `marketing-psychology`
-- `marketing-psychology` → `copywriting`
-- `reels-script` → `caption-writer`, `hook-writer`, `instagram-growth`, `short-form-video-script`
-- `revenue-capture` → `autonomous-core`, `verify-work`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 49.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 66.
