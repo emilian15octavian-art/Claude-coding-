@@ -3,7 +3,7 @@
  *   bleeding-debts-316-website-qr.svg   vector, for print at any size
  *   bleeding-debts-316-qr.png           2048 px, for phones and social media
  *   bleeding-debts-316-qr-logo.png      2048 px with the band logo in the middle
- *   bleeding-debts-316-qr-brand.svg/.png  modern branded code: round dots, rounded "eyes" like the logo's boxes,
+ *   bleeding-debts-316-qr-brand.svg/.png  modern branded code: rounded-square dots, rounded "eyes" like the logo's boxes,
  *                                         the full logo in the middle (error correction H)
  *   bleeding-debts-316-qr-print.pdf     A4: page 1 poster (branded code), page 2 sticker sheet (12 × 5 cm, standard code)
  * Industry standard: black on white, 4-module quiet zone (ISO/IEC 18004), error correction Q (H with the logo),
@@ -51,7 +51,9 @@ const brandSvg = (() => {
   let dots = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     if (!qr.modules.get(r, c) || finder(r, c) || inPlate(r, c)) continue;
-    dots += `<circle cx="${c + m + 0.5}" cy="${r + m + 0.5}" r="0.46"/>`;
+    // rounded squares (0.92 of a cell): still soft like the logo's boxes, but they fill the cell, so every decoder
+    // reads them at every size (round dots failed jsQR at poster size, 16 Dec 2026; scripts/checks/qr.mjs)
+    dots += `<rect x="${c + m + 0.04}" y="${r + m + 0.04}" width="0.92" height="0.92" rx="0.3"/>`;
   }
   const eye = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" rx="1.9"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" rx="1.3" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" rx="0.9"/>`;
   const inner = logoSvgRaw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');

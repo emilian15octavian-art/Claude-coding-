@@ -21,6 +21,7 @@ const steps = [
   ['i18n', 'Translations'],
   ['spelling', 'Spelling'],
   ['photos', 'Duplicate photos'],
+  ['qr', 'QR codes (scan + print sizes)'],
   ['rules', 'Platform rules'],
   ['lint', 'Code scan'],
   ['worker', 'Live features (simulated)'],
