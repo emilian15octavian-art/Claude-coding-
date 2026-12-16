@@ -159,7 +159,7 @@ def exam(c, hist, thumbs):
     if re.search(r"\b(who|someone|friend|person)\b", cap_body, re.I): sh += 2
     S["shareability"] = min(10, sh)
     tot = sum(S.values())
-    return {"id": c["id"], "scores": S, "total": tot, "pass": tot >= 75 and not fails,
+    return {"id": c["id"], "scores": S, "total": tot, "pass": tot >= 80 and not fails,
             "fails": fails, "fixes": fixes, "metrics": {"hook_sim": round(hs, 2), "thumb_dhash_min": vis,
             "motion0": round(motion, 1), "luma": round(mean(lum)) if lum else None, "shots": cuts+1, "loop_dhash": loopd, "lufs": L, "dur": round(dur, 1)}}
 

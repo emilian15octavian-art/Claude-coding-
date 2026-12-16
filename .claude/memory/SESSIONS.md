@@ -64,3 +64,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - Drive ids: Z1 156sw15n3Ne9hDRzNf4VKAODBWANAemOV, Z2 1ow3g_xcEz3e9c2QLTc3JPudBZsf2j_vi, Z3 1engEDI2_jHaDTKj647QTzfbHFqp-3rIs.
 - Slots 17 Dec 11:30Z / 16:30Z / 20:30Z. Payloads sent to the site session (hive_items_z.json); waiting for hive ids.
 - Lesson: re-check the first frame (t=0.1) after grading; keyframe seek can show the previous shot.
+- 16 Dec 18:25Z: hive queued Z2 mxqg6gic24t (17T16:30Z) and Z3 mxqg6h210nq (17T20:30Z). It held Z1 (76) because the Promoter rejects anything under 80. Reworked Z1 with the hook "You never needed a label to be loud." (gate 90). Drive 1NhpB1_pPj7ieBmWyFx5E_Gy8-VCifTPQ, resent for 17T11:30Z. Gate pass bar raised from 75 to 80 to match the hive.

@@ -1,6 +1,6 @@
 ---
 name: viral-gate
-description: Mandatory pre-post gate for every Bleeding Debts 316 reel/short. Compares the new post to our own Instagram history (no recycled hooks, captions, CTAs or visual templates), checks feed-ranking signals (full 9:16, hook at 0s, motion in second 1, cuts every 1-2s, brightness, loudness, loop), scores relatability to a stranger and shareability, and blocks anything under 75 or with a hard fail. Use before queueing any post in the hive, and when engagement is flat.
+description: Mandatory pre-post gate for every Bleeding Debts 316 reel/short. Compares the new post to our own Instagram history (no recycled hooks, captions, CTAs or visual templates), checks feed-ranking signals (full 9:16, hook at 0s, motion in second 1, cuts every 1-2s, brightness, loudness, loop), scores relatability to a stranger and shareability, and blocks anything under 80 or with a hard fail. Use before queueing any post in the hive, and when engagement is flat.
 ---
 
 # viral-gate
@@ -26,7 +26,7 @@ Nothing goes to the hive studio unless `viralgate.py` prints `"pass": true` for 
 6. **Autopilot (Dip's standing order, 9 Dec):** when the gate passes, upload to Dip's Drive and hand to the hive studio straight away; send Dip the files and times at the same moment (he can veto before the slot). Never queue a FAIL. Hive Courier posts only at cron shifts 02:37, 08:37, 11:37, 16:37, 18:37, 20:37 UTC: set `when` to HH:30Z with HH in {08,11,16,18,20}, one reel per shift. Captions final before hand-off (site is live: last line `Our site is live: bleedingdebts316.com`).
 7. **After 48 h**: re-pull insights, add a line per reel to `.claude/memory/SESSIONS.md` (views, avg watch, shares, saves) so the gate's priors improve.
 
-## Scoring (100; pass ≥75 and zero fails)
+## Scoring (100; pass ≥80 and zero fails)
 | Part | Max | Hard fails |
 |---|---|---|
 | Novelty vs history (hook similarity, recycled 4-word phrases, thumbnail look-alike) | 25 | hook similarity >0.55 |
