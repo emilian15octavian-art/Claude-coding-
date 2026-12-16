@@ -84,7 +84,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **AS-1** (5cd644e + e6e1983, live 10 Dec) Phone dock, drop zone = picker, ≥ 44 px, no overflow; 5 categories + folding cards + keyword search: phone page opens at 844 px (was 20,448) — verify: `npm run check:admin`
   - [~] **AS-2** (b644b2a, live 10 Dec: tray with IndexedDB cache, thumbnails, duration badges, numbered picks, filter pills, saved pins, Share → AI-Hive, CC0 sound bank; next: albums/tags + aspect check) Gallery manager — verify: `npm run check:admin`
   - [x] **AS-3** (15 templates, all 10/10 on the viral check (viral-core, b644b2a); engine + 11 recipes + build/storyboard/save + 🎬 handoff to the Hook Reel engine with exact beat-locked shot lengths; template → MP4 e2e 9.00 s vs 9 s; split-screen second screen + 16:9 render move to AS-5) 11 music templates → timeline-schema doc → render (node tests + e2e) — verify: `node tests/templates.test.mjs && npm run check:admin`
-  - [ ] **AS-4** Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`
+  - [~] **AS-4** (part 1: Lyric Studio panel in the Hook Reel: waveform + line markers, tap-to-time on the real player, ±50 ms nudge + ripple, .lrc/.srt import + export, off-sheet warning; next: kinetic styles preview) Lyric Studio (waveform, tap-to-time, kinetics, .lrc/.srt) — verify: `npm run check:admin`
   - [ ] **AS-5** Timeline + pro polish (ramps, beat fx, LUTs, ducking, reframe) — verify: `npm run check:admin`
   - [ ] **AS-6** Clipper/Lab merge, A-UX2, SB — verify: `npm run check:admin && npm run test:supervisor`
   - [ ] **AS-7** E2E 375/390/1440, all templates to MP4, before/after benchmarks — verify: `npm run check`

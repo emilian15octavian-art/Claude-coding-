@@ -29,6 +29,7 @@
   $('rl-look').value = 'none';
   fetch('/tools/clipper/hooks.json').then((r) => (r.ok ? r.json() : {})).then((d) => {
     hooks = Object.fromEntries(Object.entries(d || {}).filter(([k, v]) => !k.startsWith('_') && v && Array.isArray(v.lines)));
+    window.HookReelHooks = hooks; // the Lyric Studio checks lines against these official sheets
     for (const k of Object.keys(hooks)) { const o = el('option', LK.LOOKS[k]?.label?.replace(/\s*\(.*\)$/, '') || k); o.value = k; $('rl-song').append(o); }
   }).catch(() => { /* the band can still use its own sound */ });
 

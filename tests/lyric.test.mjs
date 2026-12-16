@@ -1,7 +1,7 @@
 // AS-4 Lyric Studio core tests: .lrc/.srt round trips, tap-to-time, nudges, waveform peaks, lines checked against the
 // band's sheets. Run: node tests/lyric.test.mjs (deterministic, no browser).
 import fs from 'node:fs';
-import { toLrc, fromLrc, toSrt, fromSrt, toRows, applyTaps, nudge, peaks, offSheet } from '../public/admin/lyric-core.mjs';
+import { toLrc, fromLrc, toSrt, fromSrt, toRows, applyTaps, nudge, peaks, offSheet, fromRows, detectFormat } from '../public/admin/lyric-core.mjs';
 
 let bad = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log(`BAD ${m}`); } };
@@ -34,5 +34,16 @@ ok(nudge(base, 1, 500, { ripple: true }).map((l) => l.t).join() === '1,2.5,3.5',
 const s = new Float32Array(1000); s[10] = -0.9; s[990] = 0.5;
 const p = peaks(s, 10);
 ok(p.length === 10 && Math.abs(p[0] - 0.9) < 1e-6 && Math.abs(p[9] - 0.5) < 1e-6 && p[5] === 0, 'waveform peaks per bucket');
+// fromRows / detectFormat: the Hook Reel rows round-trip and pasted formats are recognised
+{
+  const l = fromRows('# hook\n4.9 | Take a right or left for nothing\n0.8 | Cutting winds approaching\nnot a row\n2,5 | comma decimal');
+  ok(l.map((x) => x.t).join() === '0.8,2.5,4.9', 'fromRows sorts and reads comma decimals');
+  ok(l[0].text === 'Cutting winds approaching', 'fromRows keeps the text');
+  ok(toRows(l).split('\n')[0] === '0.80 | Cutting winds approaching', 'rows round-trip');
+  ok(detectFormat('[00:01.20]line') === 'lrc' && detectFormat('1\n00:00:01,000 --> 00:00:02,000\nline') === 'srt', 'detect lrc/srt');
+  ok(detectFormat('1.2 | line') === 'rows' && detectFormat('just words\nmore words') === 'plain', 'detect rows/plain');
+  ok(fromRows('').length === 0, 'empty rows');
+}
+
 console.log(`${bad ? '❌' : '✅'} lyric studio: ${n - bad}/${n} checks passed`);
 process.exit(bad ? 1 : 0);

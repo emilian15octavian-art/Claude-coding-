@@ -139,6 +139,41 @@ try {
   // E0 gallery bridge: no media input may open Android's raw file explorer; the tray caches, numbers and hands over picks;
   // the AI-Hive share target stores shared files and reopens the page with them picked.
   await gallery(page, base);
+  // 🎤 Lyric Studio (AS-4): .lrc import shifted to the window, ±50 ms nudge, off-sheet warning, tap-to-time on the real player
+  {
+    const L = async (sel) => page.locator(sel);
+    if (!(await (await L('#ls-box')).count())) r.error('Lyric Studio: the panel is missing under the Hook Reel lyrics', 'Check public/admin/lyric-studio.js.');
+    else {
+      await page.selectOption('#rl-song', 'killer-maze').catch(() => {});
+      await page.fill('#rl-lyrics', '[00:01.00]Not a line of ours\n[00:02.50]Another invented line');
+      await page.evaluate(() => { document.getElementById('rl-start').value = '0'; });
+      await page.click('#ls-import');
+      const rows = await page.inputValue('#rl-lyrics');
+      if (!/^1\.00 \| Not a line of ours\n2\.50 \| Another invented line$/.test(rows)) r.error(`Lyric Studio: .lrc import gave "${rows.slice(0, 80)}"`, 'Check the import in lyric-studio.js / fromLrc.');
+      await page.evaluate(() => { const t = document.getElementById('rl-lyrics'); t.focus(); t.setSelectionRange(0, 0); });
+      await page.click('#ls-plus');
+      if (!(await page.inputValue('#rl-lyrics')).startsWith('1.05 | ')) r.error(`Lyric Studio: +50 ms did not move line 1 (${(await page.inputValue('#rl-lyrics')).slice(0, 30)})`, 'Check nudgeBy() in lyric-studio.js.');
+      const warn = await page.textContent('#ls-warn');
+      if (!/Not on the band's sheet/.test(warn || '')) r.error('Lyric Studio: invented lines were not flagged as off-sheet', 'Check refresh() and window.HookReelHooks.');
+      // tap-to-time on a real sound: a generated 4 s tone (the gallery's bank sound is gone after the share-test reload)
+      const tone = path.join(os.tmpdir(), 'bd316-lyric-tone.wav');
+      if (spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=220:d=4', tone]).status === 0) await page.setInputFiles('#rl-audio', tone);
+      if (await page.evaluate(() => !!document.getElementById('rl-audio').files[0])) {
+        await page.fill('#rl-lyrics', 'Line one\nLine two');
+        await page.click('#ls-tap-start');
+        const started = await page.waitForFunction(() => !document.getElementById('rl-player').paused, null, { timeout: 5000 }).then(() => true).catch(() => false);
+        if (!started) r.note('Lyric Studio: this headless browser would not play the sound, so tap-to-time was not exercised.');
+        else {
+          await page.waitForTimeout(400); await page.dispatchEvent('#ls-tap', 'pointerdown');
+          await page.waitForTimeout(400); await page.dispatchEvent('#ls-tap', 'pointerdown');
+          const tapped = (await page.inputValue('#rl-lyrics')).split('\n').map((x) => +x.split('|')[0]);
+          if (!(tapped.length === 2 && tapped[0] > 0.1 && tapped[1] > tapped[0] + 0.2)) r.error(`Lyric Studio: tap-to-time gave ${tapped.join(', ')}`, 'Check tap() / stopTap() in lyric-studio.js.');
+          else r.note(`Lyric Studio: .lrc import, nudge, off-sheet warning and tap-to-time (${tapped.join(' s, ')} s) work.`);
+        }
+      }
+      await page.fill('#rl-lyrics', '');
+    }
+  }
   // open every collapsible section (each one loads its data when opened)
   const n = await page.locator('#panel details').count();
   await page.evaluate(() => document.querySelectorAll('#panel details').forEach((d) => { d.open = true; }));

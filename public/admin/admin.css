@@ -211,3 +211,12 @@ html.tray-open, html.tray-open body { overflow: hidden; }
 .conn-row p { margin: 0.25rem 0 0; }
 .conn-err { color: #ff8a8a; }
 .conn-row button { margin: 0.4rem 0.4rem 0 0; }
+
+/* 🎤 Lyric Studio (lyric-studio.js) */
+.ls-box { margin-block: 0.6rem; padding: 0.6rem; border: 1px solid #2a2a2a; border-radius: 12px; background: #121212; }
+.ls-box h4 { margin: 0 0 0.4rem; }
+.ls-wave { inline-size: 100%; block-size: 96px; border-radius: 8px; display: block; }
+.ls-row { flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.4rem; }
+.ls-ripple { align-items: center; min-block-size: 44px; }
+.ls-tap { inline-size: 100%; min-block-size: 72px; margin-block-start: 0.5rem; font-size: 1.1rem; touch-action: manipulation; }
+.ls-warn { color: #ffd166; }

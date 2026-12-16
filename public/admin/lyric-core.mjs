@@ -69,3 +69,18 @@ export const offSheet = (lines, sheet) => {
   const S = norm(sheet);
   return lines.filter((l) => !S.includes(norm(l.text)));
 };
+
+// the Hook Reel's own rows ("seconds | line", # comments ignored) back into lines
+export const fromRows = (txt) => sortLines(String(txt).split('\n').map((r) => r.trim()).filter((r) => r && !r.startsWith('#')).map((r) => {
+  const m = /^(\d+(?:[.,]\d+)?)\s*\|\s*(.+)$/.exec(r);
+  return m ? { t: +m[1].replace(',', '.'), text: m[2].trim() } : null;
+}).filter(Boolean));
+
+// what kind of lyric text was pasted: 'lrc' ([mm:ss.xx]), 'srt' (00:00:01,000 --> …), 'rows' (seconds | line) or 'plain'
+export const detectFormat = (txt) => {
+  const s = String(txt);
+  if (/^\s*\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/m.test(s)) return 'lrc';
+  if (/\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->/.test(s)) return 'srt';
+  if (/^\s*\d+(?:[.,]\d+)?\s*\|/m.test(s)) return 'rows';
+  return 'plain';
+};
