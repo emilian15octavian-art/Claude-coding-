@@ -67,7 +67,19 @@ const apk = path.join(DROID, 'app/build/outputs/apk/release/app-release.apk');
 const aab = path.join(DROID, 'app/build/outputs/bundle/release/app-release.aab');
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
 const bt = (await readdir(path.join(sdk, 'build-tools'))).sort().at(-1);
-sh(path.join(sdk, 'build-tools', bt, 'apksigner'), ['verify', '--print-certs', apk]);
+const apksigner = path.join(sdk, 'build-tools', bt, 'apksigner');
+// Re-sign with v1 + v2 + v3: Gradle drops v1 for minSdk >= 24, and some phone
+// installers/file managers then report "problem parsing the package".
+const ks = Object.fromEntries((await readFile(path.join(DROID, 'keystore.properties'), 'utf8')).split(/\r?\n/)
+  .filter((l) => l.includes('=') && !l.trim().startsWith('#')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
+const ksFile = path.resolve(DROID, ks.storeFile);
+const signed = apk.replace(/\.apk$/, '-v123.apk');
+sh(apksigner, ['sign', '--min-sdk-version', '21', '--ks', ksFile, '--ks-key-alias', ks.keyAlias,
+  '--ks-pass', 'env:BD316_KS_PASS', '--key-pass', 'env:BD316_KEY_PASS',
+  '--v1-signing-enabled', 'true', '--v2-signing-enabled', 'true', '--v3-signing-enabled', 'true', '--v4-signing-enabled', 'false',
+  '--out', signed, apk], ROOT, { BD316_KS_PASS: ks.storePassword, BD316_KEY_PASS: ks.keyPassword || ks.storePassword });
+await cp(signed, apk);
+sh(apksigner, ['verify', '--min-sdk-version', '21', '--print-certs', apk]);
 await mkdir(DIST, { recursive: true });
 const out = { apk: path.join(DIST, `bd316-studio-v${version}.apk`), aab: path.join(DIST, `bd316-studio-v${version}.aab`) };
 await cp(apk, out.apk); await cp(aab, out.aab);
