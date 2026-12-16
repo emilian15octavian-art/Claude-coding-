@@ -18,6 +18,7 @@ Confidence: **official** = stated on the provider's own docs/pricing page · **r
 
 | Node | Free allowance | Confidence | Fit for this setup | Owner action | Source |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| Free Claude Code (FCC) proxy on DIP's PC | Free tiers of NVIDIA NIM / Groq / OpenRouter (provider-set, change often) | third-party (README) | Fallback when DIP hits his Claude usage limit: local swarm, SWBF3 loop, chores. Not Anthropic models: weaker on hard code | DIP installs on the PC (read the script first) + adds free provider keys in FCC's Admin UI; see tools/free-claude-code/README.md. Never in folders with secrets: every prompt goes to the provider | https://github.com/Alishahryar1/free-claude-code |
 | GitHub Actions | Standard runners free + unlimited on public repos (this repo is public) | official | ★ Best backup runner for the nightly loop | `claude setup-token` → repo secret `CLAUDE_CODE_OAUTH_TOKEN`; agent adds workflow. Run only ONE nightly runner | https://docs.github.com/en/actions/reference/runners/github-hosted-runners · https://code.claude.com/docs/en/github-actions |
 | GitHub Codespaces | 120 core-hours/month + 15 GB-month storage (personal Free; Pro: 180 / 20). = 60 h on a 2-core machine. Personal accounts only | official | Good cloud dev box from phone/PC; not for 24/7 | None (uses GitHub account); set spending limit to $0 | https://docs.github.com/en/billing/concepts/product-billing/github-codespaces |
 
