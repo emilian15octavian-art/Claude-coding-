@@ -78,5 +78,4 @@ cd studio && npm run e2e     # full pipeline: synthetic song + clips → server 
 
 ## Android app (Capacitor)
 
-`studio/android-app/` wraps `public/` with Capacitor. Building the APK needs the Android SDK (Google's
-licence must be accepted on the build machine): see `studio/android-app/README.md`.
+Ready to install: `studio/dist/bd316-studio-debug-apk.zip` (APK + INSTALL.txt). Rebuild steps: `studio/android-app/README.md`.
