@@ -116,6 +116,23 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
   }
 }
 
+// a plain "stored" zip (photos, PNGs and PDFs do not shrink further), with CRC-32 as the format requires
+const writeZip = (out, files) => {
+  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const parts = [], central = []; let off = 0;
+  for (const [name, data] of files) {
+    const nm = Buffer.from(name), crc = crc32(data);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(nm.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(nm.length, 28); ch.writeUInt32LE(off, 42);
+    parts.push(lh, nm, data); central.push(ch, nm); off += 30 + nm.length + data.length;
+  }
+  const cd = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, Buffer.concat([...parts, cd, end]));
+};
+
 // 7. Press kit: everything a journalist needs in ONE zip (no PDFs): hi-res photo, logos, QR codes, bios and facts.
 {
   const proot = process.cwd(), out = path.join(dist, 'press', 'bleeding-debts-316-press-kit.zip');
@@ -137,20 +154,14 @@ fs.writeFileSync(path.join(dist, 'page-hashes.json'), JSON.stringify(hashes, nul
     files.push(['long-bio.txt', Buffer.from(bio.trim() + '\n')]);
     files.push(['facts.txt', Buffer.from(facts + '\n')]);
   } catch (e) { console.warn('postbuild: press kit texts skipped:', e.message); }
-  // a plain "stored" zip (photos and PNGs do not shrink further), with CRC-32 as the format requires
-  const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
-  const parts = [], central = []; let off = 0;
-  for (const [name, data] of files) {
-    const nm = Buffer.from(name), crc = crc32(data);
-    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(data.length, 18); lh.writeUInt32LE(data.length, 22); lh.writeUInt16LE(nm.length, 26);
-    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8); ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(data.length, 20); ch.writeUInt32LE(data.length, 24); ch.writeUInt16LE(nm.length, 28); ch.writeUInt32LE(off, 42);
-    parts.push(lh, nm, data); central.push(ch, nm); off += 30 + nm.length + data.length;
-  }
-  const cd = Buffer.concat(central), end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, Buffer.concat([...parts, cd, end]));
+  writeZip(out, files);
+}
+
+// 7b. PVC sticker print kit for the QR code (src/assets/press/sticker-kit, made by scripts/tools/make-sticker-kit.mjs:
+//     print PDFs with bleed + pure-K black, die-cut lines, vector + PNG masters, README for the printer)
+{
+  const kit = path.join(process.cwd(), 'src/assets/press/sticker-kit');
+  if (fs.existsSync(kit)) writeZip(path.join(dist, 'press', 'bleeding-debts-316-qr-sticker-kit.zip'), fs.readdirSync(kit).sort().map((f) => [`BD316-QR-sticker-print-kit/${f}`, fs.readFileSync(path.join(kit, f))]));
 }
 
 // 6. Version stamp: which commit is live and when it was built. The admin page shows it, the hive's Tester reads it,

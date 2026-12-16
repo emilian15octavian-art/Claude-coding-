@@ -295,6 +295,7 @@
     "qrLogo": "PNG logóval",
     "qrSvg": "SVG nyomtatáshoz (bármilyen méret)",
     "qrPdf": "Nyomtatható lap (PDF): plakát + 12 matrica",
+    "qrKit": "PVC-matrica nyomdai csomag (ZIP)",
     "qrShare": "QR-kód megosztása",
     "qrTip": "Nyomtatási tippek: legalább 2 × 2 cm; plakátokhoz kb. 1 cm kód 10 cm szkennelési távolságonként. Tartsd feketén fehéren, a fehér kerettel körülötte.",
     "qrAlt": "A Bleeding Debts 316 weboldalának QR-kódja",

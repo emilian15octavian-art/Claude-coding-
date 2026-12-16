@@ -29,6 +29,7 @@ const items = links
         </a></li>
       ))}
     </ul>
+    <a class="qr-link" href={`${path('press', lang)}#qr-code`}>▦ {t(lang, 'press.qrShare')}</a>
     <p class="muted small" translate="no">{band.hashtags.join(' ')}</p>
   </section>
 </Base>
@@ -47,4 +48,5 @@ const items = links
   .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; list-style: none; padding: 0; }
   .socials a { display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 999px; &:hover { background: var(--surface-2); } }
   .small { font-size: var(--step--1); }
+  .qr-link { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: 1rem; font-weight: 800; }
 </style>

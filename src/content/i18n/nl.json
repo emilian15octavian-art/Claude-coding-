@@ -295,6 +295,7 @@
     "qrLogo": "PNG met logo",
     "qrSvg": "SVG voor druk (elk formaat)",
     "qrPdf": "Printvel (PDF): poster + 12 stickers",
+    "qrKit": "Drukpakket voor pvc-stickers (ZIP)",
     "qrShare": "Deel de QR-code",
     "qrTip": "Printtips: minstens 2 × 2 cm; voor posters ongeveer 1 cm code per 10 cm scanafstand. Houd hem zwart op wit met de witte rand eromheen.",
     "qrAlt": "QR-code van de website van Bleeding Debts 316",

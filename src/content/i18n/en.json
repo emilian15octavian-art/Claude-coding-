@@ -295,6 +295,7 @@
     "qrLogo": "PNG with logo",
     "qrSvg": "SVG for print (any size)",
     "qrPdf": "Print sheet (PDF): poster + 12 stickers",
+    "qrKit": "Sticker print kit for PVC (ZIP)",
     "qrShare": "Share the QR code",
     "qrTip": "Printing tips: at least 2 × 2 cm; for posters about 1 cm of code per 10 cm of scanning distance. Keep it black on white with the white border around it.",
     "qrAlt": "QR code of the Bleeding Debts 316 website",

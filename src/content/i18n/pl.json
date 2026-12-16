@@ -295,6 +295,7 @@
     "qrLogo": "PNG z logo",
     "qrSvg": "SVG do druku (dowolny rozmiar)",
     "qrPdf": "Arkusz do druku (PDF): plakat + 12 naklejek",
+    "qrKit": "Pakiet do druku naklejek PVC (ZIP)",
     "qrShare": "Udostępnij kod QR",
     "qrTip": "Wskazówki druku: co najmniej 2 × 2 cm; na plakaty około 1 cm kodu na 10 cm odległości skanowania. Zachowaj czarny na białym z białą ramką wokół.",
     "qrAlt": "Kod QR strony Bleeding Debts 316",

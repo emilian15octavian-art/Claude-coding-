@@ -295,6 +295,7 @@
     "qrLogo": "PNG mit Logo",
     "qrSvg": "SVG für Druck (jede Größe)",
     "qrPdf": "Druckvorlage (PDF): Poster + 12 Sticker",
+    "qrKit": "Druckpaket für PVC-Aufkleber (ZIP)",
     "qrShare": "QR-Code teilen",
     "qrTip": "Drucktipps: mindestens 2 × 2 cm; für Poster etwa 1 cm Code pro 10 cm Scanabstand. Schwarz auf Weiß lassen, mit dem weißen Rand drumherum.",
     "qrAlt": "QR-Code der Website von Bleeding Debts 316",

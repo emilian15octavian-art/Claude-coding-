@@ -295,6 +295,7 @@
     "qrLogo": "PNG con logo",
     "qrSvg": "SVG para imprimir (cualquier tamaño)",
     "qrPdf": "Hoja para imprimir (PDF): póster + 12 pegatinas",
+    "qrKit": "Kit de impresión para pegatinas de PVC (ZIP)",
     "qrShare": "Compartir el código QR",
     "qrTip": "Consejos de impresión: mínimo 2 × 2 cm; para pósters, unos 1 cm de código por cada 10 cm de distancia de lectura. Mantenlo negro sobre blanco, con su margen blanco.",
     "qrAlt": "Código QR de la web de Bleeding Debts 316",

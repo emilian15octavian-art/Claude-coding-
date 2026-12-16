@@ -295,6 +295,7 @@
     "qrLogo": "PNG avec logo",
     "qrSvg": "SVG pour l’impression (toute taille)",
     "qrPdf": "Planche à imprimer (PDF) : affiche + 12 autocollants",
+    "qrKit": "Kit d'impression d'autocollants PVC (ZIP)",
     "qrShare": "Partager le code QR",
     "qrTip": "Conseils d’impression : au moins 2 × 2 cm ; pour une affiche, environ 1 cm de code pour 10 cm de distance de lecture. Gardez-le noir sur blanc, avec sa marge blanche.",
     "qrAlt": "Code QR du site de Bleeding Debts 316",

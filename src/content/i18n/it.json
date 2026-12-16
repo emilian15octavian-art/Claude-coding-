@@ -295,6 +295,7 @@
     "qrLogo": "PNG con logo",
     "qrSvg": "SVG per la stampa (qualsiasi misura)",
     "qrPdf": "Foglio da stampare (PDF): poster + 12 adesivi",
+    "qrKit": "Kit di stampa per adesivi in PVC (ZIP)",
     "qrShare": "Condividi il codice QR",
     "qrTip": "Consigli di stampa: almeno 2 × 2 cm; per i poster circa 1 cm di codice ogni 10 cm di distanza di lettura. Lascialo nero su bianco, con il bordo bianco intorno.",
     "qrAlt": "Codice QR del sito dei Bleeding Debts 316",
