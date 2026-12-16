@@ -45,7 +45,7 @@ jobs:
           if [ -z "$(git status --porcelain .claude docs)" ]; then echo "nothing changed today"; exit 0; fi
           git config user.name "skill-hunter[bot]"
           git config user.email "skill-hunter@users.noreply.github.com"
-          branch="skills/daily-$(date -u +%Y-%m-%d)"
+          branch="skills/daily-$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
           git switch -c "$branch"
           git add .claude/skills .claude/skill-hunter .claude/mother docs/SKILLS_PORTFOLIO.md docs/skills-portfolio.json docs/SKILLS_CANDIDATES.md
           git commit -m "chore(skills): daily vetted skills, API health and honed field notes"
