@@ -1,0 +1,51 @@
+# Changelog
+
+## v1.0.0 (16 December 2026): first official release
+
+**Downloads** (in `studio/dist/`)
+- `bd316-studio-v1.0.0-android.zip`: release-signed APK + `INSTALL.txt` + checksums
+- `bd316-studio-v1.0.0.aab`: Android App Bundle (for a Play Store listing)
+- `SHA256SUMS-v1.0.0.txt`
+- Signer: `CN=Bleeding Debts 316, O=Bleeding Debts 316, C=RO`, certificate SHA-256
+  `908d511d131160df6b292570694c579bc5c8c69f9847afcf9762ba41d5e97298`
+
+**Editor**
+- Auto-Director: short / long / full music-video modes, beat- and section-aware cutting, speed ramps,
+  zoom punches, flashes, lyric-matched B-roll, multi-format output (9:16, 16:9, 1:1, 4:5, any WxH).
+- Look: `.cube` LUT engine with your Drive packs, LUT recommendation, grain, glow, vignette;
+  live LUT preview on the phone (WebGL2).
+- Sound: -14 LUFS / -1 dBTP mastering, music ducking under dialogue, SFX auto-placed on cuts.
+- Text: kinetic lyrics (karaoke, word pop, heavy, clean), hooks, captions, descriptions, CTAs,
+  Fusion-style titles, brand end card; Bleeding Debts 316 kit (Nunito, red/gold, site logo) by default.
+- Layer editor: drag, resize, rotate, pinch and restyle every text, the lyric block, the logo and picture
+  layers at any time; AI background removal for pictures; edit mode plays a text-free preview.
+- Prompt-to-edit with local Ollama plus a deterministic rule engine.
+- Exports: MP4 per format, FCPXML / EDL / OTIO for DaVinci Resolve, SRT; template reverse-engineering;
+  hook and caption ideas; drafts to the site hive.
+
+**Release hardening (since the preview builds)**
+- Uploads no longer time out after 5 minutes (large phone videos over Wi-Fi); interrupted uploads are cleaned up.
+- Edits are saved before every render, prompt, undo, new layer and when the app goes to the background,
+  so a fast drag is never lost.
+- Correct UTF-8 for Romanian diacritics in lyrics and titles; invalid JSON returns 400.
+- Security headers: Content-Security-Policy, `Referrer-Policy: no-referrer` (media links carry the token),
+  stricter static-file path check; the public health check no longer shows the PC's folder layout.
+- Android: release signing, backup disabled (the worker token never goes to cloud backups), band splash
+  screen and icon, no service worker inside the app (no stale code after updates).
+- Faster previews: preview segments use a fast encoder preset; final segments keep extra quality.
+- Segment cache pruned after 14 days unused.
+- Lyric colour tags fixed (gold/red active words and custom text colours now always render).
+- Beat tracking refined to 0.1 BPM (120.2 on the 120 BPM reference track).
+- App and PC worker show their versions in the PC tab and warn when they differ.
+
+**Quality gates**
+- `npm test`: 18 unit tests
+- `npm run e2e`: full pipeline on synthetic media, loudness within ±1.5 LU of -14
+- `npm run ui`: Playwright on the Fold 4 cover and unfolded sizes, layer editing, render, APK-style
+  cross-origin connection, no console / CSP errors, 40 px+ touch targets; also run on the minified app bundle
+
+**Known limits**
+- Ollama, Demucs / Whisper / stable-ts / beat-this / rembg / OpenCV run on the PC and are optional.
+- The phone preview wraps very long text slightly differently from the final render (positions and sizes match).
+- The release APK was verified by inspection and signature checks plus browser tests of the same bundle;
+  no Android emulator was available in the build environment.

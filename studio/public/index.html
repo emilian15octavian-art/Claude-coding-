@@ -32,6 +32,7 @@
     <label>Token <input id="tok" autocomplete="off" placeholder="from the PC console"></label>
     <button id="connect" class="primary">Connect</button>
     <div id="caps" class="caps"></div>
+    <p id="ver" class="hint"></p>
     <h3>Asset folders on the PC</h3>
     <p class="hint">Your Drive folder <b>da vinci plugins</b> synced by Google Drive for desktop, e.g. <code>G:\My Drive\da vinci plugins</code>. One per line.</p>
     <textarea id="dirs" rows="3"></textarea>
@@ -160,6 +161,7 @@
     <ul id="tpllist" class="cards"></ul>
   </section>
 </main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

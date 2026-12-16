@@ -1,7 +1,7 @@
 // Renderer: Edit Graph -> FFmpeg. Each clip renders to a cached, normalised segment (bounded memory on
 // 60-minute inputs, instant re-renders after small edits), then one finishing pass adds the look,
 // captions/titles (libass), SFX, ducking and -14 LUFS loudness.
-import { mkdir, writeFile, stat, readFile } from 'node:fs/promises';
+import { mkdir, writeFile, stat, readFile, readdir, rm, utimes } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,7 +12,8 @@ import { loadBrand, resolveBrand } from './brand.mjs';
 
 const VENC = process.env.STUDIO_VENC || 'libx264'; // h264_nvenc | h264_qsv | h264_amf | h264_videotoolbox
 const venc = (quality) => VENC === 'libx264'
-  ? ['-c:v', 'libx264', '-preset', quality === 'preview' ? 'ultrafast' : quality === 'final' ? 'medium' : 'veryfast', '-crf', quality === 'preview' ? '28' : '18']
+  // segments are intermediates: previews favour speed, final segments keep headroom (crf 16) for the finishing encode
+  ? ['-c:v', 'libx264', '-preset', quality === 'preview' || quality === 'seg-preview' ? 'ultrafast' : quality === 'final' ? 'medium' : 'veryfast', '-crf', quality === 'preview' ? '28' : quality === 'seg-preview' ? '24' : quality === 'final' ? '18' : '16']
   : ['-c:v', VENC, '-b:v', quality === 'preview' ? '3M' : '16M'];
 
 const hash = (o) => createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 16);
@@ -59,7 +60,7 @@ function colorChain(g, c, registry) {
 }
 
 /** Build the FFmpeg args for one segment. Exported for tests. */
-export function segmentArgs(g, c, { w, h, fps, registry, out, withAudio }) {
+export function segmentArgs(g, c, { w, h, fps, registry, out, withAudio, quality = 'final' }) {
   const src = g.sources[c.source];
   const T = clipDur(c), frames = Math.max(1, Math.round(T * fps));
   const args = ['-v', 'error', '-y'];
@@ -104,7 +105,7 @@ export function segmentArgs(g, c, { w, h, fps, registry, out, withAudio }) {
   }
   args.push('-filter_complex', fc, '-map', '[v]');
   if (withAudio) args.push('-map', '[a]', '-c:a', 'pcm_s16le');
-  args.push('-frames:v', String(frames), '-r', String(fps), ...venc('segment'), '-g', String(fps), '-pix_fmt', 'yuv420p', out);
+  args.push('-frames:v', String(frames), '-r', String(fps), ...venc(quality === 'preview' ? 'seg-preview' : 'segment'), '-g', String(fps), '-pix_fmt', 'yuv420p', out);
   return args;
 }
 
@@ -122,6 +123,14 @@ function trackExpr(track, inPt, speed) {
 
 async function exists(f) { try { return (await stat(f)).size > 0; } catch { return false; } }
 
+/** Drop cached segments not used for `days` (the cache would otherwise grow forever on the PC). */
+async function pruneCache(dir, days) {
+  const cut = Date.now() - days * 864e5;
+  for (const f of await readdir(dir).catch(() => [])) {
+    const st = await stat(path.join(dir, f)).catch(() => null);
+    if (st && st.atimeMs < cut && st.mtimeMs < cut) await rm(path.join(dir, f), { force: true }).catch(() => {});
+  }
+}
 async function pool(items, n, fn) {
   let i = 0; const res = [];
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; res[k] = await fn(items[k], k); } }));
@@ -140,19 +149,21 @@ export async function renderAspect(g, aspect, { dataDir, outDir, registry, quali
   const withAudio = !!g.audio.sourceAudio;
   const segDir = path.join(dataDir, 'cache', 'seg');
   await mkdir(segDir, { recursive: true }); await mkdir(outDir, { recursive: true });
+  await pruneCache(segDir, 14);
   const clips = expandRamps(g);
   // Close tiny gaps so the concat timeline equals the graph timeline
   const ordered = [...clips].sort((a, b) => a.start - b.start);
   const total = timelineDuration({ clips: ordered });
   const jobs = ordered.map((c) => {
     const lutId = c.lut || g.grade.lut;
-    const key = hash({ v: 3, src: g.sources[c.source].path, c: { ...c, id: 0, start: 0, section: 0, role: 0 }, w, h, fps, withAudio, grade: { ...g.grade, why: 0 }, lut: lutId && registry?.luts?.find((l) => l.id === lutId)?.file, q: quality });
+    const key = hash({ v: 4, src: g.sources[c.source].path, c: { ...c, id: 0, start: 0, section: 0, role: 0 }, w, h, fps, withAudio, grade: { ...g.grade, why: 0 }, lut: lutId && registry?.luts?.find((l) => l.id === lutId)?.file, q: quality });
     return { c, file: path.join(segDir, `${key}.mkv`) };
   });
   let done = 0;
   const conc = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 3)));
   await pool(jobs, conc, async ({ c, file }) => {
-    if (!(await exists(file))) await runOk(FFMPEG, segmentArgs(g, c, { w, h, fps, registry, out: file, withAudio }), { timeoutMs: 20 * 60e3 });
+    if (!(await exists(file))) await runOk(FFMPEG, segmentArgs(g, c, { w, h, fps, registry, out: file, withAudio, quality }), { timeoutMs: 20 * 60e3 });
+    else await utimes(file, new Date(), new Date()).catch(() => {}); // keep hot segments out of the prune
     onProgress?.((++done / jobs.length) * 0.7);
   });
   const list = path.join(outDir, `${name}_${aspect.replace(':', 'x')}.txt`);

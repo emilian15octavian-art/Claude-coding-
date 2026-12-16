@@ -12,9 +12,13 @@ const isApp = location.protocol === 'capacitor:' || /^(https?:\/\/)?localhost$/.
 let BASE = localStorage.getItem('srv') || (isApp ? '' : location.origin);
 let TOKEN = localStorage.getItem('tok') || '';
 const q = (path) => `${BASE}${path}${path.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`;
+const APP_VERSION = '1.0.0'; // kept in step with studio/package.json by scripts/release.mjs
 async function api(path, { method = 'GET', body, raw } = {}) {
-  const r = await fetch(`${BASE}${path}`, { method, headers: { authorization: `Bearer ${TOKEN}`, ...(body && !raw ? { 'content-type': 'application/json' } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined });
-  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
+  if (!BASE && isApp) throw new Error('Set the PC worker address in the PC tab');
+  const r = await fetch(`${BASE}${path}`, { method, headers: { authorization: `Bearer ${TOKEN}`, ...(body && !raw ? { 'content-type': 'application/json' } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined })
+    .catch(() => { throw new Error('Cannot reach the PC worker: is it running, and is the phone on the same Wi-Fi or Tailscale?'); });
+  const t = await r.text(); let j;
+  if (r.status === 401) toast('The PC refused the token: paste the token the PC prints (PC tab).'); try { j = JSON.parse(t); } catch { j = t; }
   if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
   return j;
 }
@@ -51,6 +55,8 @@ async function loadCaps() {
     const c = await api('/api/capabilities');
     box.replaceChildren(...[['FFmpeg', c.ffmpeg], ['Ollama', c.ollama?.length ? c.ollama.join(', ') : false], ['Demucs stems', c.demucs], ['Whisper lyrics', c.whisper], ['OpenCV reframe', c.opencv], ['yt-dlp', c.ytdlp], [`Encoder ${c.venc}`, true]].map(([n, v]) => el('span', { class: v ? 'on' : 'off' }, `${v ? '✓' : '✗'} ${n}${typeof v === 'string' ? `: ${v}` : ''}`)));
     $('#dirs').value = (c.assetDirs || []).join('\n');
+    const h = await api('/api/health').catch(() => ({}));
+    $('#ver').textContent = `App v${APP_VERSION} · PC worker v${h.version || '?'}${h.version && h.version !== APP_VERSION ? ' (update one side so they match)' : ''}`;
   } catch (e) { box.textContent = `Not connected: ${e.message}`; }
 }
 $('#sync').onclick = async () => { const dirs = $('#dirs').value.split('\n').map((s) => s.trim()).filter(Boolean); await api('/api/assets/sync', { method: 'POST', body: { dirs } }); $('#caps').append(el('span', { class: 'on' }, 'Sync started')); };
@@ -119,6 +125,7 @@ async function loadProjects() {
 // ---------- editor ----------
 let lutPrev = null, registry = null, selected = null, pin = null;
 async function openProject(pid, keepView) {
+  if (current && current.id !== pid) await flushSave();
   current = await api(`/api/projects/${pid}`);
   if (!keepView) show('editor');
   if (!registry) registry = await api('/api/assets').catch(() => ({ luts: [], sfx: [] }));
@@ -143,6 +150,7 @@ layersUI = initLayers({ $, el, api, q, saveSoon: () => saveSoon(), player: $('#p
 // keep panel sliders in step while dragging on the video
 function syncPanel(l) { for (const inp of $('#layerpanel').querySelectorAll('input[type=range]')) { const k = inp.closest('label')?.textContent.trim().split(' ')[0]; const map = { Size: l.kind === 'text' || l.kind === 'lyrics' ? 'size' : 'width', Rotate: 'rotate', Opacity: 'opacity' }; if (map[k] && l.o[map[k]] !== undefined) inp.value = l.o[map[k]]; } }
 async function render(quality) {
+  await flushSave();
   const job = await api(`/api/projects/${current.id}/render`, { method: 'POST', body: { quality } });
   $('#renderinfo').textContent = `${quality} render queued…`;
   await waitJob(job, (j) => ($('#renderinfo').textContent = `Rendering ${quality}: ${Math.round(j.progress * 100)}%`)).catch((e) => ($('#renderinfo').textContent = `Render failed: ${e.message}`));
@@ -156,13 +164,14 @@ $('#promptform').onsubmit = async (e) => {
   e.preventDefault();
   const text = $('#prompt').value.trim(); if (!text) return;
   const log = $('#promptlog'); log.textContent = 'Thinking…';
+  await flushSave();
   try {
     const r = await api(`/api/projects/${current.id}/prompt`, { method: 'POST', body: { text } });
     log.textContent = `${r.engine}: ${r.log.join(' · ')}`;
     $('#prompt').value = ''; current.graph = r.graph; await openProject(current.id, true);
   } catch (err) { log.textContent = `Could not apply: ${err.message}`; }
 };
-$('#undo').onclick = async () => { try { await api(`/api/projects/${current.id}/undo`, { method: 'POST' }); await openProject(current.id, true); } catch (e) { $('#promptlog').textContent = e.message; } };
+$('#undo').onclick = async () => { try { await flushSave(); await api(`/api/projects/${current.id}/undo`, { method: 'POST' }); await openProject(current.id, true); } catch (e) { $('#promptlog').textContent = e.message; } };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 $('#mic').hidden = !SR;
 $('#mic').onclick = () => { const r = new SR(); r.lang = navigator.language || 'en-US'; r.onresult = (e) => { $('#prompt').value = e.results[0][0].transcript; }; r.start(); };
@@ -177,7 +186,10 @@ async function saveGraph() {
   } catch (e) { $('#promptlog').textContent = `Not saved: ${e.message}`; }
   drawTimeline(); drawTexts(); layersUI?.draw();
 }
-let saveT; const saveSoon = () => { edits++; clearTimeout(saveT); saveT = setTimeout(saveGraph, 400); };
+let saveT = null, saving = null;
+const saveSoon = () => { edits++; clearTimeout(saveT); saveT = setTimeout(() => { saveT = null; saving = saveGraph().finally(() => (saving = null)); }, 400); };
+/** Push pending edits before any server-side action (render, prompt, undo, new layer), so nothing is lost. */
+async function flushSave() { if (saveT) { clearTimeout(saveT); saveT = null; saving = saveGraph().finally(() => (saving = null)); } if (saving) await saving; }
 for (const [id, key] of [['#lutint', 'intensity'], ['#grain', 'grain'], ['#glow', 'glow'], ['#vig', 'vignette']]) $(id).oninput = (e) => { current.graph.grade[key] = +e.target.value; if (lutPrev && key === 'intensity') lutPrev.amount = +e.target.value; saveSoon(); };
 $('#lutsel').onchange = async (e) => { current.graph.grade.lut = e.target.value || null; saveSoon(); if ($('#livelut').checked) loadLivelut(); };
 $('#livelut').onchange = (e) => (e.target.checked ? loadLivelut() : lutPrev?.stop());
@@ -202,6 +214,7 @@ $('#stage').addEventListener('click', (e) => {
   $('#tanchor').value = ''; $('#tstart').value = v.currentTime.toFixed(1);
 });
 $('#tadd').onclick = async () => {
+  await flushSave();
   const text = $('#ttext').value.trim(); if (!text) return;
   const op = { op: 'text', kind: $('#tkind').value, text, start: +$('#tstart').value, duration: +$('#tdur').value, ...(pin ? { pos: pin } : { anchor: $('#tanchor').value || 'center' }) };
   const r = await api(`/api/projects/${current.id}/prompt`, { method: 'POST', body: { ops: [op] } });
@@ -260,6 +273,7 @@ function lpanel(l) {
       el('div', { class: 'row' }, el('button', { type: 'button', onclick: async (e) => {
         e.target.disabled = true; e.target.textContent = 'Cutting out…';
         try {
+          await flushSave();
           const o = O(), r = await api(`/api/uploads/${o.source.replace(/^img/, '')}/cutout`, { method: 'POST' });
           const res = await api(`/api/projects/${current.id}/layers`, { method: 'POST', body: { upload: r.id, pos: o.pos, width: o.width, start: o.start, duration: o.end - o.start } });
           res.graph.overlays = res.graph.overlays.filter((x) => x.id !== key); current.graph = res.graph; await saveGraph(); layersUI.select(current.graph.overlays.at(-1).id);
@@ -300,6 +314,7 @@ $('#addPic').onchange = async (e) => {
   $('#promptlog').textContent = `Uploading ${f.name}…`;
   try {
     const up = await upload(f, () => {});
+    await flushSave();
     const t = +$('#player').currentTime.toFixed(2);
     const r = await api(`/api/projects/${current.id}/layers`, { method: 'POST', body: { upload: up.id, start: t, pos: { x: 0.5, y: 0.5 }, width: 0.3 } });
     current.graph = r.graph; $('#promptlog').textContent = r.log.join(' · ');
@@ -393,12 +408,22 @@ $('#tplgo').onclick = async () => {
   const body = f ? { upload: (await upload(f, () => {})).id, name: f.name } : url ? { url } : null;
   if (!body) return;
   const job = await api('/api/templates', { method: 'POST', body });
-  await waitJob(job).catch((e) => alert(e.message));
+  await waitJob(job).catch((e) => toast(`Template failed: ${e.message}`));
   loadTemplates();
 };
 
+// ---------- toasts: every unexpected error is shown, never silent ----------
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 6000); }
+addEventListener('unhandledrejection', (e) => toast(e.reason?.message || String(e.reason)));
+addEventListener('error', (e) => e.message && toast(e.message));
+
+// phones freeze background apps: save pending edits the moment the app is hidden
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && current && flushSave());
+
 // ---------- boot ----------
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+// PWA only: inside the Android app the files ship in the APK, so no service worker (it could serve stale code after an update)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor && typeof __APP_BUILD__ === 'undefined') navigator.serviceWorker.register('sw.js').catch(() => {});
 const params = new URLSearchParams(location.hash.slice(1));
 if (location.hash.startsWith('#share') && params.get('url')) { show('templates'); $('#tplurl').value = params.get('url'); }
 if (!TOKEN || (!BASE && isApp)) show('settings'); else { listen(); loadTemplates(); }

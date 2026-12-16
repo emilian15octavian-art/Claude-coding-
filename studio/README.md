@@ -1,4 +1,4 @@
-# BD316 Studio: local AI video, photo and music-video editor
+# BD316 Studio v1.0.0: local AI video, photo and music-video editor
 
 Runs on Dip's PC (the "worker"), opens on the phone (PWA or Android app) over Wi-Fi or Tailscale.
 No subscriptions: FFmpeg + Node 22, optional Python plugins, optional Ollama. Nothing leaves the PC
@@ -72,10 +72,12 @@ Licences and vetting notes: [docs/STUDIO_REPOS.md](../docs/STUDIO_REPOS.md).
 ## Tests
 
 ```bash
-cd studio && npm test        # unit tests (no media needed)
+cd studio && npm test        # 18 unit tests (no media needed)
 cd studio && npm run e2e     # full pipeline: synthetic song + clips → server → renders → loudness check
+cd studio && npm run ui      # phone UI in Chromium (Playwright): Fold 4 sizes, layers, render, APK path
 ```
 
-## Android app (Capacitor)
+## Android app
 
-Ready to install: `studio/dist/bd316-studio-debug-apk.zip` (APK + INSTALL.txt). Rebuild steps: `studio/android-app/README.md`.
+Install: `studio/dist/bd316-studio-v1.0.0-android.zip` (signed APK + INSTALL.txt). Release builds:
+`node studio/scripts/release.mjs` (see `studio/android-app/README.md`). What changed: [CHANGELOG.md](CHANGELOG.md).

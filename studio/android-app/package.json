@@ -1,19 +1,19 @@
 {
   "name": "bd316-studio-android",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Capacitor wrapper: BD316 Studio phone UI as an Android app (talks to the PC worker over LAN/Tailscale)",
   "scripts": {
-    "web": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.cpSync('../public','www',{recursive:true});fs.mkdirSync('www/brand',{recursive:true});for(const f of ['Nunito-Black.ttf','Nunito-ExtraBold.ttf','Nunito-Bold.ttf','logo-white.png'])fs.copyFileSync('../brand/'+f,'www/brand/'+f)\"",
-    "add": "npm run web && npx cap add android",
-    "apk": "npm run web && npx cap sync android && cd android && ./gradlew assembleDebug",
-    "zip": "node -e \"require('fs').mkdirSync('../dist',{recursive:true})\" && cd android/app/build/outputs/apk/debug && zip -j ../../../../../../../dist/bd316-studio-debug-apk.zip app-debug.apk"
+    "web": "node ../scripts/release.mjs --web",
+    "apk": "node ../scripts/release.mjs --web && npx cap sync android && cd android && ./gradlew assembleDebug",
+    "release": "node ../scripts/release.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",
     "@capacitor/core": "8.7.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "8.7.1",
+    "esbuild": "^0.25.12"
   }
 }

@@ -3,7 +3,7 @@
 // Usage: node server.mjs [--port 8316] [--host 0.0.0.0] [--data DIR] [--assets "DIR1;DIR2"]
 import http from 'node:http';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { stat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { stat, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import os from 'node:os';
@@ -33,6 +33,7 @@ const PORT = +arg('port', process.env.STUDIO_PORT || 8316);
 const HOST = arg('host', process.env.STUDIO_HOST || '0.0.0.0');
 const MAX_UPLOAD = +(process.env.STUDIO_MAX_UPLOAD_GB || 20) * 2 ** 30;
 const P = (...a) => path.join(DATA, ...a);
+const VERSION = JSON.parse(await readFile(path.join(here, 'package.json'), 'utf8')).version;
 
 await mkdir(P('uploads'), { recursive: true }); await mkdir(P('projects'), { recursive: true });
 const cfgFile = P('studio.config.json');
@@ -155,7 +156,12 @@ queue.on('stems', async (input, progress) => {
 // ---------- HTTP ----------
 function httpErr(code, msg) { const e = new Error(msg); e.code = code; return e; }
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
-async function body(req, limit = 2e6) { let s = ''; for await (const c of req) { s += c; if (s.length > limit) throw httpErr(413, 'body too large'); } return s ? JSON.parse(s) : {}; }
+async function body(req, limit = 2e6) {
+  const parts = []; let n = 0;
+  for await (const c of req) { n += c.length; if (n > limit) throw httpErr(413, 'body too large'); parts.push(c); }
+  if (!n) return {};
+  try { return JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { throw httpErr(400, 'invalid JSON'); } // Buffers: keeps multi-byte UTF-8 (ă, ș, ț) intact
+}
 function authed(req, url) {
   const h = req.headers.authorization?.replace(/^Bearer\s+/i, '') || url.searchParams.get('t') || '';
   const a = Buffer.from(h), b = Buffer.from(cfg.token);
@@ -183,7 +189,7 @@ async function sendFile(req, res, file, { download } = {}) {
 const routes = [];
 const route = (method, re, fn) => routes.push({ method, re, fn });
 
-route('GET', /^\/api\/health$/, async () => ({ ok: true, version: '0.1.0', data: DATA }));
+route('GET', /^\/api\/health$/, async () => ({ ok: true, name: 'bd316-studio', version: VERSION }));
 route('GET', /^\/api\/capabilities$/, async () => ({ ...(await capabilities()), assetDirs: cfg.assetDirs, hive: !!(cfg.hive.url && cfg.hive.token) }));
 route('POST', /^\/api\/upload$/, async (req, res, url) => {
   const name = (url.searchParams.get('name') || 'file').replace(/[^\w.\- ()]/g, '_').slice(-120);
@@ -192,13 +198,13 @@ route('POST', /^\/api\/upload$/, async (req, res, url) => {
   const uid = id(5), file = P('uploads', `${uid}-${name}`);
   let n = 0;
   req.on('data', (c) => { n += c.length; if (n > MAX_UPLOAD) req.destroy(httpErr(413, 'file too large')); });
-  await pipeline(req, createWriteStream(file));
+  try { await pipeline(req, createWriteStream(file)); } catch (e) { await rm(file, { force: true }); throw e.code ? e : httpErr(400, 'upload interrupted'); }
   return { id: uid, name, bytes: n };
 });
 route('GET', /^\/api\/uploads\/([a-z0-9]+)$/, async (req, res, url, [uid]) => sendFile(req, res, (await uploadPath(uid)).path));
 
 route('GET', /^\/api\/assets$/, async () => registry ? { ...registry, luts: registry.luts.map(({ file, ...l }) => l), sfx: registry.sfx.map(({ file, ...s }) => s), titles: registry.titles.map(({ file, ...t }) => t) } : { luts: [], sfx: [], titles: [], fonts: [], empty: true });
-route('POST', /^\/api\/assets\/sync$/, async (req) => { const b = await body(req); if (b.dirs) { cfg.assetDirs = b.dirs.map((d) => path.resolve(d)); await writeJson(cfgFile, cfg); } return queue.add('sync', { dirs: cfg.assetDirs }); });
+route('POST', /^\/api\/assets\/sync$/, async (req) => { const b = await body(req); if (b.dirs && !(Array.isArray(b.dirs) && b.dirs.every((d) => typeof d === 'string' && d.length < 500))) throw httpErr(400, 'dirs must be a list of folder paths'); if (b.dirs) { cfg.assetDirs = b.dirs.map((d) => path.resolve(d)); await writeJson(cfgFile, cfg); } return queue.add('sync', { dirs: cfg.assetDirs }); });
 route('GET', /^\/api\/luts\/([a-f0-9]+)\/thumb$/, async (req, res, url, [lid]) => {
   const l = registry?.luts.find((x) => x.id === lid); if (!l) throw httpErr(404, 'LUT not found');
   const ref = url.searchParams.get('ref');
@@ -226,7 +232,7 @@ route('POST', /^\/api\/projects$/, async (req) => {
   await saveProject(p);
   return { project: p.id, job: queue.add('direct', { project: p.id }, p.id) };
 });
-route('GET', /^\/api\/projects\/([a-z0-9]+)$/, async (req, res, url, [pid]) => (await loadProject(pid)) || Promise.reject(httpErr(404, 'project not found')));
+route('GET', /^\/api\/projects\/([a-z0-9]+)$/, async (req, res, url, [pid]) => { const p = await loadProject(pid); if (!p) throw httpErr(404, 'project not found'); const { history, ...light } = p; return { ...light, undo: history?.length || 0 }; });
 route('PUT', /^\/api\/projects\/([a-z0-9]+)\/graph$/, async (req, res, url, [pid]) => {
   const p = await loadProject(pid); if (!p) throw httpErr(404, 'project not found');
   const g = (await body(req, 2e7)).graph;
@@ -332,6 +338,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('access-control-allow-headers', 'authorization, content-type, range');
     res.setHeader('access-control-allow-methods', 'GET, POST, PUT, OPTIONS');
     res.setHeader('x-content-type-options', 'nosniff');
+    res.setHeader('referrer-policy', 'no-referrer'); // media URLs carry the token: never leak it in Referer
     if (req.method === 'OPTIONS') return res.end();
     if (url.pathname.startsWith('/api/')) {
       if (url.pathname !== '/api/health' && !authed(req, url)) return send(res, 401, { error: 'token required' });
@@ -352,16 +359,24 @@ const server = http.createServer(async (req, res) => {
     }
     const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname).replace(/^\/+/, '');
     const file = path.join(here, 'public', path.normalize(rel));
-    if (!file.startsWith(path.join(here, 'public'))) return send(res, 403, { error: 'forbidden' });
+    if (!file.startsWith(path.join(here, 'public') + path.sep)) return send(res, 403, { error: 'forbidden' });
+    if (file.endsWith('.html')) {
+      res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    }
     return sendFile(req, res, file);
   } catch (e) {
     if (!res.headersSent) send(res, e.code >= 400 && e.code < 600 ? e.code : 500, { error: e.message });
   }
 });
 
+// long phone uploads over Wi-Fi: no whole-request timeout (Node's default is 5 minutes); idle sockets still time out
+server.requestTimeout = 0;
+server.headersTimeout = 60e3;
+const stop = () => { console.log('stopping: finishing open requests'); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); };
+process.on('SIGINT', stop); process.on('SIGTERM', stop);
 server.listen(PORT, HOST, async () => {
   const ips = Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
-  console.log(`BD316 Studio worker on port ${PORT}  (data: ${DATA})`);
+  console.log(`BD316 Studio ${VERSION} on port ${PORT}  (data: ${DATA})`);
   for (const ip of ['localhost', ...ips]) console.log(`  open on phone: http://${ip}:${PORT}/#t=${cfg.token}`);
   console.log(`  asset folders: ${cfg.assetDirs.join(' ; ') || '(none yet: pass --assets "G:/My Drive/da vinci plugins")'}`);
   if (!registry || (cfg.assetDirs.length && registry.dirs?.join() !== cfg.assetDirs.join())) queue.add('sync', { dirs: cfg.assetDirs });

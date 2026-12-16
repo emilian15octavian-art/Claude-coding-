@@ -1,0 +1,2 @@
+d6d7fa2943dfb80daa7bd922b7b727734e99c2af8eb5d3ed6aaf029ba1be35c8  bd316-studio-v1.0.0.apk
+22a9e8e3c9306d65a21998f39d5744c6ae4c073cc1aae9f8e791273e62e5d7bb  bd316-studio-v1.0.0.aab

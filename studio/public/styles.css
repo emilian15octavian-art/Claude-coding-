@@ -41,7 +41,7 @@ main { padding: .6rem .8rem 2rem; max-width: 1400px; margin: 0 auto; }
 .chips { border: 0; padding: 0; margin: .5rem 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .chips legend { padding: 0; margin-bottom: .3rem; }
 .chips label { margin: 0; display: inline-flex; align-items: center; gap: .35rem; min-height: var(--tap); padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; background: #141414; }
-.chips label.custom input { width: 8rem; min-height: 32px; margin: 0; }
+.chips label.custom input { width: 8rem; min-height: 40px; margin: 0; }
 .status, .log { white-space: pre-wrap; font-size: .9rem; color: #ddd; margin: .5rem 0; }
 .log:empty { display: none; }
 .log { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .6rem; max-height: 220px; overflow: auto; }
@@ -129,4 +129,5 @@ button.danger { border-color: var(--red); color: #ff8a8c; }
   .editor { grid-template-columns: 1fr; grid-template-rows: env(viewport-segment-height 0 0, 50vh) auto; row-gap: calc(env(viewport-segment-top 0 1, 0px) - env(viewport-segment-bottom 0 0, 0px)); }
   .stage, .stage video { max-height: calc(env(viewport-segment-height 0 0, 50vh) - 110px); }
 }
+.toast { position: fixed; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; max-width: min(92vw, 520px); background: #1a1a1a; border: 1px solid var(--red); border-radius: 12px; padding: .7rem 1rem; box-shadow: 0 8px 30px #000c; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
