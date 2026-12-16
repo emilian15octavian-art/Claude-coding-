@@ -11,7 +11,7 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto', assets: '_astro' },
   compressHTML: true,
-  prefetch: false,
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' }, // QoL 16 Dec: next page loads on hover/touch; Astro skips it on Save-Data and 2G
   image: { responsiveStyles: false, domains: ['i.ytimg.com'] },
   vite: { build: { assetsInlineLimit: 0 } },
 });
