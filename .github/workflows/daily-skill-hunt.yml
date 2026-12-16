@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 concurrency:
   group: daily-skill-hunt
   cancel-in-progress: true
@@ -17,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Security gate self-test
@@ -49,6 +50,11 @@ jobs:
           git add .claude/skills .claude/skill-hunter .claude/mother docs/SKILLS_PORTFOLIO.md docs/skills-portfolio.json docs/SKILLS_CANDIDATES.md
           git commit -m "chore(skills): daily vetted skills, API health and honed field notes"
           git push -u origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "chore(skills): daily vetted skills $(date -u +%Y-%m-%d)" \
-            --body "Added by .claude/skill-hunter/hunt.mjs. Every skill passed the security rules (Markdown only, no injection/exfiltration/spam patterns, permissive license). Review docs/SKILLS_PORTFOLIO.md and docs/SKILLS_CANDIDATES.md, then merge."
+          body="Added by .claude/skill-hunter/hunt.mjs. Every skill passed the security rules (Markdown only, no injection/exfiltration/spam patterns, permissive license). Review docs/SKILLS_PORTFOLIO.md and docs/SKILLS_CANDIDATES.md, then merge."
+          if ! gh pr create --base main --head "$branch" --title "chore(skills): daily vetted skills $(date -u +%Y-%m-%d)" --body "$body"; then
+            # Fallback when the repo setting "Allow GitHub Actions to create and approve pull requests" is off.
+            url="https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
+            gh issue create --title "Review daily skills $(date -u +%Y-%m-%d)" \
+              --body "$body"$'\n\n'"Open the pull request with one click: $url"$'\n\n'"(To let this workflow open it itself: Settings → Actions → General → Allow GitHub Actions to create and approve pull requests.)"
+            echo "### PR not allowed by repo settings: opened an issue with the compare link instead" >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -22,7 +22,7 @@ const SELF = fileURLToPath(import.meta.url);
 const CAP = 5;
 const CODE = /\.(m?js|cjs|tsx?|py|sh|ps1|ya?ml|astro|vue|svelte)$/i;
 // Files that define these patterns on purpose (scanners and their tests).
-const PATTERN_FILES = [".claude/supervisor/verify-gate.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/tools/hone-skills.mjs", ".claude/skills/verify-work/scripts/check.sh"];
+const PATTERN_FILES = [".claude/shield/shield.mjs", ".claude/supervisor/verify-gate.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/tools/hone-skills.mjs", ".claude/skills/verify-work/scripts/check.sh"];
 export const SABOTAGE = [
   ["TODO/FIXME", /\b(TODO|FIXME|XXX)\b/],
   ["not implemented", /not (yet )?implemented/i],
@@ -33,7 +33,7 @@ export const SABOTAGE = [
 ];
 export const SECRETS = /(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|xox[baprs]-[0-9A-Za-z-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35})/;
 const SITE = /^(src|public|worker|functions)\/|^(astro\.config\.mjs|package\.json|package-lock\.json|tsconfig\.json|wrangler\.jsonc)$/;
-const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs", "scripts/storage/reclaim-space.mjs", "scripts/storage/space-pooler.mjs", "scripts/deterministic/knowledge.mjs", "scripts/deterministic/social-tools/hook-scorer.mjs", "scripts/deterministic/social-tools/beat-timer.mjs", "scripts/deterministic/social-tools/post-linter.mjs"];
+const SELF_TESTS = [".claude/mother/mother.mjs", ".claude/tools/hone-skills.mjs", ".claude/tools/api-scout.mjs", ".claude/tools/api-clients.mjs", ".claude/skill-hunter/hunt.mjs", ".claude/supervisor/verify-gate.mjs", "scripts/storage/reclaim-space.mjs", "scripts/storage/space-pooler.mjs", "scripts/deterministic/knowledge.mjs", "scripts/deterministic/social-tools/hook-scorer.mjs", "scripts/deterministic/social-tools/beat-timer.mjs", "scripts/deterministic/social-tools/post-linter.mjs", ".claude/shield/shield.mjs"];
 
 const git = (root, argv) => execFileSync("git", ["-C", root, ...argv], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20 });
 

@@ -1,0 +1,72 @@
+name: Autopilot health
+
+# Daily check of every workflow's latest run. Opens (or updates) one
+# "Autopilot health" issue listing failures with a root-cause hint, and
+# closes it when everything is green. Also keeps scheduled workflows alive:
+# GitHub disables cron workflows after 60 days with no repository activity.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: autopilot-health
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Re-enable any scheduled workflow GitHub switched off
+        run: |
+          gh api "repos/$R/actions/workflows?per_page=100" \
+            --jq '.workflows[] | select(.state=="disabled_inactivity") | .id' |
+          while read -r id; do
+            gh api -X PUT "repos/$R/actions/workflows/$id/enable" && echo "re-enabled workflow $id"
+          done
+      - name: Collect latest run of each workflow
+        id: scan
+        run: |
+          gh api "repos/$R/actions/runs?per_page=100&exclude_pull_requests=true" > runs.json
+          node - <<'JS' > report.md
+          const runs = require('./runs.json').workflow_runs;
+          const latest = new Map();
+          for (const r of runs) if (r.status === 'completed' && r.event !== 'pull_request' && !latest.has(r.name)) latest.set(r.name, r);
+          // Expected failures: this GitHub copy is not the live site (see CLAUDE.md).
+          const expected = new Set(['Check and deploy']);
+          const hints = [
+            [/autonomous/i, 'Needs repo secret CLAUDE_CODE_OAUTH_TOKEN (run `claude setup-token`) or ANTHROPIC_API_KEY.'],
+            [/skill.?hunt/i, 'If the PR step failed: Settings > Actions > General > allow Actions to create pull requests (the workflow now falls back to an issue).'],
+          ];
+          const bad = [...latest.values()].filter(r => !['success','skipped','neutral'].includes(r.conclusion) && !expected.has(r.name));
+          if (!bad.length) { console.log('ALL_GREEN'); process.exit(0); }
+          console.log('Latest run of these workflows did not succeed:\n');
+          console.log('| Workflow | Result | When (UTC) | Hint |\n|---|---|---|---|');
+          for (const r of bad) {
+            const h = (hints.find(([re]) => re.test(r.name)) || [, 'Open the run log.'])[1];
+            console.log(`| [${r.name}](${r.html_url}) | ${r.conclusion} | ${r.created_at.slice(0,16).replace('T',' ')} | ${h} |`);
+          }
+          console.log(`\n_Checked by autopilot-health.yml. Expected failure ignored: ${[...expected].join(', ')}._`);
+          JS
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the health issue
+        run: |
+          num=$(gh issue list --repo "$R" --state open --search 'in:title "Autopilot health"' --json number --jq '.[0].number // empty')
+          if grep -q '^ALL_GREEN$' report.md; then
+            [ -n "$num" ] && gh issue close "$num" --repo "$R" --comment "All autopilot workflows green on $(date -u +%F)."
+            echo "All green."
+          elif [ -n "$num" ]; then
+            gh issue comment "$num" --repo "$R" --body-file report.md
+          else
+            gh issue create --repo "$R" --title "Autopilot health: failing workflows" --body-file report.md
+          fi

@@ -18,3 +18,4 @@ reports/
 research/video-study/*/
 /*.mp4
 __pycache__/
+.claude/shield/quarantine/

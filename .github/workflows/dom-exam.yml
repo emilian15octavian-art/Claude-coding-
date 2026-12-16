@@ -28,7 +28,7 @@ jobs:
         id: exam
         continue-on-error: true
         run: node scripts/bots/dom-exam.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dom-exam
           path: reports/dom-exam.md

@@ -71,8 +71,10 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | ingest | script/python | `.claude/library/scripts/python/ingest.py` | Turn course material (PPTX, PDF, video/audio URL or file) into plain-text markdown for study notes. | 2026-11-26 |
 | revenue_scan | script/python | `.claude/library/scripts/python/revenue_scan.py` | Find brain artifacts not yet in the revenue ledger and score their income potential (zero LLM tokens). | 2026-11-27 |
 | update_index | script/python | `.claude/library/scripts/python/update_index.py` | Regenerate the auto section of the brain's library INDEX.md (zero LLM tokens). | 2026-11-27 |
-| fetch | mcp | `.mcp.json` | MCP server: `uvx mcp-server-fetch` | 2026-11-26 |
-| playwright | mcp | `.mcp.json` | MCP server: `npx -y @playwright/mcp@latest` | 2026-11-26 |
+| cloudflare-docs | mcp | `.mcp.json` | MCP server: `https://docs.mcp.cloudflare.com/mcp` | 2026-12-08 |
+| fetch | mcp | `.mcp.json` | MCP server: `uvx mcp-server-fetch` | 2026-12-08 |
+| filesystem-assets | mcp | `.mcp.json` | MCP server: `npx -y @modelcontextprotocol/server-filesystem@2.4.2 ./public ./src/assets` | 2026-12-08 |
+| playwright | mcp | `.mcp.json` | MCP server: `npx -y @playwright/mcp@latest` | 2026-12-08 |
 <!-- AUTO-INDEX:END -->
 
 ## Manual entries
