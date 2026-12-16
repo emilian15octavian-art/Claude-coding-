@@ -1,0 +1,14 @@
+{
+  "name": "Bleeding Debts 316",
+  "source": "site design system (.agent-core/BRAND.md): Nunito; black, white, band red #e5383b, gold #ffd166; logo public/logo.svg (never redrawn or recoloured)",
+  "fonts": { "heavy": "Nunito Black", "bold": "Nunito ExtraBold", "body": "Nunito", "dir": "." },
+  "colors": { "red": "#e5383b", "gold": "#ffd166", "black": "#000000", "white": "#ffffff" },
+  "logo": { "file": "logo-white.png", "enabled": true, "position": "top-right", "width": 0.16, "opacity": 0.92, "margin": 0.04 },
+  "siteLine": "bleedingdebts316.com",
+  "endCard": { "enabled": true, "text": "bleedingdebts316.com", "duration": 2.5 },
+  "hook": { "fill": "white", "box": "red", "position": "top" },
+  "captions": { "fill": "white", "active": "gold", "outline": "black", "style": "heavy", "position": "center" },
+  "lyrics": { "fill": "white", "active": "red", "outline": "black", "style": "karaoke", "position": "bottom" },
+  "cta": { "fill": "black", "box": "gold" },
+  "aiLabel": "Edited with AI tools"
+}

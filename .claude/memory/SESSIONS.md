@@ -11,9 +11,12 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfHqfnxzpH9LaWqeFkR | Composio skills and apps integration | Chose self-hosted Postiz; built hive-postiz.js + HIVE-POSTIZ-SETUP.md | idle |
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
+| session_017gMmfGXdoadAPRrDwgfhQQ | BD316 Studio (local AI video editor) | `studio/`: PC worker + phone PWA/Android app; auto-director, LUT/SFX/titles from Drive, draggable layers, Resolve export (branch claude/fervent-clarke-2gsayr) | active |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
 
 ## Notes per session
+### session_017gMmfGXdoadAPRrDwgfhQQ (BD316 Studio)
+- 2026-12-16: built `studio/` (zero-dependency Node 22 worker + PWA). Auto-Director (short/long/MV), JS beat tracker, .cube LUT engine + recommender, SFX on cuts, libass kinetic lyrics, brand kit (Nunito, red/gold, site logo unchanged), prompt-to-edit (Ollama qwen3:8b + rules), FCPXML/EDL/OTIO, viral template reverse-engineer, draggable/restylable layers (text, lyrics, logo, pictures). Tests: `npm test` 18/18, `npm run e2e` PASS (-13.7 LUFS). Android: `studio/android-app` (Capacitor 8.7.1, Node 22) generated; APK build waits on Dip OK for the Google Android SDK licence. Drive LUT/SFX packs: sync on the PC via Drive for desktop (`--assets`). Site hand-off: drafts only via POST /api/fans/admin/studio when hive is configured.
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
 - 2026-12-09 daily IG review (25 posts, 30 Nov-9 Dec): best = educational/confession reels with a real riff ("Healthy screaming is a technique" 176 views, "Every independent musician knows this loop" 136, "We made every one of these mistakes" 148, "Romanian groove metal riff" 149). Text-card 'why' posts from the :38 source stall at 24-48 views with 0 s watch time. 0 shares on every post. 3 untracked reels posted 9 Dec 00:02-00:04 UTC with the old bio caption and no 10 Dec site line (12-20 views); source unknown.
 - 2026-12-09: PostZen media links dead (needs re-sign-in); old container wiped reels, songs, reelgen.py, viralcheck.py. Installed video skills (hyperframes, remotion, video-use, ffmpeg-skill), list in .claude/memory/VIDEO_STACK.md. 3 IG slot tasks disabled; posting moves to the site hive.

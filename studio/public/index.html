@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e5383b">
+<meta name="color-scheme" content="dark">
+<title>BD316 Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="brand/logo-white.png" alt="Bleeding Debts 316" width="96" height="48">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-view="new" aria-selected="true">New</button>
+    <button role="tab" data-view="projects">Edits</button>
+    <button role="tab" data-view="assets">Looks &amp; SFX</button>
+    <button role="tab" data-view="templates">Templates</button>
+    <button role="tab" data-view="settings">PC</button>
+  </nav>
+  <span id="jobs" class="jobs" aria-live="polite"></span>
+</header>
+
+<main>
+  <!-- CONNECT / SETTINGS -->
+  <section id="view-settings" class="view" hidden>
+    <h2>PC worker</h2>
+    <p class="hint">Your PC runs <code>node studio/server.mjs</code>. Open the link it prints on your phone, or paste it here (LAN IP or Tailscale name).</p>
+    <label>Worker address <input id="srv" inputmode="url" placeholder="http://192.168.1.20:8316"></label>
+    <label>Token <input id="tok" autocomplete="off" placeholder="from the PC console"></label>
+    <button id="connect" class="primary">Connect</button>
+    <div id="caps" class="caps"></div>
+    <h3>Asset folders on the PC</h3>
+    <p class="hint">Your Drive folder <b>da vinci plugins</b> synced by Google Drive for desktop, e.g. <code>G:\My Drive\da vinci plugins</code>. One per line.</p>
+    <textarea id="dirs" rows="3"></textarea>
+    <button id="sync">Sync LUTs, titles &amp; SFX</button>
+  </section>
+
+  <!-- NEW EDIT -->
+  <section id="view-new" class="view">
+    <h2>Drop anything → finished edit</h2>
+    <label class="drop" id="drop">
+      <input id="files" type="file" multiple accept="video/*,image/*,audio/*,.lrc,.srt,.json,.txt">
+      <span><b>Tap to add</b> clips, photos, your song, lyrics (.lrc / .srt)</span>
+    </label>
+    <ul id="filelist" class="files"></ul>
+    <div class="grid2">
+      <label>Mode
+        <select id="mode"><option value="">Auto-detect</option><option value="short">Short (Reels / TikTok / Shorts)</option><option value="long">Long (YouTube / live set)</option><option value="mv">Full music video</option></select>
+      </label>
+      <label>Length (short) <input id="len" type="number" min="7" max="90" value="30"></label>
+    </div>
+    <fieldset class="chips" id="outputs"><legend>Formats</legend>
+      <label><input type="checkbox" value="9:16" checked> 9:16</label>
+      <label><input type="checkbox" value="16:9"> 16:9</label>
+      <label><input type="checkbox" value="1:1"> 1:1</label>
+      <label><input type="checkbox" value="4:5"> 4:5</label>
+      <label class="custom">Any size <input id="custom" placeholder="2160x3840"></label>
+    </fieldset>
+    <label>Title <input id="title" maxlength="80" placeholder="Song or video title"></label>
+    <label>Hook (top of the video) <input id="hook" maxlength="120" placeholder="No label. No budget. Heavy metal from Romania."></label>
+    <div class="grid2">
+      <label><input type="checkbox" id="stems"> Split stems (Demucs)</label>
+      <label><input type="checkbox" id="transcribe" checked> Word-timed lyrics (Whisper)</label>
+    </div>
+    <label>Copy a template <select id="tplsel"><option value="">None</option></select></label>
+    <button id="go" class="primary big">Auto-Direct</button>
+    <div id="newstatus" class="status" aria-live="polite"></div>
+  </section>
+
+  <!-- PROJECT LIST -->
+  <section id="view-projects" class="view" hidden>
+    <h2>Your edits</h2>
+    <ul id="plist" class="cards"></ul>
+  </section>
+
+  <!-- EDITOR (fold-aware: preview pane + control pane) -->
+  <section id="view-editor" class="view editor" hidden>
+    <div class="pane preview">
+      <div class="stage" id="stage">
+        <video id="player" playsinline controls preload="metadata"></video>
+        <canvas id="lutcanvas" hidden></canvas>
+      </div>
+      <div class="row ltools">
+        <button id="btnLayers" aria-pressed="false">✋ Move &amp; edit</button>
+        <button id="lplay" hidden aria-label="Play or pause">▶</button>
+        <button id="addText">+ Text</button>
+        <label class="btnlike">+ Picture<input id="addPic" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+        <label class="inline"><input type="checkbox" id="lall"> Show all</label>
+      </div>
+      <input id="lscrub" type="range" min="0" max="1" step="0.01" value="0" hidden aria-label="Scrub">
+      <div class="row">
+        <button id="btnPreview">Preview render</button>
+        <button id="btnFinal" class="primary">Final render</button>
+        <select id="outsel" aria-label="Output to show"></select>
+      </div>
+      <div id="renderinfo" class="hint"></div>
+    </div>
+    <div class="pane controls">
+      <form id="promptform" class="prompt">
+        <input id="prompt" autocomplete="off" placeholder='e.g. flash the chorus with Ultra Cyber LUT, hook "Turn it up" at the top'>
+        <button type="button" id="mic" aria-label="Speak">🎤</button>
+        <button class="primary">Do it</button>
+      </form>
+      <div id="promptlog" class="log" aria-live="polite"></div>
+      <div class="row"><button id="undo">Undo</button><span id="summary" class="hint"></span></div>
+      <canvas id="timeline" height="170" aria-label="Timeline"></canvas>
+      <div id="inspector" class="inspector" hidden></div>
+      <details id="layersbox" open>
+        <summary>Layers: text, lyrics, logo, pictures</summary>
+        <p class="hint">Tap a layer to edit it. With ✋ on: drag to move, pull the corner to resize, the top dot to rotate, pinch with two fingers. Changes save straight away; tap Preview render to bake them in.</p>
+        <ul id="texts" class="texts"></ul>
+        <div id="layerpanel" class="inspector" hidden></div>
+        <h3>Quick add</h3>
+        <div class="grid2">
+          <select id="tkind"><option value="hook">Hook</option><option value="caption">Caption</option><option value="description">Description</option><option value="cta">Call to action</option><option value="title">Title</option></select>
+          <select id="tanchor"><option>top</option><option>center</option><option>bottom</option><option>upper-third</option><option>lower-third</option><option>top-left</option><option>top-right</option><option>bottom-left</option><option>bottom-right</option></select>
+        </div>
+        <input id="ttext" placeholder="Text">
+        <div class="grid2"><label>From (s) <input id="tstart" type="number" step="0.1" value="0"></label><label>For (s) <input id="tdur" type="number" step="0.1" value="3"></label></div>
+        <p class="hint">Tip: tap the preview to place the text exactly where you tap.</p>
+        <button id="tadd">Add text</button>
+      </details>
+      <details>
+        <summary>Look</summary>
+        <label>LUT <select id="lutsel"></select></label>
+        <label>Strength <input id="lutint" type="range" min="0" max="1" step="0.05"></label>
+        <label>Grain <input id="grain" type="range" min="0" max="1" step="0.05"></label>
+        <label>Glow <input id="glow" type="range" min="0" max="1" step="0.05"></label>
+        <label>Vignette <input id="vig" type="range" min="0" max="1" step="0.05"></label>
+        <label><input type="checkbox" id="livelut"> Live LUT preview on the phone</label>
+      </details>
+      <details>
+        <summary>Export &amp; share</summary>
+        <div class="row wrap" id="exports"></div>
+        <button id="social">Write hooks + caption</button>
+        <div id="socialout" class="log"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ASSETS -->
+  <section id="view-assets" class="view" hidden>
+    <h2>Looks</h2>
+    <input id="lutfilter" placeholder="Filter: cyber, imdb, vintage, warm…">
+    <ul id="lutgrid" class="lutgrid"></ul>
+    <h2>Sound effects</h2>
+    <ul id="sfxlist" class="sfx"></ul>
+  </section>
+
+  <!-- TEMPLATES -->
+  <section id="view-templates" class="view" hidden>
+    <h2>Copy a viral edit</h2>
+    <p class="hint">Drop a reference MP4 (or paste a public link: the PC downloads it with yt-dlp). You get its cut rhythm, BPM, colour and motion as a 1-tap template.</p>
+    <input id="tplurl" inputmode="url" placeholder="https://…">
+    <label class="drop small"><input id="tplfile" type="file" accept="video/*"><span>…or pick the MP4</span></label>
+    <button id="tplgo" class="primary">Reverse-engineer</button>
+    <ul id="tpllist" class="cards"></ul>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

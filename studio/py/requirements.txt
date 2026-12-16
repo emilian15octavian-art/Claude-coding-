@@ -1,0 +1,9 @@
+# Optional PC plugins for BD316 Studio. Install only what you want; each is detected automatically.
+# All licences checked on PyPI 16 Dec 2026 (see docs/STUDIO_REPOS.md).
+opencv-python-headless<5     # Apache-2.0  auto-reframe: face + motion tracking (Haar faces need OpenCV 4.x)
+faster-whisper               # MIT         word-timed transcription
+stable-ts                    # MIT         align YOUR lyric sheet (.txt) to the vocals
+audio-separator[cpu]         # MIT         UVR / Demucs stems (use [gpu] with an NVIDIA card)
+beat-this                    # MIT         state-of-the-art beats + downbeats
+rembg[cpu]                   # MIT         AI subject cut-out for photos / thumbnails
+yt-dlp                       # Unlicense   fetch public reference videos for templates

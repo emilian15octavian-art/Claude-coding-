@@ -1,0 +1,7 @@
+{
+  "appId": "com.bleedingdebts316.studio",
+  "appName": "BD316 Studio",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true }
+}
