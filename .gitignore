@@ -20,3 +20,6 @@ video/*/out/
 graphify-out/
 .claude/worktrees/
 .claude/tools/.venv/
+
+# skill finder staging (fetched third-party SKILL.md files, never committed)
+.claude/shield/staging/
