@@ -135,7 +135,7 @@
 | hook-killer-maze.json | social | `.claude/library/social/bleeding-debts-316/research/hook-killer-maze.json` | video": "killer-maze-hook.mp4", | 2026-12-08 |
 | catalog.json | stylekit | `.claude/library/stylekit/catalog.json` |  | 2026-12-10 |
 | looks.json | stylekit | `.claude/library/stylekit/looks.json` | licence": "Four Editors: own videos only; never redistribute raw files.", | 2026-12-10 |
-| admin-shots.mjs | tool | `scripts/tools/admin-shots.mjs` | inline text links are exempt as in WCAG 2.2 SC 2.5.8) at phone and desktop width, against the real worker on simulated storage | 2026-12-10 |
+| admin-shots.mjs | tool | `scripts/tools/admin-shots.mjs` | inline text links are exempt as in WCAG 2.2 SC 2.5.8) at phone and desktop width, against the real worker on simulated storage | 2026-12-16 |
 | admin-wide.mjs | tool | `scripts/tools/admin-wide.mjs` | import http from 'node:http'; | 2026-12-08 |
 | ambient-shot.mjs | tool | `scripts/tools/ambient-shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | build-sfx-bank.mjs | tool | `scripts/tools/build-sfx-bank.mjs` | the Openverse API (https://api.openverse.org/v1/audio/, license=cc0) and downloaded from Freesound's CDN, then | 2026-12-10 |
@@ -176,6 +176,7 @@
 | screens.mjs | tool | `scripts/tools/screens.mjs` | Usage: node scripts/tools/screens.mjs <baseUrl> <outDir> <width> <theme> <path...> | 2026-12-05 |
 | section-heights.mjs | tool | `scripts/tools/section-heights.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | shot.mjs | tool | `scripts/tools/shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
+| skillfinder.mjs | tool | `scripts/tools/skillfinder.mjs` | Skill finder: the whole SkillsMP catalogue (skillsmp.com, public keyword search, no key) on demand, without | 2026-12-16 |
 | studio-exam.mjs | tool | `scripts/tools/studio-exam.mjs` | Courier holds it at the shift. Usage: node scripts/tools/studio-exam.mjs [from-date]   (default: now) | 2026-12-09 |
 | stylekit.mjs | tool | `scripts/tools/stylekit.mjs` | BD316 Style Kit: applies DIP's Four Editors looks (LUT + overlay + transition + SFX) to any media with ffmpeg. | 2026-12-10 |
 | subset-arabic.mjs | tool | `scripts/tools/subset-arabic.mjs` | Makes small Arabic font files (≈14 KB instead of ≈49 KB each) with only the letters Arabic text needs, | 2026-12-05 |
