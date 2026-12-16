@@ -37,3 +37,7 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 - release-gate 6aeafbb 23/23 + hive:sim clear; independent review FIX findings resolved in 6aeafbb (humaniser lines,
   ranges, abbreviations, Arabic comma; pager a11y). Pushed to GitLab + Codeberg main (fast-forward from 6fef0a6).
 - Rollback: revert on main (or push 6fef0a6) and Cloudflare redeploys.
+
+## 2026-12-16T19:30Z release 1eb48ed live (QR/press by session_017gMmfEYS8ZwasbREmFsZfm, DIP approved; includes trendScout fix 15f4595 + skill finder 15d3e12)
+- post-deploy: live, merge watcher 11 pages + 30/37 files, problems [], routes all 200, live audit 22 pages x 2 widths 0 problems
+- trendScout first live run 18:38Z: ok, no crash, "YouTube skipped (403)"; Bluesky gave no posts for that topic
