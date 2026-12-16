@@ -1,0 +1,119 @@
+[
+ {
+  "id": "Z1-rooftop",
+  "video": "/home/user/bd316-media/videos/killer-maze.mp4",
+  "start": 57.2,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "2 guys. No label. 1 rooftop.",
+    "size": 90,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "Heavy metal from Romania",
+    "size": 90,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Made after the day job",
+    "size": 90,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/Z1-rooftop.mp4"
+ },
+ {
+  "id": "Z2-matthew",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 95.5,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Who do you still need to forgive?",
+    "size": 90,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 8.0,
+    "text": "Forgive us our debts, as we forgive our debtors.",
+    "size": 80,
+    "y": 0.32
+   },
+   {
+    "t": 8.0,
+    "until": 10.4,
+    "text": "Matthew 6:12. Pray it like you mean it.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/Z2-matthew.mp4"
+ },
+ {
+  "id": "Z3-loop",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 118.4,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Why do you keep the habit you pray against?",
+    "size": 84,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "Break the loop.",
+    "size": 104,
+    "y": 0.34
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Name yours in the comments",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/Z3-loop.mp4"
+ }
+]
