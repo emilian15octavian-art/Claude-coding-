@@ -1012,16 +1012,25 @@ export const TREND_TOPICS = ['metal meme shorts', 'christian metal shorts', 'met
 const trendScout = async (env) => {
   const { connectedPlatforms, accounts, run } = await import('./composio.js');
   if (!env.COMPOSIO_API_KEY) return { ok: true, summary: 'No Composio key yet: nothing to scout' };
-  if (!(await accounts(env).catch(() => ({}))).youtube) return { ok: true, summary: 'YouTube is not connected in Composio: connect it once to scout trends' };
+  const hasYt = Boolean((await accounts(env).catch(() => ({}))).youtube);
   void connectedPlatforms;
   const day = Math.floor(Date.now() / 864e5);
   const topic = TREND_TOPICS[day % TREND_TOPICS.length];
-  const s = await run(env, 'YOUTUBE_SEARCH_YOU_TUBE', { q: topic, type: 'video', videoDuration: 'short', order: 'viewCount', publishedAfter: new Date(Date.now() - 7 * 864e5).toISOString().replace(/\.\d+Z$/, 'Z'), maxResults: 15 }, 'youtube');
-  const items = s?.items ?? s?.response_data?.items ?? [];
-  const ids = items.map((x) => x.id?.videoId ?? x.id).filter((x) => typeof x === 'string').slice(0, 15);
-  if (!ids.length) return { ok: true, summary: `No Shorts found for "${topic}" this week` };
-  const d = await run(env, 'YOUTUBE_GET_VIDEO_DETAILS_BATCH', { id: ids, parts: ['snippet', 'statistics'] }, 'youtube');
-  const vids = (d?.items ?? d?.response_data?.items ?? []).map((v) => ({ title: String(v.snippet?.title ?? '').slice(0, 120), views: Number(v.statistics?.viewCount ?? 0) })).filter((v) => v.title).sort((a, b) => b.views - a.views).slice(0, 8);
+  // YouTube via Composio is one source, not a gate: when it refuses (403, quota, disconnected) the scout still
+  // studies Bluesky and says why YouTube was skipped, instead of crashing into a 7-day pause (11-16 Dec).
+  let vids = [];
+  let ytNote = hasYt ? '' : 'YouTube not connected in Composio';
+  if (hasYt) {
+    try {
+      const s = await run(env, 'YOUTUBE_SEARCH_YOU_TUBE', { q: topic, type: 'video', videoDuration: 'short', order: 'viewCount', publishedAfter: new Date(Date.now() - 7 * 864e5).toISOString().replace(/\.\d+Z$/, 'Z'), maxResults: 15 }, 'youtube');
+      const items = s?.items ?? s?.response_data?.items ?? [];
+      const ids = items.map((x) => x.id?.videoId ?? x.id).filter((x) => typeof x === 'string').slice(0, 15);
+      if (ids.length) {
+        const d = await run(env, 'YOUTUBE_GET_VIDEO_DETAILS_BATCH', { id: ids, parts: ['snippet', 'statistics'] }, 'youtube');
+        vids = (d?.items ?? d?.response_data?.items ?? []).map((v) => ({ title: String(v.snippet?.title ?? '').slice(0, 120), views: Number(v.statistics?.viewCount ?? 0) })).filter((v) => v.title).sort((a, b) => b.views - a.views).slice(0, 8);
+      }
+    } catch (e) { ytNote = `YouTube skipped (${String(e?.message ?? e).slice(0, 80)})`; vids = []; }
+  }
   // second open source: Bluesky's public search (top posts of the week). If Bluesky refuses or changes, it is skipped.
   let sky = [];
   try {
@@ -1030,7 +1039,7 @@ const trendScout = async (env) => {
     if (r.ok) sky = ((await r.json())?.posts ?? []).map((p) => ({ title: String(p.record?.text ?? '').split('\n')[0].slice(0, 120), views: Number(p.likeCount ?? 0) * 20 })).filter((p) => p.title.length > 12).slice(0, 5);
   } catch { sky = []; }
   vids.push(...sky);
-  if (!vids.length) return { ok: true, summary: `No video details for "${topic}"` };
+  if (!vids.length) return { ok: true, summary: `No trend data for "${topic}" this week${ytNote ? `; ${ytNote}` : ''}` };
   let patterns = [];
   if (env.AI) {
     try {
@@ -1044,7 +1053,7 @@ const trendScout = async (env) => {
   const notes = (await env.WALL.get('trend-notes', 'json')) ?? [];
   notes.unshift(...patterns.map((p) => ({ p, topic, at: new Date().toISOString() })));
   await env.WALL.put('trend-notes', JSON.stringify(notes.slice(0, 30)));
-  return { ok: true, summary: `Studied the top ${vids.length - sky.length} Shorts${sky.length ? ` + ${sky.length} Bluesky posts` : ''} for "${topic}" (best: ${vids[0].views.toLocaleString('en')} views); ${patterns.length} new hook pattern(s)` };
+  return { ok: true, summary: `Studied the top ${vids.length - sky.length} Shorts${sky.length ? ` + ${sky.length} Bluesky posts` : ''} for "${topic}" (best: ${vids[0].views.toLocaleString('en')} views); ${patterns.length} new hook pattern(s)${ytNote ? `; ${ytNote}` : ''}` };
 };
 
 // 📓 Notion Reader (daily): the band's phone-friendly inbox for the hive. In Notion, a page titled "Hive Learning"

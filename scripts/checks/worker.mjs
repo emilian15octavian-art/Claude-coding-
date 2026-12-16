@@ -1206,6 +1206,7 @@ await t('composio autopilot', async () => {
   const e = env(); e.COMPOSIO_API_KEY = 'cmp-test';
   const realFetch = globalThis.fetch;
   const calls = [];
+  let ytFail = false; // set true to make Composio refuse the YouTube search (the 403 that paused trendScout 9-16 Dec)
   globalThis.fetch = async (u, o = {}) => {
     u = String(u);
     if (u.includes('public.api.bsky.app')) return Response.json({ posts: [{ record: { text: 'When the pit opens during the worship song\nmore text' }, likeCount: 300 }] });
@@ -1213,6 +1214,7 @@ await t('composio autopilot', async () => {
     ok(o.headers?.['x-api-key'] === 'cmp-test', 'Composio is called without the API key header');
     if (u.includes('/connected_accounts')) return Response.json({ items: ['instagram', 'facebook', 'threads', 'twitter', 'youtube', 'notion', 'metricool_mcp'].map((s, i) => ({ id: `ca_${i}`, user_id: 'band', status: 'ACTIVE', toolkit: { slug: s } })) });
     const slug = u.split('/tools/execute/')[1]; const b = JSON.parse(o.body); calls.push({ slug, ...b });
+    if (ytFail && slug === 'YOUTUBE_SEARCH_YOU_TUBE') return Response.json({ successful: false, error: 'HTTP request failed: 403 Client Error: Forbidden for url: http' });
     const data = { INSTAGRAM_GET_USER_INFO: { id: 'IG9' }, INSTAGRAM_POST_IG_USER_MEDIA: { id: 'CONT1' }, INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH: { id: 'IGPOST' }, FACEBOOK_LIST_MANAGED_PAGES: { data: [{ id: 'P0', name: 'Other page' }, { id: 'P1', name: 'Bleeding Debts 316' }] }, FACEBOOK_CREATE_PHOTO_POST: { id: 'FBPOST', post_id: 'P1_2' }, INSTAGRAM_CREATE_CAROUSEL_CONTAINER: { id: 'CAR1' }, NOTION_SEARCH_NOTION_PAGE: { results: [{ id: 'aaaa', properties: { title: { type: 'title', title: [{ plain_text: 'Shopping list' }] } } }, { id: '11111111-2222-3333-4444-555555555555', properties: { Name: { type: 'title', title: [{ plain_text: 'Hive Learning' }] } } }] }, NOTION_GET_PAGE_MARKDOWN: { markdown: b.arguments?.page_id === 'abcdefabcdefabcdefabcdefabcdefab' ? 'Sub page notes: carousels with a question on slide 1 got the most saves. Text on screen in big white letters, three words max.' : 'Reel 1: hook said nobody tells you this about recording at home. Loop ending returned to the first frame. <page url="https://app.notion.com/p/abcdefabcdefabcdefabcdefabcdefab">Carousel notes</page>' }, YOUTUBE_SEARCH_YOU_TUBE: { items: [{ id: { videoId: 'v1' }, snippet: { title: 'The hook formula nobody teaches' } }, { id: { videoId: 'v2' }, snippet: { title: 'Why your reels flop' } }] }, YOUTUBE_GET_VIDEO_DETAILS_BATCH: { items: [{ snippet: { title: 'When the drummer misses the breakdown' }, statistics: { viewCount: '900000' } }, { snippet: { title: 'POV: first gig in a basement' }, statistics: { viewCount: '50000' } }] }, INSTAGRAM_GET_IG_MEDIA_INSIGHTS: { data: [{ name: 'reach', values: [{ value: 200 }] }, { name: 'likes', values: [{ value: 20 }] }, { name: 'comments', values: [{ value: 4 }] }, { name: 'saved', values: [{ value: 2 }] }, { name: 'shares', values: [{ value: 1 }] }] }, THREADS_CREATE_AND_SHARE_POST: { id: 'THPOST' }, METRICOOL_MCP_GET_BRAND_SETTINGS: { data: [{ id: 8106502, label: 'Bleeding debts 316 ', timezone: 'Europe/Bucharest', networksData: { facebookData: '1', instagramData: 'd.i.p', tiktokData: 'princeps_rival', youtubeData: 'UCA4' } }] }, METRICOOL_MCP_CREATE_SCHEDULED_POST: { data: { id: 'MC1' } }, TWITTER_CREATION_OF_A_POST: { data: { id: 'XPOST' } } }[slug];
     return Response.json(data ? { successful: true, data } : { successful: false, error: 'unknown tool' });
   };
@@ -1353,6 +1355,12 @@ await t('composio autopilot', async () => {
     const tn = await e.WALL.get('trend-notes', 'json');
     ok(/Studied the top 2 Shorts \+ 1 Bluesky posts/.test(so.results.trendScout?.summary || '') && tn?.length === 3 && /^POV: \[first time Y\]$/.test(tn[1].p), `The Trend Scout did not keep hook patterns (${so.results.trendScout?.summary})`);
     ok(calls.some((x) => x.slug === 'YOUTUBE_SEARCH_YOU_TUBE' && x.arguments.order === 'viewCount' && x.arguments.videoDuration === 'short'), 'The Trend Scout does not search the most-viewed Shorts');
+    // regression (9-16 Dec): a YouTube refusal must not crash the scout into a 7-day pause; Bluesky still counts
+    ytFail = true;
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, trendScout: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    const sf = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(sf.results.trendScout?.ok === true && /1 Bluesky posts/.test(sf.results.trendScout.summary) && /YouTube skipped \(.*403/.test(sf.results.trendScout.summary), `The Trend Scout crashes when YouTube refuses (${sf.results.trendScout?.summary})`);
+    ytFail = false;
     let seen = ''; e.AI = { run: async (_m, o) => { seen += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
