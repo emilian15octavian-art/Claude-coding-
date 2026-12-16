@@ -55,3 +55,9 @@ Format per entry: Symptom · Root cause · Fix / workaround · Guardrail. Real i
 - **Root cause:** payoff searched for the first downbeat after 2.5 s with no upper bound
 - **Fix / workaround:** take the last downbeat within 1-3 s, else the last beat before 3 s
 - **Guardrail:** self-test 'payoff stays inside 3 s (140 bpm, offset 0.32)'
+
+## 2026-12-16 · daily-skill-hunt failed daily at PR step
+- **Symptom:** daily-skill-hunt failed every day at the PR step; manual rerun failed at push
+- **Root cause:** Repo forbids Actions from opening PRs; branch name skills/daily-DATE collided on a same-day rerun
+- **Fix / workaround:** Fallback: issue with compare link; branch name gets GITHUB_RUN_ID
+- **Guardrail:** autopilot-health.yml opens one issue when any workflow's latest run fails
