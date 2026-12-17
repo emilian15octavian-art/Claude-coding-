@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 17 Dec 18:45 UTC: sync, quiet. Live = 518bda8, no new branch commits.
 - 17 Dec 12:45 UTC: sync. Live = 518bda8. Site session: doctor reports Codeberg IP block plainly (7af7d51). Nothing new for me.
 - 17 Dec: DIP link PurpleDoubleD/locally-uncensored: vetted as PC-only free local AI studio (chat/images/video; AGPL per badge, MIT per some posts); brand rules + AI labels apply to all output. Guide tools/locally-uncensored/README.md.
 - 17 Dec 06:45 UTC: sync. Live = 518bda8 (site session released vite fix + prefetch). Codeberg mirror blocks the cloud IP (site session log). Nothing new for me; HC-0 waits on DIP.
