@@ -23,4 +23,13 @@ for (const l of langs) {
   const kb = fs.readFileSync(f, 'utf8').length / 1024;
   if (kb > 120) r.error(`${path.relative(root, f)} is ${kb.toFixed(1)} KB of HTML (phone budget 120 KB)`, 'Keep repeated markup out of src/views/Gallery.astro (one <img> per photo, no duplicated data attributes).');
 }
+// Fan data: Astro prefetches same-site links on hover (astro.config.mjs). A download link must opt out, or hovering
+// the press-kit button quietly fetches megabytes (review of the 16 Dec QoL pass).
+for (const f of htmlFiles()) {
+  const html = fs.readFileSync(f, 'utf8');
+  if (!/src="\/_astro\/page\.[\w-]+\.js"/.test(html)) continue; // hand-written pages (admin, play, fan) never load prefetch
+  for (const m of html.matchAll(/<a\s[^>]*>/g)) {
+    if (/\sdownload(?=[\s=>])/.test(m[0]) && !/data-astro-prefetch="false"/.test(m[0])) r.error(`${path.relative(root, f)}: download link without data-astro-prefetch="false": ${m[0].slice(0, 120)}`, 'Add data-astro-prefetch="false" to the <a download> in its component (src/components or src/views).');
+  }
+}
 r.finish();

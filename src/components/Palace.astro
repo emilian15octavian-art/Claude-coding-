@@ -263,11 +263,11 @@ const homeHref = `${path('home', lang)}?home`;
         <p class="sanctum-word">{t('palace.sanctumText')}</p>
         <h3>{t('palace.rewards')}</h3>
         <ul class="rewards" role="list">
-          <li><a class="btn" href="/press/bleeding-debts-316-press-kit.zip" download data-reward="press">📦 {t('palace.rPress')}</a></li>
-          <li><a class="btn" href={pressPhoto.src} download="bleeding-debts-316-wallpaper-1.jpg">🖼️ {t('palace.rPhoto', { n: 1 })}</a></li>
-          <li><a class="btn" href={nightPhoto.src} download="bleeding-debts-316-wallpaper-2.jpg">🖼️ {t('palace.rPhoto', { n: 2 })}</a></li>
-          <li><a class="btn" href={loopPhoto.src} download="bleeding-debts-316-wallpaper-3.jpg">🖼️ {t('palace.rPhoto', { n: 3 })}</a></li>
-          <li><a class="btn" href="/press/logo/bleeding-debts-316-logo-white.svg" download>✒️ {t('palace.rLogo')}</a></li>
+          <li><a data-astro-prefetch="false" class="btn" href="/press/bleeding-debts-316-press-kit.zip" download data-reward="press">📦 {t('palace.rPress')}</a></li>
+          <li><a data-astro-prefetch="false" class="btn" href={pressPhoto.src} download="bleeding-debts-316-wallpaper-1.jpg">🖼️ {t('palace.rPhoto', { n: 1 })}</a></li>
+          <li><a data-astro-prefetch="false" class="btn" href={nightPhoto.src} download="bleeding-debts-316-wallpaper-2.jpg">🖼️ {t('palace.rPhoto', { n: 2 })}</a></li>
+          <li><a data-astro-prefetch="false" class="btn" href={loopPhoto.src} download="bleeding-debts-316-wallpaper-3.jpg">🖼️ {t('palace.rPhoto', { n: 3 })}</a></li>
+          <li><a data-astro-prefetch="false" class="btn" href="/press/logo/bleeding-debts-316-logo-white.svg" download>✒️ {t('palace.rLogo')}</a></li>
           <li><a class="btn" href={path('newsletter', lang)}><span>✉️ {t('community.join')}: <span translate="no">{t('community.name')}</span></span></a></li>
           <li><a class="btn" href="/fan/">🏅 {t('palace.rFan')}</a></li>
         </ul>

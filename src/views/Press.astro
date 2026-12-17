@@ -25,7 +25,7 @@ const qrShort = `${Astro.site!.host}/qr`;
   <PageHead lang={lang} pageKey="press" lead={t(lang, 'press.intro')} />
   <div class="container press stack-l">
     <section class="kit block" aria-label={t(lang, 'press.kit')}>
-      <a class="btn btn-primary kit-btn" href="/press/bleeding-debts-316-press-kit.zip" download><Icon name="download" size={20} />{t(lang, 'press.kit')}</a>
+      <a data-astro-prefetch="false" class="btn btn-primary kit-btn" href="/press/bleeding-debts-316-press-kit.zip" download><Icon name="download" size={20} />{t(lang, 'press.kit')}</a>
       <a class="btn kit-btn" href="#qr-code">▦ {t(lang, 'press.qrTitle')}</a>
       <p class="muted small">{t(lang, 'press.kitNote')}</p>
     </section>
@@ -38,10 +38,10 @@ const qrShort = `${Astro.site!.host}/qr`;
       </figure>
       <ul class="dl" role="list">
         <li><button type="button" class="btn btn-small btn-primary" data-qr-share data-file="/press/bleeding-debts-316-qr-brand.png" data-title="Bleeding Debts 316" data-url={`https://${qrShort}`}><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>{t(lang, 'press.qrShare')}</button></li>
-        <li><a class="btn btn-small" href="/press/bleeding-debts-316-qr-print.pdf" download><Icon name="download" size={18} />{t(lang, 'press.qrPdf')}</a></li>
-        <li><a class="btn btn-small" href="/press/bleeding-debts-316-qr-sticker-kit.zip" download><Icon name="download" size={18} />{t(lang, 'press.qrKit')}</a></li>
-        <li><a class="btn btn-small" href="/press/bleeding-debts-316-website-qr.svg" download><Icon name="download" size={18} />{t(lang, 'press.qrSvg')}</a></li>
-        <li><a class="btn btn-small" href="/press/bleeding-debts-316-qr-brand.png" download><Icon name="download" size={18} />{t(lang, 'press.qrBrand')} <span class="muted">(PNG)</span></a></li>
+        <li><a data-astro-prefetch="false" class="btn btn-small" href="/press/bleeding-debts-316-qr-print.pdf" download><Icon name="download" size={18} />{t(lang, 'press.qrPdf')}</a></li>
+        <li><a data-astro-prefetch="false" class="btn btn-small" href="/press/bleeding-debts-316-qr-sticker-kit.zip" download><Icon name="download" size={18} />{t(lang, 'press.qrKit')}</a></li>
+        <li><a data-astro-prefetch="false" class="btn btn-small" href="/press/bleeding-debts-316-website-qr.svg" download><Icon name="download" size={18} />{t(lang, 'press.qrSvg')}</a></li>
+        <li><a data-astro-prefetch="false" class="btn btn-small" href="/press/bleeding-debts-316-qr-brand.png" download><Icon name="download" size={18} />{t(lang, 'press.qrBrand')} <span class="muted">(PNG)</span></a></li>
       </ul>
       <p class="muted small">{t(lang, 'press.qrTip')}</p>
     </section>

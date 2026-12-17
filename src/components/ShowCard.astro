@@ -35,7 +35,7 @@ const inactive = ['cancelled', 'postponed'].includes(d.status);
         </a>
       )}
       {!inactive && (
-        <a class="btn" href={`/shows/${show.id}.ics`} download={`bleeding-debts-316-${show.id}.ics`}>
+        <a data-astro-prefetch="false" class="btn" href={`/shows/${show.id}.ics`} download={`bleeding-debts-316-${show.id}.ics`}>
           <Icon name="calendar" size={18} />{t(lang, 'shows.addToCalendar')}<span class="visually-hidden">: {d.venue.name}, {date}</span>
         </a>
       )}
