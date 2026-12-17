@@ -41,3 +41,8 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 ## 2026-12-16T19:30Z release 1eb48ed live (QR/press by session_017gMmfEYS8ZwasbREmFsZfm, DIP approved; includes trendScout fix 15f4595 + skill finder 15d3e12)
 - post-deploy: live, merge watcher 11 pages + 30/37 files, problems [], routes all 200, live audit 22 pages x 2 widths 0 problems
 - trendScout first live run 18:38Z: ok, no crash, "YouTube skipped (403)"; Bluesky gave no posts for that topic
+
+## 2026-12-17 release 518bda8 live (DIP approved via question box)
+- gate 518bda8 24/24 + hive:sim clear; reviewer: ship (download-link prefetch fix included)
+- post-deploy: live, merge watcher 11 pages + 30/37 files, problems [], routes 200, live audit 22x2 pages 0 problems
+- Codeberg mirror NOT updated: Codeberg blocks this cloud IP (429 "Your IP address has been blocked"); mirror stays on 1eb48ed until pushed from another machine
