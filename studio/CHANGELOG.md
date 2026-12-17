@@ -1,5 +1,46 @@
 # Changelog
 
+## v2.2.0 (17 December 2026): Faces stay in frame, text stays off faces, desktop handoff
+
+**Keep in frame, on every frame, in every ratio.** Every clip and photo is scanned at import for faces and
+people (MediaPipe face detector + EfficientDet person detector, Apache-2.0, on the phone). A keep-in-frame
+engine (`public/cut/framing.js`) then places each frame so the whole subject fits with safe margins; if it
+can't fit, the zoom pulls back; if it still can't, the face is kept. It works with every option: any template,
+9:16 / 16:9 / 1:1 / 4:5, your own zoom and position, Fit or Fill, speed ramps, photos and video.
+- Ratio → "🎯 Keep faces and people in frame" (on by default) and "Scan older clips".
+- Clip → "🎯 Follow subject" turns it off for one clip, so a position you set by hand is kept.
+- Dark stage footage: shadows are lifted on a copy before detection, and weak face hits count only inside
+  a detected person (no more boxes on hands, lights or teeth).
+- Clips cut from a finished video contain several shots: a colour-based cut detector (calibrated on the
+  band's dark videos) splits them, and a position is never carried across a cut.
+
+**Text stays off faces.** The QA army is now 31 bots. New bot "Face clear" moves a hook or caption that covers the singer's face
+to the free part of the frame. The AI Director now runs the QA army on the fresh edit straight away, not
+only before export. Text and logos you drag by hand are marked as placed and the bots never move them.
+Also: the logo sits bottom-right in 16:9 and top-right in vertical, and moves if text sits on it
+("Logo clash"); a song file named "song" or "VID_2026…" is no longer printed as the title.
+
+**All your footage is used.** Found by the phone simulation before release: with 12 clips the Director
+used only 9, because clips with more motion won slot after slot. Now every clip of a role (performance or
+B-roll) appears before any of them repeats, and the same file never fills two shots in a row (no jump cuts).
+12 of 12 clips are used on every template that has 12 or more cuts.
+
+**Desktop handoff from the phone.** Export → "DaVinci / Premiere (.otio)" and "Any editor (.edl)".
+Both were checked with the official OpenTimelineIO library and its CMX3600 adapter: 44 of 44 EDLs
+(22 templates x 2 ratios) load, with cuts, dissolves and speed changes.
+
+**Tested before release (as an app tester).**
+- 41 unit tests, including a keep-in-frame matrix: every template x 4 ratios x synthetic subjects
+  (far left/right, a duo, a close-up, a walking subject, vertical video, a photo) on every frame.
+- Real footage (`npm run test:footage <folder>`): 4 clips from the Cornucopium video, 52,826 frames over
+  22 templates x 4 ratios: 0 frames with the subject out of frame; contact sheets checked by eye.
+- Edge cases (`test/edge.mjs`): rotated portrait phone video, 1080x1920 60 fps, variable frame rate,
+  a 0.4 s clip, a 1-frame clip, a broken file, an empty file, an 8000 px photo, a transparent PNG,
+  MP3 and WAV songs. HEVC: a clear message on devices without an HEVC decoder.
+- The phone simulation, the UI test and the PC pipeline test (see below).
+
+Repo list reviewed (one engine per layer, licences read from each LICENSE file): see `docs/STUDIO_REPOS.md`.
+
 ## v2.1.0 (17 December 2026): Gallery picker, QA army, every template tested in every format
 
 **Gallery only.** On the phone app, clips and photos open the Android Photo Picker (your Gallery), not

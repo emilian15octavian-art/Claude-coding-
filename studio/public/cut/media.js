@@ -66,7 +66,9 @@ export async function analyzeVideo(blob, onProgress) {
     const w = vt.displayWidth, h = vt.displayHeight;
     const decodable = await vt.canDecode().catch(() => false);
     if (!decodable) throw new Error('codec not decodable here');
-    const n = Math.max(3, Math.min(24, Math.ceil(duration / 1.5)));
+    // about one look per second up to 2 minutes, then evenly spread (120 max): long live footage gets
+    // enough samples for the Director to find the best moments
+    const n = Math.max(3, Math.min(120, Math.ceil(duration / 1)));
     const times = Array.from({ length: n }, (_, i) => (duration * (i + 0.5)) / n);
     const sink = new CanvasSink(vt, { width: 64, height: Math.max(2, Math.round((64 * h) / w / 2) * 2), fit: 'fill' });
     const samples = []; const thumbs = []; let prev = null, i = 0;
@@ -90,7 +92,7 @@ export async function analyzeVideo(blob, onProgress) {
 async function analyzeVideoElement(blob, onProgress, why) {
   const url = URL.createObjectURL(blob); const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = url; v.playsInline = true;
   try {
-    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('this video format cannot be opened on this device')); setTimeout(() => rej(new Error('video took too long to open')), 20000); });
+    await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error(blob.size ? 'this video format cannot be opened on this device. If it was filmed with "High efficiency video" (HEVC) on, turn that off in Camera settings, or share the clip again as H.264' : 'the file is empty')); setTimeout(() => rej(new Error('video took too long to open')), 20000); });
     const duration = v.duration, w = v.videoWidth, h = v.videoHeight;
     const n = Math.max(3, Math.min(10, Math.ceil(duration / 3))); const samples = [], thumbs = [];
     const c = document.createElement('canvas'); c.width = 64; c.height = Math.max(2, Math.round((64 * h) / w)); const ctx = c.getContext('2d', { willReadFrequently: true }); let prev = null;
@@ -171,6 +173,12 @@ export async function importFiles(files, onStep = () => {}) {
       else if (kind === 'image') Object.assign(meta, await analyzeImage(blob));
       else if (kind === 'audio') { const buf = await audioBuffer(id, blob); meta.duration = buf.duration; meta.analysis = await analyzeSong(buf); }
       else if (kind === 'lut') meta.text = await blob.text();
+      // faces + people through the clip, for the keep-in-frame engine (framing.js); never blocks the import
+      if (kind === 'video' || kind === 'image') {
+        onStep(`Finding faces and people ${label}`, (i + 0.9) / list.length);
+        try { const { trackSubjects } = await import('./ai.js'); meta.track = await trackSubjects(blob, kind, meta.duration || 3); }
+        catch (e) { meta.track = []; meta.trackError = e.message; console.warn('subject tracking failed', f.name, e.message); }
+      }
       out.push(meta);
     } catch (e) { errors.push({ name: f.name, error: e.message }); await deleteBlob(id); }
   }

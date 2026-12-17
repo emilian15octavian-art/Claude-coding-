@@ -43,6 +43,8 @@ const CACHE = path.join(NM, '.cache', 'bd316-models'); await mkdir(CACHE, { recu
 const MODELS = {
   'selfie_segmenter.tflite': 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
   'blaze_face_short_range.tflite': 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',
+  // people at any distance (stage, wide shots) for the keep-in-frame engine
+  'efficientdet_lite0.tflite': 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite',
 };
 for (const [name, url] of Object.entries(MODELS)) {
   const c = path.join(CACHE, name);

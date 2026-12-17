@@ -95,7 +95,8 @@ export const BOTS = [
         actions: [low.length ? { label: `Mark the ${low.length} calm clips as B-roll`, run: () => { api.before(); for (const m of low) m.role = 'broll'; api.commit('B-roll marked: re-edit with Director to use it'); } } : null, { label: 'Mark every clip as performance', run: () => { api.before(); for (const m of vis) m.role = 'perf'; api.commit('All performance'); } }].filter(Boolean) };
     } },
   { id: 'reframe', icon: '🎯', name: 'Reframe', job: 'Finds faces and keeps them in frame for 9:16, 1:1 and 16:9',
-    run(api) { return { say: ['Runs face detection on the phone (MediaPipe) and moves every clip so the singer stays in shot.'], actions: [{ label: 'Auto-reframe now', run: () => api.reframe() }, ...['9:16', '1:1', '16:9', '4:5'].map((a) => ({ label: `Switch to ${a}`, run: () => { api.before(); api.P.aspect = a; api.commit(`Format ${a}`); api.resize(); } }))] }; } },
+    run(api) { const P = api.P; const vis = Object.values(P.media).filter((m) => m.kind === 'video' || m.kind === 'image'); const withT = vis.filter((m) => m.track?.length).length;
+      return { say: [`Faces and people were found in ${withT}/${vis.length} clips at import (MediaPipe face + person detection, on the phone).`, P.keepInFrame === false ? 'Keep-in-frame is OFF for this video.' : 'Keep-in-frame is ON: every frame, every ratio, every zoom/shake/punch and your own moves keep the subject inside the frame.', 'Clip menu → Follow subject turns it off for one clip when you want a free crop.'], actions: [{ label: 'Scan clips for faces now', run: () => api.reframe() }, ...['9:16', '1:1', '16:9', '4:5'].map((a) => ({ label: `Switch to ${a}`, run: () => { api.before(); api.P.aspect = a; api.commit(`Format ${a}`); api.resize(); } }))] }; } },
   { id: 'qa', icon: '🛡', name: 'QA army', job: `${ARMY.length} bots check colour, spelling, grammar, edit mistakes, sound and viral rules, and auto-fix them`,
     async run(api) {
       const ctx = await qaContext(); const issues = audit(api.P, ctx); const fixable = issues.filter((x) => x.fix);
@@ -105,7 +106,7 @@ export const BOTS = [
       const acts = [...new Set(issues.map((x) => x.act).filter(Boolean))];
       return { say, actions: [
         ...(fixable.length ? [{ label: `🔧 Auto-fix all (${fixable.length})`, run: () => { api.before(); const r = autoFix(api.P, ctx); api.commit(`QA army fixed ${r.fixed.length} · score ${r.score}/100`); api.runBot('qa'); } }] : []),
-        ...acts.map((a) => (a === 'reedit-short' ? { label: 'Cut a 14 s launch reel', run: () => api.reEdit('bd-signature-short') } : { label: a === 'hooks' ? 'Write hooks' : 'Write caption', run: () => api.runBot(a) })),
+        ...acts.map((a) => (a === 'reedit-short' ? { label: 'Cut a 14 s launch reel', run: () => api.reEdit('bd-signature-short') } : a === 'reframe' ? { label: 'Scan clips for faces', run: () => api.reframe() } : { label: a === 'hooks' ? 'Write hooks' : 'Write caption', run: () => api.runBot(a) })),
       ] };
     } },
   { id: 'caption', icon: '#️⃣', name: 'Caption', job: 'Caption, hashtags and the site line for every platform',

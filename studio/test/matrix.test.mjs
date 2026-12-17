@@ -117,3 +117,88 @@ test('mastering: quiet and loud mixes land on -14 LUFS with peaks under -1 dBFS'
     assert.ok(pk <= 0.8901, `peak ${pk}`); assert.ok(Math.abs(L - -14) < 1.5, `amp ${amp}: ${L.toFixed(1)} LUFS (gain ${res.gainDb.toFixed(1)} dB, limiter ${res.limitDb.toFixed(1)} dB)`);
   }
 });
+
+// ---------- keep-in-frame ----------
+import { frameAt } from '../public/cut/timeline.js';
+import { subjectAt, inFrame, keepInFrame } from '../public/cut/framing.js';
+const tracked = () => {
+  // subject placements a camera really produces: far left singer, far right guitarist, a duo, a
+  // tight face close-up, a walking subject crossing the frame, a vertical phone clip, a photo
+  const spots = [
+    { x: 0.12, y: 0.55, w: 0.18, h: 0.7 }, { x: 0.88, y: 0.5, w: 0.2, h: 0.75 }, { x: 0.5, y: 0.55, w: 0.8, h: 0.8 },
+    { x: 0.62, y: 0.3, w: 0.5, h: 0.6, face: { x: 0.62, y: 0.28, w: 0.4, h: 0.5 } }, 'walk', { x: 0.5, y: 0.2, w: 0.3, h: 0.35 },
+  ];
+  const ms = spots.map((sp, i) => ({ id: `t${i}`, kind: 'video', name: `take_${i}.mp4`, duration: 20, w: i === 5 ? 1080 : 1920, h: i === 5 ? 1920 : 1080, hasAudio: true,
+    samples: Array.from({ length: 20 }, (_, j) => ({ t: j, motion: 0.02, sharp: 0.6, bright: 0.3, warm: 0, green: 0 })),
+    track: Array.from({ length: 41 }, (_, j) => { const t = j * 0.5; const b = sp === 'walk' ? { x: 0.08 + (0.84 * t) / 20, y: 0.55, w: 0.16, h: 0.6 } : sp; return { t, ...b, face: b.face || { x: b.x, y: b.y - b.h * 0.38, w: b.w * 0.45, h: b.h * 0.24 } }; }) }));
+  ms.push({ id: 'ph', kind: 'image', name: 'photo.jpg', duration: 3, w: 3000, h: 4000, samples: [{ t: 0, motion: 0, sharp: 0.8, bright: 0.3 }], track: [{ t: 0, x: 0.8, y: 0.25, w: 0.3, h: 0.3, face: { x: 0.8, y: 0.22, w: 0.2, h: 0.2 } }] });
+  return ms;
+};
+function framesOut(P) {
+  const L = layout(P); const [aw, ah] = P.aspect.split(':').map(Number); let n = 0, out = 0;
+  for (let f = 0; f < L.duration * 30; f++) for (const ly of frameAt(P, f / 30, L).layers) {
+    const m = P.media[ly.media]; const b = subjectAt(m.track, m.kind === 'image' ? 0 : ly.srcT); if (!b) continue; n++;
+    if (inFrame(ly.params, b, m.w / m.h, aw / ah) === 'out') out++;
+  }
+  return { n, out };
+}
+
+test('keep-in-frame: every template x every format x every frame keeps the subject in frame', () => {
+  let total = 0;
+  for (const t of TEMPLATES) for (const a of ASPECTS) {
+    const media = [...tracked(), song(40)]; const P = autoEdit({ template: t, media, song: media.at(-1), aspect: a, targetLen: 16 });
+    const r = framesOut(P); total += r.n; assert.equal(r.out, 0, `${t.id} ${a}: ${r.out}/${r.n} frames lost the subject`);
+  }
+  assert.ok(total > 20000, `${total} subject frames checked`);
+});
+
+test('keep-in-frame: user moves, extreme zoom, rotation-free shake, contain fit, opt-out', () => {
+  const media = [...tracked(), song(40)];
+  for (const a of ASPECTS) {
+    const P = autoEdit({ template: TEMPLATES.find((x) => x.id === 'bd-metal-strobe'), media, song: media.at(-1), aspect: a, targetLen: 12 });
+    P.video.forEach((c, i) => { c.x = i % 2 ? 0.6 : -0.6; c.y = i % 3 ? 0.4 : -0.4; c.scale = 1 + (i % 4); c.fit = i % 5 === 4 ? 'contain' : 'cover'; });
+    assert.equal(framesOut(P).out, 0, `${a}: user moves`);
+    P.video[0].track = false; P.video[0].x = 3; P.video[0].scale = 1;
+    const fr = frameAt(P, 0.1); assert.ok(!fr.layers[0].frame, 'a clip with tracking off is left exactly where the user put it');
+  }
+  // no black edges: with cover fit the picture still covers the frame after the correction
+  const prm = { fit: 'cover', scale: 1, x: 0, y: 0, rot: 0 }; keepInFrame(prm, { x: 0.02, y: 0.5, w: 0.1, h: 0.5 }, 16 / 9, 9 / 16);
+  const Wx = (16 / 9) / (9 / 16); assert.ok(prm.x <= (Wx - 1) / 2 + 1e-9 && prm.x > 0.9, `shifted to the picture edge (${prm.x})`);
+  // a face bigger than the zoom allows: zoom is pulled back, never below "fills the frame"
+  const z = { fit: 'cover', scale: 2.5, x: 0, y: 0, rot: 0 }; keepInFrame(z, { x: 0.5, y: 0.5, w: 0.5, h: 0.7, face: { x: 0.5, y: 0.35, w: 0.3, h: 0.35 } }, 16 / 9, 16 / 9);
+  assert.ok(z.scale < 2.5 && z.scale >= 1, `zoom pulled back to ${z.scale}`);
+});
+
+test('desktop handoff: .otio and .edl describe the same cut as the phone timeline', async () => {
+  const { toOTIO, toEDL } = await import('../public/cut/interop.js');
+  const media = [...clips(), song()]; const P = autoEdit({ template: TEMPLATES[0], media, song: media.at(-1), aspect: '9:16', targetLen: 20 });
+  const o = toOTIO(P); const v = o.tracks.children[0];
+  const rate = o.global_start_time.rate; const len = v.children.reduce((a, c) => a + (c.OTIO_SCHEMA === 'Clip.1' ? c.source_range.duration.value / rate / (c.effects[0]?.time_scalar || 1) : 0), 0);
+  assert.ok(Math.abs(len - layout(P).duration) < 0.15, `otio video length ${len} vs ${layout(P).duration}`);
+  assert.equal(v.children.filter((c) => c.OTIO_SCHEMA === 'Clip.1').length, P.video.length);
+  assert.ok(o.tracks.children[1].children.some((c) => c.media_reference.target_url === 'cornucopium.m4a'), 'music track');
+  JSON.parse(JSON.stringify(o));
+  const e = toEDL(P); assert.equal(new Set(e.match(/^\d{3}(?=  )/gm)).size, P.video.length); assert.match(e, /FROM CLIP NAME: (take|broll)_\d+\.mp4/);
+});
+
+test('tracking never carries a position across a cut inside a clip', async () => {
+  const { subjectAt } = await import('../public/cut/framing.js');
+  const tr = [{ t: 0.5, x: 0.2, y: 0.5, w: 0.2, h: 0.4, s0: 0, s1: 2 }, { t: 1.5, x: 0.2, y: 0.5, w: 0.2, h: 0.4, s0: 0, s1: 2 }, { t: 4.5, x: 0.8, y: 0.5, w: 0.2, h: 0.4, s0: 4, s1: 6 }];
+  assert.equal(subjectAt(tr, 1).x, 0.2);
+  assert.equal(subjectAt(tr, 3), null, 'shot 2..4 has no subject: framing left alone, not guessed from the shots around it');
+  assert.equal(subjectAt(tr, 4.1).x, 0.8, 'a new shot uses only its own detections');
+  assert.equal(subjectAt(tr.map(({ s0, s1, ...e }) => e), 3).x > 0.2, true, 'old tracks without shots still interpolate');
+});
+
+test('every clip appears before any clip repeats (12 videos + 1 song, every template)', () => {
+  const vis = clips(12).map((m, i) => ({ ...m, samples: (m.samples || []).map((x) => ({ ...x, motion: i < 3 ? 0.9 : 0.05 })) })); // 3 clips with far more motion
+  for (const t of TEMPLATES) {
+    const P = autoEdit({ template: t, media: [...vis, song()], song: song() });
+    // per role (performance / B-roll): no file of that role repeats while another file of the same role is still unused
+    for (const role of ['take', 'broll']) {
+      const files = vis.filter((m) => m.name.startsWith(role)).map((m) => m.id); const seen = new Set();
+      for (const c of P.video.filter((x) => files.includes(x.media))) { if (seen.has(c.media)) assert.equal(seen.size, files.length, `${t.id}: a ${role} clip repeats while ${files.length - seen.size} ${role} file(s) are unused`); else seen.add(c.media); }
+    }
+    P.video.forEach((c, i) => { if (i) assert.notEqual(c.media, P.video[i - 1].media, `${t.id}: the same file twice in a row at cut ${i}`); });
+  }
+});

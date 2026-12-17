@@ -61,6 +61,9 @@ export function cutGrid(an, win, tpl) {
  */
 /** Format-aware template: vertical/square feeds decide in 1-2 s, so slow phases (intro, break,
  *  outro at 8 beats) are cut to 4 beats outside 16:9. Landscape keeps the cinematic pacing. */
+export const logoSpot = (aspect) => (aspect === '16:9' || aspect === '21:9' || aspect === '4:3' ? { x: 0.88, y: 0.9 } : { x: 0.86, y: 0.1 });
+/** A file name that is not a title ("song.m4a", "audio_0012.mp3", "VID_2026...") gives no title. */
+export const songTitle = (name) => { const n = String(name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim(); return !n || /^(song|audio|track|music|untitled|new recording|recording|voice|vid|aud|img|ptt)?\s*[\d\s]*$/i.test(n) || /^(vid|aud|rec)\s?\d/i.test(n) ? '' : n; };
 export function adaptTemplate(tpl, aspect) {
   if ((aspect || tpl.aspect) === '16:9') return tpl;
   if (!tpl.phases) return { ...tpl, firstBeats: Math.min(tpl.beats || 2, 4) };
@@ -80,7 +83,7 @@ export function autoEdit(opts) {
   const len = win.end - win.start; cuts.push(len);
 
   // ---- assign media to slots ----
-  const used = new Map(); const order = [...visuals];
+  const used = new Map(); const order = [...visuals]; let prevId = null; // the same file twice in a row = a jump cut
   if (tpl.beforeAfter) order.sort((a, b) => (a.added || 0) - (b.added || 0));
   let rr = 0;
   const roles = new Set(order.map(roleOf)); const useRoles = !!tpl.phases && roles.size > 1;
@@ -92,11 +95,12 @@ export function autoEdit(opts) {
     const want = ph ? (((s * 0.618034) % 1) < share ? 'broll' : 'perf') : null;
     const roleBonus = (m) => (useRoles && want ? (roleOf(m) === want ? 0.9 : -0.9) : 0);
     // pick the media with the best unused window, rotating so every file appears
+    const minUses = (m) => Math.min(...order.filter((o) => roleOf(o) === roleOf(m)).map((o) => used.get(o.id)?.length || 0));
     let best = null;
     for (let k = 0; k < order.length; k++) {
       const m = order[(rr + k) % order.length];
       const speed = typeof tpl.speed === 'number' ? tpl.speed : 1;
-      if (m.kind === 'image') { const sc = 0.4 - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
+      if (m.kind === 'image') { const sc = 0.4 - (m.id === prevId ? 4 : 0) - ((used.get(m.id)?.length || 0) - minUses(m)) * 8 - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
       const need = slot * speed; const ranges = used.get(m.id) || [];
       const dur = m.duration || 0; if (dur < 0.3) continue;
       const span = Math.min(need, dur), sp = span < need ? Math.max(0.5, span / slot) : speed;
@@ -105,13 +109,14 @@ export function autoEdit(opts) {
       for (let j = 0; j <= steps; j++) {
         const a = ((dur - span) * j) / steps, b = a + span;
         const overlap = ranges.reduce((o, r) => o + Math.max(0, Math.min(b, r[1]) - Math.max(a, r[0])), 0);
-        const sc = interest(m, a, b) - overlap * 2 - k * 0.04 + roleBonus(m);
+        // within its role (performance / B-roll), a file used fewer times always wins: all the footage appears before any clip repeats
+        const sc = interest(m, a, b) - overlap * 2 - (ranges.length - minUses(m)) * 8 - (m.id === prevId ? 4 : 0) - k * 0.04 + roleBonus(m);
         if (sc > bestSc) { bestSc = sc; bestIn = a; }
       }
       if (!best || bestSc > best.sc) best = { m, sc: bestSc, in: bestIn, out: bestIn + span, speed: sp };
     }
     if (!best) break;
-    rr = (order.indexOf(best.m) + 1) % order.length;
+    rr = (order.indexOf(best.m) + 1) % order.length; prevId = best.m.id;
     used.set(best.m.id, [...(used.get(best.m.id) || []), [best.in, best.out]]);
     const trPool = ph?.tr || trPoolAll; const trKey = trPool[s % trPool.length];
     const hi = ['chorus', 'drop', 'solo'].includes(sec.label);
@@ -184,16 +189,19 @@ export function autoEdit(opts) {
     }
   }
   if (tpl.titleCard) {
-    T({ text: `bleeding debts316\n${(opts.title || opts.song?.name || '').replace(/\.[a-z0-9]+$/i, '').toLowerCase()}`.trim(), style: 'bd-title', start: 0, end: Math.min(len, 4), x: 0.32, y: 0.32, anim: { in: 'fade', out: 'fade', loop: 'none' } });
+    T({ text: `bleeding debts316\n${(opts.title || songTitle(opts.song?.name)).toLowerCase()}`.trim(), style: 'bd-title', start: 0, end: Math.min(len, 4), x: 0.32, y: 0.32, anim: { in: 'fade', out: 'fade', loop: 'none' } });
   }
   if (tpl.hooks?.length) {
     const hooks = opts.hook ? [opts.hook, ...tpl.hooks.slice(1)] : tpl.hooks; const each = Math.min(3.2, len / (hooks.length + 1.5));
     hooks.forEach((h, i) => T({ text: h, style: tpl.hookStyle || 'hook', start: +(i * each).toFixed(2), end: +((i + 1) * each).toFixed(2), y: 0.33, anim: { in: 'fade', out: 'none', loop: 'none' } }));
-    if (tpl.songTitle) T({ keepCase: true, text: (opts.title || opts.song?.name || 'NEW SINGLE').replace(/\.[a-z0-9]+$/i, ''), style: tpl.hookStyle || 'hook', start: +(hooks.length * each).toFixed(2), end: len, y: 0.66, anim: { in: 'pop', out: 'none', loop: 'none' } });
+    if (tpl.songTitle) T({ keepCase: true, text: opts.title || songTitle(opts.song?.name) || 'NEW SINGLE', style: tpl.hookStyle || 'hook', start: +(hooks.length * each).toFixed(2), end: len, y: 0.66, anim: { in: 'pop', out: 'none', loop: 'none' } });
   }
-  if (tpl.siteLine) T({ text: `${tpl.siteLine}  ·  ${tpl.siteLine}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
+  if (tpl.siteLine) T({ text: `${tpl.siteLine}  ·  ${tpl.siteLine}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: p.aspect === '16:9' ? 0.8 : 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
   if (opts.lyrics?.length) placeLyrics(p, opts.lyrics, downs.length ? downs : cuts, len, tpl.lyricStyle);
-  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: len, x: 0.84, y: 0.93, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
+  // logo: bottom-right on landscape (BD316 video look); top-right on vertical/square, clear of the
+  // TikTok/Reels buttons and the lyric line
+  const LS = logoSpot(p.aspect);
+  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: len, x: LS.x, y: LS.y, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
   p.caption = tpl.caption || ''; p.music = tpl.music || '';
   p.beats = { bpm: an?.bpm || 0, beats, downbeats: downs, cuts: cuts.slice(0, -1), window: win };
   return p;

@@ -4,6 +4,7 @@
 //             audio:[track], text:[item], stickers:[item], effects:[item], beats:{...}, lyrics }
 // Main-track clips play back to back; a clip's transition overlaps it with the next one.
 
+import { subjectAt, keepInFrame } from './framing.js';
 export const ASPECTS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '4:3': [4, 3], '21:9': [21, 9], '3:4': [3, 4] };
 export const RES = { 480: 480, 720: 720, 1080: 1080, 1440: 1440, 2160: 2160 };
 export const uid = (p = '') => p + Math.random().toString(36).slice(2, 9);
@@ -129,6 +130,7 @@ export function effectsAt(p, t, base = {}) {
 export function frameAt(p, t, L = layout(p)) {
   const out = { layers: [], transition: null };
   if (!p.video.length) return out;
+  const [aw, ah] = ASPECTS[p.aspect] || ASPECTS['9:16']; const dstA = aw / ah;
   const i = clipAt(p, t, L);
   const add = (idx) => {
     const c = p.video[idx], start = L.starts[idx], dur = clipDur(c), local = clamp(t - start, 0, dur), v = dur ? local / dur : 0;
@@ -141,6 +143,9 @@ export function frameAt(p, t, L = layout(p)) {
       rot: (c.rot || 0) + (m.r || 0) + an.r, flip: !!c.flip, lut: filt?.id || 'none', lutAmt: filt?.amt ?? 1,
       adj: { ...(p.adj || {}), ...(c.adj || {}) }, fx: ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
     } });
+    // keep the subject (faces / people found at import) in frame, whatever the zoom, motion or ratio
+    const md = p.media?.[c.media];
+    if (md?.track?.length && c.track !== false && p.keepInFrame !== false && md.w && md.h) out.layers.at(-1).frame = keepInFrame(out.layers.at(-1).params, subjectAt(md.track, md.kind === 'image' ? 0 : src), md.w / md.h, dstA);
   };
   add(i);
   // in the overlap of clip i-1 -> i, show the transition from i-1 into i

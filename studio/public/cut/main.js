@@ -14,7 +14,7 @@ import * as store from './store.js';
 import { BOTS, findBot, llmLabel, recommendTemplate, preflight } from './assistant.js';
 import { roleOf } from './autoedit.js';
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -224,8 +224,10 @@ async function useTemplate(t, st, preMedia) {
   await new Promise((r) => setTimeout(r, 30));
   try {
     const p = autoEdit({ template: t, media, song, targetLen: st.len === 9999 ? song?.duration : st.len || undefined, aspect: st.aspect, lyrics: st.lyrics ? st.lyrics.split('\n') : null, hook: t.format ? null : st.hook || undefined, name: t.name });
+    // the QA army checks the fresh edit straight away (text off faces, colour, spelling...), so the first preview is already clean
+    const qa = localStorage.getItem('autoFix') !== 'off' ? await preflight(p).catch(() => null) : null;
     await store.saveProject(p); busy(false); openProject(p.id, p);
-    toast(`${p.video.length} cuts on the beat · ${p.effects.length} effects · ${p.audio.filter((a) => a.kind === 'sfx').length} SFX`, 4000);
+    toast(`${p.video.length} cuts on the beat · ${p.effects.length} effects · ${p.audio.filter((a) => a.kind === 'sfx').length} SFX${qa ? ` · QA ${qa.score}/100${qa.fixed.length ? `, ${qa.fixed.length} fixed` : ''}` : ''}`, 4000);
   } catch (e) { busy(false); toast(e.message, 5000); }
 }
 async function autoCutFlow() {
@@ -493,7 +495,7 @@ function drawHandles() {
     before(); g = { it, mode: cls.contains('hrot') ? 'rot' : cls.contains('hsz') ? 'size' : 'move', x0: e.clientX, y0: e.clientY, ox: it.x, oy: it.y, s: it.scale || 1, size: it.size || 1, rot: it.rot || 0, rect: r, b: editorPlayer.boxes[it.id] };
   });
   wrap.addEventListener('pointermove', (e) => {
-    if (!g) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const r = g.rect;
+    if (!g) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const r = g.rect; g.it.pinned = true; // placed by hand: the auto-fix bots leave it alone
     if (g.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x); const f = d / g.pinch.d;
       if (sel.type === 'text') g.it.size = clamp(g.pinch.size * f, 0.2, 6); else g.it.scale = clamp(g.pinch.s * f, 0.03, 3); g.it.rot = Math.round(g.pinch.rot + ((ang - g.pinch.ang) * 180) / Math.PI); }
     else if (g.mode === 'move') { let nx = g.ox + (e.clientX - g.x0) / r.width, ny = g.oy + (e.clientY - g.y0) / r.height; if (Math.abs(nx - 0.5) < 0.015) nx = 0.5; if (Math.abs(ny - 0.5) < 0.015) ny = 0.5; g.it.x = clamp(nx, -0.2, 1.2); g.it.y = clamp(ny, -0.2, 1.2); }
@@ -509,7 +511,7 @@ function drawHandles() {
 // ---------- toolbars ----------
 const TOOLS = {
   root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyrics', () => openPanel('lyrics')], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['＋', 'Add media', addClips]],
-  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Reframe AI', () => reframeAI()], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Follow subject', () => { const c = item(); before(); c.track = c.track === false; commit(c.track === false ? 'This clip: free framing (your position is kept)' : 'This clip follows the subject'); if (c.track !== false && !P.media[c.media]?.track) reframeAI(); }], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   text: [['✎', 'Edit', () => openPanel('textedit')], ['Aa', 'Style', () => openPanel('textstyle')], ['F', 'Font', () => openPanel('font')], ['●', 'Color', () => openPanel('color')], ['↯', 'Animation', () => openPanel('textanim')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   sticker: [['↯', 'Animation', () => openPanel('textanim')], ['◐', 'Opacity', () => openPanel('opacity')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   audio: [['🔊', 'Volume', () => openPanel('volume')], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🗑', 'Delete', () => delSel()]],
@@ -523,7 +525,13 @@ function renderToolbar() {
 function dupSel() { const it = item(); if (!it) return; before(); const c = { ...structuredClone(it), id: uid(sel.type[0]) }; const arr = { clip: P.video, text: P.text, sticker: P.stickers, audio: P.audio, effect: P.effects }[sel.type]; arr.splice(arr.indexOf(it) + 1, 0, c); if (c.start !== undefined && sel.type !== 'audio') { const d = c.end - c.start; c.start = Math.min(c.end, layout(P).duration - 0.2); c.end = c.start + d; } commit('Duplicated'); }
 function delSel() { const it = item(); if (!it) return; before(); if (sel.type === 'sticker' && it.kind === 'logo') P.noLogo = true; const arr = { clip: P.video, text: P.text, sticker: P.stickers, audio: P.audio, effect: P.effects }[sel.type]; arr.splice(arr.indexOf(it), 1); sel = null; closeSheet(); commit('Deleted'); }
 async function replaceClip() { const c = item(); const { media } = await importWithUi(await pickFiles('visual', false)); if (!media[0]) return; before(); const m = media[0]; P.media[m.id] = m; const d = c.out - c.in; c.media = m.id; c.kind = m.kind; c.in = 0; c.out = m.kind === 'image' ? d : Math.min(m.duration, d); commit('Replaced'); }
-async function reframeAI() { const { autoReframe } = await import('./ai.js'); before(); busy('AI auto-reframe', 0, 'Finding faces'); try { await autoReframe(P, (s, f) => busy('AI auto-reframe', f, s)); commit('Reframed on faces'); } catch (e) { toast(e.message); } busy(false); }
+// project switch shown under Ratio: faces/people stay in frame in every ratio (on by default)
+function keepToggle() {
+  const missing = Object.values(P.media).filter((m) => (m.kind === 'video' || m.kind === 'image') && !m.track).length;
+  return h('div', { class: 'row' }, h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: P.keepInFrame !== false, onchange: (e) => { before(); P.keepInFrame = e.target.checked; commit(e.target.checked ? 'Faces stay in frame' : 'Free framing'); } }), ' 🎯 Keep faces and people in frame (every ratio, zoom and move)'),
+    missing ? h('button', { class: 'pill ghost', onclick: () => reframeAI() }, `Scan ${missing} older clip(s)`) : null);
+}
+async function reframeAI() { const { autoReframe } = await import('./ai.js'); before(); busy('AI auto-reframe', 0, 'Finding faces'); try { await autoReframe(P, (s, f) => busy('Finding faces and people', f, s)); commit('Faces and people stay in frame'); } catch (e) { toast(e.message); } busy(false); }
 async function clipToPhoto() { const c = item(); const m = P.media[c.media]; if (m.kind === 'image') return sendToPhoto(await getBlob(m.id)); const cv = document.createElement('canvas'); cv.width = view.width; cv.height = view.height; cv.getContext('2d').drawImage(view, 0, 0); cv.toBlob((b) => sendToPhoto(b), 'image/png'); }
 
 // ---------- panels (bottom sheet on phones, side panel on PC/unfolded) ----------
@@ -597,7 +605,7 @@ async function openPanel(kind) {
     case 'crop': sheet('Crop / Fit', grid([['cover', 'Fill frame'], ['contain', 'Fit (bars)']].map(([f, n]) => opt(n, () => { before(); c.fit = f; commit(); openPanel('crop'); }, c.fit === f))),
       slider('Zoom', c.scale || 1, 0.3, 4, 0.01, live((v) => { c.scale = v; })), slider('Move X', c.x || 0, -1, 1, 0.005, live((v) => { c.x = v; })), slider('Move Y', c.y || 0, -1, 1, 0.005, live((v) => { c.y = v; })), slider('Rotate', c.rot || 0, -180, 180, 1, live((v) => { c.rot = v; }), (v) => `${v}°`),
       h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => { before(); c.flip = !c.flip; commit(); } }, '⇋ Flip'), h('button', { class: 'pill ghost', onclick: () => { before(); Object.assign(c, { scale: 1, x: 0, y: 0, rot: 0, flip: false }); commit('Reset'); openPanel('crop'); } }, 'Reset'), h('button', { class: 'pill', onclick: reframeAI }, '🎯 AI reframe'))); break;
-    case 'ratio': sheet('Ratio', grid(Object.keys(ASPECTS).map((a) => opt(a, () => { before(); P.aspect = a; commit(); sizePreview(); openPanel('ratio'); }, P.aspect === a)))); break;
+    case 'ratio': sheet('Ratio', grid(Object.keys(ASPECTS).map((a) => opt(a, () => { before(); P.aspect = a; commit(); sizePreview(); openPanel('ratio'); }, P.aspect === a))), keepToggle()); break;
     case 'canvas': sheet('Canvas background', grid([opt('Blur', () => { before(); P.bg = 'blur'; commit(); }, P.bg === 'blur'), ...['#000000', '#ffffff', '#e5383b', '#ffd166', '#111827', '#1e3a8a'].map((col) => h('button', { class: `sw${P.bg !== 'blur' && P.bgColor === col ? ' on' : ''}`, style: { background: col }, onclick: () => { before(); P.bg = 'color'; P.bgColor = col; commit(); } }))]), h('p', { class: 'hint' }, 'Shows around clips set to "Fit".')); break;
     case 'audio': {
       const list = h('div', { class: 'list' }), cats = h('div', { class: 'chips' });
@@ -652,7 +660,11 @@ async function openPanel(kind) {
       const st = { res: P.res || 1080, fps: P.fps || 30, quality: 'high', loud: P.loudness ?? -14 };
       const chips = (arr, key) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${st[key] === v ? ' on' : ''}`, onclick: (e) => { st[key] = v; $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
       sheet('Export', h('h4', {}, 'Resolution'), chips([[720, '720p'], [1080, '1080p'], [1440, '2K'], [2160, '4K']], 'res'), h('h4', {}, 'Frame rate'), chips([[24, '24'], [30, '30'], [60, '60']], 'fps'), h('h4', {}, 'Quality'), chips([['medium', 'Smaller file'], ['high', 'High'], ['max', 'Max']], 'quality'), h('h4', {}, 'Loudness'), chips([[-14, '-14 LUFS (YouTube/Spotify)'], [-9, '-9 LUFS (loud reels)'], [0, 'Keep as is']], 'loud'),
-        h('p', { class: 'hint' }, `${P.aspect} · ${fmt(layout(P).duration)} · ${frameSize(P.aspect, st.res).join('×')}`), h('button', { class: 'pill red wide', onclick: () => { P.res = st.res; P.fps = st.fps; P.loudness = st.loud; doExport(st); } }, '⇩ Export video'));
+        h('p', { class: 'hint' }, `${P.aspect} · ${fmt(layout(P).duration)} · ${frameSize(P.aspect, st.res).join('×')}`), h('button', { class: 'pill red wide', onclick: () => { P.res = st.res; P.fps = st.fps; P.loudness = st.loud; doExport(st); } }, '⇩ Export video'),
+        h('p', { class: 'hint' }, 'Finish on the PC: DaVinci Resolve / Premiere / Kdenlive open these (File → Import → Timeline), then relink to your original clips.'),
+        h('div', { class: 'row' }, ...[['otio', 'DaVinci / Premiere (.otio)'], ['edl', 'Any editor (.edl)']].map(([k, label]) => h('button', { class: 'pill ghost', onclick: async () => {
+          const { toOTIO, toEDL } = await import('./interop.js'); const text = k === 'otio' ? JSON.stringify(toOTIO(P), null, 1) : toEDL(P);
+          const saved = await saveVideo(new Blob([text], { type: k === 'otio' ? 'application/json' : 'text/plain' }), `${P.name || 'BD316'}.${k}`); toast(`Timeline saved: ${saved.where}`, 5000); } }, label))));
       break;
     }
     default: break;
@@ -665,7 +677,7 @@ function botApi() {
     setHook: (text) => { before(); const cur = P.text.find((t) => t.start < 1.5 && !/lyric|marquee/.test(t.style)); if (cur) cur.text = text; else P.text.push({ id: uid('t'), text, style: 'hook', start: 0, end: Math.min(layout(P).duration, 2.8), x: 0.5, y: 0.33, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }); commit('Hook set'); },
     reEdit: (id) => { const t = allTemplates().find((x) => x.id === id); const media = Object.values(P.media); const song = media.find((m) => m.kind === 'audio') || null;
       const lyrics = P.text.filter((x) => /lyric/.test(x.style)).sort((a, b) => a.start - b.start).map((x) => x.text);
-      busy('Director is re-editing', null, t.name); setTimeout(async () => { try { const np = autoEdit({ template: t, media, song, lyrics: lyrics.length ? lyrics : null, name: P.name }); np.id = P.id; before(); P = np; await store.saveProject(P); busy(false); sizePreview(); commit(`${P.video.length} cuts in phases · ${P.effects.length} effects`); } catch (e) { busy(false); toast(e.message); } }, 30); },
+      busy('Director is re-editing', null, t.name); setTimeout(async () => { try { const np = autoEdit({ template: t, media, song, lyrics: lyrics.length ? lyrics : null, name: P.name }); np.id = P.id; if (localStorage.getItem('autoFix') !== 'off') await preflight(np).catch(() => null); before(); P = np; await store.saveProject(P); busy(false); sizePreview(); commit(`${P.video.length} cuts in phases · ${P.effects.length} effects`); } catch (e) { busy(false); toast(e.message); } }, 30); },
   };
 }
 async function runBot(id) {
@@ -758,5 +770,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { get P() { return P; }, get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
+export const __test = { get P() { return P; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
 window.__bd316 = __test;

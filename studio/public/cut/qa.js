@@ -4,8 +4,10 @@
 // checks again (fixes can uncover new issues), up to 3 passes. Pure logic: no DOM, so Node tests
 // run it too. Spelling uses nspell (MIT) with the en_US Hunspell dictionary (dictionary-en,
 // MIT AND BSD), loaded only when the Typo bot is needed.
-import { layout, clipDur } from './timeline.js';
+import { layout, clipDur, frameAt } from './timeline.js';
+import { subjectAt, project } from './framing.js';
 import { styleOf } from './overlay.js';
+import { logoSpot } from './autoedit.js';
 
 const uid = (p) => `${p}${Math.random().toString(36).slice(2, 9)}`;
 export const SITE = 'bleedingdebts316.com';
@@ -90,7 +92,7 @@ export const ARMY = [
       const want = Math.max(m, 0.1), r = want / Math.max(b[i], 0.01);
       if (r > 0.72 && r < 1.38) return [];
       const ev = +clamp(Math.log2(r) * 0.7, -0.8, 0.8).toFixed(2);
-      return [{ sev: 'fix', msg: `Clip ${P.video.indexOf(c) + 1} is ${r > 1 ? 'darker' : 'brighter'} than the rest: exposure ${ev > 0 ? '+' : ''}${ev} EV`, fix: () => { c.adj = { ...(c.adj || {}), exposure: ev, _auto: 1 }; } }];
+      return [{ sev: 'fix', msg: `Clip ${P.video.indexOf(c) + 1} ${r > 1 ? (b[i] < m * 0.72 ? 'is darker than the rest' : 'is too dark to see on a phone screen') : 'is brighter than the rest'}: exposure ${ev > 0 ? '+' : ''}${ev} EV`, fix: () => { c.adj = { ...(c.adj || {}), exposure: ev, _auto: 1 }; } }];
     });
   } },
   { id: 'balance', icon: '⚖️', name: 'White balance', area: 'colour', check(P) {
@@ -182,6 +184,41 @@ export const ARMY = [
       return [{ sev: 'fix', msg: `"${t.text.slice(0, 30)}" has no outline or shadow: ${lum > 0.5 ? 'unreadable on bright shots' : 'unreadable on dark shots'}`, fix: () => { t.custom = { ...(t.custom || {}), shadow: true, ...(lum <= 0.5 ? { stroke: '#ffffff', strokeW: 0.08 } : {}) }; } }];
     });
   } },
+  { id: 'logo-clash', icon: '🧲', name: 'Logo clash', area: 'brand', check(P) {
+    const out = [];
+    for (const s of P.stickers.filter((x) => x.kind === 'logo' && !x.pinned)) {
+      const hit = P.text.find((t) => t.start < s.end && s.start < t.end && Math.abs(t.y - s.y) < 0.07 && Math.abs(t.x - s.x) < 0.3 + (t.text || '').length * 0.008);
+      if (hit) { const ny = s.y > 0.5 ? 0.1 : 0.9; out.push({ sev: 'fix', msg: `The logo sits on "${hit.text.slice(0, 24)}": moved to the ${ny < 0.5 ? 'top' : 'bottom'} corner`, fix: () => { s.y = ny; } }); }
+    }
+    return out;
+  } },
+  { id: 'face-clear', icon: '🙂', name: 'Face clear', area: 'brand', check(P) {
+    // a caption or hook printed across the singer's face is the first thing viewers notice: move it to the free part of the frame
+    const [aw, ah] = (P.aspect || '9:16').split(':').map(Number); const L = layout(P); const out = [];
+    for (const t of P.text) {
+      if (t.pinned || t.anim?.loop === 'marquee' || !(t.end > t.start)) continue;
+      const fs = (styleOf(t).size || 0.05) * (t.size || 1) * (t.scale || 1); const chars = String(t.text || '').length;
+      const full = chars * fs * 0.55 * (ah / aw); const maxW = t.maxW || 0.86; const w = Math.min(full, maxW), h = Math.ceil(full / maxW || 1) * fs * 1.25;
+      const faces = []; for (let T = Math.max(0, t.start); T < Math.min(t.end, L.duration); T += 0.25) {
+        const ly = frameAt(P, T, L).layers.at(-1); const m = ly && P.media[ly.media]; if (!m?.w || !m.h) continue;
+        const b = subjectAt(m.track, m.kind === 'image' ? 0 : ly.srcT); faces.push(b?.face ? project(b.face, ly.params, m.w / m.h, aw / ah) : null);
+      }
+      if (!faces.length) continue;
+      const hitShare = (y) => faces.filter((f) => f && Math.max(0, Math.min(t.x + w / 2, f.x + f.w / 2) - Math.max(t.x - w / 2, f.x - f.w / 2)) * Math.max(0, Math.min(y + h / 2, f.y + f.h / 2) - Math.max(y - h / 2, f.y - f.h / 2)) > 0.2 * w * h).length / faces.length;
+      if (hitShare(t.y) < 0.3) continue;
+      const ny = [0.74, 0.2, 0.84, 0.12].filter((y) => Math.abs(y - t.y) > 0.05).find((y) => hitShare(y) < 0.1);
+      if (ny !== undefined) out.push({ sev: 'fix', msg: `"${String(t.text).slice(0, 24)}" covers the face: moved ${ny > t.y ? 'down' : 'up'}`, fix: () => { t.y = ny; } });
+      else out.push({ sev: 'warn', msg: `"${String(t.text).slice(0, 24)}" covers the face and the face moves around the whole frame: place it by hand` });
+    }
+    return out;
+  } },
+  { id: 'framing', icon: '🎯', name: 'Framing', area: 'edit', check(P) {
+    const used = new Set(P.video.map((c) => c.media)); const ms = [...used].map((id) => P.media[id]).filter((m) => m && (m.kind === 'video' || m.kind === 'image'));
+    const out = []; const unscanned = ms.filter((m) => !m.track);
+    if (unscanned.length) out.push({ sev: 'warn', msg: `${unscanned.length} clip(s) not scanned for faces yet: they can't be kept in frame`, act: 'reframe' });
+    if (P.keepInFrame === false && ms.some((m) => m.track?.length) && P.aspect !== '16:9') out.push({ sev: 'tip', msg: 'Keep-in-frame is off: faces may be cropped in this ratio (Ratio → Keep faces in frame)' });
+    return out;
+  } },
   // ----- edit -----
   { id: 'flash', icon: '⚡', name: 'Flash frames', area: 'edit', check(P) {
     return P.video.flatMap((c, i) => (P.video.length > 1 && clipDur(c) < 0.12 ? [{ sev: 'fix', msg: `Clip ${i + 1} lasts ${(clipDur(c) * 1000) | 0} ms: a flash frame, merged into its neighbour`, fix: () => { const prev = P.video[i - 1] || P.video[i + 1]; const m = P.media[prev.media]; const add = clipDur(c) * (prev.speed || 1); if (prev === P.video[i - 1]) prev.out = Math.min(m.kind === 'image' ? 1e9 : m.duration, prev.out + add); else prev.in = Math.max(0, prev.in - add); P.video = P.video.filter((x) => x !== c); } }] : []));
@@ -231,7 +268,7 @@ export const ARMY = [
   { id: 'logo', icon: '🩸', name: 'Logo', area: 'brand', check(P) {
     if (P.noLogo || P.stickers.some((s) => s.kind === 'logo')) return [];
     const D = layout(P).duration;
-    return [{ sev: 'fix', msg: 'No BD316 logo: added bottom-right', fix: () => { P.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: +D.toFixed(3), x: 0.84, y: P.aspect === '9:16' ? 0.76 : 0.93, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } }];
+    return [{ sev: 'fix', msg: 'No BD316 logo: added bottom-right', fix: () => { P.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: +D.toFixed(3), ...logoSpot(P.aspect), scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } }];
   } },
   { id: 'hook', icon: '🪝', name: 'Hook', area: 'viral', check(P, { hooks = ['Wait for the drop.'] } = {}) {
     if (!isShort(P) && layout(P).duration > 90) return [];
