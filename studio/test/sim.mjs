@@ -53,7 +53,7 @@ try {
   for (const [vname, vp] of Object.entries(VIEWS)) {
     const pg = await browser.newPage({ viewport: vp, hasTouch: true, acceptDownloads: true });
     pg.on('pageerror', (e) => problems.push(`${vname} pageerror ${e.message}`));
-    pg.on('console', (m) => { if (m.type() === 'error' || /GL_INVALID|Uniform size/.test(m.text())) problems.push(`${vname} console ${m.text().slice(0, 200)}`); });
+    pg.on('console', (m) => { if ((m.type() === 'error' && !/XNNPACK delegate/.test(m.text())) || /GL_INVALID|Uniform size/.test(m.text())) problems.push(`${vname} console ${m.text().slice(0, 200)}`); });
     pg.on('response', (r) => { if (r.status() >= 400) problems.push(`${vname} HTTP ${r.status()} ${r.url()}`); });
     await pg.goto(URL0); await pg.waitForSelector('#newProject');
     assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, `${vname}: home overflows`);
@@ -70,7 +70,7 @@ try {
     await fc2.setFiles(files.filter((f) => !f.endsWith('.mp4')));
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 });
     const info = await pg.evaluate(() => { const P = window.__bd316.P; return { tpl: P.template, clips: P.video.length, media: Object.keys(P.media).length, used: new Set(P.video.map((c) => c.media)).size, fx: P.effects.length, bpm: P.beats?.bpm, music: P.audio.some((a) => a.kind === 'music') }; });
-    assert.equal(info.media, 13, 'all 13 files imported'); assert.ok(info.music, 'song on the timeline'); assert.ok(info.used >= 10, `most clips used (${info.used})`);
+    assert.equal(info.media, 13, 'all 13 files imported'); assert.ok(info.music, 'song on the timeline'); assert.equal(info.used, 12, `all 12 clips used (${info.used})`);
     assert.ok(Math.abs(info.bpm - 120) < 3, `tempo ${info.bpm}`); assert.ok(info.clips >= 10);
 
     // playback advances

@@ -2,12 +2,16 @@
 // Cuts land on beats (faster in choruses/drops), every clip uses its most interesting unused
 // moment, effects hit kicks/snares, SFX sit on cuts and drops, text follows the template script.
 import { uid, newProject, layout, clipDur } from './timeline.js';
+import { syncedIn } from './sync.js';
 
 const TR_MAP = {
   cut: null, zoom: 'CrossZoom', whip: 'WhipPan', glitch: 'GlitchDisplace', flash: 'FlashFade', dissolve: 'Fade',
   black: 'FadeColor', white: 'FadeColor', slide: 'Directional', spin: 'WhipSpin', blur: 'DefocusBlur', shake: 'CameraShake',
 };
 const TR_PARAMS = { black: { color: [0, 0, 0] }, white: { color: [1, 1, 1] } };
+
+/** Singing share near song time t from a YAMNet map [{t, v}] (null when there is no map). */
+const voiceAt = (voice, t) => { if (!voice?.length) return null; let b = voice[0]; for (const e of voice) if (Math.abs(e.t - t) < Math.abs(b.t - t)) b = e; return b.v; };
 
 function interest(meta, t0, t1) {
   const s = (meta.samples || []).filter((x) => x.t >= t0 && x.t <= t1);
@@ -93,16 +97,31 @@ export function autoEdit(opts) {
     // ph.broll = share of B-roll slots in this phase (default: all or none, from ph.role)
     const share = ph ? ph.broll ?? (ph.role === 'broll' ? 1 : 0) : 0;
     const want = ph ? (((s * 0.618034) % 1) < share ? 'broll' : 'perf') : null;
-    const roleBonus = (m) => (useRoles && want ? (roleOf(m) === want ? 0.9 : -0.9) : 0);
+    // YAMNet singing map: performance (lip-sync) where there is a voice, B-roll in the instrumental parts
+    const vAt = voiceAt(opts.song?.voice, tAbs); const vWant = vAt === null ? null : vAt > 0.35 ? 'perf' : vAt < 0.12 ? 'broll' : null;
+    const roleBonus = (m) => (useRoles && want ? (roleOf(m) === want ? 0.9 : -0.9) : 0) + (vWant && roles.size > 1 ? (roleOf(m) === vWant ? 0.5 : -0.5) : 0);
+    const synced = (m) => m.sync && opts.song && m.sync.song === opts.song.id && roleOf(m) !== 'broll';
     // pick the media with the best unused window, rotating so every file appears
     const minUses = (m) => Math.min(...order.filter((o) => roleOf(o) === roleOf(m)).map((o) => used.get(o.id)?.length || 0));
+    // while any file (of any role) has not been used yet, repeating one costs more than the role preference
+    const anyUnused = order.some((o) => (o.duration || o.kind === 'image') && !(used.get(o.id)?.length));
+    const reuse = (m) => (anyUnused && used.get(m.id)?.length ? 2 : 0);
     let best = null;
     for (let k = 0; k < order.length; k++) {
       const m = order[(rr + k) % order.length];
       const speed = typeof tpl.speed === 'number' ? tpl.speed : 1;
-      if (m.kind === 'image') { const sc = 0.4 - (m.id === prevId ? 4 : 0) - ((used.get(m.id)?.length || 0) - minUses(m)) * 8 - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
+      if (m.kind === 'image') { const sc = 0.4 - (m.id === prevId ? 4 : 0) - ((used.get(m.id)?.length || 0) - minUses(m)) * 8 - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m) - reuse(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
       const need = slot * speed; const ranges = used.get(m.id) || [];
       const dur = m.duration || 0; if (dur < 0.3) continue;
+      // lip-synced take: only the in-point that matches the song is allowed, at normal speed
+      if (synced(m)) {
+        const a = syncedIn(m.sync, tAbs, slot, dur); const pen = (ranges.length - minUses(m)) * 8 + (m.id === prevId ? 4 : 0) + k * 0.04;
+        if (a === null) { const sc = -3 - pen + roleBonus(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: Math.min(slot, dur), speed: Math.max(0.5, Math.min(1, dur / slot)) }; continue; }
+        const overlap = ranges.reduce((o, r) => o + Math.max(0, Math.min(a + slot, r[1]) - Math.max(a, r[0])), 0);
+        const sc = interest(m, a, a + slot) + (tpl.lipsync ? 3 : 1.5) - overlap * 2 - pen + roleBonus(m);
+        if (!best || sc > best.sc) best = { m, sc, in: a, out: a + slot, speed: 1, lip: true };
+        continue;
+      }
       const span = Math.min(need, dur), sp = span < need ? Math.max(0.5, span / slot) : speed;
       let bestIn = 0, bestSc = -1e9;
       const steps = Math.max(1, Math.min(24, Math.floor((dur - span) / 0.5)));
@@ -110,7 +129,7 @@ export function autoEdit(opts) {
         const a = ((dur - span) * j) / steps, b = a + span;
         const overlap = ranges.reduce((o, r) => o + Math.max(0, Math.min(b, r[1]) - Math.max(a, r[0])), 0);
         // within its role (performance / B-roll), a file used fewer times always wins: all the footage appears before any clip repeats
-        const sc = interest(m, a, b) - overlap * 2 - (ranges.length - minUses(m)) * 8 - (m.id === prevId ? 4 : 0) - k * 0.04 + roleBonus(m);
+        const sc = interest(m, a, b) - overlap * 2 - (ranges.length - minUses(m)) * 8 - (m.id === prevId ? 4 : 0) - k * 0.04 + roleBonus(m) - reuse(m);
         if (sc > bestSc) { bestSc = sc; bestIn = a; }
       }
       if (!best || bestSc > best.sc) best = { m, sc: bestSc, in: bestIn, out: bestIn + span, speed: sp };
@@ -122,7 +141,7 @@ export function autoEdit(opts) {
     const hi = ['chorus', 'drop', 'solo'].includes(sec.label);
     const clip = {
       id: uid('c'), media: best.m.id, kind: best.m.kind, in: +best.in.toFixed(3), out: +(best.in + (best.m.kind === 'image' ? slot : slot * best.speed)).toFixed(3), speed: best.m.kind === 'image' ? 1 : +best.speed.toFixed(3),
-      ramp: tpl.speed === 'ramp' && best.m.kind === 'video' && hi && s % 2 === 0 ? 'montage' : 'none',
+      ramp: !best.lip && tpl.speed === 'ramp' && best.m.kind === 'video' && hi && s % 2 === 0 ? 'montage' : 'none', ...(best.lip ? { lip: true } : {}),
       vol: an ? (tpl.keepAudio ?? 0) : 1, fit: 'cover', scale: 1, x: 0, y: 0, rot: 0,
       zoom: best.m.kind === 'image' ? 'kenburns' : zoomPool[s % zoomPool.length], filter: { id: 'inherit', amt: 1 }, adj: {}, fx: {}, anim: { in: 'none', out: 'none' },
       transition: TR_MAP[trKey] ? { name: TR_MAP[trKey], dur: Math.min(0.45, slot * 0.4), params: TR_PARAMS[trKey] || {} } : { name: 'cut', dur: 0 },
@@ -208,14 +227,25 @@ export function autoEdit(opts) {
 }
 
 /** Spread lyric lines over bars (one line per bar, two bars for long lines). */
+/** A lyric line on screen (any style): flagged when placed, or one of the lyric styles. */
+export const isLyric = (t) => !!t.lyric || t.style === 'lyric' || t.style === 'bd-lyric';
 export function placeLyrics(p, lines, grid, len, style = 'lyric') {
-  p.text = p.text.filter((t) => t.style !== 'lyric' && t.style !== 'bd-lyric');
+  p.text = p.text.filter((t) => !isLyric(t));
   const g = [...grid].filter((t) => t < len); if (!g.length) g.push(0);
   let gi = 0;
   for (const line of lines.map((l) => l.trim()).filter(Boolean)) {
     if (gi >= g.length) break;
     const span = line.length > 32 ? 2 : 1, start = g[gi], end = g[gi + span] ?? Math.min(len, start + 3);
-    p.text.push({ id: uid('t'), text: line, style, start: +start.toFixed(3), end: +end.toFixed(3), x: 0.5, y: style === 'bd-lyric' ? 0.93 : 0.72, scale: 1, rot: 0, anim: style === 'bd-lyric' ? { in: 'fade', out: 'fade', loop: 'none' } : { in: 'words', out: 'fade', loop: 'none' } });
+    p.text.push({ id: uid('t'), text: line, style, lyric: true, start: +start.toFixed(3), end: +end.toFixed(3), x: 0.5, y: style === 'bd-lyric' ? 0.93 : 0.72, scale: 1, rot: 0, anim: style === 'bd-lyric' ? { in: 'fade', out: 'fade', loop: 'none' } : { in: 'words', out: 'fade', loop: 'none' } });
     gi += span;
   }
+}
+
+/** Lyric lines at times the user tapped (Lyric Studio): marks[i] = [start, end] in project seconds. */
+export function placeLyricsTimed(p, lines, marks, style = 'lyric') {
+  p.text = p.text.filter((t) => !isLyric(t));
+  lines.map((l) => l.trim()).filter(Boolean).forEach((line, i) => {
+    const m = marks[i]; if (!m || !(m[1] > m[0])) return;
+    p.text.push({ id: uid('t'), text: line, style, lyric: true, start: +m[0].toFixed(3), end: +m[1].toFixed(3), x: 0.5, y: style === 'bd-lyric' ? 0.93 : 0.72, scale: 1, rot: 0, anim: style === 'bd-lyric' ? { in: 'fade', out: 'fade', loop: 'none' } : { in: 'words', out: 'fade', loop: 'none' } });
+  });
 }

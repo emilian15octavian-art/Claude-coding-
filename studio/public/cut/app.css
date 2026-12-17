@@ -47,7 +47,8 @@ p { margin: 6px 0; } .hint { color: var(--dim); font-size: 13px; } .pad { paddin
   background: linear-gradient(120deg, #2a0708, #7a1113 45%, var(--red)); box-shadow: 0 8px 28px rgba(229,56,59,.25); }
 .bigNew .plus { width: 48px; height: 48px; border-radius: 14px; background: #fff; color: var(--red); display: grid; place-items: center; font-size: 30px; font-weight: 900; }
 .bigNew b { display: block; font-size: 19px; } .bigNew small { color: #ffd9d9; }
-.quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 0 12px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 6px; padding: 0 12px; }
+@media (min-width: 700px) { .quick { grid-template-columns: repeat(8, 1fr); } }
 .quick button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--dim); padding: 6px 0; }
 .quick i { font-style: normal; width: 48px; height: 48px; border-radius: 14px; background: var(--bg3); display: grid; place-items: center; font-size: 22px; color: var(--fg); }
 .quick button[data-act=director] i { background: linear-gradient(135deg, var(--red), #6a1fb0); }
@@ -192,3 +193,15 @@ body.sheetOpen .toast { bottom: 60%; }
 @media (max-height: 520px) and (orientation: landscape) { .timeline { height: 130px; } .ebar { height: 42px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (min-width: 820px) { #editor:has(.sheet[hidden]) { grid-template-columns: 1fr; grid-template-areas: 'bar' 'stage' 'transport' 'timeline' 'tools'; } }
+
+/* timeline drag (v3): a selected block owns the touch, so dragging it moves it instead of scrolling */
+.dragOK { touch-action: none; cursor: grab; }
+.aud.sel, .chipBlk.sel { overflow: visible; }
+.btrim { position: absolute; top: -2px; bottom: -2px; width: 14px; background: #fff; z-index: 3; touch-action: none; cursor: ew-resize; }
+.btrim.in { left: -12px; border-radius: 5px 0 0 5px; } .btrim.out { right: -12px; border-radius: 0 5px 5px 0; }
+.btrim::before { content: ''; position: absolute; inset: -6px -10px; } /* bigger touch target */
+.btrim::after { content: ''; position: absolute; left: 5px; top: 30%; bottom: 30%; width: 3px; border-radius: 2px; background: #000; }
+.clip.lifting { opacity: 0.85; z-index: 5; box-shadow: 0 6px 18px #000a; transform-origin: center; }
+.row.wrap { flex-wrap: wrap; gap: 8px; }
+.tapBig { display:block; width:100%; min-height:38vh; margin:12px 0; border:0; border-radius:18px; background:#e5383b; color:#fff; font:900 1.4rem Nunito, sans-serif; touch-action: manipulation; }
+.tapBig:active { background:#ffd166; color:#000; }

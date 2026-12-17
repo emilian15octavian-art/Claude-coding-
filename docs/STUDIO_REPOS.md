@@ -88,3 +88,9 @@ the whole app), but a GPL program may run as a separate tool on the PC.
 | Mastering | Pedalboard (GPL-3) | Optional later | Could run as a separate PC process for EQ/compression; never linked into the app |
 | Local AI | Ollama (MIT) | **Engine** (PC, since v1) | Prompt-to-edit + AI team when the phone is on the PC |
 | References | yt-dlp (Unlicense) | **Engine** (PC, since v1) | Fetch a reference video for the template reverse-engineer |
+| Lip-sync / take sync | own JS (onset cross-correlation) + MediaPipe FaceLandmarker (Apache-2.0) | **Engine** (phone, v3) | Each take is placed where it sits in the song: by its own sound, else mouth (jawOpen) against the vocal energy, else body movement |
+| Singing map | YAMNet via @mediapipe/tasks-audio 1.4.0 (Apache-2.0, AudioSet-trained) | **Engine** (phone, v3) | Where the song has singing: performance shots there, B-roll in instrumental parts |
+| Clipper | ideas from auto-editor (Unlicense) + PySceneDetect (BSD-3) | Reverse-engineered (v3) | Long video → best 15/30/60 s shorts from loudness, speech, movement and faces; starts/ends on pauses |
+| Free footage | Wikimedia Commons API, Openverse API (WordPress), Internet Archive API; Pexels / Pixabay with the user's free key | **Engine** (phone, v3) | Lyric Studio B-roll from the lyric words; every item keeps its licence and creator, credited in the caption |
+| Review panel | awesome-llm-apps "LLM Panel Agent Team" (Apache-2.0, github.com/Shubhamsaboo/awesome-llm-apps) | Pattern (v3) | 5 critics review blind, then UPHOLD/REJECT each other's findings anonymously; contested points first. Offline rule critics or the app's AI |
+| Agent playbooks | awesome-llm-apps (Apache-2.0): multimodal design agent team, trust-gated team, multimodal video agent | Reference | Specialist-critic roles and independent first round; the rest (Streamlit, paid APIs) not used |

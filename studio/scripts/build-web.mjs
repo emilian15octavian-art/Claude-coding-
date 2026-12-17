@@ -39,12 +39,17 @@ await cp(path.join(NM, '@fontsource/anton/LICENSE'), path.join(OUT, 'fonts', 'OF
 const MP = path.join(OUT, 'mediapipe'); await mkdir(MP, { recursive: true });
 for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) await cp(path.join(NM, '@mediapipe/tasks-vision/wasm', f), path.join(MP, f));
 await cp(path.join(NM, '@mediapipe/tasks-vision/LICENSE'), path.join(MP, 'LICENSE'));
+for (const f of ['audio_wasm_internal.js', 'audio_wasm_internal.wasm']) await cp(path.join(NM, '@mediapipe/tasks-audio/wasm', f), path.join(MP, f));
 const CACHE = path.join(NM, '.cache', 'bd316-models'); await mkdir(CACHE, { recursive: true });
 const MODELS = {
   'selfie_segmenter.tflite': 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
   'blaze_face_short_range.tflite': 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',
   // people at any distance (stage, wide shots) for the keep-in-frame engine
   'efficientdet_lite0.tflite': 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/latest/efficientdet_lite0.tflite',
+  // v3: mouth opening (jawOpen blendshape) for lip-sync without sound
+  'face_landmarker.task': 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+  // v3: YAMNet (AudioSet-trained) sound classifier: singing / speech / instruments through the song
+  'yamnet.tflite': 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite',
 };
 for (const [name, url] of Object.entries(MODELS)) {
   const c = path.join(CACHE, name);

@@ -99,3 +99,4 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | storage janitor | workflow | `.github/workflows/storage-janitor.yml` + `.github/actions/free-disk` | Daily prune of artifacts/caches older than 7 days; runner disk freeing | 2026-12-04 |
 | growth-log | log | `.claude/growth-log.md` | One line per daily run | 2026-11-26 |
 | daily run | scheduled task | claude.ai scheduled tasks | "Daily autonomous-core upgrade", 22:47 Europe/Bucharest | 2026-11-26 |
+| awesome-llm-apps | reference repo | https://github.com/Shubhamsaboo/awesome-llm-apps | 100+ Apache-2.0 LLM agent apps (agent teams, voice, RAG, MCP). Used: LLM-panel review pattern in `studio/public/cut/panel.js`. Check here before designing a new agent team | 2026-12-17 |

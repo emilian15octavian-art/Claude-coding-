@@ -14,7 +14,7 @@ export const SITE = 'bleedingdebts316.com';
 const BRAND_WORDS = ['bleeding', 'debts', 'bd316', 'bleedingdebts316', 'dip', 'd.i.p', 'rush', 'flow', 'cornucopium', 'insurrexion', 'romanian', 'metalcore', 'deathcore', 'djent', 'riff', 'riffs', 'breakdown', 'pov', 'tiktok', 'youtube', 'reels', 'shorts', 'instagram', 'spotify', 'psalm', 'yeah', 'ok', 'okay', 'hmm', 'gonna', 'wanna', 'gotta', 'ya', 'yo',
   'headbang', 'headbanging', 'mosh', 'moshpit', 'shred', 'shredding', 'growl', 'growls', 'singalong', 'setlist', 'merch', 'livestream', 'playlist', 'vlog', 'broll', 'reel', 'collab', 'drummer', 'bassist', 'frontman', 'gig', 'gigs', 'amp', 'amps', 'distorted', 'hashtag', 'unplugged', 'acoustic', 'downtuned', 'chugs', 'shout', 'outro', 'intro', 'prechorus', 'worship', 'hallelujah', 'amen'];
 const CONTRACTIONS = { dont: "don't", cant: "can't", wont: "won't", im: "I'm", ive: "I've", didnt: "didn't", doesnt: "doesn't", isnt: "isn't", youre: "you're", thats: "that's", whats: "what's", couldnt: "couldn't", wouldnt: "wouldn't", shouldnt: "shouldn't", wasnt: "wasn't", arent: "aren't", theyre: "they're", hes: "he's", shes: "she's", lets: null };
-const LYRIC = /lyric/; const NOFIX = /bd-title|marquee/;
+const LYRIC = { test: (t) => !!t?.lyric || /lyric/.test(t?.style || '') }; const NOFIX = /bd-title|marquee/; // lyric lines are the artist's words: never auto-corrected
 const med = (xs) => { const a = xs.filter((x) => Number.isFinite(x)).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : NaN; };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const words = (s) => String(s || '').match(/[\p{L}'’]+/gu) || [];
@@ -123,9 +123,9 @@ export const ARMY = [
     if (!speller) return [];
     return P.text.flatMap((t) => {
       if (!looksEnglish(t.text, speller)) return [];
-      return typos(t.text, speller).map(({ word, suggestion }) => (suggestion && !LYRIC.test(t.style)
+      return typos(t.text, speller).map(({ word, suggestion }) => (suggestion && !LYRIC.test(t)
         ? { sev: 'fix', msg: `"${word}" → "${suggestion}"`, fix: () => { t.text = t.text.replace(new RegExp(`\\b${word}\\b`), suggestion); } }
-        : { sev: 'warn', msg: `Check the spelling of "${word}"${LYRIC.test(t.style) ? ' (lyric line: not changed)' : ''}` }));
+        : { sev: 'warn', msg: `Check the spelling of "${word}"${LYRIC.test(t) ? ' (lyric line: not changed)' : ''}` }));
     });
   } },
   { id: 'grammar', icon: '📝', name: 'Grammar & punctuation', area: 'text', check(P) {
@@ -144,7 +144,7 @@ export const ARMY = [
   } },
   { id: 'reading', icon: '👀', name: 'Reading time', area: 'text', check(P) {
     const D = layout(P).duration;
-    return P.text.filter((t) => !LYRIC.test(t.style) && !/marquee/.test(t.style)).flatMap((t) => {
+    return P.text.filter((t) => !LYRIC.test(t) && !/marquee/.test(t.style)).flatMap((t) => {
       const n = words(t.text).length, dur = t.end - t.start, need = clamp(n / 3.2 + 0.4, 0.8, 6);
       if (dur >= need - 0.05) return [];
       const end = +Math.min(D, t.start + need).toFixed(3);
@@ -233,8 +233,8 @@ export const ARMY = [
   } },
   { id: 'repeat', icon: '🔁', name: 'Repeated shot', area: 'edit', check(P) {
     const out = [];
-    P.video.forEach((c, i) => { const n = P.video[i + 1]; if (!n || n.media !== c.media || Math.abs(n.in - c.out) < 0.25) return; if (Math.abs(n.in - c.in) > 1.5) return;
-      const j = P.video.findIndex((x, k) => k > i + 1 && x.media !== c.media && x.media !== P.video[i + 2]?.media);
+    P.video.forEach((c, i) => { const n = P.video[i + 1]; if (!n || n.lip || n.media !== c.media || Math.abs(n.in - c.out) < 0.25) return; // a lip-synced clip is never swapped: it must stay at its song moment if (Math.abs(n.in - c.in) > 1.5) return;
+      const j = P.video.findIndex((x, k) => k > i + 1 && !x.lip && x.media !== c.media && x.media !== P.video[i + 2]?.media);
       out.push({ sev: j > 0 ? 'fix' : 'warn', msg: `Clips ${i + 1} and ${i + 2} show the same moment twice (jump cut)`, fix: j > 0 ? () => { const a = P.video[i + 1], b = P.video[j]; const da = clipDur(a), db = clipDur(b); P.video[i + 1] = b; P.video[j] = a; const fitB = Math.min(db, da), fitA = Math.min(da, db); b.out = b.in + fitB * (b.speed || 1); a.out = a.in + fitA * (a.speed || 1); } : undefined }); });
     return out;
   } },
@@ -272,7 +272,7 @@ export const ARMY = [
   } },
   { id: 'hook', icon: '🪝', name: 'Hook', area: 'viral', check(P, { hooks = ['Wait for the drop.'] } = {}) {
     if (!isShort(P) && layout(P).duration > 90) return [];
-    if (P.text.some((t) => t.start < 1.5 && !LYRIC.test(t.style) && !/marquee/.test(t.style))) return [];
+    if (P.text.some((t) => t.start < 1.5 && !LYRIC.test(t) && !/marquee/.test(t.style))) return [];
     const D = layout(P).duration;
     return [{ sev: 'fix', msg: 'No hook in the first 1.5 s (most viewers decide by then): hook added', act: 'hooks', fix: () => { P.text.push({ id: uid('t'), text: hooks[0], style: 'hook', start: 0, end: +Math.min(D, 2.8).toFixed(3), x: 0.5, y: 0.33, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }); } }];
   } },

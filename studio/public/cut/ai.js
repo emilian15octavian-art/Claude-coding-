@@ -1,12 +1,12 @@
 // On-device AI (MediaPipe Tasks Vision, Apache-2.0; models bundled, works offline):
 // - removeBackground(): person cut-out for photos/stickers (Photoshop "Remove background")
 // - faceTrack(): where the subject is in a clip, for auto-reframe 16:9 -> 9:16 / 1:1
-import { FilesetResolver, ImageSegmenter, FaceDetector, ObjectDetector } from '@mediapipe/tasks-vision';
+import { FilesetResolver, ImageSegmenter, FaceDetector, ObjectDetector, FaceLandmarker } from '@mediapipe/tasks-vision';
 import { Input, BlobSource, ALL_FORMATS, CanvasSink } from 'mediabunny';
 import { getBlob } from './media.js';
 
 const BASE = 'build/mediapipe/';
-let fileset = null, segmenter = null, faces = null, people = null;
+let fileset = null, segmenter = null, faces = null, people = null, marks = null;
 // GPU first (fast on phones); CPU when the web view has no usable GPU delegate
 async function create(Task, opts) { try { return await Task.createFromOptions(await vision(), { ...opts, baseOptions: { ...opts.baseOptions, delegate: 'GPU' } }); } catch { return Task.createFromOptions(await vision(), { ...opts, baseOptions: { ...opts.baseOptions, delegate: 'CPU' } }); } }
 async function vision() { if (!fileset) fileset = await FilesetResolver.forVisionTasks(BASE); return fileset; }
@@ -162,4 +162,33 @@ export async function autoReframe(p, onStep = () => {}) {
   for (const m of list) { n++; if (m.track) continue; onStep(`Finding faces and people ${n}/${list.length}`, n / list.length); m.track = await trackSubjects(await gb(m.id), m.kind, m.duration || 3).catch(() => []); }
   for (const c of p.video) c.track = true;
   p.keepInFrame = true; return p;
+}
+
+async function lm() {
+  if (!marks) marks = await create(FaceLandmarker, { baseOptions: { modelAssetPath: `${BASE}face_landmarker.task` }, runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.4 });
+  return marks;
+}
+/**
+ * Mouth opening (MediaPipe jawOpen blendshape) and body movement (frame difference) through a clip,
+ * `fps` samples a second, for lip-sync without sound and for movement-to-beat sync.
+ * Returns { fps, mouth: Float32Array (0..1, -1 = no face), motion: Float32Array, faces: share of frames with a face }.
+ */
+export async function faceMotionSeries(blob, duration, { fps = 10, maxSec = 90, landmarks = true, onProgress = () => {} } = {}) {
+  const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+  try {
+    const vt = await input.getPrimaryVideoTrack(); if (!vt) return null;
+    const len = Math.min(duration, maxSec); const times = []; for (let t = 0; t < len; t += 1 / fps) times.push(t);
+    const w = 256, h = Math.max(2, Math.round((w * vt.displayHeight) / vt.displayWidth / 2) * 2);
+    const sink = new CanvasSink(vt, { width: w, height: h, fit: 'fill' }); const det = landmarks ? await lm() : null;
+    const mouth = new Float32Array(times.length).fill(-1), motion = new Float32Array(times.length); let prev = null, seen = 0, i = 0;
+    for await (const wc of sink.canvasesAtTimestamps(times)) {
+      if (wc) {
+        const g = sig(wc.canvas); if (prev) { let d = 0; for (let k = 0; k < 48; k++) d += Math.abs(g.g[k] - prev.g[k]); motion[i] = d; } prev = g;
+        const bs = det ? det.detect(lift(wc.canvas, g.mean)).faceBlendshapes?.[0]?.categories : null;
+        if (bs) { const jaw = bs.find((c) => c.categoryName === 'jawOpen'); if (jaw) { mouth[i] = jaw.score; seen++; } }
+      }
+      i++; if (i % 10 === 0) onProgress(i / times.length);
+    }
+    return { fps, mouth, motion, faces: times.length ? seen / times.length : 0 };
+  } finally { input.dispose?.(); }
 }

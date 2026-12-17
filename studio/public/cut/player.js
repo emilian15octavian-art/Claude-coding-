@@ -20,7 +20,7 @@ export class Player {
   }
   setSize(w, h) { this.out.width = w; this.out.height = h; this.comp.resize(w, h); this.draw(); }
   addLut(id, cubeText) { try { this.comp.setLut(id, parseCube(cubeText)); return true; } catch { return false; } }
-  get duration() { return layout(this.getProject()).duration; }
+  get duration() { const p = this.getProject(); return p ? layout(p).duration : 0; }
 
   async url(mediaId) { if (!this.urls.has(mediaId)) this.urls.set(mediaId, URL.createObjectURL(await getBlob(mediaId))); return this.urls.get(mediaId); }
   async element(mediaId, slot = 0) {
@@ -37,7 +37,7 @@ export class Player {
   }
   /** Make sure every media used by the project has its element/bitmap ready. */
   async prepare() {
-    const p = this.getProject();
+    const p = this.getProject(); if (!p) return;
     await Promise.all(Object.values(p.media).map((m) => (m.kind === 'video' ? this.element(m.id) : m.kind === 'image' ? this.image(m.id) : null)));
     for (const s of p.stickers) if (s.kind === 'image' && s.media) await this.image(s.media).catch(() => {});
     this.seek(this.t);
@@ -50,7 +50,8 @@ export class Player {
 
   /** Render the current time into the visible canvas. */
   draw(t = this.t) {
-    const p = this.getProject(); const W = this.out.width, H = this.out.height;
+    const p = this.getProject(); if (!p) return; // editor closed while a frame was loading
+    const W = this.out.width, H = this.out.height;
     const f = frameAt(p, t);
     const src = (layer, slot) => {
       if (!layer) return null;
@@ -75,7 +76,7 @@ export class Player {
 
   /** Point each video element at the right source time (paused). */
   syncElements(t, { playing = false } = {}) {
-    const p = this.getProject(); const f = frameAt(p, t);
+    const p = this.getProject(); if (!p) return; const f = frameAt(p, t);
     const L = layout(p);
     // pre-roll the next clip so the cut is instant
     const nextIdx = f.layers.length ? Math.max(...f.layers.map((l) => l.idx)) + 1 : -1;
@@ -106,7 +107,7 @@ export class Player {
   async ensureAudio() { if (!this.ac) this.ac = new AudioContext({ latencyHint: 'interactive' }); if (this.ac.state === 'suspended') await this.ac.resume(); return this.ac; }
 
   async play() {
-    if (this.playing) return; const p = this.getProject(); if (this.t >= this.duration - 0.05) this.t = 0;
+    if (this.playing) return; const p = this.getProject(); if (!p) return; if (this.t >= this.duration - 0.05) this.t = 0;
     const ac = await this.ensureAudio(); this.playing = true; this.onState(true);
     const t0 = this.t, at0 = ac.currentTime + 0.08; this.clock = { t0, at0 };
     const master = ac.createGain(); master.connect(ac.destination); this.master = master;

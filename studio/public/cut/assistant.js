@@ -109,6 +109,18 @@ export const BOTS = [
         ...acts.map((a) => (a === 'reedit-short' ? { label: 'Cut a 14 s launch reel', run: () => api.reEdit('bd-signature-short') } : a === 'reframe' ? { label: 'Scan clips for faces', run: () => api.reframe() } : { label: a === 'hooks' ? 'Write hooks' : 'Write caption', run: () => api.runBot(a) })),
       ] };
     } },
+  { id: 'panel', icon: '⚖️', name: 'Review panel', job: '5 critics (hook, visual, sound, brand, first-time viewer) review blind, then argue; contested points first',
+    async run(api) {
+      const { runPanel, CRITICS } = await import('./panel.js'); const ctx = await qaContext(); const issues = audit(api.P, ctx);
+      const ask = llmLabel(api.pc) === 'offline rules' ? null : (sys, user) => llm(sys, user, api);
+      const r = await runPanel(api.P, issues, ask, { seed: Date.now() % 1000 + 1 });
+      const name = (id) => { const c = CRITICS.find((x) => x.id === id); return c ? `${c.icon} ${c.name}` : id; };
+      const tag = { contested: '⚔️ CONTESTED', agreed: '✅ agreed', single: '•', rejected: '✖ rejected' };
+      const say = [`${r.ai ? 'AI critics' : 'Offline critics (built on the QA army)'} · ${r.findings.length} finding(s) · ${r.findings.filter((f) => f.status === 'contested').length} contested · ${r.findings.filter((f) => f.status === 'agreed').length} agreed`,
+        ...(r.findings.length ? r.findings.slice(0, 14).map((f) => `${tag[f.status]} ${name(f.by)}: ${f.text}${f.positions.length ? ` (${f.positions.map((p) => `${name(p.by)} ${p.label.toLowerCase()}${p.note ? `: ${p.note}` : ''}`).join('; ')})` : ''}`) : ['Nobody found a problem: ready to post.'])];
+      const fixable = issues.filter((x) => x.fix);
+      return { say, actions: [...(fixable.length ? [{ label: `🔧 Let the QA army fix ${fixable.length}`, run: () => { api.before(); const x = autoFix(api.P, ctx); api.commit(`QA army fixed ${x.fixed.length} · score ${x.score}/100`); api.runBot('panel'); } }] : []), { label: 'Run the panel again', run: () => api.runBot('panel') }] };
+    } },
   { id: 'caption', icon: '#️⃣', name: 'Caption', job: 'Caption, hashtags and the site line for every platform',
     async run(api) {
       const { P } = api; const song = songOf(P)?.name?.replace(/\.[a-z0-9]+$/i, '') || 'the new single';

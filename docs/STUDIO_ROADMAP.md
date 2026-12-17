@@ -1,0 +1,38 @@
+# BD316 Studio: from 1 to 100
+
+An app designer's honest view of what a CapCut-class editor needs, and where BD316 Studio stands
+after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is the "1 to 100".
+
+## Where we are: about 55 / 100
+
+| Area | Weight | Now | What a 10 looks like | Gap |
+| :--- | ---: | ---: | :--- | :--- |
+| Core editing (timeline, trim, split, reorder, undo) | 15 | 7 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | Keyframe curves on every property; PiP video track; ripple modes |
+| Auto-edit (Director, templates, beat sync, lip-sync) | 15 | 8 | One tap from gallery to a post-ready video that the band would post unchanged | Real-device tuning on Dip's footage; learn from which drafts get posted |
+| Text, lyrics, captions | 10 | 7 | Word-level karaoke from the song itself, 100+ styles, per-word animation | On-phone Whisper (today: PC only); more styles |
+| Look (filters, LUTs, effects, transitions) | 10 | 7 | Drive LUT packs on the phone, 1000+ effects, masks | Masks and blend modes on clips; effect store |
+| Sound (music, SFX, stems, loudness) | 10 | 6 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | On-phone stems; export loudness is about 1 dB under target |
+| AI team + QA (bots, review panel, auto-fix) | 10 | 7 | Critics that learn from real post results; one-tap fixes for everything they flag | Results loop from Instagram/TikTok insights back into the critics |
+| Speed and stability on phones | 15 | 4 | Cold start under 2 s, 1080p export in real time on a mid-range phone, zero crashes, crash reports | Never measured on a real phone yet; APK is about 29 MB; no crash reporting |
+| Publishing (sizes, captions, schedule) | 5 | 5 | Post to every account from the app with the hive's slots | Hand-off to the site hive from inside the app |
+| Onboarding and design polish | 5 | 4 | First video in 60 s without reading anything; accessible (screen readers, contrast) | Guided first run; accessibility review |
+| Trust (privacy, licences, credits) | 5 | 6 | Every asset licensed and credited, privacy policy, no data leaves the phone unasked | Privacy policy and store listing |
+
+## The next 45 points, in order
+
+1. **Real-device pass on the Fold 4 (+10).** Measure import, face scan, lip-sync, export time and memory on the
+   phone; fix what is slow. Add crash and timing reports that stay on the phone and can be shared with one tap.
+2. **Learn from results (+8).** Pull the band's post metrics (through the site hive) and feed them to the Director
+   and the review panel: which hooks, lengths and looks actually performed.
+3. **Keyframes + picture-in-picture (+7).** Keyframe position/scale/opacity on any item; a second video track.
+4. **On-phone lyrics and stems (+6).** Whisper-tiny and a small stem model on the phone (WebGPU), PC as the fast path.
+5. **Exact loudness and auto-duck (+4).** Two-pass loudness on export; music ducks under speech automatically.
+6. **Masks, blend modes, text behind subject (+4).** Using the segmenter already shipped.
+7. **Hive hand-off button (+3).** "Send to the site studio" posts the export to the hive queue for Dip's approval.
+8. **Guided first run + accessibility (+3).**
+
+## Rules we hold ourselves to
+
+- If it is not good enough for Bleeding Debts 316 to post, it is not good enough to ship.
+- Every release is tested end to end through the real buttons (A-to-Z test), on the files packed into the APK.
+- Free and open source first; every third-party piece listed with its licence in `docs/STUDIO_REPOS.md`.

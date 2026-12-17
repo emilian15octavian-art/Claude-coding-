@@ -1,5 +1,55 @@
 # Changelog
 
+## v3.0.0 (17 December 2026): Lip-sync, Clipper, Lyric Studio, review panel, timeline you can grab
+
+**Timeline: move, trim and reorder anything.** Every lane (music, sound effects, text, stickers, effects) can
+be dragged to move, and trimmed from either edge; video clips are held and dragged to change their order.
+Items snap to the playhead, beats, clip edges and each other. Trimming the start of a sound keeps the sound
+where it was. Fixes "can't move the audio left/right".
+
+**Lip-sync and movement sync (short and long videos).** When a song is added, every take is matched to it:
+- by its own sound (a phone filming the band playing the song hears the song): found to within one frame;
+- if it has no usable sound, by the singer's mouth (MediaPipe face landmarks, jaw open) against the song's vocals;
+- otherwise by body movement against the song's hits.
+Synced takes play the exact part of the song they were filmed on, so lips stay on the words. Clip → 🎤 Lip-sync
+does one take; Audio → ⇋ Sync to video lines a separate recording up with a video.
+
+**Trained music model.** YAMNet (Google, trained on AudioSet, Apache-2.0) maps where the song has singing:
+performance shots go there, B-roll goes in the instrumental parts.
+
+**Clipper.** Home → ✂ Clipper: one long video (talk, live set, rehearsal) → the best 15/30/60 s moments
+(loud, talking or singing, movement, faces), each starting and ending on a pause, saved as vertical drafts
+with their own sound. Streams the sound, so a one-hour video does not fill the phone's memory.
+
+**Lyric Studio.** Home → ✎ Lyric Studio: lyrics + song → lyric video with your clips, free footage, or both.
+In the editor, Lyric Studio places lines on the beat or lets you **tap along** to time every line exactly.
+Lyric lines are never auto-corrected by the QA bots (they are your words).
+
+**Free footage.** 🎞 Free footage searches Wikimedia Commons, Openverse and the Internet Archive (no key),
+plus Pexels and Pixabay with your own free keys (Settings). Every item keeps its licence and creator and is
+credited in the project caption.
+
+**Review panel (new AI bot).** Five critics (hook, visual, sound, brand, first-time viewer) review the edit
+without seeing each other, then uphold or reject each other's points anonymously; contested points come first.
+Pattern from awesome-llm-apps' LLM Panel Agent Team (Apache-2.0). Works offline or with the app's AI.
+
+**14 new templates:** Lip-sync (Performance, One take, Chorus cut), CapCut-style (Velocity, Smooth slow-mo,
+3D zoom pop, Flash warning, Glitch pop, Photo dump, B&W red, Lyric typewriter, Album teaser) and Clipper/talk.
+
+**Fixes found by the new tests:** a crash when closing the editor while a frame was loading; lyric lines in
+some styles could be spell-"fixed"; one template used an unknown zoom.
+
+**Tested:** unit tests (lip-sync engine, clipper, free-footage parsers, review panel, every template in every
+format); the A-to-Z test (every timeline drag on every lane, every tool and panel button, folded and PC
+screens); the v3 browser test (a take found at 12.3 s in the song, lip-synced frames exact, Clipper finds the
+loud minute in a 3-minute video, Lyric Studio with free footage and tap-to-time); the 12-clips + song
+simulation; edge cases; the PC pipeline.
+
+**Size:** the APK grows by about 13 MB (face landmarks, YAMNet and the audio engine are inside, so it all works offline).
+
+**Still not checked on a real phone:** speed of lip-sync and Clipper on the Fold 4; downloads from the free
+banks inside the Android app (the app retries through Android's own network if the browser blocks one).
+
 ## v2.2.0 (17 December 2026): Faces stay in frame, text stays off faces, desktop handoff
 
 **Keep in frame, on every frame, in every ratio.** Every clip and photo is scanned at import for faces and

@@ -3,9 +3,9 @@
 import { TEMPLATES, CATEGORIES, findTemplate, formatToTemplate } from './templates.js';
 import { SFX_LIST, SFX_CATS } from './sfx.js';
 import { LOOKS, lutFromFn } from './filters.js';
-import { newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS } from './timeline.js';
+import { newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
-import { autoEdit, placeLyrics } from './autoedit.js';
+import { autoEdit, placeLyrics, placeLyricsTimed, isLyric } from './autoedit.js';
 import { Player } from './player.js';
 import { Compositor, loadTransitions } from './gl.js';
 import { STYLES, FONTS, TEXT_ANIMS, loadFonts } from './overlay.js';
@@ -14,7 +14,7 @@ import * as store from './store.js';
 import { BOTS, findBot, llmLabel, recommendTemplate, preflight } from './assistant.js';
 import { roleOf } from './autoedit.js';
 
-const VERSION = '2.2.0';
+const VERSION = '3.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -118,14 +118,18 @@ async function pickFiles(kind = 'visual', multiple = true) {
 async function pickClipsAndSong() {
   const vis = await pickFiles('visual', true); if (!vis.length) return { media: [], errors: [] };
   const r = await importWithUi(vis);
+  const s = await pickSong(`${r.media.length} clip(s) ready. Add your song?`); r.media.push(...s.media); r.errors.push(...s.errors);
+  return r;
+}
+// One optional song: from the phone, from the library, or none.
+async function pickSong(title = 'Add your song?', allowNone = true) {
   const lib = (await store.listMedia()).filter((m) => m.kind === 'audio');
-  const choice = await new Promise((res) => modal((b, close) => b.append(h('h3', {}, `${r.media.length} clip(s) ready. Add your song?`), h('p', { class: 'hint' }, 'The edit cuts on its beats. Skip it to keep the clips\' own sound.'),
+  const choice = await new Promise((res) => modal((b, close) => b.append(h('h3', {}, title), h('p', { class: 'hint' }, allowNone ? 'The edit cuts on its beats. Skip it to keep the clips\' own sound.' : 'Lyrics are timed to this song.'),
     h('button', { class: 'menuBtn', onclick: () => { close(); res('phone'); } }, '♫ Pick a song from the phone'),
     ...lib.slice(0, 6).map((m) => h('button', { class: 'menuBtn', onclick: () => { close(); res(m); } }, `♪ ${m.name}`)),
-    h('button', { class: 'menuBtn ghost', onclick: () => { close(); res(null); } }, 'No song'))));
-  if (choice === 'phone') { const a = await importWithUi(await pickFiles('audio', false)); r.media.push(...a.media); r.errors.push(...a.errors); }
-  else if (choice) r.media.push(choice);
-  return r;
+    h('button', { class: 'menuBtn ghost', onclick: () => { close(); res(null); } }, allowNone ? 'No song' : 'Cancel'))));
+  if (choice === 'phone') return importWithUi(await pickFiles('audio', false));
+  return { media: choice ? [choice] : [], errors: [] };
 }
 async function importWithUi(files) {
   if (!files.length) return { media: [], errors: [] };
@@ -176,6 +180,8 @@ $$('.quick button, .sect .link').forEach((b) => (b.onclick = () => {
   if (a === 'autocut') autoCutFlow();
   else if (a === 'director') directorFlow();
   else if (a === 'import') libraryPicker();
+  else if (a === 'clipper') clipperFlow();
+  else if (a === 'lyricstudio') lyricStudioFlow();
   else go(a);
 }));
 
@@ -214,12 +220,27 @@ function openTemplate(t, preMedia = null) {
         h('button', { class: 'pill red', onclick: async () => { close(); await useTemplate({ ...t, script: st.script.length ? st.script : t.script, text: t.text ? { ...t.text, text: st.hook || t.text.text } : st.hook ? { style: 'hook', text: st.hook, at: 0, dur: 2.5 } : null }, st, preMedia); } }, preMedia ? 'Apply template' : 'Use template ›')));
   });
 }
+/**
+ * Before a music-video edit: map where the song has singing (YAMNet) and sync every take to the song
+ * (its own sound, else the mouth, else the movement). Results are saved on the media, so it runs once.
+ * Never blocks the edit: if a step fails, the Director edits without it.
+ */
+async function prepareMusicVideo(media, song) {
+  try {
+    const { syncTakes, voiceMap } = await import('./sync-run.js');
+    busy('Listening to the song', null, 'where the singing is (YAMNet, trained on AudioSet)'); await voiceMap(song).catch((e) => console.warn('voice map', e.message));
+    const r = await syncTakes(media, song, (txt, f) => busy(txt, f, 'lip-sync: matching each take to the song'));
+    for (const m of [...media.filter((x) => x.kind === 'video'), song]) await store.saveMedia(m);
+    busy(false); if (r.tried) toast(`🎤 ${r.synced} of ${r.tried} take(s) synced to the song${r.synced ? ': lips stay on the words' : ''}`, 3500);
+  } catch (e) { busy(false); console.warn('music video prep', e.message); }
+}
 async function useTemplate(t, st, preMedia) {
   let media = preMedia;
   if (!media) {
     media = (await pickClipsAndSong()).media; if (!media.length) return;
   }
   const song = media.find((m) => m.kind === 'audio') || null;
+  if (song) await prepareMusicVideo(media, song);
   busy('Auto-Director is editing', null, `${t.name}: beats, best moments, effects, text`);
   await new Promise((r) => setTimeout(r, 30));
   try {
@@ -243,6 +264,115 @@ async function directorFlow() {
   toast(`Director chose ${t.name}: ${why}`, 5000);
   await useTemplate(t, { len: 0, aspect: t.aspect, hook: '', lyrics: '' }, media);
 }
+// ---------- CLIPPER: one long video -> the best shorts ----------
+async function clipperFlow() {
+  toast('Clipper: pick one long video (talk, live set, vlog)', 3000);
+  const { media } = await importWithUi(await pickFiles('visual', false)); const m = media.find((x) => x.kind === 'video');
+  if (!m) { if (media.length) toast('Clipper needs a video, not a photo'); return; }
+  const st = { len: 30, count: 5 };
+  const chips = (arr, key) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${st[key] === v ? ' on' : ''}`, onclick: (e) => { st[key] = v; $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
+  modal((b, close) => b.append(h('h3', {}, `✂ Clipper · ${m.name} (${fmt(m.duration)})`),
+    h('p', { class: 'hint' }, 'Finds the strongest moments (loud, talking or singing, movement, faces), starts and ends each on a pause, and makes it a vertical short with its own sound. Faces stay in frame.'),
+    h('h4', {}, 'Length'), chips([[15, '15 s'], [30, '30 s'], [60, '60 s']], 'len'), h('h4', {}, 'How many'), chips([[3, '3'], [5, '5'], [10, '10']], 'count'),
+    h('button', { class: 'pill red wide', onclick: () => { close(); runClipper(m, st); } }, 'Find the best moments')));
+}
+function clipProject(m, c, i) {
+  const p = newProject({ name: `${m.name.replace(/\.\w+$/, '')} · short ${i + 1}`, aspect: '9:16', template: 'cl-talk' });
+  p.media[m.id] = m; p.filter = { id: 'clean', amt: 0.6 };
+  p.video.push({ id: uid('c'), media: m.id, kind: 'video', in: c.start, out: c.end, speed: 1, ramp: 'none', vol: 1, fit: 'cover', scale: 1, x: 0, y: 0, rot: 0, zoom: 'push', filter: { id: 'inherit', amt: 1 }, adj: {}, fx: {}, anim: { in: 'none', out: 'none' }, transition: { name: 'cut', dur: 0 } });
+  p.text.push({ id: uid('t'), text: 'Wait for it', style: 'hook', start: 0, end: Math.min(2.2, c.end - c.start), x: 0.5, y: 0.2, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } });
+  p.caption = `${c.why ? `(${c.why}) ` : ''}${fmt(c.start)}-${fmt(c.end)} of ${m.name}`;
+  return p;
+}
+async function runClipper(m, st) {
+  let clips;
+  try { const { clipVideo } = await import('./tools-run.js'); busy('Clipper', 0, 'Listening'); clips = await clipVideo(m, { ...st, onStep: (t, f) => busy('Clipper', f, t) }); }
+  catch (e) { busy(false); return toast(e.message, 6000); }
+  if (!clips.length) { busy(false); return toast('No usable moment found in this video'); }
+  const projects = [];
+  for (const [i, c] of clips.entries()) {
+    busy('Clipper', i / clips.length, `Making short ${i + 1} of ${clips.length}`);
+    const p = clipProject(m, c, i); if (localStorage.getItem('autoFix') !== 'off') await preflight(p).catch(() => null);
+    await store.saveProject(p); projects.push([p, c]);
+  }
+  busy(false); renderHome();
+  modal((b, close) => b.append(h('h3', {}, `${projects.length} shorts saved in Drafts`), h('p', { class: 'hint' }, 'Best first. Tap one to open it; change the hook text, add a song or a template like any project.'),
+    ...projects.map(([p, c], i) => h('button', { class: 'menuBtn', onclick: () => { close(); openProject(p.id, p); } }, `${i + 1}. ${fmt(c.start)}–${fmt(c.end)} · ${c.why}`))));
+}
+
+// ---------- LYRIC STUDIO: song + lyrics -> lyric video, with your clips and/or free footage ----------
+async function lyricStudioFlow() {
+  const st = { aspect: '9:16', footage: 'both' };
+  const ta = h('textarea', { rows: 7, placeholder: 'Paste the lyrics: one line per line on screen' });
+  const chips = (arr, key) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${st[key] === v ? ' on' : ''}`, onclick: (e) => { st[key] = v; $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
+  const go2 = await new Promise((res) => modal((b, close) => b.append(h('h3', {}, '✎ Lyric Studio'), h('p', { class: 'hint' }, 'Makes a lyric video: lines on the beat (then fine-tune by tapping along), footage cut to the song.'), ta,
+    h('h4', {}, 'Format'), chips([['9:16', '9:16 Reels/TikTok'], ['16:9', '16:9 YouTube'], ['1:1', '1:1']], 'aspect'),
+    h('h4', {}, 'Footage'), chips([['mine', 'My clips'], ['free', 'Free footage'], ['both', 'Both']], 'footage'),
+    h('p', { class: 'hint' }, 'Free footage comes from Wikimedia Commons, Openverse and the Internet Archive (CC / public domain, credited in the caption). Add free Pexels or Pixabay keys in Settings for more.'),
+    h('div', { class: 'row end' }, h('button', { class: 'pill ghost', onclick: () => { close(); res(false); } }, 'Cancel'), h('button', { class: 'pill red', onclick: () => { close(); res(true); } }, 'Next: pick the song')))));
+  if (!go2) return;
+  const lyrics = ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+  const song = (await pickSong('Pick the song for the lyric video', false)).media[0]; if (!song) return;
+  const media = [song];
+  if (st.footage !== 'free') { const r = await importWithUi(await pickFiles('visual', true)); media.push(...r.media); }
+  if (st.footage !== 'mine') {
+    const got = await autoFootage(lyrics.length ? lyrics : [song.name.replace(/\.\w+$/, '')], st.footage === 'free' ? 8 : 4);
+    media.push(...got.media);
+    if (!got.media.length && media.length === 1) return toast(`No footage: ${got.error || 'nothing found'}. Pick your own clips instead.`, 6000);
+  }
+  if (media.length === 1) return toast('Add at least one clip or photo');
+  const t = allTemplates().find((x) => x.id === (st.aspect === '16:9' ? 'bd-signature' : 'cc-lyric-type'));
+  await useTemplate(t, { len: 9999, aspect: st.aspect, hook: '', lyrics: lyrics.join('\n') }, media);
+  if (P) { const credits = media.filter((m) => m.credit).map((m) => m.credit); if (credits.length) { P.caption = `${P.caption ? `${P.caption}\n\n` : ''}Footage: ${credits.join('; ')}`; await store.saveProject(P); }
+    toast('Lyric video ready. Lyrics panel: tap along to the song to time every line exactly.', 5000); }
+}
+// search free banks for the lyric's words and import the best few (videos first)
+async function autoFootage(lines, want) {
+  const { lyricKeywords } = await import('./stock.js'); const { findFootage, downloadFootage } = await import('./tools-run.js');
+  const words = lyricKeywords(lines, 4); const picked = []; let error = '';
+  busy('Free footage', 0, `Searching: ${words.join(', ')}`);
+  for (const w of words.length ? words : ['night city']) {
+    try { const r = await findFootage(w, ['video', 'image']); if (r.errors.length && !r.results.length) error = r.errors[0]; picked.push(...r.results.filter((x) => !picked.some((p) => p.url === x.url)).slice(0, Math.ceil(want / Math.max(1, words.length)) + 1)); }
+    catch (e) { error = e.message; }
+  }
+  const files = [], credits = [];
+  for (const [i, r] of picked.slice(0, want).entries()) { try { busy('Free footage', i / want, `Downloading ${i + 1} of ${Math.min(want, picked.length)}: ${r.title || r.source}`); files.push(await downloadFootage(r)); credits.push(r); } catch (e) { error = e.message; } }
+  busy(false);
+  const out = await importWithUi(files);
+  out.media.forEach((m, i) => { const r = credits[files.findIndex((f) => f.name === m.name)] || credits[i]; if (r) { m.credit = `${r.title ? `"${r.title}" ` : ''}by ${r.creator} (${r.licence}) via ${r.source}`; m.role = 'broll'; } });
+  for (const m of out.media) await store.saveMedia(m);
+  return { media: out.media, error };
+}
+// pick footage by hand from the free banks (editor + Lyric Studio)
+async function stockPanel(q0 = '') {
+  const { findFootage, downloadFootage } = await import('./tools-run.js'); const { credit } = await import('./stock.js');
+  const q = h('input', { value: q0, placeholder: 'e.g. storm, city night, fire, church' }); const out = h('div', { class: 'libGrid' });
+  const run = async () => { out.replaceChildren(h('p', { class: 'hint' }, 'Searching…'));
+    const r = await findFootage(q.value.trim() || 'night', ['video', 'image']).catch((e) => ({ results: [], errors: [e.message] }));
+    out.replaceChildren(...(r.results.length ? r.results.slice(0, 30).map((x) => h('button', { class: 'lib', title: credit(x), style: x.thumb ? { backgroundImage: `url(${x.thumb})` } : {}, onclick: async () => {
+      try { busy('Free footage', null, `Downloading ${x.title || x.source}`); const f = await downloadFootage(x); busy(false); const { media } = await importWithUi([f]); if (!media.length) return;
+        media[0].credit = credit(x); media[0].role = 'broll'; await store.saveMedia(media[0]);
+        before(); addMediaToProject(P, media, P.video.length ? clipIndexAtPlayhead() + 1 : 0); P.caption = `${P.caption || ''}${P.caption ? '\n' : ''}Footage: ${media[0].credit}`; commit('Free footage added (credit in the caption)'); }
+      catch (e) { busy(false); toast(`Could not download: ${e.message}`, 5000); } } }, h('span', {}, `${x.kind === 'video' ? '▶' : '📷'} ${x.source}`))) : [h('p', { class: 'hint' }, r.errors.length ? `No results (${r.errors[0]}). Check the internet connection.` : 'Nothing found; try other words.')]));
+  };
+  sheet('Free footage', h('div', { class: 'row' }, q, h('button', { class: 'pill red', onclick: run }, 'Search')), out, h('p', { class: 'hint' }, 'CC and public-domain footage from Wikimedia Commons, Openverse, the Internet Archive (and Pexels/Pixabay with your free key). Every item is credited in the project caption.'));
+  if (q0) run();
+}
+// tap along to the song: each tap starts the next lyric line
+function tapToTime(lines) {
+  if (!lines.length) return toast('Write the lyrics first');
+  const marks = []; let i = 0; editorPlayer.pause(); editorPlayer.seek(0);
+  const label = h('b', {}, `Next: ${lines[0]}`), btn = h('button', { class: 'tapBig' }, 'TAP when this line starts');
+  const close = modal((b) => b.append(h('h3', {}, 'Tap to time'), h('p', { class: 'hint' }, 'The song plays. Tap each time the next line starts; tap once more when the last line ends.'), label, btn,
+    h('div', { class: 'row end' }, h('button', { class: 'pill ghost', onclick: () => { editorPlayer.pause(); close(); } }, 'Cancel'))));
+  btn.onclick = () => {
+    const t = editorPlayer.t; if (i > 0 && marks[i - 1]) marks[i - 1][1] = t;
+    if (i < lines.length) { marks.push([t, t + 3]); i++; label.textContent = i < lines.length ? `Next: ${lines[i]}` : 'Tap when the last line ends'; btn.textContent = i < lines.length ? 'TAP: next line' : 'TAP: end'; return; }
+    editorPlayer.pause(); close(); before(); placeLyricsTimed(P, lines, marks, P.text.find(isLyric)?.style || 'lyric'); commit(`${lines.length} lines timed by hand`);
+  };
+  editorPlayer.play();
+}
+
 async function libraryPicker() {
   const all = await store.listMedia(); const sel = new Set();
   modal((b, close) => {
@@ -318,6 +448,11 @@ async function renderSettings() {
     h('label', { class: 'lbl' }, 'API key'), h('input', { id: 'sLlmKey', type: 'password', value: localStorage.getItem('llmKey') || '' }),
     h('label', { class: 'lbl' }, 'Model'), h('input', { id: 'sLlmModel', value: localStorage.getItem('llmModel') || '', placeholder: 'llama-3.3-70b-versatile' }),
     h('button', { class: 'pill', onclick: () => { for (const [k, id] of [['llmUrl', 'sLlm'], ['llmKey', 'sLlmKey'], ['llmModel', 'sLlmModel']]) { const v = $('#' + id).value.trim(); if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } toast(`AI team uses: ${llmLabel(pc)}`); } }, 'Save AI settings'),
+    h('h3', {}, 'Free footage (optional keys)'),
+    h('p', { class: 'hint' }, 'Wikimedia Commons, Openverse and the Internet Archive work without a key. Free keys from pexels.com/api and pixabay.com/api/docs add their video libraries; the keys stay on this phone.'),
+    h('label', { class: 'lbl' }, 'Pexels key'), h('input', { id: 'sPexels', type: 'password', value: localStorage.getItem('pexelsKey') || '' }),
+    h('label', { class: 'lbl' }, 'Pixabay key'), h('input', { id: 'sPixabay', type: 'password', value: localStorage.getItem('pixabayKey') || '' }),
+    h('button', { class: 'pill', onclick: () => { for (const [k, id] of [['pexelsKey', 'sPexels'], ['pixabayKey', 'sPixabay']]) { const v = $('#' + id).value.trim(); if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } toast('Footage keys saved'); } }, 'Save footage keys'),
     h('h3', {}, 'Storage'), h('p', { class: 'hint' }, info ? `${(info.used / 1e9).toFixed(2)} GB used of ${(info.quota / 1e9).toFixed(0)} GB available to the app` : 'Unknown'),
     h('button', { class: 'pill ghost', onclick: () => libraryPicker() }, 'Manage media library'),
     h('h3', {}, 'About'), h('p', { class: 'hint' }, `BD316 Studio ${VERSION}. Built on open source: Mediabunny (MPL-2.0), gl-transitions (MIT, 482 transitions), MediaPipe (Apache-2.0), miniPaint (MIT), 12 Google Fonts (OFL), Capacitor (MIT).`),
@@ -422,9 +557,9 @@ function renderTimeline() {
     const m = P.media[c.media] || {}; const w = clipDur(c) * pps;
     const thumbs = m.thumbs || []; const n = Math.max(1, Math.ceil(w / 54));
     const strip = h('div', { class: 'strip' }, ...Array.from({ length: n }, (_, k) => h('i', { style: thumbs.length ? { backgroundImage: `url(${thumbs[Math.floor((k / n) * thumbs.length)]})` } : {} })));
-    const blk = h('div', { class: `clip${sel?.type === 'clip' && sel.id === c.id ? ' sel' : ''}`, style: { left: px(L.starts[i]), width: `${w}px` }, onclick: (e) => { e.stopPropagation(); select('clip', c.id); } },
+    const blk = h('div', { class: `clip${sel?.type === 'clip' && sel.id === c.id ? ' sel' : ''}`, style: { left: px(L.starts[i]), width: `${w}px` }, onclick: (e) => { e.stopPropagation(); if (!blk.dataset.dragged) select('clip', c.id); } },
       strip, h('span', { class: 'clab' }, `${c.speed !== 1 ? `${c.speed}x ` : ''}${fmt(clipDur(c))}`), c.vol === 0 && m.kind === 'video' ? h('span', { class: 'mute' }, '🔇') : null);
-    if (sel?.type === 'clip' && sel.id === c.id) { blk.append(trimHandle(c, 'in'), trimHandle(c, 'out')); }
+    if (sel?.type === 'clip' && sel.id === c.id) { blk.append(trimHandle(c, 'in'), trimHandle(c, 'out')); reorderClip(blk, c); }
     vrow.append(blk);
     if (i < P.video.length - 1) vrow.append(h('button', { class: `trBtn${c.transition?.name !== 'cut' ? ' on' : ''}`, style: { left: px(L.starts[i + 1] + (c.transition?.name !== 'cut' ? 0 : 0)) }, onclick: (e) => { e.stopPropagation(); select('clip', c.id); openPanel('transitions'); }, title: c.transition?.name }, c.transition?.name !== 'cut' ? '⧓' : '|'));
   });
@@ -432,12 +567,13 @@ function renderTimeline() {
   // audio tracks
   const arow = h('div', { class: 'trk atrk' });
   for (const a of P.audio) {
-    const len = a.kind === 'sfx' && !a.media ? (SFX_LIST.find((s) => s.id === a.sfx)?.dur || 1) : (a.out ?? P.media[a.media]?.duration ?? 1) - (a.in || 0);
-    const blk = h('div', { class: `aud ${a.kind}${sel?.id === a.id ? ' sel' : ''}`, style: { left: px(a.start), width: `${Math.max(14, len * pps)}px` }, onclick: (e) => { e.stopPropagation(); select('audio', a.id); } }, h('span', {}, a.kind === 'music' ? `♫ ${P.media[a.media]?.name || ''}` : `✦ ${a.sfx || P.media[a.media]?.name || ''}`));
+    const len = audioLen(a);
+    const blk = h('div', { class: `aud ${a.kind}${sel?.id === a.id ? ' sel' : ''}`, style: { left: px(a.start), width: `${Math.max(14, len * pps)}px` }, onclick: (e) => { e.stopPropagation(); if (!blk.dataset.dragged) select('audio', a.id); } }, h('span', {}, a.kind === 'music' ? `♫ ${P.media[a.media]?.name || ''}` : `✦ ${a.sfx || P.media[a.media]?.name || ''}`));
     if (a._peaks) { const cv = h('canvas', { class: 'wave', width: Math.min(4000, Math.round(len * pps)), height: 28 }); drawWave(cv, a._peaks, a.in || 0, len); blk.prepend(cv); }
+    if (sel?.id === a.id) dragBlock(blk, a, 'audio');
     arow.append(blk);
   }
-  const lane = (items, cls, type, label) => { const r = h('div', { class: `trk ${cls}` }); for (const it of items) r.append(h('div', { class: `chipBlk${sel?.id === it.id ? ' sel' : ''}`, style: { left: px(it.start), width: `${Math.max(16, (it.end - it.start) * pps)}px` }, onclick: (e) => { e.stopPropagation(); select(type, it.id); } }, label(it))); return r; };
+  const lane = (items, cls, type, label) => { const r = h('div', { class: `trk ${cls}` }); for (const it of items) { const blk = h('div', { class: `chipBlk${sel?.id === it.id ? ' sel' : ''}`, style: { left: px(it.start), width: `${Math.max(16, (it.end - it.start) * pps)}px` }, onclick: (e) => { e.stopPropagation(); if (!blk.dataset.dragged) select(type, it.id); } }, label(it)); if (sel?.id === it.id) dragBlock(blk, it, type); r.append(blk); } return r; };
   const trow = lane(P.text, 'ttrk', 'text', (t) => `T ${t.text}`);
   const srow = lane(P.stickers, 'strk', 'sticker', (s) => (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? 'BD316 logo' : '🖼'));
   const erow = lane(P.effects, 'etrk', 'effect', (e) => `✺ ${e.type}`);
@@ -446,6 +582,74 @@ function renderTimeline() {
 function drawWave(cv, peaks, from, len) {
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height; ctx.fillStyle = 'rgba(255,209,102,0.55)';
   for (let x = 0; x < W; x++) { const i = Math.floor((from + (x / W) * len) * 30); const v = peaks[i] || 0; const hh = Math.max(1, v * H); ctx.fillRect(x, (H - hh) / 2, 1, hh); }
+}
+/** Length of an audio item on the timeline (seconds). */
+function audioLen(a) {
+  const full = a.kind === 'sfx' && !a.media ? (SFX_LIST.find((s) => s.id === a.sfx)?.dur || 1) : (P.media[a.media]?.duration ?? 1);
+  return Math.max(0.05, (a.out ?? full) - (a.in || 0));
+}
+/** Times a dragged edge snaps to: beats, the playhead, clip cuts and the edges of every other item. */
+function snapTimes(except) {
+  const L = layout(P); const ts = [0, editorPlayer.t, ...L.starts, L.duration, ...(P.beats?.beats || [])];
+  for (const a of P.audio) if (a !== except) ts.push(a.start, a.start + audioLen(a));
+  for (const it of [...P.text, ...P.stickers, ...P.effects]) if (it !== except) ts.push(it.start, it.end);
+  return ts;
+}
+const snap = (t, ts) => { const tol = 10 / pps; let best = t, d = tol; for (const x of ts) { const dd = Math.abs(x - t); if (dd < d) { d = dd; best = x; } } return best; };
+/**
+ * Move and trim a selected block, CapCut style: drag the body to slide it, drag an edge to trim.
+ * Audio keeps its sound in place while trimming the left edge (in-point and start move together).
+ */
+function dragBlock(blk, it, kind) {
+  const isAud = kind === 'audio'; blk.classList.add('dragOK');
+  blk.append(h('i', { class: 'btrim in' }), h('i', { class: 'btrim out' }));
+  blk.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return; e.stopPropagation(); e.preventDefault();
+    // a finger is wide: the handles and the outer 16 px of a block both trim (short blocks: the outer quarter)
+    const rc = blk.getBoundingClientRect(), lx = e.clientX - rc.left, zone = Math.min(16, rc.width / 4);
+    const side = e.target.classList.contains('btrim') ? (e.target.classList.contains('in') ? 'in' : 'out') : lx < zone ? 'in' : lx > rc.width - zone ? 'out' : 'move';
+    blk.setPointerCapture(e.pointerId); const x0 = e.clientX; let moved = false; const ts = snapTimes(it);
+    const o = isAud ? { start: it.start, in: it.in || 0, out: it.out, len: audioLen(it) } : { start: it.start, end: it.end };
+    const full = isAud ? (it.kind === 'sfx' && !it.media ? (SFX_LIST.find((s) => s.id === it.sfx)?.dur || 1) : (P.media[it.media]?.duration ?? o.len + o.in)) : 0;
+    const mv = (ev) => {
+      const d = (ev.clientX - x0) / pps; if (!moved && Math.abs(ev.clientX - x0) < 4) return;
+      if (!moved) { moved = true; before(); }
+      if (isAud) {
+        if (side === 'move') { let st = Math.max(0, o.start + d); const sn = snap(st, ts), se = snap(st + o.len, ts) - o.len; st = Math.abs(sn - st) <= Math.abs(se - st) ? sn : se; it.start = +Math.max(0, st).toFixed(3); }
+        else if (side === 'in') { let st = snap(o.start + d, ts); st = clamp(st, Math.max(0, o.start - o.in), o.start + o.len - 0.1); it.in = +(o.in + (st - o.start)).toFixed(3); it.start = +st.toFixed(3); }
+        else { const en = clamp(snap(o.start + o.len + d, ts), o.start + 0.1, o.start + (full - o.in)); it.out = +(o.in + (en - o.start)).toFixed(3); }
+      } else {
+        const len = o.end - o.start;
+        if (side === 'move') { let st = Math.max(0, o.start + d); const sn = snap(st, ts), se = snap(st + len, ts) - len; st = Math.max(0, Math.abs(sn - st) <= Math.abs(se - st) ? sn : se); it.start = +st.toFixed(3); it.end = +(st + len).toFixed(3); }
+        else if (side === 'in') it.start = +clamp(snap(o.start + d, ts), 0, o.end - 0.1).toFixed(3);
+        else it.end = +Math.max(o.start + 0.1, snap(o.end + d, ts)).toFixed(3);
+      }
+      const L = layout(P); blk.style.left = `${it.start * pps}px`; blk.style.width = `${Math.max(14, (isAud ? audioLen(it) : it.end - it.start) * pps)}px`;
+      $('#tc').textContent = `${fmt(it.start)} → ${fmt(isAud ? it.start + audioLen(it) : it.end)} / ${fmt(L.duration)}`;
+    };
+    const up = () => { blk.removeEventListener('pointermove', mv); blk.removeEventListener('pointerup', up); blk.removeEventListener('pointercancel', up);
+      if (moved) { blk.dataset.dragged = '1'; setTimeout(() => delete blk.dataset.dragged, 0); commit(side === 'move' ? 'Moved' : 'Trimmed'); } };
+    blk.addEventListener('pointermove', mv); blk.addEventListener('pointerup', up); blk.addEventListener('pointercancel', up);
+  });
+}
+/** Hold a selected video clip, then drag it left or right to change its place in the edit. */
+function reorderClip(blk, c) {
+  blk.classList.add('dragOK');
+  blk.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || e.target.classList.contains('trim')) return; e.stopPropagation(); e.preventDefault();
+    blk.setPointerCapture(e.pointerId); const x0 = e.clientX; let on = false;
+    const timer = setTimeout(() => { on = true; blk.classList.add('lifting'); navigator.vibrate?.(15); }, 300);
+    const mv = (ev) => { if (!on) { if (Math.abs(ev.clientX - x0) > 8) { clearTimeout(timer); on = true; blk.classList.add('lifting'); } else return; } blk.style.transform = `translateX(${ev.clientX - x0}px)`; };
+    const up = (ev) => {
+      clearTimeout(timer); blk.removeEventListener('pointermove', mv); blk.removeEventListener('pointerup', up); blk.removeEventListener('pointercancel', up); blk.classList.remove('lifting'); blk.style.transform = '';
+      if (!on) return; const L = layout(P); const i = P.video.indexOf(c); const mid = L.starts[i] + clipDur(c) / 2 + (ev.clientX - x0) / pps;
+      let j = P.video.findIndex((x, k) => k !== i && mid < L.starts[k] + clipDur(x) / 2); if (j < 0) j = P.video.length; if (j > i) j--;
+      blk.dataset.dragged = '1'; setTimeout(() => delete blk.dataset.dragged, 0);
+      if (j === i) { renderTimeline(); return; }
+      before(); P.video.splice(i, 1); P.video.splice(j, 0, c); commit(`Clip moved to place ${j + 1}`);
+    };
+    blk.addEventListener('pointermove', mv); blk.addEventListener('pointerup', up); blk.addEventListener('pointercancel', up);
+  });
 }
 function trimHandle(c, side) {
   const el = h('i', { class: `trim ${side}` });
@@ -508,13 +712,38 @@ function drawHandles() {
   wrap.addEventListener('pointerup', end); wrap.addEventListener('pointercancel', end);
 })();
 
+// ---------- sync (v3) ----------
+/** Put the selected take in sync with the song at its place on the timeline (speed 1, in-point from the sync). */
+async function lipSyncClip() {
+  const c = item(); const m = c && P.media[c.media]; const music = P.audio.find((a) => a.kind === 'music'); const song = music && P.media[music.media];
+  if (!m || m.kind !== 'video') return toast('Pick a video clip'); if (!song) return toast('Add the song first (Audio → Add music)');
+  const { syncTakes } = await import('./sync-run.js');
+  if (m.syncTried !== song.id) { busy('Matching this take to the song', null, 'its own sound, then the mouth, then the movement'); await syncTakes([m], song).catch(() => null); busy(false); await store.saveMedia(m); }
+  if (!m.sync) return toast("Couldn't find where this take sits in the song (no song in its sound, no clear mouth or movement)", 5000);
+  const L = layout(P); const i = P.video.indexOf(c); const songT = (music.in || 0) + (L.starts[i] - music.start); const d = clipDur(c); const a = songT - m.sync.offset;
+  if (a < -0.05 || a + d > m.duration + 0.05) return toast(`This take covers the song from ${fmt(m.sync.offset)} to ${fmt(m.sync.offset + m.duration)}: move the clip there`, 5000);
+  before(); c.in = +Math.max(0, a).toFixed(3); c.speed = 1; c.ramp = 'none'; c.out = +(c.in + d).toFixed(3); c.lip = true;
+  commit(`🎤 In sync (${{ audio: 'by its sound', mouth: 'by the mouth', motion: 'by the movement' }[m.sync.method]})`);
+}
+/** Line up a separate recording (a phone mic, a mixer feed) with the camera's own sound. */
+async function syncAudioItem() {
+  const a = item(); if (!a?.media) return toast('Pick a recording you imported (not a built-in sound)');
+  const L = layout(P); const i = P.video.findIndex((c) => P.media[c.media]?.hasAudio); if (i < 0) return toast('No video clip with sound to sync to');
+  const c = P.video[i]; busy('Matching the recording to the camera sound');
+  const { syncAudioToClip } = await import('./sync-run.js'); const r = await syncAudioToClip(a.media, c.media).catch(() => null); busy(false);
+  if (!r) return toast("The recording and the camera sound don't match (different moment, or no sound in the clip)", 5000);
+  before(); let start = L.starts[i] - r.offset - c.in + (a.in || 0); if (start < 0) { a.in = +((a.in || 0) - start).toFixed(3); start = 0; } a.start = +start.toFixed(3);
+  for (const v of P.video) if (v.media === c.media) v.vol = 0;
+  commit('⇋ Recording in sync · camera sound muted (Volume to bring it back)');
+}
+
 // ---------- toolbars ----------
 const TOOLS = {
-  root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyrics', () => openPanel('lyrics')], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['＋', 'Add media', addClips]],
-  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Follow subject', () => { const c = item(); before(); c.track = c.track === false; commit(c.track === false ? 'This clip: free framing (your position is kept)' : 'This clip follows the subject'); if (c.track !== false && !P.media[c.media]?.track) reframeAI(); }], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyric Studio', () => openPanel('lyrics')], ['🎞', 'Free footage', () => stockPanel()], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['＋', 'Add media', addClips]],
+  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Follow subject', () => { const c = item(); before(); c.track = c.track === false; commit(c.track === false ? 'This clip: free framing (your position is kept)' : 'This clip follows the subject'); if (c.track !== false && !P.media[c.media]?.track) reframeAI(); }], ['🎤', 'Lip-sync', () => lipSyncClip()], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   text: [['✎', 'Edit', () => openPanel('textedit')], ['Aa', 'Style', () => openPanel('textstyle')], ['F', 'Font', () => openPanel('font')], ['●', 'Color', () => openPanel('color')], ['↯', 'Animation', () => openPanel('textanim')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   sticker: [['↯', 'Animation', () => openPanel('textanim')], ['◐', 'Opacity', () => openPanel('opacity')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
-  audio: [['🔊', 'Volume', () => openPanel('volume')], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🗑', 'Delete', () => delSel()]],
+  audio: [['⇋', 'Sync to video', () => syncAudioItem()], ['🔊', 'Volume', () => openPanel('volume')], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🗑', 'Delete', () => delSel()]],
   effect: [['⏱', 'Timing', () => openPanel('timing')], ['◐', 'Amount', () => openPanel('opacity')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
 };
 function renderToolbar() {
@@ -645,9 +874,15 @@ async function openPanel(kind) {
     }
     case 'stickers': sheet('Stickers', h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => (P.noLogo = false, addSticker({ kind: 'logo', scale: 0.3 })) }, 'BD316 logo'), h('button', { class: 'pill ghost', onclick: addImageSticker }, '＋ Photo / PNG'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut out person (AI)')), grid(EMOJI.map((e) => h('button', { class: 'emoji', onclick: () => addSticker({ kind: 'emoji', value: e }) }, e)), 'emojis')); break;
     case 'lyrics': {
-      const ta = h('textarea', { rows: 8, placeholder: 'Paste lyrics: one line per bar. Lines land on the downbeats of the song.' });
-      sheet('Lyrics & captions', ta, h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => { before(); const grid2 = P.beats?.downbeats?.length ? P.beats.downbeats : (P.beats?.cuts?.length ? P.beats.cuts : layout(P).starts); placeLyrics(P, ta.value.split('\n'), grid2, layout(P).duration); commit('Lyrics placed on the bars'); closeSheet(); } }, 'Place on the beat'),
-        h('button', { class: 'pill ghost', onclick: () => autoCaptionsPC() }, 'Auto captions (PC Whisper)')), h('p', { class: 'hint' }, 'Each line becomes a gold-highlight lyric on screen; edit, move or restyle any of them afterwards.'));
+      const cur = P.text.filter(isLyric).sort((a, b) => a.start - b.start).map((t) => t.text).join('\n');
+      const ta = h('textarea', { rows: 8, placeholder: 'Paste lyrics: one line per line on screen.' }, cur); ta.value = cur;
+      const lines = () => ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
+      sheet('Lyric Studio', ta, h('div', { class: 'row wrap' },
+        h('button', { class: 'pill red', onclick: () => { before(); const grid2 = P.beats?.downbeats?.length ? P.beats.downbeats : (P.beats?.cuts?.length ? P.beats.cuts : layout(P).starts); placeLyrics(P, lines(), grid2, layout(P).duration, P.text.find(isLyric)?.style || 'lyric'); commit('Lyrics placed on the bars'); closeSheet(); } }, 'Place on the beat'),
+        h('button', { class: 'pill', onclick: () => { closeSheet(); tapToTime(lines()); } }, '👆 Tap to time'),
+        h('button', { class: 'pill ghost', onclick: async () => { const { lyricKeywords } = await import('./stock.js'); stockPanel(lyricKeywords(lines(), 2).join(' ')); } }, '🎞 Free footage for these words'),
+        h('button', { class: 'pill ghost', onclick: () => autoCaptionsPC() }, 'Auto lyrics (PC Whisper)')),
+        h('p', { class: 'hint' }, 'Place on the beat lands one line per bar. Tap to time plays the song: tap as each line starts for exact timing. Every line stays a normal text you can move, restyle or retime on the timeline.'));
       break;
     }
     case 'autocut': sheet('AutoCut: re-edit with a template', h('p', { class: 'hint' }, 'Keeps your media and song, rebuilds cuts/effects/text.'), grid(allTemplates().map((t) => tplCard(t, (x) => { closeSheet(); const media = Object.values(P.media); openTemplate(x, media); })), 'tplGrid small')); break;
@@ -770,5 +1005,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { get P() { return P; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
+export const __test = { frameAt, layout, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
 window.__bd316 = __test;
