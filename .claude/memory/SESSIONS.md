@@ -79,3 +79,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 17 Dec: Z1 posted 11:38Z (1 view at first check); Z2 16:30Z, Z3 20:30Z still queued.
 - A batch for 18 Dec, all red-room, face openings, gate 82/84/88: A1-silence (cornucopium 80.5s, real line "Escape the sound of the silence") 11:30Z drive 1hWeT0q1OHWZb6VQMxhpnq_8i6EcMsAID; A3-rest (insurrexion 241.5s, "My soul ain't gonna rest") 16:30Z 1ErSlBekuvddfTssjZBp-V4mC6WDK_0AO; A2-tired (gray-gatz-be 39.8s, "When you're too tired after work") 20:30Z 1QPM9B5_h7Joa-RjvEkP4iN8hyejEamoj. Payloads hive_items_a.json sent to the site session.
 - Lesson: the thumbnail grids' tile timestamps can be off; probe exact seconds before choosing a window.
+- 18 Dec queued (IG+FB): A1 mxrj7t7ql5p 11:30Z, A3 mxrj7tnzs5e 16:30Z, A2 mxrj7u2414c 20:30Z.
