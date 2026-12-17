@@ -1,8 +1,14 @@
-# BD316 Studio v1.0.0: local AI video, photo and music-video editor
+# BD316 Studio v2.0.0: local AI video, photo and music-video editor
 
-Runs on Dip's PC (the "worker"), opens on the phone (PWA or Android app) over Wi-Fi or Tailscale.
-No subscriptions: FFmpeg + Node 22, optional Python plugins, optional Ollama. Nothing leaves the PC
-unless you send a draft to the site hive.
+**v2: the app edits on its own.** Open the Android app (or `index.html` in any browser), tap
+**AI Director**, pick clips + photos + one song: it edits, previews and exports on the device
+(CapCut-style timeline, 482 transitions, 24 looks, 19 text styles, 24 SFX, 10 AI helpers,
+templates learned from the official BD316 videos). Source: `public/cut/`; bundle with
+`npm run build:web` (writes the git-ignored `public/build/`).
+
+The PC worker below is optional: it adds the Drive LUT/SFX packs, the 100 viral formats, the local
+LLM (Ollama), Whisper lyrics, stems and the v1 "PC Pro" editor (`pro.html`). No subscriptions:
+FFmpeg + Node 22, optional Python plugins, optional Ollama.
 
 ## Start it (PC)
 
@@ -72,7 +78,8 @@ Licences and vetting notes: [docs/STUDIO_REPOS.md](../docs/STUDIO_REPOS.md).
 ## Tests
 
 ```bash
-cd studio && npm test        # 18 unit tests (no media needed)
+cd studio && npm test        # 30 unit tests (no media needed)
+cd studio && npm run build:web && npm run sim  # 12 videos + 1 song through the AI Director on Fold 4 folded/unfolded + PC, export checked
 cd studio && npm run e2e     # full pipeline: synthetic song + clips → server → renders → loudness check
 cd studio && npm run ui      # phone UI in Chromium (Playwright): Fold 4 sizes, layers, render, APK path
 ```

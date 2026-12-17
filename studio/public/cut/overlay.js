@@ -1,0 +1,160 @@
+// Text + sticker layer, drawn on a 2D canvas over the GPU frame (preview and export share it).
+// Styles default to the Bleeding Debts 316 look: Nunito Black, white/red/gold, logo bottom right.
+
+export const FONTS = [
+  { id: 'Nunito', file: 'brand/Nunito-Black.ttf', weight: 900, brand: true },
+  { id: 'Anton', file: 'build/fonts/anton-latin-400-normal.woff2' },
+  { id: 'Bebas Neue', file: 'build/fonts/bebas-neue-latin-400-normal.woff2' },
+  { id: 'Oswald', file: 'build/fonts/oswald-latin-700-normal.woff2', weight: 700 },
+  { id: 'Montserrat', file: 'build/fonts/montserrat-latin-800-normal.woff2', weight: 800 },
+  { id: 'Russo One', file: 'build/fonts/russo-one-latin-400-normal.woff2' },
+  { id: 'Bangers', file: 'build/fonts/bangers-latin-400-normal.woff2' },
+  { id: 'Permanent Marker', file: 'build/fonts/permanent-marker-latin-400-normal.woff2' },
+  { id: 'Playfair Display', file: 'build/fonts/playfair-display-latin-700-italic.woff2', weight: 700, style: 'italic' },
+  { id: 'Roboto Mono', file: 'build/fonts/roboto-mono-latin-700-normal.woff2', weight: 700 },
+  { id: 'Pacifico', file: 'build/fonts/pacifico-latin-400-normal.woff2' },
+  { id: 'Creepster', file: 'build/fonts/creepster-latin-400-normal.woff2' },
+  { id: 'UnifrakturCook', file: 'build/fonts/unifrakturcook-latin-700-normal.woff2', weight: 700 },
+];
+export async function loadFonts(base = '') {
+  await Promise.all(FONTS.map(async (f) => {
+    try { const ff = new FontFace(f.id, `url(${base}${f.file})`, { weight: String(f.weight || 400), style: f.style || 'normal' }); await ff.load(); document.fonts.add(ff); } catch { /* falls back to Nunito/system */ }
+  }));
+}
+
+const RED = '#e5383b', GOLD = '#ffd166';
+// size = fraction of frame height
+export const STYLES = {
+  hook: { name: 'BD316 Hook', font: 'Nunito', size: 0.055, color: '#ffffff', box: RED, boxPad: 0.35, upper: true },
+  title: { name: 'Big Title', font: 'Anton', size: 0.085, color: GOLD, stroke: '#000000', strokeW: 0.08, shadow: true, upper: true },
+  caption: { name: 'Caption', font: 'Nunito', size: 0.042, color: '#ffffff', stroke: '#000000', strokeW: 0.16 },
+  lyric: { name: 'Gold Lyrics', font: 'Nunito', size: 0.05, color: '#ffffff', active: GOLD, stroke: '#000000', strokeW: 0.16, upper: false },
+  subtitle: { name: 'Subtitle', font: 'Nunito', size: 0.034, color: '#ffffff', box: 'rgba(0,0,0,0.55)', boxPad: 0.3 },
+  glitch: { name: 'Glitch', font: 'Russo One', size: 0.07, color: '#ffffff', glitch: true, upper: true },
+  verse: { name: 'Verse', font: 'Playfair Display', size: 0.05, color: GOLD, shadow: true },
+  lower: { name: 'Lower Third', font: 'Montserrat', size: 0.036, color: '#ffffff', bar: RED, upper: true },
+  stamp: { name: 'REC Stamp', font: 'Roboto Mono', size: 0.03, color: RED, upper: true },
+  bubble: { name: 'Comment Bubble', font: 'Nunito', size: 0.036, color: '#111111', box: '#ffffff', boxPad: 0.5, round: true },
+  neon: { name: 'Neon', font: 'Bebas Neue', size: 0.08, color: '#ffffff', glow: '#00e5ff', upper: true },
+  marker: { name: 'Marker', font: 'Permanent Marker', size: 0.06, color: '#ffffff', stroke: RED, strokeW: 0.06 },
+  metal: { name: 'Metal Gothic', font: 'UnifrakturCook', size: 0.08, color: '#ffffff', stroke: RED, strokeW: 0.05, shadow: true },
+  horror: { name: 'Horror', font: 'Creepster', size: 0.08, color: RED, stroke: '#000000', strokeW: 0.05 },
+  // Measured from the official BD316 videos: thin yellow italic title card, small yellow italic
+  // lyric line at the bottom, white bold launch hooks, scrolling site line.
+  'bd-title': { name: 'BD316 Title Card', font: 'Helvetica Neue', weight: 300, style: 'italic', size: 0.055, color: '#f2e85c' },
+  'bd-lyric': { name: 'BD316 Lyric Line', font: 'Helvetica Neue', weight: 400, style: 'italic', size: 0.03, color: '#f2e85c', shadow: true },
+  'bd-hook': { name: 'BD316 Launch Hook', font: 'Nunito', size: 0.042, color: '#ffffff', shadow: true },
+  marquee: { name: 'Scrolling Line', font: 'Nunito', size: 0.034, color: '#ffffff', shadow: true, upper: false },
+  comic: { name: 'Comic', font: 'Bangers', size: 0.075, color: GOLD, stroke: '#000000', strokeW: 0.12, upper: true },
+};
+export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom', 'type', 'words', 'bounce', 'glitch', 'blur'], out: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom'], loop: ['none', 'pulse', 'beat', 'shake', 'float', 'flicker', 'marquee'] };
+
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const easeOut = (t) => 1 - (1 - t) ** 3;
+const back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+
+export function styleOf(t) { return { ...STYLES.caption, ...(STYLES[t.style] || {}), ...(t.custom || {}) }; }
+
+function wrap(ctx, text, maxW) {
+  const lines = [];
+  for (const para of String(text).split('\n')) {
+    let line = '';
+    for (const w of para.split(/\s+/)) { const tryL = line ? `${line} ${w}` : w; if (ctx.measureText(tryL).width > maxW && line) { lines.push(line); line = w; } else line = tryL; }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** Draw one text item at time t. Returns its bounding box (px) for hit-testing. */
+export function drawText(ctx, W, H, item, t, beats = []) {
+  const st = styleOf(item); const local = t - item.start, dur = item.end - item.start;
+  if (local < 0 || local > dur) return null;
+  const a = item.anim || {}; const kin = clamp(local / 0.35, 0, 1), kout = clamp((dur - local) / 0.3, 0, 1);
+  let alpha = item.opacity ?? 1, sc = item.scale || 1, dx = 0, dy = 0, rot = item.rot || 0, visibleChars = Infinity, wordsShown = Infinity, blur = 0;
+  const inA = a.in || 'none', outA = a.out || 'none';
+  if (inA === 'fade') alpha *= easeOut(kin);
+  if (inA === 'pop') sc *= kin < 1 ? back(kin) : 1;
+  if (inA === 'zoom') { sc *= 0.3 + 0.7 * easeOut(kin); alpha *= kin; }
+  if (inA === 'slide-up') { dy += (1 - easeOut(kin)) * 0.08 * H; alpha *= kin; }
+  if (inA === 'slide-down') { dy -= (1 - easeOut(kin)) * 0.08 * H; alpha *= kin; }
+  if (inA === 'bounce') sc *= kin < 1 ? 1 + Math.sin(kin * Math.PI * 3) * (1 - kin) * 0.4 : 1;
+  if (inA === 'blur') { blur = (1 - kin) * 12; alpha *= kin; }
+  if (inA === 'type') visibleChars = Math.floor(clamp(local / Math.max(0.4, Math.min(dur * 0.6, String(item.text).length * 0.045)), 0, 1) * String(item.text).length);
+  if (inA === 'words') { const n = String(item.text).split(/\s+/).length; wordsShown = Math.floor(clamp(local / Math.max(0.3, dur * 0.8), 0, 1) * n) + 1; }
+  if (outA === 'fade') alpha *= kout;
+  if (outA === 'pop' || outA === 'zoom') sc *= 0.5 + 0.5 * kout;
+  if (outA === 'slide-up') dy -= (1 - kout) * 0.08 * H;
+  if (outA === 'slide-down') dy += (1 - kout) * 0.08 * H;
+  const loop = a.loop || 'none';
+  if (loop === 'pulse') sc *= 1 + 0.04 * Math.sin(local * 6);
+  if (loop === 'float') dy += Math.sin(local * 2) * 0.006 * H;
+  if (loop === 'shake') { dx += Math.sin(local * 60) * 0.004 * W; dy += Math.cos(local * 47) * 0.004 * H; }
+  if (loop === 'marquee') dx += W * (0.75 - ((local * 0.22) % 1.5));
+  if (loop === 'flicker') alpha *= Math.sin(local * 40) > -0.6 ? 1 : 0.3;
+  if (loop === 'beat' && beats.length) { const last = beats.filter((b) => b <= t).at(-1); if (last !== undefined) sc *= 1 + 0.08 * Math.max(0, 1 - (t - last) / 0.18); }
+  if (inA === 'glitch' && kin < 1) { dx += (Math.random() - 0.5) * 0.03 * W * (1 - kin); }
+  if (alpha <= 0.01) return null;
+
+  const fs = Math.round(st.size * H * (item.size || 1));
+  ctx.save();
+  ctx.font = `${st.style || ''} ${st.weight || 900} ${fs}px "${st.font}", Nunito, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = alpha;
+  if (blur) ctx.filter = `blur(${blur}px)`;
+  const raw = st.upper ? String(item.text).toUpperCase() : String(item.text);
+  const lines = loop === 'marquee' ? [raw] : wrap(ctx, raw.slice(0, visibleChars), W * (item.maxW || 0.86) / sc);
+  const lh = fs * 1.18, bh = lines.length * lh, bw = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
+  const cx = item.x * W + dx, cy = item.y * H + dy;
+  ctx.translate(cx, cy); ctx.rotate((rot * Math.PI) / 180); ctx.scale(sc, sc);
+  const pad = (st.boxPad || 0) * fs;
+  if (st.box && st.box !== 'none') { ctx.fillStyle = st.box; roundRect(ctx, -bw / 2 - pad, -bh / 2 - pad * 0.7, bw + pad * 2, bh + pad * 1.4, st.round ? fs * 0.6 : fs * 0.18); ctx.fill(); }
+  if (st.bar) { ctx.fillStyle = st.bar; ctx.fillRect(-bw / 2 - fs * 0.6, -bh / 2 - fs * 0.2, fs * 0.22, bh + fs * 0.4); }
+  let wordIdx = 0;
+  const activeWord = st.active ? Math.floor(clamp(local / Math.max(0.3, dur * 0.85), 0, 0.999) * raw.split(/\s+/).length) : -1;
+  lines.forEach((ln, li) => {
+    const y = -bh / 2 + lh * (li + 0.5);
+    if (wordsShown !== Infinity || activeWord >= 0) {
+      const words = ln.split(' '); let x = -ctx.measureText(ln).width / 2;
+      for (const w of words) {
+        const ww = ctx.measureText(w + ' ').width;
+        if (wordIdx < wordsShown) drawGlyphs(ctx, st, w, x + ctx.measureText(w).width / 2, y, fs, wordIdx === activeWord ? st.active : null);
+        x += ww; wordIdx++;
+      }
+    } else drawGlyphs(ctx, st, ln, 0, y, fs, null);
+  });
+  ctx.restore();
+  const hw = (bw / 2 + pad + fs * 0.2) * sc, hh = (bh / 2 + pad + fs * 0.1) * sc;
+  return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2, cx, cy };
+}
+function drawGlyphs(ctx, st, s, x, y, fs, activeColor) {
+  if (st.glow) { ctx.shadowColor = st.glow; ctx.shadowBlur = fs * 0.5; }
+  else if (st.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = fs * 0.25; ctx.shadowOffsetY = fs * 0.06; }
+  if (st.stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, fs * (st.strokeW || 0.1)); ctx.strokeStyle = st.stroke; ctx.strokeText(s, x, y); }
+  if (st.glitch) { ctx.fillStyle = 'rgba(0,229,255,0.8)'; ctx.fillText(s, x - fs * 0.05, y); ctx.fillStyle = 'rgba(229,56,59,0.85)'; ctx.fillText(s, x + fs * 0.05, y); }
+  ctx.fillStyle = activeColor || st.color; ctx.fillText(s, x, y);
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+}
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/** Draw a sticker (emoji, logo, or image media). images: Map id -> ImageBitmap/HTMLImageElement. */
+export function drawSticker(ctx, W, H, s, t, images) {
+  if (t < s.start || t > s.end) return null;
+  const local = t - s.start, dur = s.end - s.start; let alpha = s.opacity ?? 1, sc = s.scale || 0.3;
+  const kin = clamp(local / 0.35, 0, 1), kout = clamp((dur - local) / 0.3, 0, 1);
+  if (s.anim?.in === 'fade') alpha *= kin; if (s.anim?.in === 'pop') sc *= kin < 1 ? back(kin) : 1; if (s.anim?.out === 'fade') alpha *= kout;
+  if (s.anim?.loop === 'pulse') sc *= 1 + 0.05 * Math.sin(local * 6); if (s.anim?.loop === 'spin') s = { ...s, rot: (s.rot || 0) + local * 90 };
+  const size = sc * Math.min(W, H); const cx = s.x * W, cy = s.y * H;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(((s.rot || 0) * Math.PI) / 180);
+  let w = size, h = size;
+  if (s.kind === 'emoji') { ctx.font = `${size}px "Noto Color Emoji", "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.value, 0, size * 0.05); }
+  else { const img = images?.get(s.kind === 'logo' ? 'logo' : s.media); if (img) { const ar = (img.width || 1) / (img.height || 1); w = ar >= 1 ? size : size * ar; h = ar >= 1 ? size / ar : size; ctx.drawImage(img, -w / 2, -h / 2, w, h); } }
+  ctx.restore();
+  return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy };
+}
+
+/** Draw all overlays at t; returns hit boxes keyed by item id. */
+export function drawOverlays(ctx, W, H, p, t, images, { clear = false, skip = null } = {}) {
+  if (clear) ctx.clearRect(0, 0, W, H); const boxes = {};
+  for (const s of p.stickers || []) { if (skip === s.id) continue; const b = drawSticker(ctx, W, H, s, t, images); if (b) boxes[s.id] = b; }
+  for (const it of p.text || []) { if (skip === it.id) continue; const b = drawText(ctx, W, H, it, t, p.beats?.beats || []); if (b) boxes[it.id] = b; }
+  return boxes;
+}

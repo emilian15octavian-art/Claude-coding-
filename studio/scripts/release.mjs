@@ -30,9 +30,11 @@ console.log(`\nBD316 Studio ${version} (versionCode ${versionCode})\n`);
 await edit(path.join(ROOT, 'public/app.js'), /const APP_VERSION = '[^']*'/, `const APP_VERSION = '${version}'`);
 await edit(path.join(ROOT, 'public/sw.js'), /const CACHE = 'bd316-studio-[^']*'/, `const CACHE = 'bd316-studio-${version}'`);
 await edit(path.join(APP, 'package.json'), /"version": "[^"]*"/, `"version": "${version}"`);
+await edit(path.join(ROOT, 'public/cut/main.js'), /const VERSION = '[^']*'/, `const VERSION = '${version}'`);
 
 // 2) web bundle for the app: one minified ES module + minified CSS, brand fonts/logo, no service worker
 async function buildWeb() {
+  sh(process.execPath, [path.join(ROOT, 'scripts/build-web.mjs')]); // on-device editor -> public/build
   await rm(WWW, { recursive: true, force: true });
   await cp(path.join(ROOT, 'public'), WWW, { recursive: true });
   await mkdir(path.join(WWW, 'brand'), { recursive: true });
@@ -42,6 +44,9 @@ async function buildWeb() {
   sh(esbuild, [path.join(ROOT, 'public/app.js'), '--bundle', '--format=esm', '--minify', '--define:__APP_BUILD__=true', '--target=chrome90,safari15', `--outfile=${path.join(WWW, 'app.js')}`, '--allow-overwrite', '--log-level=warning']);
   sh(esbuild, [path.join(ROOT, 'public/styles.css'), '--minify', `--outfile=${path.join(WWW, 'styles.css')}`, '--allow-overwrite', '--log-level=warning']);
   for (const f of ['layers.js', 'lutgl.js', 'sw.js']) await rm(path.join(WWW, f), { force: true }); // bundled into app.js / not used in the app
+  // editor sources are bundled into build/cut.js: ship only its stylesheet and template thumbnails
+  for (const f of await readdir(path.join(WWW, 'cut'))) if (f.endsWith('.js')) await rm(path.join(WWW, 'cut', f));
+  sh(esbuild, [path.join(ROOT, 'public/cut/app.css'), '--minify', `--outfile=${path.join(WWW, 'cut/app.css')}`, '--allow-overwrite', '--log-level=warning']);
   let kb = 0; for (const f of await readdir(WWW)) { const s = await stat(path.join(WWW, f)); if (s.isFile()) kb += s.size; }
   console.log(`✓ web bundle in android-app/www (${Math.round(kb / 1024)} KB without fonts)`);
 }

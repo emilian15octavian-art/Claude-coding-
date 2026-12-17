@@ -1,0 +1,162 @@
+// Live preview: plays the timeline with hardware <video> elements, the GPU compositor and
+// WebAudio (song + SFX + clip sound), clocked by the audio context so picture follows sound.
+import { Compositor } from './gl.js';
+import { frameAt, layout, clipDur } from './timeline.js';
+import { drawOverlays } from './overlay.js';
+import { getBlob, audioBuffer } from './media.js';
+import { sfxBuffer, isBuiltinSfx } from './sfx.js';
+import { LOOKS, lutFromFn, parseCube } from './filters.js';
+
+export class Player {
+  constructor(out, { getProject, onTime, onState }) {
+    this.out = out; this.ctx = out.getContext('2d');
+    this.glc = document.createElement('canvas');
+    this.comp = new Compositor(this.glc);
+    for (const l of LOOKS) if (l.id !== 'none') this.comp.setLut(l.id, lutFromFn(l.f));
+    this.getProject = getProject; this.onTime = onTime || (() => {}); this.onState = onState || (() => {});
+    this.t = 0; this.playing = false; this.els = new Map(); this.urls = new Map(); this.images = new Map(); this.trProgs = new Map();
+    this.ac = null; this.sources = []; this.boxes = {}; this.skipOverlay = null; this.raf = 0;
+    const logo = new Image(); logo.src = 'brand/logo-white.png'; logo.onload = () => { this.images.set('logo', logo); this.draw(); };
+  }
+  setSize(w, h) { this.out.width = w; this.out.height = h; this.comp.resize(w, h); this.draw(); }
+  addLut(id, cubeText) { try { this.comp.setLut(id, parseCube(cubeText)); return true; } catch { return false; } }
+  get duration() { return layout(this.getProject()).duration; }
+
+  async url(mediaId) { if (!this.urls.has(mediaId)) this.urls.set(mediaId, URL.createObjectURL(await getBlob(mediaId))); return this.urls.get(mediaId); }
+  async element(mediaId, slot = 0) {
+    const key = `${mediaId}#${slot}`; if (this.els.has(key)) return this.els.get(key);
+    const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.muted = true;
+    v.src = await this.url(mediaId); this.els.set(key, v);
+    v.addEventListener('seeked', () => { if (!this.playing) this.draw(); });
+    v.addEventListener('loadeddata', () => { if (!this.playing) this.draw(); });
+    return v;
+  }
+  async image(mediaId) {
+    if (this.images.has(mediaId)) return this.images.get(mediaId);
+    const bmp = await createImageBitmap(await getBlob(mediaId)); this.images.set(mediaId, bmp); return bmp;
+  }
+  /** Make sure every media used by the project has its element/bitmap ready. */
+  async prepare() {
+    const p = this.getProject();
+    await Promise.all(Object.values(p.media).map((m) => (m.kind === 'video' ? this.element(m.id) : m.kind === 'image' ? this.image(m.id) : null)));
+    for (const s of p.stickers) if (s.kind === 'image' && s.media) await this.image(s.media).catch(() => {});
+    this.seek(this.t);
+  }
+  async transition(name) {
+    if (this.trProgs.has(name)) return this.trProgs.get(name);
+    const pr = this.comp.transitionProgram(name).catch(() => null); this.trProgs.set(name, pr);
+    pr.then((x) => { this.trProgs.set(name, x); this.draw(); }); return pr;
+  }
+
+  /** Render the current time into the visible canvas. */
+  draw(t = this.t) {
+    const p = this.getProject(); const W = this.out.width, H = this.out.height;
+    const f = frameAt(p, t);
+    const src = (layer, slot) => {
+      if (!layer) return null;
+      const m = p.media[layer.media]; if (!m) return null;
+      if (m.kind === 'image') return this.images.get(m.id) || null;
+      const v = this.els.get(`${m.id}#${slot}`) || this.els.get(`${m.id}#0`);
+      return v && v.readyState >= 2 ? v : null;
+    };
+    if (!f.layers.length) this.comp.clear(null, [0.05, 0.05, 0.05]);
+    else if (f.transition) {
+      const pr = this.trProgs.get(f.transition.name);
+      if (pr === undefined) this.transition(f.transition.name);
+      this.comp.clear(0); this.comp.clear(1);
+      const sameMedia = f.layers[0].media === f.layers[1].media;
+      this.comp.drawSource(src(f.layers[0], 0), f.layers[0].params, 0);
+      this.comp.drawSource(src(f.layers[1], sameMedia ? 1 : 0), f.layers[1].params, 1);
+      this.comp.drawTransition(pr && !(pr instanceof Promise) ? pr : null, f.transition.progress, f.transition.params);
+    } else { this.comp.clear(null, p.bg === 'blur' ? [0, 0, 0] : undefined); this.comp.drawSource(src(f.layers[0], 0), f.layers[0].params, null); }
+    this.ctx.drawImage(this.glc, 0, 0, W, H);
+    this.boxes = drawOverlays(this.ctx, W, H, p, t, this.images, { skip: this.skipOverlay });
+  }
+
+  /** Point each video element at the right source time (paused). */
+  syncElements(t, { playing = false } = {}) {
+    const p = this.getProject(); const f = frameAt(p, t);
+    const L = layout(p);
+    // pre-roll the next clip so the cut is instant
+    const nextIdx = f.layers.length ? Math.max(...f.layers.map((l) => l.idx)) + 1 : -1;
+    if (playing && nextIdx > 0 && p.video[nextIdx] && L.starts[nextIdx] - t < 0.8) {
+      const nc = p.video[nextIdx], el = this.els.get(`${nc.media}#0`);
+      if (el && !f.layers.some((l) => l.media === nc.media) && Math.abs(el.currentTime - nc.in) > 0.1 && el.paused) el.currentTime = nc.in;
+    }
+    const sameMedia = f.layers.length === 2 && f.layers[0].media === f.layers[1].media;
+    f.layers.forEach((l, k) => {
+      const m = p.media[l.media]; if (!m || m.kind !== 'video') return;
+      const slot = sameMedia && k === 1 ? 1 : 0;
+      let v = this.els.get(`${m.id}#${slot}`);
+      if (!v) { this.element(m.id, slot); return; }
+      const want = Math.min(l.srcT, (m.duration || 1e9) - 0.04);
+      if (playing) {
+        const c = l.clip, dur = clipDur(c), dv = 0.02, ramp = (x) => x; void ramp;
+        const rate = Math.max(0.0625, Math.min(16, (c.out - c.in) / dur * (rampSlope(c, l.local / dur, dv))));
+        if (Math.abs(v.playbackRate - rate) > 0.02) v.playbackRate = rate;
+        if (Math.abs(v.currentTime - want) > 0.3) v.currentTime = want;
+        if (v.paused) v.play().catch(() => {});
+      } else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > 0.02) v.currentTime = want; }
+    });
+    if (playing) for (const [key, v] of this.els) { const id = key.split('#')[0]; if (!v.paused && !f.layers.some((l) => l.media === id)) v.pause(); }
+  }
+
+  seek(t) { this.t = Math.max(0, Math.min(t, this.duration)); if (this.playing) { this.pause(); this.play(); return; } this.syncElements(this.t); this.draw(); this.onTime(this.t); }
+
+  async ensureAudio() { if (!this.ac) this.ac = new AudioContext({ latencyHint: 'interactive' }); if (this.ac.state === 'suspended') await this.ac.resume(); return this.ac; }
+
+  async play() {
+    if (this.playing) return; const p = this.getProject(); if (this.t >= this.duration - 0.05) this.t = 0;
+    const ac = await this.ensureAudio(); this.playing = true; this.onState(true);
+    const t0 = this.t, at0 = ac.currentTime + 0.08; this.clock = { t0, at0 };
+    const master = ac.createGain(); master.connect(ac.destination); this.master = master;
+    for (const a of p.audio) {
+      if (a.mute) continue;
+      try {
+        const buf = a.kind === 'sfx' && isBuiltinSfx(a.sfx) ? await sfxBuffer(a.sfx) : await audioBuffer(a.media || a.sfx);
+        const inP = a.in || 0, outP = a.out ?? buf.duration, len = outP - inP, end = a.start + len;
+        if (end <= t0) continue;
+        const s = ac.createBufferSource(); s.buffer = buf; const g = ac.createGain(); g.gain.value = a.vol ?? 1;
+        const when = at0 + Math.max(0, a.start - t0), off = inP + Math.max(0, t0 - a.start);
+        if (a.fadeIn) { g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(a.vol ?? 1, when + a.fadeIn); }
+        if (a.fadeOut) { const fo = at0 + (end - t0) - a.fadeOut; if (fo > when) { g.gain.setValueAtTime(a.vol ?? 1, fo); g.gain.linearRampToValueAtTime(0, fo + a.fadeOut); } }
+        s.connect(g).connect(master); s.start(when, off, Math.max(0.01, outP - off)); this.sources.push(s);
+      } catch (e) { console.warn('audio', e.message); }
+    }
+    // clip sound: route each <video> through a gain (unmuted only when its clip has volume)
+    for (const [key, v] of this.els) {
+      if (!v._g) { try { const src = ac.createMediaElementSource(v); v._g = ac.createGain(); src.connect(v._g).connect(master); } catch { /* already wired */ } }
+      v.muted = false; void key;
+    }
+    const loop = () => {
+      if (!this.playing) return;
+      const t = this.clock.t0 + Math.max(0, ac.currentTime - this.clock.at0);
+      if (t >= this.duration) { this.pause(); this.t = this.duration; this.draw(); this.onTime(this.t); return; }
+      this.t = t; this.syncElements(t, { playing: true });
+      const f = frameAt(p, t);
+      for (const [key, v] of this.els) { if (!v._g) continue; const l = f.layers.find((x) => `${x.media}#0` === key); v._g.gain.value = l ? (l.clip.vol ?? 1) * (l.params.opacity ?? 1) : 0; }
+      this.draw(t); this.onTime(t); this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  pause() {
+    if (!this.playing) return; this.playing = false; cancelAnimationFrame(this.raf);
+    for (const s of this.sources) try { s.stop(); } catch { /* done */ }
+    this.sources = []; this.master?.disconnect();
+    for (const v of this.els.values()) v.pause();
+    this.onState(false); this.syncElements(this.t); this.draw();
+  }
+  toggle() { return this.playing ? this.pause() : this.play(); }
+  /** Audition one sound (Sounds panel). */
+  async audition(id, blobId) {
+    const ac = await this.ensureAudio(); this.stopAudition();
+    const buf = isBuiltinSfx(id) ? await sfxBuffer(id) : await audioBuffer(blobId || id);
+    const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination); s.start(); this.aud = s; return buf.duration;
+  }
+  stopAudition() { try { this.aud?.stop(); } catch { /* */ } this.aud = null; }
+  dispose() { this.pause(); for (const u of this.urls.values()) URL.revokeObjectURL(u); for (const v of this.els.values()) { v.removeAttribute('src'); v.load(); } this.els.clear(); this.urls.clear(); this.ac?.close(); }
+}
+
+// slope of the ramp curve at v (source progress per output progress)
+import { rampFn } from './timeline.js';
+function rampSlope(c, v, dv) { const f = rampFn(c.ramp); const a = Math.max(0, v - dv), b = Math.min(1, v + dv); return b > a ? (f(b) - f(a)) / (b - a) : 1; }

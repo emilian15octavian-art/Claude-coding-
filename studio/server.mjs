@@ -15,7 +15,8 @@ import { scanAssets, loadRegistry, lutThumb, referenceChart } from './lib/assets
 import { loadCube, textureBytes } from './lib/cube.mjs';
 import { analyzeInputs, direct } from './lib/director.mjs';
 import { validate, applyOps } from './lib/graph.mjs';
-import { promptToOps } from './lib/prompt.mjs';
+import { promptToOps, ollamaJson } from './lib/prompt.mjs';
+import { scanFormats } from './lib/formats.mjs';
 import { renderAspect, thumbnail, measureLoudness } from './lib/render.mjs';
 import { fcpxml, edl, otio, srt } from './lib/export.mjs';
 import { parseLyrics, parseWhisper } from './lib/lyrics.mjs';
@@ -318,6 +319,16 @@ route('GET', /^\/api\/templates$/, async () => { const out = []; for (const f of
 route('GET', /^\/api\/brand$/, async () => { const b = await loadBrand(DATA); return { ...b, logo: { ...b.logo, file: undefined }, fonts: { ...b.fonts, dir: undefined } }; });
 route('GET', /^\/api\/brand\/logo$/, async (req, res) => sendFile(req, res, (await loadBrand(DATA)).logo.file));
 route('GET', /^\/api\/sfx\/([a-f0-9]+)\/audio$/, async (req, res, url, [sid]) => { const s = registry?.sfx.find((x) => x.id === sid); if (!s) throw httpErr(404, 'SFX not found'); return sendFile(req, res, s.file); });
+let formatsCache = null;
+route('GET', /^\/api\/formats$/, async (req, res, url) => { if (!formatsCache || url.searchParams.has('refresh')) formatsCache = await scanFormats(cfg.assetDirs || [], P('cache', 'formats')); return formatsCache; });
+// AI bots on the phone call the PC's local LLM (Ollama) through here; 503 when Ollama is off.
+route('POST', /^\/api\/ai\/chat$/, async (req) => {
+  const b = await body(req);
+  if (typeof b.system !== 'string' || typeof b.user !== 'string' || b.system.length > 8000 || b.user.length > 16000) throw httpErr(400, 'system and user text required');
+  const out = await ollamaJson(b.system, b.user);
+  if (!out) throw httpErr(503, 'local AI (Ollama) is not running on the PC');
+  return out;
+});
 route('GET', /^\/api\/jobs$/, async () => queue.list());
 route('GET', /^\/api\/jobs\/([a-z0-9]+)$/, async (req, res, url, [jid]) => queue.get(jid) || Promise.reject(httpErr(404, 'job not found')));
 route('POST', /^\/api\/jobs\/([a-z0-9]+)\/cancel$/, async (req, res, url, [jid]) => queue.cancel(jid));
@@ -361,7 +372,7 @@ const server = http.createServer(async (req, res) => {
     const file = path.join(here, 'public', path.normalize(rel));
     if (!file.startsWith(path.join(here, 'public') + path.sep)) return send(res, 403, { error: 'forbidden' });
     if (file.endsWith('.html')) {
-      res.setHeader('content-security-policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+      res.setHeader('content-security-policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self' blob: data: https://storage.googleapis.com; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'");
     }
     return sendFile(req, res, file);
   } catch (e) {

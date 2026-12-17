@@ -30,3 +30,21 @@ fallback when it is missing.
 
 Rules applied: permissive licence (MIT / BSD / Apache / ISC / Unlicense / OFL), runs offline, optional
 with a working fallback, and installed from the official registry (never `curl | sh`).
+
+## v2.0.0 on-device editor (17 December 2026)
+
+Bundled into the app by `studio/scripts/build-web.mjs` (git-ignored output in `public/build/`);
+licence texts ship next to each part.
+
+| Project | Version | Licence | Used for |
+|---|---|---|---|
+| Mediabunny | 1.66.8 | MPL-2.0 | Frame-exact decode and MP4 (H.264/AAC) encode on the phone via WebCodecs |
+| gl-transitions | 3.7.0 | MIT | All 482 GLSL transitions in preview and export |
+| @mediapipe/tasks-vision | 1.4.0 | Apache-2.0 | Face tracking for auto-reframe, selfie segmentation for cut-outs |
+| miniPaint | git 586e070 | MIT | Photoshop-style photo editor (layers, filters, text) inside the app |
+| @fontsource (12 Google Fonts) | 5.x | OFL-1.1 | Text styles (Anton, Bebas Neue, Oswald, Montserrat, ...) |
+| @capacitor/filesystem, @capacitor/share | 8.x | MIT | Save exports to Documents, share to Instagram / TikTok / YouTube |
+| esbuild | 0.25.12 | MIT | Bundles the editor |
+
+Reviewed, not bundled: ffmpeg.wasm (too slow and memory-hungry on phones next to WebCodecs),
+Remotion (needs a Node render server, licence limits for companies), Essentia.js (AGPL-3.0).

@@ -56,7 +56,7 @@ let ok = false;
 try {
   // 1) cover screen: connect with #t=, every tab renders cleanly
   const cover = await page({ width: 360, height: 780 });
-  await cover.goto(`${B}/#t=${TOKEN}`);
+  await cover.goto(`${B}/pro.html#t=${TOKEN}`);
   for (const v of ['new', 'projects', 'assets', 'templates', 'settings']) {
     await cover.click(`[data-view=${v}]`); await cover.waitForTimeout(400);
     assert.equal(await overflow(cover), false, `cover screen overflows on ${v}`);
@@ -66,7 +66,7 @@ try {
 
   // 2) unfolded: New → Auto-Direct → editor
   const P = await page({ width: 884, height: 1104 });
-  await P.goto(`${B}/#t=${TOKEN}`);
+  await P.goto(`${B}/pro.html#t=${TOKEN}`);
   await P.setInputFiles('#files', [path.join(M, 'clip.mp4')]);
   await P.click('#go');
   await P.waitForSelector('#view-editor:not([hidden])', { timeout: 180e3 });
@@ -110,7 +110,7 @@ try {
 
   // 5) APK path: UI from another origin, worker over CORS (address + token typed in the PC tab)
   const A = await page({ width: 360, height: 780 });
-  await A.goto(APP);
+  await A.goto(`${APP}/pro.html`);
   await A.click('[data-view=settings]');
   await A.fill('#srv', B); await A.fill('#tok', TOKEN); await A.click('#connect');
   await A.waitForFunction(() => /✓ FFmpeg/.test(document.querySelector('#caps').textContent), null, { timeout: 20e3 });

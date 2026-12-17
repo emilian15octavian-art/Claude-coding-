@@ -1,5 +1,39 @@
 # Changelog
 
+## v2.0.0 (17 December 2026): standalone CapCut-style editor
+
+v1 needed the PC worker for every edit, so dropping 12 videos and a song on the phone alone failed.
+v2 edits, previews and exports entirely on the phone (or in any PC browser); the PC worker is optional.
+
+**New on-device editor** (`public/cut/`, bundled to `public/build/` by `scripts/build-web.mjs`)
+- CapCut-style app: home with New project / AI Director / AutoCut / Templates / Photo editor / Sounds /
+  Library, drafts, multi-track timeline (clips with thumbnails, music waveform, SFX, text, stickers,
+  effects), trim handles, split, speed curves, pinch-zoom timeline, bottom tool bar with context tools,
+  bottom sheets on the folded phone and a docked side panel on the unfolded Fold 4 and PC.
+- Templates usable by default: **BD316 Signature Music Video** and **BD316 Launch Reel**, learned from
+  Dip's own videos on Drive (cornucopium official video and the launch reels), plus 12 edit templates
+  and 6 viral formats (from the Drive "100 viral formats"; the PC worker imports the rest from the
+  .docx files via `/api/formats`).
+- Edits in phases: per song section (intro, verse, chorus, drop, break, outro) a cut rate, footage
+  role (performance or B-roll), transitions and effects. Clips are B-roll by name ("broll",
+  "cutaway"), by photo, by the B-roll bot, or by hand (clip menu → B-roll).
+- GPU compositor (WebGL2): 482 gl-transitions, 24 colour looks including BD316 Night and BD316 Teal
+  Duo, your .cube LUTs, adjustments, 16 effects including the BD316 solarize hit, blur background.
+- Text: 19 styles (BD316 title card, yellow lyric line, launch hook, scrolling site line, ...),
+  13 fonts, animations, drag / pinch / rotate on the preview; stickers, emoji, logo, AI cut-out.
+- Sound: 24 built-in SFX (synthesised, licence-free), your music, PC SFX packs; export mastered to
+  -14 LUFS (or -9 / keep), true BS.1770 loudness meter.
+- Export on the device: H.264/AAC MP4 at 720p-4K, 24/30/60 fps, frame-exact (WebCodecs via Mediabunny),
+  saved to Documents/BD316 Studio and shareable to Instagram / TikTok / YouTube.
+- AI team (10 bots): Director, Hook writer, Lyrics, Colour, Sound design, B-roll, Reframe (MediaPipe
+  face tracking), Viral check, Caption, Publish. Offline rules by default; the PC's Ollama or any
+  OpenAI-compatible service (Settings) when connected.
+- Photo editor: miniPaint (layers, filters, text, brushes) with "Use in video".
+
+**Checks**: 30 unit tests; `test/sim.mjs` drops 12 videos + 1 song into the AI Director on the folded
+Fold 4, the unfolded Fold 4 and a PC window, plays, runs every bot, edits text and exports an MP4
+(checked with ffprobe and EBU R128); the v1 PC Pro tests (`e2e`, `ui`) still pass.
+
 ## v1.0.0 (16 December 2026): first official release
 
 **Downloads** (in `studio/dist/`)

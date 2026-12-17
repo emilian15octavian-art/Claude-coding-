@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Builds the phone/PC editor into public/build (git-ignored): bundles public/cut/main.js with its
+// npm libraries (Mediabunny, MediaPipe) and copies the open-source assets the app ships with:
+// 482 gl-transitions, 12 OFL fonts, MediaPipe wasm + models, and miniPaint (photo editor).
+// Run after `npm ci`:  node scripts/build-web.mjs   (the PC server and release script call it).
+import { cp, mkdir, readFile, writeFile, rm, readdir, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const NM = path.join(ROOT, 'node_modules'), OUT = path.join(ROOT, 'public', 'build');
+const need = (p) => { if (!existsSync(path.join(NM, p))) { console.error(`✗ missing node_modules/${p}: run "npm ci" in studio/ first`); process.exit(1); } };
+['mediabunny', '@mediapipe/tasks-vision', 'gl-transitions', 'esbuild', 'minipaint/dist'].forEach(need);
+
+await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
+
+// 1) app bundle
+const esbuild = path.join(NM, '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
+const dev = process.argv.includes('--dev');
+const r = spawnSync(esbuild, [path.join(ROOT, 'public/cut/main.js'), '--bundle', '--format=esm', ...(dev ? ['--sourcemap'] : ['--minify']), '--target=chrome109,safari16.4', `--outfile=${path.join(OUT, 'cut.js')}`, '--log-level=warning', '--legal-comments=linked', '--tsconfig-raw={}'], { stdio: 'inherit', shell: process.platform === 'win32' });
+if (r.status !== 0) process.exit(r.status || 1);
+
+// 2) gl-transitions (MIT): strip to what the GPU needs
+const tr = JSON.parse(await readFile(path.join(NM, 'gl-transitions/gl-transitions.json'), 'utf8'))
+  .filter((x) => !Object.values(x.paramsTypes || {}).includes('sampler2D'))
+  .map((x) => ({ n: x.name, a: x.author, l: x.license, d: (x.description || '').slice(0, 120), tags: x.tags || [], pt: x.paramsTypes || {}, dp: x.defaultParams || {}, g: x.glsl }));
+await writeFile(path.join(OUT, 'transitions.json'), JSON.stringify(tr));
+await cp(path.join(NM, 'gl-transitions/LICENSE'), path.join(OUT, 'transitions.LICENSE.txt'));
+
+// 3) fonts (OFL)
+const FONTS = ['anton/files/anton-latin-400-normal', 'bebas-neue/files/bebas-neue-latin-400-normal', 'oswald/files/oswald-latin-700-normal', 'montserrat/files/montserrat-latin-800-normal', 'russo-one/files/russo-one-latin-400-normal', 'bangers/files/bangers-latin-400-normal', 'permanent-marker/files/permanent-marker-latin-400-normal', 'playfair-display/files/playfair-display-latin-700-italic', 'roboto-mono/files/roboto-mono-latin-700-normal', 'pacifico/files/pacifico-latin-400-normal', 'creepster/files/creepster-latin-400-normal', 'unifrakturcook/files/unifrakturcook-latin-700-normal'];
+await mkdir(path.join(OUT, 'fonts'), { recursive: true });
+for (const f of FONTS) { need(`@fontsource/${f}.woff2`); await cp(path.join(NM, '@fontsource', `${f}.woff2`), path.join(OUT, 'fonts', path.basename(f) + '.woff2')); }
+await cp(path.join(NM, '@fontsource/anton/LICENSE'), path.join(OUT, 'fonts', 'OFL-LICENSE.txt'));
+
+// 4) MediaPipe (Apache-2.0): wasm runtime + two small models (cached under node_modules/.cache)
+const MP = path.join(OUT, 'mediapipe'); await mkdir(MP, { recursive: true });
+for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) await cp(path.join(NM, '@mediapipe/tasks-vision/wasm', f), path.join(MP, f));
+await cp(path.join(NM, '@mediapipe/tasks-vision/LICENSE'), path.join(MP, 'LICENSE'));
+const CACHE = path.join(NM, '.cache', 'bd316-models'); await mkdir(CACHE, { recursive: true });
+const MODELS = {
+  'selfie_segmenter.tflite': 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+  'blaze_face_short_range.tflite': 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite',
+};
+for (const [name, url] of Object.entries(MODELS)) {
+  const c = path.join(CACHE, name);
+  if (!existsSync(c)) { const res = await fetch(url); if (!res.ok) { console.error(`✗ model download failed (${res.status}): ${url}`); process.exit(1); } await writeFile(c, Buffer.from(await res.arrayBuffer())); }
+  await cp(c, path.join(MP, name));
+}
+
+// 5) miniPaint (MIT) photo editor, without source maps
+const PH = path.join(OUT, 'photo'); await mkdir(path.join(PH, 'dist'), { recursive: true });
+for (const f of await readdir(path.join(NM, 'minipaint/dist'))) if (!f.endsWith('.map')) await cp(path.join(NM, 'minipaint/dist', f), path.join(PH, 'dist', f));
+await cp(path.join(NM, 'minipaint/images'), path.join(PH, 'images'), { recursive: true });
+await cp(path.join(NM, 'minipaint/MIT-LICENSE.txt'), path.join(PH, 'LICENSE.txt'));
+let html = await readFile(path.join(NM, 'minipaint/index.html'), 'utf8');
+html = html.replace(/<link rel="manifest"[^>]*>/, '').replace('</head>', '<style>body{background:#111}</style></head>');
+await writeFile(path.join(PH, 'index.html'), html);
+
+let kb = 0; const walk = async (d) => { for (const f of await readdir(d)) { const p = path.join(d, f), s = await stat(p); if (s.isDirectory()) await walk(p); else kb += s.size / 1024; } }; await walk(OUT);
+console.log(`✓ public/build ready (${Math.round(kb / 1024)} MB): editor bundle, ${tr.length} transitions, ${FONTS.length} fonts, MediaPipe, miniPaint`);
