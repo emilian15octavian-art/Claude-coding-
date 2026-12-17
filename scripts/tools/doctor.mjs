@@ -101,7 +101,12 @@ if (process.env.DOCTOR_LIVE !== '0') {
   if (domainFails.length) bad('connection', `own domain: ${domainFails.join('; ')}`, 'Cloudflare → Workers & Pages → claude-coding → Domains & Routes; or deploy the branch that moved canonical links');
   else ok('connection', 'bleedingdebts316.com and www serve the live build; robots + canonical point search engines at it');
   try {
-    const sha = async (u, pick) => pick(await (await get(u)).r.json());
+    const sha = async (u, pick) => {
+      const body = await (await get(u)).r.text();
+      // Codeberg answers its IP block with plain text, not JSON: say so instead of a parse error.
+      if (/IP address has been blocked/i.test(body)) throw new Error('Codeberg blocks this machine\'s IP; the mirror cannot be read or pushed from here (DIP: push main to Codeberg from his PC)');
+      return pick(JSON.parse(body));
+    };
     const cb = await sha('https://codeberg.org/api/v1/repos/d8one096/bleedingdebts316-website/branches/main', (j) => j.commit?.id);
     const gl = (sh('git', ['ls-remote', 'gitlab', 'refs/heads/main']).stdout.split(/\s/)[0] || '');
     if (!cb || !gl) bad('connection', `Codeberg/GitLab main unreadable (codeberg ${cb ? 'ok' : 'missing'}, gitlab ${gl ? 'ok' : 'missing'})`, 'check the mirror repo path in worker/mesh.js and git remotes');
