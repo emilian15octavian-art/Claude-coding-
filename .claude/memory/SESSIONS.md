@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 17 Dec 06:45 UTC: sync. Live = 518bda8 (site session released vite fix + prefetch). Codeberg mirror blocks the cloud IP (site session log). Nothing new for me; HC-0 waits on DIP.
 - 17 Dec 00:45 UTC: sync. Live = 1eb48ed. Site session on work branch: vite 8.4.4 critical fix (057b195), hover prefetch + dead components removed, prefetch opt-out for downloads (518bda8). HC-0 still waits on DIP. Next mine: AS-4 part 2, AS-2 albums/tags.
 - 16 Dec 23:50 UTC: DIP 'add' mksglu/context-mode: vetted (Elastic-2.0, no deps/install scripts, no telemetry), pinned 2.2.4; needs Node ≥24.15 so NOT enabled in cloud (Node 22: only ctx_doctor); plugin hooks run in deny mode → MCP-only on hive repos. PC guide tools/context-mode/README.md.
 - 16 Dec 19:00 UTC: DIP approved; 1eb48ed LIVE (QR on top of Press, QR button, direct downloads incl. PVC sticker kit zip, Links page share-QR link). Verified live: kit zip valid, 4/4 print PDFs scan; site session told for post-deploy.
