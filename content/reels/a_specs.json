@@ -1,0 +1,119 @@
+[
+ {
+  "id": "A1-silence",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 80.5,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "What have you stayed silent about too long?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "\"Escape the sound of the silence.\"",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Say it before silence decides.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/A1-silence.mp4"
+ },
+ {
+  "id": "A2-tired",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 39.8,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "When you're too tired after work, watch this.",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "2 brothers. Zero budget.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Mic on after the day job.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/A2-tired.mp4"
+ },
+ {
+  "id": "A3-rest",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 241.5,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Why can't your soul rest at night?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "\"My soul ain't gonna rest.\"",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Pray it through. Again.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/A3-rest.mp4"
+ }
+]
