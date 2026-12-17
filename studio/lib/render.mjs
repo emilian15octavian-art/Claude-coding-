@@ -56,7 +56,7 @@ function colorChain(g, c, registry) {
   if (br || ct !== 1 || sat !== 1) f.push(`eq=brightness=${br}:contrast=${ct}:saturation=${sat}`);
   const lutId = c.lut || g.grade.lut;
   const lut = lutId && registry?.luts?.find((l) => l.id === lutId);
-  return { pre: f, lut, intensity: c.lut ? 1 : clamp(+g.grade.intensity, 0, 1) };
+  return { pre: f, lut, intensity: c.lut ? clamp(+(c.lutAmt ?? 1), 0, 1) : clamp(+g.grade.intensity, 0, 1) };
 }
 
 /** Build the FFmpeg args for one segment. Exported for tests. */

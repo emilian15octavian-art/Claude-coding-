@@ -106,8 +106,10 @@ export const ARMY = [
     });
   } },
   { id: 'looks', icon: '🎨', name: 'Look match', area: 'colour', check(P) {
-    const own = new Set(P.video.map((c) => c.filter?.id).filter((x) => x && x !== 'inherit' && x !== 'none'));
-    return own.size > 2 ? [{ sev: 'fix', msg: `${own.size} different looks on single clips: one look for the whole video reads as one film`, fix: () => { for (const c of P.video) if (c.filter) c.filter.id = 'inherit'; } }] : [];
+    // a Look Arc (one look per song section) and looks you picked by hand are planned, not mistakes
+    const stray = P.video.filter((c) => c.filter && !c.filter.arc && !c.filter.locked);
+    const own = new Set(stray.map((c) => c.filter.id).filter((x) => x && x !== 'inherit' && x !== 'none'));
+    return own.size > 2 ? [{ sev: 'fix', msg: `${own.size} different looks on single clips: one look for the whole video reads as one film`, fix: () => { for (const c of stray) c.filter.id = 'inherit'; } }] : [];
   } },
   { id: 'overcooked', icon: '🔥', name: 'Over-grade', area: 'colour', check(P) {
     return [P, ...P.video].flatMap((o) => { const a = o.adj || {}; const bad = ['satur', 'contrast', 'exposure'].filter((k) => Math.abs(a[k] || 0) > 0.85); return bad.length ? [{ sev: 'fix', msg: `${o === P ? 'Whole video' : `Clip ${P.video.indexOf(o) + 1}`}: ${bad.join(', ')} pushed to the limit (banding, clipped skin)`, fix: () => { for (const k of bad) a[k] = Math.sign(a[k]) * 0.6; } }] : []; });

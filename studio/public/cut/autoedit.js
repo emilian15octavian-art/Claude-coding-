@@ -3,6 +3,10 @@
 // moment, effects hit kicks/snares, SFX sit on cuts and drops, text follows the template script.
 import { uid, newProject, layout, clipDur } from './timeline.js';
 import { syncedIn } from './sync.js';
+import { applyLookArc } from './lookarc.js';
+import { placeSfxArc } from './sfxdirector.js';
+import { PRO_TITLES, proTitleItem } from './protitles.js';
+import { SFX_ROLES } from './sfxroles.js';
 
 const TR_MAP = {
   cut: null, zoom: 'CrossZoom', whip: 'WhipPan', glitch: 'GlitchDisplace', flash: 'FlashFade', dissolve: 'Fade',
@@ -65,7 +69,23 @@ export function cutGrid(an, win, tpl) {
  */
 /** Format-aware template: vertical/square feeds decide in 1-2 s, so slow phases (intro, break,
  *  outro at 8 beats) are cut to 4 beats outside 16:9. Landscape keeps the cinematic pacing. */
-export const logoSpot = (aspect) => (aspect === '16:9' || aspect === '21:9' || aspect === '4:3' ? { x: 0.88, y: 0.9 } : { x: 0.86, y: 0.1 });
+export const logoSpot = (aspect, corner) => {
+  const land = aspect === '16:9' || aspect === '21:9' || aspect === '4:3';
+  const c = corner || (land ? 'br' : 'tr'); const xr = land ? 0.88 : 0.86, yb = land ? 0.9 : 0.86;
+  return { x: c[1] === 'l' ? 1 - xr : xr, y: c[0] === 't' ? (land ? 0.1 : 0.1) : yb };
+};
+/** Chapter list for a YouTube description ("0:00 Intro"), from section changes >= 20 s apart. */
+export function chapterList(an, win, len) {
+  const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const names = { intro: 'Intro', verse: 'Verse', chorus: 'Chorus', drop: 'Drop', solo: 'Solo', break: 'Break', outro: 'Outro', bridge: 'Bridge' };
+  const out = [{ t: 0, title: names[(an?.sections || []).find((s) => s.start <= win.start + 0.5 && s.end > win.start)?.label] || 'Intro' }]; const n = {};
+  for (const s of an?.sections || []) {
+    const t = s.start - win.start; if (t <= 0.5 || t >= len - 5 || t - out.at(-1).t < 20) continue;
+    n[s.label] = (n[s.label] || 0) + 1; const base = names[s.label] || 'Part';
+    out.push({ t, title: n[s.label] > 1 || ['verse', 'chorus'].includes(s.label) ? `${base} ${n[s.label]}` : base });
+  }
+  return out.map((c) => ({ ...c, t: +c.t.toFixed(2), label: `${fmt(c.t)} ${c.title}` }));
+}
 /** A file name that is not a title ("song.m4a", "audio_0012.mp3", "VID_2026...") gives no title. */
 export const songTitle = (name) => { const n = String(name || '').replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim(); return !n || /^(song|audio|track|music|untitled|new recording|recording|voice|vid|aud|img|ptt)?\s*[\d\s]*$/i.test(n) || /^(vid|aud|rec)\s?\d/i.test(n) ? '' : n; };
 export function adaptTemplate(tpl, aspect) {
@@ -182,9 +202,14 @@ export function autoEdit(opts) {
   if (fxPool.includes('strobe')) for (const t of drops) fx('strobe', t, Math.min(1.2, 60 / (an?.bpm || 120) * 2), 0.8);
   if (!drops.length && fxPool.includes('flash') && cuts.length > 3) fx('flash', cuts[Math.floor(cuts.length / 2)], 0.3);
 
+  // ---- grade: Look Arc (a LUT mood per song section, from your packs or the built-ins) ----
+  const arc = opts.lookArc ?? tpl.lookArc;
+  if (arc) p.lookArcSummary = applyLookArc(p, { an, win, luts: opts.luts || [], arc, amt: opts.lutAmt ?? 0.85, seed: opts.seed || 1 });
+
   // ---- audio ----
   if (opts.song) p.audio.push({ id: uid('a'), kind: 'music', media: opts.song.id, start: 0, in: +win.start.toFixed(3), out: +win.end.toFixed(3), vol: 1, fadeIn: win.start > 0 ? 0.3 : 0, fadeOut: 1.2 });
-  const sfx = tpl.sfx || {}; const sfxAt = (id, t, vol = 0.7) => id && t >= 0 && t < len && p.audio.push({ id: uid('a'), kind: 'sfx', sfx: id, start: +Math.max(0, t).toFixed(3), vol });
+  const sfxArc = opts.sfxArc ?? tpl.sfxArc;
+  const sfx = sfxArc ? {} : tpl.sfx || {}; const sfxAt = (id, t, vol = 0.7) => id && t >= 0 && t < len && p.audio.push({ id: uid('a'), kind: 'sfx', sfx: id, start: +Math.max(0, t).toFixed(3), vol });
   if (sfx.start) sfxAt(sfx.start, Math.max(0, (drops[0] ?? Math.min(len, 3)) - 3), 0.5);
   if (sfx.drop) for (const t of drops.slice(0, 3)) sfxAt(sfx.drop, t, 0.8);
   if (sfx.cut) cuts.slice(1, -1).forEach((t, i) => { if (i % 4 === 1) sfxAt(sfx.cut, Math.max(0, t - 0.15), 0.45); });
@@ -217,14 +242,31 @@ export function autoEdit(opts) {
   }
   if (tpl.siteLine) T({ text: `${tpl.siteLine}  ·  ${tpl.siteLine}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: p.aspect === '16:9' ? 0.8 : 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
   if (opts.lyrics?.length) placeLyrics(p, opts.lyrics, downs.length ? downs : cuts, len, tpl.lyricStyle);
+  // Pro title (motion from the DaVinci pack): opening card with the song title
+  const proIdx = opts.proTitle ?? tpl.proTitle;
+  if (proIdx !== undefined && proIdx !== null && proIdx !== false) {
+    const pre = PRO_TITLES[Math.abs(+proIdx || 0) % PRO_TITLES.length]; const title = opts.title || songTitle(opts.song?.name) || 'NEW SINGLE';
+    p.text.push(proTitleItem(pre, { start: 0.3, end: Math.min(len, p.aspect === '16:9' ? 5 : 3.2), y: p.aspect === '16:9' ? 0.5 : 0.42, text: title, sub: 'BLEEDING DEBTS 316', uid }));
+  }
+  // long format: chapter cards on section changes (lower left, side bar) + list for the description
+  if ((opts.chapters ?? tpl.chapters) && len >= 90) {
+    p.chapters = chapterList(an, win, len);
+    const pre = PRO_TITLES.find((x) => x.name === 'Type + side bar') || PRO_TITLES[0];
+    for (const c of p.chapters.slice(1)) p.text.push({ ...proTitleItem(pre, { start: c.t + 0.4, end: Math.min(len, c.t + 3.4), x: 0.24, y: 0.82, text: c.title, sub: '', uid }), chapter: true, size: 0.6 });
+  }
   // logo: bottom-right on landscape (BD316 video look); top-right on vertical/square, clear of the
   // TikTok/Reels buttons and the lyric line
-  const LS = logoSpot(p.aspect);
-  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: len, x: LS.x, y: LS.y, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
+  const LS = logoSpot(p.aspect, opts.logoCorner);
+  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: len, x: LS.x, y: LS.y, scale: opts.logoScale || 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
+  else p.noLogo = true;
+  // SFX Director (after text/logo so it sees the final cut): every sound has a job
+  if (sfxArc) p.sfxSummary = placeSfxArc(p, { an, win, bank: opts.sfxBank || defaultBank(), level: typeof sfxArc === 'string' ? sfxArc : 'normal' });
   p.caption = tpl.caption || ''; p.music = tpl.music || '';
   p.beats = { bpm: an?.bpm || 0, beats, downbeats: downs, cuts: cuts.slice(0, -1), window: win };
   return p;
 }
+
+const defaultBank = () => Object.fromEntries(Object.entries(SFX_ROLES).map(([k, r]) => [k, { id: r.builtin, builtin: true }]));
 
 /** Spread lyric lines over bars (one line per bar, two bars for long lines). */
 /** A lyric line on screen (any style): flagged when placed, or one of the lyric styles. */

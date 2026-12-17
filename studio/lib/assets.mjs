@@ -32,16 +32,10 @@ export async function extractZip(zip, cacheDir) {
   return dest;
 }
 
-const SFX_CATS = [
-  ['riser', /rise|riser|uplift|build|sweep.?up|swell|tension|zoom.?in/i],
-  ['hit', /hit|impact|boom|slam|punch|thud|stomp|braam|cinematic.?hit/i],
-  ['whoosh', /whoosh|swoosh|swish|woosh|pass|swipe|transition|zoom.?out|flow/i],
-  ['glitch', /glitch|stutter|digital|error|data|bit.?crush|static/i],
-  ['bass-drop', /drop|sub|808|bass|low.?end|rumble/i],
-  ['crackle', /vinyl|crackle|film|dust|hiss|projector|tape/i],
-  ['click', /click|ui|pop|tick|snap|camera|shutter/i],
-];
-export const sfxCategory = (name) => (SFX_CATS.find(([, re]) => re.test(name)) || ['other'])[0];
+// categories shared with the phone (public/cut/sfxroles.js)
+export { sfxCategory } from '../public/cut/sfxroles.js';
+import { sfxCategory } from '../public/cut/sfxroles.js';
+import { analyseFusion, recipeToTitle } from '../public/cut/fusion.js';
 
 /** Peak timing of an SFX: risers peak late (align peak to a cut), hits/whooshes early. */
 export async function sfxMeta(file) {
@@ -66,7 +60,9 @@ export function parseFusionSetting(text, file) {
   const lower = name.toLowerCase();
   const preset = /lower|third|name/.test(lower) ? 'lower-third' : /credit|imdb|movie|cast/.test(lower) ? 'imdb-credit'
     : /kinetic|pop|word/.test(lower) ? 'kinetic-pop' : /glitch/.test(lower) ? 'glitch' : 'movie-title';
-  return { name, fonts, texts, preset };
+  // the motion itself (slide direction, bars, spread, flip, glitch) for the phone's Pro Titles
+  const recipe = analyseFusion(text, file); const t = recipeToTitle(recipe);
+  return { name, fonts, texts, preset: recipe.motion.glitch ? 'glitch' : preset, recipe, anim: t.anim, pro: t.pro };
 }
 
 export function rtfFonts(rtf) {
@@ -113,14 +109,16 @@ export async function scanAssets(dirs, dataDir, { onProgress } = {}) {
   const builtin = await ensureBuiltins(dataDir);
   const roots = [builtin, ...dirs];
   const files = [];
-  for (const root of roots) {
-    for await (const f of walk(root)) {
-      if (/\.zip$/i.test(f)) {
-        try { const d = await extractZip(f, cache); for await (const g of walk(d)) files.push({ f: g, root, from: f }); }
-        catch (e) { reg.errors.push({ file: f, error: e.message }); }
-      } else files.push({ f, root });
+  // .zip and DaVinci .drfx bundles (also zips) are opened, nested ones too (Plugin Titles.zip -> .drfx -> .setting)
+  const take = async (dir, root, from, depth) => {
+    for await (const f of walk(dir)) {
+      if (/\.(zip|drfx)$/i.test(f) && depth < 3) {
+        try { await take(await extractZip(f, cache), root, from || f, depth + 1); } catch (e) { reg.errors.push({ file: f, error: e.message }); }
+        if (/\.drfx$/i.test(f)) files.push({ f, root, from });
+      } else files.push({ f, root, from });
     }
-  }
+  };
+  for (const root of roots) await take(root, root, undefined, 0);
   let i = 0;
   for (const { f, root, from } of files) {
     i++; if (i % 25 === 0) onProgress?.(i / files.length);
@@ -140,7 +138,7 @@ export async function scanAssets(dirs, dataDir, { onProgress } = {}) {
       } else if (/\.(ttf|otf)$/i.test(f)) {
         reg.fonts.push(path.basename(f, path.extname(f)));
       } else if (/\.(drp|drt|drfx)$/i.test(f)) {
-        reg.projects.push({ id: hid(f), name: path.basename(f), file: f, note: 'Resolve archive: open in DaVinci; titles mapped to built-in presets' });
+        reg.projects.push({ id: hid(f), name: path.basename(f), file: f, note: /\.drfx$/i.test(f) ? 'DaVinci bundle: its Fusion titles are read into Pro Titles' : 'Resolve archive: open in DaVinci; titles mapped to built-in presets' });
       }
     } catch (e) { reg.errors.push({ file: f, error: e.message }); }
   }

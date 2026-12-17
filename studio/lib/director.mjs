@@ -5,6 +5,7 @@ import { analyzeMusic } from './audio.mjs';
 import { emptyGraph, validate, clipDur, placeSfx, timelineDuration } from './graph.mjs';
 import { keywords } from './lyrics.mjs';
 import { round, clamp, id } from './util.mjs';
+import { ARCS, moodOf, isLogLut } from '../public/cut/lookarc.js';
 
 /** Decide the mode from what was dropped. Explicit choice always wins. */
 export function classify({ videos, images, music, totalVideo, speechy, mainAspect }, override) {
@@ -125,12 +126,19 @@ export async function direct(sources, opts = {}) {
   const lut = recommendLut(opts.registry, { energy, bpm: g.music?.bpm || 100, looksLog: !!cs?.looksLog, palette: opts.template?.palette, prefer: opts.preferPacks || [] });
   if (lut) { g.grade.lut = lut.id; g.grade.intensity = cs?.looksLog ? 1 : 0.8; g.grade.why = `${lut.pack} / ${lut.name}: ${lut.fp.tags.join(', ') || 'neutral'}`; }
   if (mode !== 'long') { g.grade.grain = 0.25; g.grade.vignette = 0.35; g.grade.glow = energy > 0.6 ? 0.25 : 0.1; }
+  // music videos and long edits: the same Look Arc as the phone (a LUT mood per song section)
+  if (g.music && mode !== 'short' && opts.lookArc !== false) lookArcPc(g, opts.registry, { arc: opts.lookArc || (mode === 'long' ? 'film' : 'signature'), looksLog: !!cs?.looksLog });
   layerSfx(g, opts.registry);
 // Brand defaults: shorts open on a hook (best IG reach so far came from the plain identity line,
   // see .claude/memory/SESSIONS.md 16 Dec); long/MV open on the title. Every text is editable afterwards.
   const hook = opts.hook ?? (mode === 'short' ? 'No label. No budget. Heavy metal from Romania.' : '');
   if (hook) g.overlays.push({ type: 'hook', text: hook, start: 0, end: 2.8, anchor: 'top' });
-  if (opts.title && mode !== 'short') g.overlays.push({ type: 'title', text: opts.title, start: 0.2, end: mode === 'long' ? 5 : 3, preset: mode === 'long' ? 'lower-third' : 'movie-title' });
+  // opening card: a DaVinci title from your packs when there is one (its Fusion motion + accent bar)
+  const proTitles = (opts.registry?.titles || []).filter((t) => t.anim && t.pro);
+  if (opts.title && mode !== 'short' && proTitles.length) {
+    const t = proTitles[[...String(opts.title)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % proTitles.length];
+    g.overlays.push({ type: 'title', preset: 'pro', text: opts.title, sub: 'BLEEDING DEBTS 316', start: 0.3, end: mode === 'long' ? 5 : 4, motion: t.anim, pro: t.pro, from: `${t.pack} / ${t.name}` });
+  } else if (opts.title && mode !== 'short') g.overlays.push({ type: 'title', text: opts.title, start: 0.2, end: mode === 'long' ? 5 : 3, preset: mode === 'long' ? 'lower-third' : 'movie-title' });
   else if (opts.title && !hook) g.overlays.push({ type: 'title', text: opts.title, start: 0.2, end: 2.4, preset: 'kinetic-pop' });
   return validate(g);
 }
@@ -300,18 +308,34 @@ function buildLong(g, videos, images, opts) {
   void opts;
 }
 
-/** Risers into section changes, impacts on drops, whooshes on other section changes. */
+/** Look Arc on the PC graph: one LUT per song section label, chosen by mood from the registry packs. */
+export function lookArcPc(g, registry, { arc = 'signature', looksLog = false } = {}) {
+  const A = ARCS[arc] || ARCS.signature; const luts = (registry?.luts || []).filter((l) => !l.builtin);
+  const pool = (mood) => { const m = luts.filter((l) => moodOf(l) === mood && isLogLut(l) === looksLog); return m.length ? m : luts.filter((l) => moodOf(l) === mood && !isLogLut(l)); };
+  const chosen = new Map(); const summary = [];
+  g.clips.forEach((c, i) => {
+    const label = c.section || 'verse'; const mood = A[label] || A.verse;
+    if (!chosen.has(label)) { const p = pool(mood); const l = p.length ? p[(label.length * 7 + i) % p.length] : null; chosen.set(label, l); summary.push({ label, mood, lut: l ? `${l.pack} / ${l.name}` : 'main grade' }); }
+    const l = chosen.get(label); if (l && !c.lut) { c.lut = l.id; c.lutAmt = 0.85; }
+  });
+  g.grade.arc = { name: A.name, sections: summary };
+  return summary;
+}
+
+/** Sounds with jobs: risers into choruses/drops, an impact on them, reverses into other sections, whooshes between. */
 export function layerSfx(g, registry) {
   const by = (c) => (registry?.sfx || []).filter((s) => s.category === c);
-  const risers = by('riser'), hits = by('hit').concat(by('bass-drop')), whooshes = by('whoosh');
+  const risers = by('riser').concat(by('reverse')), hits = by('hit').concat(by('bass-drop')), whooshes = by('whoosh'), revs = by('reverse').concat(by('riser'));
   const off = g.music?.offset || 0, dur = timelineDuration(g);
   let i = 0;
   if (g.music) {
     for (const s of g.music.sections) {
       const t = s.start - off; if (t < 1 || t > dur - 0.5) continue;
-      if ((s.label === 'drop' || s.label === 'chorus') && risers.length) g.sfx.push(placeSfx(risers[i % risers.length], t, 0.55));
-      if (s.label === 'drop' && hits.length) g.sfx.push(placeSfx(hits[i % hits.length], t, 0.8));
-      else if (whooshes.length && s.label !== 'chorus') g.sfx.push(placeSfx(whooshes[i % whooshes.length], t, 0.45));
+      const big = s.label === 'drop' || s.label === 'chorus' || s.label === 'solo';
+      if (big && risers.length) g.sfx.push(placeSfx(risers[i % risers.length], t, 0.55));
+      if (big && hits.length) g.sfx.push(placeSfx(hits[i % hits.length], t, 0.8));
+      else if (!big && revs.length && i % 2) g.sfx.push(placeSfx(revs[i % revs.length], t, 0.45));
+      else if (!big && whooshes.length) g.sfx.push(placeSfx(whooshes[i % whooshes.length], t, 0.45));
       i++;
     }
   } else if (whooshes.length && g.mode === 'short') {

@@ -126,7 +126,9 @@ export const BOTS = [
       const { P } = api; const song = songOf(P)?.name?.replace(/\.[a-z0-9]+$/i, '') || 'the new single';
       const ai = await llm('Write a short Instagram/TikTok caption for Bleeding Debts 316 (Romanian Christian metal duo). True facts only, 1-2 lines, 1 question to drive comments. JSON {"caption":"..."}', `Song: ${song}`, api);
       const base = ai?.caption || `${song} 🔥 Which part hit hardest? 👇`;
-      const cap = `${base}\n\nFull song + tour: ${SITE}\n${pick(TAGS, 6).join(' ')}`;
+      // long videos: YouTube chapters (0:00 Intro, 1:12 Chorus 1...) from the edit's sections
+      const ch = P.chapters?.length > 2 ? `\n\nChapters:\n${P.chapters.map((c) => c.label).join('\n')}` : '';
+      const cap = `${base}\n\nFull song + tour: ${SITE}${ch}\n${pick(TAGS, 6).join(' ')}`;
       return { say: [cap, 'If the video uses AI-made footage, add "Made with AI" when posting.'], actions: [{ label: 'Use this caption', run: () => { api.before(); P.caption = cap; api.commit('Caption saved: shown after export'); } }, { label: 'Copy', run: () => navigator.clipboard?.writeText(cap).then(() => api.toast('Copied')) }] };
     } },
   { id: 'publish', icon: '📅', name: 'Publish', job: 'Exports the right sizes and plans 3 posts a day, 4-5 h apart',

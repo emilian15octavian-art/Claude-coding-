@@ -94,3 +94,15 @@ the whole app), but a GPL program may run as a separate tool on the PC.
 | Free footage | Wikimedia Commons API, Openverse API (WordPress), Internet Archive API; Pexels / Pixabay with the user's free key | **Engine** (phone, v3) | Lyric Studio B-roll from the lyric words; every item keeps its licence and creator, credited in the caption |
 | Review panel | awesome-llm-apps "LLM Panel Agent Team" (Apache-2.0, github.com/Shubhamsaboo/awesome-llm-apps) | Pattern (v3) | 5 critics review blind, then UPHOLD/REJECT each other's findings anonymously; contested points first. Offline rule critics or the app's AI |
 | Agent playbooks | awesome-llm-apps (Apache-2.0): multimodal design agent team, trust-gated team, multimodal video agent | Reference | Specialist-critic roles and independent first round; the rest (Streamlit, paid APIs) not used |
+
+## v4.0.0: DaVinci packs, Template Lab, long format (17 December 2026)
+
+| Project / source | Version | Licence | Status | Used for |
+|---|---|---|---|---|
+| fflate | 0.8.2 | MIT (read from its LICENSE file) | Used (phone) | Opens the Drive pack zips on the phone, nested `.zip` and DaVinci `.drfx` included |
+| DaVinci Resolve Fusion `.setting` format | — | Dip's own purchased packs | Read, not copied | `fusion.js` reads which properties a title animates (BezierSpline names, keyframes, PolyPath direction) and maps them to app motions; the pack files never enter the repo |
+| FFmpeg `ebur128` | — | LGPL (system binary) | Used in tests | Measures every long export (integrated LUFS + true peak) |
+| libass drawing + `\t` / `\clip` tags | — | ISC | Used (PC) | PC render of Pro Title motions and accent bars |
+
+Not added: theatre.js and Lottie were considered for keyframes; the built-in keyframe engine (smoothstep
+easing, about 40 lines) covers position, size, rotation and opacity without a new dependency.

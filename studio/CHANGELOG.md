@@ -1,5 +1,53 @@
 # Changelog
 
+## v4.0.0 (17 December 2026): your DaVinci packs used creatively, Template Lab, keyframes, long format, logo by choice
+
+**Your DaVinci plugin packs, used everywhere (phone and PC).**
+- **Pack import on the phone:** Settings → Your packs → Import (or Filters / Text / Sounds → Import). Pick the
+  Drive zip as it downloads: LUT folders, `Plugin Titles.zip` (with the `.drfx` inside) and the sound folders
+  are opened in one go, nested zips included. Tested with the real packs: 9 LUT packs, 47 Fusion titles, sounds.
+- **Pro Titles from your Fusion titles:** each DaVinci `.setting` is read for what it animates (wipe, type-on,
+  letter spread, 3D flip, rotate, slide, glitch, ring/frame/bar, blink, glow) and redrawn as an editable,
+  movable title. 47 titles give 23 different motions; 20 ready-made Pro Titles are built in. The PC render
+  draws the same motions (libass), and the PC Director opens long videos on one of your titles.
+- **Look Arc:** the grade follows the song. Each section gets a mood (intro moody, verse cinema, chorus hype,
+  break memory...) and takes a LUT of that mood from your packs (Ultra Cyber for choruses, Urban Moody /
+  IMDB for intros, Retro for breaks...). Drops get a one-beat thermal flash. Log LUTs only go on log footage.
+  Very dark stage shots get a lighter grade so they don't go black. 5 arcs: BD316 Signature, Film, Cyber,
+  Clean, Throwback. Phone and PC.
+- **SFX Director:** every sound gets a job: risers end on each chorus/drop, an impact on the downbeat, reverse
+  swells into new parts, whooshes on moving transitions, shutter clicks on photos, glitches on glitch cuts, a
+  drone under long intros. Uses your pack sounds by category, with a density cap (Subtle / Normal / Heavy).
+
+**Template Lab.** Templates → 🧪 Template Lab invents new templates from pacing × transitions × effects × LUT
+arc × Pro title × SFX × hook idea. 🎲 Surprise me, ♻ More like this (variations), ★ Save to For you,
+🎬 Long-form ideas, plus a bank of 20 hook ideas.
+
+**Long format (5-10 min).** New templates: Full music video, Live set, Documentary / vlog, Lyric video, plus
+Cyber drop and Film trailer arcs. Long edits get chapters (on-video cards + a YouTube chapter list in the
+caption). Tested on a 6:10 song with real footage and the real packs: 179 cuts, 5 graded sections, 38 sounds
+placed, exported at -14 LUFS.
+
+**Keyframes.** Text, stickers and the logo: ◆ Keyframe → add keys at the playhead, then drag / pinch / rotate;
+the app eases between them (position, size, rotation, opacity).
+
+**Logo by choice.** 🩸 BD316 logo panel: on/off, corner, size, opacity per video. Settings → Brand defaults sets
+it for every new edit (plus the default Look Arc and SFX Director level).
+
+**Fixes found by the new tests.**
+- The QA "Look match" bot undid the Look Arc (it read section grades as a mistake). It now leaves planned and
+  hand-picked grades alone.
+- Phone export loudness landed ~1 dB under -14 LUFS (the limiter pulled it down); mastering now measures again
+  and tops up: the 6-minute export measured -14.0 LUFS.
+- The PC asset scanner did not open DaVinci `.drfx` bundles, so it found 0 titles; it now opens nested zips
+  and `.drfx` and finds all 47.
+- Closing the editor while an edit was finishing threw an error; saved templates did not appear until you left
+  the screen.
+
+**Tests added:** `test/v4.test.mjs` (14 unit), `test/v4ui.mjs` (Template Lab, Pro Titles, keyframes, logo,
+Look Arc, SFX Director, Settings on the folded Fold 4 and PC), `test/long.mjs` (5-7 min music video with the
+real Drive packs: import, 4 long templates, playback, logo choice, full export + loudness).
+
 ## v3.0.0 (17 December 2026): Lip-sync, Clipper, Lyric Studio, review panel, timeline you can grab
 
 **Timeline: move, trim and reorder anything.** Every lane (music, sound effects, text, stickers, effects) can

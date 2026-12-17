@@ -4,7 +4,7 @@ import { isOutput, clamp, round } from './util.mjs';
 
 export const MODES = ['short', 'long', 'mv'];
 export const CAPTION_STYLES = ['pop', 'karaoke', 'heavy', 'clean'];
-export const TITLE_PRESETS = ['lower-third', 'imdb-credit', 'movie-title', 'kinetic-pop', 'glitch'];
+export const TITLE_PRESETS = ['lower-third', 'imdb-credit', 'movie-title', 'kinetic-pop', 'glitch', 'pro'];
 export const TEXT_KINDS = ['hook', 'caption', 'text', 'description', 'cta', 'title'];
 export const FONTS = ['heavy', 'bold', 'body'];
 export const ANIMS = ['auto', 'pop', 'fade', 'slide', 'zoom', 'none'];
@@ -252,8 +252,8 @@ export function findLut(registry, q) {
 }
 
 export function placeSfx(s, cutTime, gain = 0.7) {
-  // risers end on the cut; hits and whooshes land their peak on it
-  const lead = s.category === 'riser' ? s.peakAt : s.attack || 0;
+  // risers and reverse swells end on the cut; hits and whooshes land their peak on it
+  const lead = s.category === 'riser' || s.category === 'reverse' ? (s.peakAt ?? s.duration ?? 0) : s.attack || 0;
   return { asset: s.id, start: round(Math.max(0, cutTime - lead)), gain: clamp(+gain || 0.7, 0, 2), category: s.category };
 }
 

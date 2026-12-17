@@ -157,7 +157,8 @@ export function peaksOf(buf, perSec = 20) {
  * Import files: store + analyse. Returns media metas. onStep(text, fraction) reports progress.
  * Bad files are reported and skipped; one broken file never stops the other eleven.
  */
-export async function importFiles(files, onStep = () => {}) {
+/** opts.sfx: the files are sound effects (pack import): no beat analysis, tagged with category/pack. */
+export async function importFiles(files, onStep = () => {}, opts = {}) {
   const out = [], errors = []; const list = [...files];
   for (let i = 0; i < list.length; i++) {
     const f = list[i], kind = kindOf(f), id = uid('m'), label = `${i + 1}/${list.length} ${f.name}`;
@@ -171,6 +172,7 @@ export async function importFiles(files, onStep = () => {}) {
       onStep(`Analysing ${label}`, (i + 0.5) / list.length);
       if (kind === 'video') Object.assign(meta, await analyzeVideo(blob, (x) => frac(0.5 + x * 0.5)));
       else if (kind === 'image') Object.assign(meta, await analyzeImage(blob));
+      else if (kind === 'audio' && opts.sfx) { const buf = await audioBuffer(id, blob); Object.assign(meta, { duration: buf.duration, isSfx: true, category: f.category || 'other', pack: f.pack || 'My sounds' }); }
       else if (kind === 'audio') { const buf = await audioBuffer(id, blob); meta.duration = buf.duration; meta.analysis = await analyzeSong(buf); }
       else if (kind === 'lut') meta.text = await blob.text();
       // faces + people through the clip, for the keep-in-frame engine (framing.js); never blocks the import

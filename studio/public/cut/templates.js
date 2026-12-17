@@ -8,6 +8,8 @@ export const CATEGORIES = [
   { id: 'viral', name: 'Viral formats' },
   { id: 'capcut', name: 'CapCut-style' },
   { id: 'lipsync', name: 'Lip-sync' },
+  { id: 'long', name: 'Long-form 5-10 min' },
+  { id: 'lab', name: 'Template Lab' },
   { id: 'clips', name: 'Clipper / talk' },
   { id: 'lyrics', name: 'Lyrics' },
   { id: 'trailer', name: 'Trailer' },
@@ -70,6 +72,17 @@ export const TEMPLATES = [
   T({ id: 'cc-bw-red', name: 'Black & Red Breakdown', cat: ['capcut', 'beat'], desc: 'Black and white with red flashes, shake on the breakdown.', beats: 2, fx: ['shake', 'flash', 'punch'], tr: ['cut', 'flash', 'whip'], filter: 'noir-red', pickSection: 'drop', maxLen: 20, text: { style: 'glitch', text: 'BREAKDOWN', at: 0, dur: 1.6 }, color: ['#fff', '#e5383b'] }),
   T({ id: 'cc-lyric-type', name: 'Lyric Typewriter', cat: ['capcut', 'lyrics'], desc: 'Lyrics typed word by word in the centre over slow cuts.', beats: 8, fx: ['push', 'vignette'], tr: ['dissolve'], filter: 'moody', maxLen: 40, lyricStyle: 'verse', text: { style: 'hook', text: 'Read along', at: 0, dur: 2 }, color: ['#fff', '#000'] }),
   T({ id: 'cc-album-teaser', name: 'Album Teaser', cat: ['capcut', 'trailer'], desc: 'Dark trailer: fades to black, title cards, boom on each section.', beats: 8, fx: ['vignette', 'push'], tr: ['black', 'dissolve'], filter: 'bd-night', sfx: { start: 'riser', drop: 'impact' }, maxLen: 30, text: { style: 'title', text: 'COMING SOON', at: 0, dur: 2.5 }, color: ['#ffd166', '#000'] }),
+
+  // ---- v4: long-form (5-10 min, 16:9). Look Arc grades each song section with a LUT mood from
+  // your Drive packs; the SFX Director gives every sound a job; Pro titles use the motion of your
+  // DaVinci "Plugin Titles" pack; chapters become cards + a YouTube chapter list.
+  T({ id: 'lf-music-video', name: 'Full Music Video (Look Arc)', cat: ['long', 'foryou'], desc: 'The whole song, 16:9, in phases like your official videos, a different LUT mood per section from your packs, risers into every chorus, Pro title card.', phases: SIGNATURE_PHASES, maxLen: 900, fullSong: true, aspect: '16:9', zoom: 'push', lookArc: 'signature', sfxArc: 'subtle', proTitle: 0, lyricStyle: 'bd-lyric', color: ['#e5383b', '#120018'] }),
+  T({ id: 'lf-live-set', name: 'Live Set / Concert', cat: ['long', 'vlog'], desc: 'A 5-10 min live cut: the crowd sound is kept, camera shake on kicks, film grade, chapter cards per song part.', phases: { ...SIGNATURE_PHASES, verse: { ...SIGNATURE_PHASES.verse, broll: 0.1 } }, maxLen: 900, fullSong: true, aspect: '16:9', keepAudio: 0.35, zoom: 'push', lookArc: 'film', sfxArc: 'subtle', proTitle: 11, chapters: true, color: ['#ffd166', '#111'] }),
+  T({ id: 'lf-documentary', name: 'Band Documentary', cat: ['long', 'vlog'], desc: 'Talking parts keep their voice, long takes, clean grade, Pro chapter cards and a chapter list for YouTube.', beats: 16, keepAudio: 1, maxLen: 900, fullSong: true, aspect: '16:9', fx: ['push', 'vignette'], tr: ['dissolve', 'cut', 'black'], zoom: 'push', lookArc: 'clean', sfxArc: 'subtle', proTitle: 19, chapters: true, color: ['#fff', '#222'] }),
+  T({ id: 'lf-lyric-video', name: 'Full Lyric Video', cat: ['long', 'lyrics'], desc: 'Whole song with every lyric line, slow cuts, throwback grade from your Retro/Vintage packs, Pro title open.', beats: 8, maxLen: 900, fullSong: true, aspect: '16:9', fx: ['push', 'grain', 'vignette'], tr: ['dissolve', 'black'], zoom: 'push', lookArc: 'vintage', sfxArc: 'subtle', proTitle: 3, lyricStyle: 'lyric', color: ['#ffd166', '#2a1a0a'] }),
+  // ---- v4: arc showcase shorts ----
+  T({ id: 'arc-cyber-drop', name: 'Cyber Drop (LUT arc)', cat: ['beat', 'foryou'], desc: 'Moody verse, Ultra Cyber chorus, thermal flashes on the drop; risers + impacts from your SFX pack.', beats: 2, maxLen: 20, pickSection: 'chorus', fx: ['punch', 'shake', 'rgb'], tr: ['cut', 'glitch', 'zoom', 'whip'], zoom: 'punch', lookArc: 'cyber', sfxArc: 'heavy', proTitle: 16, color: ['#00e5ff', '#120018'] }),
+  T({ id: 'arc-film-trailer', name: 'Film Trailer (LUT arc)', cat: ['trailer'], desc: 'IMDB/Cinematic looks per section, reverse swells into each part, 3D flip title.', beats: 4, maxLen: 45, fx: ['push', 'vignette', 'flash'], tr: ['black', 'dissolve', 'whip'], zoom: 'push', lookArc: 'film', sfxArc: 'normal', proTitle: 7, color: ['#ffd166', '#000'] }),
 
   // ---- v3: Clipper and talk (long video in, shorts out; the clip's own voice is kept) ----
   T({ id: 'cl-talk', name: 'Talk / Podcast Clip', cat: ['clips', 'vlog'], desc: 'The clip keeps its own voice; big captions, a slow push-in, no music cuts.', beats: 16, keepAudio: 1, fx: ['push'], tr: ['cut'], filter: 'clean', maxLen: 60, text: { style: 'hook', text: 'Listen to this', at: 0, dur: 2 }, color: ['#fff', '#000'] }),

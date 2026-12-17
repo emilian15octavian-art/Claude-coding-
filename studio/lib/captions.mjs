@@ -144,6 +144,39 @@ export function buildAss(g, { w, h }, { words = [], brand, total = 0 } = {}) {
         if (rest.length) add(o.start + 0.3, o.end, st2, `{\\fad(400,400)\\an5\\pos(${Math.round(p.x * w)},${Math.round(p.y * h + 90 * s * k)})${tg2}}${esc(rest.join(' · ').trim())}`, 2);
         break;
       }
+      case 'pro': {
+        // DaVinci Fusion title motion (from the Plugin Titles pack), redrawn with libass tags:
+        // anim.in = wipe|type|spread|flip|rotate|circle|slide-*|glitch|pop|fade, pro.bar = wipe|side|frame|circle
+        const p = placement(o, { w, h }, 'center'), X = Math.round(p.x * w), Y = Math.round(p.y * h);
+        const [st, tg] = look(o, 'Title', 124); const k = (o.size || 0.06) / 0.06, fs = 124 * s * k;
+        const inMs = ms(Math.min(1.2, Math.max(0.25, o.pro?.inSec || 0.6))), outMs = ms(Math.min(1, o.pro?.outSec || 0.4));
+        const hw = Math.round(Math.min(w * 0.46, (String(o.text).length * fs * 0.33) + 20)), hh = Math.round(fs * 0.62);
+        const box = (x2) => `\\clip(${X - hw},${Y - hh},${x2},${Y + hh})`;
+        const mv = (dx, dy) => `\\move(${X + dx},${Y + dy},${X},${Y},0,${inMs})`;
+        const IN = {
+          wipe: `${box(X - hw)}\\t(0,${inMs},${box(X + hw)})`, type: `${box(X - hw)}\\t(0,${inMs},${box(X + hw)})`,
+          spread: `\\fsp${Math.round(30 * s)}\\t(0,${inMs},\\fsp0)\\fad(${Math.round(inMs / 2)},${outMs})`,
+          flip: `\\fscy0\\t(0,${inMs},\\fscy100)`, rotate: `\\frz-90\\t(0,${inMs},\\frz0)\\fad(${Math.round(inMs / 2)},${outMs})`,
+          circle: `\\fscx20\\fscy20\\t(0,${inMs},\\fscx100\\fscy100)\\fad(${Math.round(inMs / 2)},${outMs})`,
+          'slide-left': mv(-Math.round(w * 0.3), 0), 'slide-right': mv(Math.round(w * 0.3), 0), 'slide-down': mv(0, -Math.round(h * 0.2)), 'slide-up': mv(0, Math.round(h * 0.2)),
+          pop: `\\fscx70\\fscy70\\t(0,140,\\fscx104\\fscy104)\\t(140,220,\\fscx100\\fscy100)`, fade: `\\fad(${inMs},${outMs})`,
+        };
+        const ain = o.motion?.in || 'fade'; const a = IN[ain] ?? IN.fade; const moving = /\\move/.test(a);
+        const pos = moving ? `\\an5` : `\\an5\\pos(${X},${Y})`; const fadeOut = /\\fad/.test(a) ? '' : `\\fad(0,${outMs})`;
+        if (ain === 'glitch') {
+          add(o.start, o.start + 0.35, st, `{\\an5\\pos(${X + 8},${Y})${tg}\\c&H00FFFF00&\\alpha&H60&}${txt}`, 1);
+          add(o.start, o.start + 0.35, st, `{\\an5\\pos(${X - 8},${Y})${tg}\\c${C('red')}&\\alpha&H40&}${txt}`, 1);
+        }
+        add(o.start, o.end, st, `{${pos}${tg}${a}${fadeOut}}${txt}`, 3);
+        // accent bar under / beside / around the title, revealed with the text
+        const bar = o.pro?.bar, col = C(o.barColor || 'red'), th = Math.max(3, Math.round(6 * s * k));
+        const shape = (x1, y1, x2, y2) => `m ${x1} ${y1} l ${x2} ${y1} ${x2} ${y2} ${x1} ${y2}`;
+        if (bar === 'wipe') add(o.start, o.end, 'Title', `{\\an7\\pos(0,0)\\1c${col}&\\bord0\\shad0${box(X - hw)}\\t(0,${inMs},${box(X + hw)})\\fad(0,${outMs})\\p1}${shape(X - hw, Y + hh, X + hw, Y + hh + th)}{\\p0}`, 2);
+        if (bar === 'side') add(o.start, o.end, 'Title', `{\\an7\\pos(0,0)\\1c${col}&\\bord0\\shad0\\fad(${inMs},${outMs})\\p1}${shape(X - hw - th * 4, Y - hh, X - hw - th, Y + hh)}{\\p0}`, 2);
+        if (bar === 'frame' || bar === 'circle') add(o.start, o.end, 'Title', `{\\an7\\pos(0,0)\\1a&HFF&\\3c${col}&\\bord${th}\\shad0\\fad(${inMs},${outMs})\\p1}${shape(X - hw - th * 3, Y - hh - th * 2, X + hw + th * 3, Y + hh + th * 2)}{\\p0}`, 2);
+        if (o.sub) { const [st2, tg2] = look({ ...o, size: o.size ? o.size * 0.36 : undefined, color: o.subColor || o.color }, 'Credit', 46); add(o.start + Math.min(0.5, (o.end - o.start) / 3), o.end, st2, `{\\an5\\pos(${X},${Y + hh + (bar === 'frame' || bar === 'circle' ? th * 3 : 0) + Math.round(44 * s * k)})${tg2}\\fad(250,${outMs})}${esc(o.sub)}`, 3); }
+        break;
+      }
       case 'glitch': {
         const p = placement(o, { w, h }, 'center'), X = Math.round(p.x * w), Y = Math.round(p.y * h); const [st, tg] = look(o, 'Heavy', 112);
         add(o.start, o.end, st, `{\\an${p.an}\\pos(${X + 6},${Y})${tg}\\c&H00FFFF00&\\alpha&H60&\\fad(0,120)}${txt}`, 1);

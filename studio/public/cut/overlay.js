@@ -46,8 +46,24 @@ export const STYLES = {
   'bd-hook': { name: 'BD316 Launch Hook', font: 'Nunito', size: 0.042, color: '#ffffff', shadow: true },
   marquee: { name: 'Scrolling Line', font: 'Nunito', size: 0.034, color: '#ffffff', shadow: true, upper: false },
   comic: { name: 'Comic', font: 'Bangers', size: 0.075, color: GOLD, stroke: '#000000', strokeW: 0.12, upper: true },
+  // Pro titles: motion rebuilt from Dip's DaVinci "Plugin Titles" pack (fusion.js); brand colours
+  pro: { name: 'Pro Title', font: 'Montserrat', size: 0.062, color: '#ffffff', accent: RED, subColor: GOLD, upper: true, shadow: true },
 };
-export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom', 'type', 'words', 'bounce', 'glitch', 'blur'], out: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom'], loop: ['none', 'pulse', 'beat', 'shake', 'float', 'flicker', 'marquee'] };
+export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom', 'type', 'words', 'bounce', 'glitch', 'blur', 'spread', 'flip', 'rotate', 'wipe', 'circle'], out: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom', 'wipe', 'glitch'], loop: ['none', 'pulse', 'beat', 'shake', 'float', 'flicker', 'blink', 'glow', 'marquee'] };
+export const PRO_BARS = ['none', 'wipe', 'side', 'frame', 'circle'];
+
+/** Keyframes: item.kf = [{t (seconds from item start), x, y, scale, rot, opacity}] eased between keys. */
+const smooth = (u) => u * u * (3 - 2 * u);
+export function keyed(item, t) {
+  const k = item.kf; if (!k?.length) return item;
+  const local = t - (item.start || 0); const ks = [...k].sort((a, b) => a.t - b.t);
+  let a = ks[0], b = ks.at(-1);
+  if (local <= a.t) b = a; else if (local >= b.t) a = b;
+  else for (let i = 0; i < ks.length - 1; i++) if (local >= ks[i].t && local <= ks[i + 1].t) { a = ks[i]; b = ks[i + 1]; break; }
+  const u = a === b ? 0 : smooth((local - a.t) / (b.t - a.t)); const out = { ...item };
+  for (const f of ['x', 'y', 'scale', 'rot', 'opacity', 'size']) { const va = a[f] ?? item[f], vb = b[f] ?? item[f]; if (va !== undefined && vb !== undefined) out[f] = va + (vb - va) * u; }
+  return out;
+}
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const easeOut = (t) => 1 - (1 - t) ** 3;
@@ -66,10 +82,12 @@ function wrap(ctx, text, maxW) {
 }
 
 /** Draw one text item at time t. Returns its bounding box (px) for hit-testing. */
-export function drawText(ctx, W, H, item, t, beats = []) {
+export function drawText(ctx, W, H, item0, t, beats = []) {
+  const item = keyed(item0, t);
   const st = styleOf(item); const local = t - item.start, dur = item.end - item.start;
   if (local < 0 || local > dur) return null;
-  const a = item.anim || {}; const kin = clamp(local / 0.35, 0, 1), kout = clamp((dur - local) / 0.3, 0, 1);
+  const pro = item.pro || null; const inS = pro?.inSec || 0.35, outS = pro?.outSec || 0.3;
+  const a = item.anim || {}; const kin = clamp(local / inS, 0, 1), kout = clamp((dur - local) / outS, 0, 1);
   let alpha = item.opacity ?? 1, sc = item.scale || 1, dx = 0, dy = 0, rot = item.rot || 0, visibleChars = Infinity, wordsShown = Infinity, blur = 0;
   const inA = a.in || 'none', outA = a.out || 'none';
   if (inA === 'fade') alpha *= easeOut(kin);
@@ -79,20 +97,31 @@ export function drawText(ctx, W, H, item, t, beats = []) {
   if (inA === 'slide-down') { dy -= (1 - easeOut(kin)) * 0.08 * H; alpha *= kin; }
   if (inA === 'bounce') sc *= kin < 1 ? 1 + Math.sin(kin * Math.PI * 3) * (1 - kin) * 0.4 : 1;
   if (inA === 'blur') { blur = (1 - kin) * 12; alpha *= kin; }
+  if (inA === 'slide-left') { dx += (1 - easeOut(kin)) * 0.25 * W; alpha *= Math.min(1, kin * 2); }
+  if (inA === 'slide-right') { dx -= (1 - easeOut(kin)) * 0.25 * W; alpha *= Math.min(1, kin * 2); }
+  let spacing = 0, flipY = 1, reveal = 1, circle = 1;
+  if (inA === 'spread') { spacing = (1 - easeOut(kin)) * 0.6; alpha *= kin; }
+  if (inA === 'flip') flipY = Math.max(0.02, Math.sin(easeOut(kin) * Math.PI / 2));
+  if (inA === 'rotate') { rot += (1 - easeOut(kin)) * -90; sc *= 0.6 + 0.4 * easeOut(kin); alpha *= kin; }
+  if (inA === 'wipe') reveal = easeOut(kin);
+  if (inA === 'circle') circle = easeOut(kin);
   if (inA === 'type') visibleChars = Math.floor(clamp(local / Math.max(0.4, Math.min(dur * 0.6, String(item.text).length * 0.045)), 0, 1) * String(item.text).length);
   if (inA === 'words') { const n = String(item.text).split(/\s+/).length; wordsShown = Math.floor(clamp(local / Math.max(0.3, dur * 0.8), 0, 1) * n) + 1; }
   if (outA === 'fade') alpha *= kout;
   if (outA === 'pop' || outA === 'zoom') sc *= 0.5 + 0.5 * kout;
   if (outA === 'slide-up') dy -= (1 - kout) * 0.08 * H;
   if (outA === 'slide-down') dy += (1 - kout) * 0.08 * H;
+  if (outA === 'wipe') reveal = Math.min(reveal, easeOut(kout));
+  if (outA === 'glitch' && kout < 1) { dx += (((local * 977) % 1) - 0.5) * 0.04 * W * (1 - kout); alpha *= kout > 0.2 ? 1 : kout * 5; }
   const loop = a.loop || 'none';
   if (loop === 'pulse') sc *= 1 + 0.04 * Math.sin(local * 6);
   if (loop === 'float') dy += Math.sin(local * 2) * 0.006 * H;
   if (loop === 'shake') { dx += Math.sin(local * 60) * 0.004 * W; dy += Math.cos(local * 47) * 0.004 * H; }
   if (loop === 'marquee') dx += W * (0.75 - ((local * 0.22) % 1.5));
   if (loop === 'flicker') alpha *= Math.sin(local * 40) > -0.6 ? 1 : 0.3;
+  if (loop === 'blink' && kin >= 1) alpha *= Math.floor(local * 2.5) % 2 ? 0.25 : 1;
   if (loop === 'beat' && beats.length) { const last = beats.filter((b) => b <= t).at(-1); if (last !== undefined) sc *= 1 + 0.08 * Math.max(0, 1 - (t - last) / 0.18); }
-  if (inA === 'glitch' && kin < 1) { dx += (Math.random() - 0.5) * 0.03 * W * (1 - kin); }
+  if (inA === 'glitch' && kin < 1) { dx += (((local * 1543) % 1) - 0.5) * 0.04 * W * (1 - kin); alpha *= Math.floor(local * 24) % 3 ? 1 : 0.35; }
   if (alpha <= 0.01) return null;
 
   const fs = Math.round(st.size * H * (item.size || 1));
@@ -100,12 +129,19 @@ export function drawText(ctx, W, H, item, t, beats = []) {
   ctx.font = `${st.style || ''} ${st.weight || 900} ${fs}px "${st.font}", Nunito, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = alpha;
   if (blur) ctx.filter = `blur(${blur}px)`;
+  if (spacing && 'letterSpacing' in ctx) ctx.letterSpacing = `${(spacing * fs).toFixed(1)}px`;
+  const gl = loop === 'glow' ? (st.accent || '#e5383b') : null;
   const raw = st.upper ? String(item.text).toUpperCase() : String(item.text);
   const lines = loop === 'marquee' ? [raw] : wrap(ctx, raw.slice(0, visibleChars), W * (item.maxW || 0.86) / sc);
   const lh = fs * 1.18, bh = lines.length * lh, bw = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
   const cx = item.x * W + dx, cy = item.y * H + dy;
-  ctx.translate(cx, cy); ctx.rotate((rot * Math.PI) / 180); ctx.scale(sc, sc);
+  ctx.translate(cx, cy); ctx.rotate((rot * Math.PI) / 180); ctx.scale(sc, sc * flipY);
   const pad = (st.boxPad || 0) * fs;
+  const sub = item.sub ? String(st.upper ? item.sub.toUpperCase() : item.sub) : ''; const sfs = fs * 0.46;
+  if (pro) drawProBar(ctx, pro.bar, st, bw, bh, fs, sub ? sfs * 1.5 : 0, kin, kout, local);
+  if (reveal < 1) { ctx.beginPath(); ctx.rect(-bw / 2 - fs, -bh / 2 - fs, (bw + fs * 2) * reveal, bh + fs * 2 + (sub ? sfs * 2 : 0)); ctx.clip(); }
+  if (circle < 1) { ctx.beginPath(); ctx.arc(0, 0, Math.max(1, circle * Math.hypot(bw, bh) * 0.6), 0, Math.PI * 2); ctx.clip(); }
+  if (gl) { st.glow = gl; }
   if (st.box && st.box !== 'none') { ctx.fillStyle = st.box; roundRect(ctx, -bw / 2 - pad, -bh / 2 - pad * 0.7, bw + pad * 2, bh + pad * 1.4, st.round ? fs * 0.6 : fs * 0.18); ctx.fill(); }
   if (st.bar) { ctx.fillStyle = st.bar; ctx.fillRect(-bw / 2 - fs * 0.6, -bh / 2 - fs * 0.2, fs * 0.22, bh + fs * 0.4); }
   let wordIdx = 0;
@@ -121,9 +157,14 @@ export function drawText(ctx, W, H, item, t, beats = []) {
       }
     } else drawGlyphs(ctx, st, ln, 0, y, fs, null);
   });
+  if (sub) {
+    const kd = clamp((local - inS * 0.4) / inS, 0, 1); ctx.globalAlpha = alpha * easeOut(kd);
+    ctx.font = `${st.style || ''} 700 ${Math.round(sfs)}px "${st.font}", Nunito, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${(sfs * 0.18).toFixed(1)}px`;
+    drawGlyphs(ctx, { ...st, color: st.subColor || st.color, stroke: null, glow: null }, sub, 0, bh / 2 + sfs * 0.95 + (1 - easeOut(kd)) * sfs, sfs, null);
+  }
   ctx.restore();
-  const hw = (bw / 2 + pad + fs * 0.2) * sc, hh = (bh / 2 + pad + fs * 0.1) * sc;
-  return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2, cx, cy };
+  const hw = (bw / 2 + pad + fs * 0.2) * sc, hh = (bh / 2 + pad + fs * 0.1) * sc, sh = sub ? sfs * 2.2 * sc : 0;
+  return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2 + sh, cx, cy };
 }
 function drawGlyphs(ctx, st, s, x, y, fs, activeColor) {
   if (st.glow) { ctx.shadowColor = st.glow; ctx.shadowBlur = fs * 0.5; }
@@ -133,11 +174,23 @@ function drawGlyphs(ctx, st, s, x, y, fs, activeColor) {
   ctx.fillStyle = activeColor || st.color; ctx.fillText(s, x, y);
   ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 }
+/** Animated accent behind a Pro title: wipe bar, side bar, frame or circle (from the Fusion pack). */
+function drawProBar(ctx, bar, st, bw, bh, fs, subH, kin, kout, local) {
+  if (!bar || bar === 'none') return;
+  const k = easeOut(kin) * easeOut(kout), acc = st.accent || '#e5383b'; ctx.save(); ctx.shadowBlur = 0;
+  const w = bw + fs * 0.9, h = bh + fs * 0.35 + subH;
+  if (bar === 'wipe') { ctx.fillStyle = acc; ctx.globalAlpha *= 0.92; ctx.fillRect(-w / 2, -bh / 2 - fs * 0.18, w * k, h); }
+  if (bar === 'side') { ctx.fillStyle = acc; ctx.fillRect(-w / 2 - fs * 0.25, -bh / 2 - fs * 0.18 + h * (1 - k), fs * 0.16, h * k); }
+  if (bar === 'frame') { ctx.strokeStyle = acc; ctx.lineWidth = Math.max(2, fs * 0.07); const per = 2 * (w + h) * k; ctx.setLineDash([per, 4 * (w + h)]); ctx.strokeRect(-w / 2, -bh / 2 - fs * 0.18, w, h); }
+  if (bar === 'circle') { ctx.strokeStyle = acc; ctx.lineWidth = Math.max(2, fs * 0.06); ctx.beginPath(); ctx.arc(0, subH / 2, Math.max(1, Math.max(w, h) * 0.62), -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k + local * 0.4); ctx.stroke(); }
+  ctx.restore();
+}
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 /** Draw a sticker (emoji, logo, or image media). images: Map id -> ImageBitmap/HTMLImageElement. */
-export function drawSticker(ctx, W, H, s, t, images) {
-  if (t < s.start || t > s.end) return null;
+export function drawSticker(ctx, W, H, s0, t, images) {
+  if (t < s0.start || t > s0.end) return null;
+  let s = keyed(s0, t);
   const local = t - s.start, dur = s.end - s.start; let alpha = s.opacity ?? 1, sc = s.scale || 0.3;
   const kin = clamp(local / 0.35, 0, 1), kout = clamp((dur - local) / 0.3, 0, 1);
   if (s.anim?.in === 'fade') alpha *= kin; if (s.anim?.in === 'pop') sc *= kin < 1 ? back(kin) : 1; if (s.anim?.out === 'fade') alpha *= kout;

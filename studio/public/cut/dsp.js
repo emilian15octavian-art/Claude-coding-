@@ -257,8 +257,14 @@ export function limit(chans, sr, ceiling = 0.89, releaseMs = 80) {
 /** Master a mix to a loudness target: gain (up to +12 dB, any amount down), then the limiter. */
 export function master(chans, sr, target = -14, ceiling = 0.89) {
   const L0 = lufs(chans, sr); if (!Number.isFinite(L0)) return { lufsIn: L0, gainDb: 0 };
-  const gainDb = Math.min(12, target - L0); const k = 10 ** (gainDb / 20);
-  for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= k;
-  const minG = limit(chans, sr, ceiling);
-  return { lufsIn: L0, gainDb, limitDb: 20 * Math.log10(minG) };
+  // the limiter pulls loud mixes a little under the target, so measure again and top up
+  // (at most 6 passes, total gain still capped at +12 dB) until within 0.3 LU
+  let gainDb = 0, minG = 1, L = L0;
+  for (let pass = 0; pass < 6; pass++) {
+    const step = Math.min(12 - gainDb, target - L); if (pass && Math.abs(target - L) < 0.3) break;
+    const k = 10 ** (step / 20); for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= k;
+    gainDb += step; minG = Math.min(minG, limit(chans, sr, ceiling)); L = lufs(chans, sr);
+    if (!Number.isFinite(L) || Math.abs(step) < 0.05 || gainDb >= 12) break;
+  }
+  return { lufsIn: L0, lufsOut: L, gainDb, limitDb: 20 * Math.log10(minG) };
 }

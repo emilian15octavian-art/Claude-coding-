@@ -3,15 +3,15 @@
 An app designer's honest view of what a CapCut-class editor needs, and where BD316 Studio stands
 after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is the "1 to 100".
 
-## Where we are: about 55 / 100
+## Where we are: 68 / 100 (v4.0.0, weighted sum of the table below; v3 summed to 63)
 
 | Area | Weight | Now | What a 10 looks like | Gap |
 | :--- | ---: | ---: | :--- | :--- |
-| Core editing (timeline, trim, split, reorder, undo) | 15 | 7 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | Keyframe curves on every property; PiP video track; ripple modes |
+| Core editing (timeline, trim, split, reorder, undo) | 15 | 8 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | v4: keyframes on text/stickers/logo. Next: keyframes on clips; PiP video track; ripple modes |
 | Auto-edit (Director, templates, beat sync, lip-sync) | 15 | 8 | One tap from gallery to a post-ready video that the band would post unchanged | Real-device tuning on Dip's footage; learn from which drafts get posted |
-| Text, lyrics, captions | 10 | 7 | Word-level karaoke from the song itself, 100+ styles, per-word animation | On-phone Whisper (today: PC only); more styles |
-| Look (filters, LUTs, effects, transitions) | 10 | 7 | Drive LUT packs on the phone, 1000+ effects, masks | Masks and blend modes on clips; effect store |
-| Sound (music, SFX, stems, loudness) | 10 | 6 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | On-phone stems; export loudness is about 1 dB under target |
+| Text, lyrics, captions | 10 | 8 | Word-level karaoke from the song itself, 100+ styles, per-word animation | On-phone Whisper (today: PC only); more styles |
+| Look (filters, LUTs, effects, transitions) | 10 | 8 | Drive LUT packs on the phone, 1000+ effects, masks | v4: Drive LUT packs on the phone + Look Arc. Next: masks and blend modes on clips |
+| Sound (music, SFX, stems, loudness) | 10 | 7 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | v4: SFX Director + export at -14.0 LUFS. Next: on-phone stems |
 | AI team + QA (bots, review panel, auto-fix) | 10 | 7 | Critics that learn from real post results; one-tap fixes for everything they flag | Results loop from Instagram/TikTok insights back into the critics |
 | Speed and stability on phones | 15 | 4 | Cold start under 2 s, 1080p export in real time on a mid-range phone, zero crashes, crash reports | Never measured on a real phone yet; APK is about 29 MB; no crash reporting |
 | Publishing (sizes, captions, schedule) | 5 | 5 | Post to every account from the app with the hive's slots | Hand-off to the site hive from inside the app |

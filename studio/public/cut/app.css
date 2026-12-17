@@ -205,3 +205,12 @@ body.sheetOpen .toast { bottom: 60%; }
 .row.wrap { flex-wrap: wrap; gap: 8px; }
 .tapBig { display:block; width:100%; min-height:38vh; margin:12px 0; border:0; border-radius:18px; background:#e5383b; color:#fff; font:900 1.4rem Nunito, sans-serif; touch-action: manipulation; }
 .tapBig:active { background:#ffd166; color:#000; }
+/* v4: Pro titles, Template Lab */
+.tstyle.pro { background: linear-gradient(90deg, var(--red) 0 6px, #151515 6px); font-family: Montserrat, Nunito, sans-serif; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.labBar { grid-column: 1 / -1; background: #151515; border-radius: 14px; padding: 12px; }
+.labBar p { margin: 6px 0 10px; }
+.labBar details { margin-top: 8px; font-size: 13px; }
+.labCard { display: flex; flex-direction: column; gap: 6px; }
+.labCard .row { gap: 6px; }
+.labCard .row .pill { flex: 1; padding: 6px 8px; font-size: 12px; }
+.labMine { grid-column: 1 / -1; margin: 10px 0 0; }
