@@ -4,6 +4,7 @@
 // A bot returns { say: [lines], actions: [{ label, run }] }; the editor shows them as cards.
 import { layout } from './timeline.js';
 import { roleOf } from './autoedit.js';
+import { ARMY, audit, autoFix, loadSpeller, scoreOf } from './qa.js';
 
 const SITE = 'bleedingdebts316.com';
 const HOOK_BANK = [
@@ -95,21 +96,17 @@ export const BOTS = [
     } },
   { id: 'reframe', icon: '🎯', name: 'Reframe', job: 'Finds faces and keeps them in frame for 9:16, 1:1 and 16:9',
     run(api) { return { say: ['Runs face detection on the phone (MediaPipe) and moves every clip so the singer stays in shot.'], actions: [{ label: 'Auto-reframe now', run: () => api.reframe() }, ...['9:16', '1:1', '16:9', '4:5'].map((a) => ({ label: `Switch to ${a}`, run: () => { api.before(); api.P.aspect = a; api.commit(`Format ${a}`); api.resize(); } }))] }; } },
-  { id: 'qa', icon: '✅', name: 'Viral check', job: 'Checks the edit against the viral rules before you post',
-    run(api) {
-      const { P } = api; const L = layout(P); const D = L.duration; const checks = [];
-      const hook = P.text.find((t) => t.start < 1.5 && !/lyric|marquee/.test(t.style));
-      checks.push([!!hook, 'Hook on screen in the first 1.5 s']);
-      const shots = P.video.map((c, i) => (L.starts[i + 1] ?? D) - L.starts[i]); const med = [...shots].sort((a, b) => a - b)[shots.length >> 1] || 0;
-      checks.push([D <= 60 ? med <= 2.5 : med <= 6, `Pacing: median shot ${med.toFixed(1)} s`]);
-      checks.push([D >= 7 && D <= 90 || P.template === 'bd-signature', `Length ${D.toFixed(0)} s ${D > 90 ? '(long: fine for YouTube, cut a 15-30 s reel too)' : ''}`]);
-      checks.push([P.stickers.some((s) => s.kind === 'logo'), 'BD316 logo on screen']);
-      const safe = P.text.filter((t) => t.y < 0.06 || t.y > 0.95 || t.x < 0.05 || t.x > 0.95);
-      checks.push([!safe.length, safe.length ? `${safe.length} text item(s) near the edge (app buttons cover them)` : 'Text inside the safe zone']);
-      checks.push([P.audio.some((a) => a.kind === 'music'), 'Music track']);
-      checks.push([(P.caption || '').includes(SITE), P.caption ? 'Caption carries the site line' : 'No caption yet: run the Caption bot']);
-      const score = checks.filter((c) => c[0]).length;
-      return { say: [`${score}/${checks.length} passed${score === checks.length ? ': ready to post' : ''}.`, ...checks.map(([ok, t]) => `${ok ? '✓' : '✗'} ${t}`)], actions: hook ? [] : [{ label: 'Get hooks', run: () => api.runBot('hooks') }] };
+  { id: 'qa', icon: '🛡', name: 'QA army', job: `${ARMY.length} bots check colour, spelling, grammar, edit mistakes, sound and viral rules, and auto-fix them`,
+    async run(api) {
+      const ctx = await qaContext(); const issues = audit(api.P, ctx); const fixable = issues.filter((x) => x.fix);
+      const areas = ['colour', 'text', 'edit', 'audio', 'brand', 'viral'];
+      const say = [`Score ${scoreOf(issues)}/100 · ${issues.length ? `${issues.length} finding(s), ${fixable.length} auto-fixable` : 'nothing to fix: ready to post'}${ctx.speller ? '' : ' · spell-check off (dictionary not loaded)'}`,
+        ...areas.flatMap((a) => { const xs = issues.filter((x) => x.area === a); return xs.length ? [`— ${a.toUpperCase()} —`, ...xs.map((x) => `${x.fix ? '🔧' : x.sev === 'tip' ? '💡' : '⚠️'} ${x.icon} ${x.name}: ${x.msg}`)] : []; })];
+      const acts = [...new Set(issues.map((x) => x.act).filter(Boolean))];
+      return { say, actions: [
+        ...(fixable.length ? [{ label: `🔧 Auto-fix all (${fixable.length})`, run: () => { api.before(); const r = autoFix(api.P, ctx); api.commit(`QA army fixed ${r.fixed.length} · score ${r.score}/100`); api.runBot('qa'); } }] : []),
+        ...acts.map((a) => (a === 'reedit-short' ? { label: 'Cut a 14 s launch reel', run: () => api.reEdit('bd-signature-short') } : { label: a === 'hooks' ? 'Write hooks' : 'Write caption', run: () => api.runBot(a) })),
+      ] };
     } },
   { id: 'caption', icon: '#️⃣', name: 'Caption', job: 'Caption, hashtags and the site line for every platform',
     async run(api) {
@@ -127,3 +124,7 @@ export const BOTS = [
     } },
 ];
 export const findBot = (id) => BOTS.find((b) => b.id === id);
+/** Context for the QA army: speller (lazy, may be null offline-first install) + BD316 hooks/tags. */
+export async function qaContext() { return { speller: await loadSpeller().catch(() => null), hooks: HOOK_BANK, tags: TAGS }; }
+/** Silent pass before export: apply every safe fix. Returns { fixed, left, score }. */
+export async function preflight(P) { return autoFix(P, await qaContext()); }

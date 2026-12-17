@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NM = path.join(ROOT, 'node_modules'), OUT = path.join(ROOT, 'public', 'build');
 const need = (p) => { if (!existsSync(path.join(NM, p))) { console.error(`✗ missing node_modules/${p}: run "npm ci" in studio/ first`); process.exit(1); } };
-['mediabunny', '@mediapipe/tasks-vision', 'gl-transitions', 'esbuild', 'minipaint/dist'].forEach(need);
+['mediabunny', '@mediapipe/tasks-vision', 'gl-transitions', 'esbuild', 'minipaint/dist', 'dictionary-en/index.dic'].forEach(need);
 
 await rm(OUT, { recursive: true, force: true }); await mkdir(OUT, { recursive: true });
 
@@ -58,6 +58,10 @@ await cp(path.join(NM, 'minipaint/MIT-LICENSE.txt'), path.join(PH, 'LICENSE.txt'
 let html = await readFile(path.join(NM, 'minipaint/index.html'), 'utf8');
 html = html.replace(/<link rel="manifest"[^>]*>/, '').replace('</head>', '<style>body{background:#111}</style></head>');
 await writeFile(path.join(PH, 'index.html'), html);
+
+// 6) English Hunspell dictionary (dictionary-en, MIT AND BSD) for the spell-check bot; loaded only when used
+const DI = path.join(OUT, 'dict'); await mkdir(DI, { recursive: true });
+for (const f of ['index.aff', 'index.dic', 'license']) await cp(path.join(NM, 'dictionary-en', f), path.join(DI, f.replace('index', 'en')));
 
 let kb = 0; const walk = async (d) => { for (const f of await readdir(d)) { const p = path.join(d, f), s = await stat(p); if (s.isDirectory()) await walk(p); else kb += s.size / 1024; } }; await walk(OUT);
 console.log(`✓ public/build ready (${Math.round(kb / 1024)} MB): editor bundle, ${tr.length} transitions, ${FONTS.length} fonts, MediaPipe, miniPaint`);

@@ -62,7 +62,7 @@ try {
     assert.equal(await overflow(cover), false, `cover screen overflows on ${v}`);
     assert.deepEqual(await smallTargets(cover), [], `touch targets under 40 px on ${v}`);
   }
-  await cover.waitForFunction(() => /PC worker v1/.test(document.querySelector('#ver')?.textContent || ''));
+  await cover.waitForFunction(() => /PC worker v\d/.test(document.querySelector('#ver')?.textContent || ''));
 
   // 2) unfolded: New → Auto-Direct → editor
   const P = await page({ width: 884, height: 1104 });

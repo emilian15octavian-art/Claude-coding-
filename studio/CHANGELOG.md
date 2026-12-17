@@ -1,5 +1,39 @@
 # Changelog
 
+## v2.1.0 (17 December 2026): Gallery picker, QA army, every template tested in every format
+
+**Gallery only.** On the phone app, clips and photos open the Android Photo Picker (your Gallery), not
+the file manager: @capawesome/capacitor-file-picker (MIT) `pickMedia`. The song is its own step after
+the gallery: pick it from the phone's music, reuse one from the library, or skip it.
+
+**QA army: 26 bots check and auto-fix the edit** (`public/cut/qa.js`), in the AI team panel and silently
+before every export (Settings → QA army to turn off; Undo reverts it).
+- Colour: exposure match, white balance (warm/cold and green/magenta casts, measured per clip at import),
+  look consistency, over-grading, black first frame.
+- Text: spelling (nspell MIT + en_US Hunspell dictionary-en MIT AND BSD; Romanian lyrics are left alone,
+  lyric lines are flagged and never rewritten), grammar and punctuation, brand spelling
+  (Bleeding Debts 316, BD316, bleedingdebts316.com), capitals, empty boxes, reading time, text past the end,
+  TikTok/Reels safe zone, overlapping texts, legibility (outline/shadow).
+- Edit: flash frames, transitions longer than their clips or into nothing, repeated shots, clips pointing
+  outside their source.
+- Audio: music shorter than the video, fades, clip sound under the song, loudness.
+- Brand + viral: logo (stays off if you removed it), hook in the first 1.5 s, pacing, length per platform,
+  caption site line, 3-8 hashtags, question, "Made with AI" label.
+
+**Templates optimised per format.** Vertical, square and 4:5 versions now open on a 2-second shot (slow
+8-beat intros are cut to 4 beats outside 16:9); 5 templates that had no opening hook now have one; hooks
+stay on screen long enough to read; a transition-length bug that let some edits run past the song is fixed.
+
+**Mastering.** Export now brings quiet mixes up to -14 LUFS (up to +12 dB) as well as loud ones down, with
+a look-ahead limiter at -1 dBFS instead of turning the whole song down. Photos are analysed on a small
+copy (a 50 MP photo no longer risks running the phone out of memory), and gallery videos stream into app
+storage instead of memory, so 12 long phone videos import without running out of RAM.
+
+**Tests.** `test/matrix.test.mjs`: 22 templates × 4 formats × 4 footage sets (352 edits) must come out
+clean after the QA army, plus unit tests for every bot and the mastering chain. `test/sim.mjs`: the gallery
+step and the song step, the QA army's Auto-fix in the app, and 88 rendered previews (22 templates × 4
+formats) checked for GL errors and black frames, and the native app path with a mocked Android Photo Picker.
+
 ## v2.0.0 (17 December 2026): standalone CapCut-style editor
 
 v1 needed the PC worker for every edit, so dropping 12 videos and a song on the phone alone failed.

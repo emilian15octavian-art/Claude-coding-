@@ -49,10 +49,11 @@ function thumbOf(canvas, w = 120) {
   return c.toDataURL('image/jpeg', 0.6);
 }
 function pixStats(ctx, w, h, prev) {
-  const d = ctx.getImageData(0, 0, w, h).data; let sum = 0, lap = 0, diff = 0; const g = new Float32Array(w * h);
-  for (let i = 0, j = 0; i < d.length; i += 4, j++) { g[j] = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255; sum += g[j]; if (prev) diff += Math.abs(g[j] - prev[j]); }
+  const d = ctx.getImageData(0, 0, w, h).data; let sum = 0, lap = 0, diff = 0, rb = 0, gm = 0; const g = new Float32Array(w * h);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) { g[j] = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255; sum += g[j]; rb += d[i] - d[i + 2]; gm += d[i + 1] - (d[i] + d[i + 2]) / 2; if (prev) diff += Math.abs(g[j] - prev[j]); }
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x; const v = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w]; lap += v * v; }
-  return { gray: g, bright: sum / g.length, sharp: lap / g.length, motion: prev ? diff / g.length : 0 };
+  // warm: red minus blue (white-balance cast), green: green minus magenta, both -1..1
+  return { gray: g, bright: sum / g.length, sharp: lap / g.length, motion: prev ? diff / g.length : 0, warm: rb / g.length / 255, green: gm / g.length / 255 };
 }
 
 /** Analyse a video blob: duration, size, audio, thumbs, interest samples. */
@@ -74,7 +75,7 @@ export async function analyzeVideo(blob, onProgress) {
       if (wc) {
         tmp.width = wc.canvas.width; tmp.height = wc.canvas.height; tctx.drawImage(wc.canvas, 0, 0);
         const st = pixStats(tctx, tmp.width, tmp.height, prev); prev = st.gray;
-        samples.push({ t: +times[i].toFixed(2), motion: +st.motion.toFixed(4), sharp: +st.sharp.toFixed(5), bright: +st.bright.toFixed(3) });
+        samples.push({ t: +times[i].toFixed(2), motion: +st.motion.toFixed(4), sharp: +st.sharp.toFixed(5), bright: +st.bright.toFixed(3), warm: +st.warm.toFixed(3), green: +st.green.toFixed(3) });
         if (i % Math.max(1, Math.floor(n / 8)) === 0) thumbs.push(thumbOf(tmp, 96));
       }
       i++; onProgress?.(i / n);
@@ -97,7 +98,7 @@ async function analyzeVideoElement(blob, onProgress, why) {
       const t = (duration * (i + 0.5)) / n; v.currentTime = t;
       await new Promise((r) => { v.onseeked = r; setTimeout(r, 3000); });
       ctx.drawImage(v, 0, 0, c.width, c.height); const st = pixStats(ctx, c.width, c.height, prev); prev = st.gray;
-      samples.push({ t: +t.toFixed(2), motion: st.motion, sharp: st.sharp, bright: st.bright }); if (i % 2 === 0) thumbs.push(thumbOf(c, 96)); onProgress?.((i + 1) / n);
+      samples.push({ t: +t.toFixed(2), motion: st.motion, sharp: st.sharp, bright: st.bright, warm: st.warm, green: st.green }); if (i % 2 === 0) thumbs.push(thumbOf(c, 96)); onProgress?.((i + 1) / n);
     }
     return { duration, w, h, hasAudio: true, samples, thumbs, engine: 'element', note: why };
   } finally { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); }
@@ -105,8 +106,12 @@ async function analyzeVideoElement(blob, onProgress, why) {
 
 export async function analyzeImage(blob) {
   const bmp = await createImageBitmap(blob);
-  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; c.getContext('2d').drawImage(bmp, 0, 0);
-  const out = { w: bmp.width, h: bmp.height, thumbs: [thumbOf(c, 120)], duration: 3 }; bmp.close(); return out;
+  // small canvas only: a 50 MP phone photo drawn at full size can run a phone out of memory
+  const sc = Math.min(1, 320 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(bmp.width * sc)); c.height = Math.max(2, Math.round(bmp.height * sc));
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0, c.width, c.height);
+  const st = pixStats(ctx, c.width, c.height, null);
+  const out = { w: bmp.width, h: bmp.height, thumbs: [thumbOf(c, 120)], duration: 3, samples: [{ t: 0, motion: 0, sharp: st.sharp, bright: +st.bright.toFixed(3), warm: +st.warm.toFixed(3), green: +st.green.toFixed(3) }] }; bmp.close(); return out;
 }
 
 /** Decode any audio (song, voice, or a video's soundtrack) to an AudioBuffer (cached per id). */

@@ -1,7 +1,7 @@
 // On-device Auto-Director: (template, media metas, optional song analysis) -> project timeline.
 // Cuts land on beats (faster in choruses/drops), every clip uses its most interesting unused
 // moment, effects hit kicks/snares, SFX sit on cuts and drops, text follows the template script.
-import { uid, newProject } from './timeline.js';
+import { uid, newProject, layout, clipDur } from './timeline.js';
 
 const TR_MAP = {
   cut: null, zoom: 'CrossZoom', whip: 'WhipPan', glitch: 'GlitchDisplace', flash: 'FlashFade', dissolve: 'Fade',
@@ -49,6 +49,7 @@ export function cutGrid(an, win, tpl) {
     let n = tpl.beats || 2;
     if (tpl.phases) n = (tpl.phases[sec.label] || tpl.phases.verse).beats || n;
     else if (tpl.energyCuts !== false) { if (['chorus', 'drop', 'solo'].includes(sec.label)) n = Math.max(1, Math.round(n / 2)); else if (['intro', 'break', 'outro'].includes(sec.label)) n = n * 2; }
+    if (cuts.length === 1 && tpl.firstBeats) n = Math.min(n, tpl.firstBeats);
     i += n; if (i < beats.length) { const t = beats[i] - win.start; if (t - cuts[cuts.length - 1] >= 0.28 && len - t >= 0.4) cuts.push(t); }
   }
   return { cuts, beats: beats.map((b) => b - win.start) };
@@ -58,8 +59,16 @@ export function cutGrid(an, win, tpl) {
  * Build the project.
  * opts: { template, media:[meta], song: meta|null, targetLen, aspect, lyrics: [lines], hook, brandLogo:boolean }
  */
+/** Format-aware template: vertical/square feeds decide in 1-2 s, so slow phases (intro, break,
+ *  outro at 8 beats) are cut to 4 beats outside 16:9. Landscape keeps the cinematic pacing. */
+export function adaptTemplate(tpl, aspect) {
+  if ((aspect || tpl.aspect) === '16:9') return tpl;
+  if (!tpl.phases) return { ...tpl, firstBeats: Math.min(tpl.beats || 2, 4) };
+  const phases = Object.fromEntries(Object.entries(tpl.phases).map(([k, ph]) => [k, { ...ph, beats: Math.min(ph.beats || 4, 4) }]));
+  return { ...tpl, phases };
+}
 export function autoEdit(opts) {
-  const tpl = opts.template; const visuals = opts.media.filter((m) => m.kind === 'video' || m.kind === 'image');
+  const tpl = adaptTemplate(opts.template, opts.aspect); const visuals = opts.media.filter((m) => m.kind === 'video' || m.kind === 'image');
   if (!visuals.length) throw new Error('Add at least one video or photo');
   const p = newProject({ aspect: opts.aspect || tpl.aspect || '9:16', template: tpl.id, name: opts.name || tpl.name });
   for (const m of opts.media) p.media[m.id] = m;
@@ -118,8 +127,9 @@ export function autoEdit(opts) {
     p.video.push(clip);
   }
   // transitions overlap clips: stretch each clip's end by its transition so the cut grid stays on the beat
-  p.video.forEach((c, i) => { const nx = p.video[i + 1]; if (nx && c.transition.name !== 'cut') { const extra = c.transition.dur * c.speed; const m = p.media[c.media]; if (c.kind === 'image' || c.out + extra <= (m.duration || 1e9)) c.out = +(c.out + extra).toFixed(3); else c.transition = { name: 'cut', dur: 0 }; } });
+  p.video.forEach((c, i) => { const nx = p.video[i + 1]; if (nx && c.transition.name !== 'cut') { c.transition.dur = +Math.min(c.transition.dur, 0.4 * clipDur(nx), 0.4 * clipDur(c)).toFixed(3); const extra = c.transition.dur * c.speed; const m = p.media[c.media]; if (c.kind === 'image' || c.out + extra <= (m.duration || 1e9)) c.out = +(c.out + extra).toFixed(3); else c.transition = { name: 'cut', dur: 0 }; } });
   p.video.at(-1).transition = { name: 'cut', dur: 0 };
+  { const over = layout(p).duration - len; const last = p.video.at(-1); if (over > 0.02 && clipDur(last) > over + 0.2) last.out = +(last.out - over * (last.speed || 1)).toFixed(3); }
 
   // ---- look ----
   p.filter = { id: tpl.filter || 'none', amt: tpl.filterAmt ?? 1 };
@@ -160,7 +170,8 @@ export function autoEdit(opts) {
   // ---- text ----
   const T = (o) => p.text.push({ id: uid('t'), x: 0.5, y: 0.42, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' }, ...o });
   const firstDrop = drops[0] ?? len * 0.4;
-  if (!tpl.hooks && (opts.hook || tpl.text)) { const tx = tpl.text || { style: 'hook', at: 0, dur: 2.5 }; T({ text: opts.hook || tx.text, style: tx.style, start: tx.at || 0, end: Math.min(len, (tx.at || 0) + (tx.dur > 50 ? len : tx.dur || 2.5)), y: tx.style === 'lower' ? 0.8 : tx.style === 'stamp' ? 0.08 : 0.38 }); }
+  if (!tpl.hooks && (opts.hook || tpl.text)) { const tx = tpl.text || { style: 'hook', at: 0, dur: 2.5 }; const htxt = opts.hook || tx.text; const need = (String(htxt).match(/\S+/g) || []).length / 3.2 + 0.4;
+    T({ text: htxt, style: tx.style, start: tx.at || 0, end: Math.min(len, (tx.at || 0) + (tx.dur > 50 ? len : Math.max(tx.dur || 2.5, need))), y: tx.style === 'lower' ? 0.8 : tx.style === 'stamp' ? 0.08 : 0.38 }); }
   if (tpl.script?.length) {
     const seq = tpl.script.filter((s) => !s.at && !s.hold); let tcur = 0;
     for (const s of tpl.script) {
@@ -178,7 +189,7 @@ export function autoEdit(opts) {
   if (tpl.hooks?.length) {
     const hooks = opts.hook ? [opts.hook, ...tpl.hooks.slice(1)] : tpl.hooks; const each = Math.min(3.2, len / (hooks.length + 1.5));
     hooks.forEach((h, i) => T({ text: h, style: tpl.hookStyle || 'hook', start: +(i * each).toFixed(2), end: +((i + 1) * each).toFixed(2), y: 0.33, anim: { in: 'fade', out: 'none', loop: 'none' } }));
-    if (tpl.songTitle) T({ text: (opts.title || opts.song?.name || 'NEW SINGLE').replace(/\.[a-z0-9]+$/i, ''), style: tpl.hookStyle || 'hook', start: +(hooks.length * each).toFixed(2), end: len, y: 0.66, anim: { in: 'pop', out: 'none', loop: 'none' } });
+    if (tpl.songTitle) T({ keepCase: true, text: (opts.title || opts.song?.name || 'NEW SINGLE').replace(/\.[a-z0-9]+$/i, ''), style: tpl.hookStyle || 'hook', start: +(hooks.length * each).toFixed(2), end: len, y: 0.66, anim: { in: 'pop', out: 'none', loop: 'none' } });
   }
   if (tpl.siteLine) T({ text: `${tpl.siteLine}  ·  ${tpl.siteLine}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
   if (opts.lyrics?.length) placeLyrics(p, opts.lyrics, downs.length ? downs : cuts, len, tpl.lyricStyle);

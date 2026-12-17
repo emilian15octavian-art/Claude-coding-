@@ -1,7 +1,7 @@
 {
   "name": "bd316-studio-android",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Capacitor wrapper: BD316 Studio phone UI as an Android app (talks to the PC worker over LAN/Tailscale)",
   "scripts": {
     "web": "node ../scripts/release.mjs --web",
@@ -12,7 +12,8 @@
     "@capacitor/android": "8.7.1",
     "@capacitor/core": "8.7.1",
     "@capacitor/filesystem": "^8.1.6",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "@capawesome/capacitor-file-picker": "^8.1.1"
   },
   "devDependencies": {
     "@capacitor/cli": "8.7.1",

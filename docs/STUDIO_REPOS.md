@@ -45,6 +45,9 @@ licence texts ship next to each part.
 | @fontsource (12 Google Fonts) | 5.x | OFL-1.1 | Text styles (Anton, Bebas Neue, Oswald, Montserrat, ...) |
 | @capacitor/filesystem, @capacitor/share | 8.x | MIT | Save exports to Documents, share to Instagram / TikTok / YouTube |
 | esbuild | 0.25.12 | MIT | Bundles the editor |
+| @capawesome/capacitor-file-picker | 8.1.1 | MIT | v2.1: opens the Android Photo Picker (Gallery) for clips/photos and the audio picker for songs |
+| nspell | 2.1.5 | MIT | v2.1: QA army spell-check (Hunspell-compatible, runs in the phone) |
+| dictionary-en (wooorm/dictionaries) | 4.0.0 | MIT AND BSD | v2.1: en_US Hunspell word list for the spell-check bot (dictionary-ro is GPL/LGPL/MPL: not bundled) |
 
 Reviewed, not bundled: ffmpeg.wasm (too slow and memory-hungry on phones next to WebCodecs),
 Remotion (needs a Node render server, licence limits for companies), Essentia.js (AGPL-3.0).

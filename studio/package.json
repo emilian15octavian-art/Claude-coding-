@@ -1,6 +1,6 @@
 {
   "name": "bd316-studio",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "description": "Local-first AI video, photo and music-video studio: PC worker + phone PWA. FFmpeg + optional Ollama/Demucs/faster-whisper/OpenCV.",
@@ -33,9 +33,11 @@
     "@fontsource/russo-one": "^5.3.1",
     "@fontsource/unifrakturcook": "^5.3.1",
     "@mediapipe/tasks-vision": "^1.4.0",
+    "dictionary-en": "^4.0.0",
     "esbuild": "^0.25.12",
     "gl-transitions": "^3.7.0",
     "mediabunny": "^1.66.8",
-    "minipaint": "git+https://github.com/viliusle/miniPaint.git#586e07065b06894077c3474466dc7f46a28af6c6"
+    "minipaint": "git+https://github.com/viliusle/miniPaint.git#586e07065b06894077c3474466dc7f46a28af6c6",
+    "nspell": "^2.1.5"
   }
 }

@@ -36,6 +36,8 @@ ff('-f', 'lavfi', '-i', "aevalsrc='0.6*exp(-30*mod(t,0.5))*sin(2*PI*55*t)*(1+0.6
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const app = createServer(async (req, res) => {
   const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
+  // test media, served like the Gallery's content:// files are served to the app's web view
+  if (rel.startsWith('_gallery/')) { try { const b = await readFile(path.join(tmp, path.basename(rel))); res.writeHead(200, { 'content-type': rel.endsWith('.mp4') ? 'video/mp4' : 'audio/mp4' }); return res.end(b); } catch { res.writeHead(404); return res.end(); } }
   // the APK bundles brand/ next to public/ (scripts/release.mjs); serve it the same way
   const root = rel.startsWith('brand/') && pub.endsWith('public') ? path.join(here, '..') : pub;
   const f = path.join(root, path.normalize(rel)); if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
@@ -58,7 +60,14 @@ try {
     assert.ok(await pg.locator('#homeTpls .tpl').count() >= 4, 'templates on home');
 
     // AI Director: 12 videos + 1 song
-    const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await chooser).setFiles(files);
+    // gallery first (videos/photos only), then the song in its own step
+    const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); const fc = await chooser;
+    assert.equal(await fc.element().getAttribute('accept'), 'video/*,image/*', 'clip picker = gallery only');
+    await fc.setFiles(files.filter((f) => f.endsWith('.mp4')));
+    await pg.waitForSelector('text=Pick a song from the phone', { timeout: 240e3 });
+    const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); const fc2 = await sc;
+    assert.equal(await fc2.element().getAttribute('accept'), 'audio/*', 'song picker = audio only');
+    await fc2.setFiles(files.filter((f) => !f.endsWith('.mp4')));
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 });
     const info = await pg.evaluate(() => { const P = window.__bd316.P; return { tpl: P.template, clips: P.video.length, media: Object.keys(P.media).length, used: new Set(P.video.map((c) => c.media)).size, fx: P.effects.length, bpm: P.beats?.bpm, music: P.audio.some((a) => a.kind === 'music') }; });
     assert.equal(info.media, 13, 'all 13 files imported'); assert.ok(info.music, 'song on the timeline'); assert.ok(info.used >= 10, `most clips used (${info.used})`);
@@ -73,6 +82,12 @@ try {
       await pg.evaluate(() => window.__bd316.openPanel('ai')); await pg.locator('.bot').nth(i).click();
       await pg.waitForSelector('.botsay', { timeout: 20e3 });
     }
+    // QA army: auto-fix everything it can, then nothing fixable is left
+    await pg.evaluate(() => window.__bd316.openPanel('ai')); await pg.locator('.bot', { hasText: 'QA army' }).click(); await pg.waitForSelector('.botsay', { timeout: 30e3 });
+    const fixBtn = pg.locator('.opt', { hasText: 'Auto-fix all' }); if (await fixBtn.count()) { await fixBtn.click(); await pg.waitForSelector('.botsay', { timeout: 30e3 }); }
+    const qaLine = await pg.locator('.botsay').first().textContent(); const score = +(qaLine.match(/Score (\d+)/) || [])[1];
+    assert.ok(score >= 80, `QA score after auto-fix: ${qaLine}`); assert.ok(!(await pg.locator('.opt', { hasText: 'Auto-fix all' }).count()), 'nothing fixable left');
+    report.push(`${vname}: QA army ${qaLine.slice(0, 80)}`);
     // add a caption via the Caption bot, a text layer via the AI command, move it
     await pg.evaluate(() => window.__bd316.aiCommand('add text "TEST HOOK" '));
     const moved = await pg.evaluate(() => { const P = window.__bd316.P; const t = P.text.find((x) => x.text === 'TEST HOOK'); t.x = 0.3; t.y = 0.2; return !!t; });
@@ -81,6 +96,20 @@ try {
     await pg.screenshot({ path: path.join(tmp, `editor-${vname}.png`) });
     report.push(`${vname}: ${info.tpl}, ${info.clips} cuts from ${info.used} clips, ${info.fx} effects`);
 
+    if (vname === 'pc') {
+      // every template x every format renders frames (no GL errors, not black)
+      const combos = await pg.evaluate(() => window.__bd316.templates().map((t) => t.id));
+      let drawn = 0; const dark = [];
+      for (const id of combos) for (const aspect of ['9:16', '16:9', '1:1', '4:5']) {
+        await pg.evaluate(async ({ id, aspect }) => { const B = window.__bd316; const P0 = B.P; const t = B.templates().find((x) => x.id === id); const media = Object.values(P0.media);
+          const np = B.autoEdit({ template: t, media, song: media.find((m) => m.kind === 'audio'), aspect, name: `${id} ${aspect}` }); np.id = P0.id; await B.openProject(np.id, np);
+          const pl = B.player; await pl.prepare(); pl.seek(pl.duration * 0.45); await new Promise((r) => setTimeout(r, 350)); pl.draw(); }, { id, aspect });
+        const shot = path.join(tmp, `tpl-${id}-${aspect.replace(':', 'x')}.jpg`); await pg.locator('#view').screenshot({ path: shot, type: 'jpeg', quality: 70 });
+        const st = spawnSync('ffmpeg', ['-v', 'error', '-i', shot, '-vf', 'signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=-', '-f', 'null', '-'], { encoding: 'utf8' });
+        const y = +((st.stdout + st.stderr).match(/YAVG=([\d.]+)/) || [])[1]; if (!(y > 6)) dark.push(`${id} ${aspect} Y=${y}`); drawn++;
+      }
+      assert.deepEqual(dark, [], 'black preview frames'); report.push(`render matrix: ${combos.length} templates x 4 formats = ${drawn} previews drawn, none black`);
+    }
     if (vname === 'pc' && !process.argv.includes('--no-export')) {
       const dl = pg.waitForEvent('download', { timeout: 600e3 });
       await pg.evaluate(() => window.__bd316.doExport({ res: 720, fps: 30, quality: 'medium' }));
@@ -93,6 +122,25 @@ try {
       const L = lo ? +lo[1] : NaN; assert.ok(L <= -13 && L >= -20, `export loudness ${L} LUFS`);
       report.push(`export: ${v.width}x${v.height}, ${dur.toFixed(1)} s, ${L} LUFS`);
     }
+    await pg.close();
+  }
+  // native app path: a mocked Capacitor FilePicker (Android Photo Picker) returns gallery files by
+  // webPath, the app streams them into storage and imports them
+  {
+    const pg = await browser.newPage({ viewport: VIEWS.folded, hasTouch: true });
+    pg.on('pageerror', (e) => problems.push(`native pageerror ${e.message}`));
+    const vids = files.filter((f) => f.endsWith('.mp4')).slice(0, 4).map((f) => path.basename(f)), songName = path.basename(files.find((f) => !f.endsWith('.mp4')));
+    await pg.addInitScript(({ vids, songName }) => { window.__picks = []; window.Capacitor = { isNativePlatform: () => true, convertFileSrc: (x) => x, Plugins: { FilePicker: {
+      pickMedia: async (o) => { window.__picks.push(['media', o.limit]); return { files: vids.map((n) => ({ webPath: `/_gallery/${n}`, name: n, mimeType: 'video/mp4' })) }; },
+      pickImages: async () => ({ files: [] }), pickFiles: async (o) => { window.__picks.push(['files', (o.types || []).join()]); return { files: [{ webPath: `/_gallery/${songName}`, name: songName, mimeType: 'audio/mp4' }] }; } } } }; }, { vids, songName });
+    await pg.goto(URL0); await pg.waitForSelector('#newProject');
+    await pg.click('[data-act=director]'); await pg.waitForSelector('text=Pick a song from the phone', { timeout: 120e3 }); await pg.click('text=Pick a song from the phone');
+    await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 120e3 });
+    const got = await pg.evaluate(async () => ({ picks: window.__picks, media: Object.values(window.__bd316.P.media).map((m) => m.kind), inbox: await (async () => { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('incoming'); let n = 0; for await (const k of d.keys()) n++; return n; } catch { return -1; } })() }));
+    assert.deepEqual(got.picks, [['media', 0], ['files', 'audio/*']], 'gallery (unlimited) first, then the audio picker');
+    assert.equal(got.media.filter((k) => k === 'video').length, 4); assert.ok(got.media.includes('audio'));
+    assert.ok(got.inbox <= 0, 'gallery copies cleaned up after import');
+    report.push(`native: Photo Picker mock → ${got.media.length} files streamed + imported, temp copies cleaned`);
     await pg.close();
   }
   assert.deepEqual(problems, [], 'no page errors, GL errors or failed requests');

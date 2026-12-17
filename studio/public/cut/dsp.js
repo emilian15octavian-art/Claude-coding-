@@ -236,3 +236,29 @@ export function lufs(channels, sr) {
   const g = abs.filter((p) => L(p) > rel);
   return round(L(g.reduce((a, b) => a + b, 0) / g.length), 1);
 }
+
+/**
+ * Look-ahead peak limiter (in place). Gain is computed per 32-sample block from the loudest sample
+ * in that block and the next 4 (about 3 ms look-ahead at 44.1 kHz), so the gain is already down when
+ * a peak arrives, then recovers with an exponential release. No clipping, no pumping on sustained
+ * guitars. ceiling 0.89 ≈ -1 dBFS.
+ */
+export function limit(chans, sr, ceiling = 0.89, releaseMs = 80) {
+  const n = chans[0]?.length || 0, B = 32, nb = Math.ceil(n / B); if (!n) return 1;
+  const need = new Float32Array(nb);
+  for (let b = 0; b < nb; b++) { let pk = 0; const e = Math.min(n, (b + 1) * B); for (const d of chans) for (let i = b * B; i < e; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; } need[b] = pk > ceiling ? ceiling / pk : 1; }
+  const LA = 4, rel = Math.exp(-B / ((releaseMs / 1000) * sr)); const g = new Float32Array(nb + 1); let cur = 1, minG = 1;
+  for (let b = 0; b < nb; b++) { let m = 1; for (let k = b; k <= Math.min(nb - 1, b + LA); k++) m = Math.min(m, need[k]); cur = m < cur ? m : m - (m - cur) * rel; g[b] = cur; minG = Math.min(minG, cur); }
+  g[nb] = g[nb - 1];
+  for (let b = 0; b < nb; b++) { const g0 = Math.min(g[b], need[b]), g1 = Math.min(g[b + 1], need[b]); const e = Math.min(n, (b + 1) * B);
+    for (const d of chans) for (let i = b * B, j = 0; i < e; i++, j++) d[i] *= g0 + ((g1 - g0) * j) / B; }
+  return minG;
+}
+/** Master a mix to a loudness target: gain (up to +12 dB, any amount down), then the limiter. */
+export function master(chans, sr, target = -14, ceiling = 0.89) {
+  const L0 = lufs(chans, sr); if (!Number.isFinite(L0)) return { lufsIn: L0, gainDb: 0 };
+  const gainDb = Math.min(12, target - L0); const k = 10 ** (gainDb / 20);
+  for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= k;
+  const minG = limit(chans, sr, ceiling);
+  return { lufsIn: L0, gainDb, limitDb: 20 * Math.log10(minG) };
+}

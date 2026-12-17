@@ -1,7 +1,7 @@
 // Export: renders every frame through the same compositor as the preview, decoding sources
 // frame-accurately with Mediabunny (WebCodecs), mixes audio offline, and writes an MP4.
 import { Input, BlobSource, ALL_FORMATS, CanvasSink, AudioBufferSink, Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, getFirstEncodableVideoCodec, canEncodeAudio, QUALITY_HIGH, QUALITY_VERY_HIGH, QUALITY_MEDIUM } from 'mediabunny';
-import { lufs } from './dsp.js';
+import { master, limit } from './dsp.js';
 import { Compositor } from './gl.js';
 import { frameAt, layout, frameSize } from './timeline.js';
 import { drawOverlays } from './overlay.js';
@@ -55,13 +55,11 @@ export async function mixAudio(p, duration, onStep = () => {}) {
     s.connect(g).connect(oc.destination); s.start(st);
   }
   const out = await oc.startRendering();
-  // loudness: bring the mix down to the streaming target (default -14 LUFS), never up
+  // mastering: loudness to the target (default -14 LUFS, up to +12 dB or any amount down), then a
+  // look-ahead limiter holds peaks at -1 dBFS without squashing the whole mix
+  const chans = Array.from({ length: out.numberOfChannels }, (_, c) => out.getChannelData(c));
   const target = p.loudness ?? -14;
-  if (target) { const chans = Array.from({ length: out.numberOfChannels }, (_, c) => out.getChannelData(c)); const L = lufs(chans, out.sampleRate); out.lufsIn = L;
-    if (L > target) { const k = 10 ** ((target - L) / 20); for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= k; } }
-  // safety limiter: peaks to -1 dBFS
-  let peak = 0; for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i += 4) peak = Math.max(peak, Math.abs(d[i])); }
-  if (peak > 0.89) { const k = 0.89 / peak; for (let c = 0; c < out.numberOfChannels; c++) { const d = out.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] *= k; } }
+  if (target) Object.assign(out, master(chans, out.sampleRate, target)); else limit(chans, out.sampleRate);
   return out;
 }
 
