@@ -118,3 +118,4 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 - Real keys live in Cloudflare Worker secrets (site) or a gitignored `.env` on the PC; never in the repo, chat or logs.
 - `.env.example` files list names only. The guard hook blocks reading `.env` files and committing them.
 - Social posting always goes through the site's editor gate and barrier; PC services start in dry-run mode.
+| PurpleDoubleD/locally-uncensored | ✅ **approved for DIP's PC only** (17 Dec 2026, DIP link). Desktop app (Tauri) for local chat (Ollama), image/video generation and a coding agent; no cloud. Young solo project: install only the release from GitHub Releases and read its setup script first. Licence: AGPL-3.0 per the repo badge (some posts say MIT); we only run it, never vendor its code. "Uncensored" models: the band's content rules and AI labels apply to every output. Guide: brain repo tools/locally-uncensored/README.md. |
