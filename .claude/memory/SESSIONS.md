@@ -72,3 +72,10 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - Lesson: re-check the first frame (t=0.1) after grading; keyframe seek can show the previous shot.
 - 16 Dec 18:25Z: hive queued Z2 mxqg6gic24t (17T16:30Z) and Z3 mxqg6h210nq (17T20:30Z). It held Z1 (76) because the Promoter rejects anything under 80. Reworked Z1 with the hook "You never needed a label to be loud." (gate 90). Drive 1NhpB1_pPj7ieBmWyFx5E_Gy8-VCifTPQ, resent for 17T11:30Z. Gate pass bar raised from 75 to 80 to match the hive.
 - 17 Dec is full: Z1 v2 mxqgmvrwunh 11:30Z, Z2 mxqg6gic24t 16:30Z, Z3 mxqg6h210nq 20:30Z (IG+FB).
+
+## 17 Dec daily review (social session)
+- 16 Dec: no reels posted (hive was empty). Feed posts only, 17-26 views each (best: 16 Dec 16:38 "POV: our fan just played our new game", 26 views, 1 save).
+- Last week's reels: identity "No label. No budget" 380 > Gray Gatz "3am loop" 188 (3 saves, best saves) > Psalm 150 167 > Day job 156 > Killer Maze why-hook 148 > who-prays 126 > guess 125 > POV mom 73, church 68, 1 listen 66. Feed posts sit at 10-40 (reels get 5-10x the reach).
+- 17 Dec: Z1 posted 11:38Z (1 view at first check); Z2 16:30Z, Z3 20:30Z still queued.
+- A batch for 18 Dec, all red-room, face openings, gate 82/84/88: A1-silence (cornucopium 80.5s, real line "Escape the sound of the silence") 11:30Z drive 1hWeT0q1OHWZb6VQMxhpnq_8i6EcMsAID; A3-rest (insurrexion 241.5s, "My soul ain't gonna rest") 16:30Z 1ErSlBekuvddfTssjZBp-V4mC6WDK_0AO; A2-tired (gray-gatz-be 39.8s, "When you're too tired after work") 20:30Z 1QPM9B5_h7Joa-RjvEkP4iN8hyejEamoj. Payloads hive_items_a.json sent to the site session.
+- Lesson: the thumbnail grids' tile timestamps can be off; probe exact seconds before choosing a window.
