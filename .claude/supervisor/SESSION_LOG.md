@@ -46,3 +46,8 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 - gate 518bda8 24/24 + hive:sim clear; reviewer: ship (download-link prefetch fix included)
 - post-deploy: live, merge watcher 11 pages + 30/37 files, problems [], routes 200, live audit 22x2 pages 0 problems
 - Codeberg mirror NOT updated: Codeberg blocks this cloud IP (429 "Your IP address has been blocked"); mirror stays on 1eb48ed until pushed from another machine
+
+## 2026-12-18T14:05Z release 5455728 live (released by session_017gMmfEYS8ZwasbREmFsZfm, DIP approved in that chat)
+- includes Promoter fix 54d63f0 (GROW-8), doctor Codeberg message 7af7d51, adopted skills f1b578d + empty-catch fix 5455728
+- post-deploy: live; merge watcher 11 pages + 30/37 files, problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
+- Codeberg mirror not updated (blocks the cloud IP)
