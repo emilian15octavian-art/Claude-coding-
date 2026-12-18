@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 18 Dec: DIP said Yes, so I released 5455728 (adopted skills + progress bar/button fixes + the site session's empty-catch fix) to main. Gate 24/24, live after 440 s, CSS verified.
 - 18 Dec: DIP asked to add aibuilderspace.substack.com + repos from its posts. Adopted on GitLab work branch (f1b578d): hallmark, unslop-anything, genjutsu tells + motion-principles (.claude/skills, SECURITY_AUDIT rows). Ran both detectors on the site; fixed progress bar (transform not width) + button pressed state. Feed listed in skill-hunter sources.json `feeds`.
 - 18 Dec 12:45 UTC: sync, quiet. Live = 518bda8.
 - 18 Dec 06:45 UTC: sync. Live = 518bda8. Site session: Promoter treats a day already covered by others' posts as not a failure (54d63f0, GROW-8).
