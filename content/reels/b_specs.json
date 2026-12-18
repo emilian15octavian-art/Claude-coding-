@@ -1,0 +1,119 @@
+[
+ {
+  "id": "B1-unpaid",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 42.3,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "What would you make if nobody paid you?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "We make metal. Paid by nobody.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Home studio. After work.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/B1-unpaid.mp4"
+ },
+ {
+  "id": "B2-psalm34",
+  "video": "/home/user/bd316-media/videos/killer-maze.mp4",
+  "start": 99.6,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "If you feel broken tonight, read this.",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "\"The Lord is close to the brokenhearted.\"",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Psalm 34:18. Pray it loud.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/B2-psalm34.mp4"
+ },
+ {
+  "id": "B3-past",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 60,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "When your past gets loud, play this.",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "The scars don't get the final word.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Save this for that night.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/B3-past.mp4"
+ }
+]
