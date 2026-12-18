@@ -55,7 +55,7 @@ export const BOTS = [
       const { id, why } = recommendTemplate(P);
       const t = api.templates.find((x) => x.id === id);
       return { say: [`${vids.length} clips (${Math.round(total)} s of footage), ${broll} marked as B-roll${song ? `, song ${song.name} at ${song.analysis?.bpm || '?'} BPM` : ', no song'}.`, `Best fit: ${t?.name}, because ${why}.`, broll ? 'B-roll goes into the intro, the break and about 1 in 5 verse cuts.' : 'Tip: mark cutaway shots as B-roll (B-roll bot) so the break and intro use them.'],
-        actions: [{ label: `Re-edit as ${t?.name}`, run: () => api.reEdit(id) }, { label: 'Re-edit as Launch Reel 14 s', run: () => api.reEdit('bd-signature-short') }] };
+        actions: [{ label: `Re-edit as ${t?.name}`, run: () => api.reEdit(id) }, { label: 'Re-edit as Launch Reel 14 s', run: () => api.reEdit('bd-signature-short') }, { label: 'Director style: Performance Classic (full song)', run: () => api.reEdit('ds-performance') }, { label: 'Retention short: Curiosity Gap 20 s', run: () => api.reEdit('rt-curiosity') }] };
     } },
   { id: 'hooks', icon: '✍️', name: 'Hook writer', job: 'Writes 5 scroll-stopping first lines in the BD316 voice',
     async run(api) {

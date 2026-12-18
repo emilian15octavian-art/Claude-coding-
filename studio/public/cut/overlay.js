@@ -106,7 +106,9 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   if (inA === 'wipe') reveal = easeOut(kin);
   if (inA === 'circle') circle = easeOut(kin);
   if (inA === 'type') visibleChars = Math.floor(clamp(local / Math.max(0.4, Math.min(dur * 0.6, String(item.text).length * 0.045)), 0, 1) * String(item.text).length);
-  if (inA === 'words') { const n = String(item.text).split(/\s+/).length; wordsShown = Math.floor(clamp(local / Math.max(0.3, dur * 0.8), 0, 1) * n) + 1; }
+  // item.wt: real word start times (s, from the line start) from lyric detection / alignment
+  const wt = Array.isArray(item.wt) && item.wt.length ? item.wt : null; const wordAt = wt ? Math.max(0, wt.filter((x) => x <= local + 0.02).length - 1) : -1;
+  if (inA === 'words') { const n = String(item.text).split(/\s+/).length; wordsShown = wt ? wordAt + 1 : Math.floor(clamp(local / Math.max(0.3, dur * 0.8), 0, 1) * n) + 1; }
   if (outA === 'fade') alpha *= kout;
   if (outA === 'pop' || outA === 'zoom') sc *= 0.5 + 0.5 * kout;
   if (outA === 'slide-up') dy -= (1 - kout) * 0.08 * H;
@@ -145,7 +147,7 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   if (st.box && st.box !== 'none') { ctx.fillStyle = st.box; roundRect(ctx, -bw / 2 - pad, -bh / 2 - pad * 0.7, bw + pad * 2, bh + pad * 1.4, st.round ? fs * 0.6 : fs * 0.18); ctx.fill(); }
   if (st.bar) { ctx.fillStyle = st.bar; ctx.fillRect(-bw / 2 - fs * 0.6, -bh / 2 - fs * 0.2, fs * 0.22, bh + fs * 0.4); }
   let wordIdx = 0;
-  const activeWord = st.active ? Math.floor(clamp(local / Math.max(0.3, dur * 0.85), 0, 0.999) * raw.split(/\s+/).length) : -1;
+  const activeWord = st.active ? (wt ? wordAt : Math.floor(clamp(local / Math.max(0.3, dur * 0.85), 0, 0.999) * raw.split(/\s+/).length)) : -1;
   lines.forEach((ln, li) => {
     const y = -bh / 2 + lh * (li + 0.5);
     if (wordsShown !== Infinity || activeWord >= 0) {

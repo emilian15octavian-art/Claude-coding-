@@ -12,7 +12,7 @@ const isApp = location.protocol === 'capacitor:' || /^(https?:\/\/)?localhost$/.
 let BASE = localStorage.getItem('srv') || (isApp ? '' : location.origin);
 let TOKEN = localStorage.getItem('tok') || '';
 const q = (path) => `${BASE}${path}${path.includes('?') ? '&' : '?'}t=${encodeURIComponent(TOKEN)}`;
-const APP_VERSION = '4.0.0'; // kept in step with studio/package.json by scripts/release.mjs
+const APP_VERSION = '5.0.0'; // kept in step with studio/package.json by scripts/release.mjs
 async function api(path, { method = 'GET', body, raw } = {}) {
   if (!BASE && isApp) throw new Error('Set the PC worker address in the PC tab');
   const r = await fetch(`${BASE}${path}`, { method, headers: { authorization: `Bearer ${TOKEN}`, ...(body && !raw ? { 'content-type': 'application/json' } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined })

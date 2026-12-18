@@ -75,7 +75,7 @@ try {
   report.push(`import + first Director edit: ${Math.round((Date.now() - t0) / 1000)} s`);
 
   // 3. every long-form template on the full song, with the packs
-  for (const id of ['lf-music-video', 'lf-live-set', 'lf-lyric-video', 'lf-documentary']) {
+  for (const id of ['lf-music-video', 'lf-live-set', 'lf-lyric-video', 'lf-documentary', 'ds-performance', 'ds-energy', 'ds-epic']) {
     const t1 = Date.now();
     const r = await pg.evaluate(async (id) => {
       const B = window.__bd316; const media = Object.values(B.P.media).filter((m) => !m.isSfx); const t = B.templates().find((x) => x.id === id);
@@ -99,7 +99,7 @@ try {
     assert.ok(r.sfx <= (songLen / 60) * 8 + 4, `${id}: SFX density ${r.sfx} for ${songLen}s`);
     assert.ok(r.pro >= 1, `${id}: pro title`);
     assert.ok(r.logo, `${id}: logo on by default`);
-    if (id !== 'lf-music-video' && id !== 'lf-lyric-video') assert.ok(r.chapters >= 5 && r.chapterCards >= 4, `${id}: chapters ${r.chapters}, cards ${r.chapterCards}`);
+    if (id === 'lf-live-set' || id === 'lf-documentary') assert.ok(r.chapters >= 5 && r.chapterCards >= 4, `${id}: chapters ${r.chapters}, cards ${r.chapterCards}`);
     report.push(`${id}: ${r.dur.toFixed(0)}s, ${r.cuts} cuts from ${r.used} shots, ${r.sections} look sections (${r.packLuts} Drive LUTs of ${r.anyLuts}), ${r.sfx} SFX (${r.packSfx} from Drive: ${JSON.stringify(r.roles)}), ${r.pro} pro titles, ${r.chapters} chapters, edit ${secs}s`);
   }
 

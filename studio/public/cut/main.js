@@ -6,6 +6,7 @@ import { LOOKS, lutFromFn } from './filters.js';
 import { newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
 import { autoEdit, placeLyrics, placeLyricsTimed, isLyric, logoSpot } from './autoedit.js';
+import { MODELS as LYRIC_MODELS } from './lyricsai.js';
 import { Player } from './player.js';
 import { Compositor, loadTransitions } from './gl.js';
 import { STYLES, FONTS, TEXT_ANIMS, PRO_BARS, loadFonts, keyed } from './overlay.js';
@@ -20,7 +21,7 @@ import * as store from './store.js';
 import { BOTS, findBot, llmLabel, recommendTemplate, preflight } from './assistant.js';
 import { roleOf } from './autoedit.js';
 
-const VERSION = '4.0.0';
+const VERSION = '5.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -83,7 +84,7 @@ window.addEventListener('popstate', () => { if (!$('#modal').hidden) { $('#modal
 // ---------- file picking ----------
 // On the phone app: clips and photos come ONLY from the Gallery (Android Photo Picker),
 // songs from the audio picker. In a browser: the same split with two file inputs.
-const KINDS = { visual: 'video/*,image/*', image: 'image/*', audio: 'audio/*', cube: '.cube', pack: '.zip,.drfx,.cube,.setting,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg' };
+const KINDS = { any: '*/*', visual: 'video/*,image/*', image: 'image/*', audio: 'audio/*', cube: '.cube', pack: '.zip,.drfx,.cube,.setting,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg' };
 const nativePicker = () => (window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FilePicker) || null;
 // Gallery files are streamed into app storage (OPFS) so a 2 GB phone video never sits in memory;
 // browsers without OPFS writable streams fall back to an in-memory blob.
@@ -148,6 +149,62 @@ async function importWithUi(files) {
   return r;
 }
 
+// ---------- GOOGLE DRIVE (v5): phone alone, no PC ----------
+const DRIVE_HINT = 'Your own Drive: tap "Browse Drive" — the Android picker opens, tap ☰ → Drive. Shared links: paste them below (folders need the free API key in Settings).';
+/** Route downloaded/picked files: clips + photos + songs into the library, packs into the pack importer, .txt/.lrc into the lyric sheet. */
+async function routeDriveFiles(files) {
+  const { routeFiles } = await import('./drive.js'); const r = routeFiles(files); const out = { media: [], pack: null, lyrics: 0, skipped: r.skip.length };
+  if (r.media.length || r.song.length) out.media = (await importWithUi([...r.media, ...r.song])).media;
+  if (r.pack.length) out.pack = await importPackFlow(r.pack);
+  if (r.lyrics.length) { const txt = (await Promise.all(r.lyrics.map((f) => f.text()))).join('\n').replace(/^\[\d+:\d+(?:\.\d+)?\]/gm, '').replace(/^\d+\s*$|^\d\d:\d\d:\d\d,\d+ --> .*$/gm, '').replace(/\n{3,}/g, '\n\n').trim(); localStorage.setItem('lyricSheet', txt); if (P) { P.lyricSheet = txt; commit('Lyric sheet from Drive'); } out.lyrics = r.lyrics.length; }
+  return out;
+}
+/** Paste Drive links (files or shared folders) → list → tick → download → route. */
+async function driveLinkFlow(text) {
+  const D = await import('./drive.js'); const ids = D.parseDriveLinks(text); const key = localStorage.getItem('driveKey') || '';
+  if (!ids.length) { toast('No Google Drive link found in that text', 4000); return null; }
+  try {
+    busy('Reading Drive', null, `${ids.length} link(s)`); let items = [];
+    for (const l of ids) {
+      if (l.kind === 'folder') items.push(...await D.listDriveFolder(l.id, key, { onProgress: (n) => busy('Reading Drive folder', null, `${n} file(s) found`) }));
+      else if (l.kind === 'doc') { toast('Google Docs: use File → Download → .txt in the Docs app, then pick the .txt here', 6000); }
+      else items.push(await D.driveFileMeta(l.id, key));
+    }
+    busy(false);
+    items = items.filter((f) => D.routeOf(f.name, f.path || f.name) !== 'skip' || !f.path);
+    if (!items.length) { toast('Nothing usable in that link (videos, photos, songs, LUT/title/SFX packs, .txt lyrics)', 5000); return null; }
+    let pick = items;
+    if (items.length > 1) {
+      pick = await new Promise((res) => modal((b, close) => {
+        const sel = new Set(items.map((_, i) => i)); const groups = {}; items.forEach((f, i) => (groups[D.routeOf(f.name, f.path || f.name)] ||= []).push(i));
+        const label = { media: 'Clips & photos', song: 'Songs', pack: 'Packs (LUTs / titles / sounds)', lyrics: 'Lyric sheets' };
+        const mb = (n) => (n ? ` · ${(n / 1e6).toFixed(n > 1e7 ? 0 : 1)} MB` : '');
+        b.append(h('h3', {}, `Drive: ${items.length} file(s)`), h('p', { class: 'hint' }, 'Untick what you don\'t want. Big videos download straight to the phone.'),
+          h('div', { class: 'drvList' }, ...Object.entries(groups).flatMap(([g, ix]) => [h('b', { class: 'drvG' }, `${label[g] || 'Other'} (${ix.length})`), ...ix.slice(0, 300).map((i) => h('label', { class: 'drvRow' }, h('input', { type: 'checkbox', checked: true, onchange: (e) => (e.target.checked ? sel.add(i) : sel.delete(i)) }), ` ${items[i].path || items[i].name}${mb(items[i].size)}`))])),
+          h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => { close(); res(items.filter((_, i) => sel.has(i))); } }, '⇩ Download'), h('button', { class: 'pill ghost', onclick: () => { close(); res([]); } }, 'Cancel')));
+      }));
+    }
+    if (!pick.length) return null;
+    const files = []; const errs = [];
+    for (let i = 0; i < pick.length; i++) {
+      try { files.push(await D.downloadDriveFile(pick[i], { key, onProgress: (f) => busy(`Downloading ${i + 1}/${pick.length}`, f, pick[i].name) })); busy(`Downloading ${i + 1}/${pick.length}`, 1, pick[i].name); }
+      catch (e) { errs.push(`${pick[i].name}: ${e.message}`); }
+    }
+    busy(false); if (errs.length) toast(`${errs.length} not downloaded: ${errs.slice(0, 2).join(' · ')}`, 8000);
+    if (!files.length) return null;
+    const r = await routeDriveFiles(files);
+    toast(`From Drive: ${r.media.length} media${r.pack ? ` · pack ${r.pack.luts} LUTs/${r.pack.titles} titles/${r.pack.sounds} sounds` : ''}${r.lyrics ? ' · lyric sheet saved' : ''}`, 6000);
+    return r;
+  } catch (e) { busy(false); toast(/fetch|network|Failed/i.test(e.message) ? 'No internet connection to Google Drive' : e.message, 7000); return null; }
+}
+async function driveFlow() {
+  return new Promise((res) => modal((b, close) => b.append(h('h3', {}, '☁ Google Drive'), h('p', { class: 'hint' }, DRIVE_HINT),
+    h('button', { class: 'menuBtn', onclick: async () => { close(); const f = await pickFiles('any', true); res(f.length ? await routeDriveFiles(f) : null); } }, '📂 Browse Drive (and any other storage)'),
+    h('textarea', { id: 'drvLinks', rows: 3, placeholder: 'Paste Drive links: files or shared folders (one or many)' }),
+    h('button', { class: 'menuBtn', onclick: async () => { const t = $('#drvLinks').value; close(); res(await driveLinkFlow(t)); } }, '⇩ Import from links'),
+    h('button', { class: 'menuBtn ghost', onclick: () => { close(); res(null); } }, 'Close'))));
+}
+
 // ---------- HOME ----------
 let homeCat = 'foryou';
 function tplCard(t, onPick) {
@@ -188,6 +245,7 @@ $$('.quick button, .sect .link').forEach((b) => (b.onclick = () => {
   else if (a === 'import') libraryPicker();
   else if (a === 'clipper') clipperFlow();
   else if (a === 'lyricstudio') lyricStudioFlow();
+  else if (a === 'drive') driveFlow();
   else go(a);
 }));
 
@@ -208,8 +266,8 @@ async function loadPacks() {
   const luts = await store.getKV('packLuts', []); for (const l of luts) if (!pcLuts.some((x) => x.id === l.id)) pcLuts.push(l);
   packTitles = await store.getKV('proTitles', []);
 }
-async function importPackFlow() {
-  const files = await pickFiles('pack', true); if (!files.length) return null;
+async function importPackFlow(given) {
+  const files = given || await pickFiles('pack', true); if (!files.length) return null;
   busy('Opening pack', null, 'LUTs · DaVinci titles · sounds');
   try {
     const { importPacks } = await import('./packs.js'); const { parseCube } = await import('./filters.js');
@@ -242,6 +300,7 @@ async function editOpts(t) {
     lookArc: arcPref === 'template' ? undefined : arcPref === 'off' ? false : arcPref,
     sfxBank: (t.sfxArc || localStorage.getItem('sfxArcDefault')) ? await sfxBankFor(t.seed || 1) : undefined,
     sfxArc: t.sfxArc ? undefined : localStorage.getItem('sfxArcDefault') || undefined,
+    retention: localStorage.getItem('retentionDefault') === 'off' ? false : undefined,
     seed: t.seed || 1,
   };
 }
@@ -318,7 +377,7 @@ async function useTemplate(t, st, preMedia) {
     // the QA army checks the fresh edit straight away (text off faces, colour, spelling...), so the first preview is already clean
     const qa = localStorage.getItem('autoFix') !== 'off' ? await preflight(p).catch(() => null) : null;
     await store.saveProject(p); busy(false); openProject(p.id, p);
-    toast(`${p.video.length} cuts on the beat · ${p.effects.length} effects · ${p.audio.filter((a) => a.kind === 'sfx').length} SFX${p.lookArcSummary ? ` · ${p.lookArcSummary.sections.length} looks` : ''}${qa ? ` · QA ${qa.score}/100${qa.fixed.length ? `, ${qa.fixed.length} fixed` : ''}` : ''}`, 4000);
+    toast(`${p.video.length} cuts on the beat · ${p.effects.length} effects · ${p.audio.filter((a) => a.kind === 'sfx').length} SFX${p.lookArcSummary ? ` · ${p.lookArcSummary.sections.length} looks` : ''}${p.retention ? ` · retention ${(await import('./retention.js')).retentionReport(p).score}/100` : ''}${t.grammar ? ` · ${(await import('./grammar.js')).grammarReport(p, layout(p)).variety * 3 | 0} shot sizes` : ''}${qa ? ` · QA ${qa.score}/100${qa.fixed.length ? `, ${qa.fixed.length} fixed` : ''}` : ''}`, 5000);
   } catch (e) { busy(false); toast(e.message, 5000); }
 }
 async function autoCutFlow() {
@@ -519,10 +578,15 @@ async function renderSettings() {
     h('label', { class: 'lbl' }, 'Logo corner'), h('div', { class: 'chips' }, ...[['', 'Auto'], ['tl', '↖'], ['tr', '↗'], ['bl', '↙'], ['br', '↘']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('logoCorner') || '') === k ? ' on' : ''}`, onclick: () => { if (k) localStorage.setItem('logoCorner', k); else localStorage.removeItem('logoCorner'); renderSettings(); } }, n))),
     h('label', { class: 'lbl' }, 'Look Arc on auto-edits'), h('div', { class: 'chips' }, ...[['template', 'As the template says'], ...Object.entries(ARCS).map(([k, a]) => [k, a.name]), ['off', 'Off']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('lookArcDefault') || 'template') === k ? ' on' : ''}`, onclick: () => { localStorage.setItem('lookArcDefault', k); renderSettings(); } }, n))),
     h('label', { class: 'lbl' }, 'SFX Director on templates without it'), h('div', { class: 'chips' }, ...[['', 'Off'], ['subtle', 'Subtle'], ['normal', 'Normal'], ['heavy', 'Heavy']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('sfxArcDefault') || '') === k ? ' on' : ''}`, onclick: () => { if (k) localStorage.setItem('sfxArcDefault', k); else localStorage.removeItem('sfxArcDefault'); renderSettings(); } }, n))),
+    h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: localStorage.getItem('retentionDefault') !== 'off', onchange: (e) => localStorage.setItem('retentionDefault', e.target.checked ? 'on' : 'off') }), ' Retention engine on shorts: hook by 1 s, something new every ~3 s, open loop → payoff on the drop, seamless replay loop'),
     h('h3', {}, 'Your packs on this phone'),
     h('p', { class: 'hint' }, `${pcLuts.filter((l) => l.text).length} LUTs · ${packTitles.length} DaVinci titles · sounds in Audio → My packs. Open the Drive app's files from here: "All LUT Packs", "Plugin Titles.zip", "All Sound Effects".`),
     h('div', { class: 'row wrap' }, h('button', { class: 'pill', onclick: async () => { await importPackFlow(); renderSettings(); } }, '＋ Import pack (.zip / .drfx / .cube / .setting / .wav)'),
       h('button', { class: 'pill ghost', onclick: async () => { if (!(await confirmBox('Remove the imported LUTs and titles from the app? (Sounds stay in the media library.)', 'Remove'))) return; await store.setKV('packLuts', []); await store.setKV('proTitles', []); pcLuts = pcLuts.filter((l) => !l.text || l.pack === 'My LUTs'); packTitles = []; renderSettings(); } }, 'Remove imported packs')),
+    h('h3', {}, 'Google Drive'),
+    h('p', { class: 'hint' }, 'Private files: "Browse Drive" uses Android\'s picker (☰ → Drive), no key needed. Shared folder links: a free Google API key with "Google Drive API" enabled (console.cloud.google.com → APIs → Credentials). The key stays on this phone.'),
+    h('label', { class: 'lbl' }, 'Drive API key'), h('input', { id: 'sDrive', type: 'password', value: localStorage.getItem('driveKey') || '' }),
+    h('div', { class: 'row wrap' }, h('button', { class: 'pill', onclick: () => { const v = $('#sDrive').value.trim(); if (v) localStorage.setItem('driveKey', v); else localStorage.removeItem('driveKey'); toast(v ? 'Drive key saved' : 'Drive key removed'); } }, 'Save Drive key'), h('button', { class: 'pill ghost', onclick: () => driveFlow() }, '☁ Import from Drive')),
     h('h3', {}, 'QA army'),
     h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: localStorage.getItem('autoFix') !== 'off', onchange: (e) => localStorage.setItem('autoFix', e.target.checked ? 'on' : 'off') }), ' Auto-fix colour, spelling, grammar and edit mistakes before every export (Undo reverts it)'),
     h('h3', {}, 'Online AI (optional)'),
@@ -538,7 +602,7 @@ async function renderSettings() {
     h('button', { class: 'pill', onclick: () => { for (const [k, id] of [['pexelsKey', 'sPexels'], ['pixabayKey', 'sPixabay']]) { const v = $('#' + id).value.trim(); if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } toast('Footage keys saved'); } }, 'Save footage keys'),
     h('h3', {}, 'Storage'), h('p', { class: 'hint' }, info ? `${(info.used / 1e9).toFixed(2)} GB used of ${(info.quota / 1e9).toFixed(0)} GB available to the app` : 'Unknown'),
     h('button', { class: 'pill ghost', onclick: () => libraryPicker() }, 'Manage media library'),
-    h('h3', {}, 'About'), h('p', { class: 'hint' }, `BD316 Studio ${VERSION}. Built on open source: Mediabunny (MPL-2.0), gl-transitions (MIT, 482 transitions), MediaPipe (Apache-2.0), miniPaint (MIT), 12 Google Fonts (OFL), Capacitor (MIT).`),
+    h('h3', {}, 'About'), h('p', { class: 'hint' }, `BD316 Studio ${VERSION}. Built on open source: Mediabunny (MPL-2.0), gl-transitions (MIT, 482 transitions), MediaPipe (Apache-2.0), miniPaint (MIT), transformers.js (Apache-2.0) + ONNX Runtime Web (MIT) for on-phone Whisper lyrics, fflate (MIT), 12 Google Fonts (OFL), Capacitor (MIT).`),
   );
 }
 
@@ -581,10 +645,12 @@ async function openProject(id, given = null) {
   }
   editorPlayer.t = 0;
   // missing media (deleted library item)
-  const missing = []; for (const m of Object.values(P.media)) if (m.kind !== 'lut' && !(await getBlob(m.id).then(() => true, () => false))) missing.push(m.name);
+  const missing = []; for (const m of Object.values(p.media)) if (m.kind !== 'lut' && !(await getBlob(m.id).then(() => true, () => false))) missing.push(m.name);
   if (missing.length) toast(`Missing media: ${missing.join(', ')}. Re-import them.`, 6000);
   for (const l of pcLuts) if (usesLut(l.id)) await ensureLut(l);
+  if (P !== p) return; // closed or another project opened while loading
   sizePreview(); await editorPlayer.prepare().catch((e) => toast(e.message));
+  if (P !== p) return;
   // decode music for waveforms
   for (const a of P.audio) if (a.media) audioBuffer(a.media).then((b) => { a._peaks = peaksOf(b, 30); renderTimeline(); }).catch(() => {});
   renderAll();
@@ -1003,14 +1069,53 @@ async function openPanel(kind) {
     case 'stickers': sheet('Stickers', h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => openPanel('logo') }, '🩸 BD316 logo on/off'), h('button', { class: 'pill ghost', onclick: addImageSticker }, '＋ Photo / PNG'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut out person (AI)')), grid(EMOJI.map((e) => h('button', { class: 'emoji', onclick: () => addSticker({ kind: 'emoji', value: e }) }, e)), 'emojis')); break;
     case 'lyrics': {
       const cur = P.text.filter(isLyric).sort((a, b) => a.start - b.start).map((t) => t.text).join('\n');
-      const ta = h('textarea', { rows: 8, placeholder: 'Paste lyrics: one line per line on screen.' }, cur); ta.value = cur;
+      const ta = h('textarea', { rows: 7, placeholder: 'Optional: paste your lyrics (one line per line on screen). With them, detection keeps YOUR words and only takes the timing from the song.' }, P.lyricSheet || localStorage.getItem('lyricSheet') || cur); ta.value = P.lyricSheet || localStorage.getItem('lyricSheet') || cur;
       const lines = () => ta.value.split('\n').map((l) => l.trim()).filter(Boolean);
-      sheet('Lyric Studio', ta, h('div', { class: 'row wrap' },
-        h('button', { class: 'pill red', onclick: () => { before(); const grid2 = P.beats?.downbeats?.length ? P.beats.downbeats : (P.beats?.cuts?.length ? P.beats.cuts : layout(P).starts); placeLyrics(P, lines(), grid2, layout(P).duration, P.text.find(isLyric)?.style || 'lyric'); commit('Lyrics placed on the bars'); closeSheet(); } }, 'Place on the beat'),
-        h('button', { class: 'pill', onclick: () => { closeSheet(); tapToTime(lines()); } }, '👆 Tap to time'),
-        h('button', { class: 'pill ghost', onclick: async () => { const { lyricKeywords } = await import('./stock.js'); stockPanel(lyricKeywords(lines(), 2).join(' ')); } }, '🎞 Free footage for these words'),
-        h('button', { class: 'pill ghost', onclick: () => autoCaptionsPC() }, 'Auto lyrics (PC Whisper)')),
-        h('p', { class: 'hint' }, 'Place on the beat lands one line per bar. Tap to time plays the song: tap as each line starts for exact timing. Every line stays a normal text you can move, restyle or retime on the timeline.'));
+      const pref = { model: localStorage.getItem('lyricModel') || 'base', lang: localStorage.getItem('lyricLang') || '' };
+      const chipRow = (arr, key, store) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${pref[key] === v ? ' on' : ''}`, onclick: (e) => { pref[key] = v; localStorage.setItem(store, v); $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
+      const nLyr = P.text.filter(isLyric).length, nRev = P.text.filter((t) => isLyric(t) && t.review?.length).length;
+      sheet('Lyric Studio',
+        h('h4', {}, '🎤 Detect the lyrics from the song (on the phone)'),
+        h('p', { class: 'hint' }, 'Whisper listens to the vocals and times every word. Paste your lyrics first for perfect words; otherwise it writes what it hears and you fix it in ✎ Edit lyrics.'),
+        ta, h('label', { class: 'lbl' }, 'Language'), chipRow([['', 'Auto'], ['en', 'English'], ['ro', 'Română']], 'lang', 'lyricLang'),
+        h('label', { class: 'lbl' }, 'Model (downloaded once, then offline)'), chipRow(Object.entries(LYRIC_MODELS).map(([k, m]) => [k, m.name]), 'model', 'lyricModel'),
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'pill red', onclick: () => detectLyricsFlow({ sheet: lines(), model: pref.model, lang: pref.lang || null }) }, '🎤 Detect lyrics'),
+          P.lyricWords?.length ? h('button', { class: 'pill', onclick: () => detectLyricsFlow({ sheet: lines(), reuse: true }) }, '⟲ Re-align to my text') : null,
+          nLyr ? h('button', { class: 'pill', onclick: () => openPanel('lyricedit') }, `✎ Edit lyrics (${nLyr}${nRev ? ` · ${nRev} to check` : ''})`) : null),
+        h('h4', {}, 'Or time them yourself'),
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'pill ghost', onclick: () => { before(); const grid2 = P.beats?.downbeats?.length ? P.beats.downbeats : (P.beats?.cuts?.length ? P.beats.cuts : layout(P).starts); placeLyrics(P, lines(), grid2, layout(P).duration, P.text.find(isLyric)?.style || 'lyric'); commit('Lyrics placed on the bars'); closeSheet(); } }, 'Place on the beat'),
+          h('button', { class: 'pill ghost', onclick: () => { closeSheet(); tapToTime(lines()); } }, '👆 Tap to time'),
+          h('button', { class: 'pill ghost', onclick: async () => { const { lyricKeywords } = await import('./stock.js'); stockPanel(lyricKeywords(lines(), 2).join(' ')); } }, '🎞 Free footage for these words'),
+          h('button', { class: 'pill ghost', onclick: () => autoCaptionsPC() }, 'Auto lyrics (PC Whisper)')),
+        h('p', { class: 'hint' }, 'Every line stays a normal text you can move, restyle or retime on the timeline. Words light up as they are sung.'));
+      break;
+    }
+    case 'lyricedit': {
+      const items = P.text.filter(isLyric).sort((a, b) => a.start - b.start);
+      const D = layout(P).duration;
+      const row = (t, i) => {
+        const inp = h('input', { value: t.text, class: t.review?.length ? 'warn' : '', title: t.review?.length ? `Check: ${t.review.join(', ')}` : '' }); inp.value = t.text;
+        inp.onchange = () => { before(); const old = t.text.split(/\s+/).length; t.text = inp.value.trim() || t.text; if (t.text.split(/\s+/).length !== old) delete t.wt; delete t.review; commit('Line edited'); };
+        const nudge = (k, d) => () => { before(); t[k] = +Math.min(D, Math.max(0, t[k] + d)).toFixed(2); if (t.end <= t.start + 0.2) t.end = +(t.start + 0.3).toFixed(2); commit(); openPanel('lyricedit'); };
+        return h('div', { class: `lyrRow${t.review?.length ? ' check' : ''}` },
+          h('button', { class: 'icon', title: 'Play this line', onclick: () => { editorPlayer.seek(t.start); editorPlayer.play(); setTimeout(() => editorPlayer.pause(), Math.max(400, (t.end - t.start) * 1000 + 200)); } }, '▶'),
+          h('div', { class: 'lyrMain' }, inp,
+            h('div', { class: 'row' }, h('small', {}, `${fmt(t.start)}–${fmt(t.end)}`), t.review?.length ? h('small', { class: 'warnTxt' }, ` check: ${t.review.join(', ')}`) : null),
+            h('div', { class: 'row wrap' },
+              h('button', { class: 'chip', onclick: nudge('start', -0.1) }, '⇤ −0.1'), h('button', { class: 'chip', onclick: nudge('start', 0.1) }, '⇤ +0.1'),
+              h('button', { class: 'chip', onclick: nudge('end', -0.1) }, '⇥ −0.1'), h('button', { class: 'chip', onclick: nudge('end', 0.1) }, '⇥ +0.1'),
+              h('button', { class: 'chip', title: 'Start this line at the playhead', onclick: () => { before(); const len = t.end - t.start; t.start = +editorPlayer.t.toFixed(2); t.end = +Math.min(D, t.start + len).toFixed(2); commit(); openPanel('lyricedit'); } }, '⌖ here'),
+              h('button', { class: 'chip', onclick: () => { before(); splitLyric(t); commit('Line split'); openPanel('lyricedit'); } }, '✂ Split'),
+              items[i + 1] ? h('button', { class: 'chip', onclick: () => { before(); mergeLyric(t, items[i + 1]); commit('Lines merged'); openPanel('lyricedit'); } }, '⊕ Merge ↓') : null,
+              h('button', { class: 'chip', onclick: () => { before(); P.text = P.text.filter((x) => x !== t); commit('Line deleted'); openPanel('lyricedit'); } }, '🗑'),
+              t.review?.length ? h('button', { class: 'chip', onclick: () => { before(); delete t.review; commit('Marked as checked'); openPanel('lyricedit'); } }, '✓ OK') : null)));
+      };
+      sheet(`✎ Edit lyrics (${items.length} lines)`, h('p', { class: 'hint' }, 'Fix any word, then nudge the start/end or set it at the playhead. Lines marked in red have words the AI was not sure about.'),
+        h('div', { class: 'lyrList' }, ...items.map(row)),
+        h('div', { class: 'row wrap' }, h('button', { class: 'pill ghost', onclick: () => openPanel('lyrics') }, '← Lyric Studio'),
+          h('button', { class: 'pill ghost', onclick: () => { before(); for (const t of items) delete t.review; commit('All lines marked as checked'); openPanel('lyricedit'); } }, '✓ All checked')));
       break;
     }
     case 'autocut': sheet('AutoCut: re-edit with a template', h('p', { class: 'hint' }, 'Keeps your media and song, rebuilds cuts/effects/text.'), grid(allTemplates().map((t) => tplCard(t, (x) => { closeSheet(); const media = Object.values(P.media); openTemplate(x, media); })), 'tplGrid small')); break;
@@ -1067,6 +1172,47 @@ function beatFx(type) {
 function snapCutsToBeats() {
   const beats = P.beats?.beats || []; if (beats.length < 2) return; const L = layout(P);
   P.video.forEach((c, i) => { if (i === P.video.length - 1) return; const end = L.starts[i] + clipDur(c); const nb = beats.reduce((a, b) => (Math.abs(b - end) < Math.abs(a - end) ? b : a)); const d = (nb - end) * c.speed; const m = P.media[c.media]; c.out = clamp(c.out + d, c.in + 0.1, m.kind === 'image' ? 600 : m.duration); });
+}
+/** Lyric detection on the phone: Whisper hears the song, optional sheet alignment, lines onto the timeline. */
+async function detectLyricsFlow({ sheet: sheetLines = [], model, lang, reuse = false, asr } = {}) {
+  const music = P.audio.find((x) => x.kind === 'music'); const song = music && P.media[music.media];
+  if (!song) return toast('Add a song first (Audio → Music)', 4000);
+  closeSheet(); const L = await import('./lyricsai.js');
+  try {
+    let words = reuse ? P.lyricWords : null;
+    if (!words?.length) {
+      const ac = new AbortController(); busy('Lyric detection', 0, 'Getting ready', true); busyAbort = ac;
+      const r = await L.detectLyrics(await getBlob(song.id), { model, lang, from: music.in || 0, to: music.out ?? song.duration, asr: asr || window.__bd316asr, signal: ac.signal, onProgress: (f, txt) => { busy('Lyric detection', f, txt, true); busyAbort = ac; } });
+      words = r.words; P.lyricWords = words;
+    }
+    if (!words.length) { busy(false); return toast('No sung words found. Paste the lyrics and use Tap to time or Place on the beat.', 6000); }
+    // song time -> timeline time
+    const off = (music.in || 0) - (music.start || 0), len = layout(P).duration;
+    let lines, fixed = 0;
+    if (sheetLines.length) { const a = L.alignSheet(sheetLines, words, { songLen: song.duration }); lines = a.lines; fixed = a.fixed; P.lyricSheet = sheetLines.join('\n'); }
+    else lines = L.wordsToLines(words);
+    before(); const style = P.text.find(isLyric)?.style || (P.template?.startsWith('lf-') ? 'bd-lyric' : 'lyric');
+    P.text = P.text.filter((t) => !isLyric(t)); P.text.push(...L.lyricTextItems(lines, { style, offset: off, len, uid }));
+    busy(false); commit(); const n = P.text.filter(isLyric).length, rev = P.text.filter((t) => isLyric(t) && t.review?.length).length;
+    toast(`🎤 ${n} lyric lines timed${sheetLines.length ? ` to your text (${fixed} misheard word${fixed === 1 ? '' : 's'} replaced)` : ''}${rev ? ` · ${rev} to check in ✎ Edit lyrics` : ''}`, 6000);
+    return { lines: n, review: rev, fixed };
+  } catch (e) {
+    busy(false); if (e.message === 'Cancelled') { toast('Lyric detection cancelled'); return null; } const net = /fetch|network|Failed to load|404|403|stalled/i.test(e.message);
+    toast(net ? 'The lyric model needs internet the first time (75 MB, then it works offline). Or use Tap to time / PC Whisper.' : `Lyric detection: ${e.message}`, 7000);
+    return null;
+  }
+}
+function splitLyric(t) {
+  const w = t.text.split(/\s+/); if (w.length < 2) return; const k = Math.ceil(w.length / 2);
+  const cut = t.wt?.[k] != null ? t.start + t.wt[k] : t.start + (t.end - t.start) * (k / w.length);
+  const b = { ...t, id: uid('t'), text: w.slice(k).join(' '), start: +cut.toFixed(3), wt: t.wt ? t.wt.slice(k).map((x) => +(x - (cut - t.start)).toFixed(3)) : undefined };
+  t.text = w.slice(0, k).join(' '); t.end = +Math.max(t.start + 0.2, cut - 0.02).toFixed(3); if (t.wt) t.wt = t.wt.slice(0, k);
+  P.text.splice(P.text.indexOf(t) + 1, 0, b);
+}
+function mergeLyric(a, b) {
+  a.wt = a.wt && b.wt ? [...a.wt, ...b.wt.map((x) => +(x + b.start - a.start).toFixed(3))] : undefined;
+  a.text = `${a.text} ${b.text}`; a.end = b.end; a.review = [...(a.review || []), ...(b.review || [])]; if (!a.review.length) delete a.review;
+  P.text = P.text.filter((x) => x !== b);
 }
 async function autoCaptionsPC() { toast('Auto captions run on the PC worker (Whisper): open PC Pro AI with the same media. On-phone captions: paste lyrics here.', 6000); }
 function aiCommand(s) {
@@ -1135,5 +1281,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { frameAt, layout, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
+export const __test = { driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
 window.__bd316 = __test;

@@ -8,6 +8,8 @@ import { layout, clipDur, frameAt } from './timeline.js';
 import { subjectAt, project } from './framing.js';
 import { styleOf } from './overlay.js';
 import { logoSpot } from './autoedit.js';
+import { retentionReport, fillGaps, loopSeam } from './retention.js';
+import { grammarReport } from './grammar.js';
 
 const uid = (p) => `${p}${Math.random().toString(36).slice(2, 9)}`;
 export const SITE = 'bleedingdebts316.com';
@@ -277,6 +279,21 @@ export const ARMY = [
     if (P.text.some((t) => t.start < 1.5 && !LYRIC.test(t) && !/marquee/.test(t.style))) return [];
     const D = layout(P).duration;
     return [{ sev: 'fix', msg: 'No hook in the first 1.5 s (most viewers decide by then): hook added', act: 'hooks', fix: () => { P.text.push({ id: uid('t'), text: hooks[0], style: 'hook', start: 0, end: +Math.min(D, 2.8).toFixed(3), x: 0.5, y: 0.33, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }); } }];
+  } },
+  { id: 'retention', icon: '🧲', name: 'Retention', area: 'viral', check(P) {
+    if (!isShort(P) || layout(P).duration > 90 || !P.video.length) return [];
+    const r = retentionReport(P); const out = [];
+    if (r.gaps) out.push({ sev: 'fix', msg: `${r.gaps} dead stretch(es) over 3 s: zoom punches/flashes added on the beat`, fix: () => { fillGaps(P); } });
+    if (!r.loop && layout(P).duration <= 60 && P.video.length >= 3) { const probe = structuredClone(P); if (loopSeam(probe)) out.push({ sev: 'info', msg: 'Tip: end on the frames just before your first shot so replays loop seamlessly (Retention templates do it for you)' }); }
+    if (r.firstCut > 1.8) out.push({ sev: 'warn', msg: `First cut at ${r.firstCut.toFixed(1)} s: viewers decide in the first second (try a faster template)` });
+    return out;
+  } },
+  { id: 'shots', icon: '🎬', name: 'Editing grammar', area: 'edit', check(P) {
+    if (P.video.length < 6) return [];
+    const g = grammarReport(P, layout(P)); const out = [];
+    if (g.jumpCuts) out.push({ sev: 'warn', msg: `${g.jumpCuts} jump cut(s): the same take continues across a cut (add a cutaway or a transition)` });
+    if (g.sameScale > P.video.length * 0.4) out.push({ sev: 'info', msg: `${g.sameScale} cuts stay on the same shot size of the same take: mix wide, medium and close shots` });
+    return out;
   } },
   { id: 'pacing', icon: '🏃', name: 'Pacing', area: 'viral', check(P) {
     const L = layout(P), D = L.duration; if (!P.video.length) return [];

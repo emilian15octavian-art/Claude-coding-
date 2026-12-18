@@ -106,3 +106,16 @@ the whole app), but a GPL program may run as a separate tool on the PC.
 
 Not added: theatre.js and Lottie were considered for keyframes; the built-in keyframe engine (smoothstep
 easing, about 40 lines) covers position, size, rotation and opacity without a new dependency.
+
+## v5.0.0: lyrics on the phone, Drive, editing grammar (18 December 2026)
+
+| Project | Version | Licence | How it is used |
+| :--- | :--- | :--- | :--- |
+| transformers.js (`@huggingface/transformers`) | 4.3.2 | Apache-2.0 | Bundled into `build/asr.js`. Runs Whisper on the phone with word timestamps |
+| ONNX Runtime Web | 1.31.0-dev (via transformers.js) | MIT | WASM backend for Whisper (`build/ort/`, NOTICE written by the build) |
+| Whisper models (`onnx-community/whisper-{tiny,base,small}_timestamped`) | — | MIT (OpenAI Whisper weights) | Downloaded once from Hugging Face on first use, then cached on the phone |
+| Google Drive API v3 | — | Google API terms | Lists shared folders and downloads files, with the user's own free key. Private files go through Android's picker |
+
+Built from known techniques, no code copied:
+- **Needleman–Wunsch sequence alignment** matches the lyric sheet to the heard words.
+- **Shot-size grammar and retention rules** come from editing craft; sources are in `docs/STUDIO_EDITING_GRAMMAR.md`.

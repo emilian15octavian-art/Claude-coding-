@@ -131,7 +131,7 @@ try {
         for (let k = 0; k < Math.min(nb, 60); k++) {
           const btn = pg.locator('#sheet:not([hidden]) #sheetBody button').nth(k); if (!(await btn.count())) break;
           const label = ((await btn.textContent().catch(() => '')) || '').trim().slice(0, 30);
-          if (/export|render|save to|share|download|scan|connect|test ollama|record|\.otio|\.edl|auto-fix all|director|import|pick|load|add music|sound from|from the phone|replace/i.test(label)) continue;
+          if (/export|render|save to|share|download|scan|connect|test ollama|record|\.otio|\.edl|auto-fix all|director|import|pick|load|add music|sound from|from the phone|replace|detect lyrics/i.test(label)) continue;
           where = `${type} › ${n} › ${label}`;
           await btn.click({ timeout: 2000, trial: false }).then(() => clicks++).catch(() => {});
           await pg.waitForTimeout(120);
@@ -146,7 +146,7 @@ try {
     }
     // play / pause / undo / redo / zoom
     where = 'transport';
-    for (const id of ['#play', '#play', '#zoomIn', '#zoomOut', '#undo', '#redo']) { await pg.click(id); await pg.waitForTimeout(120); clicks++; }
+    for (const id of ['#play', '#play', '#zoomIn', '#zoomOut', '#undo', '#redo']) { await pg.click(id, { timeout: 5000 }).catch((e) => problems.push(`${vname} [transport ${id}] ${e.message.split('\n').find((l) => /intercepts/.test(l)) || e.message.slice(0, 80)}`)); await pg.waitForTimeout(120); clicks++; }
     log.push(`${vname}: ${clicks} taps across every tool and panel`);
     await pg.close();
   }

@@ -1,5 +1,5 @@
 // App-shell cache so the Studio opens instantly (and offline shows the last UI). API calls are never cached.
-const CACHE = 'bd316-studio-4.0.0'; // bump with every release (scripts/release.mjs does it)
+const CACHE = 'bd316-studio-5.0.0'; // bump with every release (scripts/release.mjs does it)
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'lutgl.js', 'layers.js', 'manifest.webmanifest', 'icon.svg', 'icon-512.png', 'icon-192.png', 'brand/logo-white.png', 'brand/Nunito-Black.ttf', 'brand/Nunito-ExtraBold.ttf', 'brand/Nunito-Bold.ttf'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

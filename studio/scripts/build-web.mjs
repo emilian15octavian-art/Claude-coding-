@@ -22,6 +22,13 @@ const dev = process.argv.includes('--dev');
 const r = spawnSync(esbuild, [path.join(ROOT, 'public/cut/main.js'), '--bundle', '--format=esm', ...(dev ? ['--sourcemap'] : ['--minify']), '--target=chrome109,safari16.4', `--outfile=${path.join(OUT, 'cut.js')}`, '--log-level=warning', '--legal-comments=linked', '--tsconfig-raw={}'], { stdio: 'inherit', shell: process.platform === 'win32' });
 if (r.status !== 0) process.exit(r.status || 1);
 
+// 1b) lyric detection (Whisper via transformers.js, Apache-2.0; ONNX Runtime Web, MIT): own bundle + wasm runtime
+need('@huggingface/transformers'); need('onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm');
+{ const a = spawnSync(esbuild, [path.join(ROOT, 'public/cut/asr-entry.js'), '--bundle', '--format=esm', '--minify', '--platform=browser', '--target=chrome109,safari16.4', `--outfile=${path.join(OUT, 'asr.js')}`, '--log-level=error'], { stdio: 'inherit' }); if (a.status !== 0) process.exit(a.status || 1); }
+await mkdir(path.join(OUT, 'ort'), { recursive: true });
+for (const f of ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm']) await cp(path.join(NM, 'onnxruntime-web/dist', f), path.join(OUT, 'ort', f));
+await cp(path.join(NM, '@huggingface/transformers/LICENSE'), path.join(OUT, 'asr.LICENSE.txt')); { const pk = JSON.parse(await readFile(path.join(NM, 'onnxruntime-web/package.json'), 'utf8')); await writeFile(path.join(OUT, 'ort', 'NOTICE.txt'), `ONNX Runtime Web ${pk.version}, licence: ${pk.license} (Microsoft, https://github.com/microsoft/onnxruntime)\n`); }
+
 // 2) gl-transitions (MIT): strip to what the GPU needs
 const tr = JSON.parse(await readFile(path.join(NM, 'gl-transitions/gl-transitions.json'), 'utf8'))
   .filter((x) => !Object.values(x.paramsTypes || {}).includes('sampler2D'))

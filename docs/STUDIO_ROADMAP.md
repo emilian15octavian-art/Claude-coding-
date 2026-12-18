@@ -3,16 +3,16 @@
 An app designer's honest view of what a CapCut-class editor needs, and where BD316 Studio stands
 after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is the "1 to 100".
 
-## Where we are: 68 / 100 (v4.0.0, weighted sum of the table below; v3 summed to 63)
+## Where we are: 71 / 100 (v5.0.0, weighted sum of the table below; v4 summed to 68, v3 to 63)
 
 | Area | Weight | Now | What a 10 looks like | Gap |
 | :--- | ---: | ---: | :--- | :--- |
 | Core editing (timeline, trim, split, reorder, undo) | 15 | 8 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | v4: keyframes on text/stickers/logo. Next: keyframes on clips; PiP video track; ripple modes |
-| Auto-edit (Director, templates, beat sync, lip-sync) | 15 | 8 | One tap from gallery to a post-ready video that the band would post unchanged | Real-device tuning on Dip's footage; learn from which drafts get posted |
-| Text, lyrics, captions | 10 | 8 | Word-level karaoke from the song itself, 100+ styles, per-word animation | On-phone Whisper (today: PC only); more styles |
+| Auto-edit (Director, templates, beat sync, lip-sync) | 15 | 9 | One tap from gallery to a post-ready video that the band would post unchanged | v5: editing grammar (10 Director styles) + retention engine for shorts. Next: real-device tuning; learn from which drafts get posted |
+| Text, lyrics, captions | 10 | 9 | Word-level karaoke from the song itself, 100+ styles, per-word animation | v5: on-phone Whisper lyrics + sheet alignment + lyric editor. Next: confirm speed on the Fold 4; more styles |
 | Look (filters, LUTs, effects, transitions) | 10 | 8 | Drive LUT packs on the phone, 1000+ effects, masks | v4: Drive LUT packs on the phone + Look Arc. Next: masks and blend modes on clips |
 | Sound (music, SFX, stems, loudness) | 10 | 7 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | v4: SFX Director + export at -14.0 LUFS. Next: on-phone stems |
-| AI team + QA (bots, review panel, auto-fix) | 10 | 7 | Critics that learn from real post results; one-tap fixes for everything they flag | Results loop from Instagram/TikTok insights back into the critics |
+| AI team + QA (bots, review panel, auto-fix) | 10 | 8 | Critics that learn from real post results; one-tap fixes for everything they flag | Results loop from Instagram/TikTok insights back into the critics |
 | Speed and stability on phones | 15 | 4 | Cold start under 2 s, 1080p export in real time on a mid-range phone, zero crashes, crash reports | Never measured on a real phone yet; APK is about 29 MB; no crash reporting |
 | Publishing (sizes, captions, schedule) | 5 | 5 | Post to every account from the app with the hive's slots | Hand-off to the site hive from inside the app |
 | Onboarding and design polish | 5 | 4 | First video in 60 s without reading anything; accessible (screen readers, contrast) | Guided first run; accessibility review |
@@ -25,7 +25,7 @@ after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is
 2. **Learn from results (+8).** Pull the band's post metrics (through the site hive) and feed them to the Director
    and the review panel: which hooks, lengths and looks actually performed.
 3. **Keyframes + picture-in-picture (+7).** Keyframe position/scale/opacity on any item; a second video track.
-4. **On-phone lyrics and stems (+6).** Whisper-tiny and a small stem model on the phone (WebGPU), PC as the fast path.
+4. **On-phone stems (+4).** v5 shipped on-phone Whisper lyrics; a small stem model on the phone is next.
 5. **Exact loudness and auto-duck (+4).** Two-pass loudness on export; music ducks under speech automatically.
 6. **Masks, blend modes, text behind subject (+4).** Using the segmenter already shipped.
 7. **Hive hand-off button (+3).** "Send to the site studio" posts the export to the hive queue for Dip's approval.

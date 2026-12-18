@@ -1,5 +1,53 @@
 # Changelog
 
+## v5.0.0 (18 December 2026): Drive from the phone, lyrics detected on the phone, editing grammar, retention engine
+
+**Google Drive from the phone alone (no PC).** Home → ☁ Drive.
+- **Your own Drive:** "Browse Drive" opens Android's picker; tap ☰ → Drive and pick clips, songs, packs or lyric files.
+- **Paste links:** files or shared folders, one or many. Folders are listed with all their subfolders; you tick
+  what you want and it downloads straight to the phone (big videos never go through app memory).
+- **Shared folders** need a free Google API key (Settings → Google Drive). It stays on the phone.
+- **Files go to the right place:** clips, photos and songs → library; LUT/title/SFX packs → pack import;
+  `.txt`/`.lrc`/`.srt` → the lyric sheet.
+
+**Lyrics detected on the phone (Whisper), with an editor for mistakes.** Lyric Studio → 🎤 Detect lyrics.
+- **How it works:**
+  - Whisper (transformers.js + ONNX Runtime Web) listens to the song's vocals in 30-second windows and times every word.
+  - Choose English, Română or Auto, and the Tiny, Base or Small model.
+  - The model downloads once (about 40–250 MB), then works offline.
+- **Paste your lyrics first** (or bring them from Drive) and the app keeps *your* words. It only takes the timing
+  from the song. A misheard word is replaced, and an unsure match is flagged instead.
+- **✎ Edit lyrics:** each line has ▶ play, its text, start/end nudges (±0.1 s), "start here", ✂ split, ⊕ merge,
+  🗑 delete and ✓ checked. Lines marked red have words the AI was not sure about.
+- **Karaoke timing:** words light up at their real sung time.
+
+**Editing grammar for long form: 10 Director styles.** Templates → Director styles.
+- **The styles:** Performance Classic, Story Intercut, One-Take Feel, Rhythm Montage, Cinematic Slow Burn,
+  Live Concert Film, Lyric-Led, Metal Energy, Found Footage VHS and Epic Build.
+- **What the grammar does:**
+  - Mixes shot sizes (wide/medium/close, measured from faces).
+  - Cuts on action and avoids jump cuts.
+  - Opens each section wide, goes close on the vocal and B-roll in the instrumentals.
+  - Holds longer at section starts and speeds up the final chorus.
+- **What it is:** rules from editing craft (see `docs/STUDIO_EDITING_GRAMMAR.md`), not copies of any video.
+  In tests, same-size cuts dropped from 63 to 14.
+
+**Retention engine for shorts** (on by default; Settings → Brand defaults).
+- Hook on screen by 1 s.
+- Something changes at least every 3.2 s; dead stretches get a zoom punch or flash on the beat.
+- An open loop ("wait for it ↓") pays off on the drop.
+- Text stays up long enough to read.
+- **Loop seam:** the last shot ends on the frames just before the first, so replays look continuous.
+- **New templates:** Retention Loop 9 s, Curiosity Gap 20 s, Lyric Hook Short.
+- **New QA bots:** 🧲 Retention and 🎬 Editing grammar.
+
+**Fixes.** Closing the editor while a project was still loading caused an error; it no longer does.
+
+**Tests.** New: `test/v5.test.mjs` (Drive links and folders, lyric alignment, grammar, retention) and
+`test/v5ui.mjs` (Drive import through a mocked Drive API, lyric detection with a stand-in Whisper, the lyric
+editor, the offline model message, Director styles). Real Whisper could not run in the build sandbox (the model
+host is blocked there), so the Fold 4 is the first real test of detection speed.
+
 ## v4.0.0 (17 December 2026): your DaVinci packs used creatively, Template Lab, keyframes, long format, logo by choice
 
 **Your DaVinci plugin packs, used everywhere (phone and PC).**

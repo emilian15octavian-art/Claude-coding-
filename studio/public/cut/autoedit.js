@@ -7,6 +7,8 @@ import { applyLookArc } from './lookarc.js';
 import { placeSfxArc } from './sfxdirector.js';
 import { PRO_TITLES, proTitleItem } from './protitles.js';
 import { SFX_ROLES } from './sfxroles.js';
+import { grammarScore, pacedBeats, scaleOf, grammarOf } from './grammar.js';
+import { applyRetention } from './retention.js';
 
 const TR_MAP = {
   cut: null, zoom: 'CrossZoom', whip: 'WhipPan', glitch: 'GlitchDisplace', flash: 'FlashFade', dissolve: 'Fade',
@@ -48,6 +50,7 @@ function sectionAt(an, t) { return an?.sections?.find((s) => t >= s.start && t <
 
 /** Cut times (relative to window start) from the beat grid. */
 export function cutGrid(an, win, tpl) {
+  const lastChorus = [...(an?.sections || [])].reverse().find((x) => ['chorus', 'drop'].includes(x.label) && x.start < win.end);
   const len = win.end - win.start;
   let beats = an?.beats?.filter((b) => b >= win.start && b < win.end) || [];
   if (beats.length < 4) { const bpm = an?.bpm || 120, step = 60 / bpm; beats = []; for (let t = win.start; t < win.end; t += step) beats.push(t); }
@@ -57,6 +60,7 @@ export function cutGrid(an, win, tpl) {
     let n = tpl.beats || 2;
     if (tpl.phases) n = (tpl.phases[sec.label] || tpl.phases.verse).beats || n;
     else if (tpl.energyCuts !== false) { if (['chorus', 'drop', 'solo'].includes(sec.label)) n = Math.max(1, Math.round(n / 2)); else if (['intro', 'break', 'outro'].includes(sec.label)) n = n * 2; }
+    if (tpl.grammar) { const prevT = i ? beats[i - 1] : -1; n = pacedBeats(tpl.grammar, n, { label: sec.label, lastChorus: lastChorus && sec.start === lastChorus.start, sectionStart: sec.start !== undefined && prevT < sec.start + 0.01 && beats[i] - sec.start < 1.5 }); }
     if (cuts.length === 1 && tpl.firstBeats) n = Math.min(n, tpl.firstBeats);
     i += n; if (i < beats.length) { const t = beats[i] - win.start; if (t - cuts[cuts.length - 1] >= 0.28 && len - t >= 0.4) cuts.push(t); }
   }
@@ -107,7 +111,7 @@ export function autoEdit(opts) {
   const len = win.end - win.start; cuts.push(len);
 
   // ---- assign media to slots ----
-  const used = new Map(); const order = [...visuals]; let prevId = null; // the same file twice in a row = a jump cut
+  const used = new Map(); const order = [...visuals]; let prevId = null; let prevG = null; // the same file twice in a row = a jump cut
   if (tpl.beforeAfter) order.sort((a, b) => (a.added || 0) - (b.added || 0));
   let rr = 0;
   const roles = new Set(order.map(roleOf)); const useRoles = !!tpl.phases && roles.size > 1;
@@ -119,6 +123,8 @@ export function autoEdit(opts) {
     const want = ph ? (((s * 0.618034) % 1) < share ? 'broll' : 'perf') : null;
     // YAMNet singing map: performance (lip-sync) where there is a voice, B-roll in the instrumental parts
     const vAt = voiceAt(opts.song?.voice, tAbs); const vWant = vAt === null ? null : vAt > 0.35 ? 'perf' : vAt < 0.12 ? 'broll' : null;
+    const gctx = tpl.grammar ? { prev: prevG, sectionStart: !!(an?.sections?.length) && Math.abs(sec.start - tAbs) < 1.6, voice: vAt, pos: an ? tAbs / an.duration : s / cuts.length } : null;
+    const gram = (m, a, b) => (gctx ? grammarScore(tpl.grammar, m, a, b, { ...gctx, role: roleOf(m) }) : 0);
     const roleBonus = (m) => (useRoles && want ? (roleOf(m) === want ? 0.9 : -0.9) : 0) + (vWant && roles.size > 1 ? (roleOf(m) === vWant ? 0.5 : -0.5) : 0);
     const synced = (m) => m.sync && opts.song && m.sync.song === opts.song.id && roleOf(m) !== 'broll';
     // pick the media with the best unused window, rotating so every file appears
@@ -126,19 +132,21 @@ export function autoEdit(opts) {
     // while any file (of any role) has not been used yet, repeating one costs more than the role preference
     const anyUnused = order.some((o) => (o.duration || o.kind === 'image') && !(used.get(o.id)?.length));
     const reuse = (m) => (anyUnused && used.get(m.id)?.length ? 2 : 0);
+    // fair rotation (every file before any repeats); a progression grammar (wide -> close) may lean once all were used
+    const fair = !anyUnused && tpl.grammar && grammarOf(tpl.grammar)?.progression ? 0.35 : 8;
     let best = null;
     for (let k = 0; k < order.length; k++) {
       const m = order[(rr + k) % order.length];
       const speed = typeof tpl.speed === 'number' ? tpl.speed : 1;
-      if (m.kind === 'image') { const sc = 0.4 - (m.id === prevId ? 4 : 0) - ((used.get(m.id)?.length || 0) - minUses(m)) * 8 - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m) - reuse(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
+      if (m.kind === 'image') { const sc = 0.4 + gram(m, 0, slot) - (m.id === prevId ? 4 : 0) - ((used.get(m.id)?.length || 0) - minUses(m)) * fair - (used.get(m.id)?.length || 0) * 0.3 - k * 0.05 + roleBonus(m) - reuse(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: slot, speed: 1 }; continue; }
       const need = slot * speed; const ranges = used.get(m.id) || [];
       const dur = m.duration || 0; if (dur < 0.3) continue;
       // lip-synced take: only the in-point that matches the song is allowed, at normal speed
       if (synced(m)) {
-        const a = syncedIn(m.sync, tAbs, slot, dur); const pen = (ranges.length - minUses(m)) * 8 + (m.id === prevId ? 4 : 0) + k * 0.04;
+        const a = syncedIn(m.sync, tAbs, slot, dur); const pen = (ranges.length - minUses(m)) * fair + (m.id === prevId ? 4 : 0) + k * 0.04;
         if (a === null) { const sc = -3 - pen + roleBonus(m); if (!best || sc > best.sc) best = { m, sc, in: 0, out: Math.min(slot, dur), speed: Math.max(0.5, Math.min(1, dur / slot)) }; continue; }
         const overlap = ranges.reduce((o, r) => o + Math.max(0, Math.min(a + slot, r[1]) - Math.max(a, r[0])), 0);
-        const sc = interest(m, a, a + slot) + (tpl.lipsync ? 3 : 1.5) - overlap * 2 - pen + roleBonus(m);
+        const sc = interest(m, a, a + slot) + (tpl.lipsync ? 3 : 1.5) - overlap * 2 - pen + roleBonus(m) + gram(m, a, a + slot);
         if (!best || sc > best.sc) best = { m, sc, in: a, out: a + slot, speed: 1, lip: true };
         continue;
       }
@@ -149,13 +157,13 @@ export function autoEdit(opts) {
         const a = ((dur - span) * j) / steps, b = a + span;
         const overlap = ranges.reduce((o, r) => o + Math.max(0, Math.min(b, r[1]) - Math.max(a, r[0])), 0);
         // within its role (performance / B-roll), a file used fewer times always wins: all the footage appears before any clip repeats
-        const sc = interest(m, a, b) - overlap * 2 - (ranges.length - minUses(m)) * 8 - (m.id === prevId ? 4 : 0) - k * 0.04 + roleBonus(m) - reuse(m);
+        const sc = interest(m, a, b) + gram(m, a, b) - overlap * 2 - (ranges.length - minUses(m)) * fair - (m.id === prevId ? 4 : 0) - k * 0.04 + roleBonus(m) - reuse(m);
         if (sc > bestSc) { bestSc = sc; bestIn = a; }
       }
       if (!best || bestSc > best.sc) best = { m, sc: bestSc, in: bestIn, out: bestIn + span, speed: sp };
     }
     if (!best) break;
-    rr = (order.indexOf(best.m) + 1) % order.length; prevId = best.m.id;
+    rr = (order.indexOf(best.m) + 1) % order.length; prevId = best.m.id; if (tpl.grammar) prevG = { m: best.m, scale: scaleOf(best.m, best.in, best.out) };
     used.set(best.m.id, [...(used.get(best.m.id) || []), [best.in, best.out]]);
     const trPool = ph?.tr || trPoolAll; const trKey = trPool[s % trPool.length];
     const hi = ['chorus', 'drop', 'solo'].includes(sec.label);
@@ -261,6 +269,9 @@ export function autoEdit(opts) {
   else p.noLogo = true;
   // SFX Director (after text/logo so it sees the final cut): every sound has a job
   if (sfxArc) p.sfxSummary = placeSfxArc(p, { an, win, bank: opts.sfxBank || defaultBank(), level: typeof sfxArc === 'string' ? sfxArc : 'normal' });
+  // Retention engine on shorts: hook by 1 s, a change every ~3 s, open loop -> payoff on the drop, loop seam
+  const ret = opts.retention ?? tpl.retention ?? (p.aspect !== '16:9' && len <= 90);
+  if (ret) applyRetention(p, { hooks: opts.hook ? [opts.hook] : tpl.hooks, drop: drops[0], beats, openLoop: tpl.openLoop ?? (tpl.format || tpl.script ? false : undefined), loop: tpl.loop });
   p.caption = tpl.caption || ''; p.music = tpl.music || '';
   p.beats = { bpm: an?.bpm || 0, beats, downbeats: downs, cuts: cuts.slice(0, -1), window: win };
   return p;
