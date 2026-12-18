@@ -85,3 +85,12 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - A batch for 18 Dec, all red-room, face openings, gate 82/84/88: A1-silence (cornucopium 80.5s, real line "Escape the sound of the silence") 11:30Z drive 1hWeT0q1OHWZb6VQMxhpnq_8i6EcMsAID; A3-rest (insurrexion 241.5s, "My soul ain't gonna rest") 16:30Z 1ErSlBekuvddfTssjZBp-V4mC6WDK_0AO; A2-tired (gray-gatz-be 39.8s, "When you're too tired after work") 20:30Z 1QPM9B5_h7Joa-RjvEkP4iN8hyejEamoj. Payloads hive_items_a.json sent to the site session.
 - Lesson: the thumbnail grids' tile timestamps can be off; probe exact seconds before choosing a window.
 - 18 Dec queued (IG+FB): A1 mxrj7t7ql5p 11:30Z, A3 mxrj7tnzs5e 16:30Z, A2 mxrj7u2414c 20:30Z.
+
+## 18 Dec daily review (social session)
+- Z1 "You never needed a label to be loud." (identity, 17T11:38): 155 views / 133 reach / 3.6 s / 5 likes. Beat the baseline; best hive reel since 11 Dec.
+- Z2 "Matthew 6:12 is the hardest prayer" (scripture, 17T18:38): 126 / 115 / 3.2 s / 1 save. Above the baseline.
+- Z3 "Why keep the habit you pray against?" (why+loop, 17T20:38): 50 / 43 / 4.5 s / 1 save. Lost (late slot, loop theme repeated).
+- Off-hive on 17 Dec: 16:00 reel "You can question God..." 8 views; 21:51 repost of "No label. No budget" 12 views (10.2 s watch). Someone posts outside the hive (Metricool or Meta Suite). Same identity caption reposted gets little the second time.
+- A1 (18T11:38) had 12 views at 12:56Z.
+- Ranking holds: identity > scripture > why-question; best slot is 11:30Z, then 16:30Z; 20:30Z is weaker.
+- B batch for 19 Dec (red-room, face openings, gate 88/88/86): B1-unpaid identity (cornucopium 42.3s) 11:30Z drive 1gafa7KPVG0RMpONI7_tLktDHfWJq6R0z; B2-psalm34 scripture (killer-maze 99.6s) 16:30Z 1MSo2FtbDdpaNh_iB8aM3lQCijXyXMaGE; B3-past save-format (gray-gatz-be 60s) 20:30Z 1TroPTqYxmZ5YMs-j-QB43NeeAIKghJQa. Payloads hive_items_b.json sent to the site session.
