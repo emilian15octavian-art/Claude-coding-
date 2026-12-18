@@ -17,7 +17,7 @@ function projectRootFor(file) {
     for (const name of [".unslop-anything", ".unslopovich"]) {
       try {
         if (fs.statSync(path.join(dir, name)).isDirectory()) return dir;
-      } catch {}
+      } catch (err) { if (process.env.DEBUG) console.error(err); }
     }
     const up = path.dirname(dir);
     if (up === dir) return null;
@@ -57,7 +57,7 @@ function findingKeys(file, findings) {
   let lines = [];
   try {
     lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
-  } catch {}
+  } catch (err) { if (process.env.DEBUG) console.error(err); }
   const seen = new Map();
   return findings.map((f) => {
     const base = `${f.rule}\0${(lines[f.line - 1] || "").trim()}\0${f.message}`;
@@ -75,7 +75,7 @@ function sessionState(sessionId) {
   try {
     const parsed = JSON.parse(fs.readFileSync(statePath, "utf8"));
     if (parsed && typeof parsed.files === "object" && !Array.isArray(parsed.files)) files = parsed.files;
-  } catch {}
+  } catch (err) { if (process.env.DEBUG) console.error(err); }
   return {
     before: (file) => new Set(Array.isArray(files[file]) ? files[file] : []),
     save: (file, keys) => {
@@ -83,7 +83,7 @@ function sessionState(sessionId) {
       try {
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(statePath, JSON.stringify({ files }));
-      } catch {}
+      } catch (err) { if (process.env.DEBUG) console.error(err); }
     },
   };
 }

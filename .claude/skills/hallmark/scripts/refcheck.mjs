@@ -278,7 +278,7 @@ const clean = [...(existsSync(exemplarDir) ? readdirSync(exemplarDir).filter((n)
 for (const target of clean) {
   const run = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), target, '--json'], { encoding: 'utf8' });
   let s = null;
-  try { s = JSON.parse(run.stdout).summary; } catch {}
+  try { s = JSON.parse(run.stdout).summary; } catch (err) { if (process.env.DEBUG) console.error(err); }
   if (!s) add('error', target, 1, 'lint', 'sloplint did not run on this file');
   else if (s.fails || s.reflex || s.warns) add('error', target, 1, 'lint', `must lint clean, has ${s.fails} FAIL, ${s.reflex} REFLEX, ${s.warns} WARN`);
 }
@@ -297,7 +297,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
     symlinkSync(project, join(project, 'parent'), process.platform === 'win32' ? 'junction' : 'dir');
     const run = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), project, '--scope', 'component', '--json'], { encoding: 'utf8', timeout: 5000 });
     let report = null;
-    try { report = JSON.parse(run.stdout); } catch {}
+    try { report = JSON.parse(run.stdout); } catch (err) { if (process.env.DEBUG) console.error(err); }
     if (!report || report.summary.files !== 1) add('error', SKILL, 1, 'fixture', 'directory symlink cycles must terminate and each real file must be linted once');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
@@ -314,7 +314,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
     for (const paths of cases) {
       const run = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), ...paths, '--json'], { cwd: tmp, encoding: 'utf8', timeout: 5000 });
       let report = null;
-      try { report = JSON.parse(run.stdout); } catch {}
+      try { report = JSON.parse(run.stdout); } catch (err) { if (process.env.DEBUG) console.error(err); }
       const explicitBuild = paths.find((p) => p !== '.');
       const files = paths.length > 1 ? 2 : 1;
       if (!report || report.summary.files !== files || run.status !== (explicitBuild ? 1 : 0)
@@ -333,7 +333,7 @@ const FIX = join(ROOT, 'scripts', 'fixtures');
     writeFileSync(join(theme, '.cache', 'style.css'), 'p { color: var(--color-text); }');
     const run = spawnSync(process.execPath, [join(ROOT, 'scripts', 'sloplint.mjs'), theme, '--scope', 'component', '--json'], { encoding: 'utf8', timeout: 5000 });
     let report = null;
-    try { report = JSON.parse(run.stdout); } catch {}
+    try { report = JSON.parse(run.stdout); } catch (err) { if (process.env.DEBUG) console.error(err); }
     if (!report || report.summary.files !== 1) add('error', SKILL, 1, 'fixture', 'a dot folder named on the command line must be linted, while dot folders inside it stay skipped');
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
@@ -363,7 +363,7 @@ if (existsSync(keptDir)) {
     run('--before');
     copyFileSync(join(keptDir, 'after.html'), join(tmp, 'index.html'));
     let j = null;
-    try { j = JSON.parse(run('--kept').stdout); } catch {}
+    try { j = JSON.parse(run('--kept').stdout); } catch (err) { if (process.env.DEBUG) console.error(err); }
     const kept = j ? j.findings.filter((x) => x.gate === 'kept') : [];
     const fails = kept.filter((x) => x.grade === 'FAIL').map((x) => x.evidence).join(' | ');
     const warns = kept.filter((x) => x.grade === 'WARN').map((x) => x.evidence).join(' | ');
@@ -378,7 +378,7 @@ const REPO = resolve(ROOT, '..', '..');
 const pkgFile = join(REPO, 'package.json');
 if (existsSync(pkgFile)) {
   let pkg = null;
-  try { pkg = JSON.parse(read(pkgFile)); } catch {}
+  try { pkg = JSON.parse(read(pkgFile)); } catch (err) { if (process.env.DEBUG) console.error(err); }
   if (pkg && pkg.name === 'hallmark') {
     if (pkg.version !== VERSION) add('error', pkgFile, 1, 'version', `package.json says ${pkg.version} where SKILL.md says ${VERSION}`);
     const docs = ['README.md', 'ROADMAP.md', ...(existsSync(join(REPO, 'docs')) ? readdirSync(join(REPO, 'docs')).filter((n) => n.endsWith('.md')).map((n) => join('docs', n)) : [])].map((n) => join(REPO, n)).filter(existsSync);

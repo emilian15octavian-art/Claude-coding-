@@ -11055,7 +11055,7 @@ function main(argv) {
       } catch (err) {
         try {
           fs.rmSync(temp, { force: true });
-        } catch {}
+        } catch (err) { if (process.env.DEBUG) console.error(err); }
         console.error(`Could not write ${sarifFile}: ${err.message.split(temp).join(sarifFile)}`);
         return 1;
       }

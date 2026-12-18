@@ -26,3 +26,4 @@ Brand wins over both tools: heavy weights, caps labels and emoji buttons are par
 
 Not adopted: enescingoz/awesome-n8n-templates (a list of n8n workflows; reference only, we do not run n8n).
 The "50+ business books" post points to Wondel.ai skills, already in the hive.
+- 18 Dec: the 29 empty `catch {}` blocks in the hallmark and unslop-anything scripts now print the error when DEBUG is set (repo rule: no swallowed errors); behaviour is otherwise unchanged.

@@ -86,7 +86,7 @@ async function shoot(page, file, tag, fullPage) {
     const out = join(dir, `${slugOf(file)}-${tag}.png`);
     await page.screenshot({ path: out, fullPage });
     SHOTS.push(out);
-  } catch {}
+  } catch (err) { if (process.env.DEBUG) console.error(err); }
 }
 
 export async function renderCheck(htmlFiles, metaIn) {
@@ -105,7 +105,7 @@ export async function renderCheck(htmlFiles, metaIn) {
           const resolved = req.resolve(name);
           puppeteer = (await import(pathToFileURL(resolved).href)).default;
           if (puppeteer) return;
-        } catch {}
+        } catch (err) { if (process.env.DEBUG) console.error(err); }
       }
     }
   };
@@ -117,7 +117,7 @@ export async function renderCheck(htmlFiles, metaIn) {
       const { execSync } = await import('node:child_process');
       const g = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
       if (g) await tryRoots([dirname(g)]);
-    } catch {}
+    } catch (err) { if (process.env.DEBUG) console.error(err); }
   }
   if (!puppeteer) {
     const none = []; none.failed = failed; none.notRun = 'no puppeteer-core found locally, globally or via HALLMARK_PUPPETEER';
@@ -125,7 +125,7 @@ export async function renderCheck(htmlFiles, metaIn) {
   }
   let chrome = [process.env.CHROME_PATH, ...CHROMES].find((p) => p && existsSync(p)) || null;
   if (!chrome && typeof puppeteer.executablePath === 'function') {
-    try { const bundled = puppeteer.executablePath(); if (bundled && existsSync(bundled)) chrome = bundled; } catch {}
+    try { const bundled = puppeteer.executablePath(); if (bundled && existsSync(bundled)) chrome = bundled; } catch (err) { if (process.env.DEBUG) console.error(err); }
   }
   if (!chrome) {
     const none = []; none.failed = failed; none.notRun = 'no Chrome or Chromium found; set CHROME_PATH';
@@ -142,7 +142,7 @@ export async function renderCheck(htmlFiles, metaIn) {
         const lost = new Set();
         const lostName = (u) => { try { const x = new URL(u); return x.protocol === 'file:' ? x.pathname.split('/').pop() : x.host; } catch { return String(u).slice(0, 40); } };
         page.on('requestfailed', (r) => { if (['stylesheet', 'font'].includes(r.resourceType())) lost.add(lostName(r.url())); });
-        page.on('response', (r) => { try { if (r.status() >= 400 && ['stylesheet', 'font'].includes(r.request().resourceType())) lost.add(lostName(r.url())); } catch {} });
+        page.on('response', (r) => { try { if (r.status() >= 400 && ['stylesheet', 'font'].includes(r.request().resourceType())) lost.add(lostName(r.url())); } catch (err) { if (process.env.DEBUG) console.error(err); } });
         await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]).catch(() => {});
         const nav = await page.goto(isUrl(file) ? file : pathToFileURL(file).href, { waitUntil: isUrl(file) ? 'networkidle0' : 'load', timeout: 30000 }).then((r) => ({ r }), (e) => ({ e }));
         if (nav.e && !/timeout/i.test(nav.e.message)) throw nav.e;
@@ -156,10 +156,10 @@ export async function renderCheck(htmlFiles, metaIn) {
           if (document.fonts) await document.fonts.ready;
         }).catch(() => {});
         if (isUrl(file)) {
-          const stamp = await page.evaluate(async () => { let t = [...document.querySelectorAll('style')].map((x) => x.textContent.slice(0, 4000)).join('\n'); for (const l of document.querySelectorAll('link[rel~="stylesheet"]')) { try { t += '\n' + (await (await fetch(l.href)).text()).slice(0, 4000); } catch {} } return t; }).catch(() => '');
+          const stamp = await page.evaluate(async () => { let t = [...document.querySelectorAll('style')].map((x) => x.textContent.slice(0, 4000)).join('\n'); for (const l of document.querySelectorAll('link[rel~="stylesheet"]')) { try { t += '\n' + (await (await fetch(l.href)).text()).slice(0, 4000); } catch (err) { if (process.env.DEBUG) console.error(err); } } return t; }).catch(() => '');
           meta.postureByFile[file] = (/posture:\s*(restrained|committed|full-palette|drenched)/i.exec(stamp)?.[1] || 'restrained').toLowerCase();
           const field = (/hero:\s*([^·*\n]+)/i.exec(stamp) || [])[1] || '';
-          let route = ''; try { route = new URL(file).pathname.replace(/\/$/, '') || '/'; } catch {}
+          let route = ''; try { route = new URL(file).pathname.replace(/\/$/, '') || '/'; } catch (err) { if (process.env.DEBUG) console.error(err); }
           const own = new RegExp(`(settled|banner|poster|ledge|corridor|stage|counter|index)\\s*\\(${route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)`, 'i').exec(field);
           meta.photoShapeByFile[file] = /shape:\s*(photographic|portfolio)/i.test(stamp);
           meta.jobByFile[file] = ((/\bjob:\s*([a-z][a-z /-]*)/i.exec(stamp) || [])[1] || '').trim().toLowerCase();

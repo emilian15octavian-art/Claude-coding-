@@ -4121,7 +4121,7 @@ for (const [dir, g] of groups) {
       const q = queue.shift();
       if (linked.has(q) || !existsSync(q) || extname(q).toLowerCase() !== '.css') continue;
       linked.add(q);
-      try { queue.push(...importsOf(readFileSync(q, 'utf8'), dirname(q))); } catch {}
+      try { queue.push(...importsOf(readFileSync(q, 'utf8'), dirname(q))); } catch (err) { if (process.env.DEBUG) console.error(err); }
     }
     const own = pages.length === 1 ? g.css : g.css.filter((c) => linked.has(c));
     own.forEach((c) => used.add(c));
@@ -4199,7 +4199,7 @@ function scriptText(doc) {
   let js = [...raw.matchAll(/<script\b(?![^>]*\bsrc\s*=)(?![^>]*application\/(?:ld\+)?json)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
   for (const m of raw.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) {
     if (/^(?:https?:)?\/\//.test(m[1])) continue;
-    try { js += '\n' + readFileSync(resolve(dirname(doc.file), m[1].split('?')[0]), 'utf8'); } catch {}
+    try { js += '\n' + readFileSync(resolve(dirname(doc.file), m[1].split('?')[0]), 'utf8'); } catch (err) { if (process.env.DEBUG) console.error(err); }
   }
   return js;
 }
@@ -4243,7 +4243,7 @@ function unionWiring(list) {
 let keptLine = null;
 if (opts.kept) {
   let was = null;
-  try { was = JSON.parse(readFileSync(SNAP, 'utf8')); } catch {}
+  try { was = JSON.parse(readFileSync(SNAP, 'utf8')); } catch (err) { if (process.env.DEBUG) console.error(err); }
   WAIVED = new Set(); ANSWERED = new Set(); DISMISSED = new Set(); VERBATIM = false; APPSCREEN = false; LAYOUT_KEPT = false;
   if (!was) report('kept', 'FAIL', SNAP, 1, 'no before record here; --kept has nothing to compare against', 'Run sloplint with --before from this folder before the redesign starts');
   else {
@@ -4381,7 +4381,7 @@ if (opts.kept && opts.render && !renderNotRun) {
     const mod = await import(new URL('./sloplint-render.mjs', import.meta.url).href);
     const made = mod.writeCompare([...files.filter((f) => extname(f).toLowerCase() === '.html'), ...opts.urls], keptNote ? keptNote.replace(/^kept: /, 'Kept: ').replace(/; before (\d+) FAIL, (\d+) REFLEX, now (\d+) FAIL, (\d+) REFLEX/, '. Floor findings: $1 before, $3 now. Reflex findings: $2 before, $4 now') + '.' : null);
     if (made.length) compareNote = `compare: ${made.map(rel).join(', ')} shows before and after side by side`;
-  } catch {}
+  } catch (err) { if (process.env.DEBUG) console.error(err); }
 }
 const scopeNote = `${files.length} file(s)${opts.urls.length ? ` and ${opts.urls.length} URL(s)` : ''}${opts.stage === 'hero' ? ' (hero stage)' : ''}`;
 const renderNote = opts.render ? (renderNotRun ? `render tier not run: ${renderNotRun}` : null) : null;
