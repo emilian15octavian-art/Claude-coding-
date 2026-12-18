@@ -65,7 +65,11 @@
   "indexOnly": [
     "ComposioHQ/awesome-claude-skills",
     "seranking/seo-skills",
-    "every-app/open-seo"
+    "every-app/open-seo",
+    "Nutlope/hallmark",
+    "erkamyaman/unslop-anything",
+    "AThevon/genjutsu",
+    "enescingoz/awesome-n8n-templates"
   ],
   "pillars": {
     "Viral Hooks": [
@@ -195,6 +199,13 @@
       "repo": "storytold/craft-anything",
       "why": "AI studies software and rebuilds it (desktop/CLI/MCP, Rust, early alpha, MIT/Apache per third parties). Watch only: not installed; never used to recreate other people's sites or games.",
       "added": "2026-12-10"
+    }
+  ],
+  "feeds": [
+    {
+      "url": "https://aibuilderspace.substack.com/feed",
+      "added": "2026-12-18",
+      "why": "DIP: newsletter posts list new Claude skills/repos; read by hand or a future feed step, vet every repo first"
     }
   ]
 }
