@@ -1395,6 +1395,17 @@ await t('composio autopilot', async () => {
     ok(seen2.includes('METHOD UNDER TEST'), 'The Promoter does not tell the writer which content method is being tested');
     ok(learned.methods && Object.keys(learned.methods).length >= 1, 'The Learner does not score content methods');
     e.AI = realAI3;
+    // a day already covered by others (reels queued from another session) is not a Promoter failure when its own slots stay empty
+    const tmr = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    const prev = (await e.WALL.get('studio', 'json')) ?? [];
+    const dup = prev.filter((x) => x.by === 'promoter').map((x) => ({ ...x, id: 'old-' + x.id, when: new Date(Date.now() - 3 * 864e5).toISOString(), status: 'done' }));
+    await e.WALL.put('studio', JSON.stringify([...prev.filter((x) => x.by !== 'promoter'), ...dup, { id: 'reel-x', by: 'admin', text: 'a reel', platforms: ['instagram'], when: `${tmr}T11:30:00Z`, status: 'queued', results: {} }]));
+    e.AI = { run: async () => ({ response: dup[0]?.text || 'x' }) };
+    await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
+    const pc = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+    ok(/^0 post/.test(pc.results.promoter?.summary || '') && pc.results.promoter.ok === true && /\+1 already queued by others/.test(pc.results.promoter.summary), `The Promoter reports a failure on a day other posts already cover (${pc.results.promoter?.summary})`);
+    await e.WALL.put('studio', JSON.stringify(prev)); // later tests use the Promoter's queued posts
+    e.AI = realAI3;
     // the Connection doctor checks Composio and does not raise false alarms from the old Meta key
     e.META_PAGE_TOKEN = 'expired-old-key';
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, connector: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
