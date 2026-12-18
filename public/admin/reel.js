@@ -15,6 +15,7 @@
   const even = (n) => Math.max(2, Math.round(n / 2) * 2);
   const sec = (n) => `${(+n).toFixed(1)} s`;
   const FORMATS = { '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080] };
+  const MOTIONS = ['fade', 'karaoke', 'pop', 'typewriter', 'bounce'];
   const IMG_SECS = 2.5, HOOK_SECS = 1.6, MAX_HOOK_WORDS = 14, GOLD = '#ffd166';
   const isAudio = (f) => /^audio\//.test(f.type) || /\.(flac|mp3|wav|m4a|aac|ogg|opus)$/i.test(f.name);
   const isVideo = (f) => /^video\//.test(f.type) || /\.(mp4|mov|webm|mkv|m4v|3gp|avi)$/i.test(f.name);
@@ -156,7 +157,8 @@
     return { lines, sp };
   }
   // words: strings; lit: how many words are already sung (karaoke), -1 = whole line in the lyric colour
-  function textCanvas(words, { W, size, color, outline, shadow, lit = -1, margin }) {
+  // shown: how many words are drawn (typewriter; the layout stays fixed), up: index of the word lifted (bounce)
+  function textCanvas(words, { W, size, color, outline, shadow, lit = -1, margin, shown = Infinity, up = -1 }) {
     const pad = Math.ceil(size * 0.35 + outline + shadow), lineH = Math.round(size * 1.22);
     const c = document.createElement('canvas'); let g = c.getContext('2d'); g.font = FONT(size);
     const { lines, sp } = wrap(g, words, W - margin * 2);
@@ -165,10 +167,12 @@
     lines.forEach((ln, li) => {
       let x = (W - ln.w) / 2; const y = pad + li * lineH + lineH / 2;
       for (const it of ln.items) {
+        if (it.i >= shown) break;
+        const yy = it.i === up ? y - Math.round(size * 0.14) : y;
         g.save();
         g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowOffsetX = shadow; g.shadowOffsetY = shadow; g.shadowBlur = shadow;
-        if (outline) { g.lineWidth = outline * 2; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(it.t, x, y); g.shadowColor = 'transparent'; }
-        g.fillStyle = lit < 0 || it.i < lit ? color : '#ffffff'; g.fillText(it.t, x, y);
+        if (outline) { g.lineWidth = outline * 2; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(it.t, x, yy); g.shadowColor = 'transparent'; }
+        g.fillStyle = lit < 0 || it.i < lit ? color : '#ffffff'; g.fillText(it.t, x, yy);
         g.restore();
         x += it.w + sp;
       }
@@ -287,7 +291,7 @@
       const ov = [];
       const addOv = async (canvas, x, y, from, to) => { const nm = `o${ov.length}.png`; await f.writeFile(nm, await png(canvas)); written.push(nm); ov.push({ nm, x: Math.max(0, Math.round(x)), y: Math.max(0, Math.round(y)), from, to }); };
       const size = Math.round(LS.size * s), outline = Math.max(1, Math.round(1.5 * s)), shadow = Math.max(1, Math.round(2 * s)), margin = Math.round(90 * s);
-      const upper = $('rl-case').value === 'upper', karaoke = $('rl-karaoke').checked, low = $('rl-pos').value === 'low';
+      const upper = $('rl-case').value === 'upper', motion = $('rl-motion').value, low = $('rl-pos').value === 'low';
       const lowM = tall ? Math.round((LS.lowMargin / 1920) * P.h) : Math.round(P.h * 0.11);
       const song = hooks[$('rl-song').value];
       const sungWords = song?.words?.map((w) => ({ start: w.start - start, end: w.end - start })) || null;
@@ -298,7 +302,39 @@
         const style = { W: P.w, size, color: LS.color, outline, shadow, margin };
         const base = textCanvas(words, style);
         const y = low ? P.h - lowM - (base.canvas.height - base.pad) : (P.h - base.canvas.height) / 2;
-        if (karaoke) {
+        // word start times for this line: the sheet's sung times when they match, else evenly spread
+        const wordTimes = (spanEnd) => {
+          let ws = sungWords ? sungWords.filter((w) => w.start >= l.t - 0.15 && w.start < end) : [];
+          if (ws.length !== words.length) { const st = (spanEnd - l.t) / words.length; ws = words.map((_, j) => ({ start: l.t + j * st })); }
+          return ws.map((w, j) => (j ? Math.max(l.t, w.start) : l.t));
+        };
+        const fadeOut = async (canvas, from) => {
+          if (end - from > 0.3) {
+            await addOv(canvas, 0, y, from, end - 0.14 - 0.001);
+            await addOv(faded(canvas, 0.66), 0, y, end - 0.14, end - 0.07 - 0.001);
+            await addOv(faded(canvas, 0.33), 0, y, end - 0.07, end - 0.001);
+          } else await addOv(canvas, 0, y, from, end - 0.001);
+        };
+        if (motion === 'pop' && end - l.t > 0.5) {
+          // scale 0.86 → 1.08 → 1: the line lands on the beat
+          for (const [k, a, b] of [[0.86, l.t, l.t + F], [1.08, l.t + F, l.t + 3 * F]]) {
+            const c = textCanvas(words, { ...style, size: Math.round(size * k) });
+            await addOv(c.canvas, 0, y + (base.canvas.height - c.canvas.height) / 2, a, b - 0.001);
+          }
+          await fadeOut(base.canvas, l.t + 3 * F);
+        } else if (motion === 'typewriter' && end - l.t > 0.5) {
+          const ts = wordTimes(l.t + Math.min(0.9, (end - l.t) * 0.6));
+          for (let j = 0; j < words.length - 1; j++) await addOv(textCanvas(words, { ...style, shown: j + 1 }).canvas, 0, y, ts[j], Math.max(ts[j] + F, ts[j + 1]) - 0.001);
+          await fadeOut(base.canvas, Math.max(l.t, ts[words.length - 1]));
+        } else if (motion === 'bounce' && end - l.t > 0.5) {
+          const ts = wordTimes(end);
+          for (let j = 0; j < words.length; j++) {
+            const a = ts[j], b = Math.min(end, Math.max(a + F, a + 0.16, ts[j + 1] ?? 0));
+            await addOv(textCanvas(words, { ...style, up: j }).canvas, 0, y, a, b - 0.001);
+            const next = ts[j + 1] ?? end;
+            if (next - b > F) await addOv(base.canvas, 0, y, b, next - 0.001);
+          }
+        } else if (motion === 'karaoke') {
           let ws = sungWords ? sungWords.filter((w) => w.start >= l.t - 0.15 && w.start < end) : [];
           if (ws.length !== words.length) { const st = (end - l.t) / words.length; ws = words.map((_, j) => ({ start: l.t + j * st })); }
           for (let j = 0; j < words.length; j++) {
@@ -387,7 +423,7 @@
   // 🧩 Music templates → Hook Reel studio: the template's shots (file, start in the file, exact length), the song window,
   // the official lyric lines and the format arrive here; the band checks them and presses 🎬 Make the reel.
   window.HookReel = {
-    load({ shots, song, start, len, lyrics, format, karaoke }) {
+    load({ shots, song, start, len, lyrics, format, karaoke, motion }) {
       if (busy) throw new Error('The Hook Reel studio is busy rendering; wait for it to finish.');
       if (!FORMATS[format]) throw new Error(`The Hook Reel studio renders 9:16, 4:5 and 1:1 (not ${format}) for now.`);
       clips = shots.map((x) => ({ id: ++seq, file: x.file, kind: x.kind, url: URL.createObjectURL(x.file), from: +x.from || 0, dur: +x.dur }));
@@ -397,7 +433,7 @@
       setRange(start, len);
       $('rl-lyr-on').checked = lyrics.length > 0;
       $('rl-lyrics').value = lyrics.map((l) => `${l.t.toFixed(2)} | ${l.text}`).join('\n');
-      $('rl-karaoke').checked = !!karaoke;
+      $('rl-motion').value = MOTIONS.includes(motion) ? motion : karaoke ? 'karaoke' : 'fade';
       msg(audioFile ? `Template loaded: ${clips.length} shots, ${sec(len)}. Press 🎬 Make the reel.` : `Template loaded: ${clips.length} shots, ${sec(len)}. Add the song master (sound file), then press 🎬 Make the reel.`);
     },
   };

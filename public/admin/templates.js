@@ -114,7 +114,7 @@ if ($('tp-box')) {
     }
     const a1 = tr('A1').children[0].source_range;
     const fmt = Object.entries(ASPECTS).find(([, [w, h]]) => w === m.canvas.w && h === m.canvas.h)?.[0];
-    return { shots, song: m.song, start: a1.start_time.value / fps, len: a1.duration.value / fps, lyrics, format: fmt, karaoke: (tr('T1')?.children || []).some((c) => (c.metadata?.bd316?.fx || []).includes('karaoke')), split: !!tr('V2') };
+    return { shots, song: m.song, start: a1.start_time.value / fps, len: a1.duration.value / fps, lyrics, format: fmt, motion: ['karaoke', 'pop', 'typewriter', 'bounce'].find((m) => (tr('T1')?.children || []).some((c) => (c.metadata?.bd316?.fx || []).includes(m))) || 'fade', split: !!tr('V2') };
   };
   $('tp-reel').addEventListener('click', () => {
     try {

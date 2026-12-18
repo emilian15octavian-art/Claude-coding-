@@ -149,7 +149,13 @@
         <div class="field"><label for="rl-pos">Position</label><select id="rl-pos"><option value="low">Low and centred (like the official videos)</option><option value="center">Centre of the screen</option></select></div>
         <div class="field"><label for="rl-case">Text case</label><select id="rl-case"><option value="sentence">Sentence case</option><option value="upper">UPPER CASE</option></select></div>
       </div>
-      <label class="row"><input id="rl-karaoke" type="checkbox"> <span>Karaoke: fill each word as it is sung (off = plain lines, the band's choice)</span></label>
+      <label>Lyric motion <select id="rl-motion">
+        <option value="fade" selected>Fade (the band's choice)</option>
+        <option value="karaoke">Karaoke: words fill as sung</option>
+        <option value="pop">Pop: each line punches in</option>
+        <option value="typewriter">Typewriter: word by word</option>
+        <option value="bounce">Bounce: the sung word lifts</option>
+      </select></label>
 
       <h3>4. Look and text</h3>
       <div class="grid2">

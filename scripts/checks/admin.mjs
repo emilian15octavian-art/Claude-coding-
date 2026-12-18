@@ -271,6 +271,10 @@ async function hookReel(browser, problems) {
     const lyr = await page.inputValue('#rl-lyrics'), look = await page.inputValue('#rl-look'), len = +(await page.inputValue('#rl-len')), start = +(await page.inputValue('#rl-start'));
     if (!/Cutting winds approaching/.test(lyr) || look !== 'killer-maze' || Math.abs(len - 9.2) > 0.01 || Math.abs(start - 55.9) > 0.01) r.error(`Hook Reel studio: picking Killer Maze (short loop) gave start ${start}, length ${len}, look ${look}, lyrics "${lyr.slice(0, 40)}"`, 'applySong in reel.js must use loopAt/loopDur, the lines and the song look.');
     await page.fill('#rl-hook', 'Wait for the chorus');
+    // AS-4: the lyric motion picker offers 5 styles; this render uses the motion named in BD316_RL_MOTION (default typewriter)
+    const motions = await page.$$eval('#rl-motion option', (o) => o.map((x) => x.value));
+    if (motions.join() !== 'fade,karaoke,pop,typewriter,bounce') r.error(`Hook Reel studio: lyric motion options are [${motions}]`, 'Check #rl-motion in public/admin/index.html.');
+    await page.selectOption('#rl-motion', process.env.BD316_RL_MOTION || 'typewriter');
     const t0 = Date.now();
     await page.click('#rl-render');
     await page.waitForFunction(() => /^Done/.test(document.getElementById('rl-phase').textContent) || document.getElementById('rl-msg').textContent, null, { timeout: 360000 }).catch(() => {});
@@ -287,7 +291,7 @@ async function hookReel(browser, problems) {
       for (let i = 0; i < d.length; i += 4) if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] < 120) yellow++;
       res.yellow = yellow; return res;
     });
-    r.note(`Hook Reel studio: rendered ${out.dur?.toFixed(2)} s at ${out.w}x${out.h} in ${Math.round((Date.now() - t0) / 1000)} s, ${out.yellow} lyric-yellow pixels at 2 s.`);
+    r.note(`Hook Reel studio (${process.env.BD316_RL_MOTION || 'typewriter'} lyrics): rendered ${out.dur?.toFixed(2)} s at ${out.w}x${out.h} in ${Math.round((Date.now() - t0) / 1000)} s, ${out.yellow} lyric-yellow pixels at 2 s.`);
     if (!(out.dur > 0)) r.error('Hook Reel studio: the finished reel has no duration', 'Check the ffmpeg arguments in reel.js.');
     else if (Math.abs(out.dur - 9.2) > 0.3) r.error(`Hook Reel studio: the reel is ${out.dur.toFixed(2)} s long, not the 9.2 s short loop`, 'Check -t and the clip timing in reel.js.');
     if (out.w !== 720 || out.h !== 1280) r.error(`Hook Reel studio: the reel is ${out.w}x${out.h}, not 720x1280 (9:16, fast)`, 'Check FORMATS in reel.js.');
