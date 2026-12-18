@@ -143,6 +143,9 @@ a:hover { text-decoration-color: var(--accent); }
 .btn-primary { background: var(--primary); color: var(--on-primary); &:hover { background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 3px var(--accent); } }
 .btn-small { min-block-size: 44px; padding: 0.45em 0.95em; font-size: var(--step--1); }
 .btn[aria-disabled='true'], .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+/* Pressed state: a tap gives instant feedback on phones (hallmark gate 26b). Reduced motion keeps the colour change only. */
+.btn:active:not(:disabled):not([aria-disabled='true']) { translate: 0 1px; filter: brightness(0.92); }
+@media (prefers-reduced-motion: reduce) { .btn:active { translate: none; } }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-s); }
 
 .badge { display: inline-block; padding: 0.15em 0.6em; border-radius: 999px; font-size: var(--step--1); font-weight: 800; background: var(--accent); color: var(--on-accent); }
@@ -208,7 +211,9 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 
 /* Reading-progress bar: a thin band at the very top that fills as you scroll. */
 .scroll-progress { position: fixed; inset-block-start: 0; inset-inline: 0; block-size: 3px; z-index: 1000; pointer-events: none; }
-.scroll-progress > span { display: block; block-size: 100%; inline-size: 0; background: var(--accent, #e5383b); transition: width 0.1s linear; }
+/* transform, not width: scaleX runs on the compositor, so scrolling never re-lays out the page (unslop-anything animate-layout). */
+.scroll-progress > span { display: block; block-size: 100%; inline-size: 100%; transform: scaleX(0); transform-origin: 0 50%; background: var(--accent, #e5383b); transition: transform 0.1s linear; }
+:dir(rtl) .scroll-progress > span { transform-origin: 100% 50%; }
 
 /* Reveal-on-scroll: only active when JS added .motion-ok (so reduced-motion and no-JS keep everything visible). */
 .motion-ok .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
