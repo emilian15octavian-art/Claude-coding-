@@ -94,3 +94,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - A1 (18T11:38) had 12 views at 12:56Z.
 - Ranking holds: identity > scripture > why-question; best slot is 11:30Z, then 16:30Z; 20:30Z is weaker.
 - B batch for 19 Dec (red-room, face openings, gate 88/88/86): B1-unpaid identity (cornucopium 42.3s) 11:30Z drive 1gafa7KPVG0RMpONI7_tLktDHfWJq6R0z; B2-psalm34 scripture (killer-maze 99.6s) 16:30Z 1MSo2FtbDdpaNh_iB8aM3lQCijXyXMaGE; B3-past save-format (gray-gatz-be 60s) 20:30Z 1TroPTqYxmZ5YMs-j-QB43NeeAIKghJQa. Payloads hive_items_b.json sent to the site session.
+- 19 Dec queued (IG+FB): B1 mxt0770ng5a 11:30Z, B2 mxt077kaog4 16:30Z, B3 mxt078aorhe 20:30Z. Site session confirms the 17 Dec 16:00Z and 21:51Z reels were NOT from the hive (Metricool planner, Meta Business Suite or the IG app). Asked Dip.
