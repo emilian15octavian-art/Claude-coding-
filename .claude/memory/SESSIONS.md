@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 19 Dec 06:41 sync: canary OK; site session added a growth log (fdd0dec). Holding new code: two gated slices (673040c, aa16910) wait for DIP's release OK, so I'm not stacking more on top.
 - 19 Dec 00:41 sync: canary OK, no peer changes. AS-2 aspect check (tray tiles show 9:16 fit or % cropped) gated 24/24, work branch aa16910 (on top of 673040c). Main still 5455728; DIP's OK pending for release.
 - 18 Dec 18:41 sync: canary OK. AS-4 part 2 (lyric motion picker: fade/karaoke/pop/typewriter/bounce, all three new styles rendered 9.20 s in e2e) gated 24/24, on work branch 673040c. Not on main.
 - 18 Dec: DIP said Yes, so I released 5455728 (adopted skills + progress bar/button fixes + the site session's empty-catch fix) to main. Gate 24/24, live after 440 s, CSS verified.
