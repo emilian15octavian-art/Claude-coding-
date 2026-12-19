@@ -28,6 +28,16 @@ export function fmtDur(sec) {
 }
 
 // accept: 'media' (photos + videos), 'audio', 'image', 'video'
+// Aspect check against a target frame (default 9:16 reel): how much of the picture a centred cover-crop cuts away.
+// Returns { fit: 'fits' | 'crop', cut: 0..99 (percent of the picture lost), side: 'sides' | 'top-bottom' | '' }.
+export function aspectFit(w, h, target = '9:16') {
+  const [tw, th] = String(target).split(':').map(Number);
+  if (!(w > 0 && h > 0 && tw > 0 && th > 0)) return null;
+  const r = w / h, tr = tw / th, keep = Math.min(r, tr) / Math.max(r, tr);
+  const cut = Math.round((1 - keep) * 100);
+  return cut <= 5 ? { fit: 'fits', cut, side: '' } : { fit: 'crop', cut, side: r > tr ? 'sides' : 'top-bottom' };
+}
+
 export function filterItems(items, pill, accept = 'media') {
   const ok = (it) => (accept === 'media' ? it.kind === 'image' || it.kind === 'video' : it.kind === accept);
   const byNew = (a, b) => b.added - a.added || b.id - a.id;

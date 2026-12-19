@@ -100,11 +100,13 @@ function render() {
     const n = state.order.indexOf(it.id) + 1;
     const tile = el('button', `tray-tile k-${it.kind}${n ? ' on' : ''}`); tile.type = 'button'; tile.dataset.id = it.id;
     tile.setAttribute('aria-pressed', String(!!n));
-    tile.setAttribute('aria-label', `${it.name}${it.dur ? `, ${M.fmtDur(it.dur)}` : ''}${it.saved ? ', saved' : ''}${n ? `, picked ${n}` : ''}`);
+    tile.setAttribute('aria-label', `${it.name}${it.dur ? `, ${M.fmtDur(it.dur)}` : ''}${(() => { const f = it.kind !== 'audio' && M.aspectFit(it.w, it.h); return f ? (f.fit === 'fits' ? ', fits 9:16' : `, 9:16 crops ${f.cut}%`) : ''; })()}${it.saved ? ', saved' : ''}${n ? `, picked ${n}` : ''}`);
     if (it.thumb) { const img = el('img'); const u = URL.createObjectURL(it.thumb); state.urls.push(u); img.src = u; img.alt = ''; img.decoding = 'async'; img.loading = 'lazy'; tile.append(img); }
     else tile.append(el('span', 'tray-wave', it.kind === 'audio' ? '▂▅▇▅▃▆▂' : it.kind === 'video' ? '🎬' : '🖼'));
     if (it.kind === 'audio') tile.append(el('span', 'tray-name', it.name));
     if (it.dur) tile.append(el('span', 'tray-dur', `${it.kind === 'audio' ? '♪ ' : ''}${M.fmtDur(it.dur)}`));
+    const fit = it.kind !== 'audio' ? M.aspectFit(it.w, it.h) : null;
+    if (fit) { const b = el('span', `tray-fit ${fit.fit}`, fit.fit === 'fits' ? '9:16 ✓' : `✂ ${fit.cut}%`); b.title = fit.fit === 'fits' ? 'Fills a 9:16 reel' : `A 9:16 reel crops ${fit.cut}% from the ${fit.side}`; tile.append(b); }
     if (it.saved) tile.append(el('span', 'tray-star', '★'));
     tile.append(el('span', 'tray-num', n ? String(n) : ''));
     tile.addEventListener('click', () => { state.order = M.nextPick(state.order, it.id, t.max); render(); grid.querySelector(`[data-id="${it.id}"]`)?.focus(); });

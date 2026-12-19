@@ -166,6 +166,8 @@ html.tray-open, html.tray-open body { overflow: hidden; }
 .tray-tile.on { outline: 3px solid #f2f2f2; outline-offset: -3px; }
 .tray-wave { display: grid; place-items: center; block-size: 100%; font-size: 1.6rem; letter-spacing: 1px; color: #ffd166; }
 .tray-name { position: absolute; inset-inline: 4px; inset-block-start: 4px; font-size: 0.7rem; text-align: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tray-fit { position: absolute; inset-inline-start: 4px; inset-block-end: 4px; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.7); font-size: 0.72rem; font-weight: 700; }
+.tray-fit.fits { color: #7ee2a8; } .tray-fit.crop { color: #ffd166; }
 .tray-dur { position: absolute; inset-inline-end: 4px; inset-block-end: 4px; padding: 1px 5px; border-radius: 4px; background: rgb(0 0 0 / 0.7); font-size: 0.72rem; font-weight: 700; }
 .tray-star { position: absolute; inset-inline-start: 5px; inset-block-end: 3px; color: #ffd166; }
 .tray-num { position: absolute; inset-inline-end: 5px; inset-block-start: 5px; inline-size: 24px; block-size: 24px; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / 0.35); font-size: 0.8rem; font-weight: 800; line-height: 20px; text-align: center; }

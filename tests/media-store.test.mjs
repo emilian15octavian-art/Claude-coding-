@@ -2,7 +2,7 @@
 // numbered tap-order selection and the cache size limit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kindOf, fmtDur, filterItems, nextPick, evictList, PILLS, MAX_ITEMS } from '../public/admin/media-store.mjs';
+import { kindOf, fmtDur, aspectFit, filterItems, nextPick, evictList, PILLS, MAX_ITEMS } from '../public/admin/media-store.mjs';
 
 test('kindOf: MIME first, extension as fallback (shared files often have no type)', () => {
   assert.equal(kindOf('video/quicktime', 'a.mov'), 'video');
@@ -58,4 +58,14 @@ test('evictList: oldest unsaved go first, saved never', () => {
   assert.deepEqual(evictList(many), [2, 3, 4]);
   assert.deepEqual(evictList(many.slice(0, 10)), []);
   assert.deepEqual(evictList([{ id: 1, added: 1, saved: true }, { id: 2, added: 2, saved: true }], 1), []);
+});
+
+test('aspectFit: how much a 9:16 reel crops (phone video fits, landscape loses the sides)', () => {
+  assert.deepEqual(aspectFit(1080, 1920), { fit: 'fits', cut: 0, side: '' });
+  assert.deepEqual(aspectFit(1920, 1080), { fit: 'crop', cut: 68, side: 'sides' });
+  assert.deepEqual(aspectFit(1080, 1080), { fit: 'crop', cut: 44, side: 'sides' });
+  assert.deepEqual(aspectFit(1080, 2400), { fit: 'crop', cut: 20, side: 'top-bottom' });
+  assert.equal(aspectFit(1080, 1350, '4:5').fit, 'fits');
+  assert.equal(aspectFit(0, 100), null);
+  assert.equal(aspectFit(undefined, undefined), null);
 });

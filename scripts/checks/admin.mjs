@@ -648,12 +648,15 @@ async function gallery(page, base) {
   await page.setInputFiles('#tray-picker', files);
   await page.waitForFunction((n) => document.querySelectorAll('#tray-grid .tray-tile.on').length === n, files.length, { timeout: 20000 })
     .catch(async () => fail(`picked items did not appear numbered (${await page.textContent('#tray-msg')})`));
-  const tiles = await page.evaluate(() => [...document.querySelectorAll('#tray-grid .tray-tile')].map((t) => ({ n: t.querySelector('.tray-num').textContent, dur: t.querySelector('.tray-dur')?.textContent || '', img: !!t.querySelector('img'), w: t.getBoundingClientRect().width })));
+  const tiles = await page.evaluate(() => [...document.querySelectorAll('#tray-grid .tray-tile')].map((t) => ({ n: t.querySelector('.tray-num').textContent, dur: t.querySelector('.tray-dur')?.textContent || '', fit: t.querySelector('.tray-fit')?.textContent || '', img: !!t.querySelector('img'), w: t.getBoundingClientRect().width })));
   const ms = Date.now() - t0;
   const nums = tiles.map((t) => t.n).filter(Boolean).sort();
   if (nums.join() !== files.map((_, i) => String(i + 1)).join()) fail(`numbers ${nums.join()} (want 1..${files.length} in tap order)`);
   if (files.length > 2 && !tiles.some((t) => t.dur === '0:02')) fail(`no 0:02 duration badge on the video (${tiles.map((t) => t.dur).join('|')})`);
   if (tiles.filter((t) => t.img).length < files.length) fail('thumbnails missing');
+  // AS-2 aspect check: the square test photos crop 44 % in a 9:16 reel, the 320x568 video fits
+  if (tiles.filter((t) => t.fit === '✂ 44%').length < 2) fail(`square photos lack the "✂ 44%" crop badge (${tiles.map((t) => t.fit).join('|')})`);
+  if (files.length > 2 && !tiles.some((t) => t.fit === '9:16 ✓')) fail(`the 9:16 video lacks the "9:16 ✓" badge (${tiles.map((t) => t.fit).join('|')})`);
   if (tiles.some((t) => t.w < 44)) fail('grid tiles under 44 px');
   const small = await page.evaluate(() => [...document.querySelectorAll('.tray button, .tray select')].filter((b) => b.offsetParent && !b.classList.contains('tray-tile') && b.getBoundingClientRect().height < 44).map((b) => b.className));
   if (small.length) fail(`tray controls under 44 px: ${small.join(', ')}`);
