@@ -116,3 +116,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - Ranking now: why+night 147 > identity 126-155 > scripture 109-132. All three formats hold; keep viewer-first hooks.
 - C batch for 24 Dec (Christmas Eve), red-room, face openings, gate 92/83/90: C1-heavy "You can bring a tired heart to Christmas." (killer-maze 57.2s) 11:30Z drive 1ov_QhcZyorMHultIE_TZyMUZJcqcbAlj; C2-light John 1:5 (insurrexion 118.4s) 16:30Z 1-YT7STmu30EZFpdCpxAjuAF_38X5Gbch; C3-alone "Why does Christmas feel loud when you're alone?" (cornucopium 80.5s) 20:30Z 1OlTPW9h9JEulA45039Lhsey7HOQTEZix. Payloads hive_items_c.json.
 - Lesson: GitHub blob proxy caps at 10 MB; re-encode reels to about 3.2 Mbps (5 MB) before the Drive hop.
+- 24 Dec queued (IG+FB): C1 my01efxil7h 11:30Z, C2 my01egdtv52 16:30Z, C3 my01egslhgh 20:30Z. Site reports 23c0324 live (Metricool read-back fix + first-line caption-label gate).
