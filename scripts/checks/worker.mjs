@@ -1429,6 +1429,11 @@ await t('composio autopilot', async () => {
     const sf = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(sf.results.trendScout?.ok === true && /1 Bluesky posts/.test(sf.results.trendScout.summary) && /YouTube skipped \(.*403/.test(sf.results.trendScout.summary), `The Trend Scout crashes when YouTube refuses (${sf.results.trendScout?.summary})`);
     ytFail = false;
+    // 🧾 by default no AI writes a caption (24 Dec 2026: it invented a verse on our living-room wall)
+    { const ed = env(); ed.COMPOSIO_API_KEY = 'cmp-test'; let wrote = 0; ed.AI = { run: async (_m, o) => { if (/caption for Bleeding Debts|Rewrite this Instagram caption/.test(JSON.stringify(o?.messages ?? ''))) wrote++; return { response: 'POV: us in our living room, looking at the verse on our wall. Christian metal from Romania. What do you believe in?' }; } };
+      await ed.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } })); await runBots(ed, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
+      const q = ((await ed.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter'); ok(wrote === 0 && q.length > 0 && !q.some((x) => /living room/.test(x.text)), `The free AI writes captions again (${wrote} calls, ${q.length} posts)`); }
+    await e.WALL.put('promo', JSON.stringify({ ...((await e.WALL.get('promo', 'json')) ?? {}), aiCaptions: true })); // the AI writer itself is still tested, switched on
     let seen = ''; e.AI = { run: async (_m, o) => { seen += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
@@ -1508,7 +1513,7 @@ await t('promoter exam before queuing', async () => {
   try {
     const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
-    const quiet = (e) => e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) }));
+    const quiet = async (e) => { await e.WALL.put('promo', JSON.stringify({ aiCaptions: true })); return e.WALL.put('bots', JSON.stringify({ results: Object.fromEntries(TEAM.filter(([n]) => n !== 'promoter').map(([n]) => [n, { date: new Date().toISOString(), ok: true, summary: 'x' }])) })); };
     const queued = async (e) => ((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter');
     // a) the AI always writes a failing draft: one regeneration per slot (2 draft calls), then the template; every queued post passes the exam
     let drafts = 0, lastPrompt = '';
