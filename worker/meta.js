@@ -424,7 +424,7 @@ export const courier = async (env) => {
       if (!s) { if (age > 3 * 864e5) Object.assign(r.metricool, { status: 'unknown', final: true }); continue; }
       r.metricool.status = s.status;
       if (s.status === 'published') { r.metricool.final = true; if (s.url) r.metricool.url = s.url; }
-      if (s.status === 'failed' && /account limit/i.test(s.error || s.raw || '')) await env.WALL.put(cz.MC_PAUSE_KEY, JSON.stringify({ reason: 'the Metricool account limit was reached', at: now, until: new Date(Date.now() + 864e5).toISOString() }));
+      if (s.status === 'failed' && /account limit/i.test(s.error || s.raw || '')) await env.WALL.put(cz.MC_PAUSE_KEY, JSON.stringify({ reason: 'the Metricool account limit was reached (its monthly count starts again on the 1st)', at: now, until: cz.nextMonthStart() }));
       if (s.status === 'failed') { x.results[p] = { ok: false, skipped: true, error: `Metricool could not publish it on ${p}: ${s.error || s.raw || 'error'} (not re-sent: repost from the Studio if needed)`, at: r.at, metricool: { ...r.metricool, final: true } }; mcFailed++; }
     }
   };
@@ -450,8 +450,8 @@ export const courier = async (env) => {
   const metaDue = due.some((x) => x.platforms.some((p) => ['facebook', 'instagram'].includes(p) && !x.results?.[p]?.ok && !x.results?.[p]?.skipped));
   if (env.META_PAGE_TOKEN) m.spend(2);
   if (env.META_PAGE_TOKEN && metaDue) { try { metaKey = await metaInfo(env); } catch { /* a broken key: the publish call says why */ } }
-  // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when its optional features
-  // (alt text, cover, collaborators, first comment) still fit this run's meter; otherwise through Composio.
+  // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when a direct-only feature
+  // (first comment, carousel-slide alt text; see directOnly) still fits this run's meter; otherwise through Composio.
   const routeOf = (item, p, rest = 0) => {
     if (p !== 'instagram') return viaComposio.has(p) ? 'composio' : 'direct';
     if (!env.META_PAGE_TOKEN) return viaComposio.has(p) ? 'composio' : 'direct';
@@ -523,8 +523,8 @@ export const courier = async (env) => {
       try {
         let r;
         if (p === 'instagram') {
-          // the direct Graph route carries the features (trial reel, alt text, cover, collaborators, first comment); Composio
-          // carries caption + media only. A trial reel never falls back to a route that would post it as a normal reel.
+          // the direct Graph route carries every feature; Composio carries all but the first comment, carousel-slide alt text
+          // and trial reels (directOnly). A trial reel never falls back to a route that would post it as a normal reel.
           const need = directOnly(item);
           const direct = route === 'direct' && env.META_PAGE_TOKEN;
           if (!direct && item.ig?.trial) { holdNow = `Trial reel not posted: only the direct Instagram connection can send trial reels (🔗 Connect Facebook + Instagram), or untick "Trial reel" in the Studio to post it as a normal reel`; item.results[p] = { ok: false, held: true, error: holdNow, at: new Date().toISOString() }; continue; }
@@ -551,9 +551,9 @@ export const courier = async (env) => {
               if (!viaComposio.has(p) || !AUTH_ERROR.test(String(e?.message || e))) throw e;
               const carried = !!item.igContainer;
               m.spend(platformCost(item, p, 'composio', env));
-              r = { ...(await cz.publishVia(env, p, item)), dropped: need.filter((f) => !carried || ['first comment', 'story'].includes(f)).map((f) => `${f} (direct Instagram key broken: posted through Composio)`) };
+              const v = await cz.publishVia(env, p, item, { meter: m }); r = { ...v, dropped: [...(v.dropped ?? []), ...need.filter((f) => !carried || f === 'first comment').map((f) => `${f} (direct Instagram key broken: posted through Composio)`)] };
             }
-          } else r = { ...(await cz.publishVia(env, p, item)), dropped: need.map((f) => (canPostOn(metaKey, p) === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`)) };
+          } else { const v = await cz.publishVia(env, p, item, { meter: m }); r = { ...v, dropped: [...(v.dropped ?? []), ...need.map((f) => (canPostOn(metaKey, p) === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`))] }; }
         } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
         else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? (m.spend(), await ch.publishTelegram(env, item)) : p === 'discord' ? (m.spend(), await ch.publishDiscord(env, item)) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
         if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post

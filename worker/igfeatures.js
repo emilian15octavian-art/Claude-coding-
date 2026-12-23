@@ -98,17 +98,37 @@ export const planIg = (item, { slides = [], trialFree = false, trialOn = false, 
   return ig;
 };
 
-// Features that only the direct Graph route can send (Composio's Instagram tools take caption + media only)
+// Features that only the direct Graph route can send. Composio's INSTAGRAM_POST_IG_USER_MEDIA takes alt_text, cover_url,
+// thumb_offset, collaborators, location_id, share_to_feed, audio_name and media_type STORIES (schema checked 23 Dec 2026,
+// a STORIES container was created on the band's connection), so those go through Composio too. Left here: the first
+// comment (no comment tool on that route), alt text on carousel slides (the carousel tool takes plain URLs) and trial
+// reels (kept on the direct route on purpose: a trial must never risk going out as a normal reel).
 export const directOnly = (item) => {
   const ig = item.ig ?? {};
   const out = [];
   if (ig.trial) out.push('trial reel');
   if (ig.firstComment) out.push('first comment');
-  if (ig.collaborators?.length) out.push('collaborators');
-  if (ig.cover && item.media?.type === 'video') out.push('reel cover');
-  if (ig.alt?.length && item.media?.type !== 'video') out.push('alt text');
-  if (ig.story) out.push('story');
+  if (ig.alt?.length && item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) out.push('alt text');
   return out;
+};
+
+// The same features as Composio arguments (typed: arrays, booleans and integers, not the Graph form strings).
+// → { carousel: {…extra args for INSTAGRAM_CREATE_CAROUSEL_CONTAINER}, single: {…for INSTAGRAM_POST_IG_USER_MEDIA}, used: [] }
+export const czIgArgs = (item) => {
+  const ig = item.ig ?? {};
+  const co = cleanCollaborators(ig.collaborators);
+  const base = { ...(co.length ? { collaborators: co } : {}), ...(ig.location ? { location_id: String(ig.location) } : {}) };
+  const used = co.length ? ['collaborators'] : [];
+  const video = item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '');
+  if (item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) return { carousel: base, single: base, used }; // the same test publishVia uses
+  if (video) {
+    const cover = ig.cover ? { cover_url: ig.cover } : Number.isFinite(ig.thumbOffset) ? { thumb_offset: Math.max(0, Math.round(ig.thumbOffset)) } : {};
+    if (cover.cover_url) used.push('reel cover');
+    return { carousel: base, used, single: { ...base, share_to_feed: ig.shareToFeed !== false, ...cover, ...(ig.audioName ? { audio_name: String(ig.audioName).slice(0, 80) } : {}) } };
+  }
+  const alt = String(ig.alt?.[0] || '').slice(0, 1000);
+  if (alt) used.push('alt text');
+  return { carousel: base, used, single: { ...base, ...(alt ? { alt_text: alt } : {}) } };
 };
 
 // Graph API parameters for the Instagram containers. → { children: [params…] | null, main: params }
