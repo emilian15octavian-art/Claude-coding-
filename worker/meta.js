@@ -394,7 +394,7 @@ export const courier = async (env) => {
   // 📊 Metricool read-back: TikTok/YouTube posts handed to Metricool on an earlier wake-up are checked with ONE call
   // (plus the brand lookup when its 1-hour cache is cold), inside this wake-up's meter and only after the posting work.
   // A post Metricool could not publish is marked on the Studio item (shown in the Studio), never re-sent by itself.
-  let mcFailed = 0;
+  let mcFailed = 0, mcReadErr = '';
   const readBack = async () => {
     if (!cz.composioOn(env) || !viaComposio.size) return;
     const pend = [];
@@ -406,7 +406,8 @@ export const courier = async (env) => {
     const cold = !(await env.WALL.get('metricool-brand', 'json'));
     if (!m.base(cold ? 2 : 1)) return; // over this wake-up's requests: the next one reads it
     let st;
-    try { st = await cz.metricoolStatus(env, pend.map(({ r }) => ({ id: r.metricool.id, at: r.metricool.at || r.at }))); } catch { return; } // read again next time
+    try { st = await cz.metricoolStatus(env, pend.map(({ r }) => ({ id: r.metricool.id, at: r.metricool.at || r.at }))); }
+    catch (e) { mcReadErr = String(e?.message || e).slice(0, 120); return; } // shown in the summary; read again next time (23 Dec: a schema change failed silently for days)
     const now = new Date().toISOString();
     for (const { x, p, r, age } of pend) {
       const s = st[String(r.metricool.id)]?.[p];
@@ -414,10 +415,11 @@ export const courier = async (env) => {
       if (!s) { if (age > 3 * 864e5) Object.assign(r.metricool, { status: 'unknown', final: true }); continue; }
       r.metricool.status = s.status;
       if (s.status === 'published') { r.metricool.final = true; if (s.url) r.metricool.url = s.url; }
+      if (s.status === 'failed' && /account limit/i.test(s.error || s.raw || '')) await env.WALL.put(cz.MC_PAUSE_KEY, JSON.stringify({ reason: 'the Metricool account limit was reached', at: now, until: new Date(Date.now() + 864e5).toISOString() }));
       if (s.status === 'failed') { x.results[p] = { ok: false, skipped: true, error: `Metricool could not publish it on ${p}: ${s.error || s.raw || 'error'} (not re-sent: repost from the Studio if needed)`, at: r.at, metricool: { ...r.metricool, final: true } }; mcFailed++; }
     }
   };
-  const mcNote = () => (mcFailed ? `; ${mcFailed} TikTok/YouTube post(s) Metricool could not publish (see the Studio)` : '');
+  const mcNote = () => `${mcFailed ? `; ${mcFailed} TikTok/YouTube/Threads post(s) Metricool could not publish (see the Studio)` : ''}${mcReadErr ? `; Metricool read-back failed (${mcReadErr})` : ''}`;
   const reachedSome = (x) => (x.platforms.some((p) => x.results?.[p]?.ok && !x.results[p].scheduled) ? 1 : 0); // a Facebook post only scheduled ahead has not gone out yet
   const triedBefore = (x) => (x.platforms.some((p) => x.results?.[p] && x.results[p].ok === false && !x.results[p].skipped && !x.results[p].pre) ? 1 : 0); // failed at posting time before (a failed pre-schedule at queue time is not a retry: 26 Nov, the Killer Maze reel waited behind every newer post)
   const due = list.filter((x) => x.status === 'queued' && Date.parse(x.when) <= Date.now() && x.platforms.some((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped))

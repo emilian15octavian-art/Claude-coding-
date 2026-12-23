@@ -813,6 +813,8 @@ await t('studio', async () => {
       const { leaksIn } = await import(path.join(root, 'worker/leaks.js'));
       const leaky = ['Here are the extracted HOOK PATTERNS with [blanks] as templates:\n1. Contrarian take', "hook pattern 1: when you're [doing X] but [unexpected situation] happens", 'Hook: We wrote a song.\n\nBlank line\n\nPOV: two guys.\n#metal', 'Reusable Hook Patterns\n\n1. The [hidden] thing'];
       ok(leaky.every((t) => leaksIn(t).length), 'The leak detector misses a model note left in a caption');
+      // 19 Dec: a slot went out with the model's label as line 1
+      ok(['hook stacking caption for Bleeding Debts 316:\nWhy does the past get loud at night?', "Here's a rewritten caption:\nTwo guys, one room.", 'Caption:\nNew riff tonight.'].every((t) => leaksIn(t).length), 'The leak detector misses a "… caption for Bleeding Debts 316:" first line');
       const real = [goodCap, 'Killer Maze lyrics:\n[Chorus]\nCutting winds approaching\n#metal', 'Pre-chorus [x2]', 'InsurREXion [MANIA] premieres Friday', 'Here is the riff we promised you.', 'Version 2 of InsurREXion is out', 'Title: Killer Maze, out now', 'Caption this riff', '#1 riff', 'Lyrics:', ...CAPTION_BANK.map(bankCaption)];
       const fp = real.filter((t) => leaksIn(t).length);
       ok(!fp.length, `The leak detector flags a real caption: ${JSON.stringify(fp[0])}`);
@@ -1749,7 +1751,7 @@ await t('courier: targets for all authors', async () => {
 await t('socials phase A', async () => {
   const realFetch = globalThis.fetch;
   const calls = [];
-  let fbScopes = ['pages_show_list', 'instagram_basic'], mcRows = [];
+  let fbScopes = ['pages_show_list', 'instagram_basic'], mcRows = [], mcDown = false;
   const sse = (obj) => new Response(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(obj) }] } })}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } });
   globalThis.fetch = async (u, o = {}) => {
     u = String(u); calls.push({ u: u.split('?')[0], body: o.body });
@@ -1770,6 +1772,11 @@ await t('socials phase A', async () => {
       const b = JSON.parse(o.body);
       if (b.params.name === 'COMPOSIO_MANAGE_CONNECTIONS') return sse({ successful: true, data: { results: { metricool_mcp: { accounts: [{ id: 'mc_a', status: 'ACTIVE', is_default: true }] } } } });
       const tool = b.params.arguments.tools[0];
+      // the live GET_SCHEDULED_POSTS schema (Dec 2026): brandId string, fromDate/toDate ISO datetimes with offset, timezone; no blogId/start/end
+      if (tool.tool_slug === 'METRICOOL_MCP_GET_SCHEDULED_POSTS') {
+        const a = tool.arguments || {}, isoOff = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/;
+        if (mcDown || typeof a.brandId !== 'string' || !isoOff.test(a.fromDate || '') || !isoOff.test(a.toDate || '') || !a.timezone || 'blogId' in a || 'start' in a || 'end' in a) return sse({ successful: true, data: { results: [{ tool_slug: tool.tool_slug, response: { successful: false, error: 'Invalid request data: brandId, fromDate, toDate required' } }] } });
+      }
       const data = { METRICOOL_MCP_GET_BRAND_SETTINGS: { data: [{ id: 8106502, label: 'Bleeding debts 316', timezone: 'Europe/Bucharest', networksData: { tiktokData: 'band', youtubeData: 'UCA4' } }] }, METRICOOL_MCP_CREATE_SCHEDULED_POST: { data: { id: 'MCX1' } }, METRICOOL_MCP_GET_SCHEDULED_POSTS: { data: mcRows } }[tool.tool_slug];
       return sse({ successful: true, data: { results: [{ tool_slug: tool.tool_slug, response: data ? { successful: true, data } : { successful: false, error: 'unknown' } }] } });
     }
@@ -1960,6 +1967,20 @@ await t('socials phase A', async () => {
     ok(c8.ok === false && /Metricool could not publish/.test(c8.summary), `The Courier summary does not name the Metricool failure (${c8.summary})`);
     calls.length = 0; await meta.courier(e8);
     ok(calls.filter((c) => c.body && /METRICOOL_MCP_GET_SCHEDULED_POSTS/.test(c.body)).length === 1 && (await e8.WALL.get('studio', 'json'))[0].results.tiktok.ok === false, 'Final Metricool results are read again, or a failure is re-sent');
+    // 23 Dec: Threads hand-offs are read back too; Metricool's account limit marks them failed and pauses the hub
+    const e9 = env(); e9.COMPOSIO_API_KEY = 'ck_test';
+    await e9.WALL.put('studio', JSON.stringify([mcItem('t1', 'threads')]));
+    mcRows = [{ id: 'MC-t1', providers: [{ network: 'threads', status: 'ERROR', detailedStatus: 'You have reached your Metricool account limit.' }] }];
+    const c9 = await meta.courier(e9);
+    const l9 = await e9.WALL.get('studio', 'json');
+    ok(l9[0].results.threads?.ok === false && /account limit/.test(l9[0].results.threads.error) && c9.ok === false, `A Threads hand-off Metricool refused still counts as reached (${JSON.stringify(l9[0].results)}; ${c9.summary})`);
+    const paused = await cz.publishVia(e9, 'tiktok', { text: 'The riff, in motion.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/reels/band-1.mp4', type: 'video' }, captions: {} });
+    ok(/Metricool paused: the Metricool account limit/.test(paused.skipped || '') && !paused.metricool, `Hand-offs keep going to Metricool while its account limit lasts (${JSON.stringify(paused)})`);
+    // a read-back that fails is named in the summary, never swallowed
+    const e10 = env(); e10.COMPOSIO_API_KEY = 'ck_test';
+    await e10.WALL.put('studio', JSON.stringify([mcItem('y1', 'youtube')]));
+    mcDown = true; const c10 = await meta.courier(e10); mcDown = false;
+    ok(/Metricool read-back failed/.test(c10.summary), `A failed Metricool read-back is swallowed (${c10.summary})`);
   } finally { globalThis.fetch = realFetch; }
 });
 

@@ -94,6 +94,8 @@ export const metricoolBrand = async (env) => {
 };
 const localTime = (ms, tz) => { const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`; };
 export const metricoolPost = async (env, platform, item, text) => {
+  const pause = await metricoolPaused(env);
+  if (pause) return { skipped: `Metricool paused: ${pause.reason} (until ${pause.until.slice(0, 16).replace('T', ' ')} UTC)` };
   const brand = await metricoolBrand(env);
   const media = item.media?.type === 'carousel' ? (item.media.urls ?? []).slice(0, 10) : item.media?.url ? [item.media.url] : [];
   const video = isVideo(item);
@@ -124,14 +126,19 @@ export const metricoolPost = async (env, platform, item, text) => {
 // 📊 Read-back (Courier, one request): Metricool's own list of the brand's scheduled posts around the given times →
 // { [metricoolId]: { [network]: { status: 'published'|'failed'|'pending', error?, url? } } }. TikTok and YouTube posts
 // that Metricool could not publish are then marked on the Studio item (27 Nov: results were never read back).
-export const METRICOOL_READBACK = ['tiktok', 'youtube'];
+export const METRICOOL_READBACK = ['tiktok', 'youtube', 'threads'];
+// Metricool's "account limit" pauses the hub (23 Dec: every Threads/TikTok/YouTube hand-off 17-22 Dec ended in ERROR
+// while the Studio said ok). While paused, hand-offs are skipped with the reason instead of counting as reached.
+export const MC_PAUSE_KEY = 'metricool-pause';
+export const metricoolPaused = async (env) => { const p = await env.WALL.get(MC_PAUSE_KEY, 'json'); return p && Date.parse(p.until) > Date.now() ? p : null; };
 const mcState = (s) => (/error|fail|reject|cancel/i.test(s) ? 'failed' : /publish|success|done|sent/i.test(s) ? 'published' : 'pending');
 export const metricoolStatus = async (env, posts) => {
   const brand = await metricoolBrand(env);
   const times = posts.map((p) => Date.parse(p.at)).filter(Number.isFinite);
   if (!times.length) return {};
-  const day = (ms) => localTime(ms, brand.timezone).slice(0, 10);
-  const d = await run(env, 'METRICOOL_MCP_GET_SCHEDULED_POSTS', { blogId: brand.blogId, start: day(Math.min(...times) - 864e5), end: day(Math.max(...times) + 864e5), timezone: brand.timezone, extendedRange: true }, 'metricool_mcp');
+  // the tool's schema (Dec 2026): brandId as a string, fromDate/toDate as full ISO datetimes with an offset, timezone
+  const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, '+00:00');
+  const d = await run(env, 'METRICOOL_MCP_GET_SCHEDULED_POSTS', { brandId: String(brand.blogId), fromDate: iso(Math.min(...times) - 864e5), toDate: iso(Math.max(...times) + 864e5), timezone: brand.timezone, extendedRange: true }, 'metricool_mcp');
   const rows = pick(d, 'data', 'data.data', 'posts', 'data.posts') ?? [];
   const out = {};
   for (const row of Array.isArray(rows) ? rows : []) {

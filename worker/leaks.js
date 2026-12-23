@@ -10,6 +10,7 @@ export const LEAKS = [
   [/\bhook (?:patterns?|templates?|formulas?)\b|\breusable (?:hook )?patterns?\b|\btemplates? with\b/i, 'it talks about hook patterns/templates instead of being a post'],
   [/^\s*(?:here are the\b|let'?s fill\b|example filled-in\b|this week'?s hook\b|using one of the\b|possible hooks?:)/im, 'it is a note to the editor, not a caption'],
   [/^\s*(?:hook(?:\s*\d)?|blank line|cta|call to action|on-?screen text)\s*(?:\(|:|$)/im, 'it still has writing labels (Hook:, Blank line, CTA:)'],
+  [/^\s*(?:here(?:'s| is) (?:a |an |the |your )?(?:rewritten |new |revised |improved |final )?(?:caption|version)\b|[^\n]{0,60}\b(?:caption|rewrite|rewritten version)\b[^\n]{0,40}:\s*$)/im, 'it starts with a line about the caption ("… caption for Bleeding Debts 316:"), not the caption itself'],
   [/\(insert [^)]*\)|\binsert (?:pattern|hook|text|song|name)\b/i, 'it says "insert …"'],
   [/^\s*#{1,3}\s+[A-Z][^\n#]*$/m, 'a markdown heading (# Title) would show literally'],
 ];
