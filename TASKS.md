@@ -127,6 +127,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **Z2** Christmas bulletin by Mr. D.O.M., shows itself 24-27 Dec (7 Jan for ru/sr), card in 14 languages
   - [x] **Z3** Newsroom /comic/ + /comic/ro/: 8 memes, 15 stickers (EN + RO), 4 GIFs, own header
   - [ ] **Z3b** Bulgarian daily verses are in English (no public-domain Bible added yet): find and check one
+  - [ ] **DESK** Claude desk has 68 open jobs (23 Dec), mostly repeats: one open job per finding (trendScout ×8, curator ×8), close what is done; then the real ones: trendScout 403 from Composio, promoter leaving slots empty
   - [ ] **Z4** Romanian feasts calendar 2027, each card ready 7 days before
   - [ ] **Z5** Bigger, more playful Mr. D.O.M. chat
   - [ ] **Z6-Z10** Shows/shop, games/Palace, About/gallery, sing-along, comic in 14 languages

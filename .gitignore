@@ -23,3 +23,5 @@ graphify-out/
 
 # skill finder staging (fetched third-party SKILL.md files, never committed)
 .claude/shield/staging/
+# the sticker packs visitors download are part of the site
+!public/news/stickers/**/*.zip
