@@ -102,6 +102,25 @@ items.splice(3, 0, { key: 'comic', href: lang === 'ro' ? '/comic/ro/' : '/comic/
   const mark = () => header?.toggleAttribute('data-scrolled', scrollY > 8);
   addEventListener('scroll', mark, { passive: true }); mark();
 
+  // Browsers without the Popover API (iPhones before iOS 17, old in-app browsers): the menu, Explore and chat buttons
+  // did nothing there. Same buttons, same panels, opened by hand. Escape or a tap outside closes them.
+  if (!('popover' in HTMLElement.prototype)) {
+    const panels = new Set([...document.querySelectorAll('[popovertarget]')].map((b) => document.getElementById(b.getAttribute('popovertarget')!)).filter((p) => p !== null));
+    const set = (p: HTMLElement, open: boolean) => {
+      if (p.classList.contains('is-open') === open) return;
+      if (open) panels.forEach((o) => o !== p && set(o, false));
+      p.classList.toggle('is-open', open);
+      p.dispatchEvent(Object.assign(new Event('toggle'), { newState: open ? 'open' : 'closed' }));
+    };
+    panels.forEach((p) => { p.classList.add('pop-fallback'); p.showPopover = () => set(p, true); p.hidePopover = () => set(p, false); });
+    document.addEventListener('click', (e) => {
+      const at = e.target as Element, b = at.closest('[popovertarget]');
+      if (b) { const p = document.getElementById(b.getAttribute('popovertarget')!); if (p) set(p, b.getAttribute('popovertargetaction') !== 'hide' && !p.classList.contains('is-open')); return; }
+      if (!at.closest('.is-open, [data-open-dom], [data-open-chat], [data-nudge]')) panels.forEach((p) => set(p, false));
+    }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') panels.forEach((p) => set(p, false)); });
+  }
+
   // Close the language menu with Escape or a click outside it.
   document.querySelectorAll<HTMLDetailsElement>('details[data-close-outside]').forEach((d) => {
     document.addEventListener('click', (e) => { if (d.open && !d.contains(e.target as Node)) d.open = false; });

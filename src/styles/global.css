@@ -207,6 +207,10 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 @media (max-width: 63.99rem) { :root { --tab-h: calc(56px + env(safe-area-inset-bottom)); } body { padding-block-end: calc(56px + env(safe-area-inset-bottom)); } }
 
 /* Reading-progress bar: a thin band at the very top that fills as you scroll. */
+/* the menu, Explore and chat panels in browsers without the Popover API (see Header.astro) */
+.pop-fallback { position: fixed; z-index: 1000; }
+.pop-fallback:not(.is-open) { display: none !important; }
+.pop-fallback.is-open { translate: 0 0 !important; }
 .scroll-progress { position: fixed; inset-block-start: 0; inset-inline: 0; block-size: 3px; z-index: 1000; pointer-events: none; }
 /* transform, not width: scaleX runs on the compositor, so scrolling never re-lays out the page (unslop-anything animate-layout). */
 .scroll-progress > span { display: block; block-size: 100%; inline-size: 100%; transform: scaleX(0); transform-origin: 0 50%; background: var(--accent, #e5383b); transition: transform 0.1s linear; }

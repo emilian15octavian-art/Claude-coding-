@@ -93,6 +93,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     padding: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);
     background: var(--bg); color: var(--text); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
     &:popover-open { display: flex; flex-direction: column; }
+    &:global(.is-open) { display: flex; flex-direction: column; }
   }
   @media (max-width: 30rem) { .dom-panel { inset: auto 0.5rem 0.5rem 0.5rem; inline-size: auto; max-block-size: calc(100dvh - 1rem); } }
   :global([dir='rtl']) .dom-panel { inset: auto auto 1rem 1rem; }
@@ -295,7 +296,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     const hide = () => { if (box) box.hidden = true; clearTimeout(hideT); };
     const stop = () => { st.off = true; keep(); hide(); };
     const show = () => {
-      if (!box || !txt || st.off || st.n >= 3 || panel?.matches(':popover-open') || document.querySelector('#explore:popover-open') || document.visibilityState !== 'visible') return;
+      if (!box || !txt || st.off || st.n >= 3 || panel?.matches(':is(:popover-open, .is-open)') || document.querySelector('#explore:is(:popover-open, .is-open)') || document.visibilityState !== 'visible') return;
       const next = all.find((n) => !st.seen.includes(n.id)); if (!next) return;
       current = next; st.n++; st.seen.push(next.id); keep();
       txt.textContent = next.text; box.hidden = false; clearTimeout(hideT); hideT = window.setTimeout(hide, 12000);

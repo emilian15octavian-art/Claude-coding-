@@ -59,7 +59,7 @@ if (video) schema.push(videoNode(site, lang, video) as never);
     </Report>
   )}
   <article class="container song">
-    <Picture src={d.cover} alt={t(lang, 'music.coverAlt', { title: d.title })} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(min-width: 56rem) 26rem, 100vw" loading={scene ? 'lazy' : 'eager'} class="cover" />
+    <a class="cover-link" href="#listen" aria-label={`${t(lang, 'music.listen')}: ${d.title}`}><Picture src={d.cover} alt={t(lang, 'music.coverAlt', { title: d.title })} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(min-width: 56rem) 26rem, 100vw" loading={scene ? 'lazy' : 'eager'} class="cover" /></a>
     <div class="info stack" id="listen">
       <p class="meta muted"><span class="badge badge-neutral">{typeName}</span> {t(lang, 'music.released')} <time datetime={d.date}>{formatDate(lang, d.date)}</time>{d.tracks[0]?.duration && <> · <span class="ltr">{formatDuration(d.tracks[0].duration)}</span></>}</p>
       {!scene && <h1 class="title"><span translate="no">{d.title}</span> <span class="by muted">{t(lang, 'music.by')} <span translate="no">Bleeding Debts 316</span></span></h1>}
@@ -103,6 +103,7 @@ if (video) schema.push(videoNode(site, lang, video) as never);
 <style>
   .song { display: grid; gap: var(--space-l); padding-block: var(--space-l); }
   @media (min-width: 56rem) { .song { grid-template-columns: minmax(16rem, 26rem) 1fr; align-items: start; } }
+  .cover-link { display: block; }
   .cover, .cover :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
   .title { font-size: var(--step-4); }
   :global(.scene .stage) { min-block-size: calc(100svh - var(--header-h) - var(--tab-h, 0px) - 80px); } /* the breadcrumb sits above it */

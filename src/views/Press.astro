@@ -33,7 +33,7 @@ const qrShort = `${Astro.site!.host}/qr`;
       <h2 id="qr">{t(lang, 'press.qrTitle')}</h2>
       <p>{t(lang, 'press.qrIntro')}</p>
       <figure class="qr-figure">
-        <img src="/press/bleeding-debts-316-qr-brand.svg" alt={t(lang, 'press.qrAlt')} width="280" height="280" decoding="async" />
+        <a data-astro-prefetch="false" href="/press/bleeding-debts-316-qr-brand.svg"><img src="/press/bleeding-debts-316-qr-brand.svg" alt={t(lang, 'press.qrAlt')} width="280" height="280" decoding="async" /></a>
         <figcaption class="ltr" translate="no">{qrShort}</figcaption>
       </figure>
       <ul class="dl" role="list">
@@ -71,7 +71,7 @@ const qrShort = `${Astro.site!.host}/qr`;
     <section aria-labelledby="photos" class="block">
       <h2 id="photos">{t(lang, 'press.photos')}</h2>
       <figure class="photo">
-        <Picture src={pressPhoto} alt="Bleeding Debts 316" formats={['avif', 'webp']} widths={[480, 960, 1440]} sizes="(min-width: 72rem) 48rem, 100vw" loading="lazy" />
+        <a data-astro-prefetch="false" href={pressPhoto.src}><Picture src={pressPhoto} alt="Bleeding Debts 316" formats={['avif', 'webp']} widths={[480, 960, 1440]} sizes="(min-width: 72rem) 48rem, 100vw" loading="lazy" /></a>
       </figure>
     </section>
     {quotes.length > 0 && (

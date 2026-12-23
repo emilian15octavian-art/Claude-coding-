@@ -49,7 +49,7 @@ const withPhoto = members.filter((m) => m.data.photo);
     <ul class="grid members" role="list">
       {withPhoto.map((m) => (
         <li class="card">
-          <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" />
+          {m.data.instagram ? <a class="m-link" href={m.data.instagram} rel="noopener noreferrer" tabindex="-1"><Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" /></a> : <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" />}
           <div class="card-body">
             {isPlaceholder(m.data.name) ? <h3>{pick(lang, m.data.role)}</h3> : <><h3 translate="no">{m.data.name}</h3><p class="muted">{pick(lang, m.data.role)}</p></>}
             {m.data.instagram && <a class="ig ltr" href={m.data.instagram} rel="noopener noreferrer" translate="no"><Icon name="instagram" size={16} />@{m.data.instagram.replace(/\/$/, '').split('/').pop()}</a>}
@@ -75,5 +75,6 @@ const withPhoto = members.filter((m) => m.data.photo);
   .members { --min: 15rem; list-style: none; padding: 0; }
   .ig { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 44px; font-size: var(--step--1); font-weight: 700; color: var(--text-muted); }
   .ig:hover { color: var(--text); }
+  .m-link { display: block; }
   .m-img, .m-img :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 </style>

@@ -17,7 +17,7 @@ const still = stills[`../assets/images/film/${name}.jpg`].default;
 const s = sound ? film[sound] : null;
 ---
 <section class:list={['rep', cls]} id={id} aria-labelledby={labelledby} data-rep style={`--focus:${focus};--focus-phone:${focusPhone}`}>
-  <div class="stage">
+  <div class="stage" data-tap={s ? true : undefined}>
     <div class="film" aria-hidden="true">
       <Picture src={still} alt="" formats={['avif', 'webp']} widths={[540, 1080]} sizes="max(100vw, 145vh)" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} class="still" />
       <video muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" data-film={`/film/${name}.mp4`}></video>
@@ -40,6 +40,7 @@ const s = sound ? film[sound] : null;
 <style>
   .rep { position: relative; background: #0b0a0a; color: #f4f0ea; }
   .stage { --pad: max(var(--gutter), calc((100vw - 84rem) / 2)); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-block-size: calc(100svh - var(--header-h) - var(--tab-h, 0px)); padding: clamp(1.25rem, 3vh, 2.5rem) var(--pad); }
+  .stage[data-tap] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .film { position: absolute; inset: 0; z-index: -2; background: #0b0a0a; }
   .film :global(img), .film video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--focus); }
   @media (max-aspect-ratio: 1) { .film :global(img), .film video { object-position: var(--focus-phone); } }
@@ -157,6 +158,11 @@ const s = sound ? film[sound] : null;
     audio.src = b.dataset.hear!;
     try { await audio.play(); } catch { if (live === r) stop(); return; }
     if (live === r) tick(r, JSON.parse(b.dataset.lines!), b.dataset.pulse!);
+  }));
+  // The picture itself is a play button too: people tap the scene, not only the small button (keyboards have the button)
+  document.querySelectorAll<HTMLElement>('[data-tap]').forEach((s) => s.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a, button') || getSelection()?.toString()) return;
+    s.querySelector<HTMLButtonElement>('[data-hear]')!.click();
   }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && live) stop(); });
   if ('IntersectionObserver' in window) {

@@ -32,10 +32,11 @@ const next = EPISODES.find((x) => x.n === n + 1);
   <h1>Episode {e.n}: {e.title}</h1>
   <p class="lead">{e.logline}</p>
   <div class="panels">
-    <img src={`/comics/ep${e.n}-0.jpg`} width="1080" height="1350" alt={`Cover: episode ${e.n}, ${e.title}`}>
-    {e.panels.map((_, i) => <img src={`/comics/ep${e.n}-${i + 1}.jpg`} width="1080" height="1350" loading="lazy" decoding="async" alt={panelAlt(e, i)}>)}
+    <a href="#p1" id="p0"><img src={`/comics/ep${e.n}-0.jpg`} width="1080" height="1350" alt={`Cover: episode ${e.n}, ${e.title}`}></a>
+    {/* a tap on a panel goes to the next one */}
+    {e.panels.map((_, i) => <a id={`p${i + 1}`} href={i + 1 < e.panels.length ? `#p${i + 2}` : '#episodes'}><img src={`/comics/ep${e.n}-${i + 1}.jpg`} width="1080" height="1350" loading="lazy" decoding="async" alt={panelAlt(e, i)}></a>)}
   </div>
-  <nav class="nav" aria-label="Episodes">
+  <nav class="nav" id="episodes" aria-label="Episodes">
     {prev ? <a href={`/comic/ep-${prev.n}/`}>← Episode {prev.n}</a> : <span></span>}
     {next ? <a href={`/comic/ep-${next.n}/`}>Episode {next.n} →</a> : <span class="soon">Next episode: next month</span>}
   </nav>
@@ -49,7 +50,9 @@ const next = EPISODES.find((x) => x.n === n + 1);
   h1 { font: 900 clamp(2.8rem, 12vw, 5.5rem)/0.88 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; margin: 0.25rem 0 0.75rem; }
   .lead { color: #cfcfcf; }
   .panels { display: grid; gap: 0.6rem; }
-  .panels img { inline-size: 100%; block-size: auto;  }
+  .panels a { display: block; }
+  .panels img { display: block; inline-size: 100%; block-size: auto; }
+  @media (prefers-reduced-motion: no-preference) { :global(html) { scroll-behavior: smooth; } }
   .nav { display: flex; justify-content: space-between; margin-block: 1.5rem; }
   .soon { color: #b3b3b3; align-self: center; }
 </style>
