@@ -47,3 +47,22 @@ Vetted 16 Dec 2026 (session_017gMmfEYS8ZwasbREmFsZfm): popular open-source proje
 ## With the SWBF3 kit
 `cd C:\path\to\SWBF3-PC` → `fcc-claude .` → paste `tools/swbf3-qa/PASTE_THIS_PROMPT.md` as usual. The snapshot /
 rollback / evidence rules matter even more with weaker models: never accept a "PASS" without the pasted output.
+
+## On DIP's phone (added 23 Dec 2026)
+The `install.ps1` line is **for Windows only**. Android has no PowerShell of its own, and the installer needs Windows folders.
+
+**Recommended: FCC runs on the PC, the phone sends it jobs through Telegram** (built into FCC)
+1. PC: install FCC as above and start it.
+2. Phone: in Telegram, message **@BotFather** → `/newbot`; message **@userinfobot** to get your numeric user ID.
+3. PC: Admin UI → Messaging → platform **telegram** → bot token, **Allowed Telegram User ID** (only yours), and an
+   **Allowed Directory** that has no keys or `.env` files → Apply.
+4. Send the bot a job from the phone. The PC must stay on. Treat the bot token like a password.
+
+`fcc-claude` and `fcc-codex` are commands typed **on the PC**, inside a project folder, after installing:
+`fcc-claude .` opens Claude Code on the free models, `fcc-codex .` opens Codex. Neither needs a separate install line.
+
+**Without a PC (experimental, not tested by us):** Termux from F-Droid → `pkg install proot-distro` →
+`proot-distro install ubuntu` → `proot-distro login ubuntu`, then follow the Linux steps above. FCC does not list Android as
+supported, it needs Python 3.14, and the phone may kill it in the background. For coding from the phone, the Claude app is simpler.
+
+A pinned version: set `$env:FCC_INSTALL_VERSION = '<version>'` before running the installer. FCC releases very often.

@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 23 Dec: DIP's links (about 40 repos + Rattle article) catalogued in tools/dev-stack/README.md. Installed 3 skills: web-game-playtest (tried on Debt Blocks), game-feel, create-game-assets. FCC phone route = Telegram to the PC (no PowerShell on Android). 13 queued hive syncs merged into this one: site branch still fdd0dec, main 5455728, release waits for DIP.
 - 19 Dec 12:41 sync: canary OK; brain repo had the daily refresh (2663c4c), site branch unchanged (fdd0dec). Still holding new code until DIP releases 673040c + aa16910.
 - 19 Dec 06:41 sync: canary OK; site session added a growth log (fdd0dec). Holding new code: two gated slices (673040c, aa16910) wait for DIP's release OK, so I'm not stacking more on top.
 - 19 Dec 00:41 sync: canary OK, no peer changes. AS-2 aspect check (tray tiles show 9:16 fit or % cropped) gated 24/24, work branch aa16910 (on top of 673040c). Main still 5455728; DIP's OK pending for release.
