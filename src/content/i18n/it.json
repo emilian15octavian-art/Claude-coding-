@@ -111,7 +111,7 @@
       "nav": "Pagina non trovata",
       "title": "Pagina non trovata | Bleeding Debts 316",
       "description": "Questa pagina non esiste.",
-      "heading": "Questa pagina è dissanguata"
+      "heading": "Questa pagina è morta dissanguata"
     },
     "news": {
       "nav": "Blog",
@@ -122,7 +122,7 @@
     "collab": {
       "nav": "Collabora",
       "title": "Collabora con i Bleeding Debts 316",
-      "description": "Artisti, partner e sostenitori che credono nella musica vera, fatta da esseri umani: collabora, fai promozione incrociata e cresci insieme ai Bleeding Debts 316.",
+      "description": "Artisti, partner e sostenitori che credono nella musica vera, fatta da esseri umani: collaborate, fate promozione incrociata e crescete insieme ai Bleeding Debts 316.",
       "heading": "Collabora"
     }
   },
@@ -162,7 +162,7 @@
     "noShows": "Nessun concerto ancora annunciato. Iscriviti alla newsletter per saperlo per primo.",
     "allShows": "Tutti i concerti",
     "allMusic": "Tutta la musica",
-    "newsletterTitle": "Ascoltalo per primo",
+    "newsletterTitle": "Scoprilo per primo",
     "newsletterText": "Nuova musica, annunci di concerti e nuovo merch. Poche email all'anno, mai spam.",
     "newsletterShort": "Newsletter",
     "new": "Nuovo",
@@ -225,7 +225,7 @@
     "free": "Ingresso libero",
     "noUpcoming": "Al momento non ci sono concerti in programma. Seguici o iscriviti alla newsletter per conoscere per primo le nuove date.",
     "noPast": "Ancora nessun concerto passato.",
-    "localTime": "Gli orari sono nell'ora locale del locale.",
+    "localTime": "Gli orari sono quelli locali della città del concerto.",
     "status": {
       "scheduled": "Confermato",
       "cancelled": "Annullato",
@@ -320,7 +320,7 @@
     "consent": "Accetto di ricevere la newsletter dei Bleeding Debts 316. Riceverò un'email per confermare l'iscrizione e posso cancellarmi in qualsiasi momento.",
     "submit": "Iscriviti",
     "privacy": "Usiamo Brevo per inviare le email. Il tuo indirizzo è conservato nell'UE e non viene mai condiviso. Dettagli nell'informativa sulla privacy.",
-    "consentSimple": "Accetto di ricevere la newsletter dei Bleeding Debts 316 via email. Posso cancellarmi in qualsiasi momento rispondendo «cancella».",
+    "consentSimple": "Accetto di ricevere la newsletter dei Bleeding Debts 316 via email. Posso cancellarmi in qualsiasi momento rispondendo “cancella”.",
     "privacySimple": "Il tuo indirizzo arriva solo alla casella email della band ed è usato solo per la newsletter. Dettagli nell'informativa sulla privacy.",
     "success": "Sei nella lista. Grazie!",
     "error": "Qualcosa è andato storto. Riprova."
@@ -354,8 +354,8 @@
     "anpcSal": "ANPC: Risoluzione alternativa delle controversie (SAL)"
   },
   "legal": {
-    "binding": "Questa traduzione è fornita per comodità. La versione rumena è l'unica giuridicamente vincolante.",
-    "readRomanian": "Leggi la versione rumena",
+    "binding": "Questa traduzione è fornita a titolo informativo. La versione romena è l'unica giuridicamente vincolante.",
+    "readRomanian": "Leggi la versione romena",
     "updated": "Ultimo aggiornamento: {date}"
   },
   "notFound": {
@@ -432,10 +432,10 @@
       "song": "🎵 Fresco di studio: {title}. Vuoi sentirlo?",
       "video": "🎬 Nuovo video: {title}. Vale ogni minuto, promesso.",
       "explore": "👈 Psst: la linguetta di lato apre tutto quello che il sito sa fare.",
-      "newsletter": "✉️ Vuoi i nuovi brani prima di tutti? La newsletter è qualche e-mail all'anno.",
+      "newsletter": "✉️ Vuoi i nuovi brani prima di tutti? La newsletter è qualche email all'anno.",
       "verse": "☦️ Il versetto del giorno ti aspetta in home page.",
       "support": "🖤 5 € = un’ora di studio in più e il tuo nome sul Muro dei Fondatori.",
-      "joke1": "🍌 Ho chiesto un aumento alla band. Pagato in riff. Giusto.",
+      "joke1": "🍌 Ho chiesto un aumento alla band. Mi hanno pagato in riff. Giusto.",
       "joke2": "🐒 Ho provato a fare headbanging una volta. Caduto dal ramo. Ne è valsa la pena.",
       "welcome": "👋 Benvenuto! Sono Mr. D.O.M. Tocca ✦ a sinistra per musica, video, giochi e altro, o chiedimi qualsiasi cosa."
     },
@@ -486,8 +486,8 @@
     "done": "App installata ✓",
     "menu": "Apri il menu del browser (⋮) e scegli “Installa app” o “Aggiungi a schermata Home”.",
     "inapp": "Sei nel browser di Instagram/Facebook, che non può installare app. Tocca ⋯, scegli “Apri nel browser”, poi installa.",
-    "shortcut": "Si è aperto nel browser, quindi è una scorciatoia, non l’app. Tocca «Installa l’app» qui sotto (o ⋮ → «Installa app»), poi apri BD316 dalla schermata Home.",
-    "samsung": "Samsung Internet: tocca l’icona di installazione (⬇) nella barra degli indirizzi, oppure menu (≡) → «Aggiungi pagina a» → «App». «Schermata Home» crea solo una scorciatoia del browser."
+    "shortcut": "Si è aperto nel browser, quindi è una scorciatoia, non l’app. Tocca “Installa l’app” qui sotto (o ⋮ → “Installa app”), poi apri BD316 dalla schermata Home.",
+    "samsung": "Samsung Internet: tocca l’icona di installazione (⬇) nella barra degli indirizzi, oppure menu (≡) → “Aggiungi pagina a” → “App”. “Schermata Home” crea solo una scorciatoia del browser."
   },
   "weather": {
     "title": "Il meteo apocalittico di Mr. D.O.M.",
@@ -512,7 +512,7 @@
   "community": {
     "name": "The Debt Collectors",
     "headline": "Una comunità che ti porta con sé nel vero percorso di una band. Raggiungiamo i traguardi insieme e ognuno riceve una ricompensa.",
-    "join": "Entra nella community",
+    "join": "Entra nella comunità",
     "milestones": "Traguardi che raggiungiamo insieme",
     "reward": "Ricompensa per tutti",
     "unlocked": "Sbloccato"
@@ -523,15 +523,15 @@
     "aX": "Fai musica, cinema, arte o scrittura sinceri, con lo stesso cuore? Facciamo squadra: featuring, remix, concerti condivisi, promozione incrociata. Condividiamo il pubblico, non solo il palco.",
     "pT": "Partner e sostenitori",
     "pX": "Etichette, locali, festival, media, brand o investitori che vogliono un futuro per la musica fatta da esseri umani: aiutateci a promuovere, produrre o andare in tour. Prima i valori: fede, onestà, niente politica.",
-    "cT": "Musica che restituisce",
-    "cX": "Quando la community crescerà, una parte di ciò che entra andrà a bambini e mamme in difficoltà e a persone con disabilità, tramite un ente benefico registrato, con resoconti aperti per ogni euro. Enti benefici: scriveteci.",
+    "cT": "Musica che restituisce qualcosa",
+    "cX": "Quando la comunità crescerà, una parte di ciò che entra andrà a bambini e mamme in difficoltà e a persone con disabilità, tramite un ente benefico registrato, con resoconti aperti per ogni euro. Enti benefici: scriveteci.",
     "fT": "Inizia una conversazione",
     "type": "Sono…",
     "tA": "Un artista o creativo",
     "tP": "Un partner o sostenitore",
     "tC": "Un ente benefico",
     "name": "Il tuo nome",
-    "email": "La tua e-mail (solo per risponderti)",
+    "email": "La tua email (solo per risponderti)",
     "link": "Un link al tuo lavoro (facoltativo)",
     "msg": "Il tuo messaggio",
     "send": "Invia",

@@ -14,7 +14,7 @@
     "music": {
       "nav": "Muziek",
       "title": "Muziek en discografie | Bleeding Debts 316",
-      "description": "Elke release van Bleeding Debts 316 met hoesartwork, releasedata, SoundCloud-spelers en officiële video's op YouTube.",
+      "description": "Elke release van Bleeding Debts 316 met hoes, releasedata, SoundCloud-spelers en officiële video's op YouTube.",
       "heading": "Muziek"
     },
     "videos": {
@@ -116,7 +116,7 @@
     "news": {
       "nav": "Blog",
       "title": "Blog | Bleeding Debts 316",
-      "description": "Nieuws van Bleeding Debts 316: nieuwe muziek, video's, shows en het verhaal van een onafhankelijke band uit Roemenië, elke dag gemaakt door twee gasten.",
+      "description": "Nieuws van Bleeding Debts 316: nieuwe muziek, video's, shows en het verhaal van een onafhankelijke band uit Roemenië, elke dag gemaakt door twee kerels.",
       "heading": "Blog"
     },
     "collab": {
@@ -320,7 +320,7 @@
     "consent": "Ik ga akkoord met het ontvangen van de nieuwsbrief van Bleeding Debts 316. Ik krijg een e-mail om mijn inschrijving te bevestigen en kan me op elk moment uitschrijven.",
     "submit": "Inschrijven",
     "privacy": "We gebruiken Brevo om e-mails te versturen. Je adres wordt in de EU opgeslagen en nooit gedeeld. Details in ons privacybeleid.",
-    "consentSimple": "Ik ga akkoord met het per e-mail ontvangen van de nieuwsbrief van Bleeding Debts 316. Ik kan me altijd uitschrijven door met \"uitschrijven\" te antwoorden.",
+    "consentSimple": "Ik ga akkoord met het per e-mail ontvangen van de nieuwsbrief van Bleeding Debts 316. Ik kan me altijd uitschrijven door met “uitschrijven” te antwoorden.",
     "privacySimple": "Je adres gaat alleen naar de eigen inbox van de band en wordt alleen voor de nieuwsbrief gebruikt. Details in ons privacybeleid.",
     "success": "Je staat op de lijst. Bedankt!",
     "error": "Er ging iets mis. Probeer het opnieuw."
@@ -390,17 +390,17 @@
   },
   "support": {
     "title": "Houd het vuur brandend",
-    "text": "Geen label, geen groot budget: twee gasten die eerlijke metal maken na hun dagbaan. 5 € is één koffie voor ons en één uur extra in de studio. Je krijgt een persoonlijk bedankje en je naam in de Hall of Founders.",
-    "button": "Steun ons met 5 €",
+    "text": "Geen label, geen groot budget: twee kerels die eerlijke metal maken na hun dagbaan. € 5 is één koffie voor ons en één uur extra in de studio. Je krijgt een persoonlijk bedankje en je naam in de Hall of Founders.",
+    "button": "Steun ons met € 5",
     "note": "Elke supporter krijgt een persoonlijk bedankje en een plek in de Hall of Founders. We zijn je er eentje schuldig. 🖤",
     "secure": "Veilig via Ko-fi · PayPal of kaart · elk bedrag",
     "wall": "Hall of Founders",
-    "wallThanks": "Aan deze mensen hebben we een schuld die we nooit zullen ophouden af te lossen. Zij houden Bleeding Debts 316 in leven:",
+    "wallThanks": "Bij deze mensen staan we voor altijd in het krijt. Zij houden Bleeding Debts 316 in leven:",
     "patreon": "Doe mee op Patreon",
     "vaultAsk": "Steun je ons op Patreon? Vul de code van deze maand in",
     "vaultCode": "Code van Patreon",
     "vaultOpen": "Ontgrendelen",
-    "vaultWrong": "Die code werkte niet. De code van deze maand staat in de nieuwste post alleen voor supporters op Patreon.",
+    "vaultWrong": "Die code werkte niet. De code van deze maand staat in de nieuwste post op Patreon, die alleen supporters zien.",
     "vaultTitle": "Kluis voor supporters"
   },
   "dom": {
@@ -434,15 +434,15 @@
       "explore": "👈 Psst: het tabje aan de zijkant opent alles wat deze site kan.",
       "newsletter": "✉️ Nieuwe nummers als eerste? De nieuwsbrief is een paar mails per jaar.",
       "verse": "☦️ Het vers van de dag wacht op de startpagina.",
-      "support": "🖤 €5 = een uur extra studio en je naam in de Hall of Founders.",
-      "joke1": "🍌 Ik vroeg de band om opslag. Betaald in riffs. Eerlijk.",
+      "support": "🖤 € 5 = een uur extra studio en je naam in de Hall of Founders.",
+      "joke1": "🍌 Ik vroeg de band om opslag. Ze betaalden me in riffs. Eerlijk is eerlijk.",
       "joke2": "🐒 Ik heb één keer gaan headbangen. Van mijn tak gevallen. Het was het waard.",
       "welcome": "👋 Welkom! Ik ben Mr. D.O.M. Tik links op ✦ voor muziek, video's, games en meer, of vraag me wat je wilt."
     },
     "dismiss": "Sluiten"
   },
   "news": {
-    "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee gasten, geen label, geen budget, elke dag. Je hoort het hier als eerste.",
+    "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee kerels, geen label, geen budget, elke dag. Je hoort het hier als eerste.",
     "empty": "Nog geen nieuws. De eerste post komt binnenkort.",
     "share": "Delen",
     "copied": "Link gekopieerd",
@@ -455,12 +455,12 @@
     "pages": "Blogpagina's"
   },
   "story": {
-    "title": "Twee gasten. Eén missie.",
+    "title": "Twee kerels. Eén missie.",
     "p1": "Eerlijke zware muziek over geloof, twijfel en genade.",
     "p2": "Gemaakt na onze dagbaan, zonder label en zonder groot budget.",
     "p3": "Gratis te horen voor iedereen: geen betaalmuur, geen algoritme dat bepaalt wat je krijgt.",
     "listen": "Nu luisteren",
-    "write": "Schrijf de band"
+    "write": "Schrijf naar de band"
   },
   "faith": {
     "title": "Geloof & vrijheid",
@@ -482,7 +482,7 @@
   },
   "app": {
     "install": "Installeer de app",
-    "ios": "Op iPhone: tik op Delen en daarna \"Zet op beginscherm\".",
+    "ios": "Op iPhone: tik op Delen en daarna “Zet op beginscherm”.",
     "done": "App geïnstalleerd ✓",
     "menu": "Open het browsermenu (⋮) en kies ‘App installeren’ of ‘Toevoegen aan startscherm’.",
     "inapp": "Je zit in de browser van Instagram/Facebook, die geen apps kan installeren. Tik op ⋯, kies ‘Openen in browser’ en installeer dan.",
@@ -502,9 +502,9 @@
     "joke": {
       "clear": "Zonneschijn gedetecteerd. Het einde van de wereld is tot nader order uitgesteld.",
       "cloudy": "Grijze luchten, grijze stemming. Perfecte omstandigheden om een breakdown-riff te schrijven.",
-      "fog": "Zicht laag, mysterie hoog. De doem is daarbuiten ergens, waarschijnlijk verdwaald in de mist.",
+      "fog": "Weinig zicht, veel mysterie. De ondergang is ergens daarbuiten, waarschijnlijk verdwaald in de mist.",
       "rain": "De hele dag regen. De apocalyps blijft binnen om thee te drinken.",
-      "snow": "Het sneeuwt. Zelfs het einde der dagen heeft een warme sjaal nodig.",
+      "snow": "Het sneeuwt. Zelfs het einde van de wereld heeft een warme sjaal nodig.",
       "storm": "Donder en bliksem: de natuur doet een soundcheck. Blijf binnen en zet hem harder."
     },
     "locate": "Mijn locatie gebruiken"
@@ -513,17 +513,17 @@
     "name": "The Debt Collectors",
     "headline": "Een community die je meeneemt op de echte reis van een band. We halen de doelen samen, en iedereen krijgt een beloning.",
     "join": "Word lid van de community",
-    "milestones": "Mijlpalen die we samen halen",
+    "milestones": "Doelen die we samen halen",
     "reward": "Beloning voor iedereen",
     "unlocked": "Ontgrendeld"
   },
   "collab": {
     "lead": "Echte, rauwe, door mensen gemaakte kunst voor een wereld die ernaar snakt. We bouwen het samen: artiesten, partners en fans. Iedereen groeit.",
     "aT": "Artiesten & makers",
-    "aX": "Maak je eerlijke muziek, film, kunst of teksten met een vergelijkbaar hart? Laten we samenwerken: features, remixes, gedeelde shows, cross-promotie. We delen publiek, niet alleen podia.",
-    "pT": "Partners & ondersteuners",
+    "aX": "Maak je eerlijke muziek, film, kunst of teksten met een hetzelfde hart? Laten we samenwerken: features, remixes, gedeelde shows, cross-promotie. We delen publiek, niet alleen podia.",
+    "pT": "Partners & supporters",
     "pX": "Labels, zalen, festivals, media, merken of investeerders die willen dat door mensen gemaakte muziek een toekomst heeft: help ons promoten, produceren of touren. Waarden eerst: geloof, eerlijkheid, geen politiek.",
-    "cT": "Muziek die teruggeeft",
+    "cT": "Muziek die iets teruggeeft",
     "cX": "Naarmate de community groeit, gaat een deel van de inkomsten naar kinderen en moeders in nood en naar mensen met een beperking, via een geregistreerde liefdadigheidspartner, met open verslagen voor elke euro. Goede doelen: we horen graag van jullie.",
     "fT": "Begin een gesprek",
     "type": "Ik ben…",

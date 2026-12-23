@@ -62,7 +62,7 @@
     "contact": {
       "nav": "Kapcsolat",
       "title": "Kapcsolat és booking | Bleeding Debts 316",
-      "description": "Foglald le a Bleeding Debts 316-ot koncertekre és fesztiválokra, vagy írj a zenekarnak.",
+      "description": "Hívd meg a Bleeding Debts 316-ot koncertre vagy fesztiválra, vagy írj a zenekarnak.",
       "heading": "Kapcsolat és booking"
     },
     "links": {
@@ -122,7 +122,7 @@
     "collab": {
       "nav": "Együttműködés",
       "title": "Együttműködés a Bleeding Debts 316-tal",
-      "description": "Művészek, partnerek és támogatók, akik hisznek a valódi, emberek által készített zenében: működj együtt, promótáljatok egymást és növekedjetek a Bleeding Debts 316-tal.",
+      "description": "Művészek, partnerek és támogatók, akik hisznek a valódi, emberek által készített zenében: működjetek együtt, népszerűsítsétek egymást, és növekedjetek együtt a Bleeding Debts 316-tal.",
       "heading": "Együttműködés"
     }
   },
@@ -156,13 +156,13 @@
     "songs": "Összes dal",
     "follow": "Kövess minket",
     "seeAll": "Összes megtekintése",
-    "tagline": "A sebeké nem az utolsó szó.",
+    "tagline": "Nem a sebhelyeké az utolsó szó.",
     "latestRelease": "Legújabb kiadvány",
     "nextShow": "Következő koncert",
     "noShows": "Még nincs bejelentett koncert. Iratkozz fel a hírlevélre, hogy elsőként értesülj.",
     "allShows": "Összes koncert",
     "allMusic": "Összes zene",
-    "newsletterTitle": "Halld elsőként",
+    "newsletterTitle": "Értesülj elsőként",
     "newsletterText": "Új zene, koncertbejelentések és merch-megjelenések. Évi néhány e-mail, soha nem spam.",
     "newsletterShort": "Hírlevél",
     "new": "Új",
@@ -236,7 +236,7 @@
     "bookUs": "Szeretnél minket a városodban? Lépj kapcsolatba."
   },
   "shop": {
-    "intro": "Hivatalos merch, a zenekar által csomagolva. Minden rendelés segít felvenni, turnézni és továbbmenni.",
+    "intro": "Hivatalos merch, amelyet maga a zenekar csomagol. Minden rendelés segít felvenni, turnézni és továbbmenni.",
     "sizes": "Méretek",
     "buy": "Megveszem",
     "buyLabel": "{name} megvásárlása (biztonságos fizetés Stripe-pal)",
@@ -320,7 +320,7 @@
     "consent": "Hozzájárulok a Bleeding Debts 316 hírlevelének fogadásához. Kapok egy e-mailt a feliratkozásom megerősítéséhez, és bármikor leiratkozhatok.",
     "submit": "Feliratkozás",
     "privacy": "Az e-mailek küldéséhez a Brevót használjuk. A címedet az EU-ban tároljuk, és soha nem osztjuk meg. Részletek az adatvédelmi tájékoztatónkban.",
-    "consentSimple": "Hozzájárulok a Bleeding Debts 316 hírlevelének e-mailben való fogadásához. Bármikor leiratkozhatok a \"leiratkozás\" válasszal.",
+    "consentSimple": "Hozzájárulok a Bleeding Debts 316 hírlevelének e-mailben való fogadásához. Bármikor leiratkozhatok, ha a „leiratkozás” szóval válaszolok.",
     "privacySimple": "A címed csak a zenekar saját postaládájába kerül, és kizárólag a hírlevélhez használjuk. Részletek az adatvédelmi tájékoztatónkban.",
     "success": "Felkerültél a listára. Köszönjük!",
     "error": "Valami hiba történt. Kérjük, próbáld újra."
@@ -344,7 +344,7 @@
     "showEmail": "E-mail-cím megjelenítése",
     "emailDirect": "Inkább e-mail? Írj ide:",
     "privacy": "Az adataidat csak arra használjuk, hogy válaszoljunk neked. Lásd az adatvédelmi tájékoztatónkat.",
-    "turnstile": "Ezt az űrlapot a Cloudflare Turnstile védi, egy adatvédelmi szempontból barátságos spamellenőrzés."
+    "turnstile": "Ezt az űrlapot a Cloudflare Turnstile védi, egy spamszűrő, amely tiszteletben tartja a magánéletedet."
   },
   "footer": {
     "follow": "Kövesd a Bleeding Debts 316-ot",
@@ -354,7 +354,7 @@
     "anpcSal": "ANPC: Alternatív vitarendezés (SAL)"
   },
   "legal": {
-    "binding": "Ez a fordítás csak a kényelmet szolgálja. A román változat a jogilag kötelező érvényű.",
+    "binding": "Ez a fordítás csak tájékoztató jellegű. A román változat a jogilag kötelező érvényű.",
     "readRomanian": "Olvasd el a román változatot",
     "updated": "Utoljára frissítve: {date}"
   },
@@ -391,11 +391,11 @@
   "support": {
     "title": "Tartsd életben a tüzet",
     "text": "Nincs kiadó, nincs nagy költségvetés: két srác, aki őszinte metalt csinál a munka után. 5 € egy kávé nekünk és egy óra plusz a stúdióban. Kapsz egy személyes köszönetet és a neved az Alapítók Csarnokában.",
-    "button": "Támogass minket 5 €-val",
-    "note": "Minden támogató kap egy személyes köszönetet és egy helyet az Alapítók Csarnokában. Tartozunk neked eggyel. 🖤",
+    "button": "Támogass minket 5 euróval",
+    "note": "Minden támogató kap egy személyes köszönetet és egy helyet az Alapítók Csarnokában. Az adósaid vagyunk. 🖤",
     "secure": "Biztonságosan a Ko-fin keresztül · PayPal vagy kártya · bármekkora összeg",
     "wall": "Alapítók Csarnoka",
-    "wallThanks": "Ezeknek az embereknek olyan tartozással tartozunk, amit sosem hagyunk abba törleszteni. Ők tartják életben a Bleeding Debts 316-ot:",
+    "wallThanks": "Örök adósai vagyunk ezeknek az embereknek, és sosem hagyjuk abba a törlesztést. Ők tartják életben a Bleeding Debts 316-ot:",
     "patreon": "Csatlakozz a Patreonon",
     "vaultAsk": "Támogatsz a Patreonon? Írd be a hónap kódját",
     "vaultCode": "Kód a Patreonról",
@@ -406,7 +406,7 @@
   "dom": {
     "chip1": "Hol hallgathatom?",
     "chip2": "Következő koncert?",
-    "chip3": "Hogyan foglalhatom le a zenekart?",
+    "chip3": "Hogyan hívhatom meg a zenekart?",
     "chip4": "Kik vannak a zenekarban?",
     "askBand": "Kérdezd a zenekart a kapcsolati űrlapon",
     "open": "Kérdezd Mr. D.O.M.-ot",
@@ -442,7 +442,7 @@
     "dismiss": "Bezárás"
   },
   "news": {
-    "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt hallod elsőként.",
+    "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt mindenről elsőként értesülsz.",
     "empty": "Még nincs hír. Az első bejegyzés hamarosan érkezik.",
     "share": "Megosztás",
     "copied": "Link másolva",
@@ -458,7 +458,7 @@
     "title": "Két srác. Egy küldetés.",
     "p1": "Őszinte, nehéz zene hitről, kételyről és kegyelemről.",
     "p2": "A munka után készül, kiadó és nagy költségvetés nélkül.",
-    "p3": "Mindenkinek ingyen hallgatható: nincs fizetős fal, nincs algoritmus, amely eldönti, mit kapsz.",
+    "p3": "Mindenki ingyen hallgathatja: nincs előfizetés, és nincs algoritmus, amely eldönti, mit kapsz.",
     "listen": "Hallgasd most",
     "write": "Írj a zenekarnak"
   },
@@ -502,10 +502,10 @@
     "joke": {
       "clear": "Napsütés észlelve. A világvége további értesítésig elhalasztva.",
       "cloudy": "Szürke ég, szürke hangulat. Tökéletes körülmények egy breakdown-riff megírásához.",
-      "fog": "Alacsony látótávolság, magas rejtély. A végzet valahol odakint van, valószínűleg eltévedt a ködben.",
+      "fog": "Kicsi a látótávolság, nagy a rejtély. A végzet valahol odakint van, valószínűleg eltévedt a ködben.",
       "rain": "Egész nap esik. Az apokalipszis bent marad teázni.",
       "snow": "Esik a hó. Még a világ végének is kell egy meleg sál.",
-      "storm": "Mennydörgés és villám: a természet hangpróbát tart. Maradj bent, és tekerd fel."
+      "storm": "Mennydörgés és villám: a természet hangpróbát tart. Maradj bent, és tekerd fel a hangerőt."
     },
     "locate": "A helyzetem használata"
   },
@@ -513,17 +513,17 @@
     "name": "The Debt Collectors",
     "headline": "Egy közösség, amely magával visz egy zenekar igazi útjára. Együtt érjük el a célokat, és mindenki jutalmat kap.",
     "join": "Csatlakozz a közösséghez",
-    "milestones": "Mérföldkövek, amelyeket együtt érünk el",
+    "milestones": "Célok, amelyeket együtt érünk el",
     "reward": "Jutalom mindenkinek",
     "unlocked": "Feloldva"
   },
   "collab": {
     "lead": "Valódi, nyers, emberek által készített művészet egy olyan világnak, amely vágyik rá. Együtt építjük: művészek, partnerek és rajongók. Mindenki növekszik.",
     "aT": "Művészek és alkotók",
-    "aX": "Hasonló szívvel készítesz őszinte zenét, filmet, művészetet vagy szöveget? Fogjunk össze: featek, remixek, közös koncertek, kölcsönös promóció. Közönséget osztunk meg, nemcsak színpadot.",
+    "aX": "Hasonló szívvel készítesz őszinte zenét, filmet, művészetet vagy szöveget? Fogjunk össze: közreműködések, remixek, közös koncertek, kölcsönös promóció. Közönséget osztunk meg, nemcsak színpadot.",
     "pT": "Partnerek és támogatók",
-    "pX": "Kiadók, helyszínek, fesztiválok, média, márkák vagy befektetők, akik azt akarják, hogy az emberek által készített zenének jövője legyen: segítsetek promótálni, producerkedni vagy turnézni. Előbb az értékek: hit, őszinteség, semmi politika.",
-    "cT": "Zene, amely visszaad",
+    "pX": "Kiadók, helyszínek, fesztiválok, média, márkák vagy befektetők, akik azt akarják, hogy az emberek által készített zenének jövője legyen: segítsetek a promócióban, a produceri munkában vagy a turnézásban. Előbb az értékek: hit, őszinteség, semmi politika.",
+    "cT": "Zene, amely másoknak is ad",
     "cX": "Ahogy a közösség növekszik, a bevétel egy része rászoruló gyermekekhez és anyákhoz, valamint fogyatékkal élőkhöz kerül, egy bejegyzett jótékonysági partneren keresztül, minden euróról nyílt beszámolóval. Jótékonysági szervezetek: szívesen hallanánk rólatok.",
     "fT": "Kezdj egy beszélgetést",
     "type": "Én…",

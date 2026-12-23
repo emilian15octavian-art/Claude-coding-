@@ -111,18 +111,18 @@
       "nav": "Nie znaleziono strony",
       "title": "Nie znaleziono strony | Bleeding Debts 316",
       "description": "Ta strona nie istnieje.",
-      "heading": "Ta strona wykrwawiła się"
+      "heading": "Ta strona się wykrwawiła"
     },
     "news": {
       "nav": "Blog",
       "title": "Blog | Bleeding Debts 316",
-      "description": "Aktualności Bleeding Debts 316: nowa muzyka, wideo, koncerty i historia niezależnego zespołu z Rumunii, tworzonego codziennie przez dwóch gości.",
+      "description": "Aktualności Bleeding Debts 316: nowa muzyka, wideo, koncerty i historia niezależnego zespołu z Rumunii, tworzonego codziennie przez dwóch facetów.",
       "heading": "Blog"
     },
     "collab": {
       "nav": "Współpraca",
       "title": "Współpraca z Bleeding Debts 316",
-      "description": "Artyści, partnerzy i wspierający, którzy wierzą w prawdziwą, tworzoną przez ludzi muzykę: współpracuj, promuj się wzajemnie i rośnij razem z Bleeding Debts 316.",
+      "description": "Artyści, partnerzy i wspierający, którzy wierzą w prawdziwą, tworzoną przez ludzi muzykę: współpracujcie, promujcie się wzajemnie i rośnijcie razem z Bleeding Debts 316.",
       "heading": "Współpraca"
     }
   },
@@ -162,7 +162,7 @@
     "noShows": "Nie ogłoszono jeszcze koncertów. Zapisz się do newslettera, aby dowiedzieć się jako pierwszy.",
     "allShows": "Wszystkie koncerty",
     "allMusic": "Cała muzyka",
-    "newsletterTitle": "Usłysz to pierwszy",
+    "newsletterTitle": "Dowiedz się pierwszy",
     "newsletterText": "Nowa muzyka, zapowiedzi koncertów i premiery merchu. Kilka maili rocznie, nigdy spam.",
     "newsletterShort": "Newsletter",
     "new": "Nowość",
@@ -205,7 +205,7 @@
     "sharePart": "Udostępnij ten fragment",
     "findLine": "Znajdź piosenkę po wersie",
     "findHint": "Wpisz kilka słów, które pamiętasz",
-    "findNone": "Żaden wers nie pasuje. Spróbuj krócej.",
+    "findNone": "Żaden wers nie pasuje. Spróbuj wpisać mniej słów.",
     "wordsBy": "Słowa: {name}"
   },
   "videos": {
@@ -298,7 +298,7 @@
     "stagePlot": "Plan sceny (PDF)",
     "quotes": "Cytaty prasowe",
     "contact": "Kontakt prasowy i bookingowy",
-    "facts": "Nota faktograficzna",
+    "facts": "Najważniejsze fakty",
     "qrTitle": "Kod QR",
     "qrIntro": "Zeskanuj go, udostępnij, wydrukuj. Otwiera wszystkie nasze linki, w języku telefonu, który go skanuje.",
     "qrPng": "PNG na telefony i media społecznościowe",
@@ -320,7 +320,7 @@
     "consent": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316. Otrzymam e-mail potwierdzający subskrypcję i mogę wypisać się w każdej chwili.",
     "submit": "Zapisz się",
     "privacy": "Do wysyłki e-maili używamy Brevo. Twój adres jest przechowywany w UE i nigdy nieudostępniany. Szczegóły w naszej polityce prywatności.",
-    "consentSimple": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316 e-mailem. Mogę wypisać się w każdej chwili, odpowiadając \"wypisz\".",
+    "consentSimple": "Zgadzam się na otrzymywanie newslettera Bleeding Debts 316 e-mailem. Mogę wypisać się w każdej chwili, odpowiadając „wypisz”.",
     "privacySimple": "Twój adres trafia tylko do własnej skrzynki zespołu i jest używany wyłącznie do newslettera. Szczegóły w naszej polityce prywatności.",
     "success": "Jesteś na liście. Dziękujemy!",
     "error": "Coś poszło nie tak. Spróbuj ponownie."
@@ -343,7 +343,7 @@
     "honeypot": "Pozostaw to pole puste",
     "showEmail": "Pokaż adres e-mail",
     "emailDirect": "Wolisz e-mail? Napisz na",
-    "privacy": "Twoich danych używamy tylko po to, by Ci odpowiedzieć. Zobacz naszą politykę prywatności.",
+    "privacy": "Twoich danych używamy tylko po to, by ci odpowiedzieć. Zobacz naszą politykę prywatności.",
     "turnstile": "Ten formularz jest chroniony przez Cloudflare Turnstile, przyjazną prywatności kontrolę spamu."
   },
   "footer": {
@@ -390,12 +390,12 @@
   },
   "support": {
     "title": "Podtrzymuj ogień",
-    "text": "Bez wytwórni, bez wielkiego budżetu: dwóch gości robiących szczery metal po pracy. 5 € to jedna kawa dla nas i jedna godzina więcej w studiu. Dostajesz osobiste podziękowanie i swoje imię w Hall of Founders.",
+    "text": "Bez wytwórni, bez wielkiego budżetu: dwóch facetów robiących szczery metal po pracy. 5 € to jedna kawa dla nas i jedna godzina więcej w studiu. Dostajesz osobiste podziękowanie i swoje imię w Hall of Founders.",
     "button": "Wesprzyj nas kwotą 5 €",
-    "note": "Każdy wspierający dostaje osobiste podziękowanie i miejsce w Hall of Founders. Jesteśmy Ci winni. 🖤",
+    "note": "Każdy wspierający dostaje osobiste podziękowanie i miejsce w Hall of Founders. Mamy u ciebie dług. 🖤",
     "secure": "Bezpiecznie przez Ko-fi · PayPal lub karta · dowolna kwota",
     "wall": "Hall of Founders",
-    "wallThanks": "Tym ludziom jesteśmy winni dług, którego nigdy nie przestaniemy spłacać. To oni utrzymują Bleeding Debts 316 przy życiu:",
+    "wallThanks": "Mamy wobec tych ludzi dług, którego nigdy do końca nie spłacimy. To oni utrzymują Bleeding Debts 316 przy życiu:",
     "patreon": "Dołącz na Patreonie",
     "vaultAsk": "Wspierasz nas na Patreonie? Wpisz kod miesiąca",
     "vaultCode": "Kod z Patreona",
@@ -420,9 +420,9 @@
     "newChat": "Nowa rozmowa",
     "retry": "Spróbuj ponownie",
     "helpful": "Pomocne",
-    "notHelpful": "Niepomocne",
+    "notHelpful": "Nieprzydatne",
     "thanks": "Dzięki! Tak Mr. D.O.M. się uczy.",
-    "voice": "Powiedz pytanie",
+    "voice": "Zadaj pytanie głosem",
     "listening": "Słucham…",
     "chip5": "Pokaż mi teledyski",
     "chip6": "Jaki jest najnowszy utwór?",
@@ -442,7 +442,7 @@
     "dismiss": "Zamknij"
   },
   "news": {
-    "lead": "Powstawanie niezależnego zespołu z Rumunii: dwóch gości, bez wytwórni, bez budżetu, każdego dnia. Słyszysz to tutaj jako pierwszy.",
+    "lead": "Droga w górę niezależnego zespołu z Rumunii: dwóch facetów, bez wytwórni, bez budżetu, każdego dnia. Tu dowiesz się o wszystkim pierwszy.",
     "empty": "Jeszcze brak aktualności. Pierwszy wpis już wkrótce.",
     "share": "Udostępnij",
     "copied": "Skopiowano link",
@@ -455,8 +455,8 @@
     "pages": "Strony bloga"
   },
   "story": {
-    "title": "Dwóch gości. Jedna misja.",
-    "p1": "Szczera, ciężka muzyka o wierze, wątpliwości i łasce.",
+    "title": "Dwóch facetów. Jedna misja.",
+    "p1": "Szczera, ciężka muzyka o wierze, zwątpieniu i łasce.",
     "p2": "Tworzona po pracy, bez wytwórni i bez wielkiego budżetu.",
     "p3": "Darmowa do słuchania dla wszystkich: bez paywalla, bez algorytmu decydującego, co dostajesz.",
     "listen": "Posłuchaj teraz",
@@ -502,10 +502,10 @@
     "joke": {
       "clear": "Wykryto słońce. Koniec świata został odłożony do odwołania.",
       "cloudy": "Szare niebo, szary nastrój. Idealne warunki, by napisać riff na breakdown.",
-      "fog": "Widoczność niska, tajemnica wysoka. Zagłada jest gdzieś tam, pewnie zgubiła się we mgle.",
+      "fog": "Mała widoczność, duża tajemnica. Zagłada jest gdzieś tam, pewnie zgubiła się we mgle.",
       "rain": "Deszcz przez cały dzień. Apokalipsa zostaje w domu na herbatę.",
       "snow": "Pada śnieg. Nawet koniec świata potrzebuje ciepłego szalika.",
-      "storm": "Grzmoty i błyskawice: natura robi sprawdzanie dźwięku. Zostań w środku i podkręć głośniej."
+      "storm": "Grzmoty i błyskawice: natura robi próbę dźwięku. Zostań w domu i podkręć głośność."
     },
     "locate": "Użyj mojej lokalizacji"
   },
@@ -513,17 +513,17 @@
     "name": "The Debt Collectors",
     "headline": "Społeczność, która zabiera cię w prawdziwą drogę zespołu. Razem osiągamy cele i każdy dostaje nagrodę.",
     "join": "Dołącz do społeczności",
-    "milestones": "Kamienie milowe, które osiągamy razem",
+    "milestones": "Cele, które osiągamy razem",
     "reward": "Nagroda dla każdego",
     "unlocked": "Odblokowane"
   },
   "collab": {
     "lead": "Prawdziwa, surowa, tworzona przez ludzi sztuka dla świata, który jej pragnie. Budujemy ją razem: artyści, partnerzy i fani. Każdy rośnie.",
     "aT": "Artyści i twórcy",
-    "aX": "Tworzysz szczerą muzykę, film, sztukę albo teksty z podobnym sercem? Połączmy siły: featy, remiksy, wspólne koncerty, promocja krzyżowa. Dzielimy się publicznością, nie tylko sceną.",
+    "aX": "Tworzysz szczerą muzykę, film, sztukę albo teksty z takim samym sercem? Połączmy siły: featy, remiksy, wspólne koncerty, wzajemna promocja. Dzielimy się publicznością, nie tylko sceną.",
     "pT": "Partnerzy i wspierający",
     "pX": "Wytwórnie, kluby, festiwale, media, marki lub inwestorzy, którzy chcą, by muzyka tworzona przez ludzi miała przyszłość: pomóżcie nam promować, produkować lub koncertować. Wartości przede wszystkim: wiara, uczciwość, bez polityki.",
-    "cT": "Muzyka, która oddaje",
+    "cT": "Muzyka, która daje coś w zamian",
     "cX": "W miarę jak społeczność rośnie, część wpływów trafi do dzieci i matek w potrzebie oraz do osób z niepełnosprawnościami, przez zarejestrowanego partnera charytatywnego, z jawnymi raportami za każde euro. Organizacje charytatywne: chętnie Was poznamy.",
     "fT": "Zacznij rozmowę",
     "type": "Jestem…",
@@ -538,7 +538,7 @@
     "sent": "Dziękujemy! Czytamy każdą wiadomość i odpowiadamy osobiście.",
     "error": "Coś poszło nie tak. Spróbuj za chwilę.",
     "rejected": "Zachowaj szacunek i nie umieszczaj linków w wiadomości (użyj pola na link).",
-    "note": "Twoich danych używamy tylko po to, by Ci odpowiedzieć, i usuwamy je po zakończeniu rozmowy."
+    "note": "Twoich danych używamy tylko po to, by ci odpowiedzieć, i usuwamy je po zakończeniu rozmowy."
   },
   "palace": {
     "name": "Pałac",

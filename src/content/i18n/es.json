@@ -116,13 +116,13 @@
     "news": {
       "nav": "Blog",
       "title": "Blog | Bleeding Debts 316",
-      "description": "Noticias de Bleeding Debts 316: nueva música, vídeos, conciertos y la historia de una banda independiente de Rumanía, hecha por dos chicos cada día.",
+      "description": "Noticias de Bleeding Debts 316: nueva música, vídeos, conciertos y la historia de una banda independiente de Rumanía, hecha por dos tipos cada día.",
       "heading": "Blog"
     },
     "collab": {
       "nav": "Colabora",
       "title": "Colabora con Bleeding Debts 316",
-      "description": "Artistas, socios y personas que creen en la música real, hecha por humanos: colabora, haz promoción cruzada y crece con Bleeding Debts 316.",
+      "description": "Artistas, socios y personas que creen en la música real, hecha por humanos: colaborad, haced promoción cruzada y creced con Bleeding Debts 316.",
       "heading": "Colabora"
     }
   },
@@ -320,7 +320,7 @@
     "consent": "Acepto recibir el boletín de Bleeding Debts 316. Recibiré un correo para confirmar mi suscripción y puedo darme de baja en cualquier momento.",
     "submit": "Suscribirme",
     "privacy": "Usamos Brevo para enviar los correos. Tu dirección se guarda en la UE y nunca se comparte. Más detalles en nuestra política de privacidad.",
-    "consentSimple": "Acepto recibir el boletín de Bleeding Debts 316 por correo. Puedo darme de baja en cualquier momento respondiendo «baja».",
+    "consentSimple": "Acepto recibir el boletín de Bleeding Debts 316 por correo. Puedo darme de baja en cualquier momento respondiendo “baja”.",
     "privacySimple": "Tu dirección llega solo al buzón de la banda y se usa solo para el boletín. Más detalles en nuestra política de privacidad.",
     "success": "Ya estás en la lista. ¡Gracias!",
     "error": "Algo ha fallado. Inténtalo de nuevo."
@@ -390,7 +390,7 @@
   },
   "support": {
     "title": "Mantén vivo el fuego",
-    "text": "Sin sello, sin gran presupuesto: dos chicos haciendo metal sincero después del trabajo. 5 € son un café para nosotros y una hora más en el estudio. Recibes un agradecimiento personal y tu nombre en el Muro de los Fundadores.",
+    "text": "Sin sello, sin gran presupuesto: dos tipos haciendo metal sincero después del trabajo. 5 € son un café para nosotros y una hora más en el estudio. Recibes un agradecimiento personal y tu nombre en el Muro de los Fundadores.",
     "button": "Apóyanos con 5 €",
     "note": "Cada persona que nos apoya recibe un agradecimiento personal y un sitio en el Muro de los Fundadores. Te debemos una. 🖤",
     "secure": "Pago seguro con Ko-fi · PayPal o tarjeta · cualquier cantidad",
@@ -401,7 +401,7 @@
     "vaultCode": "Código de Patreon",
     "vaultOpen": "Desbloquear",
     "vaultWrong": "Ese código no funcionó. Encuentra el código del mes en la última publicación solo para mecenas en Patreon.",
-    "vaultTitle": "Bóveda para quienes apoyan"
+    "vaultTitle": "La caja fuerte de los mecenas"
   },
   "dom": {
     "chip1": "¿Dónde escuchar?",
@@ -432,7 +432,7 @@
       "song": "🎵 Recién salida del estudio: {title}. ¿La escuchas?",
       "video": "🎬 Vídeo nuevo: {title}. Vale la pena cada minuto, prometido.",
       "explore": "👈 Psst: la pestaña del lateral abre todo lo que sabe hacer la web.",
-      "newsletter": "✉️ ¿Canciones nuevas antes que nadie? El boletín son unos pocos correos al año.",
+      "newsletter": "✉️ ¿Canciones nuevas antes que nadie? El boletín llega solo unas pocas veces al año.",
       "verse": "☦️ El versículo del día te espera en la página de inicio.",
       "support": "🖤 5 € = una hora más de estudio y tu nombre en el Muro de los Fundadores.",
       "joke1": "🍌 Pedí un aumento a la banda. Me pagaron en riffs. Justo.",
@@ -442,7 +442,7 @@
     "dismiss": "Cerrar"
   },
   "news": {
-    "lead": "El ascenso de una banda independiente de Rumanía: dos chicos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",
+    "lead": "El ascenso de una banda independiente de Rumanía: dos tipos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",
     "empty": "Todavía no hay noticias. La primera publicación llega pronto.",
     "share": "Compartir",
     "copied": "Enlace copiado",
@@ -455,7 +455,7 @@
     "pages": "Páginas del blog"
   },
   "story": {
-    "title": "Dos chicos. Una misión.",
+    "title": "Dos tipos. Una misión.",
     "p1": "Música pesada y sincera sobre la fe, la duda y la gracia.",
     "p2": "Hecha después del trabajo, sin sello y sin gran presupuesto.",
     "p3": "Gratis para todos: sin muro de pago, sin un algoritmo que decida por ti.",
@@ -484,10 +484,10 @@
     "install": "Instalar la app",
     "ios": "En iPhone: toca Compartir y luego “Añadir a pantalla de inicio”.",
     "done": "App instalada ✓",
-    "menu": "Abre el menú del navegador (⋮) y elige «Instalar aplicación» o «Añadir a pantalla de inicio».",
-    "inapp": "Estás en el navegador de Instagram/Facebook, que no puede instalar aplicaciones. Toca ⋯, elige «Abrir en el navegador» y luego instala.",
-    "shortcut": "Esto se abrió en el navegador, así que es un acceso directo, no la app. Toca «Instalar la app» abajo (o ⋮ → «Instalar app») y luego abre BD316 desde la pantalla de inicio.",
-    "samsung": "Samsung Internet: toca el icono de instalar (⬇) en la barra de direcciones, o menú (≡) → «Añadir página a» → «Aplicaciones». «Pantalla de inicio» solo crea un acceso directo del navegador."
+    "menu": "Abre el menú del navegador (⋮) y elige “Instalar aplicación” o “Añadir a pantalla de inicio”.",
+    "inapp": "Estás en el navegador de Instagram/Facebook, que no puede instalar aplicaciones. Toca ⋯, elige “Abrir en el navegador” y luego instala.",
+    "shortcut": "Esto se abrió en el navegador, así que es un acceso directo, no la app. Toca “Instalar la app” abajo (o ⋮ → “Instalar app”) y luego abre BD316 desde la pantalla de inicio.",
+    "samsung": "Samsung Internet: toca el icono de instalar (⬇) en la barra de direcciones, o menú (≡) → “Añadir página a” → “Aplicaciones”. “Pantalla de inicio” solo crea un acceso directo del navegador."
   },
   "weather": {
     "title": "El pronóstico apocalíptico de Mr. D.O.M.",
@@ -522,9 +522,9 @@
     "aT": "Artistas y creadores",
     "aX": "¿Haces música, cine, arte o escritura sinceros, con el mismo corazón? Hagamos equipo: colaboraciones, remezclas, conciertos compartidos, promoción cruzada. Compartimos público, no solo escenario.",
     "pT": "Socios y colaboradores",
-    "pX": "Sellos, salas, festivales, medios, marcas o inversores que quieren un futuro para la música hecha por humanos: ayúdanos a promocionar, producir o salir de gira. Primero los valores: fe, honestidad, nada de política.",
-    "cT": "Música que devuelve",
-    "cX": "Cuando la comunidad crezca, una parte de lo que entre irá a niños y madres necesitados y a personas con discapacidad, a través de una entidad benéfica registrada, con informes abiertos de cada euro. Organizaciones benéficas: escríbannos.",
+    "pX": "Sellos, salas, festivales, medios, marcas o inversores que quieren un futuro para la música hecha por humanos: ayudadnos a promocionar, producir o salir de gira. Primero los valores: fe, honestidad, nada de política.",
+    "cT": "Música que devuelve algo a los demás",
+    "cX": "Cuando la comunidad crezca, una parte de lo que entre irá a niños y madres necesitados y a personas con discapacidad, a través de una entidad benéfica registrada, con informes abiertos de cada euro. Organizaciones benéficas: escribidnos.",
     "fT": "Empieza una conversación",
     "type": "Soy…",
     "tA": "Un artista o creador",
