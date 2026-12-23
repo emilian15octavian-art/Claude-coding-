@@ -7,7 +7,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | viral-hooks | `caption-writer` `contagious` `content-calendar` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-reverse-engineering` `youtube-shorts` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `improve-retention` `marketing-psychology` |
 | music-seo | `launch` `refactoring-ui` `skill-finder` `tiktok-growth` |
-| copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `trend-jacking` `viral-reverse-engineering` |
+| copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `translate-meaning` `trend-jacking` `viral-reverse-engineering` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
 | cro-ux | `community-management` `conversion-optimization` `copywriting` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `grow-app` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` |
 | beat-sync | `autonomous-core` |
