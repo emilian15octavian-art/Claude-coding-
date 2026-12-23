@@ -139,7 +139,7 @@
     "themeToggle": "Farbschema wechseln",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
-    "breadcrumb": "Brotkrümelnavigation",
+    "breadcrumb": "Navigationspfad",
     "logoAlt": "Logo von Bleeding Debts 316",
     "langNotice": "Diese Seite ist auch auf Deutsch verfügbar.",
     "langNoticeSwitch": "Zu Deutsch wechseln",
@@ -202,8 +202,8 @@
     "chorus": "Refrain",
     "verse": "Strophe",
     "bridge": "Überleitung",
-    "sharePart": "Diesen Teil teilen",
-    "findLine": "Song über eine Zeile finden",
+    "sharePart": "Diese Stelle teilen",
+    "findLine": "Finde einen Song anhand einer Zeile",
     "findHint": "Schreib ein paar Wörter, an die du dich erinnerst",
     "findNone": "Keine Zeile passt. Versuch es mit weniger Wörtern.",
     "wordsBy": "Text: {name}"
@@ -213,7 +213,7 @@
     "noVideos": "Videos kommen bald.",
     "latest": "Neueste Clips und Reels",
     "latestIntro": "Frische Videos von der Band und aus unseren sozialen Netzwerken.",
-    "tapNote": "Videos starten erst nach dem Antippen von YouTube."
+    "tapNote": "Tippe auf ein Video, dann wird es über YouTube abgespielt."
   },
   "shows": {
     "upcoming": "Kommende Konzerte",
@@ -320,7 +320,7 @@
     "consent": "Ich stimme zu, den Newsletter von Bleeding Debts 316 zu erhalten. Ich bekomme eine E-Mail zur Bestätigung meines Abonnements und kann mich jederzeit abmelden.",
     "submit": "Abonnieren",
     "privacy": "Wir nutzen Brevo zum Versand von E-Mails. Deine Adresse wird in der EU gespeichert und nie weitergegeben. Details in unserer Datenschutzerklärung.",
-    "consentSimple": "Ich stimme zu, den Newsletter von Bleeding Debts 316 per E-Mail zu erhalten. Ich kann mich jederzeit abmelden, indem ich mit \"abmelden\" antworte.",
+    "consentSimple": "Ich stimme zu, den Newsletter von Bleeding Debts 316 per E-Mail zu erhalten. Ich kann mich jederzeit abmelden, indem ich mit „abmelden“ antworte.",
     "privacySimple": "Deine Adresse geht nur an das eigene Postfach der Band und wird nur für den Newsletter genutzt. Details in unserer Datenschutzerklärung.",
     "success": "Du bist auf der Liste. Danke!",
     "error": "Etwas ist schiefgelaufen. Bitte versuch es erneut."
@@ -354,7 +354,7 @@
     "anpcSal": "ANPC: Alternative Streitbeilegung (SAL)"
   },
   "legal": {
-    "binding": "Diese Übersetzung dient nur der Bequemlichkeit. Rechtlich verbindlich ist die rumänische Fassung.",
+    "binding": "Diese Übersetzung dient nur dem leichteren Verständnis. Rechtlich verbindlich ist die rumänische Fassung.",
     "readRomanian": "Die rumänische Fassung lesen",
     "updated": "Zuletzt aktualisiert: {date}"
   },
@@ -379,7 +379,7 @@
     "send": "Posten",
     "rules": "Sei nett. Mr. D.O.M. 🐒 entfernt Beleidigungen, Hass und Spam automatisch.",
     "rejected": "Mr. D.O.M. hat das nicht durchgelassen. Bitte bleib respektvoll 🐒",
-    "slow": "Ruhig, Tiger: Warte ein paar Sekunden, bevor du wieder postest.",
+    "slow": "Immer mit der Ruhe: Warte ein paar Sekunden, bevor du wieder postest.",
     "error": "Etwas ist schiefgelaufen. Versuch es gleich noch einmal.",
     "thanks": "Danke! Dein Kommentar ist online.",
     "react": "Reagieren mit",
@@ -395,12 +395,12 @@
     "note": "Jeder Unterstützer bekommt ein persönliches Dankeschön und einen Platz in der Hall of Founders. Wir schulden dir was. 🖤",
     "secure": "Sicher über Ko-fi · PayPal oder Karte · jeder Betrag",
     "wall": "Hall of Founders",
-    "wallThanks": "Diesen Menschen schulden wir eine Schuld, die wir nie aufhören zu begleichen. Sie halten Bleeding Debts 316 am Leben:",
+    "wallThanks": "Bei diesen Menschen stehen wir in einer Schuld, die wir nie ganz begleichen werden. Sie halten Bleeding Debts 316 am Leben:",
     "patreon": "Auf Patreon mitmachen",
     "vaultAsk": "Unterstützt du uns auf Patreon? Gib den Code des Monats ein",
     "vaultCode": "Code von Patreon",
     "vaultOpen": "Freischalten",
-    "vaultWrong": "Der Code hat nicht funktioniert. Den Code des Monats findest du im neuesten Beitrag nur für Unterstützer auf Patreon.",
+    "vaultWrong": "Der Code hat nicht funktioniert. Den Code des Monats findest du im neuesten Beitrag, den nur Unterstützer auf Patreon sehen.",
     "vaultTitle": "Tresor für Unterstützer"
   },
   "dom": {
@@ -432,10 +432,10 @@
       "song": "🎵 Frisch aus dem Studio: {title}. Reinhören?",
       "video": "🎬 Neues Video: {title}. Jede Minute lohnt sich, versprochen.",
       "explore": "👈 Psst: der Reiter an der Seite öffnet alles, was die Seite kann.",
-      "newsletter": "✉️ Neue Songs vor allen anderen? Der Newsletter sind ein paar E-Mails im Jahr.",
+      "newsletter": "✉️ Neue Songs vor allen anderen? Der Newsletter kommt nur ein paar Mal im Jahr.",
       "verse": "☦️ Der Vers des Tages wartet auf der Startseite.",
       "support": "🖤 5 € = eine Stunde mehr im Studio und dein Name in der Hall of Founders.",
-      "joke1": "🍌 Ich wollte eine Gehaltserhöhung. Bezahlt in Riffs. Fair.",
+      "joke1": "🍌 Ich hab die Band um eine Gehaltserhöhung gebeten. Sie haben mich in Riffs bezahlt. Fair.",
       "joke2": "🐒 Ich hab einmal Headbanging probiert. Vom Ast gefallen. Hat sich gelohnt.",
       "welcome": "👋 Willkommen! Ich bin Mr. D.O.M. Tippe links auf ✦ für Musik, Videos, Spiele und mehr, oder frag mich einfach."
     },
@@ -502,9 +502,9 @@
     "joke": {
       "clear": "Sonnenschein erkannt. Der Weltuntergang wurde bis auf Weiteres verschoben.",
       "cloudy": "Graue Himmel, graue Laune. Perfekte Bedingungen, um ein Breakdown-Riff zu schreiben.",
-      "fog": "Sicht gering, Rätsel groß. Der Untergang ist da draußen, wahrscheinlich im Nebel verloren.",
+      "fog": "Wenig Sicht, viel Rätsel. Der Weltuntergang ist irgendwo da draußen und hat sich wahrscheinlich im Nebel verlaufen.",
       "rain": "Den ganzen Tag Regen. Die Apokalypse bleibt drinnen und trinkt Tee.",
-      "snow": "Es schneit. Selbst das Ende der Tage braucht einen warmen Schal.",
+      "snow": "Es schneit. Selbst der Weltuntergang braucht einen warmen Schal.",
       "storm": "Donner und Blitz: Die Natur macht Soundcheck. Bleib drin und dreh auf."
     },
     "locate": "Meinen Standort verwenden"
@@ -513,17 +513,17 @@
     "name": "The Debt Collectors",
     "headline": "Eine Community, die dich auf den echten Weg einer Band mitnimmt. Wir erreichen Ziele gemeinsam, und alle bekommen eine Belohnung.",
     "join": "Der Community beitreten",
-    "milestones": "Meilensteine, die wir gemeinsam erreichen",
+    "milestones": "Ziele, die wir gemeinsam erreichen",
     "reward": "Belohnung für alle",
     "unlocked": "Freigeschaltet"
   },
   "collab": {
     "lead": "Echte, raue, von Menschen gemachte Kunst für eine Welt, die sich danach sehnt. Wir bauen sie gemeinsam: Künstler, Partner und Fans. Alle wachsen.",
     "aT": "Künstler & Kreative",
-    "aX": "Du machst ehrliche Musik, Film, Kunst oder Texte mit einem ähnlichen Herzen? Lass uns zusammentun: Features, Remixe, gemeinsame Konzerte, Cross-Promotion. Wir teilen Publikum, nicht nur Bühnen.",
+    "aX": "Du machst ehrliche Musik, Filme, Kunst oder Texte und bist mit demselben Herzen dabei? Tun wir uns zusammen: Features, Remixe, gemeinsame Konzerte, gegenseitige Promotion. Wir teilen unser Publikum, nicht nur die Bühne.",
     "pT": "Partner & Unterstützer",
-    "pX": "Labels, Venues, Festivals, Medien, Marken oder Investoren, die wollen, dass von Menschen gemachte Musik eine Zukunft hat: Hilf uns zu bewerben, zu produzieren oder zu touren. Werte zuerst: Glaube, Ehrlichkeit, keine Politik.",
-    "cT": "Musik, die zurückgibt",
+    "pX": "Labels, Clubs, Festivals, Medien, Marken oder Investoren, die wollen, dass von Menschen gemachte Musik eine Zukunft hat: Helft uns bei Promotion, Produktion oder Tour. Die Werte zuerst: Glaube, Ehrlichkeit, keine Politik.",
+    "cT": "Musik, die etwas zurückgibt",
     "cX": "Wenn die Community wächst, geht ein Teil der Einnahmen an Kinder und Mütter in Not und an Menschen mit Behinderung, über einen eingetragenen Wohltätigkeitspartner, mit offenen Berichten für jeden Euro. Wohltätigkeitsorganisationen: Wir würden uns freuen, von euch zu hören.",
     "fT": "Ein Gespräch beginnen",
     "type": "Ich bin…",
