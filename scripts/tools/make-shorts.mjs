@@ -1,5 +1,5 @@
 // Scripted reels (DIP, 23 Dec 2026): faceless, funny, made only from the band's own art, videos, songs and sound bank.
-// Series: Monkey news · Quiet / LOUD · What it means · Useful heavy · Guess. Scripts: tools/shorts/scripts.mjs
+// Series: Monkey news · Quiet / LOUD · Useful heavy · Guess. Scripts: tools/shorts/scripts.mjs
 //   node scripts/tools/make-shorts.mjs --videos <folder with the 4 music videos> [--only b1,a2] [--draft]
 // Writes public/reels/<id>.mp4 + poster, and the entry (with its own caption and series) in src/lib/reels.json.
 // Every frame is drawn in Chromium from the time alone, so a reel is the same on every run.

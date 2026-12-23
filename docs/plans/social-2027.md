@@ -17,9 +17,9 @@ Source: 85 Instagram posts of 30 Nov to 22 Dec read through the API on 23 Dec, M
 
 "Shadow ban": no evidence of one. Hive reels reached 86 to 138 people until 19 Dec, mostly not followers. Account Status in the app is the only real proof.
 
-## The new shtick: five series people recognise
-Monkey news · Quiet / LOUD · What it means · Useful heavy · Guess. Faceless, 7 to 9 seconds, our own videos, art and sounds.
-Scripts `tools/shorts/scripts.mjs`, maker `scripts/tools/make-shorts.mjs`. Made: 12. One goes out each evening, so they last 12 days; 5 new ones a week keep it going.
+## The new shtick: four series people recognise
+Monkey news · Quiet / LOUD · Useful heavy · Guess. ("What it means" waits for footage we surely own: a burning page in the Gray Gatz Be video seems to carry another site's text.) Faceless, 7 to 9 seconds, our own videos, art and sounds.
+Scripts `tools/shorts/scripts.mjs`, maker `scripts/tools/make-shorts.mjs`. Made: 11. One goes out each evening, so they last 11 days; 5 new ones a week keep it going.
 
 ## Rules for every reel
 First card in 1.5 s, silent · one idea · one ask · 3 to 5 hashtags · first caption line in words people search · lyrics word for word · jokes on us, never on faith · at most 3 flashes a second (checked) · text clear of the app's buttons.
@@ -30,7 +30,7 @@ Goal by 31 January 2027, median of the new reels: reach 250 · skip under 55 % �
 ## Slices
 - [x] S1 score, plan, caps, captions (worker/bots.js, viral.js)
 - [x] S2 stories, extra fields, one Metricool hand-off (site session)
-- [x] S3 reel maker + first 12 reels (critic round 1: 6/10, every fix applied)
+- [x] S3 reel maker + first 11 reels (two independent critics: 6/10, then a median of 5.7 on a scale where 5 is a typical small account and 7 beats the niche; their fixes are in; not scored a third time)
 - [ ] S4 DIP: bio link, name field, Account Status, Threads login; stop the second poster on the hour
 - [ ] S5 weekly batch of 5 new reels from what the numbers say
 - [ ] S6 TikTok direct (HC-0: DIP's developer app), YouTube the same way
