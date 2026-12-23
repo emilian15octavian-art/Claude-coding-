@@ -2070,8 +2070,31 @@ await t('socials phase A', async () => {
     const t1 = await cz.publishVia(e11, 'tiktok', r1); r1.results.tiktok = { ok: true, ...t1 };
     const y1 = await cz.publishVia(e11, 'youtube', r1);
     const hand = calls.filter((c) => c.body && /METRICOOL_MCP_CREATE_SCHEDULED_POST/.test(c.body));
-    const provs = hand.length ? JSON.parse(JSON.parse(hand[0].body).params.arguments.tools[0].arguments.info).providers.map((x) => x.network) : [];
+    const info0 = hand.length ? JSON.parse(JSON.parse(hand[0].body).params.arguments.tools[0].arguments.info) : {};
+    const provs = (info0.providers ?? []).map((x) => x.network);
+    ok(info0.autoPublish === true && info0.media?.length === 1, `The Metricool hand-off is not auto-published with the reel attached (${JSON.stringify(info0).slice(0, 160)})`);
     ok(hand.length === 1 && provs.join() === 'tiktok,youtube' && t1.metricool?.id === y1.metricool?.id && y1.metricool.network === 'youtube' && (await cz.metricoolBudget(e11)).used === 1, `One reel to TikTok + YouTube used ${hand.length} Metricool posts (${provs.join()}; ${JSON.stringify(y1)})`);
+    // a network with its own caption, or one the Courier would not send to now, never rides along
+    calls.length = 0;
+    const own = { ...reel('g1b'), platforms: ['tiktok', 'threads'], captions: { threads: 'Short Threads line.' } };
+    await cz.metricoolPost(e11, 'tiktok', own, own.text, ['tiktok', 'threads']);
+    const notAllowed = reel('g1c');
+    await cz.metricoolPost(e11, 'tiktok', notAllowed, notAllowed.text, ['tiktok', 'youtube'], ['tiktok']);
+    const nets2 = calls.filter((c) => c.body && /METRICOOL_MCP_CREATE_SCHEDULED_POST/.test(c.body)).map((c) => JSON.parse(JSON.parse(c.body).params.arguments.tools[0].arguments.info).providers.map((x) => x.network).join());
+    ok(nets2.join('|') === 'tiktok|tiktok', `A network with its own caption or outside the Courier's list rode along on the Metricool post (${nets2.join('|')})`);
+    // the Courier: a horizontal reel never reaches YouTube Shorts through the combined post, and a later wake-up reuses
+    // the saved hand-off instead of posting again
+    await e11.WALL.put(cz.MC_MONTH_KEY, JSON.stringify({}));
+    await e11.WALL.put('studio', JSON.stringify([{ ...reel('h1'), media: { ...reel('h1').media, vertical: false }, by: 'studio', when: new Date(Date.now() - 6e4).toISOString(), status: 'queued' }, { ...reel('h2'), text: 'Second riff, another angle.', by: 'studio', when: new Date(Date.now() - 6e4).toISOString(), status: 'queued' }]));
+    calls.length = 0; await meta.courier(e11); await meta.courier(e11);
+    let lh = await e11.WALL.get('studio', 'json');
+    const posts = calls.filter((c) => c.body && /METRICOOL_MCP_CREATE_SCHEDULED_POST/.test(c.body)).map((c) => JSON.parse(JSON.parse(c.body).params.arguments.tools[0].arguments.info).providers.map((x) => x.network).join());
+    ok(posts.length === 2 && posts.includes('tiktok') && posts.includes('tiktok,youtube') && lh[0].results.youtube?.skipped && lh[1].results.youtube?.ok, `Courier hand-offs: ${posts.join('|')} (${JSON.stringify(lh.map((x) => x.results))})`);
+    delete lh[1].results.youtube; lh[1].status = 'queued'; await e11.WALL.put('studio', JSON.stringify(lh));
+    calls.length = 0; await meta.courier(e11);
+    lh = await e11.WALL.get('studio', 'json');
+    ok(lh[1].results.youtube?.ok && !calls.some((c) => c.body && /METRICOOL_MCP_CREATE_SCHEDULED_POST/.test(c.body)), 'A later wake-up posted to Metricool again instead of reusing the item\'s hand-off');
+    await e11.WALL.put(cz.MC_MONTH_KEY, JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: 1, weeks: { [(await cz.metricoolBudget(e11)).week]: 1 } }));
     for (let k = 2; k <= 5; k++) await cz.publishVia(e11, 'tiktok', reel(`g${k}`));
     const over = await cz.publishVia(e11, 'tiktok', reel('g6'));
     ok(/Metricool budget used \(5\/18 this month, 5\/5 this week\)/.test(over.skipped || '') && (await cz.metricoolBudget(e11)).used === 5, `The weekly Metricool budget did not hold the 6th reel back (${JSON.stringify(over)})`);
