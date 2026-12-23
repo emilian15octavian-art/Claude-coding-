@@ -55,7 +55,10 @@ export const examAndFix = (item, k = 0) => {
   // The score is a gate too (band, 2 Dec 2026: low-scoring posts were going out and got no engagement):
   // reels need VIRAL_BAR.video, carousels/photos VIRAL_BAR.other. Only a band approval in the Studio skips it.
   const bar = barFor(item);
-  if (r.passed && vs.score < bar) {
+  // Scripted reels (tools/shorts, written and watched before they are queued) answer to the hard checks above, not to this
+  // formula: over 23 real carousels the score had no link with reach (rank correlation 0.02; a 100/100 post reached 9
+  // people), and chasing it made every caption sound the same.
+  if (r.passed && !item.scripted && vs.score < bar) {
     r.passed = false;
     r.issues.push(`viral score ${vs.score}/100 is below the bar of ${bar}: ${vs.tips.slice(0, 3).join('; ')}`);
   }

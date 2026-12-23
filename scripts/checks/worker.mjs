@@ -1272,6 +1272,15 @@ await t('composio autopilot', async () => {
     ok(postGuard('We are so excited to announce our new journey of a lifetime, friends!') === null, 'The post guard lets the polished AI-marketing voice through');
     ok(scorePost({ reach: 200, likes: 20, comments: 4, saved: 2, shares: 1 }) === 322, 'The Learner scores posts wrongly');
     ok(scorePost({ reach: 110, likes: 4, saved: 1 }) > scorePost({ reach: 15, likes: 4, saved: 1 }) * 3, 'A post seen by 15 friends beats a reel seen by 110 strangers again (score by reach, not by likes per reach)');
+    // the scripted reel series: files there, short, and their own captions pass every gate unchanged
+    { const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
+      const scripted = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8')).filter((r) => r.caption);
+      ok(scripted.length >= 9 && new Set(scripted.map((r) => r.series)).size >= 4, `Only ${scripted.length} scripted reels`);
+      for (const r of scripted) {
+        const it = { text: r.caption, media: { url: `https://x.test${r.url}`, type: 'video' }, scripted: true }, ex = examAndFix(it, 0);
+        ok(fs.existsSync(path.join(root, 'public', r.url)) && fs.existsSync(path.join(root, 'public', r.from[0])) && r.seconds >= 7 && r.seconds <= 14, `Reel ${r.id}: file or cover missing, or not 7-14 seconds`);
+        ok(postGuard(r.caption) === r.caption && ex.passed && it.text === r.caption, `Reel ${r.id}: its caption does not pass as written (${ex.issues.join('; ')})`);
+      } }
     { const { freeSlots, DAY_CAP, oneAsk } = await import(path.join(root, 'worker/bots.js'));
       const at = (h) => ({ when: `2026-12-24T${h}:30:00.000Z` });
       ok(!freeSlots(daySlots(), ['11', '16', '20'].map(at)).length && freeSlots(daySlots(), [at('08')]).length === DAY_CAP - 1 && freeSlots(daySlots(), [at('11')]).every((x) => x.hour !== 11), 'The Promoter adds posts on top of a day that others already filled (max 3 a day, 3 hours apart)');
@@ -1351,7 +1360,7 @@ await t('composio autopilot', async () => {
     let list = (await e.WALL.get('studio', 'json')) ?? [];
     const promo = list.filter((x) => x.by === 'promoter');
     ok(promo.length === 3, `The Promoter queued ${promo.length} posts instead of 3 (${out.results.promoter?.summary})`);
-    ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === 'instagram,facebook,threads,x,tiktok,youtube' && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
+    ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === (x.kind === 'reel' ? 'instagram,facebook,threads,x,tiktok,youtube' : 'instagram,facebook,threads,x') && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
     ok(new Set(promo.map((x) => x.theme)).size === 3 && promo.map((x) => new Date(x.when).getUTCHours()).join() === '11,16,20', 'The Promoter does not rotate themes or spread posts over the 3 slots');
     ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
     ok(promo.every((x) => new Date(x.when).getUTCHours() >= 8), 'The Promoter schedules posts before 10:00 Romania time');
@@ -1363,6 +1372,11 @@ await t('composio autopilot', async () => {
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === 3, 'The Promoter queues the same day twice');
+    // scripted reels lead the day: their own caption, all networks, and the first one also goes to the Instagram story
+    { const es = env(); es.COMPOSIO_API_KEY = 'cmp-test'; const reels = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8'));
+      await es.WALL.put('bots', JSON.stringify({ results: fresh })); const o = await runBots(es, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, reels } });
+      const q = ((await es.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter'), rs = q.filter((x) => x.scripted);
+      ok(rs.length === 2 && rs[0].reel !== rs[1].reel && rs.every((x) => x.kind === 'reel' && x.status === 'queued' && reels.some((r) => r.caption === x.text) && x.platforms.includes('tiktok')) && rs.filter((x) => x.ig?.story).length === 1 && q.length === 3, `The day is not led by two scripted reels with one story (${o.results.promoter?.summary}; ${JSON.stringify(q.map((x) => [x.kind, x.reel, x.status, x.ig?.story]))})`); }
     // the Showrunner steps aside while the Promoter runs the feed
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');

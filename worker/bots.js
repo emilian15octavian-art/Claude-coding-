@@ -949,7 +949,7 @@ const promoter = async (env, health, origin) => {
     // 🎓 the viral exam + score bar (video 85, other 80) runs BEFORE queuing (2 Dec 2026: 7 posts were queued, then held by the Courier's own exam):
     // fails -> regenerate once with the exam's issues as instructions -> safe template -> otherwise the slot stays empty, with the reason.
     const { examAndFix } = await import('./viral.js');
-    const tryExam = (t) => { const c = { text: t, captions: capsOf(t), media }; const r = examAndFix(c, n + i); return { r, c }; };
+    const tryExam = (t) => { const c = { text: t, captions: capsOf(t), media, ...(reel?.caption && t === reel.caption ? { scripted: true } : {}) }; const r = examAndFix(c, n + i); return { r, c }; };
     let cand = tryExam(text);
     if (!cand.r.passed && fromAi) {
       const again = await aiDraft(` YOUR LAST DRAFT FAILED THE VIRAL EXAM. Fix every point and keep everything else: ${cand.r.issues.join('; ')}.`);
@@ -961,18 +961,19 @@ const promoter = async (env, health, origin) => {
     // 💯 CF-2: the content-quality grade runs WITH the exam, never instead of it. Below 85 → the coach (≤ 3 deterministic
     // rewrites from the slot's real assets; one optional AI audit only while this run's TEAM cost allows) → the coached
     // text must pass the exam again. Still below → the post WAITS with its grade card (never published below the bar).
-    const coached = await coach({ text: cand.c.text, media, assets }, { assets: resolveAssets(assets), k: n + i, ai: audit });
+    const scripted = cand.c.scripted === true; // its caption goes out as written
+    const coached = scripted ? { text: cand.c.text, passes: [], before: 0 } : await coach({ text: cand.c.text, media, assets }, { assets: resolveAssets(assets), k: n + i, ai: audit });
     const coachedText = coached.text === cand.c.text ? cand.c.text : postGuard(coached.text);
     const graded = coachedText && coachedText !== cand.c.text ? tryExam(oneAsk(coachedText, n + i)) : cand;
     if (graded.r.passed) cand = graded;
     const finalGrade = gradeContent({ text: cand.c.text, media, assets });
-    const gradeOk = finalGrade.passed && graded.r.passed;
+    const gradeOk = (scripted || finalGrade.passed) && graded.r.passed;
     const gradeCardOf = { ...gradeCard(finalGrade, finalGrade, coached.passes), before: coached.before }; // Before = the draft as written, after = what is queued
     if (!gradeOk) waits.push(`slot ${i} (${theme}): ${finalGrade.score}/100`);
     text = cand.c.text;
     if (reel) used.add(reel.id); if (card) used.add(card.id);
     const captions = cand.c.captions;
-    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id, ...(reel.series ? { series: reel.series } : {}) } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, grade: gradeCardOf, text, captions, media, platforms, when, status: gradeOk ? 'queued' : 'waiting', ...(gradeOk ? {} : { waiting: { why: `content-quality grade ${finalGrade.score}/100 is below the bar of ${GRADE_BAR}: ${finalGrade.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`, at: new Date().toISOString() } }), results: {} };
+    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(scripted ? { scripted: true } : {}), ...(reel ? { poster: abs(reel.from[0]), reel: reel.id, ...(reel.series ? { series: reel.series } : {}) } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, grade: gradeCardOf, text, captions, media, platforms: reel ? platforms : platforms.filter((p) => p !== 'tiktok' && p !== 'youtube') /* video-only places; Metricool's few posts are kept for reels */, when, status: gradeOk ? 'queued' : 'waiting', ...(gradeOk ? {} : { waiting: { why: `content-quality grade ${finalGrade.score}/100 is below the bar of ${GRADE_BAR}: ${finalGrade.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`, at: new Date().toISOString() } }), results: {} };
     post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
     // 📲 one story a day, from the day's first reel: stories keep followers warm, and a reel in a story gets a second look
