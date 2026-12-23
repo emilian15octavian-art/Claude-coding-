@@ -191,6 +191,14 @@ await t('fans', async () => {
   const pid = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Big news <script>', text: 'Hello' }), admin)).json()).post.id;
   const html = await (await F(e, `/n/${pid}?l=ro`)).text();
   ok(html.includes('og:title') && html.includes('/ro/noutati/#post-') && !html.includes('<script>'), 'News share pages are broken or unsafe');
+  // one language per share preview (DIP 23 Dec): a post with a careful translation previews in that language only
+  const roDict = JSON.parse(fs.readFileSync(path.join(dist, 'live-i18n/ro.json'), 'utf8'));
+  const [orig, roText] = Object.entries(roDict).find(([k, v]) => k.length > 20 && !k.includes('\n') && v !== k) ?? [];
+  ok(orig, 'dist/live-i18n/ro.json has no translated post to test the share preview with');
+  const pid2 = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: '', text: orig }), admin)).json()).post.id;
+  const html2 = await (await F(e, `/n/${pid2}?l=ro`)).text();
+  const escd = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  ok(html2.includes(escd(roText.split('\n')[0].slice(0, 60))) && !html2.includes(escd(orig.slice(0, 60))), `A Romanian share preview still shows the original text (${orig.slice(0, 40)})`);
   const wres = await fans(new Request('https://x/api/weather?lat=44.43&lon=26.10'), e, '/api/weather');
   const wd = (await wres.json()).weather;
   ok(wd?.temp === 6 && wd.kind === 'rain' && wd.exact === true, 'The weather corner is broken');
