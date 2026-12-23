@@ -430,7 +430,7 @@
     "chip8": "Jest merch?",
     "nudge": {
       "song": "🎵 Prosto ze studia: {title}. Posłuchasz?",
-      "video": "🎬 Nowy teledysk: {title}. Warto poświęcić dwie minuty, obiecuję.",
+      "video": "🎬 Nowy teledysk: {title}. Wart każdej minuty, obiecuję.",
       "explore": "👈 Psst: zakładka z boku otwiera wszystko, co potrafi ta strona.",
       "newsletter": "✉️ Nowe utwory przed innymi? Newsletter to kilka maili w roku.",
       "verse": "☦️ Werset dnia czeka na stronie głównej.",
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "Pierwsza społeczność zespołu, która zabiera Cię w prawdziwą bandową podróż. Osiągamy kamienie milowe razem, a każdy dostaje nagrodę.",
+    "headline": "Społeczność, która zabiera cię w prawdziwą drogę zespołu. Razem osiągamy cele i każdy dostaje nagrodę.",
     "join": "Dołącz do społeczności",
     "milestones": "Kamienie milowe, które osiągamy razem",
     "reward": "Nagroda dla każdego",

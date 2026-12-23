@@ -104,7 +104,7 @@
     "shipping": {
       "nav": "Versand und Rückgabe",
       "title": "Versand und Rückgabe | Bleeding Debts 316",
-      "description": "Versandzeiten und -kosten, das 14-tägige Widerrufsrecht und wie man eine Bestellung aus dem Bleeding-Debts-316-Shop zurückgibt.",
+      "description": "Versandzeiten und -kosten, das 14-tägige Widerrufsrecht und wie man eine Bestellung aus dem Shop von Bleeding Debts 316 zurückgibt.",
       "heading": "Versand und Rückgabe"
     },
     "notFound": {
@@ -430,7 +430,7 @@
     "chip8": "Gibt es Merch?",
     "nudge": {
       "song": "🎵 Frisch aus dem Studio: {title}. Reinhören?",
-      "video": "🎬 Neues Video: {title}. Die zwei Minuten lohnen sich, versprochen.",
+      "video": "🎬 Neues Video: {title}. Jede Minute lohnt sich, versprochen.",
       "explore": "👈 Psst: der Reiter an der Seite öffnet alles, was die Seite kann.",
       "newsletter": "✉️ Neue Songs vor allen anderen? Der Newsletter sind ein paar E-Mails im Jahr.",
       "verse": "☦️ Der Vers des Tages wartet auf der Startseite.",
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "Die erste Band-Community, die dich auf die echte Band-Reise mitnimmt. Wir erreichen Meilensteine gemeinsam, und alle kassieren eine Belohnung.",
+    "headline": "Eine Community, die dich auf den echten Weg einer Band mitnimmt. Wir erreichen Ziele gemeinsam, und alle bekommen eine Belohnung.",
     "join": "Der Community beitreten",
     "milestones": "Meilensteine, die wir gemeinsam erreichen",
     "reward": "Belohnung für alle",

@@ -14,7 +14,7 @@
     "music": {
       "nav": "Musica",
       "title": "Musica e discografia | Bleeding Debts 316",
-      "description": "Tutte le uscite dei Bleeding Debts 316 con copertine, date di uscita e player SoundCloud e video ufficiali su YouTube.",
+      "description": "Tutte le uscite dei Bleeding Debts 316 con copertine, date di uscita, player SoundCloud e video ufficiali su YouTube.",
       "heading": "Musica"
     },
     "videos": {
@@ -430,11 +430,11 @@
     "chip8": "C'è merch?",
     "nudge": {
       "song": "🎵 Fresco di studio: {title}. Vuoi sentirlo?",
-      "video": "🎬 Nuovo video: {title}. Vale i due minuti, promesso.",
+      "video": "🎬 Nuovo video: {title}. Vale ogni minuto, promesso.",
       "explore": "👈 Psst: la linguetta di lato apre tutto quello che il sito sa fare.",
       "newsletter": "✉️ Vuoi i nuovi brani prima di tutti? La newsletter è qualche e-mail all'anno.",
       "verse": "☦️ Il versetto del giorno ti aspetta in home page.",
-      "support": "🖤 5 € = un'ora di studio in più e il tuo nome nella Hall of Founders.",
+      "support": "🖤 5 € = un’ora di studio in più e il tuo nome sul Muro dei Fondatori.",
       "joke1": "🍌 Ho chiesto un aumento alla band. Pagato in riff. Giusto.",
       "joke2": "🐒 Ho provato a fare headbanging una volta. Caduto dal ramo. Ne è valsa la pena.",
       "welcome": "👋 Benvenuto! Sono Mr. D.O.M. Tocca ✦ a sinistra per musica, video, giochi e altro, o chiedimi qualsiasi cosa."
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "La prima community di una band che ti porta con sé nel vero viaggio di una band. Raggiungiamo i traguardi insieme e ognuno riceve una ricompensa.",
+    "headline": "Una comunità che ti porta con sé nel vero percorso di una band. Raggiungiamo i traguardi insieme e ognuno riceve una ricompensa.",
     "join": "Entra nella community",
     "milestones": "Traguardi che raggiungiamo insieme",
     "reward": "Ricompensa per tutti",

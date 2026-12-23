@@ -14,7 +14,7 @@
     "music": {
       "nav": "Música",
       "title": "Música y discografía | Bleeding Debts 316",
-      "description": "Todos los lanzamientos de Bleeding Debts 316 con portadas, fechas de lanzamiento y reproductores de SoundCloud y vídeos oficiales en YouTube.",
+      "description": "Todos los lanzamientos de Bleeding Debts 316 con portadas, fechas de lanzamiento, reproductores de SoundCloud y vídeos oficiales en YouTube.",
       "heading": "Música"
     },
     "videos": {
@@ -430,11 +430,11 @@
     "chip8": "¿Hay merch?",
     "nudge": {
       "song": "🎵 Recién salida del estudio: {title}. ¿La escuchas?",
-      "video": "🎬 Vídeo nuevo: {title}. Valen la pena los dos minutos, prometido.",
+      "video": "🎬 Vídeo nuevo: {title}. Vale la pena cada minuto, prometido.",
       "explore": "👈 Psst: la pestaña del lateral abre todo lo que sabe hacer la web.",
       "newsletter": "✉️ ¿Canciones nuevas antes que nadie? El boletín son unos pocos correos al año.",
       "verse": "☦️ El versículo del día te espera en la página de inicio.",
-      "support": "🖤 5 € = una hora más de estudio y tu nombre en el Hall of Founders.",
+      "support": "🖤 5 € = una hora más de estudio y tu nombre en el Muro de los Fundadores.",
       "joke1": "🍌 Pedí un aumento a la banda. Me pagaron en riffs. Justo.",
       "joke2": "🐒 Probé el headbanging una vez. Me caí de la rama. Mereció la pena.",
       "welcome": "👋 ¡Bienvenido! Soy Mr. D.O.M. Toca ✦ a la izquierda para música, vídeos, juegos y más, o pregúntame lo que quieras."
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "La primera comunidad de una banda que te lleva con ella en el viaje real de una banda. Alcanzamos metas juntos y todos reciben una recompensa.",
+    "headline": "Una comunidad que te lleva por el camino real de una banda. Alcanzamos las metas juntos y todos reciben una recompensa.",
     "join": "Únete a la comunidad",
     "milestones": "Metas que alcanzamos juntos",
     "reward": "Recompensa para todos",

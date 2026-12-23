@@ -430,11 +430,11 @@
     "chip8": "Van merch?",
     "nudge": {
       "song": "🎵 Frissen a stúdióból: {title}. Meghallgatod?",
-      "video": "🎬 Új videó: {title}. Megéri azt a két percet, ígérem.",
+      "video": "🎬 Új videó: {title}. Minden percét megéri, ígérem.",
       "explore": "👈 Pszt: az oldalsó fül megnyitja mindazt, amit az oldal tud.",
       "newsletter": "✉️ Új dalok mindenki más előtt? A hírlevél évente pár e-mail.",
       "verse": "☦️ A nap igeverse a kezdőlapon vár.",
-      "support": "🖤 5 € = még egy óra a stúdióban, és a neved a Hall of Foundersben.",
+      "support": "🖤 5 € = még egy óra a stúdióban, és a neved az Alapítók Csarnokában.",
       "joke1": "🍌 Fizetésemelést kértem a zenekartól. Riffekben fizettek. Korrekt.",
       "joke2": "🐒 Egyszer kipróbáltam a headbangelést. Leestem az ágról. Megérte.",
       "welcome": "👋 Üdv! Mr. D.O.M. vagyok. Bal oldalt a ✦ gombnál zenét, videókat, játékokat és mást találsz, vagy kérdezz bátran."
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "Az első zenekari közösség, amely elvisz a valódi zenekari útra. A mérföldköveket együtt érjük el, és mindenki jutalmat kap.",
+    "headline": "Egy közösség, amely magával visz egy zenekar igazi útjára. Együtt érjük el a célokat, és mindenki jutalmat kap.",
     "join": "Csatlakozz a közösséghez",
     "milestones": "Mérföldkövek, amelyeket együtt érünk el",
     "reward": "Jutalom mindenkinek",

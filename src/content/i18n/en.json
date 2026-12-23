@@ -14,7 +14,7 @@
     "music": {
       "nav": "Music",
       "title": "Music and discography | Bleeding Debts 316",
-      "description": "Every Bleeding Debts 316 release with cover art, release dates and SoundCloud players and official videos on YouTube.",
+      "description": "Every Bleeding Debts 316 release with cover art, release dates, SoundCloud players and official videos on YouTube.",
       "heading": "Music"
     },
     "videos": {
@@ -320,7 +320,7 @@
     "consent": "I agree to receive the Bleeding Debts 316 newsletter. I will get an email to confirm my subscription and can unsubscribe at any time.",
     "submit": "Subscribe",
     "privacy": "We use Brevo to send emails. Your address is stored in the EU and never shared. Details in our privacy policy.",
-    "consentSimple": "I agree to receive the Bleeding Debts 316 newsletter by e-mail. I can unsubscribe at any time by replying \"unsubscribe\".",
+    "consentSimple": "I agree to receive the Bleeding Debts 316 newsletter by email. I can unsubscribe at any time by replying \"unsubscribe\".",
     "privacySimple": "Your address goes only to the band's own inbox and is used only for the newsletter. Details in our privacy policy.",
     "success": "You're on the list. Thank you!",
     "error": "Something went wrong. Please try again."
@@ -430,9 +430,9 @@
     "chip8": "Is there merch?",
     "nudge": {
       "song": "🎵 Fresh from the studio: {title}. Want to hear it?",
-      "video": "🎬 New video: {title}. Worth the two minutes, promise.",
+      "video": "🎬 New video: {title}. Worth every minute, promise.",
       "explore": "👈 Psst: the tab on the side opens everything this site can do.",
-      "newsletter": "✉️ Want new songs before anyone else? The newsletter is a few e-mails a year.",
+      "newsletter": "✉️ Want new songs before anyone else? The newsletter is a few emails a year.",
       "verse": "☦️ Today's verse is waiting on the home page.",
       "support": "🖤 €5 = one more hour in the studio, and your name in the Hall of Founders.",
       "joke1": "🍌 I asked the band for a raise. They paid me in riffs. Fair.",
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "The first band community that takes you along for the real band journey. We hit milestones together, and everyone collects a reward.",
+    "headline": "A band community that takes you along for the real journey. We hit milestones together, and everyone collects a reward.",
     "join": "Join the community",
     "milestones": "Milestones we hit together",
     "reward": "Reward for everyone",
@@ -531,7 +531,7 @@
     "tP": "A partner or supporter",
     "tC": "A charity",
     "name": "Your name",
-    "email": "Your e-mail (only to reply)",
+    "email": "Your email (only to reply)",
     "link": "A link to your work (optional)",
     "msg": "Your message",
     "send": "Send",

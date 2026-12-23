@@ -430,7 +430,7 @@
     "chip8": "Is er merch?",
     "nudge": {
       "song": "🎵 Vers uit de studio: {title}. Even luisteren?",
-      "video": "🎬 Nieuwe video: {title}. Die twee minuten waard, beloofd.",
+      "video": "🎬 Nieuwe video: {title}. Elke minuut waard, beloofd.",
       "explore": "👈 Psst: het tabje aan de zijkant opent alles wat deze site kan.",
       "newsletter": "✉️ Nieuwe nummers als eerste? De nieuwsbrief is een paar mails per jaar.",
       "verse": "☦️ Het vers van de dag wacht op de startpagina.",
@@ -511,7 +511,7 @@
   },
   "community": {
     "name": "The Debt Collectors",
-    "headline": "De eerste bandcommunity die je meeneemt op de echte bandreis. We halen mijlpalen samen, en iedereen krijgt een beloning.",
+    "headline": "Een community die je meeneemt op de echte reis van een band. We halen de doelen samen, en iedereen krijgt een beloning.",
     "join": "Word lid van de community",
     "milestones": "Mijlpalen die we samen halen",
     "reward": "Beloning voor iedereen",

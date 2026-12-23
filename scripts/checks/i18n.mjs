@@ -54,6 +54,19 @@ const glossary = Object.entries(JSON.parse(fs.readFileSync(path.join(dir, '_glos
 const meaning = (l, where, source, text) => {
   for (const g of glossary) if (new RegExp(`\\b${g.en}\\b`, 'i').test(source)) for (const w of g.never[l] ?? []) if (text.toLowerCase().includes(w.toLowerCase())) r.error(`${where} (${l}): "${w.trim()}" is not "${g.en}" (${g.not})`, `Use "${g.use[l]}". Word list: src/content/i18n/_glossary.json.`);
 };
+// Names stay exactly as they are in every language; Serbian is written in Cyrillic; one name for the Hall of Founders per language
+const keep = ['Bleeding Debts 316', 'Debt Collectors', 'Mr. D.O.M.', 'Mr. D.I.P.', 'RUSH', 'Gray Gatz Be', 'InsurREXion (MANIA)', 'Killer Maze'];
+const latinOk = /Bleeding Debts 316|(?:The )?Debt Collectors|Mr\. D\.\w\.\w\.|Killer Maze|JavaScript|Enter|Esc|SoundCloud|YouTube|Spotify|Ko-fi|PayPal|Patreon|Linktree|Instagram|Facebook|Samsung Internet|iPhone|Stripe|Brevo|Cloudflare|Turnstile|\.?zip|Blog|\{\w+\}|\b[A-Z0-9]{2,}\b/g;
+for (const l of langs.slice(1)) for (const [k, v] of Object.entries(files[l])) {
+  if (!en[k]) continue;
+  for (const n of keep) if (en[k].includes(n) && !String(v).includes(n)) r.error(`${l}.json: "${k}" changes or drops the name "${n}": ${v}`, 'Names are never translated.');
+  if (l === 'sr' && /[A-Za-zčćžšđ]{3,}/i.test(String(v).replace(latinOk, ''))) r.error(`sr.json: "${k}" is in Latin letters: ${v}`, 'The Serbian site is written in Cyrillic.');
+}
+for (const l of langs) {
+  const stem = files[l]['support.wall'].split(' ').map((w) => w.slice(0, 4).toLowerCase()).filter((w) => w.length > 3);
+  const n = files[l]['dom.nudge.support'].toLowerCase();
+  if (!stem.every((w) => n.includes(w.slice(0, 3)))) r.error(`${l}.json: "dom.nudge.support" does not use the name "${files[l]['support.wall']}"`, 'One name for the Hall of Founders per language.');
+}
 let compared = 0;
 for (const l of langs.slice(1)) {
   for (const [k, v] of Object.entries(files[l])) if (en[k]) { compared++; meaning(l, `${l}.json: ${k}`, en[k], String(v)); }
