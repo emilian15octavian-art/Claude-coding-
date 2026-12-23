@@ -3,7 +3,9 @@
 // a few internal page loads, one AI test, one storage test and one request per band profile link.
 // The report is saved in KV and shown on the admin page (/admin/).
 
-const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/contact/', '/admin/'];
+// all 14 home pages + key journeys (ZT, 23 Dec: the experience guard's "unreachable page" part, live side)
+const PAGES = ['/en/', '/fr/', '/ro/', '/it/', '/es/', '/ar/', '/ru/', '/el/', '/de/', '/nl/', '/pl/', '/hu/', '/bg/', '/sr/', '/en/gallery/', '/en/music/', '/en/videos/', '/en/news/', '/en/contact/', '/palace/', '/play/', '/fan/', '/admin/'];
+export const COMIC_LATE_DAYS = 31; // the band promised one episode a month (same bar as scripts/checks/experience.mjs)
 const UA = 'Mozilla/5.0 (compatible; BleedingDebts316-SiteCheck/1.0; weekly link check)';
 
 export const runChecks = async (env, origin = 'https://claude-coding.bleedingdebts316.workers.dev', { weekly = false, links: checkLinks = true } = {}) => {
@@ -48,6 +50,12 @@ export const runChecks = async (env, origin = 'https://claude-coding.bleedingdeb
       dom = /banana/i.test(String(out?.response ?? '')) ? 'ok' : 'answered oddly';
       if (dom !== 'ok') warnings.push('Mr. D.O.M. AI answered oddly (the FAQ fallback still works)');
     } catch (e) { dom = 'AI unavailable'; warnings.push(`Mr. D.O.M. AI unavailable (FAQ fallback in use): ${String(e?.message || e).slice(0, 80)}`); }
+  }
+
+  // 4b) Comic: the newest episode's date comes from the build (health.json comicNewest); late = a problem the desk shows
+  if (health.comicNewest) {
+    const cAge = Math.floor((Date.now() - Date.parse(health.comicNewest)) / 864e5);
+    if (cAge > COMIC_LATE_DAYS) problems.push(`Comic late: the newest episode is ${cAge} days old (the band promised one a month): write the next one in src/lib/comics.ts`);
   }
 
   // 5) Monthly update reminder: the site should be rebuilt/updated at least every 45 days

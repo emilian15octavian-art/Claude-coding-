@@ -218,6 +218,15 @@ await t('qr and chat', async () => {
   ok(res.status === 200 && (await res.json()).reply, 'Mr. D.O.M. does not answer');
 });
 
+// ---------- ZT: experience guard, live side (comic age + every page reachable) ----------
+await t('site check', async () => {
+  const withHealth = (h) => ({ fetch: async (req) => (new URL(req.url).pathname === '/health.json' ? Response.json(h) : ASSETS.fetch(req)) });
+  const fresh = await runChecks({ ...env(), ASSETS: withHealth({ comicNewest: new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10) }), AI: undefined }, 'https://x', { links: false });
+  const late = await runChecks({ ...env(), ASSETS: withHealth({ comicNewest: '2026-01-01' }), AI: undefined }, 'https://x', { links: false });
+  ok(!fresh.problems.some((p) => /Comic late/.test(p)) && late.problems.some((p) => /Comic late: the newest episode is \d+ days old/.test(p)), `The daily site check does not flag a late comic (${JSON.stringify(late.problems)})`);
+  ok(!fresh.problems.some((p) => /^Page /.test(p)), `A key page is unreachable in the build: ${fresh.problems.filter((p) => /^Page /.test(p)).join('; ')}`);
+});
+
 // ---------- bot team ----------
 await t('bot team', async () => {
   const e = env();
