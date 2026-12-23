@@ -18,7 +18,7 @@ const msgs = { cal: t(lang, 'launch.calendar'), soon: t(lang, 'launch.soon'), ou
     <p class="launch-cta"><a class="btn btn-primary" data-l-btn href="#"></a> <a data-astro-prefetch="false" class="btn launch-cal" data-l-cal href="#" download="bleedingdebts316-launch.ics" hidden>📅 <span data-l-cal-label></span></a></p>
   </div>
 </section>
-<script is:inline>try{var c=JSON.parse(localStorage.getItem('bd316launch')||'null'),b=document.currentScript.previousElementSibling;if(c&&c.title&&c.lang===document.documentElement.lang&&Date.parse(c.date)+12096e5>Date.now()){b.querySelector('[data-l-title]').textContent=c.title;if(Date.parse(c.date)>Date.now())b.querySelector('[data-l-cal]').hidden=false;b.hidden=false}}catch(e){}</script>
+<script is:inline>try{var c=JSON.parse(localStorage.getItem('bd316launch')||'null'),b=document.currentScript.previousElementSibling;if(c&&c.title&&c.lang===document.documentElement.lang&&Date.parse(c.date)+12096e5>Date.now()){b.querySelector('[data-l-title]').textContent=c.title;if(Date.parse(c.date)>Date.now())b.querySelector('[data-l-cal]').hidden=false;b.hidden=false}}catch(e){try{localStorage.removeItem('bd316launch')}catch(_){b&&(b.hidden=true)}}</script>
 <script>
   import { liveText } from '../scripts/live-i18n';
   const box = document.querySelector<HTMLElement>('[data-launch]');

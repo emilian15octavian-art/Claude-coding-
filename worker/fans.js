@@ -310,7 +310,7 @@ export const fans = async (request, env, pathname) => {
     const p = publicPost(post);
     // one language per preview (DIP 23 Dec): the same careful translations the pages use (/live-i18n/<lang>.json, matched to
     // the exact original); a text with no translation yet uses the corrected English, then the original
-    const tr = await liveDict(env, url, lang), en = lang === 'en' ? tr : await liveDict(env, url, 'en');
+    const [tr, en] = lang === 'en' ? await liveDict(env, url, 'en').then((d) => [d, d]) : await Promise.all([liveDict(env, url, lang), liveDict(env, url, 'en')]);
     const say = (s) => (s ? tr[s] ?? en[s] ?? s : s);
     const ptitle = say(p.title), ptext = say(p.text);
     const title = ptitle || (ptext ? ptext.split('\n')[0].slice(0, 90) : 'News from Bleeding Debts 316');
