@@ -131,3 +131,4 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - Lesson: GitHub blob proxy caps at 10 MB; re-encode reels to about 3.2 Mbps (5 MB) before the Drive hop.
 - 24 Dec queued (IG+FB): C1 my01efxil7h 11:30Z, C2 my01egdtv52 16:30Z, C3 my01egslhgh 20:30Z. Site reports 23c0324 live (Metricool read-back fix + first-line caption-label gate).
 - 23 Dec 21:47Z: supervisor session (EYS8) proposes, from 25 Dec, that I queue max 2 reels a day (11:30Z + 16:30Z) and leave 20:30Z for the hive's scripted reel once DIP releases it (DIP's new rule: max 3 posts/day over all chats, 3 h apart). Agreed; I keep 3 until it confirms the scripted reel is live. My reels now logged in CONTENT_LOG.md.
+- 23 Dec 22:09Z: DIP released 98b49c2 (live); the hive's scripted reel owns 20:30Z from 25 Dec. Daily routine updated: 2 reels a day at 11:30Z and 16:30Z, logs to CONTENT_LOG.md, pulls reels_skip_rate.
