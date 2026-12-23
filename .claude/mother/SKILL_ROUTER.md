@@ -4,7 +4,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 
 | Intent | Skills |
 | :--- | :--- |
-| viral-hooks | `caption-writer` `contagious` `content-calendar` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-reverse-engineering` `youtube-shorts` `yt-audit` `yt-chapters` `yt-comment` `yt-edit` `yt-package` `yt-plan` `yt-retention` `yt-script` `yt-seo` `yt-shorts` `yt-viral` |
+| viral-hooks | `content-loop` (always first) `caption-writer` `contagious` `content-calendar` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-reverse-engineering` `youtube-shorts` `yt-audit` `yt-chapters` `yt-comment` `yt-edit` `yt-package` `yt-plan` `yt-retention` `yt-script` `yt-seo` `yt-shorts` `yt-viral` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `improve-retention` `marketing-psychology` |
 | music-seo | `launch` `refactoring-ui` `skill-finder` `tiktok-growth` |
 | copy-voice | `caption-writer` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `translate-meaning` `trend-jacking` `viral-reverse-engineering` |
@@ -15,6 +15,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | api-integration | `claude-api-tool-use` `mcp-server-python` `skill-authoring` `tool-registry` |
 | verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
 | brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
+| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
 
 ## Pairs (a skill names these; load them together)
 

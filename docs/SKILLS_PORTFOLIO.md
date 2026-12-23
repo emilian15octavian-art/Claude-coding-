@@ -46,6 +46,10 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `tiktok-growth` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Growth | grow on TikTok,, TikTok growth,, get more followers/views on TikTok,, my TikTok isn't growing, | 2026-12-04 |
 | `youtube-shorts` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Growth | grow on Shorts,, get views on YouTube Shorts,, write a Shorts script,, why did my Short flop, | 2026-12-04 |
 | `yt-script` + 10 more `yt-*` | [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) | Growth | plan, script, package, edit, chapter and audit a YouTube channel; nothing publishes by itself. Voice: `.agent-core/BRAND.md` (template `.claude/youtube/voice.template.md`) | 2026-12-23 |
+| `rust-best-practices` | [apollographql/skills](https://github.com/apollographql/skills) @ 7bb6475, MIT | Engineering | write and review Rust | 2026-12-23 |
+| `rust-async-patterns` | [wshobson/agents](https://github.com/wshobson/agents) @ b7bfe79, MIT | Engineering | Tokio, channels, async errors | 2026-12-23 |
+| `rust-testing` | [affaan-m/ecc](https://github.com/affaan-m/ecc) @ 88e768f, MIT | Engineering | unit, property and benchmark tests in Rust | 2026-12-23 |
+| `content-loop` | ours | Growth | every post learns from the last one | 2026-12-23 |
 
 ## Music Promo
 
