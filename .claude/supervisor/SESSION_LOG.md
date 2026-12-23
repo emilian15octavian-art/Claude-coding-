@@ -70,3 +70,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-23 release d761e54 live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
 - carries ZT (daily site check: 14 home pages + palace/play/fan/news, comic-late flag) with Christmas bulletin + newsroom; post-deploy clean per peer
+
+## 2026-12-23 release 98b49c2 live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
+- carries GROW-11 (IG stories + features via Composio) and GROW-12 (one Metricool post per item, budget 18/month reels-only, pause until the 1st, THREADS_CREATE_POST) + peer social overhaul; post-deploy clean per peer
