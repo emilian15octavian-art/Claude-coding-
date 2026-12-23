@@ -734,5 +734,28 @@
     "epText": "Three fragments, one medallion. Whoever left them in the maze wanted them found. The corridors are quiet now, but the music goes on outside these walls: follow it.",
     "epLinks": "Follow the band",
     "epOpen": "Read the epilogue"
+  },
+  "chron": {
+    "name": "The 316 Chronicle",
+    "intro": "Two men. Four songs. One debt too heavy to carry alone. This is what has happened so far.",
+    "enter": "Read the reports",
+    "report": "Report {n} of {total}",
+    "d1": "The Warning",
+    "l1": "A city walks into its own maze. One voice climbs onto a roof and says it out loud.",
+    "d2": "The Refusal",
+    "l2": "They wanted him quiet and called it kindness. He jumped the sinking ship.",
+    "d3": "The Wound",
+    "l3": "The past burns behind a closet door. This time he opens it and looks inside.",
+    "d4": "The Rising",
+    "l4": "The past says hello. The ancestors are listening, and the old loop finally breaks.",
+    "hear": "Hear it",
+    "stop": "Stop",
+    "full": "Song and lyrics",
+    "next": "The next report is not written yet.",
+    "nextText": "Be there when it is.",
+    "comic": "The comic",
+    "comicText": "Satire from the band's own newsroom: Mr. D.I.P., RUSH and Mr. D.O.M. A new episode every month.",
+    "comicRead": "Read episode {n}",
+    "world": "Go deeper"
   }
 }

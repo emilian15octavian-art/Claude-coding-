@@ -734,5 +734,28 @@
     "epText": "Drei Bruchstücke, ein Medaillon. Wer sie im Labyrinth zurückließ, wollte, dass man sie findet. Die Gänge sind jetzt still, doch die Musik geht draußen weiter: folge ihr.",
     "epLinks": "Folge der Band",
     "epOpen": "Epilog lesen"
+  },
+  "chron": {
+    "name": "Die 316-Chronik",
+    "intro": "Zwei Männer. Vier Songs. Eine Schuld, zu schwer für einen allein. Das ist bisher geschehen.",
+    "enter": "Berichte lesen",
+    "report": "Bericht {n} von {total}",
+    "d1": "Die Warnung",
+    "l1": "Eine Stadt läuft in ihr eigenes Labyrinth. Eine Stimme steigt aufs Dach und spricht es laut aus.",
+    "d2": "Die Weigerung",
+    "l2": "Sie wollten ihn still und nannten es Güte. Er sprang vom sinkenden Schiff.",
+    "d3": "Die Wunde",
+    "l3": "Die Vergangenheit brennt hinter einer Schranktür. Diesmal öffnet er sie und sieht hinein.",
+    "d4": "Der Aufstand",
+    "l4": "Die Vergangenheit grüßt. Die Vorfahren hören zu, und der alte Kreis bricht endlich.",
+    "hear": "Anhören",
+    "stop": "Stopp",
+    "full": "Song und Text",
+    "next": "Der nächste Bericht ist noch nicht geschrieben.",
+    "nextText": "Sei da, wenn es so weit ist.",
+    "comic": "Der Comic",
+    "comicText": "Satire aus der Redaktion der Band: Mr. D.I.P., RUSH und Mr. D.O.M. Jeden Monat eine neue Folge.",
+    "comicRead": "Folge {n} lesen",
+    "world": "Geh tiefer"
   }
 }

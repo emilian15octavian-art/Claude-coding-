@@ -8,6 +8,10 @@ import nunitoLatin from '@fontsource-variable/nunito/files/nunito-latin-wght-nor
 import nunitoLatinExt from '@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2?url';
 import nunitoCyrillic from '@fontsource-variable/nunito/files/nunito-cyrillic-wght-normal.woff2?url';
 import notoGreek from '@fontsource-variable/noto-sans/files/noto-sans-greek-wght-normal.woff2?url';
+import dispLatin from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
+import dispLatinExt from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2?url';
+import dispCyrillic from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2?url';
+import dispGreek from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-greek-wght-normal.woff2?url';
 // Arabic: small files with only the letters Arabic text needs (scripts/tools/subset-arabic.mjs)
 import arabic400 from '../assets/fonts/noto-sans-arabic-core-400.woff2?url';
 import arabic700 from '../assets/fonts/noto-sans-arabic-core-700.woff2?url';
@@ -27,6 +31,11 @@ const face = (family: string, src: string, range: string, weight = '200 1000') =
   `@font-face{font-family:'${family}';font-style:normal;font-display:swap;font-weight:${weight};src:url(${src}) format('woff2');unicode-range:${range}}`;
 
 const faces = [face('Nunito Variable', nunitoLatin, R.latin), face('Nunito Variable', nunitoLatinExt, R.latinExt)];
+const D = 'Sofia Sans Extra Condensed Variable';
+faces.push(face(D, dispLatin, R.latin, '1 1000'), face(D, dispLatinExt, R.latinExt, '1 1000'));
+if (scripts.includes('cyrillic')) faces.push(face(D, dispCyrillic, R.cyrillic, '1 1000'));
+if (scripts.includes('greek')) faces.push(face(D, dispGreek, R.greek, '1 1000'));
+const display = scripts.includes('cyrillic') ? dispCyrillic : scripts.includes('greek') ? dispGreek : dispLatin;
 const preload: string[] = [];
 if (scripts.includes('latin')) preload.push(nunitoLatin);
 if (scripts.includes('latin-ext')) preload.push(nunitoLatinExt);
@@ -37,6 +46,8 @@ if (scripts.includes('arabic')) {
   // Arabic pages: preload both Arabic weights (headings use 700, text 400); Latin loads on demand.
   preload.splice(0, preload.length, arabic700, arabic400);
 }
+// Headings are the first thing people see: the poster lettering is always one of the two preloaded files
+const first = scripts.includes('arabic') ? preload : [preload.at(-1) === nunitoLatinExt ? nunitoLatin : preload.at(-1)!, display];
 ---
-{preload.slice(0, 2).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+{first.slice(0, 2).map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
 <style is:inline set:html={faces.join('')}></style>

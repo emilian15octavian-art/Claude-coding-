@@ -1,9 +1,11 @@
 ---
 /** /comic/ep-N/: one full episode of the weekly photo-comic, panel by panel (manga-style reading, one column). */
+import disp from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
 import { EPISODES, SERIES, panelAlt } from '../../lib/comics';
 export const getStaticPaths = () => EPISODES.map((e) => ({ params: { ep: `ep-${e.n}` }, props: { n: e.n } }));
 const { n } = Astro.props as { n: number };
 const e = EPISODES.find((x) => x.n === n)!;
+const displayFace = `@font-face{font-family:'Sofia Sans Extra Condensed Variable';font-weight:1 1000;font-display:swap;src:url(${disp}) format('woff2')}`;
 const prev = EPISODES.find((x) => x.n === n - 1);
 const next = EPISODES.find((x) => x.n === n + 1);
 ---
@@ -21,6 +23,7 @@ const next = EPISODES.find((x) => x.n === n + 1);
 <meta property="og:title" content={`The Struggle, episode ${e.n}: ${e.title}`}>
 <meta property="og:image" content={`https://bleedingdebts316.com/comics/ep${e.n}-0.jpg`}>
 <script is:inline src="/heal.js"></script>
+<style is:inline set:html={displayFace}></style>
 </head>
 <body>
 <main class="ep">
@@ -34,19 +37,19 @@ const next = EPISODES.find((x) => x.n === n + 1);
   </div>
   <nav class="nav" aria-label="Episodes">
     {prev ? <a href={`/comic/ep-${prev.n}/`}>← Episode {prev.n}</a> : <span></span>}
-    {next ? <a href={`/comic/ep-${next.n}/`}>Episode {next.n} →</a> : <span class="soon">Next episode: Friday</span>}
+    {next ? <a href={`/comic/ep-${next.n}/`}>Episode {next.n} →</a> : <span class="soon">Next episode: next month</span>}
   </nav>
   <p class="cta">Like it? <a href="/en/newsletter/">Get new episodes and songs first</a> · <a href="/play/">Play our free metal arcade</a></p>
 </main>
 <style>
-  :global(body) { margin: 0; background: #0b0b0b; color: #f2f2f2; font-family: Nunito, system-ui, sans-serif; }
+  :global(body) { margin: 0; background: #0b0a0a; color: #f4f0ea; font-family: Nunito, system-ui, sans-serif; }
   .ep { max-inline-size: 40rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
-  .back a, .cta a, .nav a { color: #ffd166; display: inline-flex; align-items: center; min-block-size: 44px; }
-  .series { color: #e5383b; letter-spacing: 0.12em; font-weight: 900; font-size: 0.85rem; margin: 0.5rem 0 0; }
-  h1 { font-size: clamp(1.5rem, 6vw, 2.2rem); margin: 0.25rem 0; }
+  .back a, .cta a, .nav a { color: #f4f0ea; display: inline-flex; align-items: center; min-block-size: 44px; }
+  .series { color: #e5383b; font-weight: 900; font-size: 0.9rem; margin: 0.5rem 0 0; }
+  h1 { font: 900 clamp(2.8rem, 12vw, 5.5rem)/0.88 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; margin: 0.25rem 0 0.75rem; }
   .lead { color: #cfcfcf; }
   .panels { display: grid; gap: 0.6rem; }
-  .panels img { inline-size: 100%; block-size: auto; border-radius: 4px; }
+  .panels img { inline-size: 100%; block-size: auto;  }
   .nav { display: flex; justify-content: space-between; margin-block: 1.5rem; }
   .soon { color: #b3b3b3; align-self: center; }
 </style>

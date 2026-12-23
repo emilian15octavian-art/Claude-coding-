@@ -13,7 +13,7 @@ const href = path('news', lang);
 ---
 <section class="container updates" data-updates data-href={href} data-lang={lang} hidden aria-labelledby="updates-title">
   <div class="up-head">
-    <h2 id="updates-title" class="up-title">📝 {t(lang, 'news.latest')}</h2>
+    <h2 id="updates-title" class="up-title">{t(lang, 'news.latest')}</h2>
     <a class="up-all" href={href}>{t(lang, 'news.all')} →</a>
   </div>
   <ol class="up-list" data-up-list></ol>

@@ -734,5 +734,28 @@
     "epText": "Tre frammenti, un medaglione. Chi li ha lasciati nel labirinto voleva che fossero trovati. I corridoi ora tacciono, ma la musica continua fuori da queste mura: seguila.",
     "epLinks": "Segui la band",
     "epOpen": "Leggi l’epilogo"
+  },
+  "chron": {
+    "name": "La Cronaca 316",
+    "intro": "Due uomini. Quattro canzoni. Un debito troppo pesante da portare da soli. Ecco cos'è successo finora.",
+    "enter": "Leggi i racconti",
+    "report": "Racconto {n} di {total}",
+    "d1": "L'Avvertimento",
+    "l1": "Una città entra nel proprio labirinto. Una voce sale su un tetto e lo dice ad alta voce.",
+    "d2": "Il Rifiuto",
+    "l2": "Lo volevano zitto e la chiamavano gentilezza. Lui è saltato giù dalla nave che affondava.",
+    "d3": "La Ferita",
+    "l3": "Il passato brucia dietro l'anta di un armadio. Stavolta la apre e guarda dentro.",
+    "d4": "Il Risveglio",
+    "l4": "Il passato ci saluta. Gli antenati ascoltano, e il vecchio cerchio finalmente si spezza.",
+    "hear": "Ascolta",
+    "stop": "Ferma",
+    "full": "Canzone e testo",
+    "next": "Il prossimo racconto non è ancora scritto.",
+    "nextText": "Fatti trovare qui quando lo sarà.",
+    "comic": "Il fumetto",
+    "comicText": "Satira dalla redazione della band: Mr. D.I.P., RUSH e Mr. D.O.M. Un nuovo episodio ogni mese.",
+    "comicRead": "Leggi l'episodio {n}",
+    "world": "Vai più a fondo"
   }
 }

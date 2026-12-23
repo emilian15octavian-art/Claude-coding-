@@ -1,30 +1,26 @@
 ---
-import { Picture, getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SongList from '../components/SongList.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
-import hero from '../assets/images/hero.jpg';
-import loop0 from '../assets/images/hero-loop/loop-0.jpg';
-import loop1 from '../assets/images/hero-loop/loop-1.jpg';
-import loop2 from '../assets/images/hero-loop/loop-2.jpg';
-import loop3 from '../assets/images/hero-loop/loop-3.jpg';
-import loop4 from '../assets/images/hero-loop/loop-4.jpg';
-import loop5 from '../assets/images/hero-loop/loop-5.jpg';
 import { locales, type Locale } from '../i18n/locales';
-import { frontDoorScript } from '../data/palaceWorld';
+import Report from '../components/Report.astro';
+import DomFace from '../components/DomFace.astro';
+import { EPISODES } from '../lib/comics';
+import doorPalace from '../assets/images/film/gray-gatz-be.jpg';
+import doorPlay from '../assets/images/film/cornucopium.jpg';
+import doorPhotos from '../assets/images/film/insurrexion-mania.jpg';
 import { path } from '../i18n/routes';
 import { pick, t } from '../i18n/t';
 import { getBand, getGallery, getReleases, getShows, getVideos, socialNames, socialOrder } from '../lib/data';
 import Carousel from '../components/Carousel.astro';
 import UpdatesPanel from '../components/UpdatesPanel.astro';
 import SupportBox from '../components/SupportBox.astro';
-import { formatDate } from '../lib/format';
+import { countryName, formatDate } from '../lib/format';
 import { videoNode } from '../lib/schema';
 import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
-import FeaturedSong from '../components/FeaturedSong.astro';
 import Community from '../components/Community.astro';
 import { daily } from '../data/daily/index';
 
@@ -32,47 +28,26 @@ interface Props { lang: Locale; isRoot?: boolean }
 const { lang, isRoot = false } = Astro.props;
 const { verses, versesLang, thoughts, thoughtsLang, voices, voicesLang } = daily(lang);
 const [band, releases, shows, videos, gallery] = await Promise.all([getBand(), getReleases(), getShows(), getVideos(), getGallery()]);
-// Slider images are only fetched when the visitor scrolls near them (Carousel script), so the top photo loads first.
-const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
-const slideImg = async (src: ImageMetadata, ratio: number) => {
-  const img = await getImage({ src, widths: [280, 420, 560], format: 'webp', width: 560, height: Math.round(560 * ratio) });
-  return { src: img.src, srcset: img.srcSet.attribute, width: 560, height: Math.round(560 * ratio) };
-};
 const next = shows.upcoming[0];
 const site = Astro.site!.toString().replace(/\/$/, '');
-const heroImg = await getImage({ src: hero, format: 'avif', widths: [640, 1024, 1600, 2400], sizes: '100vw' });
-// Background loop: six band photos (the original hero photo first, so the loop starts on the picture already shown) that cross-fade very slowly behind the hero. They are fetched only after
-// the page has loaded (never before the main photo), and never for reduced motion or data-saver visitors.
-const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].map(async (src) => {
-  const img = await getImage({ src, format: 'webp', widths: [720, 1280, 1600], width: 1600, quality: 70 });
-  return { src: img.src, srcset: img.srcSet.attribute };
-}));
+// The four songs in the order of the story: the warning, the refusal, the wound, the rising
+const order: [string, string][] = [['killer-maze', '50% 35%'], ['cornucopium', '60% 30%'], ['gray-gatz-be', '55% 35%'], ['insurrexion-mania', '55% 30%']];
+const reports = order.flatMap(([id, focus]) => { const r = releases.find((x) => x.id === id); return r ? [{ r, focus }] : []; }).map((x, i) => ({ ...x, n: i + 1 }));
+const longest = (x: string) => Math.max(6, ...x.split(' ').map((w) => w.length));
+const latest = EPISODES.at(-1)!;
+const doors = [
+  { cls: 'door-palace', href: lang === 'en' ? '/palace/' : `/palace/${lang}/`, img: doorPalace, label: t(lang, 'palace.tile') },
+  { cls: 'door-play', href: '/play/', img: doorPlay, label: t(lang, 'home.play') },
+  { cls: 'door-photos', href: path('gallery', lang), img: doorPhotos, label: t(lang, 'pages.gallery.nav') },
+];
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot} schema={videos.map((v) => videoNode(site, lang, v))}>
-  <!-- Front door: a session's first home visit opens the Palace (never for robots, the app, deep links or ?home) -->
-  <script slot="head" is:inline set:html={frontDoorScript(locales)} />
-  <div class="ambient" aria-hidden="true" data-ambient></div>
-  <link slot="head" rel="preload" as="image" type="image/avif" imagesrcset={heroImg.srcSet.attribute} imagesizes="100vw" fetchpriority="high" />
   {isRoot && <slot name="notice" />}
-  <section class="hero" aria-labelledby="hero-title">
-    <Picture src={hero} alt="" formats={['avif', 'webp']} widths={[640, 1024, 1600, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-bg" />
-    <div class="hero-loop" aria-hidden="true" data-hero-loop={JSON.stringify(loopImgs)}></div>
-    <div class="hero-glow" aria-hidden="true">{loopImgs.map((_, i) => <div class={`g g${i + 1}`}></div>)}</div>
-    <div class="container hero-inner">
-      <h1 id="hero-title" class="logo-wrap"><svg class="hero-logo ltr" viewBox="0 0 1224 616" width="1224" height="616" aria-hidden="true" focusable="false"><use href="/logo.svg#logo" /></svg><span class="logo-shine" aria-hidden="true"></span><span class="visually-hidden">Bleeding Debts 316</span></h1>
-      <p class="tagline">{pick(lang, band.tagline)}</p>
-      <p class="intro">{pick(lang, band.shortBio)}</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href={path('music', lang)}><Icon name="shows" size={18} />{t(lang, 'music.listen')}</a>
-        {next
-          ? <a class="btn" href={path('shows', lang)}><Icon name="ticket" size={18} />{t(lang, 'pages.shows.nav')}</a>
-          : <a class="btn" href={`${path('music', lang)}#lyrics`}>{t(lang, 'music.readLyrics')}</a>}
-      </div>
-    </div>
-  </section>
-
-  <FeaturedSong lang={lang} />
-  <LaunchCard lang={lang} />
+  <Report lang={lang} film="hero" sound="hero" eager focus="58% 30%" labelledby="hero-title" class="hero">
+    <h1 id="hero-title" class="logo-wrap"><svg class="hero-logo ltr" viewBox="0 0 1224 616" width="1224" height="616" aria-hidden="true" focusable="false"><use href="/logo.svg#logo" /></svg><span class="visually-hidden">Bleeding Debts 316</span></h1>
+    <p class="tagline">{pick(lang, band.tagline)}</p>
+    <p class="hero-links"><a href="#chronicle">{t(lang, 'chron.enter')} <span aria-hidden="true">↓</span></a>{next && <a href={path('shows', lang)}>{t(lang, 'pages.shows.nav')}</a>}</p>
+  </Report>
 
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
@@ -101,30 +76,65 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     </ul>
   </nav>
 
-  <section id="newsletter" class="container nl-top" aria-labelledby="nl-title">
-    <details class="nl-fold">
-      <summary><span id="nl-title" class="nl-sum">✉️ {t(lang, 'home.newsletterTitle')}</span><span class="nl-join">{t(lang, 'home.newsletterShort')} →</span></summary>
-      <p class="muted">{t(lang, 'home.newsletterText')}</p>
-      <NewsletterForm lang={lang} id="home-nl" compact />
-    </details>
+  <!-- The 316 Chronicle: the four songs as four reports, each a full-screen scene from its own video -->
+  <div id="chronicle" class="chron">
+    <header class="chron-head container">
+      <h2 class="mast">{t(lang, 'chron.name')}</h2>
+      <p>{t(lang, 'chron.intro')}</p>
+    </header>
+    {reports.map(({ r, n, focus }) => (
+      <Report lang={lang} film={r.id} sound={r.id as 'cornucopium'} focus={focus} id={`report-${n}`} labelledby={`report-${n}-h`} class={`tall song-${r.id}`}>
+        <p class="dateline"><span>{t(lang, 'chron.report', { n, total: reports.length })}</span><span>{countryName(lang, band.countryCode)}, <time datetime={r.data.date}>{formatDate(lang, r.data.date)}</time></span></p>
+        <h3 id={`report-${n}-h`} class="deed" style={`--len:${longest(t(lang, `chron.d${n}`))}`}>{t(lang, `chron.d${n}`)}<span class="visually-hidden">: </span><span class="song" translate="no">{r.data.title}</span></h3>
+        <p class="told">{t(lang, `chron.l${n}`)}</p>
+        <p class="more"><a href={`${path('music', lang)}${r.id}/`}>{t(lang, 'chron.full')}<span class="visually-hidden" translate="no">: {r.data.title}</span> <Icon name="arrow" size={18} /></a></p>
+      </Report>
+    ))}
+  </div>
+
+  <!-- The two men behind it: their real shadows, from the last shot of the Killer Maze video -->
+  <Report lang={lang} film="two" focus="50% 30%" labelledby="two-h" class="two">
+    <h2 id="two-h" class="mast">{t(lang, 'story.title')}</h2>
+    <p class="told">{t(lang, 'story.p1')} {t(lang, 'story.p2')} {t(lang, 'story.p3')}</p>
+    <p class="more"><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={18} /></a></p>
+  </Report>
+
+  <!-- The newsroom: the comic, newest episode first -->
+  <section class="comic container" aria-labelledby="comic-h">
+    <a class="comic-cover" href={`/comic/ep-${latest.n}/`} tabindex="-1" aria-hidden="true"><img src={`/comics/ep${latest.n}-0.jpg`} width="1080" height="1350" alt="" loading="lazy" decoding="async" /></a>
+    <div class="comic-text">
+      <h2 id="comic-h" class="mast">{t(lang, 'chron.comic')}</h2>
+      <p class="comic-title" lang="en" translate="no">{latest.title}</p>
+      <p>{t(lang, 'chron.comicText')}</p>
+      <p class="btn-row"><a class="btn btn-primary" href={`/comic/ep-${latest.n}/`}>{t(lang, 'chron.comicRead', { n: latest.n })}</a><a class="btn" href="/comic/">{t(lang, 'home.seeAll')}</a></p>
+    </div>
+  </section>
+
+  <!-- Doors into the rest of the world -->
+  <section class="doors container" aria-labelledby="doors-h">
+    <h2 id="doors-h" class="mast">{t(lang, 'chron.world')}</h2>
+    <ul role="list">
+      {doors.map((d) => <li class={d.cls}><a href={d.href}><Picture src={d.img} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="(min-width: 64rem) 40vw, 100vw" loading="lazy" /><span>{d.label}</span></a></li>)}
+      <li class="door-dom"><button type="button" data-open-chat><DomFace /><span>{t(lang, 'dom.open')}</span></button></li>
+    </ul>
   </section>
 
   <section id="faith" class="section container faith" aria-labelledby="faith-title">
-    <h2 id="faith-title">☦️ {t(lang, 'faith.title')}</h2>
+    <h2 id="faith-title">{t(lang, 'faith.title')}</h2>
     <p>{t(lang, 'faith.text')}</p>
-    <div class="daily" tabindex="0" role="region" aria-label={t(lang, 'faith.title')} data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
+    <div class="daily" tabindex="0" role="region" aria-label={`${t(lang, 'faith.verse')}, ${t(lang, 'faith.thought')}, ${t(lang, 'faith.voice')}`} data-daily data-verses={JSON.stringify(verses)} data-thoughts={JSON.stringify(thoughts)} data-voices={JSON.stringify(voices)}>
       <figure class="daily-card" lang={versesLang}>
-        <figcaption class="daily-label" lang={lang}>📖 {t(lang, 'faith.verse')}</figcaption>
+        <figcaption class="daily-label" lang={lang}>{t(lang, 'faith.verse')}</figcaption>
         <blockquote><p data-verse-text>{verses[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-verse-ref>{verses[0][0]}</p>
       </figure>
       <figure class="daily-card" lang={thoughtsLang}>
-        <figcaption class="daily-label" lang={lang}>🕯️ {t(lang, 'faith.thought')}</figcaption>
+        <figcaption class="daily-label" lang={lang}>{t(lang, 'faith.thought')}</figcaption>
         <blockquote><p data-thought-text>{thoughts[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-thought-ref>{thoughts[0][0]}</p>
       </figure>
       <figure class="daily-card" lang={voicesLang}>
-        <figcaption class="daily-label" lang={lang}>🎙️ {t(lang, 'faith.voice')}</figcaption>
+        <figcaption class="daily-label" lang={lang}>{t(lang, 'faith.voice')}</figcaption>
         <blockquote><p data-voice-text>{voices[0][1]}</p></blockquote>
         <p class="muted daily-ref" data-voice-ref>— {voices[0][0]}</p>
       </figure>
@@ -153,6 +163,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
   </section>
 
+  <LaunchCard lang={lang} />
+
   {videos.length > 0 && (
     <section id="videos" class="section container" aria-labelledby="latest-video">
       <div class="section-head">
@@ -171,26 +183,19 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     </section>
   )}
 
+  <section id="newsletter" class="nl-top" aria-labelledby="nl-title">
+    <div class="container nl-in">
+      <div><h2 id="nl-title" class="mast">{t(lang, 'chron.next')}</h2><p>{t(lang, 'chron.nextText')} {t(lang, 'home.newsletterText')}</p></div>
+      <NewsletterForm lang={lang} id="home-nl" compact />
+    </div>
+  </section>
+
 </Base>
 
-<script>
-  // links to #newsletter (drawer tile, games, Mr. D.O.M.) open the folded form
-  const openNl = () => { if (location.hash === '#newsletter') { const d = document.querySelector<HTMLDetailsElement>('.nl-fold'); if (d) { d.open = true; d.querySelector<HTMLInputElement>('input[type="email"]')?.focus({ preventScroll: true }); } } };
-  openNl(); addEventListener('hashchange', openNl);
-</script>
 
 <style>
-  /* slim home: the newsletter opens on tap, the support group shows only what you act on */
-  .nl-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-block-size: 56px; padding: 0.4rem 1rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; list-style: none; }
-  .nl-fold > summary::-webkit-details-marker { display: none; }
-  .nl-sum { font-weight: 900; font-size: var(--step-1); }
-  .nl-join { flex: none; padding: 0.35rem 0.9rem; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 800; font-size: var(--step--1); }
-  .nl-fold[open] > summary { margin-block-end: var(--space-s); }
   .support-group :global(.support-text), .support-group :global(.support-secure), .support-group :global(.community-headline) { display: none; }
   .arrow-link { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 44px; }
-  .story { display: grid; gap: var(--space-s); }
-  .story-points { list-style: none; padding: 0; display: grid; gap: var(--space-2xs); font-size: var(--step-1); font-weight: 700; }
-  .story-proof { font-size: var(--step--1); letter-spacing: 0.05em; }
   .daily { display: grid; gap: var(--space-s); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
   .daily-card { display: grid; gap: var(--space-2xs); padding: var(--space-m); border-radius: var(--radius); background: var(--surface); margin: 0; }
   /* a faint Orthodox cross in the corner of the daily verse card (decorative: hidden from screen readers) */
@@ -199,67 +204,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   .daily-label { font-size: var(--step--1); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
   .daily-card blockquote { margin: 0; font-size: var(--step-1); font-style: italic; line-height: 1.4; }
   .daily-ref { font-size: var(--step--1); }
-  .faith { display: grid; gap: var(--space-xs); max-inline-size: 46rem; padding-block: var(--space-l); border-block: 1px solid var(--border); }
-  .hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(4rem, 12vw, 9rem) clamp(3rem, 8vw, 6rem); background: #000; color: #fff; }
-  .hero-bg, .hero-bg :global(img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; z-index: -4; }
-  .hero::after { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.75)); }
-  .hero-inner { display: grid; gap: var(--space-m); justify-items: start; }
-  .logo-wrap { position: relative; color: #fff; inline-size: min(100%, 36rem); line-height: 0; }
-  /* ---- hero embellishment: calm, looped, and out of the way ----
-     Logo: rises in softly once; then a thin band of light crosses the letters every 14 s.
-     Background: six photos cross-fade over 60 s with a slow push-in, under the existing dark overlay. */
-  .logo-wrap :global(.hero-logo) { display: block; animation: logo-in 1s cubic-bezier(.2,.7,.2,1) both; }
-  .logo-shine { position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.55) 50%, transparent 58%) no-repeat;
-    background-size: 260% 100%; background-position: 140% 0;
-    -webkit-mask: url('../assets/logo.svg') center / 100% 100% no-repeat; mask: url('../assets/logo.svg') center / 100% 100% no-repeat;
-    animation: logo-shine 14s ease-in-out 1.6s infinite; }
-  .hero-loop { position: absolute; inset: 0; z-index: -3; overflow: hidden; }
-  /* shadows: a soft vignette around the edges, always there (also before the photos arrive) */
-  .hero-loop::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgb(0 0 0 / 0.55) 100%); }
-  .hero-loop :global(.slide) { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 3s cubic-bezier(.45, 0, .25, 1), visibility 0s linear 3s; }
-  /* only the shown photo and the one fading out are ever visible: hidden layers can't flash on Windows GPUs (26 Nov 2026) */
-  .hero-loop :global(.slide.on) { opacity: 1; visibility: visible; transition: opacity 3s cubic-bezier(.45, 0, .25, 1), visibility 0s; animation: loop-drift 13s linear forwards; }
-  .hero-loop :global(.slide.out) { visibility: visible; transition: opacity 3s cubic-bezier(.45, 0, .25, 1), visibility 0s linear 3s; }
-  .hero-loop :global(.slide img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 35%; }
-  /* highlights: each photo brings a glow in its own colours (measured from the photo), fading with it. This layer sits
-     above the dark overlay (but behind the text), so the colour reaches all the way to the bottom of the hero. */
-  .hero-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; } /* no mix-blend-mode: blending over animated layers flickered on PCs */
-  .hero-glow :global(.g) { position: absolute; inset: 0; opacity: 0; transition: opacity 3s ease; }
-  .hero-glow :global(.g.on) { opacity: 0.55; }
-  .hero-glow :global(.g1) { background: radial-gradient(60% 55% at 75% 20%, #3f9fca66, transparent 70%), radial-gradient(55% 50% at 15% 85%, #6ec4de55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #3f9fca80, transparent 72%); } /* original hero: sky blue */
-  .hero-glow :global(.g2) { background: radial-gradient(60% 55% at 78% 22%, #cc726166, transparent 70%), radial-gradient(55% 50% at 15% 85%, #93668a55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #cc726180, transparent 72%); } /* dusk: coral, violet */
-  .hero-glow :global(.g3) { background: radial-gradient(60% 55% at 82% 18%, #bd3e4b66, transparent 70%), radial-gradient(55% 50% at 20% 80%, #ab726655, transparent 70%), radial-gradient(95% 45% at 50% 108%, #bd3e4b80, transparent 72%); } /* night: red, rose */
-  .hero-glow :global(.g4) { background: radial-gradient(60% 55% at 22% 25%, #4b8f7a66, transparent 70%), radial-gradient(55% 50% at 85% 80%, #3fb69c55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #4b8f7a80, transparent 72%); } /* stone wall: teal */
-  .hero-glow :global(.g5) { background: radial-gradient(60% 55% at 25% 25%, #ba8a6866, transparent 70%), radial-gradient(55% 50% at 85% 80%, #90574d55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #ba8a6880, transparent 72%); } /* gold: amber, copper */
-  .hero-glow :global(.g6) { background: radial-gradient(60% 55% at 70% 20%, #9aa3ad66, transparent 70%), radial-gradient(55% 50% at 15% 85%, #e5383b55, transparent 70%), radial-gradient(95% 45% at 50% 108%, #9aa3ad80, transparent 72%); } /* silhouette: silver, band red */
-  /* GTA-loading-screen motion: every photo glides steadily in its own direction (pan left/right, push in, pull out)
-     for its whole time on screen, while the fades are eased; only transform and opacity animate (smooth on phones). */
-  .hero-loop :global(.slide) { --from: scale(1.1) translate3d(-2.5%, 0, 0); --to: scale(1.16) translate3d(2.5%, -1%, 0); }
-  .hero-loop :global(.s2) { --from: scale(1.2) translate3d(1.5%, 1%, 0); --to: scale(1.08) translate3d(-1.5%, -0.5%, 0); }
-  .hero-loop :global(.s3) { --from: scale(1.08) translate3d(2.5%, -1%, 0); --to: scale(1.15) translate3d(-2.5%, 0.5%, 0); }
-  .hero-loop :global(.s4) { --from: scale(1.14) translate3d(-1%, 2%, 0); --to: scale(1.14) translate3d(1%, -2%, 0); }
-  .hero-loop :global(.s5) { --from: scale(1.18) translate3d(-2%, -1%, 0); --to: scale(1.07) translate3d(1.5%, 1%, 0); }
-  .hero-loop :global(.s6) { --from: scale(1.06) translate3d(0, 1%, 0); --to: scale(1.17) translate3d(0, -1.5%, 0); }
-  /* no will-change: six full-size photos kept as graphics layers at all times overloaded phone GPUs (flicker) */
-  .hero-loop.paused :global(.slide), .hero.paused .logo-shine { animation-play-state: paused; }
-  /* one steady glide across the 13 s a photo is visible (driven by the .on class, see the script) */
-  @keyframes loop-drift { from { transform: var(--from); } to { transform: var(--to); } }
-  @keyframes logo-in { from { opacity: 0; transform: translateY(0.4rem); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-  @keyframes logo-shine { 0% { background-position: 140% 0; } 14% { background-position: -40% 0; } 100% { background-position: -40% 0; } }
-  /* reduce motion: the photos still change, with a slow fade only (no drifting, no zoom, no logo shine) */
-  @media (prefers-reduced-motion: reduce) {
-    .logo-wrap :global(.hero-logo), .logo-shine { animation: none !important; }
-    .logo-shine { display: none; }
-    .hero-loop :global(.slide.on) { animation: none; transform: none; }
-  }
-  .logo-wrap :global(.hero-logo) { inline-size: 100%; block-size: auto; }
-  .tagline { font-size: var(--step-2); font-weight: 900; line-height: 1.2; }
-  .intro { color: #e0e0e0; max-inline-size: 56ch; }
-  .hero .btn { color: #fff; border-color: #fff; }
-  .hero .btn-primary { background: #fff; color: #000; }
-  .hero .btn:not(.btn-primary):hover { background: rgb(255 255 255 / 0.12); }
+  .faith { display: grid; gap: var(--space-xs); padding-block: var(--space-2xl); }
+  @media (min-width: 60rem) { .daily { grid-template-columns: 2fr 1fr 1fr; } .daily-card:first-child blockquote { font-size: var(--step-2); } }
   .slide { display: grid; gap: 0.5rem; }
   .card-link { display: grid; gap: 0.5rem; color: inherit; text-decoration: none; &:hover .slide-title { text-decoration: underline; } }
   .slide-img, .slide-img :global(img) { background: var(--surface-2); inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
@@ -308,101 +254,64 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   .new { position: absolute; inset-block-start: -0.45rem; inset-inline-end: 0.4rem; padding: 0.05rem 0.4rem; border-radius: 999px; background: #b3121f; color: #fff; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
   .new[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
-  /* page-wide ambient light: the colours of the hero photo on screen, blended across the whole homepage */
-  @property --amb1 { syntax: '<color>'; inherits: true; initial-value: #3f9fca; }
-  @property --amb2 { syntax: '<color>'; inherits: true; initial-value: #6ec4de; }
-  .ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: --amb1 3s ease-in-out, --amb2 3s ease-in-out;
-    background: radial-gradient(70% 55% at 0% 35%, color-mix(in srgb, var(--amb1) 22%, transparent), transparent 70%),
-                radial-gradient(70% 55% at 100% 75%, color-mix(in srgb, var(--amb2) 18%, transparent), transparent 70%),
-                radial-gradient(90% 40% at 50% 105%, color-mix(in srgb, var(--amb1) 14%, transparent), transparent 70%); }
-  :global([data-theme='light']) .ambient { opacity: 0.7; }
-  @media (prefers-reduced-motion: reduce) { .ambient { transition: none; } }
-  /* phones: the colour layer gets its own graphics layer (no repaint while scrolling), the hero glow drops its blend mode
-     and the drawer tab its blur: together these caused visible flicker on some phones */
-  @media (pointer: coarse) {
-    /* phones: the page-wide colour light stays still (no 3-second full-screen colour fades every 10 s, the screen
-       repainted every frame), and the six extra glow layers over the photos are left out (the photos keep their
-       own colours). Fewer moving layers = no flicker on phone graphics chips. */
-    .ambient { transform: translateZ(0); backface-visibility: hidden; transition: none; }
-    .hero-glow { display: none; }
-    .drawer-tab { backdrop-filter: none; }
-  }
+  /* ---- the film ---- */
+  .logo-wrap { inline-size: min(100%, 44rem, 92svh); line-height: 0; color: #fff; }
+  .logo-wrap .hero-logo { display: block; inline-size: 100%; block-size: auto; }
+  @media (prefers-reduced-motion: no-preference) { .hero-logo, .hero .tagline, .hero-links { animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; } .hero .tagline { animation-delay: 0.18s; } .hero-links { animation-delay: 0.3s; } }
+  @keyframes rise { from { transform: translateY(1.5rem); opacity: 0.001; } }
+  .tagline { font-size: clamp(1.35rem, 1rem + 1.7vw, 2.4rem); font-weight: 800; line-height: 1.2; max-inline-size: 24ch; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+  .hero-links a, .more a { display: inline-flex; align-items: center; gap: 0.5ch; min-block-size: 44px; font-weight: 800; text-underline-offset: 0.35em; }
+  .mast { font-size: clamp(3rem, 9.5vw, 8.5rem); line-height: 0.88; letter-spacing: -0.02em; }
+  .chron-head { display: grid; gap: var(--space-m); padding-block: clamp(4rem, 14vh, 9rem) clamp(2.5rem, 8vh, 5rem); }
+  .chron-head p { font-size: var(--step-2); line-height: 1.3; max-inline-size: 32ch; font-weight: 700; }
+  /* each report has the colours of its own video */
+  .chron :global(.tall) { block-size: 150svh; }
+  .chron :global(.tall .stage) { position: sticky; inset-block-start: var(--header-h); }
+  .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; max-inline-size: none; padding-block-end: 0.5rem; border-block-end: 2px solid var(--hot); font-weight: 800; font-size: var(--step--1); }
+  .deed { display: grid; gap: 0.12em; font-size: min(23vw, 13rem, calc((100vw - 2 * var(--gutter)) / var(--len) / 0.4)); line-height: 0.84; letter-spacing: -0.025em; }
+  .deed .song { font-size: 0.42em; line-height: 1; letter-spacing: -0.01em; color: var(--hot); }
+  .told { font-size: var(--step-1); font-weight: 600; line-height: 1.45; max-inline-size: 46ch; }
+  .two .told { max-inline-size: 54ch; }
+  .comic { display: grid; gap: var(--space-l); align-items: center; padding-block: clamp(4rem, 12vh, 8rem); }
+  .comic-cover { display: block; max-inline-size: 26rem; rotate: -2deg; transition: rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .comic-cover:hover { rotate: 0deg; }
+  .comic-text { display: grid; gap: var(--space-m); justify-items: start; }
+  .comic-title { font: 900 var(--step-3)/1 var(--font-display); color: var(--accent); }
+  @media (min-width: 56rem) { .comic { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); } }
+  .doors { padding-block-end: clamp(4rem, 12vh, 8rem); }
+  .doors ul { list-style: none; padding: 0; margin-block-start: var(--space-l); display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doors li { min-block-size: clamp(9rem, 22vw, 17rem); display: grid; }
+  .doors a, .doors button { position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; inline-size: 100%; padding: 1rem; border: 0; background: #0b0a0a; color: #f4f0ea; text-decoration: none; text-align: start; font: inherit; cursor: pointer; }
+  .doors :global(img) { position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; transition: scale 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .doors a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(11 10 10 / 0.85), transparent 70%); }
+  .doors a:hover :global(img) { scale: 1.07; }
+  .doors span { font: 900 clamp(1.8rem, 5vw, 3.6rem)/0.95 var(--font-display); overflow-wrap: anywhere; }
+  .door-dom button { background: #e5383b; color: #0b0a0a; }
+  .door-dom :global(svg) { position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; inline-size: clamp(4.5rem, 14vw, 9rem); block-size: auto; }
+  @media (min-width: 56rem) { .doors ul { grid-template-columns: 7fr 5fr; } .doors li:nth-child(3) { order: 4; } .doors li:nth-child(4) { order: 3; } .doors li:nth-child(4), .doors li:nth-child(3) { min-block-size: clamp(9rem, 18vw, 15rem); } }
+  .nl-top { background: var(--accent); color: #0b0a0a; padding-block: clamp(3.5rem, 10vh, 7rem); }
+  .nl-in { display: grid; gap: var(--space-l); }
+  .nl-in > div { display: grid; gap: var(--space-m); }
+  .nl-in p { font-weight: 700; }
+  .nl-in :global(.muted), .nl-in :global(a) { color: #0b0a0a; }
+  .nl-in :global(.input) { background: #f4f0ea; color: #0b0a0a; border-color: #0b0a0a; }
+  .nl-in :global(.btn-primary) { background: #0b0a0a; color: #f4f0ea; border-color: #0b0a0a; }
+  .nl-in :global(input[type='checkbox']) { accent-color: #0b0a0a; }
+  .nl-in :global(:focus-visible) { outline-color: #0b0a0a; }
+  @media (min-width: 56rem) { .nl-in { grid-template-columns: 1fr 1fr; align-items: end; } }
   /* a calmer page: more air between the homepage's own sections */
   .section { padding-block: clamp(2.75rem, 2rem + 4vw, 5.5rem); }
   .section + .section { padding-block-start: 0; }
-  .nl-top { display: grid; gap: var(--space-2xs); margin-block: var(--space-xl) var(--space-m); padding: var(--space-m); background: var(--surface); border-radius: calc(var(--radius) * 2); }
-  .nl-top h2 { font-size: var(--step-1); }
-  .nl-top > p { font-size: var(--step--1); }
   .small-note { font-size: var(--step--1); margin-block: calc(var(--space-s) * -1) var(--space-s); }
   /* phones: the three daily cards sit side by side and swipe, instead of a tall stack */
   @media (max-width: 47.99rem) {
     .daily { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(85%, 20rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-block-end: 0.25rem; }
     .daily-card { scroll-snap-align: start; }
-    .hero { padding-block: 3.5rem 2rem; } /* room above the logo for the side tab */
-    .hero-inner { gap: var(--space-s); }
-    .tagline { font-size: var(--step-1); }
   }
 </style>
 
 <script>
-  // Hero background loop: loads its photos only after the page is fully loaded and idle, starts when all are ready,
-  // pauses while the hero is off screen or the tab is hidden. Skipped for reduced motion, data saver and slow networks.
-  {
-    const box = document.querySelector<HTMLElement>('[data-hero-loop]');
-    const hero = box?.closest<HTMLElement>('.hero');
-    const glow = hero?.querySelector<HTMLElement>('.hero-glow');
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    // only a 2G connection gets a single still photo; Data Saver gets a lighter slideshow (3 photos); reduce motion gets
-    // the same photos with a slow fade only (see the CSS)
-    const skip = /(^|-)2g$/.test(conn?.effectiveType || '');
-    const lite = !!conn?.saveData;
-    if (box && hero && !skip) {
-      const start = () => {
-        const all = JSON.parse(box.dataset.heroLoop!) as { src: string; srcset: string }[];
-        const list = lite ? [...all.slice(0, 3), ...all.slice(0, 3)] : all; // Data Saver: 3 photos, each shown twice (cached: no extra data)
-        Promise.all(list.map((it) => new Promise<HTMLImageElement>((ok) => {
-          const img = new Image(); img.alt = ''; img.decoding = 'async'; img.sizes = '100vw'; img.srcset = it.srcset; img.src = it.src;
-          img.onload = img.onerror = () => ok(img);
-          setTimeout(() => ok(img), 8000); // one slow photo never holds up the rest
-        }))).then((imgs) => {
-          const slides: HTMLElement[] = [];
-          imgs.forEach((img, i) => { if (!img.naturalWidth) return; const slide = document.createElement('div'); slide.className = `slide s${i + 1}`; slide.dataset.i = String(i % 6); slide.append(img); box.append(slide); slides.push(slide); });
-          if (!slides.length) return;
-          // one timer, one shown photo: every 10 s the next photo fades in over 3 s while the previous fades out
-          const glows = [...(glow?.querySelectorAll<HTMLElement>('.g') ?? [])];
-          let cur = -1;
-          const show = (n: number) => {
-            const prev = slides[cur]; cur = n % slides.length; const next = slides[cur];
-            if (prev && prev !== next) { prev.classList.remove('on'); prev.classList.add('out'); setTimeout(() => prev.classList.remove('out'), 3200); }
-            next.classList.remove('out'); next.style.animation = 'none'; void next.offsetWidth; next.style.removeProperty('animation'); next.classList.add('on');
-            glows.forEach((g, k) => g.classList.toggle('on', k === Number(next.dataset.i)));
-          };
-          show(0);
-          box.classList.add('go');
-          setInterval(() => { if (!hero.classList.contains('paused') && !document.hidden) show(cur + 1); }, 10000);
-        });
-        new IntersectionObserver(([e]) => { box.classList.toggle('paused', !e.isIntersecting); hero.classList.toggle('paused', !e.isIntersecting); }).observe(hero);
-      };
-      const later = () => ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void, o?: { timeout: number }) => void }).requestIdleCallback(start, { timeout: 3000 }) : setTimeout(start, 1500));
-      document.readyState === 'complete' ? later() : addEventListener('load', later, { once: true });
-    }
-  }
-
-  // Ambient light: follow whichever hero photo is most visible and pass its two colours to the whole page
-  {
-    const amb = document.querySelector<HTMLElement>('[data-ambient]');
-    const COLS: [string, string][] = [['#3f9fca', '#6ec4de'], ['#cc7261', '#93668a'], ['#bd3e4b', '#ab7266'], ['#4b8f7a', '#3fb69c'], ['#ba8a68', '#90574d'], ['#9aa3ad', '#e5383b']];
-    let shown = -1;
-    const pick = () => {
-      const slides = [...document.querySelectorAll<HTMLElement>('.hero-loop .slide')];
-      if (!amb || !slides.length) return;
-      let best = 0, bi = 0; slides.forEach((sl, i) => { const o = Number(getComputedStyle(sl).opacity); if (o > best) { best = o; bi = i; } });
-      if (bi !== shown && best > 0.5) { shown = bi; amb.style.setProperty('--amb1', COLS[bi][0]); amb.style.setProperty('--amb2', COLS[bi][1]); }
-    };
-    // (phones keep one still colour: see the CSS note on .ambient; desktops follow the photos)
-    if (amb && !matchMedia('(pointer: coarse)').matches) setInterval(() => { if (document.visibilityState === 'visible') pick(); }, 700);
-  }
-
   // Explore drawer: drag the side tab inwards to open, drag the drawer back to close; picking a tile closes it
   {
     const tab = document.querySelector<HTMLElement>('[data-drawer-tab]'), drawer = document.querySelector<HTMLElement>('[data-drawer]');
@@ -425,6 +334,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
       });
     }
   }
+  document.querySelector('[data-open-chat]')?.addEventListener('click', () => document.getElementById('dom-panel')?.showPopover());
 
   // Feature hub: "New" on Music / Videos for 30 days after the latest release or video
   document.querySelectorAll<HTMLElement>('.hub [data-new-date]').forEach((tile) => {

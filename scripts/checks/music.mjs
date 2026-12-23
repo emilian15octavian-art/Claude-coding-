@@ -112,7 +112,6 @@ try {
     await p.goto(`http://localhost:4420/${lang}/?home`);
     const cover = await p.evaluate(() => { const a = document.querySelector('[data-drawer-tab]').getBoundingClientRect(); return [...document.querySelectorAll('.hero h1, .hero p, .hero .btn')].filter((e) => { const b = e.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }).map((e) => e.className || e.tagName); });
     if (cover.length) r.error(`home ${lang} @360: the side tab covers ${cover.join(', ')}`, 'Check .drawer-tab in src/views/Home.astro.');
-    if (await p.locator('.feat a[href$="#lyrics"]').count() !== 1) r.error(`home ${lang}: the featured song has no lyrics link`, 'Check src/components/FeaturedSong.astro.');
   }
   await p.close();
   // Guides: every quoted lyric is an unbroken run of lines from one band sheet; every quote the page gives as the band's words exists in the band's own texts

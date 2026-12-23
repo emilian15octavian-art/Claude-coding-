@@ -121,6 +121,14 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
 - [ ] **T13** Pixabay search caching (429s)
+- [ ] **OVH** 🔥 Overhaul A to Z (DIP 23 Dec): plan `docs/plans/overhaul-a-to-z.md`, slices Z1-Z10 — owner: session_017gMmfEYS8ZwasbREmFsZfm — verify: `npm run check`
+  - [x] **Z1** The 316 Chronicle: home film, song scenes, dark world, lettering, comic reachable + episode 9, `check:experience`
+  - [ ] **Z2** Christmas bulletin by Mr. D.O.M., 24-26 Dec (site + picture draft for socials)
+  - [ ] **Z3** Newsroom: sticker packs, GIFs, memes next to the comic
+  - [ ] **Z4** Romanian feasts calendar 2027, each card ready 7 days before
+  - [ ] **Z5** Bigger, more playful Mr. D.O.M. chat
+  - [ ] **Z6-Z10** Shows/shop, games/Palace, About/gallery, sing-along, comic in 14 languages
+  - [ ] **ZT** Hive teams: PR pipeline with status and DIP's yes per batch, grants list, AI credit programmes, experience score in the Supervisor report (worker/: session_017gMmfEepqpnnd4c8LNxGF5)
 - [ ] **RM** 🗺️ Site roadmap 2027 (DIP 23 Dec): phases 0-5, RM-01 to RM-51 — plan `docs/plans/site-roadmap-2027.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm — phase 0 started 23 Dec (RM-01, RM-02, RM-04 built; RM-03 dropped; RM-05 DIP; RM-06 site session) — verify: `npm run check`
 - [ ] **HC** 🔌 Hive Connectors: our own Metricool in the admin (plan: docs/plans/hive-connectors.md; DIP 10 Dec: "connect all media from the hive, not Composio")
   - [ ] **HC-0** DIP creates the TikTok for Developers app + Google Cloud OAuth client and pastes the keys in admin (only the owner can) — blocked on DIP

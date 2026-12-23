@@ -56,6 +56,7 @@ try {
     await q2.goto('http://localhost:4430/en/', { waitUntil: 'networkidle' });
     await q2.evaluate(() => { sessionStorage.clear(); });
     await q2.reload({ waitUntil: 'networkidle' });
+    await q2.evaluate(() => document.querySelector('#faith').scrollIntoView({ block: 'center', behavior: 'instant' })); // the bubble waits while a film scene fills the screen
     await q2.waitForSelector('[data-nudge]:not([hidden])', { timeout: 5000 }).catch(() => {});
     const nt = (await q2.locator('[data-nudge-open]').textContent().catch(() => '')) || '';
     ok(nt.length > 10, `@${w}: Mr. D.O.M.'s bubble does not appear`);

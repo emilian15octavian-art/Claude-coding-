@@ -734,5 +734,28 @@
     "epText": "Drie fragmenten, één medaillon. Wie ze in het doolhof achterliet, wilde dat ze gevonden werden. De gangen zijn nu stil, maar buiten deze muren gaat de muziek door: volg haar.",
     "epLinks": "Volg de band",
     "epOpen": "Lees de epiloog"
+  },
+  "chron": {
+    "name": "De 316-kroniek",
+    "intro": "Twee mannen. Vier nummers. Eén schuld, te zwaar om alleen te dragen. Dit is er tot nu toe gebeurd.",
+    "enter": "Lees de verslagen",
+    "report": "Verslag {n} van {total}",
+    "d1": "De Waarschuwing",
+    "l1": "Een stad loopt haar eigen doolhof in. Eén stem klimt op een dak en zegt het hardop.",
+    "d2": "De Weigering",
+    "l2": "Ze wilden hem stil en noemden dat vriendelijkheid. Hij sprong van het zinkende schip.",
+    "d3": "De Wond",
+    "l3": "Het verleden brandt achter een kastdeur. Deze keer doet hij hem open en kijkt naar binnen.",
+    "d4": "De Opstanding",
+    "l4": "Het verleden groet ons. De voorouders luisteren, en de oude cirkel breekt eindelijk.",
+    "hear": "Luister",
+    "stop": "Stop",
+    "full": "Nummer en songtekst",
+    "next": "Het volgende verslag is nog niet geschreven.",
+    "nextText": "Wees erbij als het zover is.",
+    "comic": "De strip",
+    "comicText": "Satire van de eigen redactie van de band: Mr. D.I.P., RUSH en Mr. D.O.M. Elke maand een nieuwe aflevering.",
+    "comicRead": "Lees aflevering {n}",
+    "world": "Ga dieper"
   }
 }

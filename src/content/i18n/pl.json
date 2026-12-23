@@ -734,5 +734,28 @@
     "epText": "Trzy fragmenty, jeden medalion. Ktoś zostawił je w labiryncie, by zostały znalezione. Korytarze ucichły, ale muzyka gra dalej za tymi murami: idź za nią.",
     "epLinks": "Obserwuj zespół",
     "epOpen": "Przeczytaj epilog"
+  },
+  "chron": {
+    "name": "Kronika 316",
+    "intro": "Dwóch mężczyzn. Cztery utwory. Jeden dług, zbyt ciężki, by nieść go samemu. Oto, co wydarzyło się do tej pory.",
+    "enter": "Czytaj relacje",
+    "report": "Relacja {n} z {total}",
+    "d1": "Ostrzeżenie",
+    "l1": "Miasto wchodzi we własny labirynt. Jeden głos wspina się na dach i mówi to na głos.",
+    "d2": "Odmowa",
+    "l2": "Chcieli, żeby milczał, i nazywali to dobrocią. Skoczył z tonącego statku.",
+    "d3": "Rana",
+    "l3": "Przeszłość płonie za drzwiami szafy. Tym razem je otwiera i zagląda do środka.",
+    "d4": "Powstanie",
+    "l4": "Przeszłość mówi nam: witaj. Przodkowie słuchają, a stary krąg wreszcie pęka.",
+    "hear": "Posłuchaj",
+    "stop": "Zatrzymaj",
+    "full": "Utwór i tekst",
+    "next": "Następna relacja nie jest jeszcze napisana.",
+    "nextText": "Bądź tu, kiedy powstanie.",
+    "comic": "Komiks",
+    "comicText": "Satyra prosto z redakcji zespołu: Mr. D.I.P., RUSH i Mr. D.O.M. Nowy odcinek co miesiąc.",
+    "comicRead": "Czytaj odcinek {n}",
+    "world": "Wejdź głębiej"
   }
 }

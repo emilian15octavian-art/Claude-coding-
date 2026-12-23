@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
+import ComicStrip from '../components/ComicStrip.astro';
 import Base from '../layouts/Base.astro';
 import GuideLinks from '../components/GuideLinks.astro';
 import Icon from '../components/Icon.astro';
@@ -58,6 +59,7 @@ const withPhoto = members.filter((m) => m.data.photo);
     </ul>
   </section>}
   <GuideLinks lang={lang} />
+  <ComicStrip lang={lang} />
 </Base>
 <style>
   .about { display: grid; gap: var(--space-xl); }

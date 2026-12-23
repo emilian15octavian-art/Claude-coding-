@@ -734,5 +734,28 @@
     "epText": "Három darab, egy medál. Aki a labirintusban hagyta őket, azt akarta, hogy megtalálják. A folyosók most csendesek, de a zene odakint folytatódik: kövesd.",
     "epLinks": "Kövesd a zenekart",
     "epOpen": "Olvasd el az epilógust"
+  },
+  "chron": {
+    "name": "A 316-os krónika",
+    "intro": "Két férfi. Négy dal. Egy adósság, amely túl nehéz egyedül. Eddig ez történt.",
+    "enter": "Olvasd a beszámolókat",
+    "report": "{n}. beszámoló a(z) {total} közül",
+    "d1": "A figyelmeztetés",
+    "l1": "Egy város besétál a saját útvesztőjébe. Egy hang felmegy a tetőre, és hangosan kimondja.",
+    "d2": "A visszautasítás",
+    "l2": "Azt akarták, hogy hallgasson, és ezt kedvességnek nevezték. Ő leugrott a süllyedő hajóról.",
+    "d3": "A seb",
+    "l3": "A múlt egy szekrényajtó mögött ég. Ezúttal kinyitja, és belenéz.",
+    "d4": "A felkelés",
+    "l4": "A múlt köszön nekünk. Az ősök figyelnek, és a régi kör végre megszakad.",
+    "hear": "Hallgasd meg",
+    "stop": "Leállítás",
+    "full": "Dal és dalszöveg",
+    "next": "A következő beszámoló még nincs megírva.",
+    "nextText": "Légy itt, amikor elkészül.",
+    "comic": "A képregény",
+    "comicText": "Szatíra a zenekar saját szerkesztőségéből: Mr. D.I.P., RUSH és Mr. D.O.M. Minden hónapban új epizód.",
+    "comicRead": "{n}. epizód olvasása",
+    "world": "Menj mélyebbre"
   }
 }

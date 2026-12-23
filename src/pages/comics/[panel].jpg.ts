@@ -114,6 +114,13 @@ const domArt = async () => {
   const mascot = new Resvg(fs.readFileSync(path.join(process.cwd(), 'public/play/dom-full.svg')), { fitTo: { mode: 'width', value: 520 } }).render().asPng();
   return sharp(spot).composite([{ input: tone, blend: 'multiply' }, { input: Buffer.from(mascot), top: 130, left: Math.round((W - 520) / 2) }]).png().toBuffer();
 };
+// The evening news: Mr. D.O.M. behind a desk, a red world map glow, headline bar and ticker
+const newsArt = async () => {
+  const set = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><radialGradient id="n" cx="50%" cy="42%" r="70%"><stop offset="0%" stop-color="#e5383b"/><stop offset="60%" stop-color="#5a0f12"/><stop offset="100%" stop-color="#0b0a0a"/></radialGradient></defs><rect width="100%" height="100%" fill="url(#n)"/><g fill="none" stroke="#0b0a0a" stroke-width="7" opacity="0.55">${[90, 200, 300, 380].map((r) => `<ellipse cx="540" cy="600" rx="${r}" ry="390"/>`).join('')}${[-240, -120, 0, 120, 240].map((y) => `<path d="M${540 - Math.sqrt(1 - (y / 390) ** 2) * 380} ${600 + y}H${540 + Math.sqrt(1 - (y / 390) ** 2) * 380}"/>`).join('')}</g></svg>`);
+  const mascot = new Resvg(fs.readFileSync(path.join(process.cwd(), 'public/play/dom-full.svg')), { fitTo: { mode: 'width', value: 500 } }).render().asPng();
+  const desk = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="430"><path d="M60 40H1020L1080 430H0Z" fill="#0b0a0a" stroke="#f4f0ea" stroke-width="8"/></svg>`);
+  return sharp(set).composite([{ input: tone, blend: 'multiply' }, { input: Buffer.from(mascot), top: 380, left: 290 }, { input: await sharp(desk).png().toBuffer(), top: 920, left: 0 }]).png().toBuffer();
+};
 const bubble = (text: string, top: boolean) => h('div', { display: 'flex', position: 'absolute', left: 70, right: 70, [top ? 'top' : 'bottom']: top ? 190 : 90, justifyContent: 'center' }, [
   h('div', { display: 'flex', position: 'relative', background: '#fff', border: '7px solid #000', borderRadius: 60, padding: '30px 44px', fontSize: text.length > 60 ? 44 : 54, lineHeight: 1.12, color: '#000', textAlign: 'center', maxWidth: 900 }, [
     h('div', { display: 'flex' }, text),
@@ -135,7 +142,7 @@ export const GET: APIRoute = async ({ params }) => {
   const next = EPISODES.find((x) => x.n === e.n + 1);
   let jpg: Buffer;
   if (idx === '0') { // cover
-    const base = await sharp(await ink(e.panels[0].kind === 'rush' ? 'gallery/bd316-55.jpg' : (e.panels[0] as { photo: string }).photo, true)).modulate({ brightness: 0.45 }).toBuffer();
+    const base = await sharp(await ink(e.panels[0].kind === 'rush' || e.panels[0].kind === 'news' ? 'gallery/bd316-55.jpg' : (e.panels[0] as { photo: string }).photo, true)).modulate({ brightness: 0.45 }).toBuffer();
     jpg = await render(base, [
       h('div', { display: 'flex', position: 'absolute', top: 90, left: 76, right: 76, fontSize: 30, letterSpacing: 4, color: '#ffd166' }, SERIES),
       h('div', { display: 'flex', flexDirection: 'column', position: 'absolute', left: 76, right: 76, bottom: 150 }, [
@@ -148,18 +155,23 @@ export const GET: APIRoute = async ({ params }) => {
     const base = await sharp(await ink('gallery/bd316-55.jpg', true)).modulate({ brightness: 0.35 }).toBuffer();
     const peek = idx === 'peek';
     jpg = await render(base, [h('div', { display: 'flex', flexDirection: 'column', position: 'absolute', left: 76, right: 76, top: 0, bottom: 0, justifyContent: 'center' }, [
-      h('div', { display: 'flex', fontSize: 40, color: '#e5383b', letterSpacing: 6 }, peek ? 'WHAT HAPPENS NEXT?' : 'NEXT WEEK'),
+      h('div', { display: 'flex', fontSize: 40, color: '#e5383b', letterSpacing: 6 }, peek ? 'WHAT HAPPENS NEXT?' : 'NEXT EPISODE'),
       h('div', { display: 'flex', fontSize: 96, lineHeight: 1, color: '#fff', textTransform: 'uppercase', marginTop: 18 }, peek ? 'Read the full episode' : (next ? next.title : 'New episodes soon')),
       h('div', { display: 'flex', fontSize: 40, color: '#ffd166', marginTop: 34 }, peek ? 'Free on our site · link in bio' : 'Every episode, free: bleedingdebts316 site → Comic'),
     ])]);
   } else {
     const p = e.panels[Number(idx) - 1];
-    const base0 = p.kind === 'rush' ? await rushArt(p.cat) : p.kind === 'dom' ? await domArt() : p.kind === 'photo' ? await dipArt(p) : await ink(p.photo);
+    const base0 = p.kind === 'rush' ? await rushArt(p.cat) : p.kind === 'dom' ? await domArt() : p.kind === 'news' ? await newsArt() : p.kind === 'photo' ? await dipArt(p) : await ink(p.photo);
     const base = p.kind === 'sfx' ? await sharp(base0).composite([{ input: speed, blend: 'multiply' }]).png().toBuffer() : base0;
     const layers: El[] = [];
-    if (p.caption) layers.push(captionBox(p.caption));
+    if ('caption' in p && p.caption) layers.push(captionBox(p.caption));
+    if (p.kind === 'news') layers.push(
+      h('div', { display: 'flex', position: 'absolute', top: 70, left: 70, background: '#e5383b', color: '#0b0a0a', border: '6px solid #0b0a0a', padding: '8px 20px', fontSize: 34 }, 'LIVE'),
+      h('div', { display: 'flex', position: 'absolute', top: 70, right: 70, background: '#0b0a0a', color: '#f4f0ea', padding: '14px 20px', fontSize: 34 }, '316 NEWS'),
+      h('div', { display: 'flex', position: 'absolute', left: 30, right: 30, bottom: 175, background: '#f4f0ea', color: '#0b0a0a', padding: '18px 40px', fontSize: p.headline.length > 24 ? 66 : 84, lineHeight: 1 }, p.headline),
+      h('div', { display: 'flex', position: 'absolute', left: 30, right: 30, bottom: 105, height: 70, alignItems: 'center', overflow: 'hidden', background: '#e5383b', color: '#0b0a0a', paddingLeft: 40, fontSize: 30, whiteSpace: 'nowrap' }, p.ticker));
     if (p.kind === 'sfx') layers.push(h('div', { display: 'flex', position: 'absolute', left: 60, right: 60, top: 520, justifyContent: 'center', fontSize: 150, color: '#ffd166', transform: 'rotate(-8deg)', textShadow: '8px 8px 0 #000, -4px -4px 0 #000' }, p.sfx));
-    else layers.push(bubble(p.bubble ?? '', p.kind === 'rush' || p.kind === 'dom' ? false : !p.caption));
+    else layers.push(bubble(p.bubble ?? '', p.kind === 'news' ? true : p.kind === 'rush' || p.kind === 'dom' ? false : !p.caption));
     if (p.kind === 'dom') layers.push(h('div', { display: 'flex', position: 'absolute', top: p.caption ? 170 : 70, right: 70, fontSize: 30, letterSpacing: 6, color: '#ffd166' }, 'MR. D.O.M.'));
     if (p.kind === 'rush') layers.push(h('div', { display: 'flex', position: 'absolute', top: p.caption ? 170 : 70, right: 70, fontSize: 30, letterSpacing: 6, color: '#e5383b' }, 'RUSH'));
     layers.push(tag(`EP ${e.n} · ${idx}/${e.panels.length}`));

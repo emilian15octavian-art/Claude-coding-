@@ -89,19 +89,19 @@ const landing = async (ctx, url, before) => {
   return { p, at: at.pathname + at.search };
 };
 const frontDoor = async () => {
-  const fix = 'See frontDoorScript in src/data/palaceWorld.ts (placed by src/views/Home.astro).';
+  const fix = 'Since 23 Dec 2026 a first visit stays on the home page (the film); the Palace is a door on it. Do not send visitors away from src/views/Home.astro.';
   const people = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: human, hasTouch: true });
   await people.addInitScript(hideRobot);
   let v = await landing(people, '/');
-  ok(v.at === '/palace/', `front door: a first visit to / ends at ${v.at}, expected /palace/`, fix);
+  ok(v.at === '/', `front door: a first visit to / ends at ${v.at}, expected the home page`, fix);
   await v.p.goto(`${base}/`, { waitUntil: 'load' });
   ok(new URL(v.p.url()).pathname === '/', 'front door: the second home visit of the same session is sent to the Palace again', fix);
   await v.p.close();
   v = await landing(people, '/ro/');
-  ok(v.at === '/palace/ro/', `front door: a first visit to /ro/ ends at ${v.at}, expected /palace/ro/`, fix);
+  ok(v.at === '/ro/', `front door: a first visit to /ro/ ends at ${v.at}, expected the home page`, fix);
   await v.p.close();
   v = await landing(people, '/en/');
-  ok(v.at === '/palace/', `front door: a first visit to /en/ ends at ${v.at}, expected /palace/`, fix);
+  ok(v.at === '/en/', `front door: a first visit to /en/ ends at ${v.at}, expected the home page`, fix);
   await v.p.close();
   for (const url of ['/?home', '/fr/?home', '/?source=app', '/#music', '/en/music/']) {
     v = await landing(people, url);
@@ -120,7 +120,7 @@ const frontDoor = async () => {
   await v.p.close();
 
   // the Palace intro: the way out first in tab order, >= 44 px, Esc leaves, the tick box remembers the choice
-  v = await landing(people, '/');
+  v = await landing(people, '/palace/');
   const p = v.p;
   const exit = p.locator('[data-intro] [data-exit]');
   ok(await exit.isVisible(), 'front door: "Enter the website" is not visible on the intro');
@@ -135,26 +135,6 @@ const frontDoor = async () => {
   ok(new URL(p.url()).pathname === '/en/', `front door: Esc on the intro does not go to the website (at ${new URL(p.url()).pathname})`);
   await p.close();
 
-  v = await landing(people, '/');
-  await v.p.locator('[data-intro] [data-entry-pref]').check();
-  ok(await v.p.locator('[data-intro]').isVisible(), 'front door: ticking "straight to the website" closed the intro');
-  ok((await v.p.evaluate(() => localStorage.getItem('bd316entry'))) === 'site', 'front door: the "straight to the website" choice is not saved');
-  await Promise.all([v.p.waitForNavigation({ waitUntil: 'load' }), v.p.locator('[data-intro] [data-exit]').click()]);
-  ok(new URL(v.p.url()).pathname === '/en/', 'front door: clicking "Enter the website" does not open the home page');
-  await v.p.close();
-  v = await landing(people, '/');
-  ok(v.at === '/', 'front door: a visitor who chose "straight to the website" was still sent to the Palace', fix);
-  await v.p.close();
-  // the settings dialog shows and changes the same choice; reset progress keeps it
-  v = await landing(people, '/palace/');
-  await v.p.locator('[data-skip]').click();
-  ok(await v.p.locator('.hud [data-exit]').isVisible(), 'front door: "Enter the website" is not in the HUD during play');
-  await v.p.locator('[data-open="settings"]').click();
-  const pref = v.p.locator('dialog[data-dlg="settings"] [data-entry-pref]');
-  ok(await pref.isChecked(), 'front door: the settings dialog does not show the "straight to the website" choice');
-  await pref.uncheck();
-  ok((await v.p.evaluate(() => localStorage.getItem('bd316entry'))) === 'palace', 'front door: the settings dialog does not change the choice');
-  await v.p.close();
   await people.close();
 
   // robots: webdriver (default Playwright), bot user agents, no JavaScript

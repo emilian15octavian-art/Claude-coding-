@@ -734,5 +734,28 @@
     "epText": "Tres fragmentos, un medallón. Quien los dejó en el laberinto quería que los encontraran. Los pasillos callan ahora, pero la música sigue fuera de estos muros: síguela.",
     "epLinks": "Sigue a la banda",
     "epOpen": "Leer el epílogo"
+  },
+  "chron": {
+    "name": "La Crónica 316",
+    "intro": "Dos hombres. Cuatro canciones. Una deuda demasiado pesada para cargarla solo. Esto es lo que ha pasado hasta ahora.",
+    "enter": "Leer los relatos",
+    "report": "Relato {n} de {total}",
+    "d1": "La Advertencia",
+    "l1": "Una ciudad entra en su propio laberinto. Una voz sube a una azotea y lo dice en alto.",
+    "d2": "La Negativa",
+    "l2": "Lo querían callado y lo llamaban bondad. Él saltó del barco que se hundía.",
+    "d3": "La Herida",
+    "l3": "El pasado arde tras la puerta de un armario. Esta vez la abre y mira dentro.",
+    "d4": "El Levantamiento",
+    "l4": "El pasado nos saluda. Los antepasados escuchan, y el viejo círculo por fin se rompe.",
+    "hear": "Escuchar",
+    "stop": "Parar",
+    "full": "Canción y letra",
+    "next": "El próximo relato aún no está escrito.",
+    "nextText": "Estate aquí cuando lo esté.",
+    "comic": "El cómic",
+    "comicText": "Sátira desde la redacción de la banda: Mr. D.I.P., RUSH y Mr. D.O.M. Un episodio nuevo cada mes.",
+    "comicRead": "Leer el episodio {n}",
+    "world": "Ve más adentro"
   }
 }

@@ -213,14 +213,13 @@ try {
     await c3.close();
     await ctx.close();
   }
-  // home hero: the photos keep changing, also for phones with "reduce motion" or Data Saver switched on
+  // home hero: with "reduce motion" or Data Saver the film stays off and its first picture is there instead
   for (const [label, opts, saveData] of [['reduce motion', { reducedMotion: 'reduce' }, false], ['Data Saver', {}, true]]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, ...opts }); const hp = await ctx.newPage();
     if (saveData) await hp.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } }));
-    await hp.goto('http://localhost:4440/en/', { waitUntil: 'networkidle' });
-    const top = () => hp.evaluate(() => { let bi = -1, bo = 0.5; document.querySelectorAll('.hero-loop .slide').forEach((x, i) => { const o = Number(getComputedStyle(x).opacity); if (o > bo) { bo = o; bi = i; } }); return bi; });
-    await hp.waitForTimeout(4000); const first = await top(); await hp.waitForTimeout(10500); const second = await top();
-    ok(first >= 0 && second >= 0 && first !== second, `The home hero photos do not change with ${label} on (${first} → ${second})`);
+    await hp.goto('http://localhost:4440/en/', { waitUntil: 'networkidle' }); await hp.waitForTimeout(800);
+    const h = await hp.evaluate(() => ({ still: document.querySelector('.hero .film img').naturalWidth > 0, film: !!document.querySelector('.hero video').src }));
+    ok(h.still && !h.film, `The home hero with ${label} on: picture ${h.still ? 'shown' : 'missing'}, film ${h.film ? 'downloaded anyway' : 'off'}`);
     await ctx.close();
   }
   // page-change animations (View Transitions API): quick taps skip them ("Transition was skipped") and a page without

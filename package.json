@@ -39,6 +39,7 @@
     "check:lint": "node scripts/checks/lint.mjs",
     "check:fuzz": "node --no-warnings scripts/checks/fuzz.mjs",
     "check:admin": "node --no-warnings scripts/checks/admin.mjs",
+    "check:experience": "node --no-warnings scripts/checks/experience.mjs",
     "check:music": "node scripts/checks/music.mjs",
     "check:dom": "node scripts/checks/dom.mjs",
     "check:play": "node --no-warnings scripts/checks/play.mjs",
@@ -57,6 +58,7 @@
   "dependencies": {
     "@fontsource-variable/noto-sans": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
     "@fontsource/noto-sans": "^5.3.0",
     "@fontsource/noto-sans-arabic": "^5.3.0",
     "@fontsource/nunito": "^5.3.0",

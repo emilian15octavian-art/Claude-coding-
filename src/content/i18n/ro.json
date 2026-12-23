@@ -734,5 +734,28 @@
     "epText": "Trei fragmente, un medalion. Cine le-a lăsat în labirint a vrut să fie găsite. Coridoarele sunt liniștite acum, dar muzica merge mai departe dincolo de ziduri: urmeaz-o.",
     "epLinks": "Urmărește trupa",
     "epOpen": "Citește epilogul"
+  },
+  "chron": {
+    "name": "Cronica 316",
+    "intro": "Doi oameni. Patru piese. O datorie prea grea ca s-o duci singur. Iată ce s-a întâmplat până acum.",
+    "enter": "Citește relatările",
+    "report": "Relatarea {n} din {total}",
+    "d1": "Avertismentul",
+    "l1": "Un oraș intră în propriul labirint. O voce urcă pe acoperiș și o spune cu glas tare.",
+    "d2": "Refuzul",
+    "l2": "L-au vrut tăcut și au numit asta bunătate. El a sărit de pe corabia care se scufunda.",
+    "d3": "Rana",
+    "l3": "Trecutul arde în spatele unei uși de dulap. De data asta o deschide și se uită înăuntru.",
+    "d4": "Ridicarea",
+    "l4": "Trecutul ne salută. Strămoșii ascultă, iar vechiul cerc se rupe în sfârșit.",
+    "hear": "Ascultă",
+    "stop": "Oprește",
+    "full": "Piesa și versurile",
+    "next": "Următoarea relatare nu e scrisă încă.",
+    "nextText": "Fii aici când va fi.",
+    "comic": "Benzile desenate",
+    "comicText": "Satiră din redacția trupei: Mr. D.I.P., RUSH și Mr. D.O.M. Un episod nou în fiecare lună.",
+    "comicRead": "Citește episodul {n}",
+    "world": "Mergi mai adânc"
   }
 }

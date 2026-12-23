@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import ComicStrip from '../components/ComicStrip.astro';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Icon from '../components/Icon.astro';
@@ -82,6 +83,7 @@ const schema = items.slice(0, 20).map((p) => ({
       </div>
     </dialog>
   )}
+  <ComicStrip lang={lang} />
 </Base>
 
 <style is:global>

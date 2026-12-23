@@ -1,0 +1,177 @@
+{
+ "hero": {
+  "song": "killer-maze",
+  "seconds": 23.4,
+  "lines": [
+   [
+    0.1,
+    "The time is now"
+   ],
+   [
+    2.1,
+    "For some flat out"
+   ],
+   [
+    5.4,
+    "Choices which"
+   ],
+   [
+    8.0,
+    "Change the course"
+   ],
+   [
+    11.0,
+    "Of life, perfect lines"
+   ],
+   [
+    14.0,
+    "And I shall pluck"
+   ],
+   [
+    17.5,
+    "Those nails with my"
+   ],
+   [
+    20.5,
+    "Very own cries"
+   ]
+  ],
+  "pulse": "012100137500122202800121220977013211128300222203900201321887112100138300222302900022333887112300128300222103501202100977100001227300122212900111111877100000127300011113910231211877100000117400022213600110222879100000117400101000100000"
+ },
+ "killer-maze": {
+  "song": "killer-maze",
+  "seconds": 22.2,
+  "lines": [
+   [
+    0.2,
+    "Cutting winds approaching"
+   ],
+   [
+    3.8,
+    "Take a right or left for nothing"
+   ],
+   [
+    10.2,
+    "Impending claustrophobia"
+   ],
+   [
+    15.7,
+    "Blurry gates bewitching"
+   ]
+  ],
+  "pulse": "122824316723338335834424544653423000105743547545844312345349324823315823348343833313443139244921103800109334933323334349222834414823338334823323434843533000004944443121000000000000000000000000000000000000000000000000000000"
+ },
+ "cornucopium": {
+  "song": "cornucopium",
+  "seconds": 19.8,
+  "lines": [
+   [
+    0.2,
+    "Oh, you're a sick man,"
+   ],
+   [
+    1.4,
+    "Oh, you're a blind man,"
+   ],
+   [
+    2.4,
+    "You're a dead man,"
+   ],
+   [
+    3.4,
+    "walking with no plan."
+   ],
+   [
+    4.9,
+    "Tin man-heart made out of scrap,"
+   ],
+   [
+    6.9,
+    "Cold steel soul, never coming back."
+   ],
+   [
+    9.9,
+    "You're stubborn, chained to your fate,"
+   ],
+   [
+    11.4,
+    "New-age template, manufactured hate."
+   ],
+   [
+    14.4,
+    "Lack of soul, yeah, self-made ghost,"
+   ],
+   [
+    15.9,
+    "Lost your fire while you brag the most."
+   ],
+   [
+    17.4,
+    "Sick man. Blind man. Dead inside."
+   ]
+  ],
+  "pulse": "082098730093298710130186794185830320086832140023395186630183286710030085873096830084286811230114383176830020187610030087873086730120187610030013383085831384187620120086874177531284086510020000010000"
+ },
+ "gray-gatz-be": {
+  "song": "gray-gatz-be",
+  "seconds": 19.6,
+  "lines": [
+   [
+    0,
+    "Burning closet"
+   ],
+   [
+    3.0,
+    "Crystal bones shine"
+   ],
+   [
+    8.5,
+    "Burning closet"
+   ],
+   [
+    14.5,
+    "Dead wings buried"
+   ]
+  ],
+  "pulse": "0009584082266207286503921292110858307233466748100474238206484391641072275867146522847327673227134482847223481386238462730711763082965029204723208464063243657482004843271073822816310713734330000000"
+ },
+ "insurrexion-mania": {
+  "song": "insurrexion-mania",
+  "seconds": 24.4,
+  "lines": [
+   [
+    0.3,
+    "WHILE I'm preparing for this fight,"
+   ],
+   [
+    8.9,
+    "Here we go at all"
+   ],
+   [
+    10.4,
+    "down the rabbit hole."
+   ],
+   [
+    12.9,
+    "Our genetic Print, hacked."
+   ],
+   [
+    14.4,
+    "Now, says hello"
+   ],
+   [
+    16.4,
+    "Insurrection, Rush, chilling Body counts"
+   ],
+   [
+    20.4,
+    "Down the rabbit hole."
+   ],
+   [
+    21.9,
+    "Our past says, hello"
+   ]
+  ],
+  "pulse": "0843336535426612466248632823449346212584356508401293025935623171281122811357010022224326458321073116202107630061011810003312391009830017112932111812608221171020224710721372210731202122171551921038212122012732728310081008404302248091000000000000"
+ }
+}

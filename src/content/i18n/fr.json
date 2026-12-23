@@ -734,5 +734,28 @@
     "epText": "Trois fragments, une médaille. Celui qui les a laissés dans le labyrinthe voulait qu’on les trouve. Les couloirs sont calmes maintenant, mais la musique continue hors de ces murs : suis-la.",
     "epLinks": "Suivre le groupe",
     "epOpen": "Lire l’épilogue"
+  },
+  "chron": {
+    "name": "La Chronique 316",
+    "intro": "Deux hommes. Quatre chansons. Une dette trop lourde pour la porter seul. Voici ce qui s'est passé jusqu'ici.",
+    "enter": "Lire les récits",
+    "report": "Récit {n} sur {total}",
+    "d1": "L'Avertissement",
+    "l1": "Une ville entre dans son propre labyrinthe. Une voix monte sur un toit et le dit tout haut.",
+    "d2": "Le Refus",
+    "l2": "On le voulait silencieux et on appelait ça de la bonté. Il a sauté du navire qui coulait.",
+    "d3": "La Plaie",
+    "l3": "Le passé brûle derrière une porte de placard. Cette fois, il l'ouvre et regarde.",
+    "d4": "Le Relèvement",
+    "l4": "Le passé nous salue. Les ancêtres écoutent, et le vieux cercle se brise enfin.",
+    "hear": "Écouter",
+    "stop": "Arrêter",
+    "full": "Chanson et paroles",
+    "next": "Le prochain récit n'est pas encore écrit.",
+    "nextText": "Sois là quand il le sera.",
+    "comic": "La BD",
+    "comicText": "La satire tout droit sortie de la rédaction du groupe : Mr. D.I.P., RUSH et Mr. D.O.M. Un nouvel épisode chaque mois.",
+    "comicRead": "Lire l'épisode {n}",
+    "world": "Aller plus loin"
   }
 }

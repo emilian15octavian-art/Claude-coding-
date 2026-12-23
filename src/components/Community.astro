@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const msgs = { reward: t(lang, 'community.reward'), unlocked: t(lang, 'community.unlocked') };
 ---
 <section class="section container community" aria-labelledby="community-title">
-  <p class="community-kicker">🤝 Bleeding Debts 316</p>
+  <p class="community-kicker">Bleeding Debts 316</p>
   <h2 id="community-title" class="community-name" translate="no">{t(lang, 'community.name')}</h2>
   <p class="community-headline">{t(lang, 'community.headline')}</p>
   <div class="btn-row">
@@ -20,7 +20,7 @@ const msgs = { reward: t(lang, 'community.reward'), unlocked: t(lang, 'community
     <a class="btn" href={path('collab', lang)}>{t(lang, 'pages.collab.nav')}</a>
   </div>
   <div class="milestones" data-milestones data-msgs={JSON.stringify(msgs)} hidden>
-    <h3 class="milestones-title">🏆 {t(lang, 'community.milestones')}</h3>
+    <h3 class="milestones-title">{t(lang, 'community.milestones')}</h3>
     <ul role="list" data-milestones-list></ul>
   </div>
 </section>

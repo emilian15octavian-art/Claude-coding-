@@ -14,12 +14,12 @@ const v = (k: string) => t(lang, `support.${k}`);
 ---
 {url && (
   <div class:list={{ 'section container': wrap }}><aside class:list={['support', { compact }]} aria-labelledby={compact ? undefined : 'support-title'}>
-    {!compact && <h2 id="support-title" class="support-title"><span aria-hidden="true">🔥</span> {t(lang, 'support.title')}</h2>}
+    {!compact && <h2 id="support-title" class="support-title">{t(lang, 'support.title')}</h2>}
     {!compact && <p class="support-text">{t(lang, 'support.text')}</p>}
-    <p class="support-btns"><a class="btn btn-primary support-btn" href={url} target="_blank" rel="noopener noreferrer">☕ {t(lang, 'support.button')}</a>
-      {patreon && <a class="btn support-btn" href={patreon} target="_blank" rel="noopener noreferrer">🎟️ {v('patreon')}</a>}</p>
+    <p class="support-btns"><a class="btn btn-primary support-btn" href={url} target="_blank" rel="noopener noreferrer">{t(lang, 'support.button')}</a>
+      {patreon && <a class="btn support-btn" href={patreon} target="_blank" rel="noopener noreferrer">{v('patreon')}</a>}</p>
     <p class="support-note">{t(lang, 'support.note')}</p>
-    {!compact && <p class="support-secure muted">🔒 {t(lang, 'support.secure')}</p>}
+    {!compact && <p class="support-secure muted">{t(lang, 'support.secure')}</p>}
     {!compact && patreon && (
       <details class="vault" data-vault hidden data-wrong={v('vaultWrong')}>
         <summary>🔑 {v('vaultAsk')}</summary>
@@ -30,14 +30,14 @@ const v = (k: string) => t(lang, `support.${k}`);
         </form>
         <p class="vault-msg" data-vault-msg role="status"></p>
         <div data-vault-items hidden>
-          <h3 class="founders-title">🎟️ {v('vaultTitle')}</h3>
+          <h3 class="founders-title">{v('vaultTitle')}</h3>
           <ul class="vault-list" role="list" data-vault-list></ul>
         </div>
       </details>
     )}
     {!compact && (
       <div class="founders" data-founders hidden>
-        <h3 class="founders-title">🏛️ {t(lang, 'support.wall')}</h3>
+        <h3 class="founders-title">{t(lang, 'support.wall')}</h3>
         <p class="muted founders-thanks">{t(lang, 'support.wallThanks')}</p>
         <ul class="founders-list" role="list" data-founders-list></ul>
       </div>
@@ -45,7 +45,7 @@ const v = (k: string) => t(lang, `support.${k}`);
   </aside></div>
 )}
 <script>
-  // 🎟️ Supporters vault (worker/fans.js /api/vault): patrons type this month's code from Patreon; remembered on this device
+  // Supporters vault (worker/fans.js /api/vault): patrons type this month's code from Patreon; remembered on this device
   document.querySelectorAll<HTMLDetailsElement>('[data-vault]').forEach((box) => {
     const form = box.querySelector<HTMLFormElement>('[data-vault-form]')!, msg = box.querySelector<HTMLElement>('[data-vault-msg]')!;
     const show = (items: { title: string; url: string; note: string }[]) => {
