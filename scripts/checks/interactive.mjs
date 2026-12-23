@@ -46,6 +46,40 @@ const expect = (cond, msg, fix) => { if (!cond) r.error(msg, fix); };
   expect((await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === after, 'Theme choice is not remembered on the next page');
   await ctx.close();
 }
+// One language at a time: posts, milestones and the launch title written on the admin page appear only in the page's language,
+// also right after a language switch; an unknown (new) text shows the original instead of nothing
+{
+  const dir = 'src/content/live-i18n';
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, `${f}.json`), 'utf8'));
+  const src = read('_source');
+  const newest = 'A brand-new post nobody has translated yet';
+  const post = (id, title, text) => ({ id, title, text, date: '2026-11-07T12:00:00Z', image: null, video: null, embed: null, reactions: {}, comments: [] });
+  const posts = [post('a', src.p2t, src.p2), post('b', src.p3t, src.p3), post('c', '', newest)];
+  const slugs = { en: 'news', ro: 'noutati', de: 'news', ar: 'akhbar', sr: 'vesti', hu: 'hirek' };
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route(/\/api\/wall(\/news)?(\?|$)/, (q) => q.fulfill({ json: { posts } }));
+  await ctx.route('**/api/milestones', (q) => q.fulfill({ json: { milestones: [{ title: src.m2, current: 0, goal: 10, reward: src.r2 }] } }));
+  await ctx.route('**/api/launch', (q) => q.fulfill({ json: { launch: { title: src.launch, date: new Date(Date.now() - 36e5).toISOString(), url: 'https://bleedingdebts316.com/' } } }));
+  const page = await ctx.newPage();
+  const squeeze = (x) => x.replace(/\s+/g, ' ').trim();
+  for (const [l, slug] of Object.entries(slugs)) {
+    const own = read(l);
+    await page.goto(`${base}/${l}/${slug}/`);
+    await page.waitForSelector('[data-news] .story');
+    const news = squeeze(await page.locator('[data-news]').textContent());
+    for (const k of ['p2t', 'p2', 'p3t', 'p3']) expect(news.includes(squeeze(own[k])), `/${l}/${slug}/: the post text "${k}" is not shown in ${l}`, 'Check src/scripts/live-i18n.ts and src/content/live-i18n/.');
+    expect(!news.includes('🇷🇴') && (l === 'ro' || !news.includes('Doi băieți')), `/${l}/${slug}/: a post still shows a second language`);
+    expect(news.includes(newest), `/${l}/${slug}/: a post without a translation disappeared instead of showing the original`);
+    await page.goto(`${base}/${l}/`);
+    await page.waitForSelector('[data-milestones]:not([hidden]) li');
+    await page.waitForFunction((x) => document.querySelector('[data-l-title]')?.textContent === x, own.launch, { timeout: 8000 }).catch(() => r.error(`/${l}/: the launch title is not in ${l}`, 'A title remembered in another language must not be reused (LaunchCard.astro).'));
+    const ms = squeeze(await page.locator('[data-milestones]').textContent());
+    expect(ms.includes(own.m2) && ms.includes(own.r2), `/${l}/: milestones are not in ${l}`);
+    const home = squeeze(await page.locator('main').textContent());
+    expect(home.includes(own.p2t) && (l === 'en' || !home.includes(src.p2t)), `/${l}/: the home page shows a post title in another language`);
+  }
+  await ctx.close();
+}
 // Language notice on "/" with a French browser; never on /en/
 {
   const ctx = await browser.newContext({ locale: 'fr-FR' });

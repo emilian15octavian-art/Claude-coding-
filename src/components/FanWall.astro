@@ -42,6 +42,7 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
 </style>
 
 <script>
+  import { liveText } from '../scripts/live-i18n';
   import { mediaEl, type MediaPost, type MediaMsgs } from '../scripts/wall-media';
   type Comment = { id: string; name: string; text: string; date: string };
   type Post = MediaPost & { date: string; reactions: Record<string, number>; comments: Comment[] };
@@ -132,6 +133,6 @@ const msgs = { ...Object.fromEntries(k.map((x) => [x, t(lang, `wall.${x}`)])), p
       }));
     };
 
-    fetch('/api/wall').then((r) => (r.ok ? r.json() : { posts: [] })).then((d) => render(d.posts ?? [])).catch(() => status(m.empty));
+    fetch('/api/wall').then((r) => (r.ok ? r.json() : { posts: [] })).then(async (d) => { const tr = await liveText(lang); render((d.posts ?? []).map((p: Post & { title?: string }) => ({ ...p, title: tr(p.title ?? ''), text: tr(p.text) }))); }).catch(() => status(m.empty));
   }
 </script>

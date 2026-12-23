@@ -1,0 +1,173 @@
+{
+  "_about": "Words whose meaning must not drift. check:i18n compares every translation with the English: if the English has the word, 'never' words are errors. 'use' is the word to choose. Source for faith words: the common church and Bible use of each language.",
+  "grace": {
+    "en": "grace",
+    "not": "mercy (that is a different word in the Bible)",
+    "use": {
+      "ro": "har",
+      "fr": "grâce",
+      "it": "grazia",
+      "es": "gracia",
+      "de": "Gnade",
+      "nl": "genade",
+      "pl": "łaska",
+      "hu": "kegyelem",
+      "ar": "نعمة",
+      "ru": "благодать",
+      "bg": "благодат",
+      "sr": "благодат",
+      "el": "χάρη"
+    },
+    "never": {
+      "ro": [
+        "milă",
+        "îndurare"
+      ],
+      "fr": [
+        "miséricorde"
+      ],
+      "it": [
+        "misericordia"
+      ],
+      "es": [
+        "misericordia"
+      ],
+      "de": [
+        "Barmherzigkeit"
+      ],
+      "nl": [
+        "barmhartigheid"
+      ],
+      "pl": [
+        "miłosierdzi"
+      ],
+      "hu": [
+        "irgalom"
+      ],
+      "ar": [
+        "رحمة"
+      ],
+      "ru": [
+        "милость",
+        "милости"
+      ],
+      "bg": [
+        "милост"
+      ],
+      "sr": [
+        "милост"
+      ],
+      "el": [
+        "έλεος"
+      ]
+    }
+  },
+  "redemption": {
+    "en": "redemption",
+    "not": "salvation in general; redemption is being bought back, which carries the band's idea of a debt paid",
+    "use": {
+      "ro": "răscumpărare",
+      "fr": "rédemption",
+      "it": "redenzione",
+      "es": "redención",
+      "de": "Erlösung",
+      "nl": "verlossing",
+      "pl": "odkupienie",
+      "hu": "megváltás",
+      "ar": "فداء",
+      "ru": "искупление",
+      "bg": "изкупление",
+      "sr": "искупљење",
+      "el": "λύτρωση"
+    },
+    "never": {
+      "ro": [
+        "mântuire"
+      ],
+      "fr": [
+        "salut "
+      ],
+      "it": [
+        "salvezza"
+      ],
+      "es": [
+        "salvación"
+      ],
+      "pl": [
+        "zbawieni"
+      ],
+      "hu": [
+        "üdvösség"
+      ],
+      "ar": [
+        "الخلاص"
+      ],
+      "ru": [
+        "спасени"
+      ],
+      "bg": [
+        "спасени"
+      ],
+      "sr": [
+        "спасењ"
+      ],
+      "el": [
+        "σωτηρία"
+      ]
+    }
+  },
+  "doubt": {
+    "en": "doubt",
+    "not": "suspicion or disbelief",
+    "use": {
+      "ro": "îndoială",
+      "fr": "doute",
+      "it": "dubbio",
+      "es": "duda",
+      "de": "Zweifel",
+      "nl": "twijfel",
+      "pl": "zwątpienie, wątpić",
+      "hu": "kétely",
+      "ar": "شك",
+      "ru": "сомнение",
+      "bg": "съмнение",
+      "sr": "сумња",
+      "el": "αμφιβολία"
+    },
+    "never": {}
+  },
+  "debt": {
+    "en": "debt",
+    "not": "guilt; the band's name plays on money owed and on Matthew 6:12",
+    "use": {
+      "ro": "datorie",
+      "fr": "dette",
+      "it": "debito",
+      "es": "deuda",
+      "de": "Schuld, Schulden",
+      "nl": "schuld",
+      "pl": "dług",
+      "hu": "adósság",
+      "ar": "دَين",
+      "ru": "долг",
+      "bg": "дълг",
+      "sr": "дуг",
+      "el": "χρέος"
+    },
+    "never": {}
+  },
+  "_never_translate": [
+    "Bleeding Debts 316",
+    "Mr. D.I.P.",
+    "RUSH",
+    "Rush The Flow",
+    "Mr. D.O.M.",
+    "The Debt Collectors",
+    "orthobros",
+    "cornucopium",
+    "Gray Gatz Be",
+    "InsurREXion (MANIA)",
+    "Killer Maze",
+    "lyrics quoted from the songs"
+  ]
+}

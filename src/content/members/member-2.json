@@ -8,7 +8,13 @@
     "es": "Voz, letrista, escritor y novelista, interpretación, creador del sitio web, diseñador y marketing",
     "ar": "غناء وكاتب كلمات وكاتب وروائي وأداء ومُنشئ الموقع ومصمم وتسويق",
     "ru": "Вокал, автор текстов, писатель и романист, выступления, создатель сайта, дизайнер и маркетинг",
-    "el": "Φωνή, στιχουργός, συγγραφέας και μυθιστοριογράφος, ερμηνεία, δημιουργός της ιστοσελίδας, σχεδιαστής και μάρκετινγκ"
+    "el": "Φωνή, στιχουργός, συγγραφέας και μυθιστοριογράφος, ερμηνεία, δημιουργός της ιστοσελίδας, σχεδιαστής και μάρκετινγκ",
+    "de": "Gesang, Texter, Schriftsteller und Romanautor, Performance, Website-Gestaltung, Design und Marketing",
+    "nl": "Zang, tekstschrijver, schrijver en romanauteur, performance, maker van de website, ontwerp en marketing",
+    "pl": "Wokal, autor tekstów, pisarz i powieściopisarz, występy, twórca strony, projektowanie i marketing",
+    "hu": "Ének, szövegíró, író és regényíró, előadás, a weboldal készítője, dizájn és marketing",
+    "bg": "Вокали, автор на текстовете, писател и романист, изпълнение, създател на сайта, дизайн и маркетинг",
+    "sr": "Вокал, текстописац, писац и романописац, наступ, аутор сајта, дизајн и маркетинг"
   },
   "order": 2,
   "photo": "../../assets/images/members/member-2.jpg",

@@ -17,6 +17,7 @@
     "check:deploy": "node scripts/checks/run-all.mjs --deploy",
     "check:build": "node scripts/checks/build.mjs",
     "check:content": "node scripts/checks/content.mjs",
+    "live:missing": "node scripts/tools/live-missing.mjs",
     "check:i18n": "node scripts/checks/i18n.mjs",
     "check:html": "node scripts/checks/html.mjs",
     "check:links": "node scripts/checks/links.mjs",

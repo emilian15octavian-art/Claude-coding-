@@ -5,7 +5,7 @@ Unele lecții vin ca înțelepciune. Altele lasă cicatrici înainte să capete 
 
 Aici transform aceste lecții în muzică. Ecouri biblice. Adevăruri plătite scump. Muzică grea pentru întrebări care nu vin cu răspunsuri ușoare.
 
-Scriu despre greutatea alegerilor noastre, datoriile pe care le purtăm și căutarea harului în mijlocul tuturor. Credință și îndoială. Regret și mântuire. Lucrurile pe care le îngropăm și adevărurile care refuză să rămână îngropate.
+Scriu despre greutatea alegerilor noastre, datoriile pe care le purtăm și căutarea harului în mijlocul tuturor. Credință și îndoială. Regret și răscumpărare. Lucrurile pe care le îngropăm și adevărurile care refuză să rămână îngropate.
 
 Nu predic de pe un piedestal al perfecțiunii. Nu pretind că fiecare rană are un rost sau că fiecare luptă se termină cu certitudine. Doar versuri sincere, de undeva dintre ce cred, ce pun la îndoială și ce încă învăț să înfrunt.
 

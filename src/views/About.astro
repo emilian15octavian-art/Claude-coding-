@@ -8,7 +8,7 @@ import PageHead from '../components/PageHead.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
 import { getBand, getMembers, getPage, isPlaceholder } from '../lib/data';
-import { countryName } from '../lib/format';
+import { countryName, roleInline } from '../lib/format';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const [band, members, bio] = await Promise.all([getBand(), getMembers(), getPage(lang, 'bio')]);
@@ -28,7 +28,7 @@ const withPhoto = members.filter((m) => m.data.photo);
         <div><dt>{t(lang, 'about.factGenre')}</dt><dd>{band.genre.join(', ')}</dd></div>
         <div><dt>{t(lang, 'about.factOrigin')}</dt><dd>{origin}</dd></div>
         {band.foundingYear && <div><dt>{t(lang, 'about.factFounded')}</dt><dd>{band.foundingYear}</dd></div>}
-        <div><dt>{t(lang, 'about.factMembers')}</dt><dd>{members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : `${m.data.name}: ${pick(lang, m.data.role).toLowerCase()}`)).join(' · ')}</dd></div>
+        <div><dt>{t(lang, 'about.factMembers')}</dt><dd>{members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : `${m.data.name}: ${roleInline(lang, pick(lang, m.data.role))}`)).join(' · ')}</dd></div>
       </dl>
     </div>
     <div class="prose" lang={bio.isFallback ? 'en' : undefined}>

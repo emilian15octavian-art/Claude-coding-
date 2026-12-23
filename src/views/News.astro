@@ -31,6 +31,7 @@ const msgs = {
 </Base>
 
 <script>
+  import { liveText } from '../scripts/live-i18n';
   import { mediaEl, type MediaPost, type MediaMsgs } from '../scripts/wall-media';
   type Post = MediaPost & { date: string; title: string };
   const root = document.querySelector<HTMLElement>('[data-news]');
@@ -77,8 +78,9 @@ const msgs = {
       art.append(row);
       return art;
     };
-    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then((d: { posts?: Post[] }) => {
-      const posts = d.posts ?? [];
+    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then(async (d: { posts?: Post[] }) => {
+      const tr = await liveText(lang);
+      const posts = (d.posts ?? []).map((p) => ({ ...p, title: tr(p.title), text: tr(p.text) }));
       if (!posts.length) return status(m.empty);
       const pages = Math.ceil(posts.length / PER);
       const stage = el('div', { class: 'news-stage' });

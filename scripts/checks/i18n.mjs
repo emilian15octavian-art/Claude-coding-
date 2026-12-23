@@ -49,4 +49,35 @@ for (const f of walk(content).filter((f) => f.endsWith('.json') && !f.includes(`
   visit(JSON.parse(fs.readFileSync(f, 'utf8')), '');
 }
 for (const [l, list] of Object.entries(fallbacks)) r.note(`${l}: ${list.length} content field(s) fall back to English: ${list.join('; ')}`);
+// Meaning: words that must not drift (src/content/i18n/_glossary.json), e.g. "grace" must never become "mercy"
+const glossary = Object.entries(JSON.parse(fs.readFileSync(path.join(dir, '_glossary.json'), 'utf8'))).filter(([k]) => !k.startsWith('_')).map(([, v]) => v);
+const meaning = (l, where, source, text) => {
+  for (const g of glossary) if (new RegExp(`\\b${g.en}\\b`, 'i').test(source)) for (const w of g.never[l] ?? []) if (text.toLowerCase().includes(w.toLowerCase())) r.error(`${where} (${l}): "${w.trim()}" is not "${g.en}" (${g.not})`, `Use "${g.use[l]}". Word list: src/content/i18n/_glossary.json.`);
+};
+let compared = 0;
+for (const l of langs.slice(1)) {
+  for (const [k, v] of Object.entries(files[l])) if (en[k]) { compared++; meaning(l, `${l}.json: ${k}`, en[k], String(v)); }
+  const bio = path.join(pages, l, 'bio.md');
+  if (fs.existsSync(bio)) meaning(l, `${l}/bio.md`, fs.readFileSync(path.join(pages, 'en/bio.md'), 'utf8'), fs.readFileSync(bio, 'utf8'));
+}
+for (const f of walk(content).filter((f) => f.endsWith('.json') && !/i18n|examples/.test(path.relative(content, f)))) {
+  const visit = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.en === 'string') { for (const l of langs.slice(1)) if (typeof o[l] === 'string') { compared++; meaning(l, path.relative(root, f), o.en, o[l]); } return; }
+    Object.values(o).forEach(visit);
+  };
+  visit(JSON.parse(fs.readFileSync(f, 'utf8')));
+}
+// Texts written on the admin page (posts, milestones, launch): translated in every language, numbers unchanged
+const live = path.join(content, 'live-i18n');
+const liveSrc = JSON.parse(fs.readFileSync(path.join(live, 'en.json'), 'utf8'));
+const nums = (s) => (s.replace('ثماني', '8').match(/\d+/g) ?? []).sort().join();
+for (const l of langs) {
+  const own = JSON.parse(fs.readFileSync(path.join(live, `${l}.json`), 'utf8'));
+  for (const [k, v] of Object.entries(liveSrc)) {
+    if (!own[k]) r.error(`live-i18n/${l}.json: "${k}" is not translated`, 'Translate it from en.json (skill: translate-meaning).');
+    else { if (nums(own[k]) !== nums(v)) r.error(`live-i18n/${l}.json: "${k}" has other numbers than the English`); meaning(l, `live-i18n/${l}.json: ${k}`, v, own[k]); }
+  }
+}
+r.note(`Meaning: ${compared} translations compared with the word list.`);
 r.finish();

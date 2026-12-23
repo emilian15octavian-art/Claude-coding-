@@ -43,14 +43,16 @@ const href = path('news', lang);
 </style>
 
 <script>
+  import { liveText } from '../scripts/live-i18n';
   const box = document.querySelector<HTMLElement>('[data-updates]');
   if (box) {
     const list = box.querySelector<HTMLElement>('[data-up-list]')!;
     const lang = box.dataset.lang!;
     const fmt = (d: string) => { const x = new Date(d); return Number.isNaN(+x) ? '' : x.toLocaleDateString(lang, { day: 'numeric', month: 'short' }); };
     const el = (tag: string, cls: string, text = '') => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then((d: { posts?: { id: string; title?: string; text?: string; date?: string }[] }) => {
-      const posts = (d.posts ?? []).filter((p) => p.title || p.text).slice(0, 3);
+    fetch('/api/wall/news').then((r) => (r.ok ? r.json() : { posts: [] })).then(async (d: { posts?: { id: string; title?: string; text?: string; date?: string }[] }) => {
+      const tr = await liveText(lang);
+      const posts = (d.posts ?? []).filter((p) => p.title || p.text).slice(0, 3).map((p) => ({ ...p, title: tr(p.title ?? ''), text: tr(p.text ?? '') }));
       if (!posts.length) return;
       list.replaceChildren(...posts.map((p) => {
         const li = document.createElement('li');

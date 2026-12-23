@@ -124,3 +124,5 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | AThevon/genjutsu @b7f831d (`tells`, `motion-principles` only) | ✅ SKILL.md + references only, no scripts. MIT. The other 18 genjutsu skills not taken (SwiftUI/Compose/Three.js: not our stack). |
 | enescingoz/awesome-n8n-templates | ➖ reference only, nothing installed. |
 | domutils 4.1.2, css-what 8.1.0, css-select 7.0.0 (npm overrides) | ✅ 23 Dec 2026. Fixes the high domutils advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr) and the css-what ones, reached only at build time through astro → svgo. All three versions are over 2 weeks old. svgo output on 4 of our SVGs is identical before and after; npm audit: 0. Drop the overrides when svgo ships its own update. |
+| languagetool-org/languagetool 6.6 | ✅ **tool only** (23 Dec, DIP asked for writing and translation tools). From Maven Central, runs offline in the build container, not shipped to visitors. LGPL-2.1. | |
+| andrewyng/translation-agent | ✅ **method adopted** in the `translate-meaning` skill (translate, reflect, improve); no code copied. MIT. Unbabel/COMET, errata-ai/vale, typograf: read, not installed. | |

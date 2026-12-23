@@ -8,7 +8,7 @@ import Icon from '../components/Icon.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
 import { getBand, getMembers, getPage, getPress, isPlaceholder } from '../lib/data';
-import { countryName, formatDate } from '../lib/format';
+import { countryName, formatDate, roleInline } from '../lib/format';
 import { daily } from '../data/daily/index';
 import pressPhoto from '../assets/images/press/press-photo-1.jpg';
 interface Props { lang: Locale }
@@ -61,7 +61,7 @@ const qrShort = `${Astro.site!.host}/qr`;
         <li><strong>{t(lang, 'about.factGenre')}:</strong> {band.genre.join(', ')}</li>
         <li><strong>{t(lang, 'about.factOrigin')}:</strong> {[band.city, countryName(lang, band.countryCode)].filter(Boolean).join(', ')}</li>
         {band.foundingYear && <li><strong>{t(lang, 'about.factFounded')}:</strong> {band.foundingYear}</li>}
-        <li><strong>{t(lang, 'about.factMembers')}:</strong> {members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : `${m.data.name}: ${pick(lang, m.data.role).toLowerCase()}`)).join(' · ')}</li>
+        <li><strong>{t(lang, 'about.factMembers')}:</strong> {members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : `${m.data.name}: ${roleInline(lang, pick(lang, m.data.role))}`)).join(' · ')}</li>
       </ul>
     </section>
     <section aria-labelledby="long" class="block">

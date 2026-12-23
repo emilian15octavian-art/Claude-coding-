@@ -25,11 +25,14 @@ const msgs = { reward: t(lang, 'community.reward'), unlocked: t(lang, 'community
   </div>
 </section>
 <script>
+  import { liveText } from '../scripts/live-i18n';
   const box = document.querySelector<HTMLElement>('[data-milestones]');
   if (box) {
     const m = JSON.parse(box.dataset.msgs!) as Record<string, string>;
-    fetch('/api/milestones').then((r) => (r.ok ? r.json() : {})).then(({ milestones }: { milestones?: { title: string; current: number; goal: number; reward: string }[] }) => {
+    fetch('/api/milestones').then((r) => (r.ok ? r.json() : {})).then(async ({ milestones }: { milestones?: { title: string; current: number; goal: number; reward: string }[] }) => {
       if (!milestones?.length) return;
+      const tr = await liveText(document.documentElement.lang);
+      milestones = milestones.map((ms) => ({ ...ms, title: tr(ms.title), reward: tr(ms.reward) }));
       box.querySelector('[data-milestones-list]')!.replaceChildren(...milestones.map((ms) => {
         const li = document.createElement('li');
         const pct = Math.min(100, Math.round((ms.current / ms.goal) * 100));

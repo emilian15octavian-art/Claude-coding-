@@ -65,3 +65,6 @@ export const formatDuration = (iso?: string): string | undefined => {
 /** Country name in the visitor's language, e.g. RO → "Roumanie". */
 export const countryName = (lang: Locale, code: string): string =>
   new Intl.DisplayNames([intl(lang)], { type: 'region' }).of(code) ?? code;
+
+/** A role in the middle of a line ("RUSH: producer, …"): first letter small, except in German, where nouns keep their capital. Only the first letter changes. */
+export const roleInline = (lang: string, role: string) => (lang === 'de' ? role : role.charAt(0).toLocaleLowerCase(lang) + role.slice(1));

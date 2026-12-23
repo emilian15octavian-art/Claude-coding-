@@ -1,1 +1,22 @@
-{ "label": { "en": "Shows and tickets", "fr": "Concerts et billets", "ro": "Concerte și bilete", "it": "Concerti e biglietti", "es": "Conciertos y entradas", "ar": "الحفلات والتذاكر", "ru": "Концерты и билеты", "el": "Συναυλίες και εισιτήρια" }, "url": null, "page": "shows", "icon": "shows", "order": 2 }
+{
+  "label": {
+    "en": "Shows and tickets",
+    "fr": "Concerts et billets",
+    "ro": "Concerte și bilete",
+    "it": "Concerti e biglietti",
+    "es": "Conciertos y entradas",
+    "ar": "الحفلات والتذاكر",
+    "ru": "Концерты и билеты",
+    "el": "Συναυλίες και εισιτήρια",
+    "de": "Konzerte und Tickets",
+    "nl": "Shows en tickets",
+    "pl": "Koncerty i bilety",
+    "hu": "Koncertek és jegyek",
+    "bg": "Концерти и билети",
+    "sr": "Концерти и карте"
+  },
+  "url": null,
+  "page": "shows",
+  "icon": "shows",
+  "order": 2
+}
