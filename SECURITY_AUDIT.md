@@ -130,3 +130,8 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | Lenis, GSAP, Locomotive Scroll | ➖ not needed: the browser's own sticky, scroll timelines and video do the job with no extra download. | |
 | google/mediapipe 0.10.21 | ✅ **tool only** (23 Dec, sticker cut-outs). Selfie segmentation run offline in the build container on the band's own photos; not in the repo, not shipped. Apache-2.0. | |
 | src/assets/fonts/display-serbian.woff2 | ✅ made from Sofia Sans Extra Condensed 5.3.1 (OFL-1.1): Russian letter shapes set as standard, renamed. | |
+| gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, 21 Dec 2026) | ✅ **20 skills adopted** as `gd-*` (23 Dec, DIP). Text files only (no scripts), shield scan clean, licence in .claude/library/vendor-licenses/. Engine skills (Godot/Unity/Unreal/Roblox) catalog-only. | |
+| MRCalderon3D/everything-game-dev-code (MIT, 6 Nov 2026) | ✅ **23 skills adopted** as `egd-*` (23 Dec, DIP). Text only, shield clean, licence kept. Engine + console skills catalog-only. | |
+| github/awesome-copilot (MIT) · aigengame/godot-agent (MIT) · isuzu-shiranui/UnityMCP (MIT) | 📚 **catalog only** (.claude/library/skills-catalog.md, pinned commits): 506 mostly Copilot/Azure/.NET skills, read on demand; the Godot and Unity tools need the engines on DIP's PC. Nothing installed or run. | |
+| obra/superpowers (MIT) | ✅ already installed as the `superpowers` plugin; nothing copied. | |
+| kvick-games/UnrealMCP · Aureliolo/gdharness (MIT) | ➖ not installed: UnrealMCP has **no licence** (link only, nothing copied); both are tools for Unreal/Godot on DIP's PC, and the site's games are plain JavaScript. | |

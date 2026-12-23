@@ -74,3 +74,8 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
 
 ## 2026-12-23 DIP: never change the spelling of a song title
 - "dont change speliing of any title song" (via session_017gMmfEYS8ZwasbREmFsZfm). Song titles stay exactly as the band writes them, e.g. InsurREXion (MANIA). No bot, gate or fixer may "correct" one. RM-03 dropped. RM-41 is roadmap phase 4 (not yet).
+
+## 2026-12-23 DIP: game-dev skills, "use them, all from portfolio for current tasks always"
+- 43 game skills installed (`gd-*` from awesome-gamedev-agent-skills, `egd-*` from everything-game-dev-code), text only, shield clean, licences in .claude/library/vendor-licenses/.
+- Every other skill from the repos DIP sent is in .claude/library/skills-catalog.md (716 rows, pinned commits) and is read on demand.
+- Rule: any task touching public/play/ or the games starts by invoking the matching gd-/egd- skills; any other task checks the catalog via the skill-finder skill before building from scratch.
