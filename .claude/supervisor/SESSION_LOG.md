@@ -51,3 +51,8 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 - includes Promoter fix 54d63f0 (GROW-8), doctor Codeberg message 7af7d51, adopted skills f1b578d + empty-catch fix 5455728
 - post-deploy: live; merge watcher 11 pages + 30/37 files, problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
 - Codeberg mirror not updated (blocks the cloud IP)
+
+## 2026-12-23 release d79c0b4 live (DIP approved via question box)
+- gate d79c0b4 24/24 + hive:sim clear; includes GROW-9 trial-reel fix 65873a1, peer security overrides 5e09093, AS-2/AS-4 Hook Reel work
+- post-deploy: live; merge watcher 11 pages + 30/37 files, problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
+- Codeberg mirror not updated (blocks the cloud IP)
