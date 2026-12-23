@@ -7,3 +7,4 @@
 - Wants: sessions that talk to each other and remember everything via Git.
 
 - Autopilot (Dip, 9 Dec 2026): whenever creating reels, run the full pipeline without asking: refresh IG history -> pick new formats from data -> render with reelgen2 from the music videos -> viral-gate must PASS -> upload to Dip's Drive -> hand to the hive studio (site session) -> send Dip the files + times. Dip can veto before the slot. Paid AI generation still needs his OK first.
+- Song titles (Dip, 23 Dec 2026): never change the spelling of any song title, anywhere. The site keeps InsurREXion (MANIA), cornucopium, Gray Gatz Be, Killer Maze as they are.
