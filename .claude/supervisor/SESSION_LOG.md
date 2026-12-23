@@ -61,3 +61,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 - gate 23c0324 24/24 + hive:sim clear; reviewer: Metricool ship, leak regex fixed per review (first line only)
 - includes GROW-10 Metricool read-back schema/threads/pause/error naming (d18511c) + leak rule (23c0324)
 - post-deploy: live; merge watcher problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
+
+## 2026-12-23 release f27fb0d live (DIP approved via question box)
+- RM-06 milestones count by themselves (+ review fixes); gate 24/24 + sim clear; post-deploy: live, merge watcher problems [], routes 200, live audit 0 problems; live milestones launch 1/1, founders 0/10 (Ko-fi list empty), newsletter 0/100 (typed)
