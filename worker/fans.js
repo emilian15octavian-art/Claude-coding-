@@ -53,7 +53,8 @@ const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(bod
 });
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clean = (s, n) => { const t = String(s ?? '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim().slice(0, n); return t && !wordFilter(t) ? t : ''; };
-const NEWS_SLUG = { en: 'news', fr: 'actualites', ro: 'noutati', it: 'news', es: 'noticias', ar: 'akhbar', ru: 'novosti', el: 'nea' };
+// must match src/i18n/routes.ts news slugs (all 14 languages; check:worker compares them)
+const NEWS_SLUG = { en: 'news', fr: 'actualites', ro: 'noutati', it: 'news', es: 'noticias', ar: 'akhbar', ru: 'novosti', el: 'nea', de: 'news', nl: 'nieuws', pl: 'aktualnosci', hu: 'hirek', bg: 'novini', sr: 'vesti' };
 export { NEWS_SLUG };
 
 // ✍️ The thank-you: written by the AI in the band's own voice, as human as possible, for the band to send.

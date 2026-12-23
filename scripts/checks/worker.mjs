@@ -191,6 +191,11 @@ await t('fans', async () => {
   const pid = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Big news <script>', text: 'Hello' }), admin)).json()).post.id;
   const html = await (await F(e, `/n/${pid}?l=ro`)).text();
   ok(html.includes('og:title') && html.includes('/ro/noutati/#post-') && !html.includes('<script>'), 'News share pages are broken or unsafe');
+  // share links work in all 14 languages (the worker's news slugs match the site's routes)
+  { const { NEWS_SLUG } = await import(path.join(root, 'worker/fans.js'));
+    const routes = fs.readFileSync(path.join(root, 'src/i18n/routes.ts'), 'utf8').match(/\n\s*news: \{([^}]+)\}/)[1];
+    const site = Object.fromEntries([...routes.matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
+    ok(Object.keys(site).length === 14 && Object.entries(site).every(([l, sl]) => NEWS_SLUG[l] === sl), `The share-link news slugs differ from src/i18n/routes.ts (${Object.keys(site).filter((l) => NEWS_SLUG[l] !== site[l]).join(', ')})`); }
   // one language per share preview (DIP 23 Dec): a post with a careful translation previews in that language only
   const roDict = JSON.parse(fs.readFileSync(path.join(dist, 'live-i18n/ro.json'), 'utf8'));
   const [orig, roText] = Object.entries(roDict).find(([k, v]) => k.length > 20 && !k.includes('\n') && v !== k) ?? [];
