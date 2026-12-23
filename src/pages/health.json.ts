@@ -5,7 +5,7 @@ import { locales } from '../i18n/locales';
 import { indexablePages } from '../i18n/routes';
 import fs from 'node:fs';
 import { slideIndex } from '../lib/slides';
-import { comicIndex } from '../lib/comics';
+import { EPISODES, comicIndex } from '../lib/comics';
 import { textPostIndex } from '../lib/posts';
 import reels from '../lib/reels.json';
 import { getBand, getGallery, getLinks, getMerch, getReleases, getShows, getVideos } from '../lib/data';
@@ -36,6 +36,8 @@ export const GET: APIRoute = async () => {
     carousels: slideIndex(),
     // The weekly photo-comic (src/lib/comics.ts): full episodes on /comic/, sneak peeks for socials
     comics: comicIndex(),
+    // day of the newest episode: the Supervisor warns when the promised monthly one is late
+    comicNewest: EPISODES.map((e) => e.date ?? '').sort().at(-1),
     // Text posts (typographic cards, src/lib/posts.ts) and reels (scripts/tools/make-reels.mjs) for the Promoter
     textPosts: textPostIndex(),
     reels,

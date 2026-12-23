@@ -28,6 +28,10 @@ The comic and the evening news are clearly satire.
 | Chat (Mr. D.O.M.) | 5 | 5 | next slice |
 | **Overall** | **about 3.5** | **about 7** | 9 needs the slices below and real visitors saying so |
 
+Independent critic (23 Dec, first version, stills only): **6.5**. Fixed the same day: excerpt no longer ends in nothing ("Play the full song" always visible),
+"Christian metal from Romania" on the first screen, full songs right after the story, faces no longer under headlines, honest "Released" dates, shorter menu.
+Still open from the critic: one true, checkable detail per report (needs DIP), comic pages with the site's own header, shop wording while there is no merch.
+
 ## Slices
 - [x] **Z1 The Chronicle**: home as film, song pages open on their scene, dark world, poster lettering, comic linked + episode 9, device guard.
 - [ ] **Z2 Christmas, 24 to 26 Dec**: Mr. D.O.M.'s Christmas bulletin on the home page and as a picture for socials (draft for DIP).

@@ -53,14 +53,14 @@ if (video) schema.push(videoNode(site, lang, video) as never);
 ---
 <Base lang={lang} pageKey="music" schema={schema} pageType="ItemPage" override={{ title, description: hook, paths, crumbName: d.title, ogImage }}>
   {scene && (
-    <Report lang={lang} film={release.id} sound={scene} eager labelledby="song-h" class={`scene song-${release.id}`}>
+    <Report lang={lang} film={release.id} sound={scene} full="#listen" title={d.title} eager labelledby="song-h" class={`scene song-${release.id}`}>
       {deed > 0 && <p class="deed-s">{t(lang, `chron.d${deed}`)}</p>}
       <h1 id="song-h" class="title big" style={`--len:${Math.max(6, ...d.title.split(' ').map((w) => w.length))}`}><span translate="no">{d.title}</span> <span class="by">{t(lang, 'music.by')} <span translate="no">Bleeding Debts 316</span></span></h1>
     </Report>
   )}
   <article class="container song">
     <Picture src={d.cover} alt={t(lang, 'music.coverAlt', { title: d.title })} formats={['avif', 'webp']} widths={[320, 640, 960]} sizes="(min-width: 56rem) 26rem, 100vw" loading={scene ? 'lazy' : 'eager'} class="cover" />
-    <div class="info stack">
+    <div class="info stack" id="listen">
       <p class="meta muted"><span class="badge badge-neutral">{typeName}</span> {t(lang, 'music.released')} <time datetime={d.date}>{formatDate(lang, d.date)}</time>{d.tracks[0]?.duration && <> · <span class="ltr">{formatDuration(d.tracks[0].duration)}</span></>}</p>
       {!scene && <h1 class="title"><span translate="no">{d.title}</span> <span class="by muted">{t(lang, 'music.by')} <span translate="no">Bleeding Debts 316</span></span></h1>}
       <p class="lead" dir="auto" lang={d.hook && !d.hook[lang] ? 'en' : undefined}>{hook}</p>

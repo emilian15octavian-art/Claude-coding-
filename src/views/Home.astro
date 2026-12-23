@@ -6,7 +6,6 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import { locales, type Locale } from '../i18n/locales';
 import Report from '../components/Report.astro';
-import DomFace from '../components/DomFace.astro';
 import { EPISODES } from '../lib/comics';
 import doorPalace from '../assets/images/film/gray-gatz-be.jpg';
 import doorPlay from '../assets/images/film/cornucopium.jpg';
@@ -31,8 +30,9 @@ const [band, releases, shows, videos, gallery] = await Promise.all([getBand(), g
 const next = shows.upcoming[0];
 const site = Astro.site!.toString().replace(/\/$/, '');
 // The four songs in the order of the story: the warning, the refusal, the wound, the rising
-const order: [string, string][] = [['killer-maze', '50% 35%'], ['cornucopium', '60% 30%'], ['gray-gatz-be', '55% 35%'], ['insurrexion-mania', '55% 30%']];
-const reports = order.flatMap(([id, focus]) => { const r = releases.find((x) => x.id === id); return r ? [{ r, focus }] : []; }).map((x, i) => ({ ...x, n: i + 1 }));
+// (id, focus on wide screens, focus on phones)
+const order: [string, string, string][] = [['killer-maze', '50% 35%', '54% 35%'], ['cornucopium', '60% 30%', '47% 30%'], ['gray-gatz-be', '55% 35%', '52% 35%'], ['insurrexion-mania', '55% 30%', '66% 30%']];
+const reports = order.flatMap(([id, focus, focusPhone]) => { const r = releases.find((x) => x.id === id); return r ? [{ r, focus, focusPhone }] : []; }).map((x, i) => ({ ...x, n: i + 1 }));
 const longest = (x: string) => Math.max(6, ...x.split(' ').map((w) => w.length));
 const latest = EPISODES.at(-1)!;
 const doors = [
@@ -43,9 +43,10 @@ const doors = [
 ---
 <Base lang={lang} pageKey="home" isRoot={isRoot} schema={videos.map((v) => videoNode(site, lang, v))}>
   {isRoot && <slot name="notice" />}
-  <Report lang={lang} film="hero" sound="hero" eager focus="58% 30%" labelledby="hero-title" class="hero">
+  <Report lang={lang} film="hero" sound="hero" eager focus="58% 30%" focusPhone="62% 30%" full={`${path('music', lang)}killer-maze/#listen`} title="Killer Maze" labelledby="hero-title" class="hero">
     <h1 id="hero-title" class="logo-wrap"><svg class="hero-logo ltr" viewBox="0 0 1224 616" width="1224" height="616" aria-hidden="true" focusable="false"><use href="/logo.svg#logo" /></svg><span class="visually-hidden">Bleeding Debts 316</span></h1>
     <p class="tagline">{pick(lang, band.tagline)}</p>
+    <p class="what">{t(lang, 'chron.what')}</p>
     <p class="hero-links"><a href="#chronicle">{t(lang, 'chron.enter')} <span aria-hidden="true">↓</span></a>{next && <a href={path('shows', lang)}>{t(lang, 'pages.shows.nav')}</a>}</p>
   </Report>
 
@@ -82,9 +83,9 @@ const doors = [
       <h2 class="mast">{t(lang, 'chron.name')}</h2>
       <p>{t(lang, 'chron.intro')}</p>
     </header>
-    {reports.map(({ r, n, focus }) => (
-      <Report lang={lang} film={r.id} sound={r.id as 'cornucopium'} focus={focus} id={`report-${n}`} labelledby={`report-${n}-h`} class={`tall song-${r.id}`}>
-        <p class="dateline"><span>{t(lang, 'chron.report', { n, total: reports.length })}</span><span>{countryName(lang, band.countryCode)}, <time datetime={r.data.date}>{formatDate(lang, r.data.date)}</time></span></p>
+    {reports.map(({ r, n, focus, focusPhone }) => (
+      <Report lang={lang} film={r.id} sound={r.id as 'cornucopium'} focus={focus} focusPhone={focusPhone} full={`${path('music', lang)}${r.id}/#listen`} title={r.data.title} id={`report-${n}`} labelledby={`report-${n}-h`} class={`tall song-${r.id}`}>
+        <p class="dateline"><span>{t(lang, 'chron.report', { n, total: reports.length })}</span><span>{countryName(lang, band.countryCode)} · {t(lang, 'music.released')} <time datetime={r.data.date}>{formatDate(lang, r.data.date)}</time></span></p>
         <h3 id={`report-${n}-h`} class="deed" style={`--len:${longest(t(lang, `chron.d${n}`))}`}>{t(lang, `chron.d${n}`)}<span class="visually-hidden">: </span><span class="song" translate="no">{r.data.title}</span></h3>
         <p class="told">{t(lang, `chron.l${n}`)}</p>
         <p class="more"><a href={`${path('music', lang)}${r.id}/`}>{t(lang, 'chron.full')}<span class="visually-hidden" translate="no">: {r.data.title}</span> <Icon name="arrow" size={18} /></a></p>
@@ -92,12 +93,39 @@ const doors = [
     ))}
   </div>
 
+  <!-- The full songs, straight after the story: whoever is moved can press play -->
+  <section id="music" class="section container" aria-labelledby="songs">
+    <div class="section-head">
+      <h2 id="songs">{t(lang, 'home.songs')}</h2>
+      <a class="btn btn-small" href={path('music', lang)}>{t(lang, 'home.allMusic')} <Icon name="arrow" size={18} /></a>
+    </div>
+    {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
+  </section>
+
   <!-- The two men behind it: their real shadows, from the last shot of the Killer Maze video -->
   <Report lang={lang} film="two" focus="50% 30%" labelledby="two-h" class="two">
     <h2 id="two-h" class="mast">{t(lang, 'story.title')}</h2>
     <p class="told">{t(lang, 'story.p1')} {t(lang, 'story.p2')} {t(lang, 'story.p3')}</p>
     <p class="more"><a href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={18} /></a></p>
   </Report>
+
+  {videos.length > 0 && (
+    <section id="videos" class="section container" aria-labelledby="latest-video">
+      <div class="section-head">
+        <h2 id="latest-video">{t(lang, 'pages.videos.heading')}</h2>
+        <a class="btn btn-small" href={path('videos', lang)}>{t(lang, 'home.seeAll')} <Icon name="arrow" size={18} /></a>
+      </div>
+      <p class="muted small-note">{t(lang, 'videos.tapNote')}</p>
+      <Carousel lang={lang} label={t(lang, 'pages.videos.heading')} variant="wide">
+        {videos.map((v) => (
+          <li class="slide">
+            <Embed lang={lang} service="YouTube" src={`https://www.youtube-nocookie.com/embed/${v.data.youtubeId}?autoplay=1&rel=0`} title={v.data.title} label={t(lang, 'videos.play', { title: v.data.title })} thumbnail={v.data.thumbnail ?? `https://i.ytimg.com/vi/${v.data.youtubeId}/hqdefault.jpg`} />
+            <p class="slide-title" translate="no">{v.data.title}</p>
+          </li>
+        ))}
+      </Carousel>
+    </section>
+  )}
 
   <!-- The newsroom: the comic, newest episode first -->
   <section class="comic container" aria-labelledby="comic-h">
@@ -115,7 +143,7 @@ const doors = [
     <h2 id="doors-h" class="mast">{t(lang, 'chron.world')}</h2>
     <ul role="list">
       {doors.map((d) => <li class={d.cls}><a href={d.href}><Picture src={d.img} alt="" formats={['avif', 'webp']} widths={[360, 720]} sizes="(min-width: 64rem) 40vw, 100vw" loading="lazy" /><span>{d.label}</span></a></li>)}
-      <li class="door-dom"><button type="button" data-open-chat><DomFace /><span>{t(lang, 'dom.open')}</span></button></li>
+      <li class="door-dom"><button type="button" data-open-chat><img src="/play/dom.svg" width="64" height="64" alt="" loading="lazy" class="dom-pic" /><span>{t(lang, 'dom.open')}</span></button></li>
     </ul>
   </section>
 
@@ -154,34 +182,9 @@ const doors = [
     <Community lang={lang} />
   </div>
 
-  <!-- Songs and videos last: the media sits at the end of the page -->
-  <section id="music" class="section container" aria-labelledby="songs">
-    <div class="section-head">
-      <h2 id="songs">{t(lang, 'home.songs')}</h2>
-      <a class="btn btn-small" href={path('music', lang)}>{t(lang, 'home.allMusic')} <Icon name="arrow" size={18} /></a>
-    </div>
-    {releases.length ? <SongList lang={lang} releases={releases} headingLevel="h3" /> : <p class="empty">{t(lang, 'music.noReleases')}</p>}
-  </section>
 
   <LaunchCard lang={lang} />
 
-  {videos.length > 0 && (
-    <section id="videos" class="section container" aria-labelledby="latest-video">
-      <div class="section-head">
-        <h2 id="latest-video">{t(lang, 'pages.videos.heading')}</h2>
-        <a class="btn btn-small" href={path('videos', lang)}>{t(lang, 'home.seeAll')} <Icon name="arrow" size={18} /></a>
-      </div>
-      <p class="muted small-note">{t(lang, 'videos.tapNote')}</p>
-      <Carousel lang={lang} label={t(lang, 'pages.videos.heading')} variant="wide">
-        {videos.map((v) => (
-          <li class="slide">
-            <Embed lang={lang} service="YouTube" src={`https://www.youtube-nocookie.com/embed/${v.data.youtubeId}?autoplay=1&rel=0`} title={v.data.title} label={t(lang, 'videos.play', { title: v.data.title })} thumbnail={v.data.thumbnail ?? `https://i.ytimg.com/vi/${v.data.youtubeId}/hqdefault.jpg`} />
-            <p class="slide-title" translate="no">{v.data.title}</p>
-          </li>
-        ))}
-      </Carousel>
-    </section>
-  )}
 
   <section id="newsletter" class="nl-top" aria-labelledby="nl-title">
     <div class="container nl-in">
@@ -260,6 +263,7 @@ const doors = [
   @media (prefers-reduced-motion: no-preference) { .hero-logo, .hero .tagline, .hero-links { animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; } .hero .tagline { animation-delay: 0.18s; } .hero-links { animation-delay: 0.3s; } }
   @keyframes rise { from { transform: translateY(1.5rem); opacity: 0.001; } }
   .tagline { font-size: clamp(1.35rem, 1rem + 1.7vw, 2.4rem); font-weight: 800; line-height: 1.2; max-inline-size: 24ch; }
+  .what { font-size: var(--step-1); font-weight: 700; }
   .hero-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
   .hero-links a, .more a { display: inline-flex; align-items: center; gap: 0.5ch; min-block-size: 44px; font-weight: 800; text-underline-offset: 0.35em; }
   .mast { font-size: clamp(3rem, 9.5vw, 8.5rem); line-height: 0.88; letter-spacing: -0.02em; }
@@ -288,7 +292,7 @@ const doors = [
   .doors a:hover :global(img) { scale: 1.07; }
   .doors span { font: 900 clamp(1.8rem, 5vw, 3.6rem)/0.95 var(--font-display); overflow-wrap: anywhere; }
   .door-dom button { background: #e5383b; color: #0b0a0a; }
-  .door-dom :global(svg) { position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; inline-size: clamp(4.5rem, 14vw, 9rem); block-size: auto; }
+  .doors .dom-pic { object-fit: contain; z-index: 0; inset: auto; position: absolute; inset-block-start: 0.75rem; inset-inline-end: 0.75rem; inline-size: clamp(4.5rem, 14vw, 9rem); block-size: auto; }
   @media (min-width: 56rem) { .doors ul { grid-template-columns: 7fr 5fr; } .doors li:nth-child(3) { order: 4; } .doors li:nth-child(4) { order: 3; } .doors li:nth-child(4), .doors li:nth-child(3) { min-block-size: clamp(9rem, 18vw, 15rem); } }
   .nl-top { background: var(--accent); color: #0b0a0a; padding-block: clamp(3.5rem, 10vh, 7rem); }
   .nl-in { display: grid; gap: var(--space-l); }

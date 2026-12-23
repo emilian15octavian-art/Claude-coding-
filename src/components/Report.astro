@@ -10,14 +10,13 @@ import type { ImageMetadata } from 'astro';
 import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
 import film from '../data/film.json';
-interface Props { lang: Locale; film: string; sound?: keyof typeof film; eager?: boolean; focus?: string; id?: string; labelledby: string; class?: string }
-const { lang, film: name, sound, eager = false, focus = '50% 40%', id, labelledby, class: cls } = Astro.props;
+interface Props { lang: Locale; film: string; sound?: keyof typeof film; eager?: boolean; focus?: string; /** where phones look: the narrow crop needs the face in the middle */ focusPhone?: string; /** the whole song: stays visible while the excerpt plays */ full?: string; title?: string; id?: string; labelledby: string; class?: string }
+const { lang, film: name, sound, eager = false, focus = '50% 40%', focusPhone = focus, full, title, id, labelledby, class: cls } = Astro.props;
 const stills = import.meta.glob<{ default: ImageMetadata }>('../assets/images/film/*.jpg', { eager: true });
 const still = stills[`../assets/images/film/${name}.jpg`].default;
 const s = sound ? film[sound] : null;
-const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2}v${Number(d) * 4 + 1}`).join('') : '';
 ---
-<section class:list={['rep', cls]} id={id} aria-labelledby={labelledby} data-rep style={`--focus:${focus}`}>
+<section class:list={['rep', cls]} id={id} aria-labelledby={labelledby} data-rep style={`--focus:${focus};--focus-phone:${focusPhone}`}>
   <div class="stage">
     <div class="film" aria-hidden="true">
       <Picture src={still} alt="" formats={['avif', 'webp']} widths={[540, 1080]} sizes="max(100vw, 145vh)" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} class="still" />
@@ -29,9 +28,10 @@ const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2
       <div class="hear">
         <button type="button" class="hear-btn" data-hear={`/film/${sound}.m4a`} data-lines={JSON.stringify(s.lines)} data-pulse={s.pulse} data-play={t(lang, 'chron.hear')} data-stop={t(lang, 'chron.stop')}>
           <svg class="ltr" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="i-play" d="M6 3.5v17l14-8.5z" fill="currentColor"/><path class="i-stop" d="M5 5h14v14H5z" fill="currentColor"/></svg>
-          <span data-hear-label>{t(lang, 'chron.hear')}</span><span class="visually-hidden" translate="no">: {s.song.replaceAll('-', ' ')}</span>
+          <span data-hear-label>{t(lang, 'chron.hear')}</span><span class="ltr secs">0:{String(Math.round(s.seconds)).padStart(2, '0')}</span>{title && <span class="visually-hidden" translate="no">: {title}</span>}
         </button>
-        <svg class="wave ltr" viewBox={`0 0 ${s.pulse.length * 3} 40`} preserveAspectRatio="none" aria-hidden="true"><path d={bars} class="w0" /><path d={bars} class="w1" /></svg>
+        {full && <a class="full" href={full}><span class="now" translate="no">{title}</span> <span>{t(lang, 'chron.whole')}</span></a>}
+        <svg class="wave ltr" viewBox={`0 0 ${s.pulse.length * 3} 40`} preserveAspectRatio="none" aria-hidden="true"><path class="w0" /><path class="w1" /></svg>
       </div>
     )}
   </div>
@@ -42,6 +42,7 @@ const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2
   .stage { --pad: max(var(--gutter), calc((100vw - 84rem) / 2)); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-rows: 1fr auto; min-block-size: calc(100svh - var(--header-h) - var(--tab-h, 0px)); padding: clamp(1.25rem, 3vh, 2.5rem) var(--pad); }
   .film { position: absolute; inset: 0; z-index: -2; background: #0b0a0a; }
   .film :global(img), .film video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--focus); }
+  @media (max-aspect-ratio: 1) { .film :global(img), .film video { object-position: var(--focus-phone); } }
   .film video { opacity: 0; transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1); }
   .film video.on { opacity: 1; }
   .film { transform: scale(calc(1.02 + var(--k, 0) * 0.07)); }
@@ -51,10 +52,30 @@ const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2
   .line { position: absolute; inset-inline: var(--pad); inset-block-start: 50%; margin: 0; max-inline-size: 15ch; translate: 0 -50%; font-family: var(--font-display); font-weight: 900; font-size: clamp(3.4rem, 13vw, 11rem); line-height: 0.86; letter-spacing: -0.02em; text-wrap: balance; text-align: left; opacity: 0; pointer-events: none; }
   /* each song has the colour of its own video */
   .song-killer-maze { --hot: #5fc3e4; } .song-cornucopium { --hot: #b79bff; } .song-gray-gatz-be { --hot: #ff8b3d; } .song-insurrexion-mania { --hot: #3df0c0; }
-  .hear { padding-inline-end: 4.5rem; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1rem; margin-block-start: clamp(1rem, 2.5vh, 1.75rem); }
+  .hear { padding-inline-end: 4.5rem; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 0.5rem 1rem; margin-block-start: clamp(1rem, 2.5vh, 1.75rem); }
   .hear-btn { display: inline-flex; align-items: center; gap: 0.7rem; min-block-size: 56px; padding: 0.6rem 1.4rem; border: 0; background: var(--hot, #e5383b); color: #0b0a0a; font: 900 1.15rem/1 var(--font-sans); cursor: pointer; transition: translate 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   .hear-btn:hover { translate: 0 -3px; box-shadow: 0 6px 0 #f4f0ea; }
   .hear-btn:active { translate: 0 1px; box-shadow: none; }
+  .secs { font-weight: 700; font-size: 0.95rem; }
+  /* the way to the whole song never disappears, and steps forward when the excerpt ends */
+  .full { display: grid; align-content: center; min-block-size: 56px; padding-inline: 1.1rem; border: 2px solid #f4f0ea; font-weight: 800; line-height: 1.15; text-decoration: none; background: rgb(11 10 10 / 0.45); }
+  .full .now { font: 900 1.05rem/1 var(--font-display); color: var(--hot, #f4f0ea); }
+  .full:hover, .ended .full { background: #f4f0ea; color: #0b0a0a; }
+  .full:hover .now, .ended .full .now { color: inherit; }
+  @media (max-width: 47.99rem) {
+    .hear { grid-template-columns: auto minmax(0, 1fr); padding-inline-end: 0; }
+    .full { grid-column: 1 / -1; grid-row: 2; min-block-size: 48px; margin-inline-end: 4.4rem; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 0.6rem; padding-block: 0.3rem; } /* room for Mr. D.O.M.'s button */
+    /* the picture keeps the upper part of the screen, so the words sit under the face and not across it */
+    :global(.tall) .film { inset-block-end: 34%; }
+    :global(.tall) .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #0b0a0a, rgb(11 10 10 / 0) 38%); }
+  }
+  /* computers: the words keep the left side, the picture the right, so no headline runs through a face */
+  @media (min-width: 64rem) and (min-aspect-ratio: 5/4) {
+    .stage { --pad: max(5rem, calc((100vw - 84rem) / 2)); }
+    :global(.tall) .film { inset-inline-start: 30%; }
+    :global(.tall) .film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, #0b0a0a, rgb(11 10 10 / 0) 42%); }
+    :global([dir='rtl'] .tall) .film::after { background: linear-gradient(to left, #0b0a0a, rgb(11 10 10 / 0) 42%); }
+  }
   .i-stop, .playing .i-play { display: none; }
   .playing .i-stop { display: block; }
   .wave { inline-size: 100%; block-size: 40px; overflow: visible; }
@@ -94,6 +115,12 @@ const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2
     document.addEventListener('visibilitychange', () => { if (document.hidden) reps.forEach((r) => r.querySelector('video')?.pause()); else { io.disconnect(); start(); } });
   }
 
+  // The sound wave is drawn here from the pulse digits (written into the page it made the home page too heavy for phones)
+  document.querySelectorAll<HTMLElement>('[data-pulse]').forEach((b) => {
+    const d = [...b.dataset.pulse!].map((n, i) => `M${i * 3} ${20 - Number(n) * 2}v${Number(n) * 4 + 1}`).join('');
+    b.closest('[data-rep]')!.querySelectorAll('.wave path').forEach((x) => x.setAttribute('d', d));
+  });
+
   // Hear it: one excerpt at a time; the lines and the movement follow the song's own clock
   const audio = new Audio(); audio.preload = 'none';
   let live: HTMLElement | null = null, raf = 0, k = 0, shown = -1;
@@ -121,12 +148,12 @@ const bars = s ? s.pulse.split('').map((d, i) => `M${i * 3} ${20 - Number(d) * 2
     }
     raf = requestAnimationFrame(() => tick(r, lines, pulse));
   };
-  audio.addEventListener('ended', stop);
+  audio.addEventListener('ended', () => { const r = live; stop(); r?.classList.add('ended'); });
   document.querySelectorAll<HTMLButtonElement>('[data-hear]').forEach((b) => b.addEventListener('click', async () => {
     const r = b.closest<HTMLElement>('[data-rep]')!, same = live === r;
     stop();
     if (same) return;
-    live = r; label(r, true);
+    live = r; r.classList.remove('ended'); label(r, true);
     audio.src = b.dataset.hear!;
     try { await audio.play(); } catch { if (live === r) stop(); return; }
     if (live === r) tick(r, JSON.parse(b.dataset.lines!), b.dataset.pulse!);

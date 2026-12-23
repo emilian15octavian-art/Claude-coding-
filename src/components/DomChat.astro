@@ -36,8 +36,9 @@ const nudges = [
 ].filter(Boolean);
 const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', hu: 'hu-HU', ar: 'ar', ru: 'ru-RU', bg: 'bg-BG', sr: 'sr-RS', el: 'el-GR' }[lang] ?? 'en-US';
 ---
+<script type="application/json" id="dom-pages" is:inline set:html={JSON.stringify(pages).replace(/</g, '\\u003c')} />
 <div class="dom" data-dom data-lang={lang} data-speech={speech} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}
-  data-pages={JSON.stringify(pages)} data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
+  data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
   data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}
   data-nudges={JSON.stringify(nudges)} data-welcome={JSON.stringify(welcome)}>
   <button type="button" class="dom-open" popovertarget="dom-panel" aria-controls="dom-panel">
@@ -84,6 +85,8 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   .dom-face { display: grid; place-items: center; }
   .dom-title { display: flex; align-items: center; gap: 0.5rem; flex: 1; min-inline-size: 0; }
   .dom-title-face { flex: none; }
+  /* during a film scene only his face stays: the words belong to the picture */
+  :global(body.in-film) .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 30rem) { .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dom-open { padding: 0.4rem; inline-size: 52px; justify-content: center; } }
   .dom-panel {
     inset: auto 1rem 1rem auto; margin: 0; inline-size: min(25rem, calc(100vw - 2rem)); max-block-size: min(40rem, calc(100dvh - 2rem));
@@ -145,7 +148,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   type Msg = { role: 'user' | 'assistant'; content: string };
   const KEY = 'domChat';
   const D = root?.dataset ?? {};
-  const pages = JSON.parse(D.pages || '{}') as Record<string, string>;
+  const pages = JSON.parse(document.getElementById('dom-pages')?.textContent || '{}') as Record<string, string>;
   const follow = JSON.parse(D.follow || '[]') as string[];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let history: Msg[] = [];

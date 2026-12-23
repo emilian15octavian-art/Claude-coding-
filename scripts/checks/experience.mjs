@@ -22,7 +22,7 @@ const devices = [
   ['fold, closed', 344, 882, 1], ['fold, open', 882, 1104, 1], ['tablet', 768, 1024, 1], ['tablet sideways', 1180, 820, 1],
   ['laptop', 1280, 720, 0], ['desktop', 1440, 900, 0], ['large desktop', 1920, 1080, 0], ['TV size', 2560, 1440, 0],
 ];
-const pages = ['/en/', '/en/music/killer-maze/', '/en/music/', '/comic/', '/en/about/', '/en/shows/'];
+const pages = ['/en/', '/ru/', '/ar/', '/en/music/killer-maze/', '/en/music/', '/comic/', '/en/about/', '/en/shows/'];
 let views = 0;
 const each = async (list, n, fn) => { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); };
 const device = async ([name, width, height, touch]) => {
@@ -34,12 +34,13 @@ const device = async ([name, width, height, touch]) => {
     const v = await p.evaluate(() => {
       const d = document.documentElement, h1 = document.querySelector('h1')?.getBoundingClientRect(), hear = document.querySelector('[data-hear]'), h = hear?.getBoundingClientRect();
       const top = h && document.elementFromPoint(h.left + h.width / 2, h.top + h.height / 2);
-      return { over: d.scrollWidth - d.clientWidth, h1: !!h1 && h1.top < innerHeight && h1.right <= innerWidth + 1, hear: h && { w: h.width, h: h.height, seen: h.bottom <= innerHeight, clear: !!top && hear.contains(top) } };
+      return { over: d.scrollWidth - d.clientWidth, h1: !!h1 && h1.top < innerHeight && h1.right <= innerWidth + 1, full: (() => { const f = document.querySelector('a.full'), q = f?.getBoundingClientRect(); return !q || q.bottom > innerHeight || (f.scrollWidth <= f.clientWidth + 1 && ((t) => f.contains(t) || !!t?.closest('.tabbar'))(document.elementFromPoint(q.right - 6, q.top + q.height / 2))); })(), hear: h && { w: h.width, h: h.height, seen: h.bottom <= innerHeight, clear: !!top && hear.contains(top) } };
     });
     views++;
     if (v.over > 1) r.error(`${name} (${width}x${height}) ${url}: scrolls sideways by ${v.over}px`, fix);
     if (!v.h1) r.error(`${name} ${url}: the headline is not on the first screen, or is cut off`, fix);
     if (v.hear && height >= 560 && !(v.hear.seen && v.hear.clear)) r.error(`${name} ${url}: the play button is ${v.hear.seen ? 'covered by something' : 'below the first screen'}`, fix);
+    if (!v.full) r.error(`${name} ${url}: "Play the full song" is cut off or covered`, fix);
     if (v.hear && (v.hear.w < 44 || v.hear.h < 44)) r.error(`${name} ${url}: the play button is too small to tap`, fix);
   }
   errs.forEach((e) => r.error(`${name}: script error: ${e}`, fix));
@@ -54,7 +55,8 @@ const film = async () => {
   await p.waitForFunction(() => /The time is now/.test(document.querySelector('.hero [data-line]')?.innerText ?? ''), null, { timeout: 8000 }).catch(() => r.error('home: "Hear it" does not show the first line of the song', fix));
   await p.locator('.hero [data-hear]').click();
   if (await p.evaluate(() => !!document.querySelector('.playing') || document.querySelector('.hero [data-line]').innerText.trim() !== '')) r.error('home: pressing Stop does not stop the song', fix);
-  if (await p.locator('#chronicle a[href^="/en/music/"]').count() !== 4) r.error('home: the four reports do not lead to the four songs', fix);
+  const songs = await p.locator('#chronicle a.full').evaluateAll((as) => new Set(as.map((x) => x.pathname)).size);
+  if (songs !== 4) r.error('home: the four reports do not lead to the four songs', fix);
   await c.close();
   const calm = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   const q = await calm.newPage(); let mp4 = 0; q.on('request', (x) => { if (x.url().endsWith('.mp4')) mp4++; });
