@@ -1,0 +1,63 @@
+---
+/** "Find a song by a line": searches every line of the band's own lyric sheets in the browser and links to that part of the song page. */
+import type { CollectionEntry } from 'astro:content';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+import { getLyrics } from '../lib/lyrics';
+interface Props { lang: Locale; releases: CollectionEntry<'releases'>[] }
+const { lang, releases } = Astro.props;
+const songs = releases.map((r) => ({ title: r.data.title, url: `${path('music', lang)}${r.id}/`, parts: getLyrics(r.id).filter((p) => !p.repeat).map((p) => ({ id: p.id, lines: p.lines })) })).filter((s) => s.parts.length);
+const data = JSON.stringify(songs).replace(/</g, '\\u003c');
+---
+{songs.length > 0 && (
+  <section id="lyrics" class="container finder" aria-labelledby="finder-h" data-finder data-none={t(lang, 'music.findNone')}>
+    <h2 id="finder-h">{t(lang, 'music.lyrics')}</h2>
+    <ul class="all" role="list">{songs.map((s) => <li><a href={`${s.url}#lyrics`} translate="no">{s.title}</a></li>)}</ul>
+    <div class="find" data-find-box hidden>
+      <label for="line-q">{t(lang, 'music.findLine')}</label>
+      <input id="line-q" type="search" autocomplete="off" spellcheck="false" maxlength="80" placeholder={t(lang, 'music.findHint')} />
+      <p class="muted none" role="status" data-status></p>
+      <ul class="hits ltr" role="list" data-hits></ul>
+    </div>
+    <script type="application/json" data-songs-json set:html={data} is:inline></script>
+  </section>
+)}
+<script>
+  const box = document.querySelector<HTMLElement>('[data-finder]');
+  if (box) {
+    type Song = { title: string; url: string; parts: { id: string; lines: string[] }[] };
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const rows = (JSON.parse(box.querySelector('[data-songs-json]')!.textContent!) as Song[]).flatMap((s) => s.parts.flatMap((p) => p.lines.map((line, i) => ({ s, p, line, key: norm(line), next: norm(`${line} ${p.lines[i + 1] ?? ''}`) }))));
+    const q = box.querySelector<HTMLInputElement>('#line-q')!, hits = box.querySelector('[data-hits]')!, status = box.querySelector('[data-status]')!;
+    const find = () => {
+      const want = norm(q.value);
+      hits.replaceChildren(); status.textContent = '';
+      if (want.length < 3) return;
+      const exact = rows.filter((r) => r.key.includes(want)), found = exact.length ? exact : rows.filter((r) => r.next.includes(want)), loose = found.length ? found : rows.filter((r) => want.split(' ').every((w) => r.next.includes(w)));
+      const seen = new Set<string>();
+      for (const r of loose) {
+        const k = r.s.url + r.key; if (seen.has(k) || seen.size >= 6) continue; seen.add(k);
+        const li = document.createElement('li'), a = document.createElement('a'), line = document.createElement('span'), song = document.createElement('b');
+        a.href = `${r.s.url}#${r.p.id}`; line.textContent = r.line; song.textContent = r.s.title; a.append(line, song); li.append(a); hits.append(li);
+      }
+      if (!seen.size) status.textContent = box.dataset.none!;
+    };
+    q.addEventListener('input', find);
+    box.querySelector<HTMLElement>('[data-find-box]')!.hidden = false;
+  }
+</script>
+<style>
+  .finder { display: grid; gap: var(--space-s); padding-block: var(--space-l) var(--space-xl); scroll-margin-block-start: 5rem; }
+  .find { max-inline-size: 46rem; }
+  .all { display: flex; flex-wrap: wrap; gap: 0 var(--space-m); padding: 0; list-style: none; }
+  .all a { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 800; }
+  .find { display: grid; gap: var(--space-xs); }
+  .find[hidden] { display: none; }
+  label { font-weight: 800; }
+  input { inline-size: 100%; min-block-size: 48px; padding-inline: var(--space-s); border: 2px solid var(--text); border-radius: 0; background: var(--bg); color: var(--text); font: inherit; }
+  .none:empty { display: none; }
+  .hits { list-style: none; padding: 0; }
+  .hits :global(a) { display: grid; padding-block: var(--space-xs); min-block-size: 44px; border-block-end: 1px solid var(--border); text-decoration: none; overflow-wrap: anywhere; }
+  .hits :global(b) { color: var(--text-muted); font-size: var(--step--1); }
+</style>

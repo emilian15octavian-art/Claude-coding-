@@ -196,7 +196,17 @@
     "playSong": "Ascolta {title}",
     "showDescription": "Mostra descrizione",
     "hideDescription": "Nascondi descrizione",
-    "allPlatforms": "Tutte le piattaforme su Linktree"
+    "allPlatforms": "Tutte le piattaforme su Linktree",
+    "lyricsTitle": "{title}: testo",
+    "readLyrics": "Leggi il testo",
+    "chorus": "Ritornello",
+    "verse": "Strofa",
+    "bridge": "Ponte",
+    "sharePart": "Condividi questa parte",
+    "findLine": "Trova una canzone da un verso",
+    "findHint": "Scrivi qualche parola che ricordi",
+    "findNone": "Nessun verso corrisponde. Prova con meno parole.",
+    "wordsBy": "Parole: {name}"
   },
   "videos": {
     "play": "Riproduci il video: {title}",

@@ -196,7 +196,17 @@
     "playSong": "Пусни {title}",
     "showDescription": "Покажи описанието",
     "hideDescription": "Скрий описанието",
-    "allPlatforms": "Всички платформи в Linktree"
+    "allPlatforms": "Всички платформи в Linktree",
+    "lyricsTitle": "{title}: текст на песента",
+    "readLyrics": "Прочети текста",
+    "chorus": "Припев",
+    "verse": "Куплет",
+    "bridge": "Мост",
+    "sharePart": "Сподели тази част",
+    "findLine": "Намери песен по ред от текста",
+    "findHint": "Напиши няколко думи, които помниш",
+    "findNone": "Няма такъв ред. Опитай с по-малко думи.",
+    "wordsBy": "Текст: {name}"
   },
   "videos": {
     "play": "Пусни видео: {title}",

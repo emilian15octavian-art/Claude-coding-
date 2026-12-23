@@ -196,7 +196,17 @@
     "playSong": "{title} abspielen",
     "showDescription": "Beschreibung anzeigen",
     "hideDescription": "Beschreibung ausblenden",
-    "allPlatforms": "Alle Plattformen auf Linktree"
+    "allPlatforms": "Alle Plattformen auf Linktree",
+    "lyricsTitle": "{title} Songtext",
+    "readLyrics": "Songtext lesen",
+    "chorus": "Refrain",
+    "verse": "Strophe",
+    "bridge": "Überleitung",
+    "sharePart": "Diesen Teil teilen",
+    "findLine": "Song über eine Zeile finden",
+    "findHint": "Schreib ein paar Wörter, an die du dich erinnerst",
+    "findNone": "Keine Zeile passt. Versuch es mit weniger Wörtern.",
+    "wordsBy": "Text: {name}"
   },
   "videos": {
     "play": "Video abspielen: {title}",

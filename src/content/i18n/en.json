@@ -196,7 +196,17 @@
     "playSong": "Play {title}",
     "showDescription": "Show description",
     "hideDescription": "Hide description",
-    "allPlatforms": "All platforms on Linktree"
+    "allPlatforms": "All platforms on Linktree",
+    "lyricsTitle": "{title} lyrics",
+    "readLyrics": "Read the lyrics",
+    "chorus": "Chorus",
+    "verse": "Verse",
+    "bridge": "Bridge",
+    "sharePart": "Share this part",
+    "findLine": "Find a song by a line",
+    "findHint": "Type a few words you remember",
+    "findNone": "No line matches. Try fewer words.",
+    "wordsBy": "Words: {name}"
   },
   "videos": {
     "play": "Play video: {title}",

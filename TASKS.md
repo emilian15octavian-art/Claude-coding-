@@ -119,7 +119,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **A11Y** Home page: 14 images without alt text (REFS.md) — verify: `npm run check:a11y`
 - [ ] **T12** Lyric timing: Gray Gatz Be after 1:13, insurREXtion ending (band PC: `scripts/tools/lyric-align.py`)
 - [ ] **T13** Pixabay search caching (429s)
-- [ ] **RM** 🗺️ Site roadmap 2027 (DIP 23 Dec): phases 0-5, RM-01 to RM-51 — plan `docs/plans/site-roadmap-2027.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm — waits for DIP's go — verify: `npm run check`
+- [ ] **RM** 🗺️ Site roadmap 2027 (DIP 23 Dec): phases 0-5, RM-01 to RM-51 — plan `docs/plans/site-roadmap-2027.md` — owner: session_017gMmfEYS8ZwasbREmFsZfm — phase 0 started 23 Dec (RM-01, RM-02, RM-04 built; RM-03 dropped; RM-05 DIP; RM-06 site session) — verify: `npm run check`
 - [ ] **HC** 🔌 Hive Connectors: our own Metricool in the admin (plan: docs/plans/hive-connectors.md; DIP 10 Dec: "connect all media from the hive, not Composio")
   - [ ] **HC-0** DIP creates the TikTok for Developers app + Google Cloud OAuth client and pastes the keys in admin (only the owner can) — blocked on DIP
   - [ ] **HC-1** worker/oauth.js: start/callback/state+PKCE, encrypted tokens in KV, refresh, revoke — owner: session_017gMmfEepqpnnd4c8LNxGF5 (worker/)

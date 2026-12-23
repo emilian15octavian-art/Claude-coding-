@@ -196,7 +196,17 @@
     "playSong": "{title} lejátszása",
     "showDescription": "Leírás megjelenítése",
     "hideDescription": "Leírás elrejtése",
-    "allPlatforms": "Minden platform a Linktree-n"
+    "allPlatforms": "Minden platform a Linktree-n",
+    "lyricsTitle": "{title} dalszöveg",
+    "readLyrics": "Dalszöveg olvasása",
+    "chorus": "Refrén",
+    "verse": "Versszak",
+    "bridge": "Átvezetés",
+    "sharePart": "Rész megosztása",
+    "findLine": "Dal keresése egy sor alapján",
+    "findHint": "Írj be néhány szót, amire emlékszel",
+    "findNone": "Nincs ilyen sor. Próbáld kevesebb szóval.",
+    "wordsBy": "Szöveg: {name}"
   },
   "videos": {
     "play": "Videó lejátszása: {title}",

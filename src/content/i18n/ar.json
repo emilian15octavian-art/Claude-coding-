@@ -196,7 +196,17 @@
     "playSong": "تشغيل {title}",
     "showDescription": "عرض الوصف",
     "hideDescription": "إخفاء الوصف",
-    "allPlatforms": "كل المنصات على Linktree"
+    "allPlatforms": "كل المنصات على Linktree",
+    "lyricsTitle": "كلمات أغنية {title}",
+    "readLyrics": "اقرأ الكلمات",
+    "chorus": "اللازمة",
+    "verse": "مقطع",
+    "bridge": "جسر",
+    "sharePart": "شارك هذا الجزء",
+    "findLine": "ابحث عن أغنية بسطر منها",
+    "findHint": "اكتب بضع كلمات تتذكرها",
+    "findNone": "لا يوجد سطر مطابق. جرّب كلمات أقل.",
+    "wordsBy": "الكلمات: {name}"
   },
   "videos": {
     "play": "تشغيل الفيديو: {title}",

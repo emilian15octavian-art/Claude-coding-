@@ -7,7 +7,7 @@ import { htmlFiles, requireDist, result, urlOf, langs, root, dist } from './lib.
 const r = result('jsonld', 'Structured data: valid JSON-LD with Google-required fields');
 requireDist(r);
 const types = new Set(['WebSite', 'FAQPage', 'Question', 'Answer', 'WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'ItemPage', 'BreadcrumbList', 'ListItem', 'MusicGroup', 'Person', 'OrganizationRole',
-  'ImageObject', 'Place', 'PostalAddress', 'MusicAlbum', 'MusicRecording', 'ItemList', 'MusicEvent', 'Offer', 'Product', 'Brand', 'OfferShippingDetails',
+  'ImageObject', 'Place', 'PostalAddress', 'MusicAlbum', 'MusicComposition', 'CreativeWork', 'MusicRecording', 'ItemList', 'MusicEvent', 'Offer', 'Product', 'Brand', 'OfferShippingDetails',
   'MonetaryAmount', 'DefinedRegion', 'ShippingDeliveryTime', 'QuantitativeValue', 'MerchantReturnPolicy', 'VideoObject']);
 const bandIds = new Set();
 const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);

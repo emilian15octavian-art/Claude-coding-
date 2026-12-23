@@ -13,9 +13,11 @@ import Icon from '../../../components/Icon.astro';
 import { locales, type Locale } from '../../../i18n/locales';
 import { path, slugs } from '../../../i18n/routes';
 import { pick, t } from '../../../i18n/t';
-import { getReleases, getVideos } from '../../../lib/data';
+import { getMembers, getReleases, getVideos } from '../../../lib/data';
 import { formatDate, formatDuration } from '../../../lib/format';
-import { releaseNode, videoNode } from '../../../lib/schema';
+import { releaseNode, videoNode, withLyrics } from '../../../lib/schema';
+import { getLyrics, lyricsText } from '../../../lib/lyrics';
+import Lyrics from '../../../components/Lyrics.astro';
 
 export async function getStaticPaths() {
   const releases = await getReleases();
@@ -29,11 +31,14 @@ const songPath = (l: Locale) => `${path('music', l)}${release.id}/`;
 const paths = Object.fromEntries(locales.map((l) => [l, songPath(l)])) as Record<Locale, string>;
 const year = d.date.slice(0, 4);
 const typeName = t(lang, `music.type.${d.type}`);
-const title = `${d.title} | Bleeding Debts 316 · ${typeName} ${year}`;
+const parts = getLyrics(release.id);
+const members = await getMembers();
+// People search "<song> lyrics": the page says so in its title once the words are on it
+const title = parts.length ? `${t(lang, 'music.lyricsTitle', { title: d.title })} | Bleeding Debts 316` : `${d.title} | Bleeding Debts 316 · ${typeName} ${year}`;
 const hook = d.hook ? pick(lang, d.hook) : d.description ? pick(lang, d.description).split('\n')[0] : `${d.title}, ${typeName} ${t(lang, 'music.by')} Bleeding Debts 316`;
 const og = await getImage({ src: d.cover, width: 1200, height: 1200, format: 'jpg' });
 const ogImage = `${site}${og.src}`;
-const schema = [{ ...releaseNode(site, lang, release, ogImage), url: `${site}${songPath(lang)}`, mainEntityOfPage: { '@id': `${site}${songPath(lang)}#webpage` }, ...(d.hook ? { abstract: pick(lang, d.hook) } : {}), ...(d.hashtags.length ? { keywords: d.hashtags.map((h) => h.slice(1)).join(', ') } : {}) }];
+const schema = [{ ...withLyrics(site, releaseNode(site, lang, release, ogImage), parts.length ? lyricsText(parts) : ''), url: `${site}${songPath(lang)}`, mainEntityOfPage: { '@id': `${site}${songPath(lang)}#webpage` }, ...(d.hook ? { abstract: pick(lang, d.hook) } : {}), ...(d.hashtags.length ? { keywords: d.hashtags.map((h) => h.slice(1)).join(', ') } : {}) }];
 const about = d.description ? pick(lang, d.description) : '';
 const aboutIsFallback = d.description ? !d.description[lang] : false;
 const others = releases.filter((r) => r.id !== release.id);
@@ -65,14 +70,7 @@ if (video) schema.push(videoNode(site, lang, video) as never);
     </section>
   )}
 
-  {d.lyrics && (
-    <section class="container section-s" aria-labelledby="lyrics-h">
-      <details class="lyrics narrow-l">
-        <summary id="lyrics-h">📜 {t(lang, 'music.lyrics')}</summary>
-        <p class="lyrics-body" dir="auto">{d.lyrics}</p>
-      </details>
-    </section>
-  )}
+  {parts.length > 0 && <Lyrics lang={lang} title={`${d.title}: Bleeding Debts 316`} url={`${site}${songPath(lang)}`} parts={parts} by={members.find((m) => m.data.order === 2)?.data.name} />}
   {others.length > 0 && (
     <section class="container section" aria-labelledby="more-songs">
       <h2 id="more-songs" class="mh">{t(lang, 'music.moreSongs')}</h2>

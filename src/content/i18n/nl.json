@@ -196,7 +196,17 @@
     "playSong": "{title} afspelen",
     "showDescription": "Beschrijving tonen",
     "hideDescription": "Beschrijving verbergen",
-    "allPlatforms": "Alle platforms op Linktree"
+    "allPlatforms": "Alle platforms op Linktree",
+    "lyricsTitle": "{title} songtekst",
+    "readLyrics": "Lees de songtekst",
+    "chorus": "Refrein",
+    "verse": "Couplet",
+    "bridge": "Brug",
+    "sharePart": "Deel dit stuk",
+    "findLine": "Vind een nummer via een regel",
+    "findHint": "Typ een paar woorden die je je herinnert",
+    "findNone": "Geen regel gevonden. Probeer minder woorden.",
+    "wordsBy": "Tekst: {name}"
   },
   "videos": {
     "play": "Video afspelen: {title}",

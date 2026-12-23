@@ -115,6 +115,16 @@ export const releaseNode = (site: string, lang: Locale, r: CollectionEntry<'rele
   });
 };
 
+/** Song pages only: the words, as a composition with its lyrics, so search engines can tie "<song> lyrics" to the band's own page. */
+export const withLyrics = (site: string, node: Node, text: string): Node => (!text ? node : {
+  ...node,
+  recordingOf: {
+    '@type': 'MusicComposition', '@id': `${node['@id']}-song`, name: node.name, inLanguage: 'en',
+    lyricist: { '@id': ids(site).member(2) }, composer: { '@id': ids(site).member(1) },
+    lyrics: { '@type': 'CreativeWork', text, inLanguage: 'en', author: { '@id': ids(site).member(2) } },
+  },
+});
+
 /**
  * One official video. The same @id on the home, videos and song pages, so search engines merge them into one entity;
  * `about` points to the song it belongs to. uploadDate carries the band's time zone (Google wants an offset).

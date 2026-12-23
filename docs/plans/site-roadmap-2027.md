@@ -21,10 +21,10 @@ Every slice: work branch → full gate → DIP's OK → main. Nothing here is st
 - Search context: Google's December core update finished 18 Dec and targets longer, complex questions. Search Console reports clicks
   from AI answers since 1 Dec. A January 2027 core update is announced.
 
-## Phase 0: stop the leaks (first)
-- **RM-01** Lyrics on all 4 song pages, visible (not folded), with sections, the band's own meaning line and a copy/share-a-line button. Source: content-lyrics/ (word for word); insurREXtion verses from the band's YouTube description, DIP confirms.
-- **RM-02** Lyrics in structured data (MusicRecording → recordingOf MusicComposition → lyrics), title "… lyrics and meaning", site search finds any line.
-- **RM-03** One spelling of insurREXtion everywhere + redirect from the old address (needs DIP).
+## Phase 0: stop the leaks (first; DIP said "Start phase 0" on 23 Dec)
+- **RM-01** Lyrics on all 4 song pages, visible (not folded), part by part, each part with its own link and share button. Source: content-lyrics/ (word for word); the opening verses of InsurREXion come from the band's YouTube description, DIP confirms.
+- **RM-02** Lyrics in structured data (MusicRecording → recordingOf MusicComposition → lyrics), title "… lyrics", and a "find a song by a line" box on the Music page.
+- **RM-03** Dropped. DIP, 23 Dec: song titles never change spelling. The site keeps InsurREXion (MANIA).
 - **RM-04** Home top: one button "Listen" + "Read the lyrics"; Shows button returns when there is a show; the card features a song; ✦ tab off the text.
 - **RM-05** DIP: add https://bleedingdebts316.com/en/music/<song>/ as the first link in each YouTube description (text prepared by us).
 - **RM-06** Real numbers: newsletter count and milestones read from the data, one weekly line in admin.
