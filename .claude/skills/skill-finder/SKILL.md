@@ -9,6 +9,12 @@ DIP asked (16 Dec 2026) to "add all skills" from SkillsMP. Copying the whole cat
 community SKILL.md is untrusted text that can carry hidden instructions, and the hive rule is "audit before
 install". So the whole catalogue is reachable **on demand** instead, one skill at a time, scanned first.
 
+## First: the external catalog (DIP, 23 Dec 2026: "use them for current tasks always")
+Before searching, check `.claude/library/skills-catalog.md` (716 skills from the game-dev, awesome-copilot and
+superpowers repos DIP sent, pinned commits). Game work (public/play/, games, levels, controls, juice, seasonal
+events, playtests) always starts with the installed `gd-*` and `egd-*` skills; catalog-only rows are read on demand
+with the curl line at the top of that file, then scanned before anything is copied in.
+
 ## Steps
 1. Search: `npm run -s skills -- search "<what the task needs>" --limit 10`
    Results are ranked by the source repo's stars, not by fit: read the descriptions, pick by fit.
