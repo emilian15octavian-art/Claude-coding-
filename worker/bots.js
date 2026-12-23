@@ -723,9 +723,11 @@ export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
   const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
   // reels every evening (25 Nov 2026: video got 5-10x the views of photos, text cards and carousels on the band's account)
   if ((kind === 'reel' || (i === 4 && kind === 'carousel')) && reels.length) {
-    // the newest scripted series come first: they are made for the first two seconds; the older slide reels fill the gaps
-    const scripted = fresh(reels.filter((r) => r.caption)); if (scripted.length) return { format: 'reel', item: scripted[n * 2 + (i === 4 ? 1 : 0) < 0 ? 0 : (n * 2 + (i === 4 ? 1 : 0)) % scripted.length] };
-    const own = fresh(reels.filter((r) => r.theme === theme)), any = fresh(reels);
+    // one scripted reel each evening (22:30, the slot people watch longest): good ones are few, so they are not burned two a
+    // day; the midday slot uses the older slide reels, and scripted ones only when nothing else is left
+    const scripted = fresh(reels.filter((r) => r.caption)), older = fresh(reels.filter((r) => !r.caption));
+    if (scripted.length && (i === 4 || !older.length)) return { format: 'reel', item: scripted[n % scripted.length] };
+    const own = older.filter((r) => r.theme === theme), any = older;
     const pool = own.length ? own : any;
     return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;
   }
@@ -754,6 +756,7 @@ export const PROMO_SLOTS = [8, 11, 16, 18, 20];
 // leads once it beats reels by 15 % on the reach-first score, with at least 5 posts each.
 export const DAY_CAP = 3;
 export const weekVolume = (learn) => {
+  if (learn?.scoreV !== SCORE_V) return { posts: DAY_CAP, lead: 'reel', flex: null, weak: null }; // averages of the old likes-per-reach score say nothing here
   const k = Object.entries(learn?.kinds ?? {}).filter(([, v]) => v.n >= 5).sort((a, b) => b[1].avg - a[1].avg);
   const reel = learn?.kinds?.reel;
   const lead = k.length && k[0][0] === 'carousel' && reel?.n >= 5 && k[0][1].avg >= reel.avg * 1.15 ? 'carousel' : 'reel';
@@ -869,14 +872,15 @@ const promoter = async (env, health, origin) => {
   let aiCalls = 0; const aiCap = TEAM.find(([k]) => k === 'promoter')?.[2] ?? 6; // regenerations only use what the first drafts left of this budget
   const monthAgo = Date.now() - 30 * 864e5;
   const recent = list.filter((x) => Date.parse(x.when) > monthAgo && x.status !== 'skipped');
-  const used = new Set(recent.filter((x) => x.by === 'promoter').flatMap((x) => [x.card, x.reel]).filter(Boolean));
+  // also reels someone queued by hand (known by their file), so the same reel never goes out twice in a month
+  const used = new Set(recent.flatMap((x) => [x.card, x.reel, /\/reels\/([\w-]+)\.mp4/.exec(x.media?.url || '')?.[1]]).filter(Boolean));
   const { samePost } = await import('./meta.js');
   const repeatsHistory = (t) => recent.some((x) => samePost(t, x.text));
   const opening = (t) => String(t || '').split('\n').find((l) => l.trim())?.toLowerCase().replace(/[^a-z0-9ăâîșțşţ ]+/g, '').replace(/\s+/g, ' ').trim() ?? '';
   const openings = new Set(recent.map((x) => opening(x.text)).filter((o) => o.length > 8));
   const repeatsOpening = (t) => openings.has(opening(t));
   const vol = weekVolume(learn); // today's results (the 6-month plan shows the same rule week by week)
-  const othersThatDay = list.filter((x) => x.by !== 'promoter' && !['skipped', 'proposed'].includes(x.status) && String(x.when).slice(0, 10) === date);
+  const othersThatDay = list.filter((x) => x.by !== 'promoter' && !['skipped', 'proposed', 'held', 'waiting'].includes(x.status) /* those may never go out */ && String(x.when).slice(0, 10) === date);
   const slots = freeSlots(daySlots(vol), othersThatDay);
   if (!slots.length) return { ok: true, summary: `${date} already has ${othersThatDay.length} post(s) queued by others: nothing added (max ${DAY_CAP} a day, 3 hours apart)` };
   // 📸 Instagram features per post (map: worker/igfeatures.js): alt text always, a first comment with the call to action,

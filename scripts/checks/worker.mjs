@@ -1275,7 +1275,7 @@ await t('composio autopilot', async () => {
     // the scripted reel series: files there, short, and their own captions pass every gate unchanged
     { const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
       const scripted = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8')).filter((r) => r.caption);
-      ok(scripted.length >= 9 && new Set(scripted.map((r) => r.series)).size >= 4, `Only ${scripted.length} scripted reels`);
+      ok(scripted.length >= 12 && new Set(scripted.map((r) => r.series)).size >= 5, `Only ${scripted.length} scripted reels`);
       for (const r of scripted) {
         const it = { text: r.caption, media: { url: `https://x.test${r.url}`, type: 'video' }, scripted: true }, ex = examAndFix(it, 0);
         ok(fs.existsSync(path.join(root, 'public', r.url)) && fs.existsSync(path.join(root, 'public', r.from[0])) && r.seconds >= 7 && r.seconds <= 14, `Reel ${r.id}: file or cover missing, or not 7-14 seconds`);
@@ -1286,7 +1286,7 @@ await t('composio autopilot', async () => {
       ok(!freeSlots(daySlots(), ['11', '16', '20'].map(at)).length && freeSlots(daySlots(), [at('08')]).length === DAY_CAP - 1 && freeSlots(daySlots(), [at('11')]).every((x) => x.hour !== 11), 'The Promoter adds posts on top of a day that others already filled (max 3 a day, 3 hours apart)');
       ok(oneAsk('a\nWhat would you add?\n#x') === 'a\nWhat would you add?\n#x' && /send|share|tag/i.test(oneAsk('a\nb\n#x')), 'Captions do not get exactly one ask');
       const six = postGuard('Heavy music, honest faith, hear it on our site.\n#a #b #c #d #e'); ok((six.match(/#\w+/g) || []).length === 5 && /#bleedingdebts316/.test(six), 'A caption leaves with more than 5 hashtags (the Instagram limit)');
-      ok(pickFormat({ reels: [{ id: 'old', theme: 'band' }, { id: 'news-1', theme: 'x', caption: 'c' }] }, new Date(Date.UTC(2026, 11, 28)), 1, 'reel', 'band')?.item.id === 'news-1', 'Scripted reels do not go out before the old slide reels'); }
+      ok(pickFormat({ reels: [{ id: 'old', theme: 'band' }, { id: 'news-1', theme: 'x', caption: 'c' }] }, new Date(Date.UTC(2026, 11, 28)), 4, 'reel', 'band')?.item.id === 'news-1' && pickFormat({ reels: [{ id: 'old', theme: 'band' }, { id: 'news-1', theme: 'x', caption: 'c' }] }, new Date(Date.UTC(2026, 11, 28)), 1, 'reel', 'band')?.item.id === 'old', 'The evening is not led by a scripted reel, or midday burns one'); }
     const eps = [1, 2, 3].map((k) => ({ n: k, title: `T${k}`, logline: 'x', peek: [`/comics/ep${k}-0.jpg`] }));
     ok(pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 2, 'carousel')?.n === 1 && pickComic(eps, new Date(Date.UTC(2026, 10, 27)), 2, 'carousel')?.n === 2 && pickComic(eps, new Date(Date.UTC(2026, 10, 21)), 2, 'carousel') === null && pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 3, 'carousel') === null, 'The comic sneak peek is not on Friday 18:30 or does not advance one episode a week');
     const hf = { reels: [{ id: 'band-1', theme: 'band', url: '/reels/band-1.mp4', from: ['/slides/band-1-1.jpg'] }, { id: 'comic-1', theme: 'comic', url: '/reels/comic-1.mp4', from: ['/comics/ep1-0.jpg'] }], textPosts: [{ id: 'band-2', theme: 'band', url: '/posts/band-2.jpg', says: 'x' }, { id: 'faith-1', theme: 'faith', url: '/posts/faith-1.jpg', says: 'y' }] };
@@ -1348,8 +1348,8 @@ await t('composio autopilot', async () => {
       ok(/\/de\/musik\//.test(withGuide('Hier ist unsere Musik.', 'Wo kann ich euch hören?', 'de')), 'Mr. D.O.M. does not add the music page to a German "where can I listen" answer');
     }
     // 📈 4-6 posts a day from real results
-    const kinds = (o) => ({ posts: 20, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
-    ok(weekVolume({ posts: 3, kinds: {} }).lead === 'reel' && weekVolume(kinds({ reel: 110, carousel: 26 })).lead === 'reel' && weekVolume(kinds({ reel: 20, carousel: 40 })).lead === 'carousel' && weekVolume({}).posts === 3, 'The plan does not follow the results (three posts a day, reels lead unless another format clearly wins)');
+    const kinds = (o) => ({ posts: 20, scoreV: 2, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
+    ok(weekVolume({ posts: 3, kinds: {} }).lead === 'reel' && weekVolume(kinds({ reel: 110, carousel: 26 })).lead === 'reel' && weekVolume(kinds({ reel: 20, carousel: 40 })).lead === 'carousel' && weekVolume({}).posts === 3 && weekVolume({ ...kinds({ reel: 12, carousel: 34 }), scoreV: undefined }).lead === 'reel', 'The plan does not follow the results (three posts a day, reels lead unless another format clearly wins)');
     ok(daySlots({ lead: 'reel' }).map((x) => `${x.hour}${x.kind}`).join() === '11reel,16carousel,20reel', 'The three daily slots are wrong');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
@@ -1372,11 +1372,11 @@ await t('composio autopilot', async () => {
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === 3, 'The Promoter queues the same day twice');
-    // scripted reels lead the day: their own caption, all networks, and the first one also goes to the Instagram story
+    // one scripted reel each evening with its own caption on all networks; the day's first reel also goes to the Instagram story
     { const es = env(); es.COMPOSIO_API_KEY = 'cmp-test'; const reels = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8'));
       await es.WALL.put('bots', JSON.stringify({ results: fresh })); const o = await runBots(es, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, reels } });
       const q = ((await es.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter'), rs = q.filter((x) => x.scripted);
-      ok(rs.length === 2 && rs[0].reel !== rs[1].reel && rs.every((x) => x.kind === 'reel' && x.status === 'queued' && reels.some((r) => r.caption === x.text) && x.platforms.includes('tiktok')) && rs.filter((x) => x.ig?.story).length === 1 && q.length === 3, `The day is not led by two scripted reels with one story (${o.results.promoter?.summary}; ${JSON.stringify(q.map((x) => [x.kind, x.reel, x.status, x.ig?.story]))})`); }
+      ok(rs.length === 1 && new Date(rs[0].when).getUTCHours() === 20 && rs.every((x) => x.kind === 'reel' && x.status === 'queued' && reels.some((r) => r.caption === x.text) && x.platforms.includes('tiktok')) && q.filter((x) => x.ig?.story).length === 1 && q.length === 3, `The evening does not get one scripted reel, or the day not one story (${o.results.promoter?.summary}; ${JSON.stringify(q.map((x) => [x.kind, x.reel, x.status, x.ig?.story]))})`); }
     // the Showrunner steps aside while the Promoter runs the feed
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
