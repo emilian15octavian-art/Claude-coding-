@@ -2080,6 +2080,10 @@ await t('socials phase A', async () => {
     ok(/Metricool budget used \(5\/18 this month, 5\/5 this week\)/.test(over.skipped || '') && (await cz.metricoolBudget(e11)).used === 5, `The weekly Metricool budget did not hold the 6th reel back (${JSON.stringify(over)})`);
     await e11.WALL.put(cz.MC_MONTH_KEY, JSON.stringify({ month: new Date().toISOString().slice(0, 7), used: 18, weeks: {} }));
     ok(/18\/18 this month/.test((await cz.publishVia(e11, 'tiktok', reel('g7'))).skipped || ''), 'The monthly Metricool budget (18) does not hold reels back');
+    const e12 = env(); e12.COMPOSIO_API_KEY = 'ck_test'; const put12 = e12.WALL.put.bind(e12.WALL);
+    e12.WALL.put = async (k, v, o) => { if (k === cz.MC_MONTH_KEY) throw new Error('KV down'); return put12(k, v, o); };
+    const rk = reel('k1'), sk = await cz.publishVia(e12, 'tiktok', rk);
+    ok(sk.metricool?.id && rk.mcHandoff?.id === sk.metricool.id, `A failed budget write threw away the Metricool hand-off (a retry would post again) (${JSON.stringify(sk)})`);
     await e11.WALL.put(cz.MC_MONTH_KEY, JSON.stringify({ month: '2000-01', used: 18, weeks: {} }));
     ok((await cz.metricoolBudget(e11)).left === 5, 'The Metricool budget does not start again in a new month');
     // a read-back that fails is named in the summary, never swallowed
