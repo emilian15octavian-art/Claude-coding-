@@ -67,7 +67,7 @@ const film = async () => {
 // Feast-day bulletin: on its days only, Russian and Serbian Christmas on 7 January, card picture there
 const feast = async () => {
   const c = await b.newContext({ viewport: { width: 390, height: 844 } });
-  for (const [day, l, on] of [['2026-12-23', 'en', 0], ['2026-12-24', 'en', 1], ['2026-12-27', 'ro', 1], ['2026-12-28', 'en', 0], ['2026-12-25', 'sr', 0], ['2027-01-07', 'ru', 1]]) {
+  for (const [day, l, on] of [['2026-12-24', 'en', 0], ['2026-12-25', 'en', 1], ['2026-12-27', 'ro', 1], ['2026-12-28', 'en', 0], ['2026-12-25', 'sr', 0], ['2027-01-06', 'ru', 0], ['2027-01-07', 'ru', 1]]) {
     const p = await c.newPage(); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
     if (await p.locator('.bulletin').isVisible() !== !!on) r.error(`Christmas bulletin on ${day} for ${l}: ${on ? 'missing' : 'showing on the wrong day'}`, 'See src/data/feasts.ts.');
     await p.close();
