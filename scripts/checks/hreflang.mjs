@@ -7,6 +7,10 @@ const r = result('hreflang', 'hreflang: all 8 languages + x-default, reciprocal'
 requireDist(r);
 const site = (process.env.SITE_URL || 'https://bleedingdebts316.com').replace(/\/$/, '');
 const strip = (u) => (u.startsWith(site) ? u.slice(site.length) || '/' : u);
+// Guides are written in English and Romanian only: they must list exactly these two (+ x-default), nothing else.
+const guideLangs = ['en', 'ro'];
+const isGuide = (p) => /^\/(en\/guides|ro\/ghiduri)\//.test(p);
+const needs = (p) => (isGuide(p) ? guideLangs : langs);
 const alts = new Map();
 for (const f of htmlFiles()) {
   const html = fs.readFileSync(f, 'utf8');
@@ -20,7 +24,8 @@ for (const f of htmlFiles()) {
   const lang = html.match(/<html lang="([^"]+)"/)?.[1];
   if (!langs.includes(lang)) r.error(`${page}: <html lang> is "${lang}"`);
   if (lang === 'ar' && !/<html lang="ar" dir="rtl"/.test(html)) r.error(`${page}: Arabic page without dir="rtl"`);
-  for (const l of [...langs, 'x-default']) {
+  if (isGuide(page)) for (const l of Object.keys(a)) if (![...guideLangs, 'x-default'].includes(l)) r.error(`${page}: hreflang="${l}" on a guide, which exists only in ${guideLangs.join(' and ')}`);
+  for (const l of [...needs(page), 'x-default']) {
     if (!a[l]) r.error(`${page}: missing hreflang="${l}"`, 'Alternates are added by src/layouts/Base.astro from src/i18n/routes.ts; check the page has a slug for every language.');
     else if (!fileFor(a[l])) r.error(`${page}: hreflang="${l}" points to ${a[l]}, which does not exist`);
   }
@@ -35,9 +40,9 @@ if (!sitemap) r.error('sitemap.xml is missing');
 else {
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => strip(m[1]));
   for (const page of alts.keys()) if (!locs.includes(page)) r.error(`sitemap.xml does not list ${page}`);
-  const perUrl = (sitemap.match(/<url>/g) ?? []).length;
   const altCount = (sitemap.match(/xhtml:link/g) ?? []).length;
-  if (altCount !== perUrl * (langs.length + 1)) r.error(`sitemap.xml: expected ${langs.length + 1} alternates per URL, found ${altCount} for ${perUrl} URLs`);
+  const want = locs.reduce((n, p) => n + needs(p).length + 1, 0);
+  if (altCount !== want) r.error(`sitemap.xml: expected ${want} alternates for ${locs.length} URLs, found ${altCount}`);
 }
 r.note(`${alts.size} indexable pages checked.`);
 r.finish();

@@ -1,0 +1,24 @@
+---
+/** Links to the guides (only in languages that have them). */
+import { type Locale } from '../i18n/locales';
+import { getGuides, guidePath, guideText, type GuideLang } from '../lib/guides';
+interface Props { lang: Locale; except?: string; heading?: string }
+const { lang, except, heading } = Astro.props;
+const guides = (await getGuides(lang)).filter((g) => g.data.key !== except);
+---
+{guides.length > 0 && (
+  <section class="container section-tight guides" aria-labelledby="guides-h">
+    <h2 id="guides-h">{heading ?? guideText[lang as GuideLang].all}</h2>
+    <ul role="list">
+      {guides.map((g) => <li><a href={guidePath(g)}>{g.data.heading}</a></li>)}
+    </ul>
+  </section>
+)}
+<style>
+  .guides { margin-block-start: var(--space-l); }
+  h2 { font-size: var(--step-2); margin-block-end: var(--space-s); }
+  ul { list-style: none; padding: 0; display: grid; gap: 0 var(--space-m); }
+  @media (min-width: 48rem) { ul { grid-template-columns: 1fr 1fr; } }
+  a { display: flex; align-items: center; min-block-size: 48px; font-weight: 800; border-block-end: 1px solid var(--border); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>

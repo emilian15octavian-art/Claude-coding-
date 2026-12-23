@@ -259,4 +259,17 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { band, settings, members, releases, shows, merch, videos, gallery, press, links, pages };
+/** Guides: answer pages for people who search a topic, not our name. Written in English and Romanian only (no machine-made copies in 14 languages). */
+const guides = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
+  schema: z.object({
+    /** Same key in every language: links the translations together */
+    key: z.string().regex(/^[a-z0-9-]+$/),
+    /** Last part of the address. Not called "slug": Astro would use that as the entry's id and lose the language folder */
+    urlName: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1), heading: z.string().min(1), description: z.string().min(50).max(170),
+    songs: z.array(z.string()).min(1),
+  }),
+});
+
+export const collections = { band, settings, members, releases, shows, merch, videos, gallery, press, links, pages, guides };

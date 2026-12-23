@@ -22,18 +22,19 @@ interface Props {
   isRoot?: boolean;
   noindex?: boolean;
   /** For detail pages (e.g. one song): own title, description, URL per language, breadcrumb and share image. */
-  override?: { title: string; description: string; paths: Record<Locale, string>; crumbName: string; ogImage?: string };
+  override?: { title: string; description: string; /** Leave a language out when the page does not exist in it (guides): no hreflang for it, and the language menu goes to that language's own page of this section */ paths: Partial<Record<Locale, string>>; crumbName: string; ogImage?: string };
 }
 const { lang, pageKey, schema = [], pageType = 'WebPage', isRoot = false, noindex = false, override } = Astro.props;
 const site = (Astro.site?.toString() ?? 'https://bleedingdebts316.com/').replace(/\/$/, '');
 const info = localeInfo[lang];
 const title = override?.title ?? t(lang, `pages.${pageKey}.title`);
 const description = override?.description ?? t(lang, `pages.${pageKey}.description`);
-const selfPath = override ? override.paths[lang] : isRoot ? '/' : path(pageKey, lang);
+const selfPath = override ? override.paths[lang]! : isRoot ? '/' : path(pageKey, lang);
 const canonical = `${site}${selfPath}`;
 const isNotFound = pageKey === 'notFound';
 // Alternates: the same page in every language (404 links to each language's home page instead)
-const alternates = (override?.paths ?? Object.fromEntries(locales.map((l) => [l, path(isNotFound ? 'home' : pageKey, l)]))) as Record<Locale, string>;
+const alternates = { ...Object.fromEntries(locales.map((l) => [l, path(isNotFound ? 'home' : pageKey, l)])), ...override?.paths } as Record<Locale, string>;
+const translated = override ? locales.filter((l) => override.paths[l]) : locales;
 const xDefault = pageKey === 'home' && !override ? '/' : alternates.en;
 const ogImage = override?.ogImage ?? `${site}/og/${lang}/${isNotFound ? 'home' : pageKey}.png`;
 
@@ -64,7 +65,7 @@ const sv = settings.services;
     <meta name="description" content={description} />
     {noindex || isNotFound ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large" />}
     {!isNotFound && <link rel="canonical" href={canonical} />}
-    {!isNotFound && locales.map((l) => <link rel="alternate" hreflang={l} href={`${site}${alternates[l]}`} />)}
+    {!isNotFound && translated.map((l) => <link rel="alternate" hreflang={l} href={`${site}${alternates[l]}`} />)}
     {!isNotFound && <link rel="alternate" hreflang="x-default" href={`${site}${xDefault}`} />}
     <script is:inline src="/heal.js"></script>
     <script is:inline>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>

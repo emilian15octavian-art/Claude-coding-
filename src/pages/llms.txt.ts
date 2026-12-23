@@ -1,3 +1,4 @@
+import { getGuides, guidePath } from '../lib/guides';
 import { getLyrics } from '../lib/lyrics';
 import type { APIRoute } from 'astro';
 import { locales, localeInfo } from '../i18n/locales';
@@ -29,6 +30,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## Pages',
     ...indexablePages.filter((k) => k !== 'home').map((k) => `- [${t('en', `pages.${k}.nav`)}](${base}${path(k, 'en')}): ${t('en', `pages.${k}.description`)}`),
     '',
+    '## Guides', ...(await getGuides()).map((g) => `- [${g.data.heading}](${base}${guidePath(g)}): ${g.data.description}`), '',
     ...(releases.length ? ['## Songs', ...releases.map((r) => `- [${r.data.title}](${base}${path('music', 'en')}${r.id}/) (${r.data.type}, ${r.data.date})${r.data.hook ? `: ${r.data.hook.en}` : ''}${getLyrics(r.id).length ? ' Official lyrics on this page.' : ''}${r.data.links.soundcloud ? ` Listen: ${r.data.links.soundcloud}` : ''}`), ''] : []),
     ...(videos.length ? ['## Official videos', ...videos.map((v) => `- [${v.data.title}](https://www.youtube.com/watch?v=${v.data.youtubeId}) (${v.data.date})${v.data.song ? `, song page: ${base}${path('music', 'en')}${v.data.song}/` : ''}${v.data.description?.en ? `: ${v.data.description.en.split('\n')[0]}` : ''}`), ''] : []),
     ...(shows.upcoming.length ? ['## Upcoming shows', ...shows.upcoming.map((s) => `- ${s.data.start.slice(0, 10)}: ${s.data.venue.name}, ${s.data.venue.city}`), ''] : []),

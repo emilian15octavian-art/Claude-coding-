@@ -8,7 +8,7 @@ const r = result('jsonld', 'Structured data: valid JSON-LD with Google-required 
 requireDist(r);
 const types = new Set(['WebSite', 'FAQPage', 'Question', 'Answer', 'WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'ItemPage', 'BreadcrumbList', 'ListItem', 'MusicGroup', 'Person', 'OrganizationRole',
   'ImageObject', 'Place', 'PostalAddress', 'MusicAlbum', 'MusicComposition', 'CreativeWork', 'MusicRecording', 'ItemList', 'MusicEvent', 'Offer', 'Product', 'Brand', 'OfferShippingDetails',
-  'MonetaryAmount', 'DefinedRegion', 'ShippingDeliveryTime', 'QuantitativeValue', 'MerchantReturnPolicy', 'VideoObject']);
+  'MonetaryAmount', 'DefinedRegion', 'ShippingDeliveryTime', 'QuantitativeValue', 'MerchantReturnPolicy', 'VideoObject', 'Article']);
 const bandIds = new Set();
 const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 const require = (page, node, fields) => {
@@ -42,6 +42,7 @@ for (const f of htmlFiles()) {
         if (n.startDate && !/T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(n.startDate)) r.error(`${page}: MusicEvent startDate "${n.startDate}" has no time zone offset`);
       }
       if (n['@type'] === 'Product') require(page, n, ['name', 'image', 'description', 'offers.price', 'offers.priceCurrency', 'offers.availability', 'offers.shippingDetails', 'offers.hasMerchantReturnPolicy']);
+      if (n['@type'] === 'Article') require(page, n, ['headline', 'description', 'image', 'author.@id', 'publisher.@id', 'mainEntityOfPage.@id', 'inLanguage']);
       if (n['@type'] === 'MusicAlbum' || n['@type'] === 'MusicRecording') { if (n['@id']) require(page, n, ['name', 'datePublished', 'byArtist']); }
       if (n['@type'] === 'VideoObject') {
         require(page, n, ['name', 'description', 'thumbnailUrl', 'uploadDate', 'embedUrl', 'contentUrl', 'author']);

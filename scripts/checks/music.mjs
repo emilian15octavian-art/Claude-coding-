@@ -115,6 +115,28 @@ try {
     if (await p.locator('.feat a[href$="#lyrics"]').count() !== 1) r.error(`home ${lang}: the featured song has no lyrics link`, 'Check src/components/FeaturedSong.astro.');
   }
   await p.close();
+  // Guides: every quoted lyric is an unbroken run of lines from one band sheet; every quote the page gives as the band's words exists in the band's own texts
+  const fixG = 'Edit src/content/guides/<lang>/. Copy lyrics from content-lyrics/ and statements from the bio, band.json or the i18n files; never write a quote ourselves.';
+  const flatText = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(flatText) : []);
+  const norm = (x) => x.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const sheets = fs.readdirSync('content-lyrics').filter((f) => f.endsWith('.txt')).map((f) => fs.readFileSync(`content-lyrics/${f}`, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).join('\n'));
+  const dirs = ['en', 'ro'].map((l) => [l, `src/content/guides/${l}`]);
+  const keys = dirs.map(([, dir]) => fs.readdirSync(dir).sort().join());
+  if (keys[0] !== keys[1]) r.error('Guides: English and Romanian do not have the same guides', fixG);
+  let quotes = 0;
+  for (const [l, dir] of dirs) {
+    const own = norm([fs.readFileSync(`src/content/pages/${l}/bio.md`, 'utf8'), ...flatText(JSON.parse(fs.readFileSync(`src/content/i18n/${l}.json`, 'utf8'))),
+      ...flatText(JSON.parse(fs.readFileSync('src/content/band/band.json', 'utf8'))), ...fs.readdirSync('src/content/releases').filter((f) => f.endsWith('.json')).flatMap((f) => flatText(JSON.parse(fs.readFileSync(`src/content/releases/${f}`, 'utf8'))))].join('\n'));
+    for (const f of fs.readdirSync(dir)) {
+      const raw = fs.readFileSync(`${dir}/${f}`, 'utf8');
+      const page = path.join(process.env.OUT_DIR || 'dist', l, l === 'en' ? 'guides' : 'ghiduri', raw.match(/^urlName: (.+)$/m)?.[1] ?? '?', 'index.html');
+      if (!fs.existsSync(page)) r.error(`Guide ${l}/${f}: no page was built at ${page}`, fixG);
+      const text = raw.replace(/^---[\s\S]*?\n---\n/, '');
+      for (const [, q] of text.matchAll(/<blockquote class="lyric"[^>]*><p>(.*?)<\/p>/g)) { quotes++; if (!sheets.some((x) => `\n${x}\n`.includes(`\n${q.replaceAll('<br>', '\n')}\n`))) r.error(`Guide ${l}/${f}: this lyric is not in the band's sheets: ${q}`, fixG); }
+      for (const [, q] of text.replace(/<[^>]+>/g, '').matchAll(/[“"„]([^“”"„]+)[”"]/g)) { quotes++; if (!own.includes(norm(q).replace(/\.$/, ''))) r.error(`Guide ${l}/${f}: this quote is not in the band's own texts: ${q}`, fixG); }
+    }
+  }
+  r.note(`Guides: ${quotes} quotes match the band's sheets and texts.`);
   r.note(`Lyrics: ${lines} lines on 4 song pages match the band's sheets; finder and share links work.`);
   r.note('Music page and homepage playlist at 360px and 1280px; gallery and member links checked.');
 } finally { await b.close(); server.close(); }

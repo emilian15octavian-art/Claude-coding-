@@ -1,0 +1,53 @@
+---
+/** One guide, e.g. /en/guides/christian-metal-from-romania/ or /ro/ghiduri/metal-crestin-din-romania/. Text: src/content/guides/<lang>/. */
+import { render } from 'astro:content';
+import { Picture, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import GuideLinks from '../components/GuideLinks.astro';
+import { path } from '../i18n/routes';
+import { getReleases } from '../lib/data';
+import { guideLang, guidePaths, guideText, type Guide } from '../lib/guides';
+interface Props { guide: Guide }
+const { guide } = Astro.props;
+const lang = guideLang(guide);
+const d = guide.data;
+const { Content } = await render(guide);
+const all = await getReleases();
+const songs = d.songs.map((id) => {
+  const r = all.find((x) => x.id === id);
+  if (!r) throw new Error(`Guide ${guide.id}: no song called "${id}" in src/content/releases`);
+  return r;
+});
+const site = Astro.site!.toString().replace(/\/$/, '');
+const paths = await guidePaths(d.key);
+const url = `${site}${paths[lang]}`;
+const og = await getImage({ src: songs[0].data.cover, width: 1200, height: 1200, format: 'jpg' });
+const schema = [{
+  '@type': 'Article', '@id': `${url}#article`, headline: d.heading, description: d.description, inLanguage: lang, url, image: `${site}${og.src}`,
+  mainEntityOfPage: { '@id': `${url}#webpage` }, author: { '@id': `${site}/#band` }, publisher: { '@id': `${site}/#band` },
+  mentions: songs.map((s) => ({ '@type': 'MusicRecording', name: s.data.title, url: `${site}${path('music', lang)}${s.id}/`, byArtist: { '@id': `${site}/#band` } })),
+}];
+---
+<Base lang={lang} pageKey="music" schema={schema} override={{ title: d.title, description: d.description, paths, crumbName: d.heading, ogImage: `${site}${og.src}` }}>
+  <header class="page-head container stack"><h1>{d.heading}</h1></header>
+  <div class="narrow"><article class="prose guide"><Content /></article></div>
+  <section class="container section-tight" aria-labelledby="guide-songs">
+    <h2 id="guide-songs">{guideText[lang].songs}</h2>
+    <ul class="songs" role="list">
+      {songs.map((s) => (
+        <li><a href={`${path('music', lang)}${s.id}/`}>
+          <Picture src={s.data.cover} alt="" formats={['avif', 'webp']} widths={[240, 480]} sizes="(min-width: 48rem) 14rem, 45vw" loading="lazy" />
+          <span translate="no">{s.data.title}</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+  <GuideLinks lang={lang} except={d.key} heading={guideText[lang].more} />
+</Base>
+<style>
+  h2 { font-size: var(--step-2); margin-block-end: var(--space-s); }
+  .guide :global(.lyric) { font-weight: 800; line-height: 1.5; }
+  .songs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-m); max-inline-size: 62rem; }
+  .songs a { display: grid; gap: var(--space-xs); text-decoration: none; font-weight: 800; }
+  .songs :global(img) { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+</style>

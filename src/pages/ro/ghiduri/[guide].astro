@@ -1,0 +1,7 @@
+---
+import Guide from '../../../views/Guide.astro';
+import { getGuides } from '../../../lib/guides';
+export const getStaticPaths = async () => (await getGuides('ro')).map((guide) => ({ params: { guide: guide.data.urlName }, props: { guide } }));
+const { guide } = Astro.props;
+---
+<Guide guide={guide} />
