@@ -104,17 +104,19 @@ const isoWeek = (ms) => { const d = new Date(ms); d.setUTCHours(0, 0, 0, 0); d.s
 export const metricoolBudget = async (env, now = Date.now()) => {
   const month = new Date(now).toISOString().slice(0, 7), week = isoWeek(now);
   const b = (await env.WALL.get(MC_MONTH_KEY, 'json')) ?? {};
-  const cur = b.month === month ? b : { month, used: 0, weeks: {} };
+  const cur = b.month === month ? b : { month, used: 0, weeks: b.weeks?.[week] ? { [week]: b.weeks[week] } : {} }; // a week across two months keeps its count
   return { ...cur, week, weekUsed: cur.weeks?.[week] ?? 0, left: Math.max(0, Math.min(MC_MONTH_CAP - cur.used, MC_WEEK_CAP - (cur.weeks?.[week] ?? 0))) };
 };
 // "account limit": paused until the 1st of next month (UTC), when Metricool's monthly count starts again
 export const nextMonthStart = (now = Date.now()) => { const d = new Date(now); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString(); };
 
-export const metricoolPost = async (env, platform, item, text, viaMc = []) => {
+// allow: the platforms the Courier would send this item to right now (not skipped by its plan, not blocked, tries left);
+// only those ride along on the combined post.
+export const metricoolPost = async (env, platform, item, text, viaMc = [], allow = null) => {
   const network = platform === 'x' ? 'twitter' : platform;
   // this item's hand-off already carried this network: same Metricool post, no second request, no second count
   const h = item.mcHandoff;
-  if (h?.networks?.includes(network)) return { id: h.id, via: 'metricool', metricool: { id: h.id, network, at: h.at, status: 'scheduled' } };
+  if (h?.networks?.includes(network)) return { id: h.id, via: 'metricool', ...(h.noId ? {} : { metricool: { id: h.id, network, at: h.at, status: 'scheduled' } }) };
   const pause = await metricoolPaused(env);
   if (pause) return { skipped: `Metricool paused: ${pause.reason} (until ${pause.until.slice(0, 16).replace('T', ' ')} UTC)` };
   const media = item.media?.type === 'carousel' ? (item.media.urls ?? []).slice(0, 10) : item.media?.url ? [item.media.url] : [];
@@ -127,9 +129,10 @@ export const metricoolPost = async (env, platform, item, text, viaMc = []) => {
   if (!budget.left) return { skipped: `Metricool budget used (${budget.used}/${MC_MONTH_CAP} this month, ${budget.weekUsed}/${MC_WEEK_CAP} this week): ${platform} gets a later reel` };
   const brand = await metricoolBrand(env);
   // every Metricool network this item still needs, in one post (Instagram and Facebook never: they have their own routes)
-  const pendingNet = (p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped;
+  const pendingNet = (p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped && (!allow || allow.includes(p));
+  const sameText = (p) => textFor(item, p) === textFor(item, network); // one post has one caption: a network with its own caption goes on its own
   const nets = MC_GROUP.includes(network)
-    ? [...new Set([network, ...(item.platforms ?? []).filter((p) => MC_GROUP.includes(p) && p !== network && pendingNet(p) && (viaMc.includes(p) || !viaMc.length))])]
+    ? [...new Set([network, ...(item.platforms ?? []).filter((p) => MC_GROUP.includes(p) && p !== network && pendingNet(p) && sameText(p) && (viaMc.includes(p) || !viaMc.length))])]
     : [network];
   let t = text;
   if (network === 'twitter') { const link = 'bleedingdebts316.com'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
@@ -149,9 +152,10 @@ export const metricoolPost = async (env, platform, item, text, viaMc = []) => {
   const mid = pick(r, 'id', 'data.id', 'data.0.id');
   const at = new Date(when).toISOString();
   await env.WALL.put(MC_MONTH_KEY, JSON.stringify({ month: budget.month, used: budget.used + 1, weeks: { ...(budget.weeks ?? {}), [budget.week]: budget.weekUsed + 1 } }));
-  if (mid != null) item.mcHandoff = { id: String(mid), networks: nets, at };
+  const ref = mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? `metricool-${when}`;
+  item.mcHandoff = { id: String(ref), networks: nets, at, ...(mid == null ? { noId: true } : {}) }; // saved even without an id: the next network never posts (and counts) again
   // the Metricool post id is kept on the Studio result: the next Courier wake-up reads back whether it really went out
-  return { id: mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at, status: 'scheduled' } } : {}) };
+  return { id: ref, via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at, status: 'scheduled' } } : {}) };
 };
 
 // 📊 Read-back (Courier, one request): Metricool's own list of the brand's scheduled posts around the given times →
@@ -242,7 +246,7 @@ export const recentInstagram = async (env, fresh = false) => {
 };
 
 // Publish one Studio item to one platform through Composio. Returns { id } of the created post.
-export const publishVia = async (env, platform, item, { meter: m } = {}) => {
+export const publishVia = async (env, platform, item, { meter: m, allow } = {}) => {
   const media = item.media?.url || '', video = isVideo(item), text = textFor(item, platform);
   if (platform === 'instagram') {
     if (!media) throw new Error('Instagram needs a photo or a video');
@@ -306,7 +310,11 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
   }
   // everything else the band connected in Metricool (TikTok, YouTube, LinkedIn…; X and Threads when not connected directly)
   const viaMc = (await accounts(env)).metricool_mcp ? (await metricoolBrand(env).catch(() => null))?.networks ?? [] : [];
-  if (viaMc.includes(platform)) return metricoolPost(env, platform, item, text, viaMc);
+  if (viaMc.includes(platform)) {
+    // a network with its own direct route here (Threads connected in Composio) never rides along: it would post twice
+    const direct = (await accounts(env)).threads ? ['threads'] : [];
+    return metricoolPost(env, platform, item, text, viaMc.filter((n) => !direct.includes(n) || n === platform), allow);
+  }
   throw new Error(`${platform} is not posted through Composio`);
 };
 

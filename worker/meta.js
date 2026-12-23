@@ -162,6 +162,7 @@ export const platformCost = (item, p, route = 'direct', env = {}) => {
     const n = item.media?.type === 'carousel' ? Math.min(10, (item.media.urls ?? []).length) : 0;
     return (n >= 2 ? n : 0) + 1 + (isVideo(item.media) ? IG_POLLS : 0) + 1;
   }
+  if (route === 'composio' && item.mcHandoff?.networks?.includes(p)) return 0; // already on this item's Metricool post: no request
   if (p === 'threads' && route === 'direct') return 2 + (plan.video ? 4 : plan.images.length ? 2 : 0); // create + status checks + publish
   if (p === 'bluesky') return 2 + (plan.images.length ? 1 : 0) + (plan.images.some((im) => !ownUrl(env, im.url)) ? 1 : 0);
   return 1;
@@ -554,7 +555,7 @@ export const courier = async (env) => {
               const v = await cz.publishVia(env, p, item, { meter: m }); r = { ...v, dropped: [...(v.dropped ?? []), ...need.filter((f) => !carried || f === 'first comment').map((f) => `${f} (direct Instagram key broken: posted through Composio)`)] };
             }
           } else { const v = await cz.publishVia(env, p, item, { meter: m }); r = { ...v, dropped: [...(v.dropped ?? []), ...need.map((f) => (canPostOn(metaKey, p) === false ? `${f} (the direct Meta key cannot post: posted through Composio)` : env.META_PAGE_TOKEN ? `${f} (request budget: posted through Composio)` : `${f} (needs the direct Instagram connection)`))] }; }
-        } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
+        } else if (viaComposio.has(p)) { r = await cz.publishVia(env, p, item, { allow: pending(item).filter((q) => !crossPlan(item, q).skip) }); if (plan.kind !== 'text' && ['facebook', 'threads'].includes(p)) plan.dropped.push('alt text (the Composio tool sends media only)'); }
         else r = p === 'x' ? (xConnected(env) ? (m.spend(), await publishX(env, item)) : (() => { throw new Error('X is not connected: paste the 4 X keys in the admin Keys box'); })()) : p === 'bluesky' ? await publishBluesky(env, item, { meter: m }) : p === 'threads' ? await publishThreads(env, item, { meter: m }) : p === 'telegram' ? (m.spend(), await ch.publishTelegram(env, item)) : p === 'discord' ? (m.spend(), await ch.publishDiscord(env, item)) : p === 'facebook' ? await publishFacebook(env, item, { meter: m }) : (() => { throw new Error(`${p} has no posting route right now (not connected): nothing was sent`); })(); // never fall back to Facebook for an unknown platform (25 Nov 2026: TikTok/YouTube went to the Facebook route)
         if (r?.skipped) { item.results[p] = { ok: false, skipped: true, error: r.skipped, at: new Date().toISOString() }; continue; } // e.g. YouTube on a photo post
         const used = [...(p === 'instagram' ? [] : plan.used), ...(r.used ?? [])], dropped = [...plan.dropped, ...(r.dropped ?? [])];
