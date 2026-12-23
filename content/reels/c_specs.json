@@ -1,0 +1,119 @@
+[
+ {
+  "id": "C1-heavy",
+  "video": "/home/user/bd316-media/videos/killer-maze.mp4",
+  "start": 57.2,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "You can bring a tired heart to Christmas.",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "You don't have to fake joy tonight.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "He came for the tired ones too.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/C1-heavy.mp4"
+ },
+ {
+  "id": "C2-light",
+  "video": "/home/user/bd316-media/videos/insurrexion-mania.mp4",
+  "start": 118.4,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "If your year felt dark, read this.",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "\"The light shines in the darkness.\"",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "John 1:5. Darkness didn't win.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/C2-light.mp4"
+ },
+ {
+  "id": "C3-alone",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 80.5,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Why does Christmas feel loud when you're alone?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "You're not as alone as it feels.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Send this to someone alone tonight.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/C3-alone.mp4"
+ }
+]
