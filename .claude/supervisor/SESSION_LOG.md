@@ -64,3 +64,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-23 release f27fb0d live (DIP approved via question box)
 - RM-06 milestones count by themselves (+ review fixes); gate 24/24 + sim clear; post-deploy: live, merge watcher problems [], routes 200, live audit 0 problems; live milestones launch 1/1, founders 0/10 (Ko-fi list empty), newsletter 0/100 (typed)
+
+## 2026-12-23 releases ba10d3e, 23b7d21, a12130e live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
+- carry LANG-1: one-language share previews, mixed-language caption hold, news slugs in 14 languages; /n/ checked live in ro/de/hu/sr
