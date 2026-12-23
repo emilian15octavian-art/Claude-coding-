@@ -123,3 +123,4 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | erkamyaman/unslop-anything @b132a03 (skill + offline detector) | ✅ adopted to `.claude/skills/unslop-anything`. MIT. No network, no child processes; shield hit = ZWJ in emoji regex (false positive). |
 | AThevon/genjutsu @b7f831d (`tells`, `motion-principles` only) | ✅ SKILL.md + references only, no scripts. MIT. The other 18 genjutsu skills not taken (SwiftUI/Compose/Three.js: not our stack). |
 | enescingoz/awesome-n8n-templates | ➖ reference only, nothing installed. |
+| domutils 4.1.2, css-what 8.1.0, css-select 7.0.0 (npm overrides) | ✅ 23 Dec 2026. Fixes the high domutils advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr) and the css-what ones, reached only at build time through astro → svgo. All three versions are over 2 weeks old. svgo output on 4 of our SVGs is identical before and after; npm audit: 0. Drop the overrides when svgo ships its own update. |
