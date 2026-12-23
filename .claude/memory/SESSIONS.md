@@ -106,3 +106,13 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - B batch for 19 Dec (red-room, face openings, gate 88/88/86): B1-unpaid identity (cornucopium 42.3s) 11:30Z drive 1gafa7KPVG0RMpONI7_tLktDHfWJq6R0z; B2-psalm34 scripture (killer-maze 99.6s) 16:30Z 1MSo2FtbDdpaNh_iB8aM3lQCijXyXMaGE; B3-past save-format (gray-gatz-be 60s) 20:30Z 1TroPTqYxmZ5YMs-j-QB43NeeAIKghJQa. Payloads hive_items_b.json sent to the site session.
 - 19 Dec queued (IG+FB): B1 mxt0770ng5a 11:30Z, B2 mxt077kaog4 16:30Z, B3 mxt078aorhe 20:30Z. Site session confirms the 17 Dec 16:00Z and 21:51Z reels were NOT from the hive (Metricool planner, Meta Business Suite or the IG app). Asked Dip.
 - 18 Dec: Dip says the off-hive reels (17 Dec 16:00Z 'You can question God', 21:51Z 'No label. No budget' repost) came from Meta (Business Suite). Treat Meta Business Suite posts as Dip's own; keep hive slots clear of them and avoid repeating his captions.
+
+## 23 Dec daily review (social session; 20-22 Dec routines missed, session idle)
+- B1 identity "Never asked for a label" (19T11:38): 126 views / 115 reach / 3.5 s. Above the baseline.
+- B2 scripture Psalm 34:18 (19T18:38): 109 / 86 / 3.2 s. Above the baseline.
+- B3 why+night "Why does the past get loud at night?" (posted 20T02:38): 147 / 123 / 4.0 s. Best of the batch even at 2am.
+- A2 (18T20:38) 123, A3 (18T16:38) 135: the 20:30Z slot recovered.
+- Nothing from me was queued for 20-23 Dec. Non-batch reels (site 16:00Z drops, Dip's Meta posts) did 7-44 views; feed carousels 3-38. Every face-opening hive reel with a viewer hook has cleared 100.
+- Ranking now: why+night 147 > identity 126-155 > scripture 109-132. All three formats hold; keep viewer-first hooks.
+- C batch for 24 Dec (Christmas Eve), red-room, face openings, gate 92/83/90: C1-heavy "You can bring a tired heart to Christmas." (killer-maze 57.2s) 11:30Z drive 1ov_QhcZyorMHultIE_TZyMUZJcqcbAlj; C2-light John 1:5 (insurrexion 118.4s) 16:30Z 1-YT7STmu30EZFpdCpxAjuAF_38X5Gbch; C3-alone "Why does Christmas feel loud when you're alone?" (cornucopium 80.5s) 20:30Z 1OlTPW9h9JEulA45039Lhsey7HOQTEZix. Payloads hive_items_c.json.
+- Lesson: GitHub blob proxy caps at 10 MB; re-encode reels to about 3.2 Mbps (5 MB) before the Drive hop.
