@@ -722,7 +722,9 @@ export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
   const fresh = (xs) => xs.filter((x) => !used.has(x.id));
   const reels = health?.reels ?? [], cards = health?.textPosts ?? [];
   // reels every evening (25 Nov 2026: video got 5-10x the views of photos, text cards and carousels on the band's account)
-  if (((i === 4 && kind === 'carousel') || (i === 5 && kind === 'reel')) && reels.length) {
+  if ((kind === 'reel' || (i === 4 && kind === 'carousel')) && reels.length) {
+    // the newest scripted series come first: they are made for the first two seconds; the older slide reels fill the gaps
+    const scripted = fresh(reels.filter((r) => r.caption)); if (scripted.length) return { format: 'reel', item: scripted[n * 2 + (i === 4 ? 1 : 0) < 0 ? 0 : (n * 2 + (i === 4 ? 1 : 0)) % scripted.length] };
     const own = fresh(reels.filter((r) => r.theme === theme)), any = fresh(reels);
     const pool = own.length ? own : any;
     return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;
@@ -745,30 +747,27 @@ export const pickWhy = (carousels, day, i, kind) => {
   return whys[(week * 2 + (dow === 3 ? 1 : 0)) % whys.length];
 };
 export const PROMO_SLOTS = [8, 11, 16, 18, 20];
-// 📈 4-6 posts a day, decided by the Season Planner for each week of the 6-month plan from the Learner's real results:
-// - 6 when one format clearly beats the average (≥ 15%): a 6th "flex" post in that best format (17:30 Romania; with only 6
-//   wake-ups a day it goes out with the 18:30 post, the evening peak);
-// - 4 when a format clearly loses (< 60% of the average, 3+ scored posts): the weakest everyday slot is dropped
-//   (never THE WHYS, the comic or a reel);
-// - 5 otherwise, and always until 10 posts have been scored.
-export const FLEX_HOUR = 15; // 17:30 Romania (UTC+2), published by the 16:37 UTC wake-up
+// 📈 Three posts a day, reach first (DIP, 23 Dec 2026, from 85 real posts: median reach reel 60-110, photo 20, carousel 15).
+// Until then the plan followed likes ÷ reach, so carousels seen by 15 friends beat reels seen by 110 strangers and the
+// hive cut its best format. Now: two posts of the leading format (reel) and one other post, never within 3 hours of a
+// post someone else queued, never more than 3 a day in total. The data can still change the leader: another format
+// leads once it beats reels by 15 % on the reach-first score, with at least 5 posts each.
+export const DAY_CAP = 3;
 export const weekVolume = (learn) => {
-  const k = Object.entries(learn?.kinds ?? {}).filter(([, v]) => v.n >= 3);
-  if ((learn?.posts ?? 0) < 10 || k.length < 2) return { posts: 5, flex: null, weak: null };
-  const mean = k.reduce((s, [, v]) => s + v.avg, 0) / k.length;
-  const best = k.slice().sort((a, b) => b[1].avg - a[1].avg)[0], worst = k.slice().sort((a, b) => a[1].avg - b[1].avg)[0];
-  if (worst[1].avg < mean * 0.6) return { posts: 4, flex: null, weak: worst[0] }; // quality first: cut what clearly loses
-  if (best[1].avg >= mean * 1.15) return { posts: 6, flex: best[0], weak: null };
-  return { posts: 5, flex: null, weak: null };
+  const k = Object.entries(learn?.kinds ?? {}).filter(([, v]) => v.n >= 5).sort((a, b) => b[1].avg - a[1].avg);
+  const reel = learn?.kinds?.reel;
+  const lead = k.length && k[0][0] === 'carousel' && reel?.n >= 5 && k[0][1].avg >= reel.avg * 1.15 ? 'carousel' : 'reel';
+  return { posts: DAY_CAP, lead, flex: null, weak: null };
 };
-// The slots tomorrow uses: [{ i, hour, kind, flex }]. Slot kinds: 0-1 single (photo / text card), 2-4 carousel (WHYS,
-// comic and reels live there), 5 = flex. A 4-post day drops slot 0 or 1, whichever format scores worse ('text' is slot 1).
-export const daySlots = (vol = { posts: 5 }) => {
-  const slots = PROMO_SLOTS.map((hour, i) => ({ i, hour, kind: PROMO_KINDS[i], flex: false }));
-  if (vol.posts === 6 && vol.flex) slots.push({ i: 5, hour: FLEX_HOUR, kind: vol.flex, flex: true });
-  if (vol.posts === 4) { const drop = vol.weak === 'text' ? 1 : 0; return slots.filter((s) => s.i !== drop); }
-  return slots;
-}; // UTC hours; publish at :30, the cron runs at :37. Never before 10:00 Romania time (08:00 UTC in winter)
+// The slots tomorrow uses: [{ i, hour, kind }]. 13:30 and 22:30 Romania lead with the best format; 18:30 is the other
+// post (THE WHYS on Monday and Wednesday, the comic on Friday, else a carousel).
+export const daySlots = (vol = {}) => [1, 2, 4].map((i) => ({ i, hour: PROMO_SLOTS[i], kind: i === 2 ? 'carousel' : vol.lead ?? 'reel', flex: false }));
+// Slots left once the posts of other sessions and people are counted (same day, 3 hours apart, DAY_CAP in total)
+export const freeSlots = (slots, others) => {
+  const at = others.map((x) => new Date(x.when)).map((d) => d.getUTCHours() + d.getUTCMinutes() / 60);
+  const free = slots.filter((s) => !at.some((h) => Math.abs(h - (s.hour + 0.5)) < 3));
+  return free.sort((a, b) => (a.kind === 'reel' ? 0 : 1) - (b.kind === 'reel' ? 0 : 1)).slice(0, Math.max(0, DAY_CAP - at.length)).sort((a, b) => a.hour - b.hour);
+};
 // all carousels or reels (25 Nov 2026): single photos and text cards cannot pass the viral exam (no motion, no sound)
 export const PROMO_KINDS = ['carousel', 'carousel', 'carousel', 'carousel', 'carousel'];
 export const PROMO_THEMES = ['faith', 'song', 'feature', 'band', 'community'];
@@ -797,6 +796,7 @@ export const postGuard = (text) => {
     /\b(excited to (announce|share)|thrilled|game[- ]changer|elevate your|unlock the|delve|embark on|journey of a lifetime)\b/i]; // the polished "AI marketing" voice the band does not want
   if (!t || t.length < 30 || t.length > 2000 || bad.some((rx) => rx.test(t)) || leaksIn(t).length) return null; // leaksIn: notes about a post ([blanks], "Hook 1:", "Blank line") never become the post
   if ((t.match(/\p{Extended_Pictographic}/gu) ?? []).length > 3) return null; // emoji spam reads as a bot
+  if (!/#bleedingdebts316/i.test(t) && (t.match(/#[\p{L}\p{N}_]+/gu) ?? []).length >= 5) t = t.replace(/#[\p{L}\p{N}_]+(?![\s\S]*#[\p{L}\p{N}_])/u, '#bleedingdebts316'); // Instagram allows 5
   if (!/#bleedingdebts316/i.test(t)) t += `${/\n#\w/.test(t) ? ' ' : '\n\n'}#bleedingdebts316`;
   return t;
 };
@@ -818,6 +818,9 @@ export const withShareAsk = (text, k = 0) => {
   if (h < 0) return `${t.trim()}\n${ask}`;
   lines.splice(h, 0, ask, ...(lines[h - 1]?.trim() ? [] : [])); return lines.join('\n');
 };
+// One ask per caption (23 Dec 2026): the same five "send this to…" lines under every post read like a robot and brought
+// 6 shares in 28 days. A caption that already asks something keeps its own ask.
+export const oneAsk = (text, k = 0) => (/\?\s*$/m.test(String(text || '').split('\n').filter((l) => !/^\s*#/.test(l)).join('\n')) ? String(text) : withShareAsk(text, k));
 // Safe-template captions. Each must clear the viral exam AND the score bar as a carousel (hook word in line 1, a searchable word
 // in the body, a send ask, a question, 3-8 lines): worker.mjs checks every theme x carousel/single x image/video, so a template can never be the reason a slot stays empty.
 // the song's own genre from the release data (health.json: the release's own `genre` field), never hard-coded
@@ -873,7 +876,9 @@ const promoter = async (env, health, origin) => {
   const openings = new Set(recent.map((x) => opening(x.text)).filter((o) => o.length > 8));
   const repeatsOpening = (t) => openings.has(opening(t));
   const vol = weekVolume(learn); // today's results (the 6-month plan shows the same rule week by week)
-  const slots = daySlots(vol);
+  const othersThatDay = list.filter((x) => x.by !== 'promoter' && !['skipped', 'proposed'].includes(x.status) && String(x.when).slice(0, 10) === date);
+  const slots = freeSlots(daySlots(vol), othersThatDay);
+  if (!slots.length) return { ok: true, summary: `${date} already has ${othersThatDay.length} post(s) queued by others: nothing added (max ${DAY_CAP} a day, 3 hours apart)` };
   // 📸 Instagram features per post (map: worker/igfeatures.js): alt text always, a first comment with the call to action,
   // collaborators only when the band set them, and at most ONE trial reel a day (a reel with a fresh hook), only while the
   // band leaves trial reels on, the direct Instagram route exists and Instagram has not refused trials recently.
@@ -892,9 +897,10 @@ const promoter = async (env, health, origin) => {
   const trialBlocked = !!trialBlock && Date.parse(trialBlock.until) > Date.now();
   let trialUsed = list.some((x) => x.ig?.trial && String(x.when).slice(0, 10) === date);
   let trials = 0;
+  let storyUsed = list.some((x) => x.ig?.story && String(x.when).slice(0, 10) === date);
   const canComment = (await env.WALL.get('connections', 'json'))?.report?.facebook?.canComment === true; // instagram_manage_comments on the key
   for (const { i, hour, kind: slotKind } of slots) {
-    const PROMO_KINDS_I = slotKind === 'reel' || slotKind === 'text' ? 'single' : slotKind; // flex reel/text go through pickFormat
+    const PROMO_KINDS_I = slotKind === 'text' ? 'single' : 'carousel'; // a reel slot with no fresh reel left becomes a carousel
     const comic = pickComic(health.comics, day, i, PROMO_KINDS_I); const why = comic ? null : pickWhy(health.carousels, day, i, PROMO_KINDS_I); const theme = comic ? 'comic' : why ? why.theme : themes[i];
     const fmt = comic || why ? null : pickFormat(health, day, i, slotKind, theme, used); const reel = fmt?.format === 'reel' ? fmt.item : null, card = fmt?.format === 'text' ? fmt.item : null;
     const kind = reel ? 'reel' : PROMO_KINDS_I;
@@ -927,14 +933,14 @@ const promoter = async (env, health, origin) => {
         return postGuard(String(out?.response ?? ''));
       } catch { return null; }
     };
-    text = await aiDraft();
+    text = reel?.caption ? postGuard(reel.caption) : await aiDraft(); // a scripted reel brings its own caption
     if (text && repeatsHistory(text)) text = null; // the AI echoed an earlier post: use the template instead
     if (text && repeatsOpening(text)) text = null; // same first line as a post this month (e.g. 5 posts opened identically)
     const fromAi = !!text; // the draft under exam is the AI's own (its issues feed the regeneration)
     if (!text) { text = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); fallbacks++; }
     if (!text) continue;
     if (repeatsHistory(text) || repeatsOpening(text)) { repeats++; continue; } // never queue a caption (or opening line) that already went out this month
-    text = withShareAsk(text, n + i); // every post asks to be sent/shared (0 shares in 60 posts, 16-25 Nov)
+    text = oneAsk(text, n + i); // one ask per post: a send ask, or the caption's own question (never both bolted on)
     const when = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), hour, 30)).toISOString();
     const abs = (u) => new URL(u, origin).toString();
     const media = reel ? { url: abs(reel.url), type: 'video' } : isCarousel ? { url: abs(slides[0].url), type: 'carousel', urls: slides.map((s) => abs(s.url)) } : { url: abs(first.url), type: 'image' };
@@ -947,9 +953,9 @@ const promoter = async (env, health, origin) => {
     let cand = tryExam(text);
     if (!cand.r.passed && fromAi) {
       const again = await aiDraft(` YOUR LAST DRAFT FAILED THE VIRAL EXAM. Fix every point and keep everything else: ${cand.r.issues.join('; ')}.`);
-      const g = again && !repeatsHistory(again) && !repeatsOpening(again) ? tryExam(withShareAsk(again, n + i)) : null;
+      const g = again && !repeatsHistory(again) && !repeatsOpening(again) ? tryExam(oneAsk(again, n + i)) : null;
       if (g?.r.passed) cand = g;
-      else { const tt = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); if (tt && !repeatsHistory(tt) && !repeatsOpening(tt)) { fallbacks++; cand = tryExam(withShareAsk(tt, n + i)); } }
+      else { const tt = postGuard(promoTemplate(theme, facts, isCarousel ? 'carousel' : 'single')); if (tt && !repeatsHistory(tt) && !repeatsOpening(tt)) { fallbacks++; cand = tryExam(oneAsk(tt, n + i)); } }
     }
     if (!cand.r.passed) { examSkips.push(`slot ${i} (${theme}): ${cand.r.issues.map((x) => x.replace(/^viral exam · /, '')).join('; ').slice(0, 200)}`); continue; }
     // 💯 CF-2: the content-quality grade runs WITH the exam, never instead of it. Below 85 → the coach (≤ 3 deterministic
@@ -957,7 +963,7 @@ const promoter = async (env, health, origin) => {
     // text must pass the exam again. Still below → the post WAITS with its grade card (never published below the bar).
     const coached = await coach({ text: cand.c.text, media, assets }, { assets: resolveAssets(assets), k: n + i, ai: audit });
     const coachedText = coached.text === cand.c.text ? cand.c.text : postGuard(coached.text);
-    const graded = coachedText && coachedText !== cand.c.text ? tryExam(withShareAsk(coachedText, n + i)) : cand;
+    const graded = coachedText && coachedText !== cand.c.text ? tryExam(oneAsk(coachedText, n + i)) : cand;
     if (graded.r.passed) cand = graded;
     const finalGrade = gradeContent({ text: cand.c.text, media, assets });
     const gradeOk = finalGrade.passed && graded.r.passed;
@@ -966,44 +972,57 @@ const promoter = async (env, health, origin) => {
     text = cand.c.text;
     if (reel) used.add(reel.id); if (card) used.add(card.id);
     const captions = cand.c.captions;
-    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, grade: gradeCardOf, text, captions, media, platforms, when, status: gradeOk ? 'queued' : 'waiting', ...(gradeOk ? {} : { waiting: { why: `content-quality grade ${finalGrade.score}/100 is below the bar of ${GRADE_BAR}: ${finalGrade.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`, at: new Date().toISOString() } }), results: {} };
+    const post = { id: `${Date.now().toString(36)}p${i}`, created: new Date().toISOString(), by: 'promoter', theme, ...(comic ? { comic: comic.n } : {}), kind: reel ? 'reel' : isCarousel ? 'carousel' : card ? 'text' : 'single', ...(reel ? { poster: abs(reel.from[0]), reel: reel.id, ...(reel.series ? { series: reel.series } : {}) } : {}), ...(card ? { card: card.id } : {}), formula: formula.name, method, slot: i, assets, grade: gradeCardOf, text, captions, media, platforms, when, status: gradeOk ? 'queued' : 'waiting', ...(gradeOk ? {} : { waiting: { why: `content-quality grade ${finalGrade.score}/100 is below the bar of ${GRADE_BAR}: ${finalGrade.deductions.slice(0, 3).map((d) => d.fix).join('; ')}`, at: new Date().toISOString() } }), results: {} };
     post.ig = planIg(post, { slides: isCarousel ? slides : [first], trialFree: !trialUsed, trialOn: cfg.trialReels === true, direct: !!env.META_PAGE_TOKEN, blocked: trialBlocked, strategy: cfg.trialStrategy, collaborators: cfg.collaborators, comments: canComment, freshHook: !repeatsOpening(text), k: n + i });
     if (post.ig.trial) { trialUsed = true; trials++; }
+    // 📲 one story a day, from the day's first reel: stories keep followers warm, and a reel in a story gets a second look
+    if (reel && !storyUsed && platforms.includes('instagram')) { post.ig.story = true; storyUsed = true; }
     list.push(post);
     if (gradeOk) made++;
   }
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   // posts other sessions/people queued for the same day (e.g. reels from the studio) cover it: empty Promoter slots are then not a failure
   const others = list.filter((x) => x.by !== 'promoter' && x.status !== 'skipped' && String(x.when).slice(0, 10) === date).length;
-  return { ok: made > 0 || others > 0, summary: `${made} post(s) queued for ${date}${others ? ` (+${others} already queued by others)` : ''} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}${vol.weak ? `, fewer ${vol.weak} posts because they perform worst` : ''}) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}${assetSkips.length ? `; ${assetSkips.length} slot(s) left empty, no real asset: ${assetSkips.join(' | ')}` : ''}${waits.length ? `; ${waits.length} post(s) waiting below the grade bar (${GRADE_BAR}/100 content quality, not engagement): ${waits.join(' | ')}` : ''}` };
+  return { ok: made > 0 || others > 0, summary: `${made} post(s) queued for ${date}${others ? ` (+${others} already queued by others)` : ''} (plan: ${vol.posts} a day${vol.flex ? `, extra ${vol.flex} in the evening because it performs best` : ''}, led by ${vol.lead}s) on ${platforms.join(', ')}${trials ? ' (1 trial reel for non-followers)' : ''}${fallbacks ? ` (${fallbacks} used the safe template)` : ''}${repeats ? `; ${repeats} slot(s) left empty: the caption repeated a post from this month` : ''}${examSkips.length ? `; ${examSkips.length} slot(s) left empty, failed the viral exam twice: ${examSkips.join(' | ')}` : ''}${assetSkips.length ? `; ${assetSkips.length} slot(s) left empty, no real asset: ${assetSkips.join(' | ')}` : ''}${waits.length ? `; ${waits.length} post(s) waiting below the grade bar (${GRADE_BAR}/100 content quality, not engagement): ${waits.join(' | ')}` : ''}` };
 };
 
 // 🧠 Learner (daily): reads the real Instagram results of the Promoter's posts (through Composio: reach, likes,
 // comments, saves, shares; only the band's own account) once they are a day old, scores each post, and keeps a running
 // score per theme and format plus the best-performing first lines. The Promoter uses it the next day. 5 posts per run.
-export const scorePost = (m) => Math.round(((m.likes ?? 0) + 2 * (m.comments ?? 0) + 3 * (m.saved ?? 0) + 3 * (m.shares ?? 0)) / Math.max(1, m.reach ?? 0) * 1000) / 10;
+// Reach-first score (v2, 23 Dec 2026): people reached plus weighted actions; a send counts most because sends carry a post
+// to people who do not follow us. One save is taken off: every post carries exactly one, our own. Not divided by reach:
+// that made a post seen by 10 friends "better" than one seen by 200 strangers.
+export const SCORE_V = 2;
+export const scorePost = (m) => Math.round((m.reach ?? 0) + 3 * (m.likes ?? 0) + 8 * (m.comments ?? 0) + 10 * Math.max(0, (m.saved ?? 0) - 1) + 20 * (m.shares ?? 0));
+const median = (xs) => { const a = xs.slice().sort((x, y) => x - y), h = a.length >> 1; return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2; };
 const learner = async (env) => {
   const { connectedPlatforms, run } = await import('./composio.js');
   if (!(await connectedPlatforms(env)).includes('instagram')) return { ok: true, summary: 'Instagram is not connected through Composio yet: nothing to learn from' };
   const list = (await env.WALL.get('studio', 'json')) ?? [];
-  const todo = list.filter((x) => x.by === 'promoter' && x.results?.instagram?.ok && x.results.instagram.id && x.score == null && (x.scoreTries ?? 0) < 3 && Date.now() - Date.parse(x.results.instagram.at || x.when) > 24 * 36e5).slice(0, 5);
-  if (!todo.length) return { ok: true, summary: 'No new published posts old enough to score' };
+  // every post of the band counts, not only the Promoter's: the best reels came from the other queue and were never scored
+  const isReel = (x) => x.kind === 'reel' || x.media?.type === 'video' || !!x.media?.drive;
+  let rescored = 0;
+  for (const x of list) if (x.metrics && x.scoreV !== SCORE_V) { x.score = scorePost(x.metrics); x.scoreV = SCORE_V; rescored++; }
+  const todo = list.filter((x) => x.results?.instagram?.ok && x.results.instagram.id && x.score == null && (x.scoreTries ?? 0) < 3 && Date.now() - Date.parse(x.results.instagram.at || x.when) > 24 * 36e5).slice(0, 5);
+  if (!todo.length && !rescored) return { ok: true, summary: 'No new published posts old enough to score' };
   let scored = 0;
   for (const x of todo) {
     try {
-      const d = await run(env, 'INSTAGRAM_GET_IG_MEDIA_INSIGHTS', { ig_media_id: String(x.results.instagram.id), metric: ['reach', 'likes', 'comments', 'saved', 'shares'] }, 'instagram');
+      const d = await run(env, 'INSTAGRAM_GET_IG_MEDIA_INSIGHTS', { ig_media_id: String(x.results.instagram.id), metric: ['reach', 'likes', 'comments', 'saved', 'shares', ...(isReel(x) ? ['ig_reels_avg_watch_time', 'reels_skip_rate'] : [])] }, 'instagram');
       const rows = d?.data ?? d?.response_data?.data ?? [];
       const m = Object.fromEntries((Array.isArray(rows) ? rows : []).map((r) => [r.name, Number(r.total_value?.value ?? r.values?.[0]?.value ?? 0)]));
-      x.metrics = m; x.score = scorePost(m); scored++;
+      x.metrics = m; x.score = scorePost(m); x.scoreV = SCORE_V; if (!x.kind && isReel(x)) x.kind = 'reel'; scored++;
     } catch (e) { x.scoreError = String(e?.message || e).slice(0, 120); x.scoreTries = (x.scoreTries ?? 0) + 1; }
   }
-  const all = list.filter((x) => x.by === 'promoter' && typeof x.score === 'number');
-  const agg = (key) => { const o = {}; for (const x of all) { const k = x[key] || 'single'; o[k] ??= { n: 0, sum: 0 }; o[k].n++; o[k].sum += x.score; } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { n: v.n, avg: Math.round(v.sum / v.n * 10) / 10 }])); };
-  const bestHooks = all.slice().sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.text.split('\n')[0].slice(0, 90));
+  const all = list.filter((x) => typeof x.score === 'number');
+  const agg = (key) => { const o = {}; for (const x of all) { const k = x[key] || (key === 'kind' ? (x.media?.type === 'carousel' ? 'carousel' : isReel(x) ? 'reel' : 'single') : null); if (k) (o[k] ??= []).push(x.score); } return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { n: v.length, avg: Math.round(median(v) * 10) / 10 }])); }; // median: one lucky post must not steer the plan
+  // a good hook = many people reached AND few of them skipped
+  const hold = (x) => x.score * (1 - Math.min(95, x.metrics?.reels_skip_rate ?? 70) / 100);
+  const bestHooks = all.slice().sort((a, b) => hold(b) - hold(a)).slice(0, 5).map((x) => x.text.split('\n')[0].slice(0, 90));
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
-  await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), formulas: agg('formula'), methods: agg('method'), bestHooks }));
+  await env.WALL.put('promo-learn', JSON.stringify({ at: new Date().toISOString(), posts: all.length, themes: agg('theme'), kinds: agg('kind'), formulas: agg('formula'), methods: agg('method'), series: agg('series'), scoreV: SCORE_V, bestHooks }));
   const top = Object.entries(agg('theme')).sort((a, b) => b[1].avg - a[1].avg)[0];
-  return { ok: true, summary: `Scored ${scored} post(s) from real Instagram results (${all.length} so far)${top ? `; strongest theme: ${top[0]} (${top[1].avg})` : ''}` };
+  return { ok: true, summary: `Scored ${scored} post(s) from real Instagram results${rescored ? `, rescored ${rescored} by reach` : ''} (${all.length} so far)${top ? `; strongest theme: ${top[0]} (${top[1].avg})` : ''}` };
 };
 
 // 🔭 Trend Scout (daily): consumes what performs RIGHT NOW. Through Composio it searches YouTube's official, free Data

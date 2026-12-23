@@ -197,7 +197,7 @@
     "from": [
       "/reels/song-cornucopium.jpg"
     ],
-    "says": "CORNUCOPIUM (official video clip): my face when someone says metal can\u2019t be Christian",
+    "says": "CORNUCOPIUM (official video clip): my face when someone says metal can’t be Christian",
     "sound": "song",
     "source": {
       "start": 78.98
@@ -363,5 +363,113 @@
       "/slides/whyslow-1-4.jpg"
     ],
     "sound": "song:killer-maze"
+  },
+  {
+    "id": "guess-impending",
+    "theme": "guess",
+    "series": "guess",
+    "url": "/reels/guess-impending.mp4",
+    "seconds": 8.8,
+    "from": [
+      "/reels/guess-impending.jpg"
+    ],
+    "says": "finish the lyric: impending ___; doom, claustrophobia or Monday",
+    "caption": "Guess the metal lyric in 3 seconds\nThe song is Killer Maze, groove metal from Romania.\nA, B or C? Be honest.\n\n#guessthelyric #metalhead #groovemetal #christianmetal #bleedingdebts316"
+  },
+  {
+    "id": "loud-1659",
+    "theme": "quiet-loud",
+    "series": "quiet-loud",
+    "url": "/reels/loud-1659.mp4",
+    "seconds": 8.8,
+    "from": [
+      "/reels/loud-1659.jpg"
+    ],
+    "says": "boss at 16:59 asks for one quick thing; inside: time to jump this ship",
+    "caption": "When your boss asks for one quick thing at 16:59\nGroove metal for people with day jobs. The song is cornucopium.\nSend this to your 16:59 coworker.\n\n#worklife #metalmemes #groovemetal #christianmetal #bleedingdebts316"
+  },
+  {
+    "id": "loud-3am",
+    "theme": "quiet-loud",
+    "series": "quiet-loud",
+    "url": "/reels/loud-3am.mp4",
+    "seconds": 9.9,
+    "from": [
+      "/reels/loud-3am.jpg"
+    ],
+    "says": "3 am, finally calm, then the brain: our past says hello",
+    "caption": "Overthinking at 3am, told with metal\nThe song is InsurREXion (MANIA), alternative metal from Romania.\nSend this to your 3am friend.\n\n#overthinking #3amthoughts #metalmemes #christianmetal #bleedingdebts316"
+  },
+  {
+    "id": "loud-payday",
+    "theme": "quiet-loud",
+    "series": "quiet-loud",
+    "url": "/reels/loud-payday.mp4",
+    "seconds": 9.3,
+    "from": [
+      "/reels/loud-payday.jpg"
+    ],
+    "says": "payday at 9:00, bills by 9:02, impending claustrophobia",
+    "caption": "Payday: how long being rich lasts\nMetal made after the day job. The song is Killer Maze.\nSend this to your broke-by-9:02 friend.\n\n#payday #adulting #metalmemes #groovemetal #bleedingdebts316"
+  },
+  {
+    "id": "news-aunt",
+    "theme": "monkey-news",
+    "series": "monkey-news",
+    "url": "/reels/news-aunt.mp4",
+    "seconds": 9.9,
+    "from": [
+      "/reels/news-aunt.jpg"
+    ],
+    "says": "the aunt asks which Christian music; Psalm 150:5 mentions loud cymbals",
+    "caption": "Christian metal, explained to your family\n“Praise him with loud cymbals.” Psalm 150:5\nSend this to the aunt who asked. Or don’t.\n\n#christianmetal #christianmemes #metalmemes #psalm150 #bleedingdebts316"
+  },
+  {
+    "id": "news-chimp",
+    "theme": "monkey-news",
+    "series": "monkey-news",
+    "url": "/reels/news-chimp.mp4",
+    "seconds": 10.6,
+    "from": [
+      "/reels/news-chimp.jpg"
+    ],
+    "says": "a real lyric: become like the oak tree or else into a chimpanzee; the monkey was not consulted",
+    "caption": "Metal lyrics, reviewed by a monkey\nYes, that is a real line from InsurREXion (MANIA).\nSend this to the friend who is still a chimpanzee.\n\n#metalmemes #funnylyrics #christianmetal #alternativemetal #bleedingdebts316"
+  },
+  {
+    "id": "news-finalmix",
+    "theme": "monkey-news",
+    "series": "monkey-news",
+    "url": "/reels/news-finalmix.mp4",
+    "seconds": 10.1,
+    "from": [
+      "/reels/news-finalmix.jpg"
+    ],
+    "says": "the monkey reports: the final mix is not final",
+    "caption": "Mixing a metal song: the final mix that is never final\nRUSH mixes everything we release, at home, after work.\nSend this to whoever says “one tiny change”.\n\n#homestudio #mixing #metalmemes #bandlife #bleedingdebts316"
+  },
+  {
+    "id": "useful-finish",
+    "theme": "useful-heavy",
+    "series": "useful-heavy",
+    "url": "/reels/useful-finish.mp4",
+    "seconds": 9.7,
+    "from": [
+      "/reels/useful-finish.jpg"
+    ],
+    "says": "how to finish songs with a day job: hum it, one small job a night, finish it ugly",
+    "caption": "How to finish songs when you have a day job\nThis is how we made four of them: after work, no label, one small job at a time.\nSend this to the friend with 40 unfinished songs.\n\n#songwriting #homerecording #indiemusician #metalproducer #bleedingdebts316"
+  },
+  {
+    "id": "useful-scream",
+    "theme": "useful-heavy",
+    "series": "useful-heavy",
+    "url": "/reels/useful-scream.mp4",
+    "seconds": 10,
+    "from": [
+      "/reels/useful-scream.jpg"
+    ],
+    "says": "why a scream should never hurt: warm up, air not throat, stop when it hurts",
+    "caption": "How to scream in metal without hurting your voice\nWarm up, use air, stop when it hurts. If it keeps hurting, see a voice doctor.\nSend this to the friend who screams in the car.\n\n#harshvocals #screamingtechnique #metalvocals #vocaltips #bleedingdebts316"
   }
 ]
