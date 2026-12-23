@@ -9,6 +9,7 @@
 // THREADS_CREATE_AND_SHARE_POST, TWITTER_CREATION_OF_A_POST, INSTAGRAM_CREATE_CAROUSEL_CONTAINER,
 // INSTAGRAM_GET_IG_MEDIA_INSIGHTS (the 🧠 Learner). TikTok and YouTube need files uploaded into Composio's own
 // storage (and TikTok only allows private posts from unaudited apps), so they are not posted to from here yet.
+import { czIgArgs } from './igfeatures.js';
 const BASE = 'https://backend.composio.dev/api/v3.1';
 const CONNECT = 'https://connect.composio.dev/mcp';
 // Two key types: an ak_ project key uses the REST API; a ck_ Composio Connect consumer key uses Composio Connect (MCP)
@@ -211,30 +212,45 @@ export const recentInstagram = async (env, fresh = false) => {
 };
 
 // Publish one Studio item to one platform through Composio. Returns { id } of the created post.
-export const publishVia = async (env, platform, item) => {
+export const publishVia = async (env, platform, item, { meter: m } = {}) => {
   const media = item.media?.url || '', video = isVideo(item), text = textFor(item, platform);
   if (platform === 'instagram') {
     if (!media) throw new Error('Instagram needs a photo or a video');
     const ig = await igUser(env);
-    // Only caption + media go through these tools (their inputs as verified above). Trial reels, alt text, covers,
-    // collaborators and the first comment need the direct Graph route (worker/meta.js); the Courier names what this
-    // route drops on the Studio item and never sends a trial reel here (it would go out as a normal reel).
+    // Caption + media plus the features this tool takes (alt text, reel cover, collaborators, location; czIgArgs). Trial
+    // reels and the first comment need the direct Graph route (worker/meta.js); the Courier names what this route drops
+    // on the Studio item and never sends a trial reel here (it would go out as a normal reel).
     // Captions go as plain text (the request is JSON). Encoding # as %23 put a literal "%23" on Instagram (20 Nov 2026).
+    const extra = czIgArgs(item);
     let creation = item.igContainer; // a retry publishes the same container instead of making a second post
     if (!creation && item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) {
-      const car = await run(env, 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER', { ig_user_id: ig, caption: text, child_image_urls: item.media.urls.slice(0, 10) }, 'instagram');
+      const car = await run(env, 'INSTAGRAM_CREATE_CAROUSEL_CONTAINER', { ig_user_id: ig, caption: text, child_image_urls: item.media.urls.slice(0, 10), ...extra.carousel }, 'instagram');
       creation = pick(car, 'id', 'data.id', 'response_data.id');
       if (!creation) throw new Error('Instagram did not return a carousel container');
       item.igContainer = String(creation);
     }
     if (!creation) {
-    const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text, ...(video ? { media_type: 'REELS', video_url: media, share_to_feed: true } : { image_url: media }) }, 'instagram');
-    creation = pick(box, 'id', 'data.id', 'response_data.id');
-    if (!creation) throw new Error('Instagram did not return a media container');
-    item.igContainer = String(creation);
+      const box = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, caption: text, ...(video ? { media_type: 'REELS', video_url: media } : { image_url: media }), ...extra.single }, 'instagram');
+      creation = pick(box, 'id', 'data.id', 'response_data.id');
+      if (!creation) throw new Error('Instagram did not return a media container');
+      item.igContainer = String(creation);
     }
     const pub = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(creation), max_wait_seconds: video ? 180 : 30 }, 'instagram');
-    return { id: pick(pub, 'id', 'data.id', 'response_data.id') };
+    const out = { id: pick(pub, 'id', 'data.id', 'response_data.id'), used: [...extra.used] };
+    // 📲 a story with the same photo/video, only when the band ticked it and the 2 extra requests fit this run's meter.
+    // Stories take no caption and no stickers. A failed story never fails the post itself.
+    const storyUrl = item.media?.type === 'carousel' ? item.media.urls?.[0] : media;
+    if (item.ig?.story && storyUrl && (!m || m.take(2))) {
+      try {
+        const sv = /\.(mp4|mov|webm)(\?|$)/i.test(storyUrl) || (video && storyUrl === media);
+        const st = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, media_type: 'STORIES', ...(sv ? { video_url: storyUrl } : { image_url: storyUrl }) }, 'instagram');
+        const sid = pick(st, 'id', 'data.id', 'response_data.id');
+        if (!sid) throw new Error('Instagram did not return a story container');
+        await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(sid), max_wait_seconds: sv ? 180 : 30 }, 'instagram');
+        out.story = { ok: true }; out.used.push('story');
+      } catch (e) { out.story = { ok: false, error: String(e?.message || e).slice(0, 120) }; console.warn('Composio story failed:', out.story.error); }
+    } else if (item.ig?.story) out.dropped = ['story (request budget of this wake-up used up)'];
+    return out;
   }
   if (platform === 'facebook') {
     const page = await fbPage(env);

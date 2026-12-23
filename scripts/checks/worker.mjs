@@ -1861,7 +1861,7 @@ await t('socials phase A', async () => {
     // an Instagram-only key with Composio connected for Instagram: Instagram stays direct (it can post there)
     const e1c = env(); Object.assign(e1c, { META_PAGE_TOKEN: 'igonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
     await e1c.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' } } }));
-    await e1c.WALL.put('studio', JSON.stringify([{ id: 'a1c', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
+    await e1c.WALL.put('studio', JSON.stringify([{ id: 'a1c', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'], firstComment: 'Which line hit you first?' }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e1c);
     it = (await e1c.WALL.get('studio', 'json'))[0];
     ok(it.results.instagram?.ok && calls.some((c) => /IG9\/media_publish$/.test(c.u)) && !calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')), `An Instagram-capable key was routed to Composio because Facebook rights are missing (${JSON.stringify(it.results)})`);
@@ -1883,11 +1883,27 @@ await t('socials phase A', async () => {
     fbScopes = ['pages_show_list', 'instagram_basic'];
     const e2 = env(); Object.assign(e2, { META_PAGE_TOKEN: 'readonly-page-key-A1', META_APP_ID: '1', META_APP_SECRET: 's', COMPOSIO_API_KEY: 'ak_test' });
     await e2.WALL.put('composio-accounts', JSON.stringify({ t: Date.now(), byToolkit: { instagram: { id: 'ca1' }, facebook: { id: 'ca2' } } }));
-    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'] }, platforms: ['instagram', 'facebook'], when: past(), status: 'queued', results: {} }]));
+    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2', text: 'A plain update from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { alt: ['The band on stage'], firstComment: 'Which line hit you first?' }, platforms: ['instagram', 'facebook'], when: past(), status: 'queued', results: {} }]));
     calls.length = 0; await meta.courier(e2);
     it = (await e2.WALL.get('studio', 'json'))[0];
     ok(it.status === 'published' && it.results.instagram?.ok && it.results.facebook?.ok && !graphPosts().length && calls.some((c) => c.u.endsWith('INSTAGRAM_POST_IG_USER_MEDIA')) && calls.some((c) => c.u.endsWith('FACEBOOK_CREATE_PHOTO_POST')), `With a read-only key the Courier did not use Composio (${JSON.stringify(it.results)})`);
     ok(it.results.instagram.features?.dropped?.some((d) => /cannot post/.test(d)), 'The Studio does not say why Instagram features were dropped (read-only direct key)');
+    // GROW-11: Composio's Instagram tool takes alt text, reel covers, collaborators and stories (schema checked 23 Dec):
+    // they go through it typed; only the first comment (and trial reels, carousel-slide alt) stay direct-only
+    const czArgs = (slug) => calls.filter((c) => c.u.endsWith(slug)).map((c) => JSON.parse(c.body).arguments);
+    ok(czArgs('INSTAGRAM_POST_IG_USER_MEDIA')[0]?.alt_text === 'The band on stage' && !it.results.instagram.features.dropped.some((d) => /^alt text/.test(d)) && it.results.instagram.features.dropped.some((d) => /^first comment/.test(d)), `Alt text was not sent through Composio, or the first comment was not named as dropped (${JSON.stringify(it.results.instagram.features)})`);
+    await e2.WALL.put('studio', JSON.stringify([{ id: 'a2s', text: 'New reel from the band.', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/media/r.mp4', type: 'video' }, ig: { story: true, cover: 'https://claude-coding.bleedingdebts316.workers.dev/media/c.jpg', collaborators: ['@Rush.Drums', 'not a name!'] }, platforms: ['instagram'], when: past(), status: 'queued', results: {} }]));
+    calls.length = 0; await meta.courier(e2);
+    it = (await e2.WALL.get('studio', 'json'))[0];
+    const boxes = czArgs('INSTAGRAM_POST_IG_USER_MEDIA'), reelBox = boxes.find((a) => a.media_type === 'REELS'), storyBox = boxes.find((a) => a.media_type === 'STORIES');
+    ok(it.results.instagram?.ok && reelBox?.cover_url?.endsWith('/c.jpg') && reelBox.share_to_feed === true && JSON.stringify(reelBox.collaborators) === '["rush.drums"]', `A reel's cover, feed share or collaborators did not go through Composio typed (${JSON.stringify(reelBox)})`);
+    ok(storyBox?.video_url?.endsWith('/r.mp4') && !('caption' in storyBox) && czArgs('INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH').length === 2 && it.results.instagram.features?.used?.includes('story') && !it.results.instagram.features.dropped.some((d) => /story/.test(d)), `An Instagram story was not posted through Composio (${JSON.stringify(it.results.instagram)})`);
+    // a story is an extra: with no room left in the wake-up it is named as waiting budget, never sent half-way
+    const igf2 = await import(path.join(root, 'worker/igfeatures.js')), cz2 = await import(path.join(root, 'worker/composio.js'));
+    const tight = igf2.meter(0); tight.used = 0; calls.length = 0;
+    const rs = await cz2.publishVia(e2, 'instagram', { id: 's2', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { story: true } }, { meter: tight });
+    ok(rs.id && !czArgs('INSTAGRAM_POST_IG_USER_MEDIA').some((a) => a.media_type === 'STORIES') && rs.dropped?.some((d) => /^story \(request budget/.test(d)), `A story went out without room in the request budget, or was not named (${JSON.stringify(rs)})`);
+    ok(igf2.directOnly({ media: { type: 'image' }, ig: { alt: ['a'], story: true, cover: 'c', collaborators: ['x'] } }).length === 0 && igf2.directOnly({ media: { type: 'carousel', urls: ['a', 'b'] }, ig: { alt: ['a'] } }).includes('alt text') && igf2.directOnly({ ig: { trial: { graduation_strategy: 'MANUAL' } } }).includes('trial reel'), 'directOnly() still sends Composio-capable features to the direct route, or lost a direct-only one');
 
     // ---- A2: one Threads token source ----
     const e3 = env(); e3.THREADS_TOKEN = 'THenvSECRET00000000000';
