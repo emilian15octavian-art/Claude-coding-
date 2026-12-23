@@ -86,6 +86,8 @@
       <div class="stat"><b id="pMuteBars">0</b><small data-i18n="muteBars">silent bars survived</small></div>
       <div class="stat"><b id="pTunerHits">0</b><small data-i18n="tunerHits">notes held in tune</small></div>
       <div class="stat"><b id="pWarmups">0</b><small data-i18n="warmupsDone">warm-ups finished</small></div>
+      <div class="stat"><b id="pEar">–</b><small data-i18n="earScore">ear training correct</small></div>
+      <div class="stat"><b id="pTakes">0</b><small data-i18n="takesDone">takes recorded</small></div>
     </div>
   </div>
 </section>
@@ -446,6 +448,7 @@
       <p class="muted">One lyric line per line. Lines next to each other should have similar syllable counts. <span class="w-open">Teal</span> = open, resonant belt vowels (AH / OH / EH / AW). <span class="w-closed">Crimson</span> = closed high vowels (EE / OO / I) that squeeze on high notes.</p>
       <textarea id="lyricIn" aria-label="Lyrics" placeholder="Type or paste your lyrics here..."></textarea>
       <div id="lyricSummary" class="row" style="margin-top:8px"></div>
+      <p class="muted small-note" id="lyricSource">Loading the pronouncing dictionary…</p>
       <div id="lyricOut" class="lyout"></div>
     </div>
     <div class="trap span2">
@@ -548,6 +551,109 @@
   </div>
 </section>
 
+<!-- ============ MUSICIAN'S KIT (v2.1 tools, not a chapter) ============ -->
+<section class="chapter" id="ch9" aria-label="Musician's Kit">
+  <div class="chapter-head" hidden><h2>Musician's Kit</h2></div>
+  <div class="grid">
+    <!-- Pro Metronome -->
+    <div data-tool="metro" class="card span2" id="metroCard">
+      <h3>Pro Metronome &amp; Speed Trainer</h3>
+      <div class="metro-top">
+        <button id="metroPlay" class="go metro-play" aria-pressed="false">▶ Start</button>
+        <div class="metro-bpm"><button id="metroMinus" aria-label="Slower">−</button><output id="metroBpm" aria-live="off">100</output><button id="metroPlus" aria-label="Faster">+</button><small>BPM</small></div>
+        <button id="metroTap" class="primary">Tap</button>
+      </div>
+      <input type="range" id="metroSlider" min="40" max="260" value="100" aria-label="Metronome tempo">
+      <div class="metro-beats" id="metroBeats" aria-label="Beats in the bar: tap a beat to change its accent"></div>
+      <p class="muted small-note">Tap a beat: <b class="gold-t">accent</b> → normal → soft → silent. Silent beats are your own internal clock.</p>
+      <div class="chips" id="metroMeters" aria-label="Common meters"></div>
+      <div class="row">
+        <label class="field"><span>Beats</span><select id="metroBeatsSel"></select></label>
+        <label class="field"><span>Beat unit</span><select id="metroUnit"><option value="4">quarter (/4)</option><option value="8">eighth (/8)</option></select></label>
+        <label class="field"><span>Subdivision</span><select id="metroSub"><option value="none">None</option><option value="8">Eighths</option><option value="trip">Triplets</option><option value="16">Sixteenths</option></select></label>
+        <label class="field"><span>Sound</span><select id="metroSound"><option value="click">Click</option><option value="wood">Woodblock</option><option value="beep">Beep</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="metroCountIn"> 1-bar count-in before it starts</label>
+      <div class="sub-card">
+        <label class="check"><input type="checkbox" id="trOn"> <b>Speed Trainer</b>: climb from a safe tempo to the target</label>
+        <div class="row">
+          <label class="field"><span>Start BPM</span><input type="number" id="trFrom" min="40" max="260" inputmode="numeric"></label>
+          <label class="field"><span>Target BPM</span><input type="number" id="trTo" min="40" max="260" inputmode="numeric"></label>
+          <label class="field"><span>+ BPM</span><input type="number" id="trStep" min="1" max="20" inputmode="numeric"></label>
+          <label class="field"><span>every … bars</span><input type="number" id="trEvery" min="1" max="32" inputmode="numeric"></label>
+        </div>
+        <p class="muted" id="trStatus">Off.</p>
+      </div>
+      <div class="trap">
+        <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+        <div class="pair"><div class="t"><b>Trap</b>Practising only at full speed and "cleaning it up later".</div><div class="f"><b>Instant Fix</b>Speed Trainer from 70% of the target, +4 BPM every 4 clean bars. If it breaks, drop back 8 BPM, not to zero.</div></div>
+        <div class="pair"><div class="t"><b>Trap</b>Leaning on the click for every beat.</div><div class="f"><b>Instant Fix</b>Silence beats 2 and 4 (tap them to "silent"), then beats 2, 3 and 4. You own the time when beat 1 still lands.</div></div>
+      </div>
+    </div>
+
+    <!-- Practice Recorder -->
+    <div data-tool="record" class="card span2">
+      <h3>Practice Recorder</h3>
+      <p class="muted">Record a take, listen back, keep the good ones. Takes stay on this device until you share them.</p>
+      <div class="rec-top">
+        <button id="recBtn" class="rec-btn" aria-pressed="false"><i></i><span>Record</span></button>
+        <div class="rec-info"><div class="big" id="recTime">0:00</div><div class="meter" aria-hidden="true"><i id="recLevel"></i></div><small class="muted" id="recMsg">Ready.</small></div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="recGroove"> Play the groove while recording</label>
+        <label class="check"><input type="checkbox" id="recCount"> 1-bar count-in</label>
+      </div>
+      <p class="muted small-note">Wear headphones if the groove plays, so the click stays out of the take.</p>
+      <div id="takeList" class="takes"></div>
+      <div class="trap">
+        <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+        <div class="pair"><div class="t"><b>Trap</b>"It felt great while playing." Then the recording sounds rushed.</div><div class="f"><b>Instant Fix</b>Record every practice run of a new part, listen once without the instrument in your hands, and write one thing to fix.</div></div>
+      </div>
+    </div>
+
+    <!-- Ear Trainer -->
+    <div data-tool="ear" class="card span2">
+      <h3>Ear Trainer</h3>
+      <div class="row">
+        <div class="seg" id="earMode" role="radiogroup" aria-label="What to train"><button data-v="interval" role="radio">Intervals</button><button data-v="chord" role="radio">Chords</button></div>
+        <label class="field"><span>Level</span><select id="earLevel"><option value="1">1 · Starter</option><option value="2">2 · Building</option><option value="3">3 · Full set</option></select></label>
+        <label class="field" id="earDirWrap"><span>Play as</span><select id="earDir"><option value="up">Up (melodic)</option><option value="down">Down (melodic)</option><option value="harm">Together (harmonic)</option></select></label>
+      </div>
+      <div class="ear-q">
+        <button id="earPlay" class="go">▶ New question</button>
+        <button id="earReplay">↻ Replay</button>
+        <div class="ear-score"><span class="chip teal" id="earStreak">streak 0</span><span class="chip" id="earSession">0 / 0</span><span class="chip gold" id="earBest">best 0</span></div>
+      </div>
+      <p id="earMsg" class="muted" aria-live="polite">Press New question, listen, then pick the answer.</p>
+      <div id="earAnswers" class="ear-answers"></div>
+      <div class="trap">
+        <h3>Master Teacher's Diagnostic Box · Common Student Trap → Instant Fix</h3>
+        <div class="pair"><div class="t"><b>Trap</b>Guessing intervals by counting semitones in your head.</div><div class="f"><b>Instant Fix</b>Tie each one to a song you know: P4 "Here Comes the Bride", P5 "Star Wars", M6 "My Bonnie", m3 "Greensleeves". Sing it, then answer.</div></div>
+      </div>
+    </div>
+
+    <!-- My Songs & Setlist -->
+    <div data-tool="songs" class="card span2">
+      <h3>My Songs &amp; Setlist</h3>
+      <p class="muted">Save the song you are working on: tempo, key, progression, groove, song map and lyrics. The list order is your setlist.</p>
+      <div class="row">
+        <label class="field grow"><span>Song name</span><input type="text" id="songName" maxlength="40" placeholder="New song" autocomplete="off"></label>
+        <button id="songSave" class="go">Save current song</button>
+      </div>
+      <div id="songList" class="songs"></div>
+      <div class="row"><button id="gigOpen" class="primary">🎤 Stage mode</button><span class="muted small-note">Big type for the gig: key, tempo and structure, next/previous song, count-in.</span></div>
+    </div>
+  </div>
+</section>
+
+<div id="gig" class="gig" hidden role="dialog" aria-modal="true" aria-label="Stage mode">
+  <div class="gig-top"><span id="gigPos">1 / 1</span><button id="gigClose" aria-label="Close stage mode">✕</button></div>
+  <h2 id="gigTitle">Song</h2>
+  <div class="gig-facts"><div><small>Key</small><b id="gigKey">A minor</b></div><div><small>Tempo</small><b id="gigBpm">100</b></div><div><small>Length</small><b id="gigLen">0:00</b></div></div>
+  <div id="gigMap" class="gig-map"></div>
+  <div class="gig-nav"><button id="gigPrev">◀ Previous</button><button id="gigCount" class="go">Count in</button><button id="gigNext">Next ▶</button></div>
+</div>
+
 <!-- ============ SETTINGS (shown under Progress) ============ -->
 <section class="view" id="view-settings">
   <div class="card">
@@ -574,7 +680,7 @@
 </main>
 
 <footer id="credits">
-  <p>The Sonic Alchemist · Works offline; nothing leaves this device. Instrument samples: FluidR3 GM by Frank Wen (CC BY 3.0). Pitch detection: pitchy by Ian Johnson (MIT).</p>
+  <p>The Sonic Alchemist · Works offline; nothing leaves this device. Instrument samples: FluidR3 GM by Frank Wen (CC BY 3.0). Pitch detection: pitchy by Ian Johnson (MIT). Syllables: CMU Pronouncing Dictionary (BSD).</p>
 </footer>
 
 <div class="transport" id="transport" role="region" aria-label="Play bar">

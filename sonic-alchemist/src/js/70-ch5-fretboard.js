@@ -16,7 +16,7 @@ const EXT_TUNINGS = {
   b6B: { name: '6-String Bass — Standard B (B0 E1 A1 D2 G2 C3)', notes: [23, 28, 33, 38, 43, 48], kind: 'bass' }
 };
 function allTunings() { return Object.assign({}, TUNINGS, EXT_TUNINGS); }
-function stringNames(t) { const m = t.name.match(/\(([^)]+)\)/); return m ? m[1].split(' ') : t.notes.map(noteName); }
+function stringNames(t) { const m = t.name.match(/\(([^)]+)\)/); return m ? m[1].split(' ') : t.notes.map((m) => noteName(m)); }
 function renderTuningSel() {
   const s = $('tuningSel'); s.innerHTML = '';
   const g1 = el('optgroup', { label: 'Standard project tunings' }); for (const k in TUNINGS) g1.appendChild(el('option', { value: k }, esc(TUNINGS[k].name))); s.appendChild(g1);

@@ -31,10 +31,28 @@ function spellFor(root, scale) {
   let base = sh > fl ? SHARPS : fl > sh ? FLATS : ([1, 3, 5, 8, 10].includes(pc(root)) ? FLATS : SHARPS);
   if (pc(root) === 6 && base === FLATS && sh === fl) base = SHARPS;
   const out = NOTE_NAMES.slice(); iv.forEach((i) => { const p = pc(root + i); out[p] = base[p]; });
+  if (iv.length !== 7) return out;
+  // Seven-note scales: one letter per degree (Eb minor has Cb, F# major has E#, G# harmonic minor has F##).
+  // Try the sharp and the flat name of the root and keep the spelling with fewer accidentals.
+  let best = null;
+  for (const rn of new Set([SHARPS[pc(root)], FLATS[pc(root)]])) {
+    const L = LETTERS.indexOf(rn[0]); let cost = 0; const names = [];
+    iv.forEach((i, k) => { const li = (L + k) % 7, d = ((pc(root + i) - LETTER_PC[li]) % 12 + 18) % 12 - 6; cost += Math.abs(d); names.push([pc(root + i), LETTERS[li] + (d > 0 ? '#'.repeat(d) : 'b'.repeat(-d))]); });
+    const prefFlat = [1, 3, 5, 8, 10].includes(pc(root)) && pc(root) !== 6;
+    if (!best || cost < best.cost || (cost === best.cost && prefFlat === rn.includes('b'))) best = { cost, names };
+  }
+  best.names.forEach(([p, n]) => { out[p] = n; });
   return out;
 }
 function updateSpell() { SPELL = spellFor(S.root, S.scale); }
-const noteName = (m) => SPELL[pc(m)] + (Math.floor(m / 12) - 1);
+const LETTERS = 'CDEFGAB', LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
+// Octave follows the letter, so Cb4 is the B3 key and B#3 is the C4 key.
+function noteName(m, names) {
+  const n = (names || SPELL)[pc(m)]; let o = Math.floor(m / 12) - 1;
+  if (n[0] === 'C' && n.includes('b') && pc(m) >= 10) o++;
+  if (n[0] === 'B' && n.includes('#') && pc(m) <= 1) o--;
+  return n + o;
+}
 function mtof(m) { return S.a4 * Math.pow(2, (m - 69) / 12); }
 
 let toastTimer = 0;
@@ -93,9 +111,11 @@ function defaultState() {
     // v2
     screen: { name: 'today', arg: '' }, lastWhere: null,
     profile: null, sessMin: 20, plan: { date: '', done: {} },
-    practice: { days: {}, skills: {}, muteBars: 0, tunerHits: 0, warmups: 0, best: 0 },
+    practice: { days: {}, skills: {}, muteBars: 0, tunerHits: 0, warmups: 0, best: 0, takes: 0, earAnswers: 0 },
     learnDone: [false, false, false, false, false, false, false, false], quiz: {},
-    lang: '', theme: 'studio', guitarTone: 'steel', haptics: true, beatHaptic: false, lefty: false, kbOct: 1, fbPos: 0
+    lang: '', theme: 'studio', guitarTone: 'steel', haptics: true, beatHaptic: false, lefty: false, kbOct: 1, fbPos: 0,
+    // v2.1 Musician's Kit (metronome, recorder, ear trainer, songs)
+    ...kitDefaults()
   };
 }
 let S = defaultState();
@@ -121,8 +141,47 @@ function mergeState(src) {
   if (!['studio', 'stage', 'day'].includes(d.theme)) d.theme = 'studio';
   if (!['steel', 'clean', 'synth'].includes(d.guitarTone)) d.guitarTone = 'steel';
   d.kbOct = clamp(Math.round(+d.kbOct || 0), 0, 2); d.fbPos = clamp(Math.round(+d.fbPos || 0), 0, 10);
+  sanitizeState(d);
   d.v = STATE_VERSION;
   return d;
+}
+// Every value that picks from a table is checked, so an edited or foreign backup file cannot break a screen.
+function sanitizeState(d) {
+  const D = defaultState();
+  const pick = (k, ok) => { if (!ok(d[k])) d[k] = D[k]; };
+  const inObj = (o) => (v) => typeof o === 'undefined' || Object.prototype.hasOwnProperty.call(o, v);
+  const g = (name) => (typeof window !== 'undefined' && name in window ? window[name] : undefined);
+  d.root = Number.isInteger(d.root) && d.root >= 0 && d.root < 12 ? d.root : D.root;
+  d.swing = clamp(Math.round(+d.swing || 0), 0, 100);
+  d.chapter = clamp(Math.round(+d.chapter || 1), 1, 8);
+  pick('scale', (v) => typeof SCALES === 'undefined' || !!SCALES[v]);
+  pick('subdiv', (v) => ['8', '16', 'trip'].includes(v));
+  pick('muteMode', (v) => ['off', '3-1', '2-2'].includes(v));
+  pick('drumPreset', inObj(DRUM_PRESETS));
+  pick('cym', (v) => ['crash', 'ride'].includes(v));
+  pick('voicing', (v) => ['root', 'inv1', 'inv2', 'shell', 'spread', 'arp'].includes(v));
+  pick('timbre', (v) => ['piano', 'epiano', 'pad', 'clav'].includes(v));
+  pick('tuning', (v) => typeof allTunings === 'undefined' || !!allTunings()[v]);
+  pick('fretLabel', (v) => ['names', 'degrees'].includes(v));
+  pick('glideRange', (v) => ['low', 'mid', 'high'].includes(v));
+  pick('meter', (v) => typeof PULSES === 'undefined' || !!PULSES[v]);
+  pick('smPreset', inObj(SONG_PRESETS));
+  pick('recipe', (v) => typeof RECIPES === 'undefined' || !!RECIPES[v]);
+  pick('lang', (v) => ['', 'en', 'ro'].includes(v));
+  d.coachStep = clamp(Math.round(+d.coachStep || 0), 0, 5);
+  d.lyrics = String(d.lyrics).slice(0, 20000);
+  if (!Array.isArray(d.authChecks) || d.authChecks.length !== 6) d.authChecks = D.authChecks.slice();
+  d.authChecks = d.authChecks.map(Boolean);
+  if (!d.checks || typeof d.checks !== 'object' || Array.isArray(d.checks)) d.checks = {};
+  if (!d.fails || typeof d.fails !== 'object' || Array.isArray(d.fails)) d.fails = {};
+  if (!d.quiz || typeof d.quiz !== 'object' || Array.isArray(d.quiz)) d.quiz = {};
+  d.learnDone = d.learnDone.map(Boolean);
+  for (const l of LANES) d.pattern[l.id] = d.pattern[l.id].map(Boolean);
+  d.progression = d.progression.filter((c) => Number.isInteger(c.root) && c.root >= 0 && c.root < 12 && (typeof QUAL === 'undefined' || QUAL[c.q]) && c.tones.every((x) => Number.isInteger(x) && x >= 0 && x < 24))
+    .map((c) => ({ root: c.root, q: c.q, tones: c.tones.slice(0, 4), sev: Number.isInteger(c.sev) ? c.sev : null, rn: String(c.rn || '').slice(0, 8), fn: String(c.fn || '').slice(0, 40), name: String(c.name || '').slice(0, 12) }));
+  d.songMap = d.songMap.slice(0, 40).map((x) => ({ name: x.name.slice(0, 30), bars: x.bars, prog: x.prog.slice(0, 200) }));
+  if (typeof sanitizeKit === 'function') sanitizeKit(d, D);
+  void g;
 }
 /* ---- Storage: IndexedDB first (room for practice history), localStorage mirror on exit.
    v1 data (localStorage key above) is migrated on first v2 launch and left in place as a backup. ---- */
@@ -131,8 +190,9 @@ function idb() {
   if (idbP) return idbP;
   idbP = new Promise((res, rej) => {
     if (!window.indexedDB) return rej(new Error('no IndexedDB'));
-    const r = indexedDB.open('sonic_alchemist', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    const r = indexedDB.open('sonic_alchemist', 2);
+    // v2.1 adds 'takes' (Practice Recorder audio); 'kv' keeps the app state.
+    r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv'); if (!db.objectStoreNames.contains('takes')) db.createObjectStore('takes'); };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
@@ -250,11 +310,13 @@ function hitDrum(id, t, v) { if (!audio()) return; Drums[id](t === undefined ? c
 
 /* ---- keys / piano voices (three timbres) ---- */
 const activeVoices = [];
+// Per-bank gain, measured so chords and plucks sit within a few dB of each other (scripts/music-audit.cjs).
+const BANK_GAIN = { piano: 1.7, epiano: 0.8, steel: 1.7, clean: 1.5, bass: 1.7 };
 function startVoice(midi, t, vel, timbre) {
   if (!audio()) return null;
   timbre = timbre || S.timbre; vel = vel === undefined ? 0.5 : vel;
   const bank = bankForTimbre(timbre);
-  if (bank && sampleReady(bank)) return sampleVoice(bank, midi, t, vel, bank === 'pad' ? { attack: 0.22, release: 0.9, gain: 0.75 } : { gain: 1.0, release: 0.3 });
+  if (bank && sampleReady(bank)) return sampleVoice(bank, midi, t, vel, bank === 'pad' ? { attack: 0.22, release: 0.9, gain: 0.75 } : { gain: BANK_GAIN[bank] || 1, release: 0.3 });
   const f = mtof(midi);
   const out = ctx.createGain(); out.gain.setValueAtTime(0.0001, t); out.connect(master);
   const filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.connect(out);
@@ -336,7 +398,7 @@ function pluck(midi, t, kind, vel, dur) {
   kind = kind || (midi < 40 ? 'bass' : 'guitar');
   const bank = bankForPluck(kind);
   if (bank && sampleReady(bank)) {
-    const v = sampleVoice(bank, midi, t, vel, { gain: kind === 'bass' ? 1.05 : 0.85, release: 0.12, lowpass: kind === 'bass' ? 2600 : 0 });
+    const v = sampleVoice(bank, midi, t, vel, { gain: BANK_GAIN[bank] || 1, release: 0.12, lowpass: kind === 'bass' ? 2600 : 0 });
     if (v) v.release(t + (dur || 2));
     return;
   }

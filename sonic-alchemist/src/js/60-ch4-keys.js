@@ -35,9 +35,23 @@ function voicing(ch, type, bassOn) {
     case 'arp': lh = [rLow, rLow + fifth, rLow + 12, rLow + 12 + third]; rh = [rr + third, rr + fifth, rr + 12]; arp = true; break;
     default: lh = bassOn ? [r, r + fifth] : [r, r + 12]; rh = [rr, rr + third, rr + fifth];
   }
-  const lhMax = Math.max(...lh);
+  let lhMax = Math.max(...lh);
   while (Math.max(...rh) > 79 && Math.min(...rh) - 12 > lhMax) rh = rh.map((m) => m - 12);
   while (Math.min(...rh) <= lhMax) rh = rh.map((m) => m + 12);
+  // Keep the top inside the keyboard (C6) without changing the inversion: move the whole right hand down an
+  // octave, first moving the left hand down too if it is in the way and still clears the bass floor.
+  if (Math.max(...rh) > 84) {
+    const floor = bassOn ? 43 : 36;
+    if (Math.min(...rh) - 12 <= Math.max(...lh) && Math.min(...lh) - 12 >= floor) lh = lh.map((m) => m - 12);
+    if (Math.min(...rh) - 12 > Math.max(...lh)) rh = rh.map((m) => m - 12);
+  }
+  lhMax = Math.max(...lh);
+  // Last resort: fold the highest note down an octave while it still clears the left hand.
+  for (let k = 0; k < 4 && Math.max(...rh) > 84; k++) {
+    const hi = Math.max(...rh), lower = hi - 12;
+    if (lower > lhMax && !rh.includes(lower)) rh = rh.map((m) => (m === hi ? lower : m)).sort((a, b) => a - b);
+    else break;
+  }
   return { lh, rh, arp };
 }
 function mudCheck(v, bassOn) {
@@ -90,8 +104,8 @@ const VOICING_TIPS = {
 };
 function renderVoicingInfo() {
   const ch = getChord(S.chord4), v = voicing(ch, S.voicing, S.bassOn);
-  $('lhNotes').textContent = v.lh.map(noteName).join('  ') + (v.arp ? '  (arpeggiated 1–5–8–3)' : '');
-  $('rhNotes').textContent = v.rh.map(noteName).join('  ');
+  $('lhNotes').textContent = v.lh.map((m) => noteName(m)).join('  ') + (v.arp ? '  (arpeggiated 1–5–8–3)' : '');
+  $('rhNotes').textContent = v.rh.map((m) => noteName(m)).join('  ');
   $('voicingTip').textContent = ch.name + ' · ' + VOICING_TIPS[S.voicing];
   const probs = mudCheck(v, S.bassOn), mr = $('mudReport');
   if (probs.length) { mr.className = 'chip red'; mr.textContent = 'Mud risk: ' + probs.join('; '); }
@@ -147,7 +161,7 @@ function initCh4() {
     const lh = good ? [first48, first48 + ch.tones[2]] : [first36, first36 + ch.tones[1], first36 + ch.tones[2]];
     for (let i = 0; i < 2; i++) { pluck(bass, t + i * 1.2, 'bass', 0.75, 1.1); pluck(bass + 12, t + i * 1.2 + 0.6, 'bass', 0.6, 0.6); }
     playNotes(lh, t, 2.3, good ? 0.4 : 0.55, 'piano'); playNotes([rr + ch.tones[1], rr + ch.tones[2], rr + 12], t, 2.3, 0.35, 'piano');
-    toast(good ? 'Fixed: LH ' + lh.map(noteName).join(' ') + ', bass alone owns the low root.' : 'Mud: LH ' + lh.map(noteName).join(' ') + ' stacked on the bass guitar.');
+    toast(good ? 'Fixed: LH ' + lh.map((m) => noteName(m)).join(' ') + ', bass alone owns the low root.' : 'Mud: LH ' + lh.map((m) => noteName(m)).join(' ') + ' stacked on the bass guitar.');
   };
   $('mudDemoBad').addEventListener('click', () => mudDemo(false));
   $('mudDemoGood').addEventListener('click', () => mudDemo(true));

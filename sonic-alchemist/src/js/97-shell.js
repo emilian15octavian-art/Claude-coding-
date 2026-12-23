@@ -66,15 +66,19 @@ function renderWeek(id) {
 /* ---------------- router ---------------- */
 const TOOLS = {
   groove: { ch: 2, skill: 'groove', icon: '<path d="M4 18h16M6 18V9M10 18V5M14 18v-6M18 18V8"/>' },
+  metro: { ch: 9, skill: 'groove', icon: '<path d="M8 21h8l-3-17h-2z"/><path d="M12 14l6-8"/>' },
   harmony: { ch: 3, skill: 'harmony', icon: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>' },
   keys: { ch: 4, skill: 'keys', icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v14M16 5v9"/>' },
   fretboard: { ch: 5, skill: 'fretboard', icon: '<path d="M3 7h18M3 11h18M3 15h18M7 5v14M12 5v14M17 5v14"/>' },
+  ear: { ch: 9, skill: 'ear', icon: '<path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5 2"/><path d="M10 10a2 2 0 0 1 4 0"/>' },
   lyrics: { ch: 6, skill: 'songmap', icon: '<path d="M5 5h14M5 10h14M5 15h9M5 20h6"/>' },
   songmap: { ch: 7, skill: 'songmap', icon: '<rect x="3" y="8" width="4" height="8" rx="1"/><rect x="9" y="5" width="6" height="14" rx="1"/><rect x="17" y="8" width="4" height="8" rx="1"/>' },
-  recipes: { ch: 7, skill: 'songmap', icon: '<path d="M6 4h10l3 3v13H6z"/><path d="M9 10h7M9 14h7M9 18h4"/>' }
+  recipes: { ch: 7, skill: 'songmap', icon: '<path d="M6 4h10l3 3v13H6z"/><path d="M9 10h7M9 14h7M9 18h4"/>' },
+  songs: { ch: 9, skill: 'songmap', icon: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>' },
+  record: { ch: 9, skill: 'record', icon: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>' }
 };
 const SCREEN_TAB = { today: 'today', learn: 'learn', chapter: 'learn', studio: 'studio', tool: 'studio', tune: 'tune', progress: 'progress' };
-const CH_INIT = { 1: () => initCh1(), 2: () => initCh2(), 3: () => initCh3(), 4: () => initCh4(), 5: () => initCh5(), 6: () => initCh6(), 7: () => initCh7(), 8: () => initCh8() };
+const CH_INIT = { 1: () => initCh1(), 2: () => initCh2(), 3: () => initCh3(), 4: () => initCh4(), 5: () => initCh5(), 6: () => initCh6(), 7: () => initCh7(), 8: () => initCh8(), 9: () => initKit() };
 const chInited = new Set();
 function ensureCh(n) { n = +n; if (chInited.has(n)) return; chInited.add(n); CH_INIT[n](); }
 const toolName = (id) => t('tool' + id[0].toUpperCase() + id.slice(1));
@@ -99,6 +103,8 @@ function go(name, arg, opts) {
   if (name === 'chapter') arg = String(clamp(+arg || 1, 1, 8));
   if (name === 'tool' && !TOOLS[arg]) { name = 'studio'; arg = ''; }
   S.screen = { name, arg };
+  // A text field left focused on the old screen would swallow the next Android back press.
+  const ae = document.activeElement; if (ae && ae !== document.body && ae.blur && !(name === 'tool' && ae.closest && ae.closest('#ch' + (TOOLS[arg] || {}).ch))) ae.blur();
   document.querySelectorAll('main > section').forEach((s) => { s.hidden = true; s.classList.remove('active'); });
   let title = '', kicker = '';
   if (name === 'today') { $('view-today').hidden = false; title = t('titleToday'); renderToday(); }
@@ -244,7 +250,7 @@ function attachLessonExtras(n) {
 function renderStudio() {
   const g = $('toolGrid'); g.innerHTML = '';
   Object.keys(TOOLS).forEach((id) => {
-    const b = el('button', { class: 'tool' });
+    const b = el('button', { class: 'tool', 'data-id': id });
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + TOOLS[id].icon + '</svg><b>' + esc(toolName(id)) + '</b><small>' + esc(t('tool' + id[0].toUpperCase() + id.slice(1) + 'Sub')) + '</small>';
     b.addEventListener('click', () => go('tool', id));
     g.appendChild(b);
@@ -257,9 +263,9 @@ function renderProgress() {
   $('pStreak').textContent = streak(); $('pBest').textContent = Math.max(P.best || 0, streak());
   $('pTotal').textContent = Math.round(days.reduce((a, b) => a + b, 0) / 60);
   $('pDays').textContent = days.filter((s) => s >= PRACTICE_DAY_SECS).length;
-  $('pMuteBars').textContent = P.muteBars || 0; $('pTunerHits').textContent = P.tunerHits || 0; $('pWarmups').textContent = P.warmups || 0;
+  $('pMuteBars').textContent = P.muteBars || 0; $('pTunerHits').textContent = P.tunerHits || 0; $('pWarmups').textContent = P.warmups || 0; $('pEar').textContent = S.ear.total ? Math.round(100 * S.ear.right / S.ear.total) + '%' : '–'; $('pTakes').textContent = P.takes || 0;
   renderWeek('pWeekBars');
-  const skills = ['groove', 'harmony', 'keys', 'fretboard', 'vocals', 'songmap', 'learn'];
+  const skills = ['groove', 'harmony', 'keys', 'fretboard', 'ear', 'vocals', 'songmap', 'record', 'learn'];
   const max = Math.max(60, ...skills.map((k) => P.skills[k] || 0));
   $('skillBars').innerHTML = skills.map((k) => { const m = Math.round((P.skills[k] || 0) / 60); return '<div class="skill"><span>' + esc(t('skill_' + k)) + '</span><div class="bar"><i style="width:' + Math.round((P.skills[k] || 0) / max * 100) + '%"></i></div><b>' + m + '′</b></div>'; }).join('');
 }
@@ -384,6 +390,7 @@ function initShell() {
   document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches('textarea, input[type=text], input[type=number]')) document.body.classList.remove('typing'); }, 50));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !$('onboard').hidden) { finishOnboard(true); return; }
+    if (e.key === 'Escape' && !$('gig').hidden) { closeGig(); return; }
     if (e.altKey && /^[1-5]$/.test(e.key)) go(['today', 'learn', 'studio', 'tune', 'progress'][+e.key - 1]);
   });
   initTransport(); initSettings(); initOnboard();

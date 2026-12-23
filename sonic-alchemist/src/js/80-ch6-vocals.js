@@ -61,7 +61,8 @@ function onPitch(f) {
     tuner.hist.push(f); if (tuner.hist.length > 5) tuner.hist.shift();
     const sorted = tuner.hist.slice().sort((a, b) => a - b), fm = sorted[Math.floor(sorted.length / 2)];
     const midiF = 69 + 12 * Math.log2(fm / S.a4), n = Math.round(midiF), cents = Math.round((midiF - n) * 100);
-    const name = SPELL[pc(n)] + '<sub>' + (Math.floor(n / 12) - 1) + '</sub>';
+    // Tuner names stay neutral (C# / Eb style), whatever key the student is working in.
+    const name = NOTE_NAMES[pc(n)] + '<sub>' + (Math.floor(n / 12) - 1) + '</sub>';
     if (name !== tuner.lastName) { $('tNote').innerHTML = name; tuner.lastName = name; tuner.inTuneSince = 0; tuner.buzzed = false; }
     $('tHz').textContent = fm.toFixed(1) + ' Hz';
     $('tCents').textContent = (cents > 0 ? '+' : '') + cents + ' cents';
@@ -140,8 +141,8 @@ async function toggleTuner() {
 }
 function renderRefButtons() {
   const gW = $('refGuitar'), bW = $('refBass'), pW = $('refPiano'); gW.innerHTML = bW.innerHTML = pW.innerHTML = '';
-  TUNINGS.g6E.notes.forEach((m) => gW.appendChild(el('button', { class: 'small', onclick: () => pluck(m, undefined, 'guitar', 0.75) }, noteName(m))));
-  TUNINGS.b4E.notes.forEach((m) => bW.appendChild(el('button', { class: 'small', onclick: () => pluck(m, undefined, 'bass', 0.8) }, noteName(m))));
+  TUNINGS.g6E.notes.forEach((m) => gW.appendChild(el('button', { class: 'small', onclick: () => pluck(m, undefined, 'guitar', 0.75) }, noteName(m, NOTE_NAMES))));
+  TUNINGS.b4E.notes.forEach((m) => bW.appendChild(el('button', { class: 'small', onclick: () => pluck(m, undefined, 'bass', 0.8) }, noteName(m, NOTE_NAMES))));
   [[48, 'C3'], [60, 'C4'], [64, 'E4'], [67, 'G4']].forEach(([m, l]) => pW.appendChild(el('button', { class: 'small', onclick: () => playNote(m, undefined, 1.5, 0.6, 'piano') }, l + ' piano')));
   pW.appendChild(el('button', { class: 'small primary', onclick: () => refTone(69, 3) }, 'A4 tone · ' + S.a4 + ' Hz'));
   pW.appendChild(el('button', { class: 'small', onclick: () => refTone(57, 3) }, 'A3 tone'));
@@ -198,14 +199,68 @@ function wuToggle() {
 }
 function playGlide() { const r = { low: [52, 64], mid: [57, 69], high: [60, 72] }[S.glideRange] || [57, 69]; vocalGlide(r[0], r[1], 6); }
 
-/* ---- lyric analyzer ---- */
-function syllables(word) {
-  let w = word.toLowerCase().replace(/[^a-z]/g, '');
-  if (!w) return 0; if (w.length <= 3) return 1;
-  w = w.replace(/(?:[^laeiouy]es|[^laeiouy]ed|[^laeiouy]e)$/, '').replace(/^y/, '');
-  const m = w.match(/[aeiouy]{1,2}/g); return m ? m.length : 1;
+/* ---- lyric analyzer ----
+   Words are looked up in the CMU Pronouncing Dictionary (www/data/words.txt, loaded by a worker the first
+   time lyrics are analysed). Words it does not know fall back to the spelling rules below. */
+const dict = { cache: new Map(), worker: null, off: false, pending: new Map(), seq: 0 };
+const normWord = (w) => w.toLowerCase().replace(/[\u2019`]/g, "'").replace(/[^a-z']/g, '').replace(/^'+|'+$/g, '');
+const DICT_VOWEL = {
+  a: { cls: 'open', v: 'AH' }, e: { cls: 'open', v: 'AH', mod: 'drop the jaw from "a" (cat) toward AH' }, u: { cls: 'open', v: 'UH' },
+  o: { cls: 'open', v: 'AW' }, w: { cls: 'open', v: 'AH-oo', mod: 'hold AH, close to "oo" only at the release', diph: true },
+  y: { cls: 'open', v: 'AH-ee', mod: 'hold AH, close to "ee" only at the release', diph: true }, h: { cls: 'open', v: 'EH' },
+  r: { cls: 'closed', v: 'ER', mod: 'uh (as in "but"), add the R only at the very end' },
+  j: { cls: 'open', v: 'EH-ee', mod: 'stay on EH, add "ee" only at the end', diph: true },
+  i: { cls: 'closed', v: 'I', mod: 'eh (as in "bed"), keep the jaw dropped' }, E: { cls: 'closed', v: 'EE', mod: 'ih / eh (as in "fit" or "bed")' },
+  O: { cls: 'open', v: 'OH' }, Y: { cls: 'open', v: 'AW-ee', mod: 'hold AW, add "ee" only at the end', diph: true },
+  k: { cls: 'open', v: 'UH (book)' }, U: { cls: 'closed', v: 'OO', mod: 'oh / uh (as in "book")' }
+};
+function dictWorker() {
+  if (dict.worker || dict.off) return dict.worker;
+  try {
+    const url = URL.createObjectURL(new Blob([WORKER_SRC.words], { type: 'text/javascript' }));
+    dict.worker = new Worker(url);
+    dict.worker.onmessage = (e) => { const cb = dict.pending.get(e.data.id); dict.pending.delete(e.data.id); if (cb) cb(e.data); };
+    dict.worker.onerror = () => { dict.off = true; dict.worker = null; dict.pending.forEach((cb) => cb({ error: 'worker failed' })); dict.pending.clear(); };
+  } catch (e) { dict.off = true; dict.worker = null; }
+  return dict.worker;
 }
+// Looks words up and caches the answers ('' = not in the dictionary). Resolves to the number of new answers.
+function lookupWords(words) {
+  const want = [...new Set(words.map(normWord).filter((w) => w && !dict.cache.has(w)))];
+  if (!want.length) return Promise.resolve(0);
+  const w = dictWorker(); if (!w) return Promise.resolve(0);
+  return new Promise((res) => {
+    const id = ++dict.seq;
+    dict.pending.set(id, (d) => {
+      if (d.error) { dict.off = true; return res(0); }
+      want.forEach((x, i) => dict.cache.set(x, d.codes[i] || ''));
+      res(want.length);
+    });
+    w.postMessage({ id, url: new URL('data/words.txt', location.href).href, words: want });
+  });
+}
+// Spelling rules for words the dictionary does not know (names, slang). 89% exact on the CMU word list.
+function syllablesRule(word) {
+  let w = normWord(word).replace(/'(s|t|m|re|ve|ll|d)$/, '').replace(/'/g, '');
+  if (!w) return 0; if (w.length <= 3) return 1;
+  w = w.replace(/^y/, '').replace(/([^aeiouy])y(?=[aeiou])/g, '$1');
+  let n = (w.match(/[aeiouy]+/g) || []).length;
+  if (/[^aeiouy]e$/.test(w) && !/[^aeiouy]le$/.test(w) && n > 1) n--;                       // make, but little
+  if (/[^aeiouy]es$/.test(w) && !/(ses|xes|zes|ches|shes|ces|ges)$/.test(w) && n > 1) n--;  // makes, but boxes
+  if (/[^aeiouytd]ed$/.test(w) && n > 1) n--;                                                // loved, but wanted
+  n += (w.match(/(?:[^cgst]i[ao]|eo|[^q]ua|uo|ii|io(?=n?$)|ia(?=l?$)|eon|uity|ier$|iet|ism$|eous$|uous$|ying|ae[^s])/g) || []).length; // idea, video, quiet
+  if (/(ire|yre|our|ower)$/.test(w)) n++;                                                    // fire, power
+  if (/[^aeiouy]l(ed|es)$/.test(w)) n++;                                                     // buckled, nobles
+  if (/[^aeiouy]e(ness|less|ful|ment)$/.test(w)) n--;                                         // homeless, careful
+  return Math.max(1, n);
+}
+function syllables(word) { const c = dict.cache.get(normWord(word)); return c ? +c[0] : syllablesRule(word); }
 function vowelOf(word) {
+  const c = dict.cache.get(normWord(word));
+  if (c) return DICT_VOWEL[c[1]] || null;
+  return vowelRule(word);
+}
+function vowelRule(word) {
   const w = word.toLowerCase().replace(/[^a-z']/g, '');
   if (!w || !/[aeiouy]/.test(w)) return null;
   if (/^i('|$)|igh|[^aeiou]y$|^[^aeiou]+y$|i[^aeiou]e$|ire|ind$|ild$|ight/.test(w) && !/[aeiou]{2}/.test(w.replace(/igh/, ''))) {
@@ -252,6 +307,9 @@ function analyzeLyrics() {
   $('lyricSummary').innerHTML = '<span class="chip gold">' + lines.length + ' lines</span><span class="chip">avg ' + avg + ' syllables</span>' +
     '<span class="chip ' + (offPairs ? 'red' : 'teal') + '">' + offPairs + ' uneven line pairs</span><span class="chip ' + (closedEnds ? 'red' : 'teal') + '">' + closedEnds + ' closed line endings</span>';
   S.lyricStats = { lines: lines.length, offPairs, closedEnds };
+  $('lyricSource').textContent = dict.off ? 'Syllables and vowels: spelling rules (dictionary unavailable here).' : dict.cache.size ? 'Syllables and vowels: CMU Pronouncing Dictionary, 122,000 words.' : 'Loading the pronouncing dictionary…';
+  const words = lines.join(' ').split(/\s+/);
+  lookupWords(words).then((n) => { if (n) analyzeLyrics(); else if (dict.off) $('lyricSource').textContent = 'Syllables and vowels: spelling rules (dictionary unavailable here).'; });
 }
 function initCh6() {
   $('tunerStart').addEventListener('click', toggleTuner);

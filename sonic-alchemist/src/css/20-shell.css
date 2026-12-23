@@ -174,3 +174,8 @@ footer#credits{padding-bottom:12px}
   .appbar-badges #saveBadge{display:none}
   .hero h2{font-size:1.25rem}
 }
+/* v2.1: timeline labels truncate instead of colliding; tiny play-bar info hides on the narrowest screens */
+.timeline i{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:330px){.tp-info{display:none}}
+.sm-row .sm-name{min-width:0}
+.nowrap{white-space:nowrap}

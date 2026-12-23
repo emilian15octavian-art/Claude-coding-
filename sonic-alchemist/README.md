@@ -1,14 +1,21 @@
 # The Sonic Alchemist — Master Teacher's 0-to-Hero Composing & Performance Companion
 
-Offline Android app (and an offline web app) that teaches composing and performing in 8 chapters, wrapped with Capacitor 7 like Velvet & Strings. **Version 2.0.0.**
+Offline Android app (and an offline web app) that teaches composing and performing in 8 chapters, wrapped with Capacitor 7 like Velvet & Strings. **Version 2.1.0.**
 
-**Install on a phone (Android 6.0+):** download `dist/sonic-alchemist-v2.0.0.apk`, open it and allow "Install unknown apps". v2 is signed with the same key as v1.0.0, so it installs **as an update** over v1 and keeps your progress (v1 saves are moved into v2 on first launch). Play Protect may say "unknown app" because the app isn't on the Play Store: tap "Install anyway".
+**Install on a phone (Android 6.0+):** download `dist/sonic-alchemist-v2.1.0.apk`, open it and allow "Install unknown apps". Every version is signed with the same key, so it installs **as an update** over v1 or v2.0 and keeps your progress (v1 saves are moved into v2 on first launch). Play Protect may say "unknown app" because the app isn't on the Play Store: tap "Install anyway".
 
 Release signing certificate SHA-256: `a82526841711bfea7289b6380b5da4d3551c2e577fefb6e18aa402865198c84a`
 
 **Use in a browser:** serve `www/` from any local web server (for example `npx http-server www`) so the instrument samples can load. Opening `www/index.html` as a file also works, with synth sounds instead of samples.
 
 ![Today screen](screenshots/phone-today.png)
+
+## What's new in v2.1
+Tested like a professional QA team first (19,497 actions on 6 screen sizes, 40 music checks, tuner accuracy from B0 to C6): full report in [`docs/plans/sonic-alchemist-v2.1-qa.md`](../docs/plans/sonic-alchemist-v2.1-qa.md).
+- **Four new Studio tools:** Metronome (any meter, per-beat accents and silent beats, subdivisions, count-in, Speed Trainer), Recorder (takes with waveforms, groove and count-in, share), Ear Trainer (intervals and chord qualities, 3 levels, streaks), My Songs & Setlist with **Stage mode** for gigs.
+- **Correct note spelling in every key** (Eb minor has Cb, F# major has E#), voicings kept on the keyboard, tuner names always neutral.
+- **Lyrics:** syllables and vowels from the CMU Pronouncing Dictionary (122,000 words), loaded in a background worker.
+- **Fixes:** hostile or old backups can no longer break a screen, no burst of stale drum hits after the phone stalls, instruments balanced within 3.5 dB, long words no longer stretch the page, Android back always works after typing.
 
 ## What's new in v2
 - **Five tabs at the bottom (side rail on tablets):** Today, Learn, Studio, Tune, Progress.
@@ -38,28 +45,34 @@ The app is edited in `src/` and built into `www/index.html` (one offline file) b
 - `src/index.html`: markup, with `/*@CSS*/` and `/*@JS*/` markers.
 - `src/css/*.css`: base styles, the v2 shell, themes (joined in file-name order).
 - `src/js/*.js`: core + audio engine, i18n, sampler, one file per chapter, the shell (router, Today, Progress, onboarding, play bar), boot. These run as one script in file-name order.
-- `src/workers/pitch.js`: the tuner worker (inlines `src/vendor/pitchy.min.js`).
+- `src/workers/pitch.js`: the tuner worker (inlines `src/vendor/pitchy.min.js`). `src/workers/words.js`: pronouncing-dictionary lookups.
+- `src/js/92-kit.js` + `src/css/40-kit.css`: Metronome, Recorder, Ear Trainer, My Songs and Stage mode (v2.1).
+- `www/data/words.txt`: built from the CMU Pronouncing Dictionary by `scripts/build-dict.mjs`.
 - `www/sounds/`: sample bank (`manifest.json` + MP3s). `www/THIRD_PARTY_NOTICES.txt`: licences.
 
 ## Build & test
 Needs Node 18+, JDK 17+ and Android SDK platform 35 (`ANDROID_HOME`).
 ```bash
 npm install
-npm test                 # build + smoke test (desktop + phone with a fake native bridge, fake 440 Hz mic, v1 migration)
+npm test                 # build + smoke test (desktop + phone, fake native bridge, fake 440 Hz mic, v1 migration) + Kit test
 npm run perf             # performance budgets on a Pixel 7 with the CPU slowed 6x
+npm run audit            # music correctness: theory, spelling, voicings, tunings, syllables, timing, levels, tuner B0-C6
+npm run qa               # 3-round sweep of every control on 6 screen sizes and 3 themes (about 4 minutes)
 npm run build:apk        # debug APK
 SONIC_KEYSTORE_PROPERTIES=/path/to/keystore.properties npm run build:release   # signed release
 ```
-Updates must be signed with the same release key (`sonic-alchemist-release.jks`, kept by the owner, never committed). Raise `versionCode` in `android/app/build.gradle` for every release (v2.0.0 = 2).
+Updates must be signed with the same release key (`sonic-alchemist-release.jks`, kept by the owner, never committed). Raise `versionCode` in `android/app/build.gradle` for every release (v2.0.0 = 2, v2.1.0 = 3).
 
-## Performance (v2.0.0, Pixel 7 emulation, CPU 6× slower)
-| | v1.0.0 | v2.0.0 |
-|---|---|---|
-| Start to interactive | 1232 ms load, freezes up to 297 ms | 537 ms, longest task 90 ms |
-| Tuner running | 55–77 ms freezes several times a second | no long tasks |
-| Ticking a curriculum box | 175 ms | 19 ms |
-| Lyric analysis | 164 ms | 18 ms |
-| First open of a tool | (all built at start) | 79 ms worst |
+## Performance (Pixel 7 emulation, CPU 6× slower)
+| | v1.0.0 | v2.0.0 | v2.1.0 |
+|---|---|---|---|
+| Start to interactive | 1232 ms load, freezes up to 297 ms | 537 ms, longest task 90 ms | 680–750 ms, longest task 120–150 ms (budget 800 / 250) |
+| Tuner running | 55–77 ms freezes several times a second | no long tasks | no long tasks |
+| Ticking a curriculum box | 175 ms | 19 ms | 30 ms |
+| Lyric analysis | 164 ms | 18 ms | 29 ms |
+| First open of a tool | (all built at start) | 79 ms worst | 121 ms worst |
+
+Timings vary with the machine running the test: on the machine used for the v2.1 run, v2.0.0 started in 676 ms, so the four new tools cost up to about 70 ms at start.
 
 ## Phone compatibility
 - Android 6.0 (API 23) to Android 15 (API 35). v1 + v2 APK signatures, 16 KB page aligned, no native libraries, not debuggable.

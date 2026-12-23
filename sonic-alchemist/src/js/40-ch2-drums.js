@@ -38,6 +38,9 @@ function onBarStart(t) {
 }
 function scheduler() {
   if (!ctx) return;
+  // Timers stall when the phone is busy or the app was in the background. Re-anchor the grid just ahead of
+  // "now" instead of firing every missed hit at once (a burst of stale notes).
+  if (seq.next < ctx.currentTime - 0.03) seq.next = ctx.currentTime + 0.05;
   while (seq.next < ctx.currentTime + 0.12 && !seq.halt) {
     if (seq.step === 0) { onBarStart(seq.next); if (seq.halt) break; }
     const sd = curSubdiv(), n = stepsFor(sd), dur = stepDurFor(sd), pat = curPattern();
@@ -53,6 +56,7 @@ function startSeq(opts) {
   if (!audio()) return;
   opts = opts || {};
   if (seq.playing) { if (opts.progLoop) seq.progLoop = true; return; }
+  if (metro.on) stopMetro();
   seq.playing = true; seq.run = (seq.run || 0) + 1; seq.halt = false; seq.step = 0; seq.bar = 0; seq.queue = []; seq.progIdx = -1;
   seq.demo = opts.demo || null; seq.demoStart = 0; seq.progLoop = !!opts.progLoop;
   seq.next = ctx.currentTime + 0.08;
@@ -154,6 +158,7 @@ function setBpm(v, from) {
   if (from !== 'num') $('bpmNum').value = S.bpm;
   if (from !== 'sm') $('smBpm').value = S.bpm;
   $('bpmOut').textContent = S.bpm; $('tpBpm').textContent = S.bpm;
+  if ($('metroBpm')) { $('metroBpm').textContent = S.bpm; $('metroSlider').value = String(S.bpm); }
   renderSongTotals(); save();
 }
 function loadDrumPreset(key, keepTempo) {

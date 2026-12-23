@@ -64,6 +64,12 @@ function loadRecipe() {
 const PULSES = { '4/4': 4, '3/4': 3, '6/8': 2, '12/8': 4 };
 const SEC_COL = { Intro: '#7fb8ff', Verse: '#b6a4e6', Pre: '#e9a0d0', Chorus: '#eab95c', Bridge: '#38d3ad', Solo: '#ff9a62', Final: '#ffd36e', Outro: '#7f8aa8' };
 function secColor(name) { for (const k in SEC_COL) if (name.startsWith(k)) return SEC_COL[k]; return '#888'; }
+// Short timeline labels so narrow sections stay readable: Verse 1 → V1, Pre-Chorus → Pre, Final Chorus → Fin.
+function shortSection(n) {
+  const m = n.match(/^(Intro|Verse|Pre-Chorus|Chorus|Bridge|Solo|Final|Outro)\D*(\d*)/);
+  if (!m) return n.slice(0, 3);
+  return ({ Intro: 'In', Verse: 'V', 'Pre-Chorus': 'Pre', Chorus: 'C', Bridge: 'Br', Solo: 'So', Final: 'Fin', Outro: 'Out' })[m[1]] + m[2];
+}
 function renderSongTotals() {
   if (!$('smTotalBars')) return;
   const ppb = PULSES[S.meter] || 4, secPerBar = ppb * 60 / S.bpm;
@@ -75,7 +81,8 @@ function renderSongTotals() {
   const chTxt = chorusAt < 0 ? ' · No chorus yet' : ' · First chorus at ' + fmtTime(chorusAt * secPerBar) + (chorusAt * secPerBar > 60 ? ' ⚠ later than 1:00' : ' ✓');
   $('smPulseInfo').textContent = pulseTxt + ' · ' + secPerBar.toFixed(2) + ' s per bar' + chTxt;
   const tl = $('smTimeline'); tl.innerHTML = '';
-  S.songMap.forEach((s) => { const i = el('i', { title: s.name + ' · ' + s.bars + ' bars' }, esc(s.name)); i.style.flex = String(s.bars); i.style.background = secColor(s.name); tl.appendChild(i); });
+  const total2 = Math.max(1, total);
+  S.songMap.forEach((s) => { const i = el('i', { title: s.name + ' · ' + s.bars + ' bars' }, esc(s.bars / total2 > 0.14 ? s.name : shortSection(s.name))); i.style.flex = String(s.bars); i.style.background = secColor(s.name); tl.appendChild(i); });
 }
 function renderSongMap() {
   const w = $('smList'); if (!w) return; w.innerHTML = '';
@@ -83,7 +90,7 @@ function renderSongMap() {
   const ppb = PULSES[S.meter] || 4, secPerBar = ppb * 60 / S.bpm; let acc = 0;
   S.songMap.forEach((s, i) => {
     const row = el('div', { class: 'smrow' }); row.style.borderLeft = '5px solid ' + secColor(s.name);
-    row.appendChild(el('div', null, '<span class="nm">' + esc(s.name) + '</span> <small class="muted">@ ' + fmtTime(acc * secPerBar) + '</small>'));
+    row.appendChild(el('div', null, '<span class="nm">' + esc(s.name) + '</span> <small class="muted nowrap">@ ' + fmtTime(acc * secPerBar) + '</small>'));
     acc += s.bars;
     const inp = el('input', { type: 'number', min: '1', max: '64', value: String(s.bars), 'aria-label': s.name + ' bars' });
     inp.addEventListener('change', () => { s.bars = clamp(Math.round(+inp.value || 1), 1, 64); inp.value = s.bars; renderSongMap(); save(); });

@@ -84,14 +84,14 @@ function toneWav(file, hz) {
       await noSideways('tab ' + tab);
     }
     ok('5 tabs');
-    const tools = ['groove', 'harmony', 'keys', 'fretboard', 'lyrics', 'songmap', 'recipes'];
+    const tools = ['groove', 'metro', 'harmony', 'keys', 'fretboard', 'ear', 'lyrics', 'songmap', 'recipes', 'songs', 'record'];
     for (let i = 0; i < tools.length; i++) {
-      await p.click('#tabbar button[data-tab="studio"]'); await p.click(`.tool >> nth=${i}`);
+      await p.click('#tabbar button[data-tab="studio"]'); await p.click(`.tool[data-id="${tools[i]}"]`);
       const vis = await p.evaluate(() => [...document.querySelectorAll('section.chapter.active > .grid > *')].filter((c) => !c.hidden).map((c) => c.dataset.tool));
       if (!vis.length || vis.some((x) => x !== tools[i])) fail('tool ' + tools[i] + ' shows ' + vis);
       await noSideways('tool ' + tools[i]);
     }
-    ok('7 tools');
+    ok(tools.length + ' tools');
     for (let c = 1; c <= 8; c++) {
       await p.click('#tabbar button[data-tab="learn"]'); await p.click(`.pitem >> nth=${c - 1}`);
       if (!(await p.isVisible('#ch' + c))) fail('chapter ' + c + ' not visible');
@@ -117,7 +117,7 @@ function toneWav(file, hz) {
     if (await p.evaluate(() => seq.playing)) fail('play bar did not stop');
 
     // harmony flow
-    await p.click('#tabbar button[data-tab="studio"]'); await p.click('.tool >> nth=1');
+    await p.click('#tabbar button[data-tab="studio"]'); await p.click('.tool[data-id="harmony"]');
     await p.click('#progQuick'); await p.click('#progSend');
     if ((await p.evaluate(() => S.progression.length)) < 4) fail('quick progression not built');
 
@@ -146,7 +146,7 @@ function toneWav(file, hz) {
       await p.click('#wakeBtn'); await p.waitForTimeout(100);
       if ((await p.textContent('#wakeBadge')) !== 'Awake: ON') fail('native keep-awake did not turn on');
       await p.click('#exportBtn'); await p.waitForTimeout(150);
-      await p.click('#tabbar button[data-tab="studio"]'); await p.click('.tool >> nth=0');
+      await p.click('#tabbar button[data-tab="studio"]'); await p.click('.tool[data-id="groove"]');
       await p.evaluate(() => window.__fire('App:backButton'));
       if ((await p.evaluate(() => S.screen.name)) !== 'studio') fail('back button did not go tool -> studio');
       const calls = await p.evaluate(() => window.__calls);

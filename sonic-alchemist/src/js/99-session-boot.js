@@ -8,15 +8,16 @@ function updateWake() {
   const on = !!wakeLock; $('wakeBadge').textContent = 'Awake: ' + (on ? 'ON' : 'OFF');
   $('wakeBadge').className = 'badge ' + (on ? 'ok' : ''); $('wakeBtn').setAttribute('aria-pressed', String(on)); $('wakeBtn').classList.toggle('on', on);
 }
-async function setWake(on) {
+async function setWake(on, quiet) {
   wantWake = on;
+  const say = (m) => { if (!quiet) toast(m); };
   if (on && NATIVE && plug('KeepAwake')) {
-    try { await plug('KeepAwake').keepAwake(); wakeLock = { native: true, release: () => plug('KeepAwake').allowSleep() }; toast('Screen will stay awake.'); }
-    catch (e) { wantWake = false; toast('Keep-awake failed: ' + (e.message || e)); }
+    try { await plug('KeepAwake').keepAwake(); wakeLock = { native: true, release: () => plug('KeepAwake').allowSleep() }; say('Screen will stay awake.'); }
+    catch (e) { wantWake = false; say('Keep-awake failed: ' + (e.message || e)); }
   } else if (on) {
-    if (!('wakeLock' in navigator)) { toast('Screen Wake Lock is not supported in this browser.'); wantWake = false; updateWake(); return; }
-    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; updateWake(); }); toast('Screen will stay awake.'); }
-    catch (e) { wantWake = false; toast('Wake Lock refused: ' + (e.message || e.name)); }
+    if (!('wakeLock' in navigator)) { say('Screen Wake Lock is not supported in this browser.'); wantWake = false; updateWake(); return; }
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; updateWake(); }); say('Screen will stay awake.'); }
+    catch (e) { wantWake = false; say('Wake Lock refused: ' + (e.message || e.name)); }
   } else if (wakeLock) { try { await wakeLock.release(); } catch (e) { ignoreErr(e); } wakeLock = null; }
   updateWake();
 }
@@ -35,12 +36,16 @@ function initNative() {
     app.addListener('backButton', () => {
       if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) { document.activeElement.blur(); return; }
       if (!$('onboard').hidden) { finishOnboard(true); return; }
+      if (!$('gig').hidden) { closeGig(); return; }
       if (!goBack()) app.exitApp();
     });
     app.addListener('pause', () => {
       saveNow();
       if (tuner.on) toggleTuner();
       if (seq.playing) stopSeq();
+      if (metro.on) stopMetro();
+      if (rec.state !== 'idle') stopRecording();
+      stopTakePlayback();
       stopBand(); stopAllVoices();
       if (ctx && ctx.state === 'running') ctx.suspend().then(updateAudioBadge).catch(() => {});
     });
@@ -73,6 +78,7 @@ function refreshAll() {
   if (chInited.has(2)) { syncCh2Controls(); renderSeqGrid(); }
   if (chInited.has(3)) { $('rootSel').value = String(S.root); $('scaleSel').value = S.scale; renderScale(); renderDeck(); renderProgression(); }
   renderProgTarget();
+  if (chInited.has(9)) { renderMetro(); renderSongs(); renderTakes(); renderEar(); }
   if (chInited.has(4)) { $('timbreSel').value = S.timbre; $('voicingSel').value = S.voicing; $('bassOnChk').checked = S.bassOn; setSustain(S.sustain); }
   if (chInited.has(5)) { $('extChk').checked = S.extended; $('labelSel').value = S.fretLabel; renderTuningSel(); }
   if (chInited.has(4) || chInited.has(5)) renderChordSelects();

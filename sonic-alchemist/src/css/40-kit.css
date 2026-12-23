@@ -1,0 +1,80 @@
+/* =================== v2.1 Musician's Kit =================== */
+.check{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+.grow{flex:2}
+.gold-t{color:var(--gold)}
+.sub-card{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin:10px 0;background:var(--ctl)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{min-height:44px;padding:0 14px}
+.chips button.on{border-color:var(--gold);color:var(--gold)}
+/* metronome */
+.metro-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.metro-play{min-width:120px;min-height:56px;font-size:1.1rem}
+.metro-play.on{background:#3a1218;border-color:var(--red);color:var(--red)}
+.metro-bpm{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.metro-bpm output{font-size:2.6rem;font-weight:800;color:var(--gold);min-width:3ch;text-align:center;font-variant-numeric:tabular-nums}
+.metro-bpm button{width:52px;height:52px;font-size:1.5rem;padding:0}
+.metro-bpm small{color:var(--muted)}
+#metroSlider{width:100%;margin:4px 0 10px}
+.metro-beats{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.metro-beats button{flex:1 1 44px;min-width:44px;max-width:84px;height:72px;border-radius:14px;padding:0;font-weight:800;font-size:1.1rem;position:relative;transition:transform .06s}
+.metro-beats button::after{content:'';position:absolute;left:10%;right:10%;bottom:8px;border-radius:4px;background:currentColor;opacity:.85}
+.metro-beats button[data-a="3"]{color:var(--gold)}
+.metro-beats button[data-a="3"]::after{height:28%}
+.metro-beats button[data-a="2"]{color:var(--text)}
+.metro-beats button[data-a="2"]::after{height:18%}
+.metro-beats button[data-a="1"]{color:var(--muted)}
+.metro-beats button[data-a="1"]::after{height:9%}
+.metro-beats button[data-a="0"]{color:var(--dim);border-style:dashed}
+.metro-beats button[data-a="0"]::after{height:0}
+.metro-beats button.now{background:var(--ctl2);border-color:currentColor;transform:scale(1.06)}
+.metro-beats button.now[data-a="0"]{border-color:var(--teal);color:var(--teal)}
+#metroCard.flash{box-shadow:0 0 0 3px var(--gold) inset}
+/* recorder */
+.rec-top{display:flex;align-items:center;gap:16px;margin:8px 0}
+.rec-btn{width:96px;height:96px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid var(--red);background:#2a1016;color:var(--text);padding:0;flex:none}
+.rec-btn i{width:30px;height:30px;border-radius:50%;background:var(--red);display:block;transition:border-radius .15s}
+.rec-btn.on i{border-radius:6px}
+.rec-btn.on{animation:recpulse 1.2s infinite}
+@keyframes recpulse{50%{box-shadow:0 0 0 8px rgba(224,79,95,.25)}}
+.rec-info{flex:1;min-width:0}
+.meter{height:10px;border-radius:5px;background:var(--ctl);overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold) 70%,var(--red));transition:width .05s}
+.takes{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.take{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--ctl)}
+.take-head{display:flex;align-items:center;gap:8px}
+.take-head input{flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--text);font-weight:600;min-height:40px;font-size:1rem}
+.take canvas{width:100%;height:44px;display:block;margin:6px 0;cursor:pointer}
+.take-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.take-row small{flex:1;color:var(--muted);min-width:120px}
+.take-row button{min-width:48px}
+/* ear trainer */
+.ear-q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.ear-score{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.ear-answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 12px}
+.ear-answers button{min-height:56px;font-weight:600}
+.ear-answers button.right{border-color:var(--teal);color:var(--teal);background:#0f3329}
+.ear-answers button.wrong{border-color:var(--red);color:var(--red);background:#2a1016}
+/* songs */
+.songs{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.song{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;background:var(--ctl);flex-wrap:wrap}
+.song .song-main{flex:1;min-width:150px}
+.song .song-main b{display:block}
+.song .song-main small{color:var(--muted)}
+.song.current{border-color:var(--gold)}
+.song button{min-width:48px}
+/* stage mode (class names "gig" to avoid the curriculum ".stage" cards) */
+.gig{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b));gap:14px;overflow:auto}
+.gig-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.gig-top button{width:56px;height:56px;font-size:1.4rem}
+.gig h2{font-size:clamp(2rem,9vw,4rem);margin:0;line-height:1.05;word-break:break-word}
+.gig-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gig-facts div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+.gig-facts small{display:block;color:var(--muted)}
+.gig-facts b{font-size:clamp(1.3rem,6vw,2.4rem);color:var(--gold)}
+.gig-map{display:flex;flex-direction:column;gap:6px;flex:1}
+.gig-map div{display:flex;justify-content:space-between;font-size:clamp(1.1rem,4.6vw,1.6rem);padding:8px 12px;border-radius:10px;background:var(--card);border-left:6px solid var(--gold)}
+.gig-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+.gig-nav button{min-height:72px;font-size:1.1rem}
+body.gig-open{overflow:hidden}
+body.gig-open #tabbar,body.gig-open #transport{display:none}
+.lyout,.lyline,.lytips{overflow-wrap:anywhere;word-break:break-word}
