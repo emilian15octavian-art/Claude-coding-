@@ -1903,6 +1903,11 @@ await t('socials phase A', async () => {
     const tight = igf2.meter(0); tight.used = 0; calls.length = 0;
     const rs = await cz2.publishVia(e2, 'instagram', { id: 's2', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { story: true } }, { meter: tight });
     ok(rs.id && !czArgs('INSTAGRAM_POST_IG_USER_MEDIA').some((a) => a.media_type === 'STORIES') && rs.dropped?.some((d) => /^story \(request budget/.test(d)), `A story went out without room in the request budget, or was not named (${JSON.stringify(rs)})`);
+    const trialCz = await cz2.publishVia(e2, 'instagram', { id: 's3', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/media/r.mp4', type: 'video' }, ig: { trial: { graduation_strategy: 'MANUAL' } } }, { meter: igf2.meter(40) }).then(() => 'sent', (e) => String(e.message));
+    ok(/direct Instagram route/.test(trialCz), `publishVia sent a trial reel through Composio (${trialCz})`);
+    calls.length = 0;
+    const rn = await cz2.publishVia(e2, 'instagram', { id: 's4', text: 'x', media: { url: 'https://claude-coding.bleedingdebts316.workers.dev/_astro/x.jpg', type: 'image' }, ig: { story: true } });
+    ok(!czArgs('INSTAGRAM_POST_IG_USER_MEDIA').some((a) => a.media_type === 'STORIES') && rn.dropped?.length, 'A story went out with no request meter at all');
     ok(igf2.directOnly({ media: { type: 'image' }, ig: { alt: ['a'], story: true, cover: 'c', collaborators: ['x'] } }).length === 0 && igf2.directOnly({ media: { type: 'carousel', urls: ['a', 'b'] }, ig: { alt: ['a'] } }).includes('alt text') && igf2.directOnly({ ig: { trial: { graduation_strategy: 'MANUAL' } } }).includes('trial reel'), 'directOnly() still sends Composio-capable features to the direct route, or lost a direct-only one');
 
     // ---- A2: one Threads token source ----

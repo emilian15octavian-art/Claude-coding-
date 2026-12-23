@@ -450,8 +450,8 @@ export const courier = async (env) => {
   const metaDue = due.some((x) => x.platforms.some((p) => ['facebook', 'instagram'].includes(p) && !x.results?.[p]?.ok && !x.results?.[p]?.skipped));
   if (env.META_PAGE_TOKEN) m.spend(2);
   if (env.META_PAGE_TOKEN && metaDue) { try { metaKey = await metaInfo(env); } catch { /* a broken key: the publish call says why */ } }
-  // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when its optional features
-  // (alt text, cover, collaborators, first comment) still fit this run's meter; otherwise through Composio.
+  // Which route a platform takes. Instagram goes direct only when it must (a trial reel), or when a direct-only feature
+  // (first comment, carousel-slide alt text; see directOnly) still fits this run's meter; otherwise through Composio.
   const routeOf = (item, p, rest = 0) => {
     if (p !== 'instagram') return viaComposio.has(p) ? 'composio' : 'direct';
     if (!env.META_PAGE_TOKEN) return viaComposio.has(p) ? 'composio' : 'direct';
@@ -523,8 +523,8 @@ export const courier = async (env) => {
       try {
         let r;
         if (p === 'instagram') {
-          // the direct Graph route carries the features (trial reel, alt text, cover, collaborators, first comment); Composio
-          // carries caption + media only. A trial reel never falls back to a route that would post it as a normal reel.
+          // the direct Graph route carries every feature; Composio carries all but the first comment, carousel-slide alt text
+          // and trial reels (directOnly). A trial reel never falls back to a route that would post it as a normal reel.
           const need = directOnly(item);
           const direct = route === 'direct' && env.META_PAGE_TOKEN;
           if (!direct && item.ig?.trial) { holdNow = `Trial reel not posted: only the direct Instagram connection can send trial reels (🔗 Connect Facebook + Instagram), or untick "Trial reel" in the Studio to post it as a normal reel`; item.results[p] = { ok: false, held: true, error: holdNow, at: new Date().toISOString() }; continue; }

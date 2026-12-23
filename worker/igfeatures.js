@@ -120,9 +120,9 @@ export const czIgArgs = (item) => {
   const base = { ...(co.length ? { collaborators: co } : {}), ...(ig.location ? { location_id: String(ig.location) } : {}) };
   const used = co.length ? ['collaborators'] : [];
   const video = item.media?.type === 'video' || /\.(mp4|mov|webm)(\?|$)/i.test(item.media?.url || '');
-  if (item.media?.type === 'carousel') return { carousel: base, single: base, used };
+  if (item.media?.type === 'carousel' && (item.media.urls ?? []).length >= 2) return { carousel: base, single: base, used }; // the same test publishVia uses
   if (video) {
-    const cover = ig.cover ? { cover_url: ig.cover } : Number.isFinite(ig.thumbOffset) ? { thumb_offset: Math.round(ig.thumbOffset) } : {};
+    const cover = ig.cover ? { cover_url: ig.cover } : Number.isFinite(ig.thumbOffset) ? { thumb_offset: Math.max(0, Math.round(ig.thumbOffset)) } : {};
     if (cover.cover_url) used.push('reel cover');
     return { carousel: base, used, single: { ...base, share_to_feed: ig.shareToFeed !== false, ...cover, ...(ig.audioName ? { audio_name: String(ig.audioName).slice(0, 80) } : {}) } };
   }

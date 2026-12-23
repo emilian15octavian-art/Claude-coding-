@@ -216,6 +216,7 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
   const media = item.media?.url || '', video = isVideo(item), text = textFor(item, platform);
   if (platform === 'instagram') {
     if (!media) throw new Error('Instagram needs a photo or a video');
+    if (item.ig?.trial) throw new Error('Trial reels only go through the direct Instagram route (here it would post as a normal reel)');
     const ig = await igUser(env);
     // Caption + media plus the features this tool takes (alt text, reel cover, collaborators, location; czIgArgs). Trial
     // reels and the first comment need the direct Graph route (worker/meta.js); the Courier names what this route drops
@@ -240,7 +241,7 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
     // 📲 a story with the same photo/video, only when the band ticked it and the 2 extra requests fit this run's meter.
     // Stories take no caption and no stickers. A failed story never fails the post itself.
     const storyUrl = item.media?.type === 'carousel' ? item.media.urls?.[0] : media;
-    if (item.ig?.story && storyUrl && (!m || m.take(2))) {
+    if (item.ig?.story && storyUrl && m && m.take(2)) {
       try {
         const sv = /\.(mp4|mov|webm)(\?|$)/i.test(storyUrl) || (video && storyUrl === media);
         const st = await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA', { ig_user_id: ig, media_type: 'STORIES', ...(sv ? { video_url: storyUrl } : { image_url: storyUrl }) }, 'instagram');
@@ -249,7 +250,7 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
         await run(env, 'INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH', { ig_user_id: ig, creation_id: String(sid), max_wait_seconds: sv ? 180 : 30 }, 'instagram');
         out.story = { ok: true }; out.used.push('story');
       } catch (e) { out.story = { ok: false, error: String(e?.message || e).slice(0, 120) }; console.warn('Composio story failed:', out.story.error); }
-    } else if (item.ig?.story) out.dropped = ['story (request budget of this wake-up used up)'];
+    } else if (item.ig?.story) out.dropped = [!storyUrl ? 'story (no photo or video for the story)' : 'story (request budget of this wake-up used up)'];
     return out;
   }
   if (platform === 'facebook') {
