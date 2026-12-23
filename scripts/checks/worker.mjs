@@ -191,6 +191,14 @@ await t('fans', async () => {
   const pid = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: 'Big news <script>', text: 'Hello' }), admin)).json()).post.id;
   const html = await (await F(e, `/n/${pid}?l=ro`)).text();
   ok(html.includes('og:title') && html.includes('/ro/noutati/#post-') && !html.includes('<script>'), 'News share pages are broken or unsafe');
+  // one language per share preview (DIP 23 Dec): a post with a careful translation previews in that language only
+  const roDict = JSON.parse(fs.readFileSync(path.join(dist, 'live-i18n/ro.json'), 'utf8'));
+  const [orig, roText] = Object.entries(roDict).find(([k, v]) => k.length > 20 && !k.includes('\n') && v !== k) ?? [];
+  ok(orig, 'dist/live-i18n/ro.json has no translated post to test the share preview with');
+  const pid2 = (await (await W(e, '/api/wall/admin/post', 'POST', JSON.stringify({ title: '', text: orig }), admin)).json()).post.id;
+  const html2 = await (await F(e, `/n/${pid2}?l=ro`)).text();
+  const escd = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  ok(html2.includes(escd(roText.split('\n')[0].slice(0, 60))) && !html2.includes(escd(orig.slice(0, 60))), `A Romanian share preview still shows the original text (${orig.slice(0, 40)})`);
   const wres = await fans(new Request('https://x/api/weather?lat=44.43&lon=26.10'), e, '/api/weather');
   const wd = (await wres.json()).weather;
   ok(wd?.temp === 6 && wd.kind === 'rain' && wd.exact === true, 'The weather corner is broken');
@@ -794,6 +802,9 @@ await t('studio', async () => {
       ok(bad('Mr. D.I.P. runs a car repair shop, RUSH is an electrician').length && bad('Mr. D.I.P. and I write after work').length && bad('Matthew 11:28 - "Come to me, all who are weary"').length
         && bad('Watch till the end for the last line.').length && bad('33 days until our heavy sounds take over').length && bad('#debtcollectors').length, 'The editor misses invented facts, a misquote, a wrong countdown or a bad hashtag');
       ok(!bad('Our own app launches 10 December (20 days). Link in bio. #bleedingdebts316').length && !bad('Watch till the end.', { type: 'video' }).length && !editorCheck({ text: 'Mr. D.I.P. runs a car repair shop', approved: true }, nov20).length, 'The editor holds a correct post (or ignores the band\'s approval)');
+      // one language per caption (DIP 23 Dec)
+      ok(bad('New riff tonight, and we want you there.\nPiesa nouă e gata, mulțumim că sunteți cu noi!\n#bleedingdebts316').some((x) => /mixes English and Romanian/.test(x)), 'The editor lets an English caption with a Romanian block through');
+      ok(!bad('Groove metal from Romania for fans of Gojira, RATM and Implant Pentru Refuz.\nSave this riff, and send it to a friend.').some((x) => /mixes/.test(x)) && !bad('Piesa nouă e gata și vă mulțumim.\nAscultați acum, pe site.').some((x) => /mixes/.test(x)) && !editorCheck({ text: 'New riff, and we love you.\nPiesa nouă e gata, mulțumim!', approved: true }).length, 'The language check flags a band name, an all-Romanian post or the band\'s approved post');
       // Spotify: the band's stance may be said, but nobody is sent there (band decision 25 Nov 2026)
       ok(bad('Listen on Spotify now!').length && bad('Pre-save it: https://open.spotify.com/track/x').length, 'The editor lets a Spotify link or "listen on Spotify" through');
       ok(!bad('We are on every store except Spotify, on purpose: small artists deserve better. #bleedingdebts316').length, 'The editor blocks the band\'s honest Spotify stance');

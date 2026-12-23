@@ -243,11 +243,20 @@ const INVENTED = [
   // say so (the band disagrees with how Spotify treats small independent artists) but never send people there
   [/open\.spotify\.com|spotify\.link|spoti\.fi|pre-?save|(listen|stream|find|follow|add) (us |it |this )?on spotify|on spotify now|spotify (link|playlist)/i, 'sends people to Spotify (band rule: no Spotify links or calls to listen there)'],
 ];
+const RO_WORD = /\b\p{L}*[ăâîșşțţ]\p{L}*\b/giu, EN_LINE = /\b(?:the|and|you|our|we|this|with|for|is|are)\b/i;
+export const mixesLanguages = (text) => {
+  const lines = String(text || '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const ro = lines.filter((l) => (l.match(RO_WORD) || []).length >= 2).length, en = lines.filter((l) => EN_LINE.test(l) && !(l.match(RO_WORD) || []).length).length;
+  return ro >= 1 && en >= 1;
+};
 export const editorCheck = (item, now = Date.now()) => {
   if (item.approved) return [];
   const t = [item.text, ...Object.values(item.captions ?? {}), item.ig?.firstComment].filter(Boolean).join('\n');
   const issues = INVENTED.filter(([re]) => re.test(t)).map(([, why]) => why);
   issues.push(...leaksIn(t)); // text about a post instead of the post (the Fixer repairs these first; this catches what it could not)
+  // one language per caption (DIP 23 Dec): an English caption with a Romanian line block reads as a mix (band names
+  // like "Implant Pentru Refuz" have no diacritics and pass); the band's own approved posts are never touched
+  if ([item.text, ...Object.values(item.captions ?? {})].some(mixesLanguages)) issues.push('mixes English and Romanian in one caption: keep one language per post');
   if (/%2[0-9a-f]|%3[a-f]|&amp;|&#\d+;|\\u[0-9a-f]{4}/i.test(t)) issues.push('encoding junk in the caption (%23, &amp;…): it would show literally');
   if (/matthew 11:28/i.test(t) && /all who are weary/i.test(t)) issues.push('misquotes Matthew 11:28 (NIV: "all you who are weary")');
   if (/(watch|wait) (till|until|to) the end/i.test(t) && item.media?.type !== 'video') issues.push('says "watch till the end" but the post is not a video');

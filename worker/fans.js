@@ -134,6 +134,11 @@ const founders = async (env) => (await env.WALL.get('founders', 'json')) ?? [];
 const saveFounders = (env, list) => env.WALL.put('founders', JSON.stringify(list.slice(0, 500)));
 export const publicFounders = (list) => list.filter((f) => f.public && f.name).slice(0, 100).map((f) => ({ name: f.name, message: f.message, date: f.date }));
 
+// the pages' live translations ({ original: translated }), read from the site's own static files; {} if unavailable
+const liveDict = async (env, url, lang) => {
+  try { const r = await env.ASSETS?.fetch(new Request(new URL(`/live-i18n/${lang}.json`, url))); return r?.ok ? await r.json() : {}; }
+  catch (e) { console.error('live-i18n', lang, e?.message); return {}; }
+};
 const nlSubs = async (env) => (await env.WALL.get('nl-subs', 'json')) ?? [];
 // a milestone with source launch|founders|newsletter counts itself; older ones without a source are matched by title
 export const milestoneSource = (m) => m.source ?? (/\blaunch\b/i.test(m.title) && !/\blaunch (?:the|a|an|our)\b/i.test(m.title) ? 'launch' : /founder/i.test(m.title) ? 'founders' : /newsletter/i.test(m.title) ? 'newsletter' : 'manual');
@@ -303,8 +308,13 @@ export const fans = async (request, env, pathname) => {
     const target = `/${lang}/${NEWS_SLUG[lang]}/#post-${share[1]}`;
     if (!post) return Response.redirect(new URL(`/${lang}/${NEWS_SLUG[lang]}/`, url).toString(), 302);
     const p = publicPost(post);
-    const title = p.title || (p.text ? p.text.split('\n')[0].slice(0, 90) : 'News from Bleeding Debts 316');
-    const desc = (p.text || 'The rise of an independent band from Romania, made by two guys every day.').slice(0, 180);
+    // one language per preview (DIP 23 Dec): the same careful translations the pages use (/live-i18n/<lang>.json, matched to
+    // the exact original); a text with no translation yet uses the corrected English, then the original
+    const tr = await liveDict(env, url, lang), en = lang === 'en' ? tr : await liveDict(env, url, 'en');
+    const say = (s) => (s ? tr[s] ?? en[s] ?? s : s);
+    const ptitle = say(p.title), ptext = say(p.text);
+    const title = ptitle || (ptext ? ptext.split('\n')[0].slice(0, 90) : 'News from Bleeding Debts 316');
+    const desc = (ptext || 'The rise of an independent band from Romania, made by two guys every day.').slice(0, 180);
     const img = p.image ? new URL(p.image, url).toString() : new URL('/og/en/home.png', url).toString();
     const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | Bleeding Debts 316</title><meta name="description" content="${esc(desc)}"><meta name="robots" content="noindex">
