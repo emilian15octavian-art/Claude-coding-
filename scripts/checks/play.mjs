@@ -97,6 +97,8 @@ try {
     ok(/3:16/.test(await p.locator('[data-toast]').innerText()), `@${w}: the 316 easter egg does not fire`);
     // library: 3 pieces from each game complete photo 1, then put it together
     await p.click('[data-tab="library"]');
+    // (from an empty library: on a slow machine the runs above sometimes win a real piece, and the count was then 10)
+    await p.evaluate(() => { const l = window.__play.lib, d = l.data(); d.photos.forEach((x) => Object.assign(x, { platform: 0, runner: 0, blocks: 0, done: false })); l.save(d); });
     await p.evaluate(() => { for (const g of ['platform', 'runner', 'blocks']) for (let i = 0; i < 3; i++) window.__play.lib.award(g); });
     ok(await p.locator('[data-collection] .card').first().locator('button.build').count() === 1, `@${w}: 9 pieces do not unlock "Put it together"`);
     ok(Number(await p.locator('[data-pieces]').innerText()) === 9, `@${w}: the piece counter does not count`);
