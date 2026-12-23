@@ -110,7 +110,8 @@
     "actix/actix-web",
     "tauri-apps/tauri",
     "kalil0321/reverse-api-engineer",
-    "anthropics/rattle"
+    "anthropics/rattle",
+    "vercel-labs/skills"
   ],
   "pillars": {
     "Viral Hooks": [

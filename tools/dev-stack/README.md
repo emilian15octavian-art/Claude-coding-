@@ -11,6 +11,7 @@ House rules: pin a version at least 2 weeks old, never pipe a download into a sh
 | `web-game-playtest` | gamedev-skills/awesome-gamedev-agent-skills @2edd54a, Apache-2.0 | Plays a browser game with real taps/keys and saves screenshots. Tried on Debt Blocks: 11/11 steps ran |
 | `game-feel` | same | Shake, hit-stop, squash and stretch for our games |
 | `create-game-assets` | same | Consistent sprites with licence records |
+| `find-skills` | vercel-labs/skills @cf40f6e, MIT | Searches the skills.sh library. CLI pinned to 1.10.1, telemetry off, find only |
 
 Playtest note: serve `dist` with something that also answers `/api/games`, otherwise the leaderboard 404 marks the run as failed.
 Not taken from that repo: 80 Godot, Unity, Unreal, Roblox, genre and other skills. Our games are plain canvas JavaScript.
