@@ -102,7 +102,7 @@ export const piecesByAccount = (list = [], now = Date.now()) => {
 // the band switches waves on; the War Room's "Fill next 24 h" calls the same thing). Deterministic: templates from the
 // real assets → coach → viral exam; no AI call, so it costs nothing of the Promoter's TEAM budget.
 export const fillWaves = async (env, health, origin, { now = Date.now(), platforms = [], list: given = null } = {}) => {
-  const { promoTemplate, postGuard, withShareAsk, genreOf, PROMO_THEMES } = await import('./bots.js');
+  const { promoTemplate, postGuard, oneAsk, genreOf, PROMO_THEMES } = await import('./bots.js');
   const { pickAssets, assetById } = await import('./assetbrain.js');
   const { coach, gradeCard, GRADE_BAR } = await import('./grader.js');
   const { examAndFix } = await import('./viral.js');
@@ -129,7 +129,7 @@ export const fillWaves = async (env, health, origin, { now = Date.now(), platfor
     const media = clip ? { url: abs(clip.path), type: 'video' } : { url: abs(designed.variants[k % designed.variants.length][0]), type: 'carousel', urls: designed.variants[k % designed.variants.length].map(abs) };
     const track = assets.find((a) => a.kind === 'track') ?? (assets[0].song ? assetById(`track:${assets[0].song}`) : null);
     const facts = { why: '', comic: '', verse: '"For God so loved the world…" (John 3:16)', song: track?.title || song?.title || 'our new single', feature: '8 free games on our site', genre: genreOf({ genre: track?.genre }) };
-    const draft = withShareAsk(postGuard(promoTemplate(theme, facts, format === 'carousel' ? 'carousel' : 'single')) ?? '', k);
+    const draft = oneAsk(postGuard(promoTemplate(theme, facts, format === 'carousel' ? 'carousel' : 'single')) ?? '', k);
     const c = await coach({ text: draft, media, assets: assets.map((a) => a.id) }, { assets, k });
     const text = postGuard(c.text) ?? draft;
     const item = { text, captions: {}, media };

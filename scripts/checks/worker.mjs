@@ -1270,7 +1270,23 @@ await t('composio autopilot', async () => {
     ok(postGuard('We just hit 50k followers, thank you all so much for this!') === null, 'The post guard lets an invented follower number through');
     ok(postGuard('Comment below to win an iPhone, giveaway starts right now!!') === null, 'The post guard lets engagement bait through');
     ok(postGuard('We are so excited to announce our new journey of a lifetime, friends!') === null, 'The post guard lets the polished AI-marketing voice through');
-    ok(scorePost({ reach: 200, likes: 20, comments: 4, saved: 2, shares: 1 }) === 18.5, 'The Learner scores posts wrongly');
+    ok(scorePost({ reach: 200, likes: 20, comments: 4, saved: 2, shares: 1 }) === 322, 'The Learner scores posts wrongly');
+    ok(scorePost({ reach: 110, likes: 4, saved: 1 }) > scorePost({ reach: 15, likes: 4, saved: 1 }) * 3, 'A post seen by 15 friends beats a reel seen by 110 strangers again (score by reach, not by likes per reach)');
+    // the scripted reel series: files there, short, and their own captions pass every gate unchanged
+    { const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
+      const scripted = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8')).filter((r) => r.caption);
+      ok(scripted.length >= 11 && new Set(scripted.map((r) => r.series)).size >= 4, `Only ${scripted.length} scripted reels`);
+      for (const r of scripted) {
+        const it = { text: r.caption, media: { url: `https://x.test${r.url}`, type: 'video' }, scripted: true }, ex = examAndFix(it, 0);
+        ok(fs.existsSync(path.join(root, 'public', r.url)) && fs.existsSync(path.join(root, 'public', r.from[0])) && r.seconds >= 7 && r.seconds <= 14, `Reel ${r.id}: file or cover missing, or not 7-14 seconds`);
+        ok(postGuard(r.caption) === r.caption && ex.passed && it.text === r.caption, `Reel ${r.id}: its caption does not pass as written (${ex.issues.join('; ')})`);
+      } }
+    { const { freeSlots, DAY_CAP, oneAsk } = await import(path.join(root, 'worker/bots.js'));
+      const at = (h) => ({ when: `2026-12-24T${h}:30:00.000Z` });
+      ok(!freeSlots(daySlots(), ['11', '16', '20'].map(at)).length && freeSlots(daySlots(), [at('08')]).length === DAY_CAP - 1 && freeSlots(daySlots(), [at('11')]).every((x) => x.hour !== 11), 'The Promoter adds posts on top of a day that others already filled (max 3 a day, 3 hours apart)');
+      ok(oneAsk('a\nWhat would you add?\n#x') === 'a\nWhat would you add?\n#x' && /send|share|tag/i.test(oneAsk('a\nb\n#x')), 'Captions do not get exactly one ask');
+      const six = postGuard('Heavy music, honest faith, hear it on our site.\n#a #b #c #d #e'); ok((six.match(/#\w+/g) || []).length === 5 && /#bleedingdebts316/.test(six), 'A caption leaves with more than 5 hashtags (the Instagram limit)');
+      ok(pickFormat({ reels: [{ id: 'old', theme: 'band' }, { id: 'news-1', theme: 'x', caption: 'c' }] }, new Date(Date.UTC(2026, 11, 28)), 4, 'reel', 'band')?.item.id === 'news-1' && pickFormat({ reels: [{ id: 'old', theme: 'band' }, { id: 'news-1', theme: 'x', caption: 'c' }] }, new Date(Date.UTC(2026, 11, 28)), 1, 'reel', 'band')?.item.id === 'old', 'The evening is not led by a scripted reel, or midday burns one'); }
     const eps = [1, 2, 3].map((k) => ({ n: k, title: `T${k}`, logline: 'x', peek: [`/comics/ep${k}-0.jpg`] }));
     ok(pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 2, 'carousel')?.n === 1 && pickComic(eps, new Date(Date.UTC(2026, 10, 27)), 2, 'carousel')?.n === 2 && pickComic(eps, new Date(Date.UTC(2026, 10, 21)), 2, 'carousel') === null && pickComic(eps, new Date(Date.UTC(2026, 10, 20)), 3, 'carousel') === null, 'The comic sneak peek is not on Friday 18:30 or does not advance one episode a week');
     const hf = { reels: [{ id: 'band-1', theme: 'band', url: '/reels/band-1.mp4', from: ['/slides/band-1-1.jpg'] }, { id: 'comic-1', theme: 'comic', url: '/reels/comic-1.mp4', from: ['/comics/ep1-0.jpg'] }], textPosts: [{ id: 'band-2', theme: 'band', url: '/posts/band-2.jpg', says: 'x' }, { id: 'faith-1', theme: 'faith', url: '/posts/faith-1.jpg', says: 'y' }] };
@@ -1332,10 +1348,9 @@ await t('composio autopilot', async () => {
       ok(/\/de\/musik\//.test(withGuide('Hier ist unsere Musik.', 'Wo kann ich euch hören?', 'de')), 'Mr. D.O.M. does not add the music page to a German "where can I listen" answer');
     }
     // 📈 4-6 posts a day from real results
-    const kinds = (o) => ({ posts: 20, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
-    ok(weekVolume({ posts: 3, kinds: {} }).posts === 5 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).posts === 6 && weekVolume(kinds({ reel: 30, carousel: 20, single: 18 })).flex === 'reel'
-      && weekVolume(kinds({ reel: 20, carousel: 21, text: 8 })).posts === 4 && weekVolume(kinds({ reel: 20, carousel: 21, text: 19 })).posts === 5, 'The daily volume does not follow the results (4/5/6)');
-    ok(daySlots({ posts: 5 }).length === 5 && daySlots({ posts: 6, flex: 'reel' }).at(-1)?.i === 5 && daySlots({ posts: 4, weak: 'text' }).every((s) => s.i !== 1) && daySlots({ posts: 4, weak: 'single' }).every((s) => s.i !== 0) && daySlots({ posts: 4, weak: 'carousel' }).some((s) => s.i === 2), 'The 4-6 slot plan is wrong (flex slot, or a carousel/WHYS/comic slot dropped)');
+    const kinds = (o) => ({ posts: 20, scoreV: 2, kinds: Object.fromEntries(Object.entries(o).map(([k, avg]) => [k, { n: 5, avg }])) });
+    ok(weekVolume({ posts: 3, kinds: {} }).lead === 'reel' && weekVolume(kinds({ reel: 110, carousel: 26 })).lead === 'reel' && weekVolume(kinds({ reel: 20, carousel: 40 })).lead === 'carousel' && weekVolume({}).posts === 3 && weekVolume({ ...kinds({ reel: 12, carousel: 34 }), scoreV: undefined }).lead === 'reel', 'The plan does not follow the results (three posts a day, reels lead unless another format clearly wins)');
+    ok(daySlots({ lead: 'reel' }).map((x) => `${x.hour}${x.kind}`).join() === '11reel,16carousel,20reel', 'The three daily slots are wrong');
     ok(/#bleedingdebts316$/.test(postGuard('Heavy music, honest faith. Hear the new song on our site today.') || ''), 'The post guard does not add the band hashtag');
     // the Promoter writes tomorrow's 5 posts, one per peak slot, rotating themes, on every connected platform
     const health = { studioPhotos: [{ url: '/_astro/a.jpg', alt: 'The band on stage' }, { url: '/_astro/b.jpg', alt: 'RUSH in the studio' }, { url: '/_astro/c.jpg', alt: 'Mr. D.I.P. live' }, { url: '/_astro/d.jpg', alt: 'The crowd' }], songs: [{ title: 'Killer Maze', url: '/en/music/killer-maze/', cover: '/_astro/km.jpg' }], carousels: ['faith', 'song', 'feature', 'band', 'community'].map((theme) => ({ theme, says: 'one / two / three / four', variants: [1, 2].map((v) => [1, 2, 3, 4].map((k) => `/slides/${theme}-${v}-${k}.jpg`)) })) };
@@ -1344,9 +1359,9 @@ await t('composio autopilot', async () => {
     let out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     let list = (await e.WALL.get('studio', 'json')) ?? [];
     const promo = list.filter((x) => x.by === 'promoter');
-    ok(promo.length === PROMO_SLOTS.length, `The Promoter queued ${promo.length} posts instead of ${PROMO_SLOTS.length} (${out.results.promoter?.summary})`);
-    ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === 'instagram,facebook,threads,x,tiktok,youtube' && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
-    ok(new Set(promo.map((x) => x.theme)).size === 5 && new Set(promo.map((x) => new Date(x.when).getUTCHours())).size === 5, 'The Promoter does not rotate themes or spread posts over the 5 slots');
+    ok(promo.length === 3, `The Promoter queued ${promo.length} posts instead of 3 (${out.results.promoter?.summary})`);
+    ok(promo.every((x) => x.status === 'queued' && x.platforms.join() === (x.kind === 'reel' ? 'instagram,facebook,threads,x,tiktok,youtube' : 'instagram,facebook,threads,x') && /^https:\/\//.test(x.media.url) && /#bleedingdebts316/.test(x.text)), 'Promoter posts are not complete (platforms, public photo, band hashtag)');
+    ok(new Set(promo.map((x) => x.theme)).size === 3 && promo.map((x) => new Date(x.when).getUTCHours()).join() === '11,16,20', 'The Promoter does not rotate themes or spread posts over the 3 slots');
     ok(promo.every((x) => Date.parse(x.when) > Date.now()), 'The Promoter queued posts in the past');
     ok(promo.every((x) => new Date(x.when).getUTCHours() >= 8), 'The Promoter schedules posts before 10:00 Romania time');
     const cars = promo.filter((x) => x.kind === 'carousel');
@@ -1356,7 +1371,12 @@ await t('composio autopilot', async () => {
     ok(out.results.courier && out.results.courier.summary !== 'x', 'The Courier did not run at a wake-up (it must publish at every posting slot)');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, promoter: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
-    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === PROMO_SLOTS.length, 'The Promoter queues the same day twice');
+    ok(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter').length === 3, 'The Promoter queues the same day twice');
+    // one scripted reel each evening with its own caption on all networks; the day's first reel also goes to the Instagram story
+    { const es = env(); es.COMPOSIO_API_KEY = 'cmp-test'; const reels = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8'));
+      await es.WALL.put('bots', JSON.stringify({ results: fresh })); const o = await runBots(es, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, reels } });
+      const q = ((await es.WALL.get('studio', 'json')) ?? []).filter((x) => x.by === 'promoter'), rs = q.filter((x) => x.scripted);
+      ok(rs.length === 1 && new Date(rs[0].when).getUTCHours() === 20 && rs.every((x) => x.kind === 'reel' && x.status === 'queued' && reels.some((r) => r.caption === x.text) && x.platforms.includes('tiktok')) && q.filter((x) => x.ig?.story).length === 1 && q.length === 3, `The evening does not get one scripted reel, or the day not one story (${o.results.promoter?.summary}; ${JSON.stringify(q.map((x) => [x.kind, x.reel, x.status, x.ig?.story]))})`); }
     // the Showrunner steps aside while the Promoter runs the feed
     const { showrunnerYields } = { showrunnerYields: /The Promoter runs the daily posts/.test(fs.readFileSync(path.join(root, 'worker/bots.js'), 'utf8')) };
     ok(showrunnerYields, 'The Showrunner does not step aside for the Promoter');
@@ -1501,7 +1521,7 @@ await t('promoter exam before queuing', async () => {
     const cap = TEAM.find(([n]) => n === 'promoter')[2];
     ok(/FAILED THE VIRAL EXAM/.test(lastPrompt) && /generic opener|opening line|hook/.test(lastPrompt), `A failing AI draft is not regenerated with the exam's issues (${lastPrompt.slice(-200)})`);
     ok(drafts <= cap && drafts > q.length, `The Promoter used ${drafts} AI calls (declared cost ${cap}) for ${q.length} posts: regenerations must fit the declared budget, and at least one must run`);
-    ok(q.length === 5 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '5', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
+    ok(q.length === 3 && out.results.promoter.summary.match(/\((\d+) used the safe template\)/)?.[1] === '3', `Fallbacks are miscounted (${out.results.promoter?.summary})`);
     ok(/safe template/.test(out.results.promoter?.summary || ''), 'The Promoter summary does not say the template was used');
     const { checkDraft: assetCheck } = await import(path.join(root, 'worker/assetbrain.js'));
     ok(q.every((x) => assetCheck(x).ok), `A Promoter post was queued without a real soundbank asset (${JSON.stringify(q.map((x) => x.assets))})`);
@@ -1520,8 +1540,8 @@ await t('promoter exam before queuing', async () => {
     out = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health: { ...health, carousels: [], studioPhotos: [{ url: '/_astro/a.jpg', alt: 'x' }] } });
     q = await queued(e);
     // themes rotate by day (PROMO_THEMES[(slot + day number) % 5]): find today's song slot instead of assuming one
-    const dayNo = Math.floor((Date.now() + 864e5) / 864e5), songSlot = [0, 1, 2, 3, 4].find((i) => ['faith', 'song', 'feature', 'band', 'community'][(i + dayNo) % 5] === 'song'), firstEmpty = songSlot === 0 ? 1 : 0;
-    ok(q.length === 1 && q[0].theme === 'song' && q[0].slot === songSlot && q[0].media.type === 'carousel' && new RegExp(`4 slot\\(s\\) left empty, failed the viral exam twice: slot ${firstEmpty} \\(`).test(out.results.promoter?.summary || '') && /visual: a single photo/.test(out.results.promoter?.summary || ''), `Only the song slot (cover + photo = a 2-slide carousel) may be queued; the four single-photo slots stay empty with their reason (${q.length} queued: ${out.results.promoter?.summary})`);
+    const dayNo = Math.floor((Date.now() + 864e5) / 864e5), songSlot = [1, 2, 4].find((i) => ['faith', 'song', 'feature', 'band', 'community'][(i + dayNo) % 5] === 'song'), firstEmpty = songSlot === 1 ? 2 : 1, hasSong = songSlot != null;
+    ok(q.length === (hasSong ? 1 : 0) && (!hasSong || (q[0].theme === 'song' && q[0].slot === songSlot && q[0].media.type === 'carousel')) && new RegExp(`${hasSong ? 2 : 3} slot\\(s\\) left empty, failed the viral exam twice: slot ${firstEmpty} \\(`).test(out.results.promoter?.summary || '') && /visual: a single photo/.test(out.results.promoter?.summary || ''), `Only the song slot (cover + photo = a 2-slide carousel) may be queued; the other single-photo slots stay empty with their reason (${q.length} queued: ${out.results.promoter?.summary})`);
     // every safe template clears the exam + bar in the shapes the Promoter really queues: carousel (4 slides) and reel (video with sound),
     // for every theme, the real songs' genres and every share-ask variant (a lone photo can never clear the bar: the Promoter does not queue those)
     const { promoTemplate, genreOf, SHARE_ASKS } = await import(path.join(root, 'worker/bots.js'));

@@ -5,10 +5,10 @@
 //   audio    - a video with sound (every site reel carries a band song; Drive reels are the band's own edits)
 //   text     - the opening line: 3-14 words, not a generic opener ("Bleeding Debts 316 is…", "Check out…", "New post")
 //   description - a body that says what this is in searchable words (metal, groove, rap metal, christian…), 2+ lines
-//   captions - one ask to send/share/tag (Instagram ranks by sends) and 3-6 hashtags
+//   captions - one ask (send/share/tag, or an honest question) and 3-5 hashtags (Instagram's limit is 5)
 // Pass = text AND captions pass, and at least 4 of the 5. What can be fixed safely is fixed first (a missing share ask is
 // added). A failing post is held for the band with the reasons; the band's own approval overrides, as with the editor.
-import { withShareAsk } from './bots.js';
+import { oneAsk } from './bots.js';
 import { humanise } from './humaniser.js';
 
 const GENERIC = /^(bleeding debts 316 is|bleedingdebts316 is|check out|new post|hey (guys|everyone)|hello|link in bio|follow us|we are bleeding debts)/i;
@@ -17,6 +17,8 @@ const SEARCHABLE = /\b(metal|groove|rap ?metal|nu ?metal|christian|heavy|riff|un
 const lines = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean);
 const words = (l) => l.replace(/#\S+/g, '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
+// one ask is enough: a send/share/tag line, or a line that ends in a question
+const asks = (t) => /\b(send|share|tag)\b/i.test(t) || /\?\s*$/m.test(t.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n'));
 export const viralExam = (item) => {
   const text = String(item.text || '');
   const ls = lines(text);
@@ -31,7 +33,7 @@ export const viralExam = (item) => {
     { part: 'audio', ok: video && item.sound !== 'silent', why: video ? (item.sound === 'silent' ? 'the video is silent' : '') : 'no sound (not a video)' },
     { part: 'text', ok: n >= 3 && n <= 14 && !GENERIC.test(first), why: n < 3 ? 'the opening line is too short to be a hook' : n > 14 ? `the opening line is ${n} words (max 14: it must land in 2 seconds)` : GENERIC.test(first) ? `generic opener ("${first.slice(0, 40)}")` : '' },
     { part: 'description', ok: body.length >= 2 && SEARCHABLE.test(body.slice(1).join(' ') || first), why: body.length < 2 ? 'no body under the hook' : 'the caption never says what this is in searchable words (metal, groove, christian…)' },
-    { part: 'captions', ok: /\b(send|share|tag)\b/i.test(text) && tags >= 3 && tags <= 6, why: !/\b(send|share|tag)\b/i.test(text) ? 'no ask to send/share/tag' : tags < 3 ? `only ${tags} hashtag(s) (3-6)` : tags > 6 ? `${tags} hashtags (max 6)` : '' },
+    { part: 'captions', ok: asks(text) && tags >= 3 && tags <= 5, why: !asks(text) ? 'no ask (send/share/tag, or one honest question)' : tags < 3 ? `only ${tags} hashtag(s) (3-5)` : tags > 5 ? `${tags} hashtags (max 5, the Instagram limit)` : '' },
   ];
   const score = checks.filter((c) => c.ok).length;
   const must = checks.filter((c) => (c.part === 'text' || c.part === 'captions') && !c.ok);
@@ -45,15 +47,18 @@ export const examAndFix = (item, k = 0) => {
   // humaniser gate first (DIP, 9 Dec): pause dashes and hidden watermark characters out of hive-written text
   const human = humanise(item.text);
   if (human !== item.text) { item.text = human; item.examFixed = 'humanised (dashes, hidden characters)'; }
-  const fixedText = withShareAsk(item.text, k);
+  const fixedText = oneAsk(item.text, k);
   if (fixedText !== item.text) { item.text = fixedText; item.examFixed = [item.examFixed, 'added a share ask'].filter(Boolean).join('; '); }
-  for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = withShareAsk(humanise(c), k); // per-platform captions too
+  for (const [p, c] of Object.entries(item.captions ?? {})) if (c) item.captions[p] = oneAsk(humanise(c), k); // per-platform captions too
   const r = viralExam(item);
   const vs = viralScore(item);
   // The score is a gate too (band, 2 Dec 2026: low-scoring posts were going out and got no engagement):
   // reels need VIRAL_BAR.video, carousels/photos VIRAL_BAR.other. Only a band approval in the Studio skips it.
   const bar = barFor(item);
-  if (r.passed && vs.score < bar) {
+  // Scripted reels (tools/shorts, written and watched before they are queued) answer to the hard checks above, not to this
+  // formula: over 23 real carousels the score had no link with reach (rank correlation 0.02; a 100/100 post reached 9
+  // people), and chasing it made every caption sound the same.
+  if (r.passed && !item.scripted && vs.score < bar) {
     r.passed = false;
     r.issues.push(`viral score ${vs.score}/100 is below the bar of ${bar}: ${vs.tips.slice(0, 3).join('; ')}`);
   }
@@ -81,8 +86,8 @@ export const viralScore = (item) => {
     [ok.text ? (n >= 5 && n <= 10 ? 14 : 10) : 0, 14, n > 10 ? `cut the opening line to 5-10 words (now ${n})` : 'open with a 5-10 word hook that lands in 2 seconds'],
     [HOOKY.test(first) ? 8 : 0, 8, 'make line 1 a curiosity/tension hook ("why…", "nobody tells you…", a number, "POV")'],
     [ok.description ? 12 : 0, 12, 'say what it is in searchable words (groove metal, christian metal, romania…)'],
-    [/\b(send|share|tag)\b/i.test(text) ? 12 : 0, 12, 'ask for one send/share ("send this to the friend who…")'],
-    [tags >= 3 && tags <= 6 ? 8 : 0, 8, `use 3-6 hashtags (now ${tags})`],
+    [asks(text) ? 12 : 0, 12, 'ask for one send/share ("send this to the friend who…")'],
+    [tags >= 3 && tags <= 5 ? 8 : 0, 8, `use 3-5 hashtags (now ${tags})`],
     [/\?\s*$/m.test(body.slice(1).join('\n')) ? 8 : 0, 8, 'end with one honest question fans want to answer (comments)'],
     [body.length >= 3 && body.length <= 8 ? 6 : 0, 6, 'keep it to 3-8 short lines'],
   ];
