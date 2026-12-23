@@ -4,7 +4,7 @@ status: needs native review
 ---
 ## Qui sont Bleeding Debts 316 ?
 
-Du metal original de Roumanie, né à l'été 2026 : Rush The Flow (RUSH) à la production, au mixage, au mastering, à la composition, au montage vidéo et à la diffusion, et Mr. D.I.P. (D'8ONE) au chant, aux paroles et sur scène ; il est aussi écrivain et romancier, et le créateur, designer et responsable marketing de ce site. Plus d'infos sur la page [À propos](/fr/a-propos/).
+Du metal original de Roumanie, né à l'été 2026 : Rush The Flow (RUSH) à la production, au mixage, au mastering, à la composition, au montage vidéo et à la diffusion, et Mr. D.I.P. (D'8ONE) au chant, aux paroles et à l'interprétation ; il est aussi écrivain et romancier, et le créateur, designer et responsable marketing de ce site. Plus d'infos sur la page [À propos](/fr/a-propos/).
 
 ## Où écouter la musique ?
 
@@ -20,20 +20,20 @@ Aucun concert n'est annoncé pour l'instant. Ils apparaissent sur la page [Conce
 
 ## Comment programmer le groupe ?
 
-Utilisez le [formulaire de contact](/fr/contact/) ou écrivez à bleedingdebts316@gmail.com. Les organisateurs et journalistes trouvent bios, photos et logos dans le [dossier de presse](/fr/presse/).
+Utilise le [formulaire de contact](/fr/contact/) ou écris à bleedingdebts316@gmail.com. Les organisateurs et journalistes trouvent bios, photos et logos dans le [dossier de presse](/fr/presse/).
 
 ## Y a-t-il du merch ?
 
-La [boutique](/fr/boutique/) ouvre bientôt. Inscrivez-vous à la [newsletter](/fr/newsletter/) pour être les premiers.
+La [boutique](/fr/boutique/) ouvre bientôt. Inscris-toi à la [newsletter](/fr/newsletter/) pour être en tête de file.
 
 ## Comment suivre les nouveaux morceaux et concerts ?
 
-Inscrivez-vous à la [newsletter](/fr/newsletter/) : quelques e-mails par an, jamais de spam, désinscription à tout moment. Tous nos profils sont aussi sur la page [liens](/fr/liens/).
+Inscris-toi à la [newsletter](/fr/newsletter/) : quelques e-mails par an, jamais de spam, désinscription à tout moment. Tous nos profils sont aussi sur la page [liens](/fr/liens/).
 
 ## Qui est Mr. D.O.M. ?
 
-Le singe assistant du groupe 🐒. Touchez le bouton dans le coin de chaque page pour lui poser vos questions sur les morceaux, les vidéos, les concerts ou les réservations. C'est une IA qui peut se tromper ; pour tout ce qui est important, utilisez le formulaire de contact.
+Le singe assistant du groupe 🐒. Touche le bouton dans le coin de chaque page pour lui poser tes questions sur les morceaux, les vidéos, les concerts ou les réservations. C'est une IA qui peut se tromper ; pour tout ce qui est important, utilise le formulaire de contact.
 
 ## Puis-je utiliser votre musique dans ma vidéo ou mon live ?
 
-Demandez-nous d'abord via le [formulaire de contact](/fr/contact/), avec un lien vers votre chaîne et votre projet.
+Demande-nous d'abord via le [formulaire de contact](/fr/contact/), avec un lien vers ta chaîne et ton projet.

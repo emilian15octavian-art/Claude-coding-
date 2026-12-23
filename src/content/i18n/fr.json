@@ -279,7 +279,7 @@
     }
   },
   "press": {
-    "qrCode": "QR code du site (affiches et merch)",
+    "qrCode": "Code QR du site (pour affiches et merch)",
     "intro": "Tout ce dont les journalistes, organisateurs et festivals ont besoin. Tous les fichiers sont libres d'utilisation pour parler de Bleeding Debts 316 ; merci de créditer le photographe.",
     "shortBio": "Biographie courte",
     "longBio": "Biographie longue",
@@ -513,7 +513,7 @@
     "name": "The Debt Collectors",
     "headline": "Une communauté qui t’emmène dans le vrai parcours d’un groupe. On atteint les objectifs ensemble, et chacun reçoit une récompense.",
     "join": "Rejoindre la communauté",
-    "milestones": "Les étapes qu’on franchit ensemble",
+    "milestones": "Les objectifs qu’on atteint ensemble",
     "reward": "Récompense pour tous",
     "unlocked": "Débloqué"
   },
@@ -523,7 +523,7 @@
     "aX": "Tu fais de la musique, du cinéma, de l’art ou de l’écriture sincères, avec le même cœur ? Faisons équipe : featurings, remix, concerts partagés, promotion croisée. On partage nos publics, pas seulement la scène.",
     "pT": "Partenaires et soutiens",
     "pX": "Labels, salles, festivals, médias, marques ou investisseurs qui veulent un avenir pour la musique faite par des humains : aidez-nous à promouvoir, produire ou tourner. Les valeurs d’abord : foi, honnêteté, pas de politique.",
-    "cT": "Une musique qui rend",
+    "cT": "Une musique qui redonne",
     "cX": "Quand la communauté grandira, une partie de ce qui entre ira aux enfants et aux mères en difficulté et aux personnes handicapées, via une association partenaire déclarée, avec des comptes ouverts pour chaque euro. Associations : écrivez-nous.",
     "fT": "Commencer la conversation",
     "type": "Je suis…",
