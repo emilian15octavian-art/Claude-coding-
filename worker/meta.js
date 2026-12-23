@@ -243,7 +243,7 @@ const INVENTED = [
   // say so (the band disagrees with how Spotify treats small independent artists) but never send people there
   [/open\.spotify\.com|spotify\.link|spoti\.fi|pre-?save|(listen|stream|find|follow|add) (us |it |this )?on spotify|on spotify now|spotify (link|playlist)/i, 'sends people to Spotify (band rule: no Spotify links or calls to listen there)'],
 ];
-const RO_WORD = /\b\p{L}*[ăâîșşțţ]\p{L}*\b/giu, EN_LINE = /\b(?:the|and|you|our|we|this|with|for|is|are)\b/i;
+const RO_WORD = /(?<!\p{L})\p{L}*[ăâîșşțţ]\p{L}*(?!\p{L})/giu, EN_LINE = /\b(?:the|and|you|our|we|this|with|for|is|are)\b/i;
 export const mixesLanguages = (text) => {
   const lines = String(text || '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   const ro = lines.filter((l) => (l.match(RO_WORD) || []).length >= 2).length, en = lines.filter((l) => EN_LINE.test(l) && !(l.match(RO_WORD) || []).length).length;
