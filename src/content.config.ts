@@ -259,7 +259,7 @@ const pages = defineCollection({
   }),
 });
 
-/** Guides: answer pages for people who search a topic, not our name. Written in English and Romanian only (no machine-made copies in 14 languages). */
+/** Guides: answer pages for people who search a topic, not our name. English first, then every language (skill: translate-meaning). */
 const guides = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
   schema: z.object({

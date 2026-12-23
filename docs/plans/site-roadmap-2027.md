@@ -31,7 +31,7 @@ Every slice: work branch → full gate → DIP's OK → main. Nothing here is st
 
 ## Phase 1: be found by people who don't know the name (DIP said "Start phase 1" on 23 Dec; working file: phase1-found.md)
 - **RM-10** "Story behind the song" per song in DIP's own words (voice note → text), translated in 14 languages; lyrics stay original.
-- **RM-LANG** (DIP 23 Dec: one language at a time, English first and corrected, exact translations, whole site) Stage 1 done: live posts, milestones, launch title in 14 languages; bio, creed, songs, roles, links in de nl pl hu bg sr; faith-word list; `translate-meaning` skill; LanguageTool. Stage 2: guides in the other 12 languages, FAQ in de nl pl hu bg sr. Stage 3: read every interface text against the English, language by language; photo descriptions; legal pages.
+- **RM-LANG** (DIP 23 Dec: one language at a time, English first and corrected, exact translations, whole site) Stage 1 done: live posts, milestones, launch title in 14 languages; bio, creed, songs, roles, links in de nl pl hu bg sr; faith-word list; `translate-meaning` skill; LanguageTool. Stage 1 live as f04f051. Stage 2 built: guides in all 14 languages, FAQ in de nl pl hu bg sr. Stage 3: read every interface text against the English, language by language; photo descriptions; legal pages.
 - **RM-11** 4 to 6 honest answer pages, each only if we have something real to say: Christian metal from Romania; metal about doubt and faith; what 316 means; songs about breaking cycles; for fans of nu + groove metal.
 - **RM-12** Band identity in the music databases: MusicBrainz, Genius, Musixmatch, Discogs, then Wikidata; Metal Archives if their rules allow. Then sameAs links on the site.
 - **RM-13** Same bio, genre and links on every profile.

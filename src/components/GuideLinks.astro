@@ -1,14 +1,14 @@
 ---
-/** Links to the guides (only in languages that have them). */
+/** Links to the guides in the page's language. */
 import { type Locale } from '../i18n/locales';
-import { getGuides, guidePath, guideText, type GuideLang } from '../lib/guides';
+import { getGuides, guidePath, guideText } from '../lib/guides';
 interface Props { lang: Locale; except?: string; heading?: string }
 const { lang, except, heading } = Astro.props;
 const guides = (await getGuides(lang)).filter((g) => g.data.key !== except);
 ---
 {guides.length > 0 && (
   <section class="container section-tight guides" aria-labelledby="guides-h">
-    <h2 id="guides-h">{heading ?? guideText[lang as GuideLang].all}</h2>
+    <h2 id="guides-h">{heading ?? guideText[lang].all}</h2>
     <ul role="list">
       {guides.map((g) => <li><a href={guidePath(g)}>{g.data.heading}</a></li>)}
     </ul>

@@ -3,7 +3,7 @@
 Private working file. Nothing here has been sent or submitted. Every account, mail and submission needs DIP's yes.
 
 ## Built (site)
-- **RM-11** Four guides in English and Romanian (`src/content/guides/`): Christian metal from Romania; nu metal and groove metal from Romania; doubt and faith; breaking cycles. Not in 14 languages on purpose: unreviewed machine copies of the same page add nothing for readers and search engines treat them as spam. `check:music` proves that every lyric and quote is the band's own.
+- **RM-11** Four guides (`src/content/guides/`): Christian metal from Romania; nu metal and groove metal from Romania; doubt and faith; breaking cycles. In all 14 languages since DIP asked for exact translations (23 Dec); each needs a native reader when one is available. `check:music` proves that every lyric and quote is the band's own.
 - Fifth guide, "What does 316 mean?", waits for DIP: the site only has joke legends about it.
 
 ## RM-10 Questions for DIP (a voice note per song is enough, Romanian or English)
