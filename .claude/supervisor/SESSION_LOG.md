@@ -67,3 +67,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-23 releases ba10d3e, 23b7d21, a12130e live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
 - carry LANG-1: one-language share previews, mixed-language caption hold, news slugs in 14 languages; /n/ checked live in ro/de/hu/sr
+
+## 2026-12-23 release d761e54 live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
+- carries ZT (daily site check: 14 home pages + palace/play/fan/news, comic-late flag) with Christmas bulletin + newsroom; post-deploy clean per peer
