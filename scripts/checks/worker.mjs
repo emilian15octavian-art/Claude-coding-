@@ -814,8 +814,9 @@ await t('studio', async () => {
       const leaky = ['Here are the extracted HOOK PATTERNS with [blanks] as templates:\n1. Contrarian take', "hook pattern 1: when you're [doing X] but [unexpected situation] happens", 'Hook: We wrote a song.\n\nBlank line\n\nPOV: two guys.\n#metal', 'Reusable Hook Patterns\n\n1. The [hidden] thing'];
       ok(leaky.every((t) => leaksIn(t).length), 'The leak detector misses a model note left in a caption');
       // 19 Dec: a slot went out with the model's label as line 1
-      ok(['hook stacking caption for Bleeding Debts 316:\nWhy does the past get loud at night?', "Here's a rewritten caption:\nTwo guys, one room.", 'Caption:\nNew riff tonight.'].every((t) => leaksIn(t).length), 'The leak detector misses a "… caption for Bleeding Debts 316:" first line');
+      ok(['hook stacking caption for Bleeding Debts 316:\nWhy does the past get loud at night?', "Here's a rewritten caption:\nTwo guys, one room.", 'Caption:\nNew riff tonight.', 'carousel caption for Bleeding Debts 316\nTwo guys, one room.', "Here's a possible carousel post caption for Bleeding Debts 316:\nSwipe."].every((t) => leaksIn(t).length), 'The leak detector misses a "… caption for Bleeding Debts 316:" first line');
       const real = [goodCap, 'Killer Maze lyrics:\n[Chorus]\nCutting winds approaching\n#metal', 'Pre-chorus [x2]', 'InsurREXion [MANIA] premieres Friday', 'Here is the riff we promised you.', 'Version 2 of InsurREXion is out', 'Title: Killer Maze, out now', 'Caption this riff', '#1 riff', 'Lyrics:', ...CAPTION_BANK.map(bankCaption)];
+      real.push("Here's a new version of Killer Maze, out now", 'Here is the version we played live in Cluj', 'Caption this riff:', 'Drop your best caption below:', 'Rewrite the ending with us:', 'Two guys, one room.\nCaption: none needed.');
       const fp = real.filter((t) => leaksIn(t).length);
       ok(!fp.length, `The leak detector flags a real caption: ${JSON.stringify(fp[0])}`);
       const fNow = Date.parse('2026-11-26T11:20:00Z');

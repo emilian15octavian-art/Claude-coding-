@@ -10,7 +10,10 @@ export const LEAKS = [
   [/\bhook (?:patterns?|templates?|formulas?)\b|\breusable (?:hook )?patterns?\b|\btemplates? with\b/i, 'it talks about hook patterns/templates instead of being a post'],
   [/^\s*(?:here are the\b|let'?s fill\b|example filled-in\b|this week'?s hook\b|using one of the\b|possible hooks?:)/im, 'it is a note to the editor, not a caption'],
   [/^\s*(?:hook(?:\s*\d)?|blank line|cta|call to action|on-?screen text)\s*(?:\(|:|$)/im, 'it still has writing labels (Hook:, Blank line, CTA:)'],
-  [/^\s*(?:here(?:'s| is) (?:a |an |the |your )?(?:rewritten |new |revised |improved |final )?(?:caption|version)\b|[^\n]{0,60}\b(?:caption|rewrite|rewritten version)\b[^\n]{0,40}:\s*$)/im, 'it starts with a line about the caption ("… caption for Bleeding Debts 316:"), not the caption itself'],
+  // first line only: a model's label for the caption ("Here's a possible carousel post caption for Bleeding Debts 316:",
+  // "hook stacking caption for Bleeding Debts 316", "Caption:"). Real captions like "Here's a new version of Killer Maze"
+  // or "Drop your best caption below:" stay allowed.
+  [(t) => { const l = String(t).split('\n').find((x) => x.trim())?.trim() ?? ''; return /^here(?:'s| is) (?:a |an |the |your )?[a-z ]{0,40}\bcaption\b/i.test(l) || /\b(?:caption|post) for bleeding debts(?: 316)?\s*:?$/i.test(l) || /^(?:caption|rewritten (?:caption|version)|rewrite)\s*:$/i.test(l); }, 'it starts with a line about the caption ("… caption for Bleeding Debts 316:"), not the caption itself'],
   [/\(insert [^)]*\)|\binsert (?:pattern|hook|text|song|name)\b/i, 'it says "insert …"'],
   [/^\s*#{1,3}\s+[A-Z][^\n#]*$/m, 'a markdown heading (# Title) would show literally'],
 ];
