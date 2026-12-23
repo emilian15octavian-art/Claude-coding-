@@ -169,6 +169,16 @@ await t('fans', async () => {
   ok(res.status === 401 || res.status === 403, 'Anyone can use the stock search');
   await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'First 10 founders', current: 2, goal: 10, reward: 'Credits' }] }), admin);
   ok((await (await F(e, '/api/milestones')).json()).milestones[0]?.goal === 10, 'Milestones cannot be saved');
+  // RM-06: launch, founders and newsletter milestones count by themselves (live showed launch 0/1 and newsletter 0/100 after the launch)
+  await e.WALL.put('launch', JSON.stringify({ title: 'Launch', date: new Date(Date.now() - 864e5).toISOString() }));
+  await F(e, '/api/fans/admin/milestones', 'POST', JSON.stringify({ milestones: [{ title: 'Official launch on 10 December', current: 0, goal: 1, reward: 'Wallpapers' }, { title: 'First 10 founders', current: 0, goal: 10, reward: 'Credits' }, { title: '100 people in the community (newsletter)', current: 0, goal: 100, reward: 'Video' }, { title: 'Plays of the new single', current: 7, goal: 50, reward: 'x', source: 'manual' }] }), admin);
+  const join = (email, ip) => F(e, '/api/newsletter/joined', 'POST', JSON.stringify({ email }), { 'cf-connecting-ip': ip });
+  await join('Fan@Example.com', '1.1.1.1'); await join('fan@example.com ', '2.2.2.2'); await join('other@example.org', '3.3.3.3'); await join('spam@example.org', '3.3.3.3');
+  const bad = await join('not-an-email', '4.4.4.4');
+  const ms6 = (await (await F(e, '/api/milestones')).json()).milestones;
+  const foundersNow = ((await e.WALL.get('founders', 'json')) ?? []).length;
+  ok(ms6[0].current === 1 && ms6[1].current === foundersNow && foundersNow > 0 && ms6[2].current === 2 && ms6[3].current === 7 && bad.status === 400, `Milestones do not count launch/founders/newsletter by themselves (${JSON.stringify(ms6.map((m) => m.current))}, founders ${foundersNow}, bad ${bad.status})`);
+  ok(!JSON.stringify(await e.WALL.get('nl-subs', 'json')).includes('example'), 'The newsletter counter stores an e-mail address');
   res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Ion', email: 'ion@example.ro', message: 'We play Christian rock in Cluj, let us collaborate!' }), ip(5));
   ok(res.status === 200, 'The Collaborate form refuses a real message');
   res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Spam', email: 'x@y.zz', message: 'cheap stuff at https://spam.example now' }), ip(6));

@@ -134,6 +134,24 @@ const founders = async (env) => (await env.WALL.get('founders', 'json')) ?? [];
 const saveFounders = (env, list) => env.WALL.put('founders', JSON.stringify(list.slice(0, 500)));
 export const publicFounders = (list) => list.filter((f) => f.public && f.name).slice(0, 100).map((f) => ({ name: f.name, message: f.message, date: f.date }));
 
+const nlSubs = async (env) => (await env.WALL.get('nl-subs', 'json')) ?? [];
+// a milestone with source launch|founders|newsletter counts itself; older ones without a source are matched by title
+export const milestoneSource = (m) => m.source ?? (/\blaunch/i.test(m.title) ? 'launch' : /founder/i.test(m.title) ? 'founders' : /newsletter/i.test(m.title) ? 'newsletter' : 'manual');
+export const liveMilestones = async (env) => {
+  const list = (await env.WALL.get('milestones', 'json')) ?? [];
+  const live = {};
+  const count = async (src) => {
+    if (src in live) return live[src];
+    if (src === 'launch') { const l = await env.WALL.get('launch', 'json'); live[src] = l?.date && Date.now() >= Date.parse(l.date) ? 1 : null; }
+    else if (src === 'founders') live[src] = (await founders(env)).length;
+    else if (src === 'newsletter') live[src] = (await nlSubs(env)).length;
+    else live[src] = null;
+    return live[src];
+  };
+  // the admin's typed number stays the floor (sign-ups before the counter existed are not lost)
+  return Promise.all(list.map(async (m) => { const n = await count(milestoneSource(m)); return { title: m.title, current: n == null ? m.current : Math.max(m.current, n), goal: m.goal, reward: m.reward }; }));
+};
+
 export const fans = async (request, env, pathname) => {
   if (!env.WALL) return json({ error: 'not set up' }, 503);
   const method = request.method;
@@ -228,8 +246,23 @@ export const fans = async (request, env, pathname) => {
   }
 
   // 🏆 Community milestones (set on the admin page): progress the whole community reaches together, each with a reward
+  // RM-06 (23 Dec): launch, founders and newsletter milestones count by themselves instead of staying at the number
+  // typed on the admin page (live showed launch 0/1 and newsletter 0/100 after the launch).
   if (pathname === '/api/milestones' && method === 'GET') {
-    return json({ milestones: (await env.WALL.get('milestones', 'json')) ?? [] }, 200, { 'Cache-Control': 'public, max-age=60' });
+    return json({ milestones: await liveMilestones(env) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
+
+  // 📰 Newsletter count: after Web3Forms accepts a sign-up, the page reports it here. Only a salted hash of the address
+  // is kept (to count each person once); one report per connection every 8 hours; never shown per person.
+  if (pathname === '/api/newsletter/joined' && method === 'POST') {
+    let email = '';
+    try { email = String((await request.json()).email || '').trim().toLowerCase(); } catch { return json({ error: 'JSON only' }, 400); }
+    if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/.test(email)) return json({ error: 'bad email' }, 400);
+    if (await limited(env, request, 'nl-joined', 28800)) return json({ ok: true, count: (await nlSubs(env)).length });
+    const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${email}|bd316-nl`)))].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const subs = await nlSubs(env);
+    if (!subs.includes(h)) { subs.push(h); await env.WALL.put('nl-subs', JSON.stringify(subs.slice(-20000))); }
+    return json({ ok: true, count: subs.length });
   }
 
   // 🎟️ Supporters vault: the band posts this month's code on Patreon (patrons-only post); the code opens extra links
@@ -625,6 +658,7 @@ export const fans = async (request, env, pathname) => {
       if (Array.isArray(body.milestones)) {
         const list = body.milestones.slice(0, 8).map((m) => ({
           title: clean(m.title, 80), current: Math.max(0, Math.floor(Number(m.current) || 0)), goal: Math.max(1, Math.floor(Number(m.goal) || 1)), reward: clean(m.reward, 120),
+          ...(['launch', 'founders', 'newsletter', 'manual'].includes(m.source) ? { source: m.source } : {}),
         })).filter((m) => m.title);
         await env.WALL.put('milestones', JSON.stringify(list));
       }

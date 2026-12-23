@@ -77,7 +77,8 @@ const site = (Astro.site?.toString() ?? '').replace(/\/$/, '');
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
         const ok = res.ok && (await res.json()).success;
         status.textContent = ok ? form.dataset.msgSuccess! : form.dataset.msgError!;
-        if (ok) form.reset();
+        // RM-06: count the sign-up for the community milestone (a hash is kept, never the address)
+        if (ok) { const email = String(new FormData(form).get('email') || ''); fetch('/api/newsletter/joined', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) }).catch(() => undefined); form.reset(); }
       } catch {
         status.textContent = form.dataset.msgError!;
       } finally {
