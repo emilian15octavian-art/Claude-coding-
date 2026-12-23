@@ -196,7 +196,17 @@
     "playSong": "Escuchar {title}",
     "showDescription": "Mostrar descripción",
     "hideDescription": "Ocultar descripción",
-    "allPlatforms": "Todas las plataformas en Linktree"
+    "allPlatforms": "Todas las plataformas en Linktree",
+    "lyricsTitle": "{title}: letra",
+    "readLyrics": "Leer la letra",
+    "chorus": "Estribillo",
+    "verse": "Estrofa",
+    "bridge": "Puente",
+    "sharePart": "Compartir esta parte",
+    "findLine": "Encuentra una canción por un verso",
+    "findHint": "Escribe unas palabras que recuerdes",
+    "findNone": "Ningún verso coincide. Prueba con menos palabras.",
+    "wordsBy": "Letra: {name}"
   },
   "videos": {
     "play": "Reproducir vídeo: {title}",

@@ -196,7 +196,17 @@
     "playSong": "Odtwórz {title}",
     "showDescription": "Pokaż opis",
     "hideDescription": "Ukryj opis",
-    "allPlatforms": "Wszystkie platformy na Linktree"
+    "allPlatforms": "Wszystkie platformy na Linktree",
+    "lyricsTitle": "{title}: tekst piosenki",
+    "readLyrics": "Przeczytaj tekst",
+    "chorus": "Refren",
+    "verse": "Zwrotka",
+    "bridge": "Przejście",
+    "sharePart": "Udostępnij ten fragment",
+    "findLine": "Znajdź piosenkę po wersie",
+    "findHint": "Wpisz kilka słów, które pamiętasz",
+    "findNone": "Żaden wers nie pasuje. Spróbuj krócej.",
+    "wordsBy": "Słowa: {name}"
   },
   "videos": {
     "play": "Odtwórz wideo: {title}",

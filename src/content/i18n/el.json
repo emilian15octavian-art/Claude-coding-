@@ -196,7 +196,17 @@
     "playSong": "Αναπαραγωγή {title}",
     "showDescription": "Εμφάνιση περιγραφής",
     "hideDescription": "Απόκρυψη περιγραφής",
-    "allPlatforms": "Όλες οι πλατφόρμες στο Linktree"
+    "allPlatforms": "Όλες οι πλατφόρμες στο Linktree",
+    "lyricsTitle": "{title}: στίχοι",
+    "readLyrics": "Διάβασε τους στίχους",
+    "chorus": "Ρεφρέν",
+    "verse": "Κουπλέ",
+    "bridge": "Γέφυρα",
+    "sharePart": "Μοιράσου αυτό το μέρος",
+    "findLine": "Βρες ένα τραγούδι από έναν στίχο",
+    "findHint": "Γράψε λίγες λέξεις που θυμάσαι",
+    "findNone": "Κανένας στίχος δεν ταιριάζει. Δοκίμασε λιγότερες λέξεις.",
+    "wordsBy": "Στίχοι: {name}"
   },
   "videos": {
     "play": "Αναπαραγωγή βίντεο: {title}",

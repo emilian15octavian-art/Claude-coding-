@@ -24,6 +24,7 @@ import { formatDate } from '../lib/format';
 import { videoNode } from '../lib/schema';
 import Embed from '../components/Embed.astro';
 import LaunchCard from '../components/LaunchCard.astro';
+import FeaturedSong from '../components/FeaturedSong.astro';
 import Community from '../components/Community.astro';
 import { daily } from '../data/daily/index';
 
@@ -62,12 +63,15 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
       <p class="tagline">{pick(lang, band.tagline)}</p>
       <p class="intro">{pick(lang, band.shortBio)}</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href={path('music', lang)}><Icon name="shows" size={18} />{t(lang, 'pages.music.nav')}</a>
-        <a class="btn" href={path('shows', lang)}><Icon name="ticket" size={18} />{t(lang, 'pages.shows.nav')}</a>
+        <a class="btn btn-primary" href={path('music', lang)}><Icon name="shows" size={18} />{t(lang, 'music.listen')}</a>
+        {next
+          ? <a class="btn" href={path('shows', lang)}><Icon name="ticket" size={18} />{t(lang, 'pages.shows.nav')}</a>
+          : <a class="btn" href={`${path('music', lang)}#lyrics`}>{t(lang, 'music.readLyrics')}</a>}
       </div>
     </div>
   </section>
 
+  <FeaturedSong lang={lang} />
   <LaunchCard lang={lang} />
 
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
@@ -271,6 +275,8 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
     border: 1px solid var(--border); border-inline-start: 0; border-radius: 0 0.9rem 0.9rem 0; background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(8px); color: var(--text); font-family: inherit; font-weight: 800; text-transform: uppercase; cursor: grab;
     box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
+  /* phones: the tab sits above the logo and scrolls away with the page, so it never covers the text */
+  @media (max-width: 63.99rem) { .drawer-tab { position: absolute; inset-block-start: 4.4rem; translate: none; } }
   :global([dir='rtl']) .drawer-tab { border-radius: 0.9rem 0 0 0.9rem; border-inline-start: 1px solid var(--border); border-inline-end: 0; }
   .drawer-tab:hover, .drawer-tab:focus-visible { border-color: var(--primary); }
   .drawer-tab-text { writing-mode: vertical-rl; rotate: 180deg; }
@@ -332,7 +338,7 @@ const loopImgs = await Promise.all([loop0, loop1, loop2, loop5, loop3, loop4].ma
   @media (max-width: 47.99rem) {
     .daily { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(85%, 20rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-block-end: 0.25rem; }
     .daily-card { scroll-snap-align: start; }
-    .hero { padding-block: 2.5rem 2rem; }
+    .hero { padding-block: 3.5rem 2rem; } /* room above the logo for the side tab */
     .hero-inner { gap: var(--space-s); }
     .tagline { font-size: var(--step-1); }
   }

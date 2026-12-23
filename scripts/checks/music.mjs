@@ -1,6 +1,8 @@
 // Music playlist, tested in a real browser at phone and desktop width: one play button per song loads the player
 // only after the tap, a second song stops the first, descriptions open and close with the right state, the
 // Linktree link and member Instagram links are there, and nothing makes the page scroll sideways.
+import fs from 'node:fs';
+import path from 'node:path';
 import { chromium } from 'playwright';
 import { result, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
@@ -74,6 +76,46 @@ try {
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open the page with the console and fix it.');
     await p.close();
   }
+  // Lyrics: every line of the band's sheets is on its song page, in order, word for word; the finder and share links work; titles stay as released
+  const fixL = 'Check src/lib/lyrics.ts, src/components/Lyrics.astro, LyricFinder.astro and content-lyrics/.';
+  const okL = (c, m) => { if (!c) r.error(m, fixL); };
+  const p = await b.newPage({ viewport: { width: 360, height: 800 } });
+  await p.addInitScript(() => { delete Navigator.prototype.share; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (x) => { window.__copied = x; } } }); });
+  await p.route(/^https?:\/\/(?!localhost)/, (q) => q.abort());
+  const titles = { cornucopium: 'cornucopium', 'gray-gatz-be': 'Gray Gatz Be', 'insurrexion-mania': 'InsurREXion (MANIA)', 'killer-maze': 'Killer Maze' };
+  let lines = 0;
+  for (const [song, title] of Object.entries(titles)) {
+    const sheet = fs.readFileSync(path.resolve(`content-lyrics/${song}.txt`), 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+    await p.goto(`http://localhost:4420/en/music/${song}/`);
+    const got = await p.evaluate(() => ({ h1: document.querySelector('h1 [translate="no"]').textContent, title: document.title, parts: [...document.querySelectorAll('#lyrics .part')].map((d) => ({ id: d.id, share: !!d.querySelector('[data-send]'), lines: d.querySelector('.words').innerText.split('\n').map((x) => x.trim()) })), ld: JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'].find((n) => n.recordingOf)?.recordingOf?.lyrics?.text || '', wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
+    okL(got.h1 === title && got.title.startsWith(title), `${song}: the title is "${got.h1}" / "${got.title}", not "${title}" (DIP, 23 Dec: never change the spelling of a song title)`);
+    const own = got.parts.filter((x, i) => got.parts.findIndex((y) => y.lines.join() === x.lines.join()) === i || !/repeat\)/.test(fs.readFileSync(path.resolve(`content-lyrics/${song}.txt`), 'utf8')));
+    okL(own.flatMap((x) => x.lines).join('\n') === sheet.join('\n'), `${song}: the lyrics on the page are not the band's sheet, word for word`);
+    okL(sheet.every((l) => got.ld.includes(l)), `${song}: the lyrics are missing from the structured data`);
+    okL(got.parts.length > 2 && got.parts.filter((x) => x.share).length > 1, `${song}: too few parts or share buttons`);
+    okL(got.wide <= 1, `${song}: the lyrics make the page scroll sideways by ${got.wide}px`);
+    lines += sheet.length;
+  }
+  await p.locator('[data-send]').first().click();
+  okL(/Cutting winds approaching[\s\S]*Killer Maze[\s\S]*\/en\/music\/killer-maze\/#part-1$/.test(await p.evaluate(() => window.__copied || '')), 'Share this part does not copy the lines with the link to that part');
+  await p.goto('http://localhost:4420/en/music/#lyrics');
+  const search = async (q) => { await p.fill('#line-q', q); return p.locator('[data-hits] a').evaluateAll((as) => as.map((x) => [x.getAttribute('href'), x.innerText])); };
+  let hit = await search('BLURRY gates');
+  okL(/killer-maze\/#part-1$/.test(hit[0]?.[0] || ''), `the lyric finder does not find "blurry gates" (${JSON.stringify(hit)})`);
+  await p.locator('[data-hits] a').first().click(); await p.waitForURL(/killer-maze\/#part-1$/);
+  okL(await p.locator('#part-1').isVisible(), 'a lyric finder link does not open that part of the song');
+  await p.goto('http://localhost:4420/en/music/');
+  hit = await search('cant fly to mars'); okL(hit.length === 0 && /No line/.test(await p.textContent('[data-status]')), 'the lyric finder does not say when nothing matches');
+  hit = await search("im gonna give"); okL(/cornucopium/.test(hit[0]?.[0] || ''), 'the lyric finder does not ignore apostrophes');
+  // home on a phone: the side tab must not cover the first screen's words or buttons
+  for (const lang of ['en', 'ar']) {
+    await p.goto(`http://localhost:4420/${lang}/?home`);
+    const cover = await p.evaluate(() => { const a = document.querySelector('[data-drawer-tab]').getBoundingClientRect(); return [...document.querySelectorAll('.hero h1, .hero p, .hero .btn')].filter((e) => { const b = e.getBoundingClientRect(); return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }).map((e) => e.className || e.tagName); });
+    if (cover.length) r.error(`home ${lang} @360: the side tab covers ${cover.join(', ')}`, 'Check .drawer-tab in src/views/Home.astro.');
+    if (await p.locator('.feat a[href$="#lyrics"]').count() !== 1) r.error(`home ${lang}: the featured song has no lyrics link`, 'Check src/components/FeaturedSong.astro.');
+  }
+  await p.close();
+  r.note(`Lyrics: ${lines} lines on 4 song pages match the band's sheets; finder and share links work.`);
   r.note('Music page and homepage playlist at 360px and 1280px; gallery and member links checked.');
 } finally { await b.close(); server.close(); }
 r.finish();

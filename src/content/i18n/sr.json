@@ -196,7 +196,17 @@
     "playSong": "Pusti {title}",
     "showDescription": "Prikaži opis",
     "hideDescription": "Sakrij opis",
-    "allPlatforms": "Sve platforme na Linktree"
+    "allPlatforms": "Sve platforme na Linktree",
+    "lyricsTitle": "{title}: текст песме",
+    "readLyrics": "Прочитај текст",
+    "chorus": "Рефрен",
+    "verse": "Строфа",
+    "bridge": "Прелаз",
+    "sharePart": "Подели овај део",
+    "findLine": "Пронађи песму по стиху",
+    "findHint": "Упиши неколико речи којих се сећаш",
+    "findNone": "Ниједан стих не одговара. Пробај са мање речи.",
+    "wordsBy": "Текст: {name}"
   },
   "videos": {
     "play": "Пусти видео: {title}",

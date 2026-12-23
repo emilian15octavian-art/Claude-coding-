@@ -1,0 +1,52 @@
+---
+/** The song's words, open on the page (no fold), part by part. Each part has its own link and share button. */
+import { type Locale } from '../i18n/locales';
+import { t } from '../i18n/t';
+import type { Part } from '../lib/lyrics';
+interface Props { lang: Locale; title: string; url: string; parts: Part[]; by?: string }
+const { lang, title, url, parts, by } = Astro.props;
+---
+<section id="lyrics" class="container lyrics" aria-labelledby="lyrics-h">
+  <h2 id="lyrics-h">{t(lang, 'music.lyrics')}</h2>
+  <div class="parts ltr" lang="en" translate="no">
+    {parts.map((p) => (
+      <div id={p.id} class:list={['part', p.kind === 'chorus' && 'chorus']}>
+        {(p.kind || p.times) && <p class="mark" lang={lang}>{p.kind && t(lang, `music.${p.kind}`)}{p.times && <span class="ltr"> ×{p.times}</span>}</p>}
+        <p class="words">{p.lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>
+        {!p.repeat && (
+          <button type="button" class="send" lang={lang} data-send data-copied={t(lang, 'ui.linkCopied')} data-title={title} data-url={`${url}#${p.id}`}>
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+            <span data-send-label aria-live="polite">{t(lang, 'music.sharePart')}</span>
+          </button>
+        )}
+      </div>
+    ))}
+  </div>
+  {by && <p class="muted by-line">{t(lang, 'music.wordsBy', { name: by })}</p>}
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-send]').forEach((b) => b.addEventListener('click', async () => {
+    const { title, url, copied } = b.dataset;
+    const text = `${b.parentElement!.querySelector<HTMLElement>('.words')!.innerText}\n\n${title}`;
+    try {
+      if (navigator.share) { await navigator.share({ text, url }); return; }
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      const label = b.querySelector('[data-send-label]')!, old = label.textContent;
+      label.textContent = `✓ ${copied}`;
+      setTimeout(() => { label.textContent = old; }, 2500);
+    } catch { /* the visitor closed the share menu */ }
+  }));
+</script>
+<style>
+  .lyrics { padding-block: var(--space-l); scroll-margin-block-start: 4rem; }
+  .lyrics h2 { margin-block-end: var(--space-m); }
+  .parts { display: grid; gap: var(--space-m); max-inline-size: 46rem; }
+  .part { scroll-margin-block-start: 6rem; padding-inline-start: var(--space-m); border-inline-start: 4px solid var(--border); }
+  .chorus { border-inline-start-color: var(--accent); }
+  .part:target { background: var(--surface-2); }
+  .mark { font-weight: 800; color: var(--text-muted); font-size: var(--step--1); }
+  .words { font-size: var(--step-1); line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+  .chorus .words { font-weight: 900; }
+  .send { display: inline-flex; align-items: center; gap: 0.5ch; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--step--1); font-weight: 700; cursor: pointer; &:hover { color: var(--text); text-decoration: underline; } }
+  .by-line { margin-block-start: var(--space-m); }
+</style>

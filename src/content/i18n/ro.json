@@ -196,7 +196,17 @@
     "playSong": "Ascultă {title}",
     "showDescription": "Arată descrierea",
     "hideDescription": "Ascunde descrierea",
-    "allPlatforms": "Toate platformele pe Linktree"
+    "allPlatforms": "Toate platformele pe Linktree",
+    "lyricsTitle": "{title}: versuri",
+    "readLyrics": "Citește versurile",
+    "chorus": "Refren",
+    "verse": "Strofă",
+    "bridge": "Punte",
+    "sharePart": "Trimite partea asta",
+    "findLine": "Găsește o piesă după un vers",
+    "findHint": "Scrie câteva cuvinte pe care ți le amintești",
+    "findNone": "Niciun vers nu se potrivește. Încearcă mai puține cuvinte.",
+    "wordsBy": "Versuri: {name}"
   },
   "videos": {
     "play": "Redă videoclipul: {title}",

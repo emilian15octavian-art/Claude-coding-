@@ -196,7 +196,17 @@
     "playSong": "Écouter {title}",
     "showDescription": "Afficher la description",
     "hideDescription": "Masquer la description",
-    "allPlatforms": "Toutes les plateformes sur Linktree"
+    "allPlatforms": "Toutes les plateformes sur Linktree",
+    "lyricsTitle": "{title} : paroles",
+    "readLyrics": "Lire les paroles",
+    "chorus": "Refrain",
+    "verse": "Couplet",
+    "bridge": "Pont",
+    "sharePart": "Partager ce passage",
+    "findLine": "Trouver une chanson grâce à une phrase",
+    "findHint": "Écris quelques mots dont tu te souviens",
+    "findNone": "Aucune phrase ne correspond. Essaie avec moins de mots.",
+    "wordsBy": "Paroles : {name}"
   },
   "videos": {
     "play": "Lire la vidéo : {title}",

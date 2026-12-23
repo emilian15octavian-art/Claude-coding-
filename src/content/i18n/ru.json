@@ -196,7 +196,17 @@
     "playSong": "Слушать {title}",
     "showDescription": "Показать описание",
     "hideDescription": "Скрыть описание",
-    "allPlatforms": "Все платформы на Linktree"
+    "allPlatforms": "Все платформы на Linktree",
+    "lyricsTitle": "{title}: текст песни",
+    "readLyrics": "Читать текст",
+    "chorus": "Припев",
+    "verse": "Куплет",
+    "bridge": "Бридж",
+    "sharePart": "Поделиться этой частью",
+    "findLine": "Найти песню по строчке",
+    "findHint": "Введи несколько слов, которые помнишь",
+    "findNone": "Такой строчки нет. Попробуй меньше слов.",
+    "wordsBy": "Слова: {name}"
   },
   "videos": {
     "play": "Смотреть видео: {title}",
