@@ -766,5 +766,11 @@
     "text": "Buenas noches. Soy un mono y, por una vez, no tengo ningún desastre que contar. En otras noticias, RUSH ha bajado el bombo durante cinco minutos enteros. Los expertos siguen comprobándolo.",
     "sign": "Feliz Navidad de parte de Mr. D.I.P., RUSH y el mono.",
     "save": "Guardar la tarjeta"
+  },
+  "wise": {
+    "title": "Músicos que lo decían en serio",
+    "intro": "Diez músicos hablan de Dios, el fracaso, el valor y el sentido de la música. Sus propias palabras, cada una con su fuente.",
+    "told": "contado por {name}",
+    "diary": "Diario"
   }
 }

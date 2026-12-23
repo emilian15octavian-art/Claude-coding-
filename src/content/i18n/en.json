@@ -766,5 +766,11 @@
     "text": "Good evening. I am a monkey, and for once there is no disaster to report. In other news, RUSH turned the kick drum down for five whole minutes. Experts are still checking.",
     "sign": "Merry Christmas from Mr. D.I.P., RUSH and the monkey.",
     "save": "Save the card"
+  },
+  "wise": {
+    "title": "Musicians who meant it",
+    "intro": "Ten musicians on God, failure, courage and what music is for. Their own words, each with its source.",
+    "told": "told by {name}",
+    "diary": "Diary"
   }
 }

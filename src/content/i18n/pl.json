@@ -766,5 +766,11 @@
     "text": "Dobry wieczór. Jestem małpą i choć raz nie mam do ogłoszenia żadnej katastrofy. Poza tym RUSH ściszył stopę na całe pięć minut. Eksperci wciąż to sprawdzają.",
     "sign": "Wesołych Świąt życzą Mr. D.I.P., RUSH i małpa.",
     "save": "Zapisz kartkę"
+  },
+  "wise": {
+    "title": "Muzycy, którzy mówili szczerze",
+    "intro": "Dziesięcioro muzyków o Bogu, porażce, odwadze i sensie muzyki. Ich własne słowa, każde ze źródłem.",
+    "told": "przekazał {name}",
+    "diary": "Dziennik"
   }
 }

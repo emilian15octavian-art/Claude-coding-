@@ -766,5 +766,11 @@
     "text": "Buonasera. Sono una scimmia e, per una volta, non ho nessun disastro da annunciare. Intanto RUSH ha abbassato la grancassa per cinque minuti interi. Gli esperti stanno ancora verificando.",
     "sign": "Buon Natale da Mr. D.I.P., RUSH e dalla scimmia.",
     "save": "Salva il biglietto"
+  },
+  "wise": {
+    "title": "Musicisti che ci credevano davvero",
+    "intro": "Dieci musicisti su Dio, il fallimento, il coraggio e il senso della musica. Parole loro, ognuna con la sua fonte.",
+    "told": "riferito da {name}",
+    "diary": "Diario"
   }
 }

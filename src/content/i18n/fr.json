@@ -766,5 +766,11 @@
     "text": "Bonsoir. Je suis un singe et, pour une fois, je n'ai aucune catastrophe à annoncer. Par ailleurs, RUSH a baissé la grosse caisse pendant cinq minutes entières. Les experts vérifient encore.",
     "sign": "Joyeux Noël de la part de Mr. D.I.P., de RUSH et du singe.",
     "save": "Enregistrer la carte"
+  },
+  "wise": {
+    "title": "Des musiciens sincères",
+    "intro": "Dix musiciens parlent de Dieu, de l’échec, du courage et du sens de la musique. Leurs propres mots, chacun avec sa source.",
+    "told": "rapporté par {name}",
+    "diary": "Journal intime"
   }
 }

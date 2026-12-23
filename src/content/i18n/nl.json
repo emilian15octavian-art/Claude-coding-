@@ -766,5 +766,11 @@
     "text": "Goedenavond. Ik ben een aap en voor één keer heb ik geen ramp te melden. Ander nieuws: RUSH heeft de basdrum vijf hele minuten zachter gezet. Deskundigen controleren het nog.",
     "sign": "Vrolijk kerstfeest van Mr. D.I.P., RUSH en de aap.",
     "save": "Bewaar de kaart"
+  },
+  "wise": {
+    "title": "Muzikanten die het meenden",
+    "intro": "Tien muzikanten over God, mislukking, moed en waar muziek voor is. Hun eigen woorden, elk met bron.",
+    "told": "verteld door {name}",
+    "diary": "Dagboek"
   }
 }

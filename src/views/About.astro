@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import ComicStrip from '../components/ComicStrip.astro';
 import Base from '../layouts/Base.astro';
 import GuideLinks from '../components/GuideLinks.astro';
+import Musicians from '../components/Musicians.astro';
 import Icon from '../components/Icon.astro';
 import PageHead from '../components/PageHead.astro';
 import { type Locale } from '../i18n/locales';
@@ -58,6 +59,7 @@ const withPhoto = members.filter((m) => m.data.photo);
       ))}
     </ul>
   </section>}
+  <Musicians lang={lang} />
   <GuideLinks lang={lang} />
   <ComicStrip lang={lang} />
 </Base>

@@ -1,0 +1,37 @@
+---
+/** Real words of famous musicians about faith, failure, courage and why music matters; the source stands under each. */
+import { type Locale } from '../i18n/locales';
+import { t } from '../i18n/t';
+import { musicians } from '../data/musicians';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+---
+<section class="container section wise" aria-labelledby="musicians">
+  <h2 id="musicians">{t(lang, 'wise.title')}</h2>
+  <p class="intro">{t(lang, 'wise.intro')}</p>
+  <ul role="list">
+    {musicians(lang).map(({ name, quote, source }) => (
+      <li>
+        <figure>
+          <blockquote><p>{quote}</p></blockquote>
+          <figcaption>
+            <strong translate="no">{name}</strong>
+            <span class="src">{source.kind === 'told' ? t(lang, 'wise.told', { name: source.work }) : source.kind === 'diary' ? t(lang, 'wise.diary') : <cite translate="no" lang="en"><bdi>{source.work}</bdi></cite>}{source.year && `, ${source.year}`}</span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .wise h2 { font-size: var(--step-3); }
+  .intro { margin-block: var(--space-s) var(--space-l); max-inline-size: 55ch; }
+  ul { list-style: none; padding: 0; columns: 20rem 2; column-gap: var(--space-xl); }
+  li { break-inside: avoid; padding-block: var(--space-m); border-block-start: 1px solid var(--border); }
+  figure { margin: 0; }
+  blockquote { margin: 0; }
+  blockquote p { font-size: var(--step-1); font-weight: 800; line-height: 1.35; text-wrap: pretty; }
+  figcaption { display: grid; gap: 0.1rem; margin-block-start: var(--space-s); }
+  .src { font-size: var(--step--1); color: var(--text-muted); }
+  cite { font-style: normal; }
+</style>

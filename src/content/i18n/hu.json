@@ -766,5 +766,11 @@
     "text": "Jó estét! Majom vagyok, és most az egyszer nincs katasztrófa, amit bejelentsek. Más hírek: RUSH öt teljes percre lehalkította a lábdobot. A szakértők még ellenőrzik.",
     "sign": "Áldott karácsonyt kíván Mr. D.I.P., RUSH és a majom.",
     "save": "Képeslap mentése"
+  },
+  "wise": {
+    "title": "Zenészek, akik komolyan gondolták",
+    "intro": "Tíz zenész Istenről, kudarcról, bátorságról és a zene értelméről. A saját szavaik, mindegyik a forrásával.",
+    "told": "{name} feljegyzése",
+    "diary": "Napló"
   }
 }

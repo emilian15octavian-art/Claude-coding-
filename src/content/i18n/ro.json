@@ -766,5 +766,11 @@
     "text": "Bună seara. Sunt o maimuță și, în sfârșit, nu am niciun dezastru de anunțat. În alte știri, RUSH a dat toba mare mai încet timp de cinci minute întregi. Experții încă verifică.",
     "sign": "Crăciun fericit de la Mr. D.I.P., RUSH și maimuță.",
     "save": "Salvează felicitarea"
+  },
+  "wise": {
+    "title": "Muzicieni care au vorbit serios",
+    "intro": "Zece muzicieni despre Dumnezeu, eșec, curaj și rostul muzicii. Cuvintele lor, fiecare cu sursa ei.",
+    "told": "relatat de {name}",
+    "diary": "Jurnal"
   }
 }

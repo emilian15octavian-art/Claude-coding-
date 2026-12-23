@@ -40,15 +40,15 @@ export const voices: [string, string][] = [
   ['Johann Sebastian Bach', 'The aim and final end of all music should be the glory of God and the refreshment of the soul.'],
   ['George Frideric Handel', 'I did think I did see all Heaven before me, and the great God himself.'],
   ['Vincent van Gogh', 'The best way to know God is to love many things.'],
-  ['Michelangelo', 'I saw the angel in the marble and carved until I set him free.'],
+  ['Michelangelo', 'The best of artists has no thought that a single block of marble does not already hold within itself.'],
   ['C. S. Lewis', 'I believe in Christianity as I believe that the sun has risen: not only because I see it, but because by it I see everything else.'],
   ['Leo Tolstoy', 'Everyone thinks of changing the world, but no one thinks of changing himself.'],
   ['John Newton', 'I am not what I ought to be, but by the grace of God, I am not what I was.'],
-  ['Martin Luther King Jr.', "Faith is taking the first step even when you don't see the whole staircase."],
+  ['Martin Luther King Jr.', 'Darkness cannot drive out darkness; only light can do that. Hate cannot drive out hate; only love can do that.'],
   ['Dante Alighieri', 'The love that moves the sun and the other stars.'],
   ['T. S. Eliot', 'Only those who will risk going too far can possibly find out how far one can go.'],
   ['Fyodor Dostoevsky', 'Beauty will save the world.'],
-  ['Harriet Tubman', 'Every great dream begins with a dreamer. You have within you the strength, the patience and the passion to reach for the stars.'],
+  ['Harriet Tubman', 'I never ran my train off the track, and I never lost a passenger.'],
 ];
 
 /** Press page: "Legend of the day". Folk tales and myths about the band, 100% made up, for fun. One per day. */

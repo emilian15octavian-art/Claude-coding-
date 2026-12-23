@@ -766,5 +766,11 @@
     "text": "Guten Abend. Ich bin ein Affe, und ausnahmsweise gibt es keine Katastrophe zu melden. Außerdem hat RUSH die Bassdrum ganze fünf Minuten leiser gedreht. Fachleute prüfen das noch.",
     "sign": "Frohe Weihnachten von Mr. D.I.P., RUSH und dem Affen.",
     "save": "Karte speichern"
+  },
+  "wise": {
+    "title": "Musiker, die es ernst meinten",
+    "intro": "Zehn Musiker über Gott, Scheitern, Mut und den Sinn der Musik. Ihre eigenen Worte, jeweils mit Quelle.",
+    "told": "überliefert von {name}",
+    "diary": "Tagebuch"
   }
 }
