@@ -892,7 +892,7 @@ const promoter = async (env, health, origin) => {
   const waits = [];
   // the optional AI audit: one call per weak draft at most, and only while this run's AI calls stay inside the TEAM cost
   const audit = async (t, g) => {
-    if (!env.AI || aiCalls >= aiCap) return null;
+    if (cfg.aiCaptions !== true || !env.AI || aiCalls >= aiCap) return null; // the audit rewrites with the same AI: same rule
     aiCalls++;
     try { return postGuard(String((await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', { messages: [{ role: 'system', content: BRAND }, { role: 'user', content: auditPrompt(t, g) }], max_tokens: 240, temperature: 0.4 }))?.response ?? '')); }
     catch { return null; }
@@ -927,6 +927,10 @@ const promoter = async (env, health, origin) => {
     if (!assetCheck.ok) { assetSkips.push(`slot ${i} (${theme}): ${assetCheck.why}`); continue; }
     let text = null;
     const aiDraft = async (fix = '') => {
+      // 🧾 Off (24 Dec 2026): told "never invent facts", the free AI still wrote of a verse "on our living room wall" and of a
+      // released song "we're working on". Captions come from the scripted reels and the checked templates. Only the band can
+      // switch it on again (promo.aiCaptions).
+      if (cfg.aiCaptions !== true) return null;
       if (!env.AI || aiCalls >= aiCap) return null; // total AI calls of this run never exceed the Promoter's declared TEAM cost
       aiCalls++;
       try {
