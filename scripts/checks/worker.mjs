@@ -177,7 +177,12 @@ await t('fans', async () => {
   const bad = await join('not-an-email', '4.4.4.4');
   const ms6 = (await (await F(e, '/api/milestones')).json()).milestones;
   const foundersNow = ((await e.WALL.get('founders', 'json')) ?? []).length;
-  ok(ms6[0].current === 1 && ms6[1].current === foundersNow && foundersNow > 0 && ms6[2].current === 2 && ms6[3].current === 7 && bad.status === 400, `Milestones do not count launch/founders/newsletter by themselves (${JSON.stringify(ms6.map((m) => m.current))}, founders ${foundersNow}, bad ${bad.status})`);
+  ok(ms6[0].current === 1 && ms6[1].current === foundersNow && foundersNow > 0 && ms6[2].current === 0 && ms6[3].current === 7 && bad.status === 400, `Milestones do not count launch/founders by themselves, or unverified newsletter reports raise the public number (${JSON.stringify(ms6.map((m) => m.current))}, founders ${foundersNow}, bad ${bad.status})`);
+  const adm6 = await (await F(e, '/api/fans/admin/milestones', 'POST', '{}', admin)).json();
+  ok(adm6.newsletterRecorded === 2, `The admin page does not see the recorded newsletter sign-ups (${adm6.newsletterRecorded})`);
+  // setting the next launch keeps the launch milestone reached (review 23 Dec)
+  await F(e, '/api/fans/admin/launch', 'POST', JSON.stringify({ title: 'Next single', date: new Date(Date.now() + 30 * 864e5).toISOString(), kind: 'single' }), admin);
+  ok((await (await F(e, '/api/milestones')).json()).milestones[0].current === 1, 'The launch milestone falls back to 0 when the next launch is set');
   ok(!JSON.stringify(await e.WALL.get('nl-subs', 'json')).includes('example'), 'The newsletter counter stores an e-mail address');
   res = await F(e, '/api/collab', 'POST', JSON.stringify({ type: 'artist', name: 'Ion', email: 'ion@example.ro', message: 'We play Christian rock in Cluj, let us collaborate!' }), ip(5));
   ok(res.status === 200, 'The Collaborate form refuses a real message');
