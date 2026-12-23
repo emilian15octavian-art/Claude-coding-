@@ -193,7 +193,16 @@ const LIST_CONTROLS = () => {
           if (c.id === 'importBtn' || c.id === 'tpPlay' || /play|start/i.test(c.text)) await p.waitForTimeout(30);
         }
         // Stop anything left running so the next screen starts clean.
-        await p.evaluate(() => { try { if (rec.state !== 'idle') stopRecording(); stopMetro(); stopTakePlayback(); } catch (e) {} try { if (typeof stopSeq === 'function') stopSeq(); } catch (e) {} try { if (typeof tuner !== 'undefined' && tuner.on && typeof stopTuner === 'function') stopTuner(); } catch (e) {} });
+        const stopErr = await p.evaluate(() => {
+          const errs = [];
+          const run = (name, fn) => { try { fn(); } catch (e) { errs.push(name + ': ' + e.message); } };
+          run('recorder', () => { if (rec.state !== 'idle') stopRecording(); stopTakePlayback(); });
+          run('metronome', () => stopMetro());
+          run('groove', () => stopSeq());
+          run('tuner', () => { if (tuner.on) toggleTuner(); });
+          return errs;
+        });
+        stopErr.forEach((m) => note('blocker', 'js', 'Stopping audio threw: ' + m, where));
         const ov2 = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (ov2 > 1) note('major', 'layout', 'Sideways scroll after using controls ' + ov2 + 'px', where);
         const stOk = await p.evaluate(() => { try { JSON.parse(JSON.stringify(S)); return true; } catch (e) { return e.message; } });
@@ -207,7 +216,8 @@ const LIST_CONTROLS = () => {
         for (let k = 0; k < 40; k++) { go(['today', 'learn', 'studio', 'tune', 'progress'][k % 5]); await new Promise((r) => setTimeout(r, 15)); }
       });
       const playing = await p.evaluate(() => (typeof seqPlaying !== 'undefined' ? seqPlaying : (window.seq && seq.playing)) );
-      await p.evaluate(() => { try { stopSeq(); } catch (e) {} });
+      const stopSeqErr = await p.evaluate(() => { try { stopSeq(); return ''; } catch (e) { return e.message; } });
+      if (stopSeqErr) note('blocker', 'js', 'stopSeq threw after tab switching: ' + stopSeqErr, where0);
 
       // Flow: BPM extremes and tap tempo via the play bar.
       const bpmR = await p.evaluate(() => { const out = []; for (const v of [1, 39, 40, 260, 261, 9999, -3]) { try { setBpm(v); } catch (e) { out.push('throw ' + e.message); } out.push(S.bpm); } return out; });
@@ -250,7 +260,18 @@ const LIST_CONTROLS = () => {
 
       // Flow: offline sample failure -> synth fallback must not error.
       await p.route('**/sounds/**', (r) => r.abort());
-      await p.evaluate(async () => { try { await loadInstrument('steel'); } catch (e) {} });
+      // Sample files are blocked on purpose: a bank that was never loaded must stay not-ready (no page error)
+      // and plucks must fall back to the synth. The cached bank is dropped first so the fetch really happens.
+      const offline = await p.evaluate(async () => {
+        delete Sampler.loading.clean; delete Sampler.banks.clean;
+        await loadInstrument('clean');
+        const ready = sampleReady('clean');
+        delete Sampler.loading.clean; delete Sampler.banks.clean; // allow a real load once back online
+        pluck(52, undefined, 'guitar', 0.5, 0.3);
+        return ready ? 'bank ready while offline' : 'synth fallback';
+      });
+      if (offline !== 'synth fallback') note('major', 'offline', 'Blocked sample files: ' + offline, where0);
+      stats.offlineSample = offline;
       await p.unroute('**/sounds/**');
 
       // Flow: native back button walk + share export.
