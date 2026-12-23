@@ -119,3 +119,15 @@ easing, about 40 lines) covers position, size, rotation and opacity without a ne
 Built from known techniques, no code copied:
 - **Needleman–Wunsch sequence alignment** matches the lyric sheet to the heard words.
 - **Shot-size grammar and retention rules** come from editing craft; sources are in `docs/STUDIO_EDITING_GRAMMAR.md`.
+
+## v6.0.0: layers, masks, chroma key, sound FX, colour AI (23 December 2026)
+
+v6 adds no new third-party code. Every feature is built on web platform standards that ship in Android System WebView and Chrome:
+
+| Feature | Built on | Licence |
+| :--- | :--- | :--- |
+| Chroma key | Our WebGL2 shader (YCbCr chroma distance, the standard broadcast keying method) | Our code |
+| Blend modes, masks, feather | Canvas 2D `globalCompositeOperation` + path clipping + `filter: blur` (W3C Compositing and Blending) | Web standard |
+| Sound FX, EQ, ducking | Web Audio API nodes (Biquad, DynamicsCompressor, Convolver with a generated impulse, Delay, WaveShaper); the same graph renders in OfflineAudioContext for export | Web standard |
+| Auto-enhance, shot match | Our solver: matches luma mean and spread plus the colour cast to the compositor's own exposure/contrast/temperature maths | Our code |
+| Viral moments | Our scorer over the existing beat analysis (energy, first-3-second hit, sections, onsets, repetition) | Our code |

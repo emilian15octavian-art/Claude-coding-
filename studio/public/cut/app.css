@@ -185,7 +185,7 @@ body.sheetOpen .toast { bottom: 60%; }
   .sheet { position: relative; grid-area: panel; max-height: none; border-radius: 0; box-shadow: none; border-left: 1px solid var(--line); animation: none; }
   .sheetHead::before { display: none; }
   .timeline { height: 220px; }
-  .toolbar { justify-content: center; }
+  .toolbar > :first-child { margin-left: auto; } .toolbar > :last-child { margin-right: auto; } /* safe centring: never clips the first tools when the bar overflows */
   body.sheetOpen .toast { bottom: 90px; }
 }
 @media (min-width: 1280px) { #editor { grid-template-columns: 1fr 440px; } .timeline { height: 250px; } .vtrk, .clip { height: 70px; } }

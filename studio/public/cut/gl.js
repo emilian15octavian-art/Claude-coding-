@@ -16,6 +16,7 @@ uniform vec2 off;
 uniform float bright, contrast, satur, exposure, temp, tint, vignette, grain, fade, highlights, shadows, sharpen;
 uniform float rgb, glitch, vhs, zoomBlur, bw, invert, mirror, glow, pixel, poster, bgMode, opacity;
 uniform vec4 flash; uniform vec3 bgColor;
+uniform float keyOn, keySim, keySmooth, keySpill; uniform vec3 keyColor;
 float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
 vec2 srcUv(vec2 q, float k){ return vec2(q.x / (k * srcA) + 0.5, 0.5 - q.y / k); }
 vec3 samp(vec2 u){ return texture(tex, u).rgb; }
@@ -37,13 +38,19 @@ void main(){
   }
   if (vhs > 0.0) u.x += sin(u.y * 180.0 + time * 9.0) * 0.0025 * vhs + (rnd(vec2(floor(u.y * 300.0), floor(time * 30.0))) - 0.5) * 0.004 * vhs;
   bool inside = u.x >= 0.0 && u.x <= 1.0 && u.y >= 0.0 && u.y <= 1.0;
-  vec3 col;
+  vec3 col; float ka = 1.0;
   if (!inside) {
     if (bgMode < 0.5) col = bgColor;
     else { vec2 ub = srcUv(vec2((uv.x - 0.5) * dstA, uv.y - 0.5), kCover); col = texture(tex, clamp(ub, 0.0, 1.0), 6.0).rgb * 0.7; }
   } else {
     float sp = rgb * 0.012 + vhs * 0.004;
     if (sp > 0.0) col = vec3(samp(u + vec2(sp, 0.0)).r, samp(u).g, samp(u - vec2(sp, 0.0)).b); else col = samp(u);
+    if (keyOn > 0.5) { // chroma key in YCbCr: distance of chroma from the key colour
+      vec2 cc = vec2(dot(col, vec3(-0.1687, -0.3313, 0.5)), dot(col, vec3(0.5, -0.4187, -0.0813)));
+      vec2 kc = vec2(dot(keyColor, vec3(-0.1687, -0.3313, 0.5)), dot(keyColor, vec3(0.5, -0.4187, -0.0813)));
+      float d = distance(cc, kc); ka = smoothstep(keySim * 0.4, keySim * 0.4 + keySmooth * 0.25 + 0.001, d);
+      float sp2 = clamp(1.0 - d / max(0.001, keySim * 0.4 + 0.12), 0.0, 1.0) * keySpill; float lum = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(col, vec3(lum), sp2);
+    }
     if (zoomBlur > 0.0) { vec3 acc = col; for (int i = 1; i < 10; i++) { float f = 1.0 - float(i) * 0.012 * zoomBlur; acc += samp((u - 0.5) * f + 0.5); } col = acc / 10.0; }
     if (glow > 0.0) { vec3 b = texture(tex, u, 4.0).rgb; col += max(b - 0.45, 0.0) * glow * 1.6; }
     if (sharpen > 0.0) { vec2 px = vec2(1.0) / vec2(textureSize(tex, 0)); vec3 n = samp(u + vec2(px.x,0.0)) + samp(u - vec2(px.x,0.0)) + samp(u + vec2(0.0,px.y)) + samp(u - vec2(0.0,px.y)); col += (col * 4.0 - n) * sharpen * 0.5; }
@@ -67,7 +74,7 @@ void main(){
   if (vignette > 0.0) { float d = distance(uv, vec2(0.5)); col *= 1.0 - smoothstep(0.35, 0.85, d) * vignette; }
   if (grain > 0.0) col += (rnd(uv * 997.0 + fract(time * 7.13)) - 0.5) * grain * 0.18;
   col = mix(col, flash.rgb, flash.a);
-  o = vec4(clamp(col, 0.0, 1.0), opacity);
+  o = vec4(clamp(col, 0.0, 1.0), opacity * ka);
 }`;
 
 const TR_HEAD = `precision highp float;
@@ -134,7 +141,7 @@ export class Compositor {
     const n = floats[T]; if (!n) return;
     if (n === 1) gl.uniform1f(u.loc, arr[0] || 0); else gl[`uniform${n}fv`](u.loc, Array.from({ length: n }, (_, i) => arr[i] ?? (i === 3 ? 1 : 0)));
   }
-  clear(target = null, rgb = [0, 0, 0]) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, target === null ? null : this.fbos[target].fb); gl.viewport(0, 0, this.w, this.h); gl.clearColor(rgb[0], rgb[1], rgb[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  clear(target = null, rgb = [0, 0, 0], a = 1) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, target === null ? null : this.fbos[target].fb); gl.viewport(0, 0, this.w, this.h); gl.clearColor(rgb[0], rgb[1], rgb[2], a); gl.clear(gl.COLOR_BUFFER_BIT); }
   /**
    * Draw one frame source into target (0/1 offscreen, or null = canvas).
    * p: {fit, scale, x, y, rot, flip, lut, lutAmt, adj, fx, flash, bg, bgColor, opacity, time}
@@ -159,8 +166,9 @@ export class Compositor {
     const adj = { ...DEFAULT_ADJ, ...(p.adj || {}) }, fx = { ...DEFAULT_FX, ...(p.fx || {}) };
     for (const [k, v] of Object.entries(adj)) S(k, v);
     for (const [k, v] of Object.entries(fx)) S(k, v);
+    const ky = p.chroma?.on ? p.chroma : null; S('keyOn', ky ? 1 : 0); if (ky) { S('keyColor', ky.color || [0, 1, 0]); S('keySim', ky.sim ?? 0.4); S('keySmooth', ky.smooth ?? 0.1); S('keySpill', ky.spill ?? 0.5); }
     S('flash', p.flash || [1, 1, 1, 0]); S('bgMode', p.bg === 'blur' ? 1 : 0); S('bgColor', p.bgColor || [0, 0, 0]);
-    if ((p.opacity ?? 1) < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND);
+    if (!p.alpha && (p.opacity ?? 1) < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.disable(gl.BLEND);
   }
   async transitionProgram(name) {

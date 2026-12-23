@@ -38,8 +38,9 @@ const fitsIn = (P) => P.w <= 1 - 2 * MARGIN.x + 1e-6 && P.h <= 1 - MARGIN.top - 
 export function targetOf(prm, box, srcA, dstA) { return !fitsIn(project(box, prm, srcA, dstA), prm) && box.face ? box.face : box; }
 
 /** Mutates prm {fit, scale, x, y, rot} so the subject stays in frame. Returns what it did (tests). */
-export function keepInFrame(prm, box, srcA, dstA) {
+export function keepInFrame(prm, box, srcA, dstA, comp = 'keep') {
   if (!box || !(srcA > 0)) return null;
+  if (comp === 'closeup' && box.face) { const F = project(box.face, prm, srcA, dstA); const want = clamp((prm.scale || 1) * 0.32 / Math.max(F.h, 1e-3), prm.scale || 1, 2.6); prm.scale = want; }
   const cover = prm.fit !== 'contain', rotated = Math.abs(prm.rot || 0) > 0.5;
   // 1) whole subject fits: keep it. 2) a pull-back (never below "fills the frame") makes it fit: pull
   // back. 3) otherwise hold the face, pulling back just enough for the face.
@@ -57,6 +58,13 @@ export function keepInFrame(prm, box, srcA, dstA) {
   const l = P.x - P.w / 2, r = P.x + P.w / 2, t = P.y - P.h / 2, b = P.y + P.h / 2;
   if (P.w > 1 - 2 * MARGIN.x) dx = 0.5 - P.x; else if (l < MARGIN.x) dx = MARGIN.x - l; else if (r > 1 - MARGIN.x) dx = 1 - MARGIN.x - r;
   if (P.h > 1 - MARGIN.top - MARGIN.bottom) dy = MARGIN.top - t; else if (t < MARGIN.top) dy = MARGIN.top - t; else if (b > 1 - MARGIN.bottom) dy = 1 - MARGIN.bottom - b;
+  // composition: move further toward the chosen spot, but never so far the subject leaves the frame
+  if (comp !== 'keep' && P.w <= 1 - 2 * MARGIN.x) {
+    const F = box.face ? project(box.face, prm, srcA, dstA) : null;
+    const cxT = comp === 'thirds' ? (P.x < 0.5 ? 1 / 3 : 2 / 3) : 0.5;
+    dx = clamp(cxT - P.x, MARGIN.x - l, 1 - MARGIN.x - r);
+    if (F && P.h <= 1 - MARGIN.top - MARGIN.bottom) { const eyeT = comp === 'closeup' ? 0.42 : 0.36; dy = clamp(eyeT - F.y, MARGIN.top - t, 1 - MARGIN.bottom - b); }
+  }
   let x = (prm.x || 0) + dx, y = (prm.y || 0) + dy;
   // cover: never show black edges (the picture must still cover the whole frame)
   if (cover && !rotated) { const mx = Math.max(0, (P.Wx - 1) / 2), my = Math.max(0, (P.Hy - 1) / 2); x = clamp(x, -mx, mx); y = clamp(y, -my, my); }

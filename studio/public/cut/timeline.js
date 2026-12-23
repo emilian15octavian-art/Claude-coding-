@@ -134,7 +134,7 @@ export function frameAt(p, t, L = layout(p)) {
   const i = clipAt(p, t, L);
   const add = (idx) => {
     const c = p.video[idx], start = L.starts[idx], dur = clipDur(c), local = clamp(t - start, 0, dur), v = dur ? local / dur : 0;
-    const src = c.in + (c.out - c.in) * rampFn(c.ramp)(v);
+    const src = c.freeze ? c.in : c.reverse ? c.out - (c.out - c.in) * rampFn(c.ramp)(v) - 0.001 : c.in + (c.out - c.in) * rampFn(c.ramp)(v);
     const m = motion(c.zoom, v, dur, idx), an = clipAnim(c, local, dur);
     const ef = effectsAt(p, t, c.fx || {});
     const filt = c.filter && c.filter.id !== 'inherit' ? c.filter : p.filter;
@@ -145,7 +145,7 @@ export function frameAt(p, t, L = layout(p)) {
     } });
     // keep the subject (faces / people found at import) in frame, whatever the zoom, motion or ratio
     const md = p.media?.[c.media];
-    if (md?.track?.length && c.track !== false && p.keepInFrame !== false && md.w && md.h) out.layers.at(-1).frame = keepInFrame(out.layers.at(-1).params, subjectAt(md.track, md.kind === 'image' ? 0 : src), md.w / md.h, dstA);
+    if (md?.track?.length && c.track !== false && p.keepInFrame !== false && md.w && md.h) out.layers.at(-1).frame = keepInFrame(out.layers.at(-1).params, subjectAt(md.track, md.kind === 'image' ? 0 : src), md.w / md.h, dstA, c.frameComp || p.frameComp || 'keep');
   };
   add(i);
   // in the overlap of clip i-1 -> i, show the transition from i-1 into i
@@ -159,6 +159,16 @@ export function frameAt(p, t, L = layout(p)) {
 export function hexRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return [0, 0, 0]; const n = parseInt(m[1], 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
 /** Split a clip at timeline time t. Returns the new right-hand clip id or null. */
+/** Freeze frame at t: split the clip and hold the frame under the playhead for `hold` seconds. */
+export function freezeAt(p, t, hold = 1.5) {
+  const L = layout(p), i = clipAt(p, t, L), c = p.video[i]; if (!c) return null;
+  const local = clamp(t - L.starts[i], 0, clipDur(c)), dur = clipDur(c);
+  const srcT = c.freeze ? c.in : c.in + (c.out - c.in) * rampFn(c.ramp)(dur ? local / dur : 0);
+  const fr = { ...structuredClone(c), id: uid('c'), in: srcT, out: srcT + hold, speed: 1, ramp: 'none', freeze: true, reverse: false, vol: 0, transition: { name: 'cut', dur: 0 } };
+  if (local < 0.1) { p.video.splice(i, 0, fr); return fr.id; }
+  if (dur - local < 0.1) { p.video.splice(i + 1, 0, fr); return fr.id; }
+  splitAt(p, t); p.video.splice(i + 1, 0, fr); return fr.id;
+}
 export function splitAt(p, t) {
   const L = layout(p), i = clipAt(p, t, L), c = p.video[i]; if (!c) return null;
   const local = t - L.starts[i], dur = clipDur(c); if (local < 0.1 || dur - local < 0.1) return null;

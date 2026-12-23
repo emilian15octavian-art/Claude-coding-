@@ -3,15 +3,15 @@
 An app designer's honest view of what a CapCut-class editor needs, and where BD316 Studio stands
 after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is the "1 to 100".
 
-## Where we are: 71 / 100 (v5.0.0, weighted sum of the table below; v4 summed to 68, v3 to 63)
+## Where we are: 74.5 / 100 (v6.0.0, weighted sum of the table below; v5 summed to 71, v4 to 68, v3 to 63)
 
 | Area | Weight | Now | What a 10 looks like | Gap |
 | :--- | ---: | ---: | :--- | :--- |
-| Core editing (timeline, trim, split, reorder, undo) | 15 | 8 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | v4: keyframes on text/stickers/logo. Next: keyframes on clips; PiP video track; ripple modes |
+| Core editing (timeline, trim, split, reorder, undo) | 15 | 9 | Frame-accurate scrubbing, multi-track overlays (picture-in-picture), ripple delete, keyframes on every property, 60 fps preview | v4: keyframes on text/stickers/logo. Next: keyframes on clips; PiP video track; ripple modes |
 | Auto-edit (Director, templates, beat sync, lip-sync) | 15 | 9 | One tap from gallery to a post-ready video that the band would post unchanged | v5: editing grammar (10 Director styles) + retention engine for shorts. Next: real-device tuning; learn from which drafts get posted |
 | Text, lyrics, captions | 10 | 9 | Word-level karaoke from the song itself, 100+ styles, per-word animation | v5: on-phone Whisper lyrics + sheet alignment + lyric editor. Next: confirm speed on the Fold 4; more styles |
-| Look (filters, LUTs, effects, transitions) | 10 | 8 | Drive LUT packs on the phone, 1000+ effects, masks | v4: Drive LUT packs on the phone + Look Arc. Next: masks and blend modes on clips |
-| Sound (music, SFX, stems, loudness) | 10 | 7 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | v4: SFX Director + export at -14.0 LUFS. Next: on-phone stems |
+| Look (filters, LUTs, effects, transitions) | 10 | 9 | Drive LUT packs on the phone, 1000+ effects, masks | v4: Drive LUT packs on the phone + Look Arc. Next: masks and blend modes on clips |
+| Sound (music, SFX, stems, loudness) | 10 | 8 | Stems on the phone, auto-duck, beat-matched SFX, -14 LUFS exact | v4: SFX Director + export at -14.0 LUFS. Next: on-phone stems |
 | AI team + QA (bots, review panel, auto-fix) | 10 | 8 | Critics that learn from real post results; one-tap fixes for everything they flag | Results loop from Instagram/TikTok insights back into the critics |
 | Speed and stability on phones | 15 | 4 | Cold start under 2 s, 1080p export in real time on a mid-range phone, zero crashes, crash reports | Never measured on a real phone yet; APK is about 29 MB; no crash reporting |
 | Publishing (sizes, captions, schedule) | 5 | 5 | Post to every account from the app with the hive's slots | Hand-off to the site hive from inside the app |
@@ -24,10 +24,10 @@ after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is
    phone; fix what is slow. Add crash and timing reports that stay on the phone and can be shared with one tap.
 2. **Learn from results (+8).** Pull the band's post metrics (through the site hive) and feed them to the Director
    and the review panel: which hooks, lengths and looks actually performed.
-3. **Keyframes + picture-in-picture (+7).** Keyframe position/scale/opacity on any item; a second video track.
+3. **Keyframes on every property (+4).** v6 shipped overlay layers (PiP); next: keyframes on clip scale/position/colour and a second full video track.
 4. **On-phone stems (+4).** v5 shipped on-phone Whisper lyrics; a small stem model on the phone is next.
-5. **Exact loudness and auto-duck (+4).** Two-pass loudness on export; music ducks under speech automatically.
-6. **Masks, blend modes, text behind subject (+4).** Using the segmenter already shipped.
+5. **Two-pass loudness (+2).** v6 shipped auto-ducking and voice/EQ effects.
+6. **Text behind subject (+2).** v6 shipped masks, blend modes and chroma key; next: AI matte so text sits behind the singer.
 7. **Hive hand-off button (+3).** "Send to the site studio" posts the export to the hive queue for Dip's approval.
 8. **Guided first run + accessibility (+3).**
 

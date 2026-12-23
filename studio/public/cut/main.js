@@ -1,9 +1,14 @@
 // BD316 Studio: CapCut-style editor that runs entirely on the phone (Android app) or the PC browser.
 // Home -> templates/AutoCut/new project -> editor (preview, multi-track timeline, tool panels) -> export.
+import { BLENDS, MASKS, KEY_PRESETS } from './pip.js';
+import { TEXT_TEMPLATES, PLATFORM_UI, SAFE_BOX, balanceLines } from './textkit.js';
+import { AFX_PRESETS } from './audiofx.js';
+import { viralMoments } from './viral.js';
+import { frameStats, mergeStats, autoEnhance, matchTo } from './colorai.js';
 import { TEMPLATES, CATEGORIES, findTemplate, formatToTemplate } from './templates.js';
 import { SFX_LIST, SFX_CATS } from './sfx.js';
 import { LOOKS, lutFromFn } from './filters.js';
-import { newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt } from './timeline.js';
+import { freezeAt, newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
 import { autoEdit, placeLyrics, placeLyricsTimed, isLyric, logoSpot } from './autoedit.js';
 import { MODELS as LYRIC_MODELS } from './lyricsai.js';
@@ -16,12 +21,12 @@ import { surprise, mutate, HOOK_IDEAS } from './generator.js';
 import { ARCS, applyLookArc } from './lookarc.js';
 import { placeSfxArc } from './sfxdirector.js';
 import { pickSfxBank } from './sfxroles.js';
-import { exportVideo, saveVideo, shareVideo } from './export.js';
+import { exportVideo, saveVideo, shareVideo, mixAudio } from './export.js';
 import * as store from './store.js';
 import { BOTS, findBot, llmLabel, recommendTemplate, preflight } from './assistant.js';
 import { roleOf } from './autoedit.js';
 
-const VERSION = '5.0.0';
+const VERSION = '6.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -725,7 +730,7 @@ function renderTimeline() {
   }
   const lane = (items, cls, type, label) => { const r = h('div', { class: `trk ${cls}` }); for (const it of items) { const blk = h('div', { class: `chipBlk${sel?.id === it.id ? ' sel' : ''}`, style: { left: px(it.start), width: `${Math.max(16, (it.end - it.start) * pps)}px` }, onclick: (e) => { e.stopPropagation(); if (!blk.dataset.dragged) select(type, it.id); } }, label(it)); if (sel?.id === it.id) dragBlock(blk, it, type); r.append(blk); } return r; };
   const trow = lane(P.text, 'ttrk', 'text', (t) => `T ${t.text}`);
-  const srow = lane(P.stickers, 'strk', 'sticker', (s) => (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? 'BD316 logo' : '🖼'));
+  const srow = lane(P.stickers, 'strk', 'sticker', (s) => (s.hidden ? '🚫 ' : '') + (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? 'BD316 logo' : s.kind === 'video' ? `🎬 ${P.media[s.media]?.name || 'overlay'}` : '🖼 overlay'));
   const erow = lane(P.effects, 'etrk', 'effect', (e) => `✺ ${e.type}`);
   inner.replaceChildren(ruler, vrow, arow, trow, srow, erow);
 }
@@ -806,7 +811,7 @@ function trimHandle(c, side) {
   el.addEventListener('pointerdown', (e) => {
     e.stopPropagation(); el.setPointerCapture(e.pointerId); before(); const x0 = e.clientX, orig = { in: c.in, out: c.out }; const m = P.media[c.media];
     const mv = (ev) => { const d = ((ev.clientX - x0) / pps) * (c.speed || 1);
-      if (side === 'in') c.in = clamp(orig.in + d, 0, c.out - 0.1); else c.out = clamp(orig.out + d, c.in + 0.1, m.kind === 'image' ? 600 : m.duration);
+      if (side === 'in') c.in = clamp(orig.in + d, 0, c.out - 0.1); else c.out = clamp(orig.out + d, c.in + 0.1, m.kind === 'image' || c.freeze ? c.in + 600 : m.duration);
       renderTimeline(); editorPlayer.draw(); };
     const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); commit(); };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
@@ -904,15 +909,16 @@ async function syncAudioItem() {
 
 // ---------- toolbars ----------
 const TOOLS = {
-  root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyric Studio', () => openPanel('lyrics')], ['🎞', 'Free footage', () => stockPanel()], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['＋', 'Add media', addClips]],
-  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Follow subject', () => { const c = item(); before(); c.track = c.track === false; commit(c.track === false ? 'This clip: free framing (your position is kept)' : 'This clip follows the subject'); if (c.track !== false && !P.media[c.media]?.track) reframeAI(); }], ['🎤', 'Lip-sync', () => lipSyncClip()], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyric Studio', () => openPanel('lyrics')], ['🎞', 'Free footage', () => stockPanel()], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['⧉', 'Overlay', () => openPanel('overlay')], ['📐', 'Guides', () => cycleGuides()], ['＋', 'Add media', addClips]],
+  layer: [['◆', 'Keyframe', () => openPanel('keys')], ['↯', 'Animation', () => openPanel('textanim')], ['🎚', 'Blend', () => openPanel('blend')], ['⬭', 'Mask', () => openPanel('mask')], ['🟩', 'Chroma key', () => openPanel('chroma')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['🔊', 'Volume', () => openPanel('volume'), (x) => x.kind === 'video'], ['⏩', 'Speed', () => openPanel('layerspeed'), (x) => x.kind === 'video'], ['⇋', 'Flip', () => { const x = item(); before(); x.flip = !x.flip; commit(x.flip ? 'Flipped' : 'Unflipped'); }], ['👁', 'Hide', () => { const x = item(); before(); x.hidden = !x.hidden; commit(x.hidden ? 'Hidden (kept on the timeline)' : 'Visible'); }], ['⤓', 'To main track', () => layerToMain()], ['📋', 'Copy look', () => copyLook()], ['📌', 'Paste look', () => pasteLook()], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  clip: [['✂', 'Split', () => { before(); const id = splitAt(P, editorPlayer.t); if (id) commit('Split'); else toast('Move the playhead inside the clip'); }], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Framing', () => openPanel('framing')], ['✨', 'Auto-enhance', () => autoEnhanceClip()], ['🎯', 'Match colour', () => openPanel('match')], ['❄', 'Freeze', () => { before(); const id = freezeAt(P, editorPlayer.t); if (id) { sel = { type: 'clip', id }; commit('Freeze frame: 1.5 s hold (trim it on the timeline)'); } }], ['⏪', 'Reverse', () => { const c = item(); if (c.freeze || P.media[c.media]?.kind !== 'video') return toast('Only video clips can play backwards'); before(); c.reverse = !c.reverse; commit(c.reverse ? 'Reversed (preview steps frame by frame; export is smooth)' : 'Plays forward'); }], ['🎵', 'Extract audio', () => extractAudio()], ['📋', 'Copy look', () => copyLook()], ['📌', 'Paste look', () => pasteLook()], ['📌', 'Paste to all', () => pasteLook(true)], ['🎤', 'Lip-sync', () => lipSyncClip()], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   text: [['✎', 'Edit', () => openPanel('textedit')], ['◆', 'Keyframe', () => openPanel('keys')], ['Aa', 'Style', () => openPanel('textstyle')], ['F', 'Font', () => openPanel('font')], ['●', 'Color', () => openPanel('color')], ['↯', 'Animation', () => openPanel('textanim')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   sticker: [['◆', 'Keyframe', () => openPanel('keys')], ['↯', 'Animation', () => openPanel('textanim')], ['◐', 'Opacity', () => openPanel('opacity')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
-  audio: [['⇋', 'Sync to video', () => syncAudioItem()], ['🔊', 'Volume', () => openPanel('volume')], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🗑', 'Delete', () => delSel()]],
+  audio: [['⇋', 'Sync to video', () => syncAudioItem()], ['🔊', 'Volume', () => openPanel('volume')], ['🎛', 'Sound FX', () => openPanel('afx')], ['✂', 'Split', () => splitAudio()], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🔥', 'Viral moments', () => openPanel('viral')], ['🗑', 'Delete', () => delSel()]],
   effect: [['⏱', 'Timing', () => openPanel('timing')], ['◐', 'Amount', () => openPanel('opacity')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
 };
 function renderToolbar() {
-  const set = sel ? TOOLS[sel.type] : TOOLS.root; const tb = $('#toolbar');
+  const set = sel ? (sel.type === 'sticker' && isLayer(item()) ? TOOLS.layer.filter((x) => !x[3] || x[3](item())) : TOOLS[sel.type]) : TOOLS.root; const tb = $('#toolbar');
   tb.replaceChildren(...(sel ? [h('button', { class: 'tool back', onclick: () => { sel = null; closeSheet(); renderAll(); } }, h('i', {}, '‹'), 'Back')] : []), ...set.map(([i, n, fn]) => h('button', { class: 'tool', onclick: fn }, h('i', {}, i), n)));
   drawHandles();
 }
@@ -923,8 +929,10 @@ async function replaceClip() { const c = item(); const { media } = await importW
 function keepToggle() {
   const missing = Object.values(P.media).filter((m) => (m.kind === 'video' || m.kind === 'image') && !m.track).length;
   return h('div', { class: 'row' }, h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: P.keepInFrame !== false, onchange: (e) => { before(); P.keepInFrame = e.target.checked; commit(e.target.checked ? 'Faces stay in frame' : 'Free framing'); } }), ' 🎯 Keep faces and people in frame (every ratio, zoom and move)'),
-    missing ? h('button', { class: 'pill ghost', onclick: () => reframeAI() }, `Scan ${missing} older clip(s)`) : null);
+    missing ? h('button', { class: 'pill ghost', onclick: () => reframeAI() }, `Scan ${missing} older clip(s)`) : null,
+    h('div', { class: 'chips' }, ...FRAME_COMP.map(([k, n]) => h('button', { class: `chip${(P.frameComp || 'keep') === k ? ' on' : ''}`, onclick: () => { before(); P.frameComp = k; commit(`Framing: ${n}`); openPanel('ratio'); } }, n))));
 }
+const FRAME_COMP = [['keep', 'Keep as shot'], ['center', 'Centre subject'], ['thirds', 'Rule of thirds'], ['closeup', 'Close-up on face']];
 async function reframeAI() { const { autoReframe } = await import('./ai.js'); before(); busy('AI auto-reframe', 0, 'Finding faces'); try { await autoReframe(P, (s, f) => busy('Finding faces and people', f, s)); commit('Faces and people stay in frame'); } catch (e) { toast(e.message); } busy(false); }
 async function clipToPhoto() { const c = item(); const m = P.media[c.media]; if (m.kind === 'image') return sendToPhoto(await getBlob(m.id)); const cv = document.createElement('canvas'); cv.width = view.width; cv.height = view.height; cv.getContext('2d').drawImage(view, 0, 0); cv.toBlob((b) => sendToPhoto(b), 'image/png'); }
 
@@ -937,7 +945,8 @@ const grid = (items, cls = 'opts') => h('div', { class: cls }, ...items);
 const opt = (label, on, active = false, extra = {}) => h('button', { class: `opt${active ? ' on' : ''}`, onclick: on, ...extra }, label);
 let liveEdit = false;
 function live(fn) { return (v, final) => { if (!liveEdit) { before(); liveEdit = true; } fn(v); editorPlayer.draw(); if (final) { liveEdit = false; commit(); } }; }
-const target = () => (sel?.type === 'clip' ? item() : null);
+const isLayer = (x) => x && (x.kind === 'video' || x.kind === 'image');
+const target = () => (sel?.type === 'clip' || (sel?.type === 'sticker' && isLayer(item())) ? item() : null);
 const EMOJI = '🔥 🤘 💀 ✝️ 🙏 ⚡ 🎸 🥁 🎤 🎧 🔊 😱 😂 ❤️ 🖤 💯 👀 👑 ⭐ ✨ 💥 🩸 ⛓️ 🕊️ ☠️ 🌩️ 🌹 🥀 📣 🎶 🎵 💿 📀 🎬 📸 🏆 🙌 👏 💪 🤯 😈 😇 🫶 ❗ ❓ ➡️ ⬆️ ✅ ❌ 🆕 🔴 ⚫ ⚪ 🟥 ⬛ 💔 🌍 🇷🇴'.split(' ');
 const EFFECTS = [['flash', 'Flash'], ['flash-red', 'Red flash'], ['flash-black', 'Blackout'], ['strobe', 'Strobe'], ['shake', 'Shake'], ['punch', 'Zoom punch'], ['rgb', 'RGB split'], ['glitch', 'Glitch'], ['vhs', 'VHS'], ['zoom-blur', 'Zoom blur'], ['bw', 'B&W'], ['invert', 'Invert'], ['glow', 'Glow'], ['pixel', 'Pixelate'], ['mirror', 'Mirror'], ['poster', 'Solarize (BD316)']];
 
@@ -949,7 +958,7 @@ async function openPanel(kind) {
       const looks = [...LOOKS.map((l) => ({ id: l.id, name: l.name })), ...pcLuts.map((l) => ({ id: l.id, name: `${l.name}`, pc: l }))];
       const thumbs = await filterThumbs(looks.filter((l) => !l.pc));
       sheet(c ? 'Filter (this clip)' : 'Filter (whole video)', grid(looks.map((l) => h('button', { class: `look${cur?.id === l.id ? ' on' : ''}`, onclick: async () => { if (l.pc) await ensureLut(l.pc); before(); if (c) c.filter = { id: l.id, amt: c.filter?.amt ?? 1, locked: true }; else { P.filter = { id: l.id, amt: P.filter.amt ?? 1 }; for (const x of P.video) if (x.filter?.arc) x.filter = { id: 'inherit', amt: 1 }; P.lookArc = null; } commit(); openPanel('filters'); } }, thumbs[l.id] ? h('img', { src: thumbs[l.id], alt: '' }) : h('i', {}, '◑'), h('small', {}, l.name))), 'looks'), amt,
-        c ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.filter = { ...c.filter }; commit('Applied to all clips'); } }, 'Apply to all clips') : null,
+        c && sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.filter = { ...c.filter }; commit('Applied to all clips'); } }, 'Apply to all clips') : null,
         h('button', { class: 'pill ghost', onclick: async () => { const fs = await pickFiles('cube', true); for (const f of fs) { const l = { id: uid('lut'), name: f.name.replace(/\.cube$/i, ''), pack: 'My LUTs', text: await f.text() }; try { await ensureLut(l); pcLuts.push(l); } catch (e) { toast(e.message); } } openPanel('filters'); } }, '＋ Import .cube LUTs'),
         h('button', { class: 'pill ghost', onclick: async () => { if (await importPackFlow()) openPanel('filters'); } }, '＋ Import LUT pack (.zip)'),
         c ? null : h('div', {}, h('h4', {}, `🎨 Look Arc: a LUT mood per song section${P.lookArc ? ` (now: ${ARCS[P.lookArc]?.name})` : ''}`),
@@ -960,7 +969,8 @@ async function openPanel(kind) {
     case 'adjust': {
       const o = c ? (c.adj ||= {}) : (P.adj ||= {});
       const keys = [['exposure', 'Exposure', -2, 2], ['bright', 'Brightness', -1, 1], ['contrast', 'Contrast', -1, 1], ['satur', 'Saturation', -1, 1], ['temp', 'Temperature', -1, 1], ['tint', 'Tint', -1, 1], ['highlights', 'Highlights', -1, 1], ['shadows', 'Shadows', -1, 1], ['sharpen', 'Sharpen', 0, 1], ['vignette', 'Vignette', 0, 1], ['grain', 'Grain', 0, 1], ['fade', 'Fade', 0, 1]];
-      sheet(c ? 'Adjust (this clip)' : 'Adjust (whole video)', ...keys.map(([k, n, a, b]) => slider(n, o[k] || 0, a, b, 0.01, live((v) => { o[k] = v; }))), h('button', { class: 'pill ghost', onclick: () => { before(); for (const k of Object.keys(o)) delete o[k]; commit('Reset'); openPanel('adjust'); } }, 'Reset'));
+      const autoRow = h('div', { class: 'row' }, sel?.type === 'clip' ? h('button', { class: 'pill', onclick: async () => { await autoEnhanceClip(); openPanel('adjust'); } }, '✨ Auto-enhance') : null, h('button', { class: 'pill ghost', onclick: async () => { await autoEnhanceClip(true); openPanel('adjust'); } }, '✨ Auto-enhance all clips'), sel?.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => openPanel('match') }, '🎯 Match colour') : null);
+      sheet(c ? 'Adjust (this clip)' : 'Adjust (whole video)', autoRow, ...keys.map(([k, n, a, b]) => slider(n, o[k] || 0, a, b, 0.01, live((v) => { o[k] = v; }))), h('button', { class: 'pill ghost', onclick: () => { before(); for (const k of Object.keys(o)) delete o[k]; commit('Reset'); openPanel('adjust'); } }, 'Reset'));
       break;
     }
     case 'effects': case 'clipfx': {
@@ -1010,7 +1020,9 @@ async function openPanel(kind) {
       const addSound = async (kind) => { const { media } = await importWithUi(await pickFiles(kind, false)); const m = media[0]; if (!m) return; before(); if (m.kind === 'video') { P.media[m.id] = m; P.audio.push({ id: uid('a'), kind: 'music', media: m.id, start: editorPlayer.t, in: 0, out: m.duration, vol: 1 }); } else addMediaToProject(P, [m]); commit('Music added'); };
       const sfxDir = h('div', {}, h('h4', {}, '🔊 SFX Director: every sound gets a job'), h('p', { class: 'hint' }, 'Risers end on each chorus/drop, impacts on the downbeat, reverses into new parts, whooshes on moving transitions, shutters on photos, a drone under long intros. Uses your sound packs first.'),
         grid([['subtle', 'Subtle'], ['normal', 'Normal'], ['heavy', 'Heavy'], ['off', 'Remove']].map(([k, n]) => opt(n, async () => { before(); if (k === 'off') { P.audio = P.audio.filter((x) => !x.role); P.sfxArc = null; commit('SFX Director removed'); return; } const music = P.audio.find((x) => x.kind === 'music'); const song = music && P.media[music.media]; const r = placeSfxArc(P, { an: song?.analysis, win: { start: music?.in || 0, end: music?.out || 0 }, bank: await sfxBankFor(Date.now() % 97), level: k }); await editorPlayer.prepare(); commit(`🔊 ${r.total} sounds: ${Object.entries(r.counts).map(([a, b]) => `${b} ${a}`).join(', ')}`); }, P.sfxArc === k))));
-      sheet('Audio', sfxDir, h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => addSound('audio') }, '♫ Add music'), h('button', { class: 'pill ghost', onclick: () => addSound('visual') }, '🎬 Sound from a video'), h('button', { class: 'pill ghost', onclick: () => { before(); for (const c2 of P.video) c2.vol = 0; commit('Clip sound muted'); } }, 'Mute clips')), cats, list);
+      const duck = P.duck ||= { on: false, level: 0.3 };
+      const duckRow = h('div', {}, h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: !!duck.on, onchange: (e) => { before(); duck.on = e.target.checked; commit(duck.on ? 'Auto-ducking on: the song dips under voices and clip sound' : 'Auto-ducking off'); } }), ' 🔉 Auto-ducking (song dips under voices / clip sound)'), slider('Duck to', (duck.level ?? 0.3) * 100, 5, 80, 1, live((v) => { duck.level = v / 100; }), (v) => `${Math.round(v)}%`));
+      sheet('Audio', duckRow, sfxDir, h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => addSound('audio') }, '♫ Add music'), h('button', { class: 'pill ghost', onclick: () => addSound('visual') }, '🎬 Sound from a video'), h('button', { class: 'pill ghost', onclick: () => { before(); for (const c2 of P.video) c2.vol = 0; commit('Clip sound muted'); } }, 'Mute clips')), cats, list);
       renderSounds(list, cats, (s) => { before(); const t = editorPlayer.t;
         if (s.kind === 'sfx') P.audio.push({ id: uid('a'), kind: 'sfx', sfx: s.sfx, start: +t.toFixed(3), vol: 0.8 });
         else if (s.kind === 'sfx-media') { P.media[s.media.id] = s.media; P.audio.push({ id: uid('a'), kind: 'sfx', media: s.media.id, start: +t.toFixed(3), in: 0, out: s.media.duration, vol: 0.8 }); }
@@ -1022,6 +1034,7 @@ async function openPanel(kind) {
     case 'text': {
       const proBtn = (pre, label) => h('button', { class: 'tstyle pro', onclick: () => addPro(pre) }, label);
       sheet('Text', h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => addText('hook', 'YOUR TEXT') }, '＋ Add text'), h('button', { class: 'pill ghost', onclick: () => openPanel('lyrics') }, '✎ Lyrics / captions')),
+        h('h4', {}, '✨ Text templates (text + style + animation in one tap)'), grid(TEXT_TEMPLATES.map((tp) => { const s = STYLES[tp.style] || {}; return h('button', { class: 'tstyle', onclick: () => addTextTemplate(tp), style: { fontFamily: `"${s.font}"`, color: s.color, background: s.box && s.box !== 'none' ? s.box : '#151515' } }, tp.name); }), 'opts tstyles'),
         h('h4', {}, `🎬 Pro Titles (motion from your DaVinci "Plugin Titles" pack)`), grid(PRO_TITLES.map((pre) => proBtn(pre, pre.name)), 'opts tstyles'),
         packTitles.length ? h('details', {}, h('summary', {}, `Your imported titles (${packTitles.length})`), grid(packTitles.map((r) => proBtn({ ...recipeToTitle(r), text: (r.lines[0] || 'TITLE').replace(/four editors?/i, 'BLEEDING DEBTS 316'), sub: r.lines[1] ? 'NEW SINGLE' : '' }, `${r.name.replace(/^FOUR Editors /i, '')} · ${recipeToTitle(r).anim.in}`)), 'opts tstyles')) : null,
         h('button', { class: 'pill ghost', onclick: async () => { if (await importPackFlow()) openPanel('text'); } }, '＋ Import DaVinci titles (.zip / .drfx / .setting)'),
@@ -1029,7 +1042,7 @@ async function openPanel(kind) {
         h('h4', {}, 'Quick hooks'), grid(['WAIT FOR THE DROP', 'POV: first time hearing this', 'NEW SINGLE OUT NOW', 'LINK IN BIO', 'Bleeding Debts 316', 'Romanian Christian metal', 'Turn the volume up 🔊', 'Which riff hit hardest?'].map((t) => opt(t, () => addText('hook', t)))));
       break;
     }
-    case 'textedit': { const ta = h('textarea', { rows: 3 }, it.text); sheet('Edit text', ta, h('button', { class: 'pill red', onclick: () => { before(); it.text = ta.value; commit(); closeSheet(); } }, 'Done')); setTimeout(() => ta.focus(), 50); break; }
+    case 'textedit': { const ta = h('textarea', { rows: 3 }, it.text); sheet('Edit text', ta, h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => { before(); it.text = ta.value; commit(); closeSheet(); } }, 'Done'), h('button', { class: 'pill ghost', onclick: () => { ta.value = balanceLines(ta.value, P.aspect === '9:16' ? 18 : 32); } }, '⚖ Balance lines'), h('button', { class: 'pill ghost', onclick: () => { ta.value = ta.value === ta.value.toUpperCase() ? ta.value.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : ta.value.toUpperCase(); } }, 'Aa ↔ AA'))); setTimeout(() => ta.focus(), 50); break; }
     case 'textstyle': sheet('Style', grid(Object.entries(STYLES).map(([k, s]) => h('button', { class: `tstyle${it.style === k ? ' on' : ''}`, onclick: () => { before(); it.style = k; it.custom = {}; commit(); openPanel('textstyle'); }, style: { fontFamily: `"${s.font}"`, color: s.color, background: s.box && s.box !== 'none' ? s.box : '#151515' } }, s.name)), 'opts tstyles'),
       slider('Size', it.size || 1, 0.3, 4, 0.05, live((v) => { it.size = v; })), slider('Opacity', it.opacity ?? 1, 0, 1, 0.05, live((v) => { it.opacity = v; })),
       h('div', { class: 'row' }, ...['box', 'stroke', 'shadow'].map((k) => h('button', { class: 'pill ghost', onclick: () => { before(); it.custom = { ...(it.custom || {}) }; if (k === 'box') it.custom.box = (it.custom.box ?? STYLES[it.style]?.box) && (it.custom.box ?? STYLES[it.style]?.box) !== 'none' ? 'none' : '#e5383b'; if (k === 'stroke') it.custom.stroke = it.custom.stroke ? '' : '#000000'; if (k === 'shadow') it.custom.shadow = !it.custom.shadow; commit(); } }, `Toggle ${k}`)))); break;
@@ -1039,7 +1052,8 @@ async function openPanel(kind) {
       const sw = (key) => grid(cols.map((col) => h('button', { class: 'sw', style: { background: col }, onclick: () => { before(); it.custom = { ...(it.custom || {}), [key]: col }; commit(); } })).concat(h('input', { type: 'color', value: it.custom?.[key] || '#ffffff', onchange: (e) => { before(); it.custom = { ...(it.custom || {}), [key]: e.target.value }; commit(); } })), 'swatches');
       sheet('Colour', h('h4', {}, 'Text'), sw('color'), h('h4', {}, 'Highlight word (lyrics)'), sw('active'), h('h4', {}, 'Outline'), sw('stroke'), h('h4', {}, 'Box'), sw('box')); break;
     }
-    case 'textanim': { const a = it.anim ||= {}; const row = (k) => grid(TEXT_ANIMS[k].map((x) => opt(x, () => { before(); a[k] = x; commit(); openPanel('textanim'); }, (a[k] || 'none') === x))); sheet('Animation', h('h4', {}, 'In'), row('in'), h('h4', {}, 'Out'), row('out'), h('h4', {}, 'Loop'), row('loop'),
+    case 'textanim': { const a = it.anim ||= {}; const row = (k) => grid(TEXT_ANIMS[k].map((x) => opt(x, () => { before(); a[k] = x; commit(); openPanel('textanim'); }, (a[k] || 'none') === x))); sheet('Animation', h('h4', {}, 'In'), row('in'), slider('In duration', a.inSec || 0.35, 0.1, 2.5, 0.05, live((v) => { a.inSec = v; }), (v) => `${(+v).toFixed(2)}s`), h('h4', {}, 'Out'), row('out'), slider('Out duration', a.outSec || 0.3, 0.1, 2.5, 0.05, live((v) => { a.outSec = v; }), (v) => `${(+v).toFixed(2)}s`), h('h4', {}, 'Loop'), row('loop'),
+      h('button', { class: 'pill ghost', onclick: () => { before(); const arr = sel.type === 'text' ? P.text.filter((x) => !!x.lyric === !!it.lyric) : P.stickers.filter((x) => x.kind !== 'logo'); for (const x of arr) x.anim = { ...a }; commit(`Animation applied to ${arr.length} ${sel.type === 'text' ? (it.lyric ? 'lyric lines' : 'texts') : 'layers'}`); } }, sel.type === 'text' ? (it.lyric ? 'Apply to all lyric lines' : 'Apply to all texts') : 'Apply to all layers'),
       it.style === 'pro' ? h('h4', {}, 'Pro bar') : null, it.style === 'pro' ? grid(PRO_BARS.map((x) => opt(x, () => { before(); it.pro = { ...(it.pro || {}), bar: x }; commit(); openPanel('textanim'); }, (it.pro?.bar || 'none') === x))) : null,
       it.style === 'pro' ? h('label', { class: 'lbl' }, 'Second line') : null, it.style === 'pro' ? h('input', { value: it.sub || '', oninput: (e) => { it.sub = e.target.value; editorPlayer.draw(); }, onchange: () => commit() }) : null); break; }
     case 'keys': {
@@ -1066,6 +1080,71 @@ async function openPanel(kind) {
         h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => { before(); const d = (it.end ?? it.start) - it.start; it.start = +editorPlayer.t.toFixed(3); if (!isAud) it.end = it.start + d; commit('Starts at playhead'); } }, 'Start here'), !isAud ? h('button', { class: 'pill ghost', onclick: () => { before(); it.end = Math.max(it.start + 0.1, +editorPlayer.t.toFixed(3)); commit('Ends at playhead'); } }, 'End here') : null, !isAud ? h('button', { class: 'pill ghost', onclick: () => { before(); it.start = 0; it.end = D; commit('Whole video'); } }, 'Whole video') : null));
       break;
     }
+    case 'overlay': {
+      const lib = Object.values(P.media).filter((m) => m.kind === 'video' || m.kind === 'image');
+      sheet('⧉ Overlay (picture-in-picture)', h('p', { class: 'hint' }, 'Put a video or photo ON TOP of the main track: a second camera angle, a reaction, a logo sting, a green-screen shot. Then use Blend, Mask and Chroma key like a layer in Premiere.'),
+        h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => addOverlay() }, '＋ From gallery'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut-out person (AI)')),
+        lib.length ? h('h4', {}, 'From this project') : null,
+        lib.length ? h('div', { class: 'libGrid' }, ...lib.map((m) => h('button', { class: 'lib', style: m.thumbs?.[0] ? { backgroundImage: `url(${m.thumbs[0]})` } : {}, onclick: () => addOverlay(m) }, h('span', {}, m.kind === 'video' ? fmt(m.duration) : '📷')))) : null);
+      break;
+    }
+    case 'blend': sheet('🎚 Blend', slider('Opacity', (it.opacity ?? 1) * 100, 0, 100, 1, live((v) => { it.opacity = v / 100; }), (v) => `${Math.round(v)}%`), h('p', { class: 'hint' }, 'Screen / Lighten drop out black backgrounds (fire, light leaks, smoke). Multiply drops out white (paper, ink).'),
+      grid(BLENDS.map(([b, n]) => opt(n, () => { before(); it.blend = b; commit(n); openPanel('blend'); }, (it.blend || 'source-over') === b)))); break;
+    case 'mask': {
+      const m = it.mask ||= { shape: 'none', size: 1, feather: 0, angle: 0 };
+      sheet('⬭ Mask', grid(MASKS.map(([k, n]) => opt(n, () => { before(); m.shape = k; commit(n); openPanel('mask'); }, (m.shape || 'none') === k))),
+        slider('Size', (m.size ?? 1) * 100, 10, 150, 1, live((v) => { m.size = v / 100; }), (v) => `${Math.round(v)}%`),
+        slider('Feather', (m.feather || 0) * 100, 0, 100, 1, live((v) => { m.feather = v / 100; }), (v) => `${Math.round(v)}%`),
+        slider('Rotate', m.angle || 0, -180, 180, 1, live((v) => { m.angle = v; }), (v) => `${Math.round(v)}°`),
+        m.shape === 'round' ? slider('Corners', (m.round ?? 0.18) * 100, 0, 50, 1, live((v) => { m.round = v / 100; }), (v) => `${Math.round(v)}%`) : null,
+        m.shape === 'linear' ? slider('Position', (m.pos ?? 0) * 100, -50, 50, 1, live((v) => { m.pos = v / 100; }), (v) => `${Math.round(v)}%`) : null,
+        h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: !!m.invert, onchange: (e) => { before(); m.invert = e.target.checked; commit(); } }), ' Invert (show the outside)'),
+        slider('Border', it.border?.width || 0, 0, 1, 0.05, live((v) => { it.border = { ...(it.border || { color: '#ffffff' }), width: v }; })),
+        h('div', { class: 'row' }, ...['#ffffff', '#e5383b', '#ffd166', '#000000'].map((col) => h('button', { class: 'swatch', style: { background: col }, onclick: () => { before(); it.border = { ...(it.border || { width: 0.3 }), color: col }; commit(); } }))));
+      break;
+    }
+    case 'chroma': {
+      const k = it.chroma ||= { on: false, color: [0, 1, 0], sim: 0.4, smooth: 0.1, spill: 0.5 };
+      sheet('🟩 Chroma key', h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: !!k.on, onchange: (e) => { before(); k.on = e.target.checked; commit(k.on ? 'Chroma key on' : 'Chroma key off'); } }), ' Remove a colour (green / blue screen)'),
+        grid([...KEY_PRESETS.map(([id, col, n]) => opt(n, () => { before(); k.on = true; k.color = col; commit(n); openPanel('chroma'); }, k.on && k.color.join() === col.join())), opt('🎯 Auto-detect', () => autoKey(it), false)]),
+        slider('Strength', (k.sim ?? 0.4) * 100, 0, 100, 1, live((v) => { k.sim = v / 100; }), (v) => `${Math.round(v)}%`),
+        slider('Edge softness', (k.smooth ?? 0.1) * 100, 0, 100, 1, live((v) => { k.smooth = v / 100; }), (v) => `${Math.round(v)}%`),
+        slider('Spill removal', (k.spill ?? 0.5) * 100, 0, 100, 1, live((v) => { k.spill = v / 100; }), (v) => `${Math.round(v)}%`));
+      break;
+    }
+    case 'framing': {
+      sheet('🎯 Framing (this clip)', h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: c.track !== false, onchange: (e) => { before(); c.track = e.target.checked ? undefined : false; commit(e.target.checked ? 'This clip follows the subject' : 'This clip: free framing (your position is kept)'); if (e.target.checked && !P.media[c.media]?.track) reframeAI(); } }), ' Follow the subject (faces / people stay in frame)'),
+        h('h4', {}, 'Composition'), grid([['', 'Same as project'], ...FRAME_COMP].map(([k, n]) => opt(n, () => { before(); if (k) c.frameComp = k; else delete c.frameComp; commit(`Framing: ${n}`); openPanel('framing'); }, (c.frameComp || '') === k))),
+        h('p', { class: 'hint' }, 'Every option keeps the whole subject inside the frame; Close-up zooms in on the face (up to 2.6x) and leaves headroom like a camera operator would.'));
+      break;
+    }
+    case 'match': {
+      const others = P.video.filter((x) => x !== c);
+      sheet('🎯 Match colour', h('p', { class: 'hint' }, 'Pick the shot whose light and colour you like: this clip is graded to match it (exposure, contrast, white balance, saturation). Like Shot Match in DaVinci Resolve.'),
+        h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => matchAll(c) }, '⇉ Match ALL clips to this one')),
+        h('div', { class: 'libGrid' }, ...others.slice(0, 40).map((o) => { const m = P.media[o.media]; return h('button', { class: 'lib', style: m?.thumbs?.[0] ? { backgroundImage: `url(${m.thumbs[0]})` } : {}, onclick: async () => { const [a, b] = await Promise.all([clipStats(c), clipStats(o)]); const adj = matchTo(a, b); if (!adj) return toast('Could not read the frames'); before(); c.adj = { ...(c.adj || {}), ...adj }; commit('Matched: fine-tune in Adjust'); closeSheet(); } }, h('span', {}, `#${P.video.indexOf(o) + 1}`)); })));
+      break;
+    }
+    case 'viral': {
+      const m = P.media[it.media]; const an = m?.analysis; if (!an) { sheet('🔥 Viral moments', h('p', {}, 'This sound has no beat analysis yet (add it as music).')); break; }
+      const len = +(localStorage.getItem('viralLen') || 15); const list = viralMoments(an, { len, count: 6, singing: m.singing });
+      sheet('🔥 Viral moments', h('p', { class: 'hint' }, 'The parts of this track most likely to make people replay: scored on how hard it hits in the first 3 s, chorus/drop, energy, rhythm and repetition.'),
+        h('div', { class: 'chips' }, ...[7, 15, 30, 60].map((n) => h('button', { class: `chip${n === len ? ' on' : ''}`, onclick: () => { localStorage.setItem('viralLen', n); openPanel('viral'); } }, `${n} s`))),
+        h('div', { class: 'list' }, ...list.map((v, i) => h('div', { class: 'row vm' }, h('b', {}, `${i + 1}. ${fmt(v.start)}–${fmt(v.end)} · ${v.score}/100`), h('span', { class: 'hint' }, v.why.join(' · ')),
+          h('button', { class: 'pill ghost', onclick: () => editorPlayer.audition(it.media, it.media, v.start, v.end - v.start) }, '▶ Hear'),
+          h('button', { class: 'pill', onclick: () => { before(); it.in = v.start; it.out = v.end; it.start = 0; commit(`Using ${fmt(v.start)}–${fmt(v.end)}: run AutoCut or AI Director to re-cut on it`); } }, '✓ Use this part')))),
+        list.length ? null : h('p', {}, 'Track too short for this length.'));
+      break;
+    }
+    case 'afx': {
+      const f = it.afx ||= { preset: 'none', bass: 0, mid: 0, treble: 0 };
+      sheet('🎛 Sound FX', h('p', { class: 'hint' }, 'Applied to this sound in the preview and the export. Voice enhance = de-rumble + presence + gentle compressor, like a studio vocal chain.'),
+        grid(AFX_PRESETS.map(([k, n]) => opt(n, () => { before(); f.preset = k; commit(n); openPanel('afx'); }, (f.preset || 'none') === k))),
+        h('h4', {}, 'EQ'), slider('Bass', f.bass || 0, -12, 12, 0.5, live((v) => { f.bass = v; }), (v) => `${(+v).toFixed(1)} dB`), slider('Mid', f.mid || 0, -12, 12, 0.5, live((v) => { f.mid = v; }), (v) => `${(+v).toFixed(1)} dB`), slider('Treble', f.treble || 0, -12, 12, 0.5, live((v) => { f.treble = v; }), (v) => `${(+v).toFixed(1)} dB`),
+        h('p', { class: 'hint' }, 'Press play to hear it (changes apply from the next play).'));
+      break;
+    }
+    case 'layerspeed': sheet('Speed (overlay)', slider('Speed', it.speed || 1, 0.25, 4, 0.05, live((v) => { it.speed = v; }), (v) => `${(+v).toFixed(2)}x`), slider('Start inside the clip', it.in || 0, 0, Math.max(0.1, (P.media[it.media]?.duration || 1) - 0.1), 0.05, live((v) => { it.in = v; }), (v) => fmt(v))); break;
     case 'stickers': sheet('Stickers', h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => openPanel('logo') }, '🩸 BD316 logo on/off'), h('button', { class: 'pill ghost', onclick: addImageSticker }, '＋ Photo / PNG'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut out person (AI)')), grid(EMOJI.map((e) => h('button', { class: 'emoji', onclick: () => addSticker({ kind: 'emoji', value: e }) }, e)), 'emojis')); break;
     case 'lyrics': {
       const cur = P.text.filter(isLyric).sort((a, b) => a.start - b.start).map((t) => t.text).join('\n');
@@ -1114,6 +1193,13 @@ async function openPanel(kind) {
       };
       sheet(`✎ Edit lyrics (${items.length} lines)`, h('p', { class: 'hint' }, 'Fix any word, then nudge the start/end or set it at the playhead. Lines marked in red have words the AI was not sure about.'),
         h('div', { class: 'lyrList' }, ...items.map(row)),
+        h('h4', {}, 'Whole song'),
+        slider('Sync offset (all lines)', 0, -2, 2, 0.05, (v, final) => { if (!final) return; before(); for (const t of items) { t.start = +Math.max(0, t.start + v).toFixed(2); t.end = +Math.min(D, t.end + v).toFixed(2); } commit(`All lyrics moved ${v > 0 ? '+' : ''}${(+v).toFixed(2)} s`); openPanel('lyricedit'); }, (v) => `${(+v).toFixed(2)} s`),
+        h('div', { class: 'row wrap' },
+          h('button', { class: 'pill', onclick: () => tapSync(items) }, '🎯 Tap to sync (tap on each line)'),
+          h('button', { class: 'pill ghost', onclick: () => { const on = (P.media[P.audio.find((a) => a.kind === 'music')?.media]?.analysis?.onsets) || []; const off = P.audio.find((a) => a.kind === 'music'); const shift = (off?.start || 0) - (off?.in || 0); before(); let n = 0; for (const t of items) { const near = on.map((o) => o + shift).filter((o) => Math.abs(o - t.start) <= 0.25).sort((a, b) => Math.abs(a - t.start) - Math.abs(b - t.start))[0]; if (near !== undefined) { const d = near - t.start; t.start = +near.toFixed(2); t.end = +Math.max(t.start + 0.3, t.end + d).toFixed(2); n++; } } commit(`${n} lines snapped to the vocal attacks`); openPanel('lyricedit'); } }, '🧲 Snap to vocal attacks'),
+          h('button', { class: 'pill ghost', onclick: () => { before(); items.forEach((t, i) => { const nx = items[i + 1]; if (nx && nx.start - t.end < 1 && nx.start - t.end > 0.02) t.end = +(nx.start - 0.04).toFixed(2); }); commit('Small gaps closed: no flicker between lines'); openPanel('lyricedit'); } }, '⧓ Close small gaps'),
+          h('button', { class: 'pill ghost', onclick: () => { before(); for (const t of items) t.text = balanceLines(t.text, P.aspect === '9:16' ? 18 : 32); commit('Long lines balanced on 2 rows'); openPanel('lyricedit'); } }, '⚖ Balance long lines')),
         h('div', { class: 'row wrap' }, h('button', { class: 'pill ghost', onclick: () => openPanel('lyrics') }, '← Lyric Studio'),
           h('button', { class: 'pill ghost', onclick: () => { before(); for (const t of items) delete t.review; commit('All lines marked as checked'); openPanel('lyricedit'); } }, '✓ All checked')));
       break;
@@ -1127,8 +1213,9 @@ async function openPanel(kind) {
     case 'export': {
       const st = { res: P.res || 1080, fps: P.fps || 30, quality: 'high', loud: P.loudness ?? -14 };
       const chips = (arr, key) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${st[key] === v ? ' on' : ''}`, onclick: (e) => { st[key] = v; $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
-      sheet('Export', h('h4', {}, 'Resolution'), chips([[720, '720p'], [1080, '1080p'], [1440, '2K'], [2160, '4K']], 'res'), h('h4', {}, 'Frame rate'), chips([[24, '24'], [30, '30'], [60, '60']], 'fps'), h('h4', {}, 'Quality'), chips([['medium', 'Smaller file'], ['high', 'High'], ['max', 'Max']], 'quality'), h('h4', {}, 'Loudness'), chips([[-14, '-14 LUFS (YouTube/Spotify)'], [-9, '-9 LUFS (loud reels)'], [0, 'Keep as is']], 'loud'),
+      sheet('Export', h('h4', {}, 'Resolution'), chips([[720, '720p'], [1080, '1080p'], [1440, '2K'], [2160, '4K']], 'res'), h('h4', {}, 'Frame rate'), chips([[24, '24'], [25, '25'], [30, '30'], [60, '60']], 'fps'), h('h4', {}, 'Quality'), chips([['medium', 'Smaller file'], ['high', 'High'], ['max', 'Max']], 'quality'), h('h4', {}, 'Loudness'), chips([[-14, '-14 LUFS (YouTube/Spotify)'], [-9, '-9 LUFS (loud reels)'], [0, 'Keep as is']], 'loud'),
         h('p', { class: 'hint' }, `${P.aspect} · ${fmt(layout(P).duration)} · ${frameSize(P.aspect, st.res).join('×')}`), h('button', { class: 'pill red wide', onclick: () => { P.res = st.res; P.fps = st.fps; P.loudness = st.loud; doExport(st); } }, '⇩ Export video'),
+        h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => exportCover(st.res) }, '🖼 Cover image (this frame, full res)'), h('button', { class: 'pill ghost', onclick: () => exportWav() }, '🎚 Audio only (.wav, mastered)')),
         h('p', { class: 'hint' }, 'Finish on the PC: DaVinci Resolve / Premiere / Kdenlive open these (File → Import → Timeline), then relink to your original clips.'),
         h('div', { class: 'row' }, ...[['otio', 'DaVinci / Premiere (.otio)'], ['edl', 'Any editor (.edl)']].map(([k, label]) => h('button', { class: 'pill ghost', onclick: async () => {
           const { toOTIO, toEDL } = await import('./interop.js'); const text = k === 'otio' ? JSON.stringify(toOTIO(P), null, 1) : toEDL(P);
@@ -1155,7 +1242,74 @@ async function runBot(id) {
   sheet(`${b.icon} ${b.name}`, ...out.say.map((l) => h('p', { class: 'botsay' }, l)), h('div', { class: 'opts' }, ...out.actions.map((a) => h('button', { class: 'opt', onclick: async () => { await a.run(); } }, a.label))), h('button', { class: 'pill ghost', onclick: () => openPanel('ai') }, '‹ AI team'));
 }
 function addPro(pre) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = proTitleItem(pre, { start: +t.toFixed(3), end: +Math.min(D, t + 4).toFixed(3), text: pre.text === 'YOUR TITLE' ? 'YOUR TITLE' : pre.text, sub: pre.sub, uid }); P.text.push(it); sel = { type: 'text', id: it.id }; commit(`🎬 ${pre.name || 'Pro title'}: tap ✎ Edit to change the words`); }
+function addTextTemplate(tp) { before(); const t = editorPlayer.t, D = layout(P).duration; const z = SAFE_BOX(P.aspect); const it = { id: uid('t'), text: tp.text, style: tp.style, start: +t.toFixed(3), end: +Math.min(D, t + tp.len).toFixed(3), x: tp.x ?? 0.5, y: Math.min(z.y1, Math.max(z.y0, tp.y)), scale: 1, rot: 0, anim: { ...tp.anim } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(`${tp.name}: tap Edit to change the words`); }
 function addText(style, text) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = { id: uid('t'), text, style, start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.45, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(); openPanel('textedit'); }
+function cycleGuides() { const order = ['off', 'tiktok', 'reels', 'shorts']; const cur = editorPlayer.guides || 'off'; const nx = order[(order.indexOf(cur) + 1) % order.length]; editorPlayer.guides = nx === 'off' ? null : nx; localStorage.setItem('guides', nx); editorPlayer.draw(); toast(nx === 'off' ? 'Guides off' : `Safe zone + thirds: ${PLATFORM_UI[nx].name} buttons shown in red (never exported)`); }
+async function addOverlay(m0 = null) {
+  let m = m0; if (!m) { const { media } = await importWithUi(await pickFiles('visual', false)); m = media[0]; if (!m) return; P.media[m.id] = m; }
+  const t = editorPlayer.t, D = layout(P).duration; const len = m.kind === 'video' ? Math.min(m.duration || 3, Math.max(0.5, D - t)) : Math.min(3, Math.max(0.5, D - t));
+  const hasSong = P.audio.some((a) => a.kind === 'music' && !a.mute);
+  if (m.kind === 'image') await editorPlayer.image(m.id);
+  addSticker({ kind: m.kind, media: m.id, in: 0, speed: 1, vol: hasSong ? 0 : 1, scale: 0.5, x: 0.68, y: 0.32, end: +(t + len).toFixed(3), anim: { in: 'zoom', out: 'fade' } });
+  await editorPlayer.prepare(); toast(m.kind === 'video' ? 'Overlay added: drag it on the video, pinch to resize' : 'Photo overlay added');
+}
+async function autoKey(it) {
+  const src = it.kind === 'video' ? editorPlayer.els.get(`${it.media}#p${it.id}`) : editorPlayer.images.get(it.media); if (!src) return toast('Play to the overlay first');
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 36; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, 64, 36);
+  const acc = [0, 0, 0]; let n = 0; for (const [px, py] of [[0, 0], [56, 0], [0, 28], [56, 28]]) { const d = x.getImageData(px, py, 8, 8).data; for (let i = 0; i < d.length; i += 4) { acc[0] += d[i]; acc[1] += d[i + 1]; acc[2] += d[i + 2]; n++; } }
+  before(); it.chroma = { ...(it.chroma || { sim: 0.4, smooth: 0.1, spill: 0.5 }), on: true, color: acc.map((v) => +(v / n / 255).toFixed(3)) }; commit('Background colour picked from the corners'); openPanel('chroma');
+}
+function layerToMain() {
+  const s = item(); if (!s || !isLayer(s)) return; const m = P.media[s.media]; before();
+  const idx = P.video.length ? clipIndexAtPlayhead() + 1 : 0; addMediaToProject(P, [m], idx);
+  const c = P.video[idx]; if (c && m.kind === 'video') { c.in = s.in || 0; c.out = Math.min(m.duration, c.in + (s.end - s.start) * (s.speed || 1)); }
+  P.stickers.splice(P.stickers.indexOf(s), 1); sel = null; commit('Moved to the main track');
+}
+const statCache = new Map();
+async function clipStats(c) {
+  const m = P.media[c.media]; if (!m) return null; const key = `${m.id}`; if (statCache.has(key)) return statCache.get(key);
+  let st = null;
+  try {
+    if (m.kind === 'image') st = frameStats(await createImageBitmap(await getBlob(m.id)));
+    else { const urls = (m.thumbs || []).slice(0, 6); const imgs = await Promise.all(urls.map((u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; }))); st = mergeStats(imgs.filter(Boolean).map(frameStats)); }
+  } catch { st = null; }
+  statCache.set(key, st); return st;
+}
+async function autoEnhanceClip(all = false) {
+  const list = all ? P.video : [item()]; let n = 0; before();
+  for (const c of list) { const adj = autoEnhance(await clipStats(c)); if (adj) { c.adj = { ...(c.adj || {}), ...adj }; n++; } }
+  commit(n ? (all ? `Auto-enhanced ${n} clips` : 'Auto-enhanced: exposure, contrast, white balance (fine-tune in Adjust)') : 'Could not read the frames');
+}
+async function matchAll(ref) { const rs = await clipStats(ref); if (!rs) return toast('Could not read the frames'); before(); let n = 0; for (const c of P.video) { if (c === ref) continue; const adj = matchTo(await clipStats(c), rs); if (adj) { c.adj = { ...(c.adj || {}), ...adj }; n++; } } commit(`${n} clips matched to clip #${P.video.indexOf(ref) + 1}`); closeSheet(); }
+function tapSync(items) {
+  if (!items.length) return; let i = 0; const D = layout(P).duration; before();
+  const info = h('p', { class: 'hint' }, `Line 1/${items.length}: "${items[0].text}"`);
+  const big = h('button', { class: 'pill red big', onclick: () => { const t = +editorPlayer.t.toFixed(2); if (i > 0) items[i - 1].end = +Math.max(items[i - 1].start + 0.25, t - 0.04).toFixed(2); const len = items[i].end - items[i].start; items[i].start = t; items[i].end = +Math.min(D, t + Math.max(0.6, len)).toFixed(2); delete items[i].wt; i++; editorPlayer.draw(); if (i >= items.length) { editorPlayer.pause(); commit(`All ${items.length} lines synced by tap`); openPanel('lyricedit'); return; } info.textContent = `Line ${i + 1}/${items.length}: "${items[i].text}"`; } }, 'TAP when this line starts');
+  sheet('🎯 Tap to sync', h('p', { class: 'hint' }, 'The song plays from 2 s before the first line. Tap the big button the moment each line starts singing. Exact, no AI needed.'), info, big,
+    h('button', { class: 'pill ghost', onclick: () => { editorPlayer.pause(); commit('Tap sync stopped'); openPanel('lyricedit'); } }, 'Stop'));
+  editorPlayer.seek(Math.max(0, items[0].start - 2)); editorPlayer.play();
+}
+function splitAudio() {
+  const a = item(); const t = editorPlayer.t; const len = (a.out ?? 1e9) - (a.in || 0); if (t <= a.start + 0.1 || t >= a.start + len - 0.1) return toast('Move the playhead inside the sound');
+  before(); const cut = (a.in || 0) + (t - a.start); const b = { ...structuredClone(a), id: uid('a'), start: +t.toFixed(3), in: cut, fadeIn: 0 }; a.out = cut; a.fadeOut = 0;
+  P.audio.splice(P.audio.indexOf(a) + 1, 0, b); sel = { type: 'audio', id: b.id }; commit('Sound split');
+}
+function extractAudio() {
+  const c = item(), m = P.media[c.media]; if (!m || m.kind !== 'video' || m.hasAudio === false) return toast('This clip has no sound');
+  const L = layout(P), i = P.video.indexOf(c); before();
+  P.audio.push({ id: uid('a'), kind: 'voice', media: c.media, name: `${m.name || 'clip'} (sound)`, start: +L.starts[i].toFixed(3), in: c.in, out: c.in + (c.out - c.in), vol: c.vol || 1 });
+  if ((c.speed || 1) !== 1) toast('Note: the extracted sound plays at normal speed');
+  c.vol = 0; commit('Sound extracted to its own track (the clip is muted)');
+}
+let lookClip = null;
+const LOOK_KEYS = ['filter', 'adj', 'fx', 'anim', 'zoom', 'transition', 'fit', 'bg', 'chroma', 'blend', 'mask'];
+function copyLook() { const it = item(); lookClip = Object.fromEntries(LOOK_KEYS.filter((k) => it[k] !== undefined).map((k) => [k, structuredClone(it[k])])); toast('Look copied: filter, adjust, effects, animation, transition'); }
+function pasteLook(all = false) {
+  if (!lookClip) return toast('Copy a look first'); before();
+  const targets = all ? (sel.type === 'clip' ? P.video : P.stickers.filter(isLayer)) : [item()];
+  for (const t of targets) for (const [k, v] of Object.entries(lookClip)) if (sel.type === 'clip' || !['transition', 'zoom', 'fit'].includes(k)) t[k] = structuredClone(v);
+  commit(all ? `Look pasted on ${targets.length} items` : 'Look pasted');
+}
 function addSticker(o) { before(); const t = editorPlayer.t, D = layout(P).duration; const s = { id: uid('s'), start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.5, scale: 0.25, rot: 0, opacity: 1, anim: { in: 'pop', out: 'fade' }, ...o }; if (s.kind === 'logo') { s.start = 0; s.end = D; s.x = 0.84; s.y = 0.93; s.scale = 0.22; s.opacity = 0.85; } P.stickers.push(s); sel = { type: 'sticker', id: s.id }; commit(); }
 async function addImageSticker(cutout = false) {
   const files = await pickFiles('image', false); if (!files[0]) return; let f = files[0];
@@ -1231,7 +1385,20 @@ function aiCommand(s) {
   if (/16:9|landscape|youtube/.test(s)) { P.aspect = '16:9'; done.push('16:9'); } else if (/9:16|vertical|reel|tiktok/.test(s)) { P.aspect = '9:16'; done.push('9:16'); } else if (/square|1:1/.test(s)) { P.aspect = '1:1'; done.push('1:1'); }
   if (/logo off|no logo|remove logo/.test(s)) { P.stickers = P.stickers.filter((x) => x.kind !== 'logo'); P.noLogo = true; done.push('logo off'); } else if (/logo/.test(s)) { addSticker({ kind: 'logo' }); done.push('logo on'); }
   if (/4k/.test(s)) { P.res = 2160; done.push('4K export'); }
+  if (/enhance|fix (the )?colou?r|auto ?colou?r/.test(s) && !/voice/.test(s)) { done.push('auto-enhance'); }
+  const layers = P.stickers.filter(isLayer); const lay = sel?.type === 'sticker' && isLayer(item()) ? [item()] : layers;
+  if (/green ?screen|chroma|remove (the )?(green|blue)/.test(s) && lay.length) { const blue = /blue/.test(s); for (const x of lay) x.chroma = { on: true, color: blue ? [0, 0.28, 1] : [0, 1, 0], sim: 0.4, smooth: 0.1, spill: 0.5 }; done.push(`${blue ? 'blue' : 'green'} screen removed`); }
+  for (const [k, n] of [['circle', 'circle'], ['heart', 'heart'], ['star', 'star'], ['rounded', 'round']]) if (new RegExp(`${k} mask|mask.*${k}`).test(s) && lay.length) { for (const x of lay) x.mask = { ...(x.mask || {}), shape: n, size: 1, feather: /soft|feather/.test(s) ? 0.3 : 0 }; done.push(`${k} mask`); break; }
+  for (const [n, b] of BLENDS) if (n !== 'source-over' && new RegExp(`blend.*${b.toLowerCase()}|${b.toLowerCase()} blend`).test(s) && lay.length) { for (const x of lay) x.blend = n; done.push(`${b} blend`); break; }
+  const afxWord = [['voice', /enhance (the )?voice|voice enhance|clean (up )?(the )?voice|studio voice/], ['hall', /reverb|hall|cathedral/], ['echo', /echo/], ['phone', /phone (call|voice)/], ['muffled', /muffled|next room|underwater/], ['radio', /radio/], ['bass', /bass boost|more bass/], ['lofi', /lo-?fi/]].find(([, re]) => re.test(s));
+  if (afxWord) { const tgt = sel?.type === 'audio' ? [item()] : P.audio.filter((a) => (afxWord[0] === 'voice' ? a.kind === 'voice' : a.kind === 'music')); for (const a of tgt) a.afx = { ...(a.afx || {}), preset: afxWord[0] }; if (tgt.length) done.push(`${afxWord[0]} sound on ${tgt.length} track(s)`); }
+  if (/duck|music (down|lower) (under|when)/.test(s)) { P.duck = { on: true, level: 0.3 }; done.push('auto-ducking'); }
+  if (/close ?up|zoom (in )?on (the )?face/.test(s)) { P.frameComp = 'closeup'; done.push('close-up framing'); } else if (/rule of thirds|thirds/.test(s)) { P.frameComp = 'thirds'; done.push('rule-of-thirds framing'); } else if (/center|centre/.test(s) && /subject|face|singer|person/.test(s)) { P.frameComp = 'center'; done.push('centred framing'); }
+  if (/freeze/.test(s)) { const id = freezeAt(P, editorPlayer.t); if (id) done.push('freeze frame'); }
+  if (/reverse|backwards/.test(s)) { const c = target() || P.video[clipIndexAtPlayhead()]; if (c && P.media[c.media]?.kind === 'video') { c.reverse = true; done.push('clip reversed'); } }
+  if (/safe zone|guides/.test(s)) { editorPlayer.guides = 'tiktok'; done.push('safe-zone guides'); }
   if (!done.length) { hist.undo(P); return toast('Not understood yet: try the examples below'); }
+  if (/enhance|fix (the )?colou?r|auto ?colou?r/.test(s) && !afxWord) { commit(`AI: ${done.join(', ')}`); return autoEnhanceClip(true); }
   sizePreview(); commit(`AI: ${done.join(', ')}`);
 }
 
@@ -1246,6 +1413,22 @@ async function filterThumbs(looks) {
 }
 
 // ---------- export ----------
+async function exportCover(res) {
+  const [W, H] = frameSize(P.aspect, res); const g0 = editorPlayer.guides; editorPlayer.guides = null; busy('Rendering the cover');
+  try { editorPlayer.setSize(W, H); editorPlayer.draw(); const blob = await new Promise((ok) => editorPlayer.out.toBlob(ok, 'image/jpeg', 0.94)); const saved = await saveVideo(blob, `${P.name || 'BD316'}-cover.jpg`); toast(`Cover saved: ${saved.where}`, 5000); }
+  catch (e) { toast(`Cover failed: ${e.message}`); }
+  finally { editorPlayer.guides = g0; sizePreview(); busy(false); }
+}
+function wavOf(buf) {
+  const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate; const dv = new DataView(new ArrayBuffer(44 + n * ch * 2)); const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+  const data = Array.from({ length: ch }, (_, c) => buf.getChannelData(c)); let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, data[c][i])); dv.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); o += 2; }
+  return new Blob([dv.buffer], { type: 'audio/wav' });
+}
+async function exportWav() {
+  busy('Mixing and mastering the sound'); try { const mix = await mixAudio(P, layout(P).duration, (x) => busy(x)); const saved = await saveVideo(wavOf(mix), `${P.name || 'BD316'}-mix.wav`); toast(`Mix saved: ${saved.where}`, 5000); }
+  catch (e) { toast(`Audio export failed: ${e.message}`); } finally { busy(false); }
+}
 async function doExport(st) {
   closeSheet(); editorPlayer.pause();
   let qaR = null;
@@ -1281,5 +1464,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select };
+export const __test = { driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain };
 window.__bd316 = __test;

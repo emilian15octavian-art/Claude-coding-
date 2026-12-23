@@ -8,6 +8,8 @@ import { drawOverlays } from './overlay.js';
 import { getBlob, audioBuffer } from './media.js';
 import { sfxBuffer, isBuiltinSfx } from './sfx.js';
 import { LOOKS, lutFromFn, parseCube } from './filters.js';
+import { PipRenderer, needsGpu } from './pip.js';
+import { afxChain, hasAfx, voiceRanges, scheduleDuck } from './audiofx.js';
 
 const SR = 48000;
 
@@ -32,7 +34,7 @@ async function audioRange(mediaId, from, to) {
 /** Mix the whole soundtrack offline (song, SFX, voice, clip sound). */
 export async function mixAudio(p, duration, onStep = () => {}) {
   const oc = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * SR)), SR);
-  const L = layout(p);
+  const L = layout(p); const ducks = p.duck?.on ? voiceRanges(p, L) : [];
   for (const a of p.audio) {
     if (a.mute) continue;
     const buf = a.kind === 'sfx' && isBuiltinSfx(a.sfx) ? await sfxBuffer(a.sfx) : await audioBuffer(a.media || a.sfx).catch(() => null);
@@ -41,18 +43,30 @@ export async function mixAudio(p, duration, onStep = () => {}) {
     const inP = a.in || 0, outP = a.out ?? buf.duration, end = Math.min(duration, a.start + (outP - inP));
     if (a.fadeIn) { g.gain.setValueAtTime(0, a.start); g.gain.linearRampToValueAtTime(v, a.start + a.fadeIn); }
     if (a.fadeOut && end - a.fadeOut > a.start) { g.gain.setValueAtTime(v, end - a.fadeOut); g.gain.linearRampToValueAtTime(0, end); }
-    s.connect(g).connect(oc.destination); s.start(a.start, inP, Math.max(0.01, outP - inP));
+    let tail = s.connect(g);
+    if (hasAfx(a)) { const ch = afxChain(oc, a.afx); tail.connect(ch.input); tail = ch.output; }
+    if (a.kind === 'music' && ducks.length) { const dg = oc.createGain(); scheduleDuck(dg.gain, ducks, 1, p.duck.level ?? 0.3, 0, 0); tail = tail.connect(dg); }
+    tail.connect(oc.destination); s.start(a.start, inP, Math.max(0.01, outP - inP));
   }
   // original clip sound
   for (let i = 0; i < p.video.length; i++) {
     const c = p.video[i], m = p.media[c.media];
-    if (!m || m.kind !== 'video' || !(c.vol > 0) || m.hasAudio === false) continue;
+    if (!m || m.kind !== 'video' || !(c.vol > 0) || m.hasAudio === false || c.freeze) continue;
     onStep(`Clip sound ${i + 1}/${p.video.length}`);
     const buf = await audioRange(c.media, c.in, c.out).catch(() => null); if (!buf) continue;
+    if (c.reverse) for (let ch = 0; ch < buf.numberOfChannels; ch++) buf.getChannelData(ch).reverse();
     const s = oc.createBufferSource(); s.buffer = buf; s.playbackRate.value = c.speed || 1;
     const g = oc.createGain(); g.gain.value = c.vol; const st = L.starts[i], d = (c.out - c.in) / (c.speed || 1);
     g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(c.vol, st + 0.03); g.gain.setValueAtTime(c.vol, Math.max(st + 0.03, st + d - 0.05)); g.gain.linearRampToValueAtTime(0, st + d);
     s.connect(g).connect(oc.destination); s.start(st);
+  }
+  // overlay video layers with sound up
+  for (const st of p.stickers || []) {
+    if (st.kind !== 'video' || !(st.vol > 0) || st.hidden) continue; const m = p.media[st.media]; if (!m || m.hasAudio === false) continue;
+    const sp = st.speed || 1, len = Math.min(st.end, duration) - st.start; if (len <= 0) continue;
+    const buf = await audioRange(st.media, st.in || 0, (st.in || 0) + len * sp).catch(() => null); if (!buf) continue;
+    const s = oc.createBufferSource(); s.buffer = buf; s.playbackRate.value = sp; const g = oc.createGain(); g.gain.value = st.vol;
+    s.connect(g).connect(oc.destination); s.start(st.start);
   }
   const out = await oc.startRendering();
   // mastering: loudness to the target (default -14 LUFS, up to +12 dB or any amount down), then a
@@ -74,8 +88,9 @@ export async function exportVideo(p, opts = {}) {
   const codec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: W, height: H });
   if (!codec) throw new Error(`This device cannot encode ${W}x${H} video: try a lower resolution`);
   const glc = document.createElement('canvas'); const comp = new Compositor(glc); comp.resize(W, H);
-  for (const l of LOOKS) if (l.id !== 'none') comp.setLut(l.id, lutFromFn(l.f));
-  for (const lut of opts.luts || []) try { comp.setLut(lut.id, parseCube(lut.text)); } catch { /* skip bad */ }
+  const pipR = new PipRenderer();
+  for (const l of LOOKS) if (l.id !== 'none') { const lut = lutFromFn(l.f); comp.setLut(l.id, lut); pipR.setLut(l.id, lut); }
+  for (const lut of opts.luts || []) try { const cube = parseCube(lut.text); comp.setLut(lut.id, cube); pipR.setLut(lut.id, cube); } catch { /* skip bad */ }
   const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d');
   const images = new Map(opts.images || []);
   if (!images.has('logo')) { const logo = new Image(); logo.src = 'brand/logo-white.png'; await logo.decode().catch(() => {}); if (logo.naturalWidth) images.set('logo', logo); }
@@ -104,6 +119,18 @@ export async function exportVideo(p, opts = {}) {
     }
     iters.set(idx, it); return it;
   };
+  // overlay video layers: one frame-accurate decoder per layer, frames pulled in output order
+  const pipIters = new Map(); const pipCur = new Map();
+  for (const st of p.stickers || []) {
+    if (st.kind !== 'video' || st.hidden) continue; const m = p.media[st.media]; if (!m) continue;
+    const times = []; for (let i = 0; i < frames; i++) { const t = i / fps; if (t >= st.start && t <= st.end) times.push(Math.min((st.in || 0) + (t - st.start) * (st.speed || 1), (m.duration || 1e9) - 0.001)); }
+    if (!times.length) continue;
+    const input = new Input({ source: new BlobSource(await getBlob(m.id)), formats: ALL_FORMATS }); inputs.push(input);
+    const vt = await input.getPrimaryVideoTrack();
+    if (vt && (await vt.canDecode())) { const k = Math.min(1, 1280 / Math.max(vt.displayWidth, vt.displayHeight)); const sink = new CanvasSink(vt, { width: Math.max(2, Math.round((vt.displayWidth * k) / 2) * 2), height: Math.max(2, Math.round((vt.displayHeight * k) / 2) * 2), fit: 'fill', poolSize: 2 }); pipIters.set(st.id, sink.canvasesAtTimestamps(times)[Symbol.asyncIterator]()); }
+    else pipIters.set(st.id, elementIter(await getBlob(m.id), times));
+  }
+  const pipFn = (st, t) => { const src = st.kind === 'video' ? pipCur.get(st.id) : images.get(st.kind === 'logo' ? 'logo' : st.media); if (!src) return null; return needsGpu(st) ? pipR.render(st, src, t) : src; };
   const vcodecQuality = { medium: QUALITY_MEDIUM, high: QUALITY_HIGH, max: QUALITY_VERY_HIGH }[opts.quality || 'high'];
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
   const vsrc = new CanvasSource(out, { codec, quality: vcodecQuality, keyFrameInterval: 2 });
@@ -130,7 +157,8 @@ export async function exportVideo(p, opts = {}) {
         comp.drawTransition(trProgs.get(f.transition.name), f.transition.progress, f.transition.params);
       } else { comp.clear(null); if (f.layers[0]) comp.drawSource(srcs[0], f.layers[0].params, null); }
       ctx.drawImage(glc, 0, 0, W, H);
-      drawOverlays(ctx, W, H, p, t, images);
+      for (const st of p.stickers || []) { const it = pipIters.get(st.id); if (it && t >= st.start && t <= st.end) { const r = await it.next(); pipCur.set(st.id, r.value?.canvas || r.value || null); } }
+      drawOverlays(ctx, W, H, p, t, images, { pip: pipFn });
       await vsrc.add(t, 1 / fps);
       if (i % 5 === 0) prog((i / frames) * (asrc ? 0.9 : 1), `Rendering ${i + 1}/${frames} frames`);
     }

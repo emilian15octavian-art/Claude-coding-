@@ -1,3 +1,4 @@
+import { drawLayer, needsGpu } from './pip.js';
 // Text + sticker layer, drawn on a 2D canvas over the GPU frame (preview and export share it).
 // Styles default to the Bleeding Debts 316 look: Nunito Black, white/red/gold, logo bottom right.
 
@@ -86,8 +87,7 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   const item = keyed(item0, t);
   const st = styleOf(item); const local = t - item.start, dur = item.end - item.start;
   if (local < 0 || local > dur) return null;
-  const pro = item.pro || null; const inS = pro?.inSec || 0.35, outS = pro?.outSec || 0.3;
-  const a = item.anim || {}; const kin = clamp(local / inS, 0, 1), kout = clamp((dur - local) / outS, 0, 1);
+  const pro = item.pro || null; const a = item.anim || {}; const inS = a.inSec || pro?.inSec || 0.35, outS = a.outSec || pro?.outSec || 0.3; const kin = clamp(local / inS, 0, 1), kout = clamp((dur - local) / outS, 0, 1);
   let alpha = item.opacity ?? 1, sc = item.scale || 1, dx = 0, dy = 0, rot = item.rot || 0, visibleChars = Infinity, wordsShown = Infinity, blur = 0;
   const inA = a.in || 'none', outA = a.out || 'none';
   if (inA === 'fade') alpha *= easeOut(kin);
@@ -190,26 +190,60 @@ function drawProBar(ctx, bar, st, bw, bh, fs, subH, kin, kout, local) {
 function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
 /** Draw a sticker (emoji, logo, or image media). images: Map id -> ImageBitmap/HTMLImageElement. */
-export function drawSticker(ctx, W, H, s0, t, images) {
+export function drawSticker(ctx, W, H, s0, t, images, pip = null, beats = []) {
   if (t < s0.start || t > s0.end) return null;
   let s = keyed(s0, t);
-  const local = t - s.start, dur = s.end - s.start; let alpha = s.opacity ?? 1, sc = s.scale || 0.3;
-  const kin = clamp(local / 0.35, 0, 1), kout = clamp((dur - local) / 0.3, 0, 1);
-  if (s.anim?.in === 'fade') alpha *= kin; if (s.anim?.in === 'pop') sc *= kin < 1 ? back(kin) : 1; if (s.anim?.out === 'fade') alpha *= kout;
-  if (s.anim?.loop === 'pulse') sc *= 1 + 0.05 * Math.sin(local * 6); if (s.anim?.loop === 'spin') s = { ...s, rot: (s.rot || 0) + local * 90 };
-  const size = sc * Math.min(W, H); const cx = s.x * W, cy = s.y * H;
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.rotate(((s.rot || 0) * Math.PI) / 180);
+  const a = s.anim || {}; const local = t - s.start, dur = s.end - s.start; let alpha = s.opacity ?? 1, sc = s.scale || 0.3, dx = 0, dy = 0, sx = 1, rotA = 0;
+  const kin = clamp(local / (a.inSec || 0.35), 0, 1), kout = clamp((dur - local) / (a.outSec || 0.3), 0, 1), ei = easeOut(kin);
+  switch (a.in || 'none') {
+    case 'none': break;
+    case 'pop': sc *= kin < 1 ? back(kin) : 1; break;
+    case 'zoom': sc *= 0.3 + 0.7 * ei; alpha *= kin; break;
+    case 'slide-up': dy += (1 - ei) * 0.1 * H; alpha *= kin; break;
+    case 'slide-down': dy -= (1 - ei) * 0.1 * H; alpha *= kin; break;
+    case 'slide-left': dx += (1 - ei) * 0.3 * W; alpha *= Math.min(1, kin * 2); break;
+    case 'slide-right': dx -= (1 - ei) * 0.3 * W; alpha *= Math.min(1, kin * 2); break;
+    case 'bounce': sc *= kin < 1 ? 1 + Math.sin(kin * Math.PI * 3) * (1 - kin) * 0.4 : 1; break;
+    case 'rotate': rotA += (1 - ei) * -90; sc *= 0.6 + 0.4 * ei; alpha *= kin; break;
+    case 'flip': sx = Math.max(0.02, Math.sin(ei * Math.PI / 2)); break;
+    case 'glitch': if (kin < 1) { dx += (((local * 977) % 1) - 0.5) * 0.05 * W * (1 - kin); alpha *= kin > 0.3 ? 1 : 0.4; } break;
+    default: alpha *= ei; // fade, blur, type, words, spread, wipe, circle read as a soft fade on a layer
+  }
+  switch (a.out || 'none') {
+    case 'none': break;
+    case 'pop': case 'zoom': sc *= 0.5 + 0.5 * kout; alpha *= kout; break;
+    case 'slide-up': dy -= (1 - kout) * 0.1 * H; alpha *= kout; break;
+    case 'slide-down': dy += (1 - kout) * 0.1 * H; alpha *= kout; break;
+    case 'glitch': if (kout < 1) { dx += (((local * 977) % 1) - 0.5) * 0.05 * W * (1 - kout); alpha *= kout > 0.2 ? 1 : kout * 5; } break;
+    default: alpha *= kout;
+  }
+  switch (a.loop || 'none') {
+    case 'pulse': case 'glow': sc *= 1 + 0.05 * Math.sin(local * 6); break;
+    case 'spin': rotA += local * 90; break;
+    case 'float': case 'marquee': dy += Math.sin(local * 2) * 0.008 * H; break;
+    case 'shake': dx += Math.sin(local * 60) * 0.004 * W; dy += Math.cos(local * 47) * 0.004 * H; break;
+    case 'flicker': alpha *= Math.sin(local * 40) > -0.6 ? 1 : 0.3; break;
+    case 'blink': if (kin >= 1) alpha *= Math.floor(local * 2.5) % 2 ? 0.25 : 1; break;
+    case 'beat': if (beats.length) { const last = beats.filter((b) => b <= t).at(-1); if (last !== undefined) sc *= 1 + 0.08 * Math.max(0, 1 - (t - last) / 0.18); } break;
+    default:
+  }
+  if (rotA) s = { ...s, rot: (s.rot || 0) + rotA };
+  const size = sc * Math.min(W, H); const cx = s.x * W + dx, cy = s.y * H + dy;
+  ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1); ctx.translate(cx, cy); ctx.rotate(((s.rot || 0) * Math.PI) / 180); if (sx !== 1) ctx.scale(sx, 1);
   let w = size, h = size;
   if (s.kind === 'emoji') { ctx.font = `${size}px "Noto Color Emoji", "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.value, 0, size * 0.05); }
-  else { const img = images?.get(s.kind === 'logo' ? 'logo' : s.media); if (img) { const ar = (img.width || 1) / (img.height || 1); w = ar >= 1 ? size : size * ar; h = ar >= 1 ? size / ar : size; ctx.drawImage(img, -w / 2, -h / 2, w, h); } }
+  else {
+    const img = (s.kind === 'video' || needsGpu(s)) && pip ? pip(s, t) : images?.get(s.kind === 'logo' ? 'logo' : s.media);
+    if (img) { const iw = img.videoWidth || img.width || 1, ih = img.videoHeight || img.height || 1; const ar = iw / ih; w = ar >= 1 ? size : size * ar; h = ar >= 1 ? size / ar : size; if (s.flip) ctx.scale(-1, 1); drawLayer(ctx, img, w, h, s); }
+  }
   ctx.restore();
   return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy };
 }
 
 /** Draw all overlays at t; returns hit boxes keyed by item id. */
-export function drawOverlays(ctx, W, H, p, t, images, { clear = false, skip = null } = {}) {
+export function drawOverlays(ctx, W, H, p, t, images, { clear = false, skip = null, pip = null } = {}) {
   if (clear) ctx.clearRect(0, 0, W, H); const boxes = {};
-  for (const s of p.stickers || []) { if (skip === s.id) continue; const b = drawSticker(ctx, W, H, s, t, images); if (b) boxes[s.id] = b; }
+  for (const s of p.stickers || []) { if (skip === s.id) continue; if (s.hidden) continue; const b = drawSticker(ctx, W, H, s, t, images, pip, p.beats?.beats || []); if (b) boxes[s.id] = b; }
   for (const it of p.text || []) { if (skip === it.id) continue; const b = drawText(ctx, W, H, it, t, p.beats?.beats || []); if (b) boxes[it.id] = b; }
   return boxes;
 }

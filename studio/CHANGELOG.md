@@ -1,5 +1,57 @@
 # Changelog
 
+## v6.0.0 (23 December 2026): A-to-Z audit, then CapCut-level layers, clip, text, sound and lyric tools
+
+First, every tool and panel was audited on the folded Fold 4 and PC screen sizes (`test/audit.mjs`). The full
+findings and the "how do we beat the market" answers are in `docs/STUDIO_AUDIT_V6.md`.
+
+**Overlays (picture-in-picture).** Root toolbar → ⧉ Overlay.
+- Put any video or photo on top of the main track: second angle, reaction, green-screen shot, light leak.
+- 🎚 **Blend:** 15 modes (Screen and Lighten drop black backgrounds, Multiply drops white) plus opacity.
+- ⬭ **Mask:** circle, rectangle, rounded, heart, star, linear, mirror band, film strip; size, feather, rotate, invert, border.
+- 🟩 **Chroma key:** green / blue / black / white or 🎯 auto-detect; strength, edge softness, spill removal.
+- **Per layer:** filters/LUTs, adjust, volume, speed and start point, flip, hide, keyframes, animation.
+- ⤓ **To main track** moves a layer down to the main track.
+- The preview and the export render overlays the same way.
+
+**Clip tools.**
+- ❄ Freeze frame (1.5 s hold, trim to any length), ⏪ Reverse, 🎵 Extract audio (to its own track, clip muted).
+- 📋 Copy look / 📌 Paste look / Paste to all: filter, adjust, effects, animation, transition.
+- ✨ **Auto-enhance:** exposure, contrast, white balance, saturation, written as normal Adjust values you can tweak.
+  Also in Adjust → "Auto-enhance all clips".
+- 🎯 **Match colour:** grade this clip to look like another, or match ALL clips to one (like Resolve's Shot Match).
+- 🎯 **Framing:** follow the subject on/off, plus a composition: Keep as shot, Centre, Rule of thirds, Close-up on
+  face (zooms in up to 2.6x with headroom). No option ever moves the subject out of frame. Project default in Ratio.
+
+**Text.**
+- ✨ 20 **text templates** (text + style + in/out/loop animation + place in one tap).
+- **Animation duration** sliders (0.1–2.5 s) for in and out. "Apply to all texts / lyric lines / layers".
+- ⚖ **Balance lines** (even 2–3 line breaks) and Aa ↔ AA in the text editor.
+- 📐 **Guides:** safe zone, rule of thirds, and where TikTok / Reels / Shorts buttons cover the video (never exported).
+- **Fixed:** stickers and photos showed 35 animation choices but only 4 worked. All 18 in, 8 out and 9 loop styles now work.
+
+**Sound.**
+- 🎛 **Sound FX** on any sound: voice enhance, clean-up (hum + hiss), bass boost, bright, warm, radio, phone,
+  lo-fi, next room, megaphone, echo, cathedral hall, stadium; plus a 3-band EQ.
+- 🔉 **Auto-ducking:** the song dips under voices, clip sound and overlay sound (depth slider). Audio panel.
+- ✂ **Split** a sound at the playhead.
+- 🔥 **Viral moments:** the parts of any track most likely to be replayed (7 / 15 / 30 / 60 s), scored on the first
+  3-second hit, chorus/drop, energy, rhythm and repetition; ▶ Hear and ✓ Use this part.
+
+**Lyrics.**
+- Sync offset for the whole song (±2 s).
+- 🎯 **Tap to sync:** the song plays; tap as each line starts. Exact, no AI needed.
+- 🧲 Snap lines to vocal attacks, ⧓ close small gaps (no flicker), ⚖ balance long lines.
+
+**Export.** 25 fps; 🖼 cover image of the current frame at full resolution; 🎚 mastered audio-only WAV.
+
+**Prompt bar.** Now understands "remove the green screen", "circle mask with soft edge", "screen blend",
+"enhance the voice", "cathedral reverb", "duck the music", "close up on the singer", "rule of thirds", "freeze",
+"reverse", "safe zone", "fix the colour".
+
+**Tests.** New `test/v6.test.mjs` (6 unit tests) and `test/v6ui.mjs` (browser test: every new tool, chroma key
+verified on real pixels, MP4 + WAV + cover export). All earlier tests re-run.
+
 ## v5.0.0 (18 December 2026): Drive from the phone, lyrics detected on the phone, editing grammar, retention engine
 
 **Google Drive from the phone alone (no PC).** Home → ☁ Drive.
