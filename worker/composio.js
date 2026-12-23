@@ -151,9 +151,11 @@ export const metricoolPost = async (env, platform, item, text, viaMc = [], allow
   const r = await run(env, 'METRICOOL_MCP_CREATE_SCHEDULED_POST', { blogId: brand.blogId, date: new Date(when).toISOString().replace(/\.\d+Z$/, '+00:00'), info: JSON.stringify(info) }, 'metricool_mcp');
   const mid = pick(r, 'id', 'data.id', 'data.0.id');
   const at = new Date(when).toISOString();
-  await env.WALL.put(MC_MONTH_KEY, JSON.stringify({ month: budget.month, used: budget.used + 1, weeks: { ...(budget.weeks ?? {}), [budget.week]: budget.weekUsed + 1 } }));
   const ref = mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? `metricool-${when}`;
   item.mcHandoff = { id: String(ref), networks: nets, at, ...(mid == null ? { noId: true } : {}) }; // saved even without an id: the next network never posts (and counts) again
+  // the budget is counted after the hand-off is saved on the item: a failed write never makes the retry post again
+  try { await env.WALL.put(MC_MONTH_KEY, JSON.stringify({ month: budget.month, used: budget.used + 1, weeks: { ...(budget.weeks ?? {}), [budget.week]: budget.weekUsed + 1 } })); }
+  catch (e) { console.warn('Metricool budget not counted:', String(e?.message || e).slice(0, 120)); }
   // the Metricool post id is kept on the Studio result: the next Courier wake-up reads back whether it really went out
   return { id: ref, via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at, status: 'scheduled' } } : {}) };
 };
