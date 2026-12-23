@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 23 Dec 00:41 sync: DIP approved fdd0dec, but the gate stopped it (new domutils/css-what advisories, build-time only). Fixed with npm overrides in 5e09093, gated 24/24, on the work branch. Needs DIP's OK for 5e09093 before main. Site session was on its weekly limit 20-22 Dec, so I did the deps fix.
 - 23 Dec: DIP's links (about 40 repos + Rattle article) catalogued in tools/dev-stack/README.md. Installed 3 skills: web-game-playtest (tried on Debt Blocks), game-feel, create-game-assets. FCC phone route = Telegram to the PC (no PowerShell on Android). 13 queued hive syncs merged into this one: site branch still fdd0dec, main 5455728, release waits for DIP.
 - 19 Dec 12:41 sync: canary OK; brain repo had the daily refresh (2663c4c), site branch unchanged (fdd0dec). Still holding new code until DIP releases 673040c + aa16910.
 - 19 Dec 06:41 sync: canary OK; site session added a growth log (fdd0dec). Holding new code: two gated slices (673040c, aa16910) wait for DIP's release OK, so I'm not stacking more on top.
