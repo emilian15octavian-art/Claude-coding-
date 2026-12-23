@@ -724,9 +724,9 @@ export const pickFormat = (health, day, i, kind, theme, used = new Set()) => {
   // reels every evening (25 Nov 2026: video got 5-10x the views of photos, text cards and carousels on the band's account)
   if ((kind === 'reel' || (i === 4 && kind === 'carousel')) && reels.length) {
     // one scripted reel each evening (22:30, the slot people watch longest): good ones are few, so they are not burned two a
-    // day; the midday slot uses the older slide reels, and scripted ones only when nothing else is left
+    // day; the midday slot uses the older slide reels
     const scripted = fresh(reels.filter((r) => r.caption)), older = fresh(reels.filter((r) => !r.caption));
-    if (scripted.length && (i === 4 || !older.length)) return { format: 'reel', item: scripted[n % scripted.length] };
+    if (scripted.length && i === 4) return { format: 'reel', item: scripted[n % scripted.length] };
     const own = older.filter((r) => r.theme === theme), any = older;
     const pool = own.length ? own : any;
     return pool.length ? { format: 'reel', item: pool[n % pool.length] } : null;

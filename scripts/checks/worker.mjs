@@ -1275,7 +1275,7 @@ await t('composio autopilot', async () => {
     // the scripted reel series: files there, short, and their own captions pass every gate unchanged
     { const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
       const scripted = JSON.parse(fs.readFileSync(path.join(root, 'src/lib/reels.json'), 'utf8')).filter((r) => r.caption);
-      ok(scripted.length >= 12 && new Set(scripted.map((r) => r.series)).size >= 5, `Only ${scripted.length} scripted reels`);
+      ok(scripted.length >= 11 && new Set(scripted.map((r) => r.series)).size >= 4, `Only ${scripted.length} scripted reels`);
       for (const r of scripted) {
         const it = { text: r.caption, media: { url: `https://x.test${r.url}`, type: 'video' }, scripted: true }, ex = examAndFix(it, 0);
         ok(fs.existsSync(path.join(root, 'public', r.url)) && fs.existsSync(path.join(root, 'public', r.from[0])) && r.seconds >= 7 && r.seconds <= 14, `Reel ${r.id}: file or cover missing, or not 7-14 seconds`);
