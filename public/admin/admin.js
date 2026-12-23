@@ -763,6 +763,8 @@
   const loadMilestones = async () => {
     const d = await (await api('/api/fans/admin/milestones', { method: 'POST', body: '{}' })).json().catch(() => ({}));
     $('ms-text').value = (d.milestones || []).map((m) => [m.title, m.current, m.goal, m.reward].join(' | ')).join('\n');
+    // RM-06: sign-ups the site recorded since 23 Dec (not public: copy into the newsletter line when they match Web3Forms)
+    if (Number.isFinite(d.newsletterRecorded)) $('ms-msg').textContent = `📰 Newsletter sign-ups recorded on the site: ${d.newsletterRecorded}. Launch and founders count by themselves.`;
   };
   onTap($('ms-save'), async () => {
     const milestones = $('ms-text').value.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0]).map(([title, current, goal, reward]) => ({ title, current, goal, reward }));

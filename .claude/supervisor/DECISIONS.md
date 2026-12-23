@@ -71,3 +71,6 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
 - Licence: raw pack files never in git, the public site, the public Clipper, downloads, or third-party AI/upload
   services. Finished media only. Catalog/looks hold names + Drive ids only.
 - Lesson: the first LUT pick (Urban Black Grey Dark) greyed the band red; always view a before/after frame.
+
+## 2026-12-23 DIP: never change the spelling of a song title
+- "dont change speliing of any title song" (via session_017gMmfEYS8ZwasbREmFsZfm). Song titles stay exactly as the band writes them, e.g. InsurREXion (MANIA). No bot, gate or fixer may "correct" one. RM-03 dropped. RM-41 is roadmap phase 4 (not yet).
