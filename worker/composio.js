@@ -6,7 +6,7 @@
 //
 // Verified tool names and inputs (Composio catalogue, Nov 2026): INSTAGRAM_GET_USER_INFO, INSTAGRAM_POST_IG_USER_MEDIA
 // (+ _PUBLISH), FACEBOOK_LIST_MANAGED_PAGES, FACEBOOK_CREATE_PHOTO_POST, FACEBOOK_CREATE_VIDEO_POST, FACEBOOK_CREATE_POST,
-// THREADS_CREATE_AND_SHARE_POST, TWITTER_CREATION_OF_A_POST, INSTAGRAM_CREATE_CAROUSEL_CONTAINER,
+// THREADS_CREATE_POST (not _AND_SHARE_: that one also re-shares every Threads post as an Instagram story), TWITTER_CREATION_OF_A_POST, INSTAGRAM_CREATE_CAROUSEL_CONTAINER,
 // INSTAGRAM_GET_IG_MEDIA_INSIGHTS (the 🧠 Learner). TikTok and YouTube need files uploaded into Composio's own
 // storage (and TikTok only allows private posts from unaudited apps), so they are not posted to from here yet.
 import { czIgArgs } from './igfeatures.js';
@@ -94,34 +94,64 @@ export const metricoolBrand = async (env) => {
   return out;
 };
 const localTime = (ms, tz) => { const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}`; };
-export const metricoolPost = async (env, platform, item, text) => {
+// Metricool's free plan publishes about 20 POSTS a month (its own records, Nov and Dec 2026: errors from the 21st post
+// until the 1st); a post that names several networks counts ONCE. So one hand-off per Studio item carries every pending
+// Metricool network (TikTok, YouTube, Threads; never Instagram or Facebook, which have their own routes), and the hive
+// keeps a monthly budget: 18 hand-offs, reels only, at most 5 a week.
+export const MC_MONTH_KEY = 'metricool-month', MC_MONTH_CAP = 18, MC_WEEK_CAP = 5;
+const MC_GROUP = ['tiktok', 'youtube', 'threads'];
+const isoWeek = (ms) => { const d = new Date(ms); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7)); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return `${d.getUTCFullYear()}-W${1 + Math.round(((d - y) / 864e5 - 3 + ((y.getUTCDay() + 6) % 7)) / 7)}`; };
+export const metricoolBudget = async (env, now = Date.now()) => {
+  const month = new Date(now).toISOString().slice(0, 7), week = isoWeek(now);
+  const b = (await env.WALL.get(MC_MONTH_KEY, 'json')) ?? {};
+  const cur = b.month === month ? b : { month, used: 0, weeks: {} };
+  return { ...cur, week, weekUsed: cur.weeks?.[week] ?? 0, left: Math.max(0, Math.min(MC_MONTH_CAP - cur.used, MC_WEEK_CAP - (cur.weeks?.[week] ?? 0))) };
+};
+// "account limit": paused until the 1st of next month (UTC), when Metricool's monthly count starts again
+export const nextMonthStart = (now = Date.now()) => { const d = new Date(now); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString(); };
+
+export const metricoolPost = async (env, platform, item, text, viaMc = []) => {
+  const network = platform === 'x' ? 'twitter' : platform;
+  // this item's hand-off already carried this network: same Metricool post, no second request, no second count
+  const h = item.mcHandoff;
+  if (h?.networks?.includes(network)) return { id: h.id, via: 'metricool', metricool: { id: h.id, network, at: h.at, status: 'scheduled' } };
   const pause = await metricoolPaused(env);
   if (pause) return { skipped: `Metricool paused: ${pause.reason} (until ${pause.until.slice(0, 16).replace('T', ' ')} UTC)` };
-  const brand = await metricoolBrand(env);
   const media = item.media?.type === 'carousel' ? (item.media.urls ?? []).slice(0, 10) : item.media?.url ? [item.media.url] : [];
   const video = isVideo(item);
   if (platform === 'youtube' && !video) return { skipped: 'YouTube takes videos only' };
   if (platform === 'pinterest') return { skipped: 'Pinterest needs a board: not set up yet' };
   if (platform === 'tiktok' && !media.length) return { skipped: 'TikTok needs a photo or a video' };
+  if (!video) return { skipped: `Metricool posts are kept for reels (about 20 a month on its free plan): ${platform} gets the next reel` };
+  const budget = await metricoolBudget(env);
+  if (!budget.left) return { skipped: `Metricool budget used (${budget.used}/${MC_MONTH_CAP} this month, ${budget.weekUsed}/${MC_WEEK_CAP} this week): ${platform} gets a later reel` };
+  const brand = await metricoolBrand(env);
+  // every Metricool network this item still needs, in one post (Instagram and Facebook never: they have their own routes)
+  const pendingNet = (p) => !item.results?.[p]?.ok && !item.results?.[p]?.skipped;
+  const nets = MC_GROUP.includes(network)
+    ? [...new Set([network, ...(item.platforms ?? []).filter((p) => MC_GROUP.includes(p) && p !== network && pendingNet(p) && (viaMc.includes(p) || !viaMc.length))])]
+    : [network];
   let t = text;
-  if (platform === 'x') { const link = 'bleedingdebts316.com'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
-  if (platform === 'threads') { const enc = new TextEncoder(); while (enc.encode(t).length > 500) t = t.slice(0, -2); }
+  if (network === 'twitter') { const link = 'bleedingdebts316.com'; t = t.replace(/\n{2,}/g, '\n').replace(/link in bio/gi, link); if (!t.includes(link)) t = `${t}\n${link}`; if (t.length > 280) t = `${t.slice(0, 280 - link.length - 3).trim()}…\n${link}`; }
+  if (nets.includes('threads')) { const enc = new TextEncoder(); while (enc.encode(t).length > 500) t = t.slice(0, -2); }
   const when = Date.now() + 3 * 60e3; // Metricool publishes it 3 minutes from now (it refuses times in the past)
-  const network = platform === 'x' ? 'twitter' : platform;
   const title = String(item.text || '').split('\n')[0].replace(/#\S+/g, '').trim().slice(0, 95) || 'Bleeding Debts 316';
   const info = {
     autoPublish: true, draft: false, descendants: [], firstCommentText: '', hasNotReadNotes: false, shortener: false, smartLinkData: { ids: [] },
-    text: t, media, mediaAltText: [], providers: [{ network }], publicationDate: { dateTime: localTime(when, brand.timezone), timezone: brand.timezone },
-    ...(network === 'tiktok' ? { tiktokData: { disableComment: false, disableDuet: false, disableStitch: false, privacyOption: 'PUBLIC_TO_EVERYONE', commercialContentThirdParty: false, commercialContentOwnBrand: false, title, autoAddMusic: false, photoCoverIndex: 0, isAigc: false } } : {}),
-    ...(network === 'youtube' ? { youtubeData: { title, type: 'short', privacy: 'public', tags: ['bleedingdebts316', 'christianmetal', 'metal'], madeForKids: false, isAiGeneratedContent: false } } : {}),
-    ...(network === 'twitter' ? { twitterData: { tags: [] } } : {}),
-    ...(network === 'threads' ? { threadsData: { allowedCountryCodes: [] } } : {}),
-    ...(network === 'linkedin' ? { linkedinData: { type: 'post', previewIncluded: true, publishImagesAsPDF: false } } : {}),
+    text: t, media, mediaAltText: [], providers: nets.map((n) => ({ network: n })), publicationDate: { dateTime: localTime(when, brand.timezone), timezone: brand.timezone },
+    ...(nets.includes('tiktok') ? { tiktokData: { disableComment: false, disableDuet: false, disableStitch: false, privacyOption: 'PUBLIC_TO_EVERYONE', commercialContentThirdParty: false, commercialContentOwnBrand: false, title, autoAddMusic: false, photoCoverIndex: 0, isAigc: false } } : {}),
+    ...(nets.includes('youtube') ? { youtubeData: { title, type: 'short', privacy: 'public', tags: ['bleedingdebts316', 'christianmetal', 'metal'], madeForKids: false, isAiGeneratedContent: false } } : {}),
+    ...(nets.includes('twitter') ? { twitterData: { tags: [] } } : {}),
+    ...(nets.includes('threads') ? { threadsData: { allowedCountryCodes: [] } } : {}),
+    ...(nets.includes('linkedin') ? { linkedinData: { type: 'post', previewIncluded: true, publishImagesAsPDF: false } } : {}),
   };
   const r = await run(env, 'METRICOOL_MCP_CREATE_SCHEDULED_POST', { blogId: brand.blogId, date: new Date(when).toISOString().replace(/\.\d+Z$/, '+00:00'), info: JSON.stringify(info) }, 'metricool_mcp');
   const mid = pick(r, 'id', 'data.id', 'data.0.id');
+  const at = new Date(when).toISOString();
+  await env.WALL.put(MC_MONTH_KEY, JSON.stringify({ month: budget.month, used: budget.used + 1, weeks: { ...(budget.weeks ?? {}), [budget.week]: budget.weekUsed + 1 } }));
+  if (mid != null) item.mcHandoff = { id: String(mid), networks: nets, at };
   // the Metricool post id is kept on the Studio result: the next Courier wake-up reads back whether it really went out
-  return { id: mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at: new Date(when).toISOString(), status: 'scheduled' } } : {}) };
+  return { id: mid ?? pick(r, 'plannerUrl', 'data.plannerUrl') ?? 'metricool', via: 'metricool', ...(mid != null ? { metricool: { id: String(mid), network, at, status: 'scheduled' } } : {}) };
 };
 
 // 📊 Read-back (Courier, one request): Metricool's own list of the brand's scheduled posts around the given times →
@@ -262,7 +292,7 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
   }
   if (platform === 'threads' && (await accounts(env)).threads) {
     const enc = new TextEncoder(); let t = text; while (enc.encode(t).length > 500) t = t.slice(0, -2); // 500-byte limit
-    const r = await run(env, 'THREADS_CREATE_AND_SHARE_POST', { user_id: 'me', text: t, media_type: video ? 'VIDEO' : media ? 'IMAGE' : 'TEXT', ...(video ? { video_url: media } : media ? { image_url: media } : {}) }, 'threads');
+    const r = await run(env, 'THREADS_CREATE_POST', { user_id: 'me', text: t, media_type: video ? 'VIDEO' : media ? 'IMAGE' : 'TEXT', ...(video ? { video_url: media } : media ? { image_url: media } : {}) }, 'threads');
     return { id: pick(r, 'id', 'data.id') };
   }
   if (platform === 'x' && (await accounts(env)).twitter) {
@@ -276,7 +306,7 @@ export const publishVia = async (env, platform, item, { meter: m } = {}) => {
   }
   // everything else the band connected in Metricool (TikTok, YouTube, LinkedIn…; X and Threads when not connected directly)
   const viaMc = (await accounts(env)).metricool_mcp ? (await metricoolBrand(env).catch(() => null))?.networks ?? [] : [];
-  if (viaMc.includes(platform)) return metricoolPost(env, platform, item, text);
+  if (viaMc.includes(platform)) return metricoolPost(env, platform, item, text, viaMc);
   throw new Error(`${platform} is not posted through Composio`);
 };
 

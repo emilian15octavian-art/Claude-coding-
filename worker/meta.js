@@ -424,7 +424,7 @@ export const courier = async (env) => {
       if (!s) { if (age > 3 * 864e5) Object.assign(r.metricool, { status: 'unknown', final: true }); continue; }
       r.metricool.status = s.status;
       if (s.status === 'published') { r.metricool.final = true; if (s.url) r.metricool.url = s.url; }
-      if (s.status === 'failed' && /account limit/i.test(s.error || s.raw || '')) await env.WALL.put(cz.MC_PAUSE_KEY, JSON.stringify({ reason: 'the Metricool account limit was reached', at: now, until: new Date(Date.now() + 864e5).toISOString() }));
+      if (s.status === 'failed' && /account limit/i.test(s.error || s.raw || '')) await env.WALL.put(cz.MC_PAUSE_KEY, JSON.stringify({ reason: 'the Metricool account limit was reached (its monthly count starts again on the 1st)', at: now, until: cz.nextMonthStart() }));
       if (s.status === 'failed') { x.results[p] = { ok: false, skipped: true, error: `Metricool could not publish it on ${p}: ${s.error || s.raw || 'error'} (not re-sent: repost from the Studio if needed)`, at: r.at, metricool: { ...r.metricool, final: true } }; mcFailed++; }
     }
   };
