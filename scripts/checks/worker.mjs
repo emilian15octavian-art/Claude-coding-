@@ -579,6 +579,8 @@ await t('instagram features + cross-post', async () => {
     calls.length = 0; await meta.courier(ea);
     it = (await ea.WALL.get('studio', 'json'))[0];
     ok(it.status === 'held' && /key does not work/.test(it.held?.issues?.[0] || '') && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A trial reel with a broken direct key went through Composio as a normal reel (${it.status}, ${JSON.stringify(it.held)})`);
+    const blk = await ea.WALL.get('ig-trial-block', 'json');
+    ok(blk?.code === 'auth' && Date.parse(blk.until) > Date.now(), `A broken direct key did not pause trial reels, so the Promoter keeps planning trials that get held (${JSON.stringify(blk)})`);
     // a normal post with a broken direct key falls back to Composio
     await ea.WALL.put('studio', JSON.stringify([{ ...reel, id: 't4', ig: { alt: ['cover'] }, results: {} }]));
     calls.length = 0; await meta.courier(ea);

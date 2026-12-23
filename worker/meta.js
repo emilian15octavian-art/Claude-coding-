@@ -523,14 +523,15 @@ export const courier = async (env) => {
               if (e.defer) throw e;
               if (item.ig?.trial) {
                 // HOLD: a trial reel is never posted as a normal reel, whatever went wrong (a known refusal, an unknown
-                // error, a processing ERROR, a broken key). Refusals and unknown errors pause trials (7 days for "not
-                // eligible", else 1 day) so the Promoter stops choosing them; a broken key only asks to reconnect.
+                // error, a processing ERROR, a broken key). Refusals and unknown errors and a broken key pause trials (7 days for "not
+                // eligible", else 1 day) so the Promoter stops choosing them; a broken key also asks to reconnect.
                 const refusal = trialRefusal(e), msg = String(e?.message || e).slice(0, 120), auth = !refusal && AUTH_ERROR.test(msg);
                 holdNow = refusal ? `Trial reel not posted: ${refusal.reason} (Instagram error ${refusal.code}). Untick "Trial reel" in the Studio and approve to post it as a normal reel, or wait.`
                   : auth ? `Trial reel not posted: the direct Instagram key does not work (${msg}). Reconnect Facebook + Instagram, or untick "Trial reel" to post it as a normal reel.`
                     : `Trial reel not posted: Instagram answered "${msg}". Untick "Trial reel" in the Studio to post it as a normal reel, or approve to try the trial again.`;
                 delete item.igContainer;
-                if (!auth) await env.WALL.put('ig-trial-block', JSON.stringify({ code: refusal?.code ?? null, reason: refusal?.reason ?? msg, at: new Date().toISOString(), until: new Date(Date.now() + (refusal?.code === 2207081 ? 7 : 1) * 864e5).toISOString() }));
+                // a broken direct key pauses trials for a day too: otherwise the Promoter plans a trial every day and each one is held (21-22 Dec)
+                await env.WALL.put('ig-trial-block', JSON.stringify({ code: refusal?.code ?? (auth ? 'auth' : null), reason: refusal?.reason ?? msg, at: new Date().toISOString(), until: new Date(Date.now() + (refusal?.code === 2207081 ? 7 : 1) * 864e5).toISOString() }));
                 item.results[p] = { ok: false, held: true, error: holdNow, ...(refusal ? { code: refusal.code } : {}), at: new Date().toISOString() };
                 continue;
               }
