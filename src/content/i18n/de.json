@@ -759,5 +759,12 @@
     "world": "Geh tiefer",
     "what": "Christlicher Metal aus Rumänien.",
     "whole": "Ganzen Song hören"
+  },
+  "xmas": {
+    "kicker": "Die Abendnachrichten, Weihnachtsausgabe",
+    "head": "Heute Abend ist die Nachricht gut.",
+    "text": "Guten Abend. Ich bin ein Affe, und ausnahmsweise gibt es keine Katastrophe zu melden. Außerdem hat RUSH die Bassdrum ganze fünf Minuten leiser gedreht. Fachleute prüfen das noch.",
+    "sign": "Frohe Weihnachten von Mr. D.I.P., RUSH und dem Affen.",
+    "save": "Karte speichern"
   }
 }

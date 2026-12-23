@@ -34,8 +34,8 @@ Still open from the critic: one true, checkable detail per report (needs DIP), c
 
 ## Slices
 - [x] **Z1 The Chronicle**: home as film, song pages open on their scene, dark world, poster lettering, comic linked + episode 9, device guard.
-- [ ] **Z2 Christmas, 24 to 26 Dec**: Mr. D.O.M.'s Christmas bulletin on the home page and as a picture for socials (draft for DIP).
-- [ ] **Z3 Newsroom at /comic/**: comic, memes and downloads in one place. Sticker pack (WhatsApp + Telegram + PNG), GIFs, meme cards: DIP, Mr. D.O.M., RUSH's cat faces. Made from the band's own art, no AI faces.
+- [x] **Z2 Christmas, 24 to 27 Dec**: Mr. D.O.M.'s Christmas bulletin on the home page and as a picture for socials (draft for DIP).
+- [x] **Z3 Newsroom at /comic/**: comic, memes and downloads in one place. Sticker pack (WhatsApp + Telegram + PNG), GIFs, meme cards: DIP, Mr. D.O.M., RUSH's cat faces. Made from the band's own art, no AI faces.
 - [ ] **Z4 Romanian calendar**: one satirical, warm card per feast, ready 7 days before. Faith is never the joke; we are.
       2026: 25 to 27 Dec Christmas. 2027: 1 Jan · 6 Jan Epiphany · 7 Jan St John · 24 Jan Union Day · 24 Feb Dragobete · 1 Mar Mărțișor · 8 Mar ·
       25 Apr Palm Sunday · 2 May Orthodox Easter · 1 May · 1 Jun Children's Day · 20 Jun Pentecost · 24 Jun Sânziene · 15 Aug Dormition ·

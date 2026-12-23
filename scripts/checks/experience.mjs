@@ -22,7 +22,7 @@ const devices = [
   ['fold, closed', 344, 882, 1], ['fold, open', 882, 1104, 1], ['tablet', 768, 1024, 1], ['tablet sideways', 1180, 820, 1],
   ['laptop', 1280, 720, 0], ['desktop', 1440, 900, 0], ['large desktop', 1920, 1080, 0], ['TV size', 2560, 1440, 0],
 ];
-const pages = ['/en/', '/ru/', '/ar/', '/en/music/killer-maze/', '/en/music/', '/comic/', '/en/about/', '/en/shows/'];
+const pages = ['/en/', '/ru/', '/ar/', '/en/music/killer-maze/', '/en/music/', '/comic/', '/comic/ro/', '/en/about/', '/en/shows/'];
 let views = 0;
 const each = async (list, n, fn) => { const q = [...list]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await fn(q.shift()); })); };
 const device = async ([name, width, height, touch]) => {
@@ -64,6 +64,17 @@ const film = async () => {
   if (mp4) r.error('home: films are downloaded although the visitor asked for less motion', fix);
   await calm.close();
 };
+// Feast-day bulletin: on its days only, Russian and Serbian Christmas on 7 January, card picture there
+const feast = async () => {
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+  for (const [day, l, on] of [['2026-12-23', 'en', 0], ['2026-12-24', 'en', 1], ['2026-12-27', 'ro', 1], ['2026-12-28', 'en', 0], ['2026-12-25', 'sr', 0], ['2027-01-07', 'ru', 1]]) {
+    const p = await c.newPage(); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
+    if (await p.locator('.bulletin').isVisible() !== !!on) r.error(`Christmas bulletin on ${day} for ${l}: ${on ? 'missing' : 'showing on the wrong day'}`, 'See src/data/feasts.ts.');
+    await p.close();
+  }
+  for (const l of langs) if (!fs.existsSync(path.join(dist, `news/cards/christmas-${l}.jpg`))) r.error(`Christmas card missing for ${l}`, 'node scripts/tools/make-newsroom.mjs cards');
+  await c.close();
+};
 const letters = async (l) => {
   const c = await b.newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
   const p = await c.newPage(); await p.goto(`${base}/${l}/`, { waitUntil: 'load' });
@@ -72,7 +83,7 @@ const letters = async (l) => {
   if (cut.length) r.error(`/${l}/ at 320px: lettering is wider than the screen: ${cut.join(' · ')}`, fix);
   await c.close();
 };
-await Promise.all([each(devices, 4, device), film(), each(langs, 2, letters)]);
+await Promise.all([each(devices, 4, device), film(), feast(), each(langs, 2, letters)]);
 await b.close(); server.close?.();
 
 // Reachable: follow every link from the home page

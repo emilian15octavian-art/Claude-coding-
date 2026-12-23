@@ -759,5 +759,12 @@
     "world": "Vai più a fondo",
     "what": "Metal cristiano dalla Romania.",
     "whole": "Ascolta la canzone intera"
+  },
+  "xmas": {
+    "kicker": "Il telegiornale della sera, edizione di Natale",
+    "head": "Stasera la notizia è buona.",
+    "text": "Buonasera. Sono una scimmia e, per una volta, non ho nessun disastro da annunciare. Intanto RUSH ha abbassato la grancassa per cinque minuti interi. Gli esperti stanno ancora verificando.",
+    "sign": "Buon Natale da Mr. D.I.P., RUSH e dalla scimmia.",
+    "save": "Salva il biglietto"
   }
 }

@@ -124,8 +124,9 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [ ] **T13** Pixabay search caching (429s)
 - [ ] **OVH** 🔥 Overhaul A to Z (DIP 23 Dec): plan `docs/plans/overhaul-a-to-z.md`, slices Z1-Z10 — owner: session_017gMmfEYS8ZwasbREmFsZfm — verify: `npm run check`
   - [x] **Z1** The 316 Chronicle: home film, song scenes, dark world, lettering, comic reachable + episode 9, `check:experience`
-  - [ ] **Z2** Christmas bulletin by Mr. D.O.M., 24-26 Dec (site + picture draft for socials)
-  - [ ] **Z3** Newsroom: sticker packs, GIFs, memes next to the comic
+  - [x] **Z2** Christmas bulletin by Mr. D.O.M., shows itself 24-27 Dec (7 Jan for ru/sr), card in 14 languages
+  - [x] **Z3** Newsroom /comic/ + /comic/ro/: 8 memes, 15 stickers (EN + RO), 4 GIFs, own header
+  - [ ] **Z3b** Bulgarian daily verses are in English (no public-domain Bible added yet): find and check one
   - [ ] **Z4** Romanian feasts calendar 2027, each card ready 7 days before
   - [ ] **Z5** Bigger, more playful Mr. D.O.M. chat
   - [ ] **Z6-Z10** Shows/shop, games/Palace, About/gallery, sing-along, comic in 14 languages

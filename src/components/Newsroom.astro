@@ -1,0 +1,127 @@
+---
+/**
+ * /comic/ (English) and /comic/ro/ (Romanian): the band's newsroom. The comic "The Struggle" (src/lib/comics.ts), memes,
+ * stickers and GIFs (scripts/tools/make-newsroom.mjs). A tap on a picture opens the phone's share menu with it.
+ */
+import disp from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
+import dispExt from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2?url';
+import nun from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
+import nunExt from '@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2?url';
+import { EPISODES } from '../lib/comics';
+interface Props { lang: 'en' | 'ro' }
+const { lang } = Astro.props;
+const T = {
+  en: { title: '316 News: comic, memes and stickers', desc: 'The newsroom of Bleeding Debts 316: a comic about two guys with day jobs making metal, plus memes, stickers and GIFs to send. Starring Mr. D.I.P., the mysterious RUSH and Mr. D.O.M.',
+    h1: '316 News', lead: 'Two guys with day jobs, one monkey with a news desk, and a world that ends every evening. We made it all up. Mostly.', home: '/en/', music: '/en/music/', musicL: 'Music', play: 'Play', other: 'Română', otherHref: '/comic/ro/',
+    comic: 'The Struggle', comicLead: 'Our comic. A new episode every month.', ep: 'Episode', memes: 'Memes', memesLead: 'Tap one to send it to somebody who needs it.', st: 'Stickers', stLead: 'Tap one to send it, or take the whole pack.', zip: 'Download all the stickers', gifs: 'GIFs', gifLead: 'They move. That is the whole idea.', send: 'Send', cta: 'Get the next episode first', nl: '/en/newsletter/' },
+  ro: { title: 'Știrile 316: benzi desenate, meme și stickere', desc: 'Redacția Bleeding Debts 316: benzi desenate despre doi băieți cu serviciu care fac metal, plus meme, stickere și GIF-uri de trimis. Cu Mr. D.I.P., misteriosul RUSH și Mr. D.O.M.',
+    h1: 'Știrile 316', lead: 'Doi băieți cu serviciu, o maimuță cu pupitru de știri și o lume care se sfârșește în fiecare seară. Am inventat tot. Aproape tot.', home: '/ro/', music: '/ro/muzica/', musicL: 'Muzică', play: 'Joacă', other: 'English', otherHref: '/comic/',
+    comic: 'The Struggle', comicLead: 'Benzile noastre desenate. Un episod nou în fiecare lună. Deocamdată sunt în engleză.', ep: 'Episodul', memes: 'Meme', memesLead: 'Atinge una și trimite-o cuiva care are nevoie.', st: 'Stickere', stLead: 'Atinge unul ca să-l trimiți sau ia tot pachetul.', zip: 'Descarcă toate stickerele', gifs: 'GIF-uri', gifLead: 'Se mișcă. Asta e toată ideea.', send: 'Trimite', cta: 'Află primul de episodul următor', nl: '/ro/newsletter/' },
+}[lang];
+const eps = [...EPISODES].reverse();
+const ME: [string, string, string][] = [
+  ['one-riff', '6 PM: “Just one riff.” 3 AM: Mr. D.I.P. still screaming', 'Ora 18: „Doar un riff.” Ora 3 dimineața: Mr. D.I.P. încă urlă'], ['comments', 'Local man releases song. Checks the comments 400 times.', 'Un localnic lansează o piesă. Verifică comentariile de 400 de ori.'],
+  ['fader', 'RUSH, after turning the vocals down by 0.1 dB: a smug cat', 'RUSH, după ce a dat vocea mai încet cu 0,1 dB: o pisică mulțumită'], ['noise', 'Me, calmly, after “metal is just noise”: Mr. D.I.P. screaming', 'Eu, calm, după „metalul e doar zgomot”: Mr. D.I.P. urlând'],
+  ['label', 'The record label calls. It is the electricity company. A crying cat', 'Sună casa de discuri. E de la curent. O pisică plânge'], ['mix-38', 'Pretending to hear the difference between mix 37 and mix 38', 'Mă prefac că aud diferența dintre mixul 37 și mixul 38'],
+  ['therapist', 'Therapist: “Monkeys can’t read the news.” The news: Mr. D.O.M.', 'Terapeutul: „Maimuțele nu citesc știri.” Știrile: Mr. D.O.M.'], ['phone', '“It sounds better on my phone.” A shocked cat', '„Pe telefon sună mai bine.” O pisică șocată'],
+];
+const ST: [string, string, string][] = [
+  ['dip-more', 'MORE.', 'MAI MULT.'], ['rush-told', 'Told you.', 'Ți-am zis.'], ['dip-scream', 'AAARGH!', 'AAARGH!'], ['dom-evening', 'Good evening.', 'Bună seara.'], ['dip-metal', 'That is so metal.', 'Metal curat.'], ['rush-final', 'final_FINAL_v3', 'final_FINAL_v3'],
+  ['dip-riff', 'One riff. Just one.', 'Un riff. Doar unul.'], ['rush-okay', '…okay.', '…bine.'], ['dip-respect', 'Respect.', 'Respect.'], ['dom-riffs', 'Paid in riffs.', 'Plătit în riffuri.'], ['rush-record', 'Record it.', 'Înregistrează.'], ['dip-time', 'Perfect time to scream.', 'Ora perfectă de urlat.'],
+  ['rush-again', 'Again.', 'Încă o dată.'], ['dom-christmas', 'Merry Christmas!', 'Crăciun fericit!'], ['scars', 'The scars don’t get the final word.', 'Cicatricile nu au ultimul cuvânt.'],
+];
+const GI: [string, string, string][] = [['dom-headbang', 'Mr. D.O.M. headbanging', 'Mr. D.O.M. dă din cap'], ['dip-scream', 'Mr. D.I.P. screaming', 'Mr. D.I.P. urlă'], ['rush-nod', 'RUSH the cat nodding', 'Pisica RUSH aprobă'], ['dom-christmas', 'Mr. D.O.M. in the snow', 'Mr. D.O.M. în ninsoare']];
+const k = lang === 'en' ? 1 : 2;
+const faces = [['Sofia Sans Extra Condensed Variable', disp, ''], ['Sofia Sans Extra Condensed Variable', dispExt, 'unicode-range:U+0100-02BA'], ['Nunito Variable', nun, ''], ['Nunito Variable', nunExt, 'unicode-range:U+0100-02BA']].map(([f, u, r]) => `@font-face{font-family:'${f}';font-weight:1 1000;font-display:swap;src:url(${u}) format('woff2');${r}}`).join('');
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0a">
+<meta name="robots" content="noindex, follow"><!-- two languages for now, like /today/: opened to search engines when the comic is in all 14 -->
+<meta name="description" content={T.desc}>
+<title>{`${T.title} · Bleeding Debts 316`}</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content={`${T.title} · Bleeding Debts 316`}>
+<meta property="og:image" content={`https://bleedingdebts316.com/news/memes/${lang}/one-riff.jpg`}>
+<script is:inline src="/heal.js"></script>
+<style is:inline set:html={faces}></style>
+</head>
+<body>
+<header class="top"><a href={T.home} aria-label="Bleeding Debts 316" class="logo"><svg viewBox="0 0 1224 616" width="96" height="48" aria-hidden="true"><use href="/logo.svg#logo"/></svg></a>
+  <nav aria-label="316"><a href={T.music}>{T.musicL}</a><a href="/play/">{T.play}</a><a href={T.otherHref} hreflang={lang === 'en' ? 'ro' : 'en'} lang={lang === 'en' ? 'ro' : 'en'}>{T.other}</a></nav></header>
+<main class="comic">
+  <h1>{T.h1}</h1>
+  <p class="lead">{T.lead}</p>
+  <nav class="jump" aria-label={T.h1}><a href="#comic">{T.comic}</a><a href="#memes">{T.memes}</a><a href="#stickers">{T.st}</a><a href="#gifs">{T.gifs}</a></nav>
+
+  <section aria-labelledby="comic"><h2 id="comic" lang="en">{T.comic}</h2><p>{T.comicLead}</p>
+  <ul class="eps">
+    {eps.map((e, i) => (
+      <li><a href={`/comic/ep-${e.n}/`}>
+        <img src={`/comics/ep${e.n}-0.jpg`} width="540" height="675" loading={i ? 'lazy' : 'eager'} decoding="async" alt="">
+        <span class="t">{T.ep} {e.n}: <span lang="en">{e.title}</span></span><span class="l" lang="en">{e.logline}</span>
+      </a></li>
+    ))}
+  </ul></section>
+
+  <section aria-labelledby="memes"><h2 id="memes">{T.memes}</h2><p>{T.memesLead}</p>
+  <ul class="memes">{ME.map((m) => <li><button type="button" data-send-pic={`/news/memes/${lang}/${m[0]}.jpg`}><img src={`/news/memes/${lang}/${m[0]}.jpg`} width="1080" height="1080" loading="lazy" decoding="async" alt={m[k]}><span class="vh">{T.send}</span></button></li>)}</ul></section>
+
+  <section aria-labelledby="stickers"><h2 id="stickers">{T.st}</h2><p>{T.stLead}</p>
+  <ul class="stickers">{ST.map((m) => <li><button type="button" data-send-pic={`/news/stickers/${lang}/${m[0]}.webp`}><img src={`/news/stickers/${lang}/${m[0]}.webp`} width="512" height="512" loading="lazy" decoding="async" alt={m[k]}><span class="vh">{T.send}</span></button></li>)}</ul>
+  <p><a class="big" href={`/news/stickers/${lang}/bd316-stickers-${lang}.zip`} download data-astro-prefetch="false">{T.zip}</a></p></section>
+
+  <section aria-labelledby="gifs"><h2 id="gifs">{T.gifs}</h2><p>{T.gifLead}</p>
+  <ul class="gifs">{GI.map((m) => <li><button type="button" data-send-pic={`/news/gifs/${m[0]}.gif`}><picture><source media="(prefers-reduced-motion: reduce)" srcset={`/news/gifs/${m[0]}-still.webp`}><img src={`/news/gifs/${m[0]}.gif`} width="400" height="400" loading="lazy" decoding="async" alt={m[k]}></picture><span class="vh">{T.send}</span></button></li>)}</ul></section>
+
+  <p><a class="big" href={T.nl}>{T.cta}</a></p>
+</main>
+<script>import '../scripts/send-picture';</script>
+<style>
+  :global(body) { margin: 0; background: #0b0a0a; color: #f4f0ea; font-family: 'Nunito Variable', Nunito, system-ui, sans-serif; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-inline-size: 78rem; margin: 0 auto; padding: 0.5rem clamp(1rem, 4vw, 2rem); }
+  .top a { display: inline-flex; align-items: center; min-block-size: 48px; color: #f4f0ea; font-weight: 800; text-decoration: none; }
+  .top nav { display: flex; gap: clamp(0.9rem, 3vw, 2rem); } .top nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+  .logo svg { inline-size: 96px; block-size: auto; }
+  .comic { max-inline-size: 78rem; margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2rem) 5rem; }
+  .back a, .cta a { color: #f4f0ea; font-weight: 800; text-underline-offset: 0.3em; }
+  .back a { display: inline-flex; align-items: center; min-block-size: 44px; }
+  h1 { font: 900 clamp(4.5rem, 21vw, 17rem)/0.82 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; letter-spacing: -0.025em; margin: 1rem 0 1.5rem; }
+  .lead { font-size: clamp(1.15rem, 1rem + 1vw, 1.6rem); line-height: 1.4; font-weight: 600; max-inline-size: 38rem; margin-block-end: 3rem; }
+  .eps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem clamp(0.75rem, 2.5vw, 2rem); }
+  .eps li:first-child { grid-column: 1 / -1; }
+  .eps a { display: grid; gap: 0.6rem; align-content: start; color: inherit; text-decoration: none; }
+  .eps img { inline-size: 100%; block-size: auto; transition: rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  .eps a:hover img { rotate: -1.2deg; }
+  .t { font: 900 clamp(1.5rem, 1rem + 2.4vw, 3rem)/0.95 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; }
+  .l { color: #b8b1a8; }
+  @media (min-width: 48rem) {
+    .eps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .eps li:first-child a { grid-template-columns: minmax(0, 26rem) 1fr; gap: 2.5rem; align-content: end; align-items: end; }
+    .eps li:first-child img { grid-row: 1 / 3; } .eps li:first-child .t { font-size: clamp(3rem, 7vw, 6.5rem); } .eps li:first-child .l { align-self: start; font-size: 1.25rem; max-inline-size: 30ch; }
+  }
+  @media (prefers-reduced-motion: reduce) { .eps img { transition: none; } }
+  h2 { font: 900 clamp(3rem, 11vw, 8rem)/0.88 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif; letter-spacing: -0.02em; margin: clamp(4rem, 12vh, 7rem) 0 0.75rem; scroll-margin-block-start: 1rem; }
+  section > p { font-size: 1.15rem; font-weight: 600; margin-block: 0 1.75rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .jump a, .big { display: inline-flex; align-items: center; min-block-size: 48px; padding: 0.4rem 1.1rem; border: 2px solid #f4f0ea; color: #f4f0ea; font-weight: 800; text-decoration: none; }
+  .jump a:hover { background: #f4f0ea; color: #0b0a0a; }
+  .big { background: #e5383b; border-color: #e5383b; color: #0b0a0a; font-weight: 900; margin-block-start: 1.5rem; }
+  .memes, .stickers, .gifs { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(0.6rem, 1.5vw, 1.25rem); }
+  .memes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
+  .stickers { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+  .gifs { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+  button { display: block; inline-size: 100%; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  button:hover { transform: scale(1.03) rotate(-0.6deg); } button:active { transform: scale(0.97); }
+  .stickers button { background: #232020; padding: 0.6rem; }
+  button img { display: block; inline-size: 100%; block-size: auto; }
+  :focus-visible { outline: 3px solid #e5383b; outline-offset: 3px; }
+  .vh { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } button:hover, button:active { transform: none; } }
+</style>
+</body>
+</html>

@@ -11,7 +11,7 @@ const e = EPISODES.at(-1)!;
   <h2 id="strip-h">{t(lang, 'chron.comic')}</h2>
   <p>{t(lang, 'chron.comicText')}</p>
   <a href={`/comic/ep-${e.n}/`} class="row" aria-hidden="true" tabindex="-1">{[0, 1, 2].map((i) => <img src={`/comics/ep${e.n}-${i}.jpg`} width="1080" height="1350" alt="" loading="lazy" decoding="async" />)}</a>
-  <p class="btn-row"><a class="btn btn-primary" href={`/comic/ep-${e.n}/`}>{t(lang, 'chron.comicRead', { n: e.n })}</a><a class="btn" href="/comic/">{t(lang, 'home.seeAll')}<span class="visually-hidden">: {t(lang, 'chron.comic')}</span></a></p>
+  <p class="btn-row"><a class="btn btn-primary" href={`/comic/ep-${e.n}/`}>{t(lang, 'chron.comicRead', { n: e.n })}</a><a class="btn" href={lang === 'ro' ? '/comic/ro/' : '/comic/'}>{t(lang, 'home.seeAll')}<span class="visually-hidden">: {t(lang, 'chron.comic')}</span></a></p>
 </section>
 <style>
   .strip { display: grid; gap: var(--space-m); }

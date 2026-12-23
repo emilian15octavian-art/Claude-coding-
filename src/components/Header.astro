@@ -12,7 +12,7 @@ const { lang, pageKey, alternates } = Astro.props;
 const nav: PageKey[] = ['music', 'videos', 'news', 'shows', 'shop', 'gallery', 'about'];
 const items: { key: string; href: string; label: string }[] = nav.map((k) => ({ key: k, href: path(k, lang), label: t(lang, `pages.${k}.nav`) }));
 items.splice(2, 0, { key: 'play', href: '/play/', label: t(lang, 'home.play') }); // the games, right after the media
-items.splice(3, 0, { key: 'comic', href: '/comic/', label: t(lang, 'chron.comic') }); // the band's own comic (was unreachable until 23 Dec 2026)
+items.splice(3, 0, { key: 'comic', href: lang === 'ro' ? '/comic/ro/' : '/comic/', label: t(lang, 'chron.comic') }); // the band's own comic (was unreachable until 23 Dec 2026)
 ---
 <header class="site-header" data-site-header>
   <div class="container bar">

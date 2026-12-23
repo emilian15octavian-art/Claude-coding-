@@ -759,5 +759,12 @@
     "world": "Aller plus loin",
     "what": "Du metal chrétien venu de Roumanie.",
     "whole": "Écouter la chanson entière"
+  },
+  "xmas": {
+    "kicker": "Le journal du soir, édition de Noël",
+    "head": "Ce soir, la nouvelle est bonne.",
+    "text": "Bonsoir. Je suis un singe et, pour une fois, je n'ai aucune catastrophe à annoncer. Par ailleurs, RUSH a baissé la grosse caisse pendant cinq minutes entières. Les experts vérifient encore.",
+    "sign": "Joyeux Noël de la part de Mr. D.I.P., de RUSH et du singe.",
+    "save": "Enregistrer la carte"
   }
 }

@@ -759,5 +759,12 @@
     "world": "Ve más adentro",
     "what": "Metal cristiano de Rumanía.",
     "whole": "Escuchar la canción entera"
+  },
+  "xmas": {
+    "kicker": "Las noticias de la noche, edición de Navidad",
+    "head": "Esta noche la noticia es buena.",
+    "text": "Buenas noches. Soy un mono y, por una vez, no tengo ningún desastre que contar. En otras noticias, RUSH ha bajado el bombo durante cinco minutos enteros. Los expertos siguen comprobándolo.",
+    "sign": "Feliz Navidad de parte de Mr. D.I.P., RUSH y el mono.",
+    "save": "Guardar la tarjeta"
   }
 }

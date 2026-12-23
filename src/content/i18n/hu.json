@@ -759,5 +759,12 @@
     "world": "Menj mélyebbre",
     "what": "Keresztény metal Romániából.",
     "whole": "Hallgasd meg az egész dalt"
+  },
+  "xmas": {
+    "kicker": "Esti hírek, karácsonyi kiadás",
+    "head": "Ma este jó hír van.",
+    "text": "Jó estét! Majom vagyok, és most az egyszer nincs katasztrófa, amit bejelentsek. Más hírek: RUSH öt teljes percre lehalkította a lábdobot. A szakértők még ellenőrzik.",
+    "sign": "Áldott karácsonyt kíván Mr. D.I.P., RUSH és a majom.",
+    "save": "Képeslap mentése"
   }
 }

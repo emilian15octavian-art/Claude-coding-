@@ -759,5 +759,12 @@
     "world": "Wejdź głębiej",
     "what": "Chrześcijański metal z Rumunii.",
     "whole": "Posłuchaj całego utworu"
+  },
+  "xmas": {
+    "kicker": "Wiadomości wieczorne, wydanie świąteczne",
+    "head": "Dziś wieczorem wiadomość jest dobra.",
+    "text": "Dobry wieczór. Jestem małpą i choć raz nie mam do ogłoszenia żadnej katastrofy. Poza tym RUSH ściszył stopę na całe pięć minut. Eksperci wciąż to sprawdzają.",
+    "sign": "Wesołych Świąt życzą Mr. D.I.P., RUSH i małpa.",
+    "save": "Zapisz kartkę"
   }
 }

@@ -12,6 +12,8 @@ import dispLatin from '@fontsource-variable/sofia-sans-extra-condensed/files/sof
 import dispLatinExt from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-wght-normal.woff2?url';
 import dispCyrillic from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2?url';
 import dispGreek from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-greek-wght-normal.woff2?url';
+// Serbian: the lettering's standard Cyrillic is drawn the Bulgarian way; this copy (OFL, renamed) has the classic upright shapes built in
+import dispSerbian from '../assets/fonts/display-serbian.woff2?url';
 // Arabic: small files with only the letters Arabic text needs (scripts/tools/subset-arabic.mjs)
 import arabic400 from '../assets/fonts/noto-sans-arabic-core-400.woff2?url';
 import arabic700 from '../assets/fonts/noto-sans-arabic-core-700.woff2?url';
@@ -33,9 +35,9 @@ const face = (family: string, src: string, range: string, weight = '200 1000') =
 const faces = [face('Nunito Variable', nunitoLatin, R.latin), face('Nunito Variable', nunitoLatinExt, R.latinExt)];
 const D = 'Sofia Sans Extra Condensed Variable';
 faces.push(face(D, dispLatin, R.latin, '1 1000'), face(D, dispLatinExt, R.latinExt, '1 1000'));
-if (scripts.includes('cyrillic')) faces.push(face(D, dispCyrillic, R.cyrillic, '1 1000'));
+if (scripts.includes('cyrillic')) faces.push(face(D, lang === 'sr' ? dispSerbian : dispCyrillic, R.cyrillic, '1 1000'));
 if (scripts.includes('greek')) faces.push(face(D, dispGreek, R.greek, '1 1000'));
-const display = scripts.includes('cyrillic') ? dispCyrillic : scripts.includes('greek') ? dispGreek : dispLatin;
+const display = lang === 'sr' ? dispSerbian : scripts.includes('cyrillic') ? dispCyrillic : scripts.includes('greek') ? dispGreek : dispLatin;
 const preload: string[] = [];
 if (scripts.includes('latin')) preload.push(nunitoLatin);
 if (scripts.includes('latin-ext')) preload.push(nunitoLatinExt);

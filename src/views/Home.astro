@@ -6,6 +6,7 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import { locales, type Locale } from '../i18n/locales';
 import Report from '../components/Report.astro';
+import Bulletin from '../components/Bulletin.astro';
 import { EPISODES } from '../lib/comics';
 import doorPalace from '../assets/images/film/gray-gatz-be.jpg';
 import doorPlay from '../assets/images/film/cornucopium.jpg';
@@ -49,6 +50,8 @@ const doors = [
     <p class="what">{t(lang, 'chron.what')}</p>
     <p class="hero-links"><a href="#chronicle">{t(lang, 'chron.enter')} <span aria-hidden="true">↓</span></a>{next && <a href={path('shows', lang)}>{t(lang, 'pages.shows.nav')}</a>}</p>
   </Report>
+
+  <Bulletin lang={lang} />
 
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
@@ -134,7 +137,7 @@ const doors = [
       <h2 id="comic-h" class="mast">{t(lang, 'chron.comic')}</h2>
       <p class="comic-title" lang="en" translate="no">{latest.title}</p>
       <p>{t(lang, 'chron.comicText')}</p>
-      <p class="btn-row"><a class="btn btn-primary" href={`/comic/ep-${latest.n}/`}>{t(lang, 'chron.comicRead', { n: latest.n })}</a><a class="btn" href="/comic/">{t(lang, 'home.seeAll')}</a></p>
+      <p class="btn-row"><a class="btn btn-primary" href={`/comic/ep-${latest.n}/`}>{t(lang, 'chron.comicRead', { n: latest.n })}</a><a class="btn" href={lang === 'ro' ? '/comic/ro/' : '/comic/'}>{t(lang, 'home.seeAll')}</a></p>
     </div>
   </section>
 

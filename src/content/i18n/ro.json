@@ -759,5 +759,12 @@
     "world": "Mergi mai adânc",
     "what": "Metal creștin din România.",
     "whole": "Ascultă piesa întreagă"
+  },
+  "xmas": {
+    "kicker": "Știrile de seară, ediție de Crăciun",
+    "head": "În seara asta, vestea e bună.",
+    "text": "Bună seara. Sunt o maimuță și, în sfârșit, nu am niciun dezastru de anunțat. În alte știri, RUSH a dat toba mare mai încet timp de cinci minute întregi. Experții încă verifică.",
+    "sign": "Crăciun fericit de la Mr. D.I.P., RUSH și maimuță.",
+    "save": "Salvează felicitarea"
   }
 }

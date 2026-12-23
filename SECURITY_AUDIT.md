@@ -128,3 +128,5 @@ listener `onnxruntime`, `transformers`, `huggingface_hub`, `librosa`, `pyloudnor
 | andrewyng/translation-agent | ✅ **method adopted** in the `translate-meaning` skill (translate, reflect, improve); no code copied. MIT. Unbabel/COMET, errata-ai/vale, typograf: read, not installed. | |
 | @fontsource-variable/sofia-sans-extra-condensed 5.3.1 | ✅ **adopted** (23 Dec, DIP's visual overhaul). Heading lettering with Latin, Cyrillic and Greek. OFL-1.1, font files only, no install scripts, served from our own site. | |
 | Lenis, GSAP, Locomotive Scroll | ➖ not needed: the browser's own sticky, scroll timelines and video do the job with no extra download. | |
+| google/mediapipe 0.10.21 | ✅ **tool only** (23 Dec, sticker cut-outs). Selfie segmentation run offline in the build container on the band's own photos; not in the repo, not shipped. Apache-2.0. | |
+| src/assets/fonts/display-serbian.woff2 | ✅ made from Sofia Sans Extra Condensed 5.3.1 (OFL-1.1): Russian letter shapes set as standard, renamed. | |

@@ -759,5 +759,12 @@
     "world": "Go deeper",
     "what": "Christian metal from Romania.",
     "whole": "Play the full song"
+  },
+  "xmas": {
+    "kicker": "Evening news, Christmas edition",
+    "head": "Tonight the news is good.",
+    "text": "Good evening. I am a monkey, and for once there is no disaster to report. In other news, RUSH turned the kick drum down for five whole minutes. Experts are still checking.",
+    "sign": "Merry Christmas from Mr. D.I.P., RUSH and the monkey.",
+    "save": "Save the card"
   }
 }
