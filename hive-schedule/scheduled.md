@@ -55,3 +55,11 @@ Metricool refused every post from 5 Dec on: **"You have reached your Metricool a
 This hit my 12 Reels (5–8 Dec) and the other automation's posts at xx:41 (TikTok, YouTube, Threads) alike.
 The 10 Dec launch posts already in Metricool (created 15 Nov) will fail the same way until the limit resets or the plan changes.
 Daily scheduling is stopped until the owner chooses a fix. The exam-passed videos stay on the hive-media branch (reels/).
+
+## 19–22 Dec: Metricool limit still active, manual kit instead
+
+- 19 Dec: 476057659 Threads, 476057686 TikTok, 476295030 Threads, 476295066 TikTok (other automation): ERROR "You have reached your Metricool account limit."
+- 20–21 Dec: no posts.
+- 22 Dec: 481218017 Threads, 481218067 TikTok, 481218110 YouTube (other automation): ERROR, same limit.
+- 23 Dec: the owner chose a manual post kit. The 12 never-published, exam-passed Reels from 5–8 Dec are in
+  `MANUAL-POST-KIT-24-27-DEC.md` for 24–27 Dec (3 a day). Nothing was scheduled in Metricool.
