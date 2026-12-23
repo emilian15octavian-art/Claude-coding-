@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T23:37:38.529Z",
+  "updated": "2026-12-23T21:32:35.257Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -119,6 +119,11 @@
       "text": "Cleaning /tmp/claude-* blindly hits the Claude Code CLI's own runtime files (.pid, preload, command): only remove old *.log and our own temp dirs",
       "by": "storage",
       "date": "2026-12-04"
+    },
+    {
+      "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
+      "by": "claude",
+      "date": "2026-12-23"
     }
   ]
 }
