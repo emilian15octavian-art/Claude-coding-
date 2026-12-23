@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
-import { result, requireDist } from './lib.mjs';
+import { langs, result, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
 const r = result('music', 'Music playlist: play, one song at a time, descriptions, links, no sideways scroll');
 requireDist(r);
@@ -118,22 +118,23 @@ try {
   // Guides: every quoted lyric is an unbroken run of lines from one band sheet; every quote the page gives as the band's words exists in the band's own texts
   const fixG = 'Edit src/content/guides/<lang>/. Copy lyrics from content-lyrics/ and statements from the bio, band.json or the i18n files; never write a quote ourselves.';
   const flatText = (x) => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(flatText) : []);
-  const norm = (x) => x.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const norm = (x) => x.replace(/<[^>]+>/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const sheets = fs.readdirSync('content-lyrics').filter((f) => f.endsWith('.txt')).map((f) => fs.readFileSync(`content-lyrics/${f}`, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).join('\n'));
-  const dirs = ['en', 'ro'].map((l) => [l, `src/content/guides/${l}`]);
+  const dirs = langs.map((l) => [l, `src/content/guides/${l}`]);
   const keys = dirs.map(([, dir]) => fs.readdirSync(dir).sort().join());
-  if (keys[0] !== keys[1]) r.error('Guides: English and Romanian do not have the same guides', fixG);
+  dirs.forEach(([l], i) => { if (keys[i] !== keys[0]) r.error(`Guides: ${l} does not have the same guides as English`, fixG); });
+  const folders = Object.fromEntries([...fs.readFileSync('src/lib/guides.ts', 'utf8').match(/const folder[^{]*\{([^}]+)\}/)[1].matchAll(/(\w+): '([^']+)'/g)].map((m) => [m[1], m[2]]));
   let quotes = 0;
   for (const [l, dir] of dirs) {
     const own = norm([fs.readFileSync(`src/content/pages/${l}/bio.md`, 'utf8'), ...flatText(JSON.parse(fs.readFileSync(`src/content/i18n/${l}.json`, 'utf8'))),
       ...flatText(JSON.parse(fs.readFileSync('src/content/band/band.json', 'utf8'))), ...fs.readdirSync('src/content/releases').filter((f) => f.endsWith('.json')).flatMap((f) => flatText(JSON.parse(fs.readFileSync(`src/content/releases/${f}`, 'utf8'))))].join('\n'));
     for (const f of fs.readdirSync(dir)) {
       const raw = fs.readFileSync(`${dir}/${f}`, 'utf8');
-      const page = path.join(process.env.OUT_DIR || 'dist', l, l === 'en' ? 'guides' : 'ghiduri', raw.match(/^urlName: (.+)$/m)?.[1] ?? '?', 'index.html');
+      const page = path.join(process.env.OUT_DIR || 'dist', l, folders[l], raw.match(/^urlName: (.+)$/m)?.[1] ?? '?', 'index.html');
       if (!fs.existsSync(page)) r.error(`Guide ${l}/${f}: no page was built at ${page}`, fixG);
       const text = raw.replace(/^---[\s\S]*?\n---\n/, '');
       for (const [, q] of text.matchAll(/<blockquote class="lyric"[^>]*><p>(.*?)<\/p>/g)) { quotes++; if (!sheets.some((x) => `\n${x}\n`.includes(`\n${q.replaceAll('<br>', '\n')}\n`))) r.error(`Guide ${l}/${f}: this lyric is not in the band's sheets: ${q}`, fixG); }
-      for (const [, q] of text.replace(/<[^>]+>/g, '').matchAll(/[“"„]([^“”"„]+)[”"]/g)) { quotes++; if (!own.includes(norm(q).replace(/\.$/, ''))) r.error(`Guide ${l}/${f}: this quote is not in the band's own texts: ${q}`, fixG); }
+      for (const [, q] of text.replace(/<[^>]+>/g, '').matchAll(/[“"„«]([^“”"„«»]+)[”“"»]/g)) { quotes++; if (!own.includes(norm(q).replace(/\.$/, ''))) r.error(`Guide ${l}/${f}: this quote is not in the band's own texts: ${q}`, fixG); }
     }
   }
   r.note(`Guides: ${quotes} quotes match the band's sheets and texts.`);

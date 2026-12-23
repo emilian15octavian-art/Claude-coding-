@@ -25,7 +25,6 @@ export const GET: APIRoute = async ({ site }) => {
       `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${path('music', 'en')}${r.id}/"/>`;
     for (const l of locales) urls.push(`  <url>\n    <loc>${base}${path('music', l)}${r.id}/</loc>\n    <lastmod>${r.data.date}</lastmod>\n${alts}\n  </url>`);
   }
-  // Guides exist in English and Romanian only: they list just the languages they have
   for (const g of await getGuides()) {
     const paths = await guidePaths(g.data.key);
     const alts = [...guideLangs.filter((l) => paths[l]).map((l) => [l, paths[l]]), ['x-default', paths.en]].map(([l, p]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${base}${p}"/>`).join('\n');

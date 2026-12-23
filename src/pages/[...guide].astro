@@ -1,0 +1,8 @@
+---
+/** Every guide in every language, e.g. /en/guides/christian-metal-from-romania/ or /ro/ghiduri/metal-crestin-din-romania/. Addresses: src/lib/guides.ts. */
+import Guide from '../views/Guide.astro';
+import { getGuides, guidePath } from '../lib/guides';
+export const getStaticPaths = async () => (await getGuides()).map((guide) => ({ params: { guide: guidePath(guide).slice(1, -1) }, props: { guide } }));
+const { guide } = Astro.props;
+---
+<Guide guide={guide} />
