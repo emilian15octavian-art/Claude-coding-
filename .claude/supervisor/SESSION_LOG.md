@@ -56,3 +56,8 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 - gate d79c0b4 24/24 + hive:sim clear; includes GROW-9 trial-reel fix 65873a1, peer security overrides 5e09093, AS-2/AS-4 Hook Reel work
 - post-deploy: live; merge watcher 11 pages + 30/37 files, problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
 - Codeberg mirror not updated (blocks the cloud IP)
+
+## 2026-12-23 release 23c0324 live (DIP approved via question box)
+- gate 23c0324 24/24 + hive:sim clear; reviewer: Metricool ship, leak regex fixed per review (first line only)
+- includes GROW-10 Metricool read-back schema/threads/pause/error naming (d18511c) + leak rule (23c0324)
+- post-deploy: live; merge watcher problems []; routes 200; live audit 22x2 pages, 303 links, 0 problems
