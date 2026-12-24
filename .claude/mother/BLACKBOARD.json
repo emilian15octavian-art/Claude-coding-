@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T21:32:35.257Z",
+  "updated": "2026-12-24T16:38:56.856Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -67,6 +67,11 @@
       "text": "Shared session memory for all chats: .claude/memory (OWNER, SESSIONS, CANARY). Run node scripts/memory/canary.mjs at start; skill session-memory.",
       "by": "social-session",
       "date": "2026-12-08"
+    },
+    {
+      "text": "Music agency live: skill music-agency, docs/agency/ROADMAP.md, scripts/agency + scripts/finance (play money). Register UCMR-ADA/CREDIDAM before airplay pushes.",
+      "by": "claude",
+      "date": "2026-12-24"
     }
   ],
   "anti_patterns": [

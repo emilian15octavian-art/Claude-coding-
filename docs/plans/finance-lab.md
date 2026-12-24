@@ -12,3 +12,6 @@
 5. `scripts/finance/funding-scout.mjs`: tracker of prop-firm free trials/competitions and EU/Romanian water and climate grants; every entry needs an official URL and a checked date; scam patterns (upfront fees, guaranteed payouts) rejected.
 6. `.agent-core/buffett-memory/`: margin of safety, circle of competence, moats, "never lose money", Berkshire's utility/energy holdings, each with a citation to the shareholder letters (berkshirehathaway.com); a PASS/CAUTION/VETO checklist for leverage, illiquidity and downside.
 7. Admin panel ("SIMULATION MODE LOCKED", scorecard, medic health, funding board, Buffett critique): spec to the site session.
+
+## Status (2026-12-24)
+Steps 1 and 2 are built, plus a daily paper desk (`scripts/finance/`, workflow `paper-desk.yml`). On real prices since 2018 no method passes the strict gate. Steps 3 to 7 are open; step 5 is partly covered by `data/agency/opportunities.json`.

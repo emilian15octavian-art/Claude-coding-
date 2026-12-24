@@ -1,0 +1,56 @@
+# Pitches
+
+Drafts. Read, change one line so it sounds like you, then send from the band's address. Say why you picked *them*: one true sentence about their show or site.
+
+## A. Christian rock and metal radio (Golgotha Radio, The MAD Christian Radio Show)
+
+**Subject:** Christian metal from Romania: InsurREXion (MANIA)
+
+Hi [name],
+
+[One true sentence about their show.]
+
+We're Bleeding Debts 316, two Christians from Romania playing groove and nu metal. InsurREXion (MANIA) is about breaking the habits you keep falling back into. I think it could fit your show.
+
+Listen: https://www.youtube.com/watch?v=6a5vW-o_RiQ
+Lyrics: https://bleedingdebts316.com/en/music/insurrexion-mania/
+
+If you'd like to play it, I can send a WAV and the credits.
+
+Thank you for giving bands like ours a place,
+Mr. D.I.P., Bleeding Debts 316
+
+## B. Christian metal webzines (Untombed form)
+
+**Subject:** Indie Spotlight: Bleeding Debts 316 (Romania)
+
+Hi,
+
+We're a two-man Christian metal band from Romania. We released our first four songs this year without a label, and they're about faith, doubt and what the past costs you.
+
+Start with Killer Maze: https://www.youtube.com/watch?v=juXYo7hpjTM
+Press kit: https://bleedingdebts316.com/en/press/
+
+We'd be glad of a review, an interview or an Indie Spotlight, whichever suits you.
+
+Mr. D.I.P.
+
+## C. Presa din România (METALHEAD, Din Întunerec, Pest Webzine)
+
+**Subiect:** Trupă nouă din România: Bleeding Debts 316
+
+Bună ziua,
+
+Suntem Bleeding Debts 316, un duo de groove și nu metal din România. Anul acesta am lansat primele patru piese, fără casă de discuri. Versurile vorbesc despre credință, îndoială și trecut.
+
+Cel mai nou videoclip, Killer Maze: https://www.youtube.com/watch?v=juXYo7hpjTM
+Poze și biografie: https://bleedingdebts316.com/ro/presa/
+
+Dacă vi se potrivește, ne-ar bucura o știre sau o recenzie. Dacă nu dumneavoastră vă ocupați de asta, cui ar trebui să scriem?
+
+Mulțumim,
+Mr. D.I.P.
+
+## Follow-up (once, after 10 days)
+
+Hi [name], a quick follow-up on the song I sent on [date]. If it isn't for you, no problem at all, and thank you for listening. Mr. D.I.P.
