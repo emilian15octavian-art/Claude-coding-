@@ -15,3 +15,4 @@
 - 2026-12-23 autopilot (covers 20-22 Dec runs missed on the weekly limit): doctor 1 problem (Codeberg IP block). npm ci after peer's 5e09093 overrides, npm audit 0. Growth: 5 posts 20 Dec, 0 on 21-22 Dec (trial reel held: broken direct Meta key) -> GROW-9 fix + test. supportDesk/connector still need Threads key + X reconnect; live still 5455728.
 - 2026-12-23 03:13Z autopilot: doctor 1 problem (Codeberg IP block); live d79c0b4 (GROW-9 fix) since ~01:30Z; only connector/supportDesk red (Threads key, X, direct Meta key: need DIP). No new fixes.
 - 2026-12-23: queued 3 Christmas Eve reels from the social session (standing viral-gate rule, 92/83/90): my01efxil7h 11:30Z, my01egdtv52 16:30Z, my01egslhgh 20:30Z (IG+FB)
+- 2026-12-24 autopilot: doctor 1 problem (Codeberg blocks this machine's IP: DIP pushes the mirror from his PC); Composio connection sweep not run (approval request interrupted); no code fixes needed today.
