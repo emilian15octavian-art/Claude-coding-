@@ -27,3 +27,6 @@ If step J fails: ask for feedback, change one thing, use the local route in the 
 2. **Abroad, salaried**: Nordic, Dutch, Austrian and MSCA posts are paid jobs. Home working is negotiated, never assumed.
 3. **Bridge**: research assistant, project job, visiting stay, published article. Makes the next round stronger.
 4. **Self-funded distance PhD**: last resort. Only at a recognised university, with the full cost written down first.
+
+## Priority (Dip, 24 Dec 2026)
+Firm goal: a funded PhD outside Romania. Order: salaried or stipend posts abroad (hybrid or remote where possible), then distance-learning PhDs with funding, then Romanian state-funded places as backup.
