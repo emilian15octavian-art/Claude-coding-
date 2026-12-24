@@ -9,12 +9,13 @@ export const deskList = async (env) => (await env.WALL.get(KEY, 'json')) ?? [];
 const DAILY = /^((?:bot|curator)-.+?|curator)-\d{4}-\d{2}-\d{2}$/;
 const findingOf = (id) => String(id || '').match(DAILY)?.[1] ?? String(id || '');
 const MAX_JOBS = 80;
-// Room is made with answered jobs first, then with the bots' oldest; a job the band wrote is never pushed out while open.
+// Room is made with the bots' answered jobs first, then the bots' oldest, then the band's answered ones (the band may
+// not have read that answer yet). A job the band wrote is never pushed out while it is open.
 const trim = (jobs) => {
   let over = jobs.length - MAX_JOBS;
   if (over <= 0) return jobs;
   const drop = new Set();
-  for (const pick of [(j) => j.status !== 'open', (j) => j.by !== 'band']) for (const j of jobs) if (over > 0 && !drop.has(j) && pick(j) && j !== jobs.at(-1)) { drop.add(j); over -= 1; }
+  for (const pick of [(j) => j.by !== 'band' && j.status !== 'open', (j) => j.by !== 'band', (j) => j.status !== 'open']) for (const j of jobs) if (over > 0 && !drop.has(j) && pick(j) && j !== jobs.at(-1)) { drop.add(j); over -= 1; }
   return jobs.filter((j) => !drop.has(j));
 };
 export const deskAdd = async (env, text, by = 'band', id) => {

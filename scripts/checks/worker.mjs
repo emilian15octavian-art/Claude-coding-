@@ -1194,10 +1194,11 @@ await t('Claude desk', async () => {
     for (const j of (await deskList(d))) await deskReply(d, j.id, 'fixed');
     await deskAdd(d, 'curator again', 'bot', 'curator-2026-12-03'); await deskAdd(d, 'curator again', 'bot', 'curator-2026-12-03');
     ok((await deskList(d)).filter((j) => j.status === 'open').length === 1, 'A finding that comes back after an answer must be filed once');
+    await deskAdd(d, 'A question the band asked', 'band'); await deskReply(d, (await deskList(d)).at(-1).id, 'An answer the band has not read yet');
     await deskAdd(d, 'A real wish from the band', 'band');
     for (let i = 0; i < 120; i += 1) await deskAdd(d, `idea number ${i}`, 'hunter', `hunter-idea-${i}`);
     l = await deskList(d);
-    ok(l.length === 80 && l.some((j) => j.by === 'band' && j.status === 'open') && l.at(-1).text === 'idea number 119', 'Bot jobs pushed an open job of the band off the desk');
+    ok(l.length === 80 && l.some((j) => j.by === 'band' && j.status === 'open') && l.some((j) => j.by === 'band' && j.reply) && l.at(-1).text === 'idea number 119', 'Bot jobs pushed an open job or an unread answer of the band off the desk');
   }
   res = await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ remove: jobs[0].id }), admin);
   ok(!(await res.json()).jobs.some((j) => j.id === jobs[0].id), 'A job cannot be removed');
