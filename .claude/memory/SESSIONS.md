@@ -12,6 +12,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
+| session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Dip's legal desk: `legal-team` skill + `legal-lead` agent. Case files are private in Drive, never in this public repo | active |
 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)

@@ -38,6 +38,7 @@ export const INTENTS = {
   "api-integration": ["api", "apis", "mcp", "tool use", "endpoint", "sdk", "integration"],
   "verify-ship": ["verify", "tests", "hook", "hooks", "ci", "headless", "scheduled", "automation"],
   "brain-ops": ["skill.md", "registry", "revenue", "brain", "library"],
+  legal: ["lawyer", "lawyers", "legal", "chargebacks", "refunds"],
 };
 
 export function frontmatter(text) {
