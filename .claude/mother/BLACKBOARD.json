@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T16:36:50.033Z",
+  "updated": "2026-12-24T16:58:29.708Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -70,6 +70,11 @@
     },
     {
       "text": "scholar-team: Crossref works from the Composio workbench but not from this session's network; cite.mjs reports ERROR, never FOUND, when blocked",
+      "by": "claude",
+      "date": "2026-12-24"
+    },
+    {
+      "text": "Node fetch ignores HTTPS_PROXY: set NODE_USE_ENV_PROXY=1 before start or it fails with ENOTFOUND even for allowed hosts. OpenAlex and Crossref are now allowed in the Default environment.",
       "by": "claude",
       "date": "2026-12-24"
     }

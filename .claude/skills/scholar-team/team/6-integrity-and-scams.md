@@ -10,6 +10,11 @@
 ## AI policy
 Record for each place: link, date read, rule. If silent, ask or disclose. Statement when required: which tool, for what, and that the author checked and takes responsibility. It must be true.
 
+Read on 24 Dec 2026 (re-check before use):
+- [EUI Political and Social Sciences](https://www.eui.eu/apply?id=doctoral-programme-in-political-and-social-sciences&subpage=informationForApplicants): no generative AI to draft, write or refine the proposal; spelling and grammar checkers only.
+- [EUI History](https://www.eui.eu/apply?id=doctoral-programme-in-history-and-civilisation&subpage=informationForApplicants): follow the EUI AI guidelines; AI must not write substantial parts.
+- CEU: an aggregator reports a ban beyond grammar checks. Treat as forbidden until the official page is read.
+
 ## Diploma mill and scam signs (two = stop, one = check)
 - Acceptance without documents, exam or interview.
 - "Life experience" doctorate, or a degree in months.

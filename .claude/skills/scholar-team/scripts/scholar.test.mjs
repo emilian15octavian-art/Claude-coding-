@@ -59,7 +59,10 @@ test('shortened title of a real article is partial, not missing', () => {
 test('network trouble is an error, never found', async () => {
   const bad = await check('x', async () => { throw new Error('down'); });
   assert.equal(bad.status, 'ERROR');
-  assert.equal((await check('x', async () => ({ ok: false, status: 429 }))).why, 'HTTP 429');
+  assert.equal((await check('x', async () => ({ ok: false, status: 429 }), 0)).why, 'HTTP 429');
+  let n = 0;
+  const busyOnce = async () => (n++ ? { ok: true, status: 200, json: async () => ({ message: { items: [hit] } }) } : { ok: false, status: 429 });
+  assert.equal((await check('Rivera 2018 Admitting bias in doctoral programs', busyOnce, 0)).status, 'FOUND');
   assert.equal(exitCode([bad, { status: 'FOUND' }]), 2);
   assert.equal(exitCode([{ status: 'MISMATCH' }]), 1);
   assert.equal(exitCode([{ status: 'FOUND' }]), 0);
