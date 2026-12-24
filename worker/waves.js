@@ -52,6 +52,48 @@ export const courierRun = (ms) => {
   return null;
 };
 
+// Studio (task WHEN): the Courier's own pick, replayed wake-up by wake-up (worker/meta.js `due`), so the queue shows
+// when each post REALLY goes out. Display only: nothing is stored. Per queued post:
+//   postsAt   the wake-up that posts it (one post per wake-up, plus a missed, flex or same-wave post riding along)
+//   pushedBy  ids of the posts that take the wake-up it was due at, so it is pushed to a later one
+//   willSkip  why it never goes out (more than a day late, or an autopilot post more than 2 h past its slot)
+// Platforms already done (a Facebook post scheduled natively at its exact time counts as done) are left out.
+// Held/proposed/waiting posts get `ifApproved`: the wake-up they would get if the band approved them now.
+// Not modelled: the request meter deferring a second post, and accounts that are disconnected.
+const pendingOn = (x) => (x.platforms ?? []).filter((p) => !x.results?.[p]?.ok && !x.results?.[p]?.skipped);
+export const markWakes = (list, now = Date.now()) => {
+  const rows = list.map((x) => ({ ...x }));
+  const run0 = courierRun(now);
+  const left = rows.filter((x) => x.status === 'queued' && pendingOn(x).length && Number.isFinite(Date.parse(x.when)));
+  const firstWake = new Map(left.map((x) => [x, courierRun(Math.max(Date.parse(x.when), now))]));
+  for (let w = run0, n = 0; left.length && w && n < 400; n++) {
+    // jump straight to the next wake-up where something is due (a post months ahead costs one step, not hundreds)
+    const soonest = Math.min(...left.map((x) => Date.parse(x.when)));
+    if (soonest > w) w = courierRun(soonest);
+    // the stale rules at this wake-up
+    for (const x of [...left]) {
+      const reached = (x.platforms ?? []).some((p) => x.results?.[p]?.ok && !x.results[p].scheduled);
+      const late = w - Date.parse(x.by === 'promoter' ? (x.courierAt ?? x.when) : x.when);
+      if (x.by === 'promoter' && late > 2 * 36e5) {
+        if (!reached && late <= 12 * 36e5 && new Date(x.when).getUTCDate() === new Date(w).getUTCDate()) { x.missedAt = w; continue; }
+        x.willSkip = 'more than 2 hours past its autopilot slot (the next slot has its own post)';
+      } else if (x.by !== 'promoter' && !reached && late > 24 * 36e5) x.willSkip = 'more than a day late';
+      if (x.willSkip) left.splice(left.indexOf(x), 1);
+    }
+    const due = left.filter((x) => Date.parse(x.when) <= w)
+      .sort((a, c) => (c.missedAt === w ? 1 : 0) - (a.missedAt === w ? 1 : 0) || Date.parse(a.when) - Date.parse(c.when));
+    const go = due.filter((x, k, all) => k === 0 || ((x.by === 'promoter' && (x.slot === 5 || x.missedAt === w)) || all[0].missedAt === w || (x.wave != null && x.wave === all[0].wave && x.waveDay === all[0].waveDay))).slice(0, 2);
+    for (const x of go) { x.postsAt = new Date(w).toISOString(); left.splice(left.indexOf(x), 1); }
+    for (const x of due) if (!go.includes(x) && firstWake.get(x) === w) x.pushedBy = go.map((y) => y.id);
+    w = courierRun(w + 60e3);
+  }
+  for (const x of rows) {
+    delete x.missedAt;
+    if (['proposed', 'held', 'waiting'].includes(x.status) && Date.parse(x.when) > now) x.ifApproved = new Date(courierRun(Math.max(Date.parse(x.when), now))).toISOString();
+  }
+  return rows;
+};
+
 // one wave day (Bucharest date) → its six waves with UTC times, the Courier's wake-up and the delay
 export const waveTimes = (date) => WAVES.map((w, i) => {
   const ms = zonedToUtc(w.nextDay ? addDays(date, 1) : date, w.at);

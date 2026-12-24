@@ -1755,6 +1755,43 @@ await t('wave scheduler: Bucharest waves, pace guard, no repeats', async () => {
 });
 
 
+// ---------- 🕒 WHEN: the Studio replays the Courier's pick (one post per wake-up) ----------
+await t('studio: real posting time, pushed-back and skipped posts', async () => {
+  const w = await import(path.join(root, 'worker/waves.js'));
+  const now = Date.parse('2026-12-24T12:00:00Z');
+  const rows = w.markWakes([
+    // the 24 Dec case: a picture at 19:30Z and a reel at 20:30Z both fall in the 20:37Z wake-up: one goes, one waits
+    { id: 'pic', status: 'queued', when: '2026-12-25T19:30:00Z', platforms: ['facebook', 'bluesky'] },
+    { id: 'reel', status: 'queued', when: '2026-12-25T20:30:00Z', platforms: ['instagram'] },
+    { id: 'early', status: 'queued', when: '2026-12-25T16:37:00Z', platforms: ['facebook'] },
+    { id: 'done', status: 'published', when: '2026-12-25T20:30:00Z', platforms: ['facebook'] },
+    { id: 'late', status: 'queued', when: '2026-12-20T10:00:00Z', platforms: ['bluesky'] },
+    { id: 'fbonly', status: 'queued', when: '2026-12-26T09:00:00Z', platforms: ['facebook'], results: { facebook: { ok: true, scheduled: true } } },
+    { id: 'prop', status: 'proposed', when: '2026-12-25T20:30:00Z', platforms: ['instagram'] },
+    { id: 'flexA', by: 'promoter', slot: 1, status: 'queued', when: '2026-12-26T11:30:00Z', platforms: ['instagram'] },
+    { id: 'flexB', by: 'promoter', slot: 5, status: 'queued', when: '2026-12-26T11:31:00Z', platforms: ['facebook'] },
+  ], now);
+  const by = Object.fromEntries(rows.map((x) => [x.id, x]));
+  ok(by.pic.postsAt === '2026-12-25T20:37:00.000Z' && by.reel.postsAt === '2026-12-26T02:37:00.000Z', `Only one of two posts due at one wake-up goes out; the later one waits: ${by.pic.postsAt}, ${by.reel.postsAt}`);
+  ok(JSON.stringify(by.reel.pushedBy) === '["pic"]' && !by.pic.pushedBy, `The pushed-back post does not name what pushed it: ${JSON.stringify([by.pic.pushedBy, by.reel.pushedBy])}`);
+  ok(by.early.postsAt === '2026-12-25T16:37:00.000Z', 'A post exactly at a wake-up goes out at that wake-up');
+  ok(!by.done.postsAt && !by.fbonly.postsAt, 'A published post, or one only waiting on a Facebook post already scheduled at its exact time, got a wake-up');
+  ok(!by.late.postsAt && /a day late/.test(by.late.willSkip || ''), `A post 4 days late is shown as going out instead of skipped: ${JSON.stringify(by.late)}`);
+  ok(by.prop.ifApproved === '2026-12-25T20:37:00.000Z' && !by.prop.postsAt && !by.reel.pushedBy.includes('prop'), 'A proposal waiting for the band takes or blocks a wake-up');
+  ok(by.flexA.postsAt === '2026-12-26T11:37:00.000Z' && by.flexB.postsAt === '2026-12-26T11:37:00.000Z' && !by.flexB.pushedBy, 'The Promoter flex post (slot 5) does not ride along with the wake-up post');
+  // a Promoter post that loses its wake-up and is >2 h late next time on another day is dropped by the Courier
+  const st = w.markWakes([
+    { id: 'p1', by: 'promoter', status: 'queued', when: '2026-12-25T20:30:00Z', platforms: ['instagram'] },
+    { id: 'p2', by: 'promoter', status: 'queued', when: '2026-12-25T20:31:00Z', platforms: ['instagram'] },
+  ], now);
+  ok(st[0].postsAt === '2026-12-25T20:37:00.000Z' && !st[1].postsAt && /2 hours/.test(st[1].willSkip || '') && JSON.stringify(st[1].pushedBy) === '["p1"]', `A Promoter post pushed past its slot into the next day is not shown as dropped: ${JSON.stringify(st[1])}`);
+  // the Studio endpoint sends the marks plus the wake-ups for the composer, and never stores them
+  const e = env();
+  await e.WALL.put('studio', JSON.stringify([{ id: 'a', status: 'queued', when: '2030-01-01T19:30:00Z', platforms: ['facebook'], text: 'x' }, { id: 'b', status: 'queued', when: '2030-01-01T20:00:00Z', platforms: ['instagram'], text: 'y' }]));
+  const d = await (await F(e, '/api/fans/admin/studio', 'POST', '{}', admin)).json();
+  ok(d.list[0].postsAt === '2030-01-01T20:37:00.000Z' && d.list[1].pushedBy?.[0] === 'a' && JSON.stringify(d.wake) === JSON.stringify({ hours: w.CRON_HOURS, minute: w.CRON_MINUTE }), `The Studio list has no real posting times: ${JSON.stringify(d.list.map((x) => [x.postsAt, x.pushedBy]))} ${JSON.stringify(d.wake)}`);
+  ok(!('postsAt' in ((await e.WALL.get('studio', 'json'))[0])), 'postsAt was stored; it must be display only');
+});
 // ---------- D3: stale drops leave per-platform results; one exhausted account never fails the whole post (2 Dec 2026) ----------
 // Live cases (delivery plan section 2, causes 2 and 6): stale posts were dropped with no per-account record, and
 // 3 failed tries on ONE platform marked the whole item failed while the other platforms were still waiting.

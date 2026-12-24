@@ -19,6 +19,11 @@ for (const c of crons) {
   const hours = (hour ?? '').split(',');
   const ok = fixed(min) && hours.every(fixed) && hours.length <= 6 && dom === '*' && mon === '*' && (dow === '*' || fixed(dow));
   if (!ok) r.error(`Schedule "${c}" is not a light fixed schedule`, 'Use one fixed minute and at most 6 fixed hours a day (e.g. "37 2,8,11,16,18,20 * * *").');
+  // the Studio shows each post's real posting time from CRON_HOURS/CRON_MINUTE in worker/waves.js: keep them equal
+  const wv = read('worker/waves.js');
+  const wh = (wv.match(/CRON_HOURS = \[([^\]]*)\]/) || [])[1]?.split(',').map((x) => x.trim()).join(',');
+  const wm = (wv.match(/CRON_MINUTE = (\d+)/) || [])[1];
+  if (wh !== hours.join(',') || wm !== min) r.error(`worker/waves.js says the hive wakes at ${wh} :${wm} UTC, wrangler.jsonc at ${hours.join(',')} :${min}`, 'Change CRON_HOURS and CRON_MINUTE in worker/waves.js to match the cron, or the Studio shows wrong posting times.');
 }
 
 // 1b) Bot team: request budget per shift, and bots that touch other websites rest at least a week

@@ -179,6 +179,25 @@
 
   // ---------- 🕊️ Holy Ghost: cyber-security library (static, built from .claude/shield/cyber-resources.json) ----------
   let cyber = null;
+  // the hive's wake-ups (UTC hours + minute), sent by the worker with the Studio list (task WHEN)
+  let studioWake = null;
+  const nextWake = (ms) => {
+    if (!studioWake) return null;
+    const d = new Date(ms);
+    for (let day = 0; day < 2; day++) for (const h of studioWake.hours) {
+      const run = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + day, h, studioWake.minute);
+      if (run >= ms) return run;
+    }
+    return null;
+  };
+  const showRealWhen = () => {
+    const out = $('st-when-real'), v = $('st-when').value;
+    const run = v ? nextWake(Math.max(new Date(v).getTime(), Date.now())) : null;
+    const others = ['st-ig', 'st-bs', 'st-th', 'st-tg', 'st-dc', 'st-x'].some((id) => $(id)?.checked);
+    const fbExact = $('st-fb').checked && !/^video\//.test($('st-file')?.files?.[0]?.type || '');
+    const at = run ? `${new Date(run).toLocaleString()} (the hive's next wake-up; one post per wake-up, so an earlier post can push it back)` : '';
+    out.textContent = !run ? '' : fbExact && !others ? '🕒 Facebook is scheduled for the exact time when its key allows it (otherwise the next wake-up).' : fbExact ? `🕒 Facebook: the exact time when its key allows it. The other platforms go out at ${at}.` : `🕒 Goes out at ${at}.`;
+  };
   const showCyber = () => {
     const list = $('cy-list'); list.replaceChildren();
     if (!cyber) return;
@@ -386,10 +405,18 @@
     if (d.health?.date) hb.append(el('small', `Checked ${new Date(d.health.date).toLocaleString()}. Not in Instagram's official API (the hive never pretends): ${(d.igNotInApi ?? []).join(' · ')}`, 'muted'));
     const box = $('st-list');
     box.replaceChildren();
+    if (d.wake) { studioWake = d.wake; showRealWhen(); }
+    const byId = new Map((d.list || []).map((x) => [x.id, x]));
     for (const it of (d.list || []).slice().reverse()) {
       const row = el('div', null, 'bot');
       const st = it.platforms.map((p) => `${{ facebook: 'FB', instagram: 'IG', bluesky: 'Bluesky', threads: 'Threads', telegram: 'Telegram', discord: 'Discord', x: 'X' }[p] || p} ${it.results?.[p]?.ok ? (it.results[p].scheduled ? '🗓️ scheduled' : '✅ posted') : it.results?.[p]?.error ? `❌ ${it.results[p].error}` : '⏳ waiting'}`).join(' · ');
       row.append(el('b', `${{ queued: '⏳', published: '✅', failed: '❌', proposed: '💡 Proposal by the hive ·', held: '✋ Held by the editor ·', skipped: '⏭️' }[it.status] || ''} ${new Date(it.when).toLocaleString()}`), el('small', st, 'muted'), el('span', it.text.slice(0, 140)));
+      // 🕒 the Courier's real pick (task WHEN): when it really goes out, what pushes it back, or why it never will
+      const realAt = it.postsAt || it.ifApproved;
+      if (realAt && Math.abs(Date.parse(realAt) - Date.parse(it.when)) >= 60e3) row.append(el('small', `🕒 ${it.ifApproved ? 'If approved now, goes out' : 'Really goes out'} at ${new Date(realAt).toLocaleString()} (the hive posts at its wake-ups, one post each)`, 'muted'));
+      const name = (id) => { const o = byId.get(id); return o ? `"${(o.text || '').split('\n')[0].slice(0, 40)}"` : id; };
+      if (it.pushedBy?.length) row.append(el('small', `⚠️ Pushed back: ${it.pushedBy.map(name).join(', ')} takes the wake-up this post was due at. Move one of them to another wake-up.`, 'warn'));
+      if (it.willSkip) row.append(el('small', `⚠️ Will not go out: ${it.willSkip}. Pick a new time or remove it.`, 'warn'));
       if (it.media?.type === 'image') { const im = el('img'); im.src = it.media.url; im.alt = ''; im.style.maxWidth = '9rem'; row.append(im); }
       if (it.status === 'waiting') row.append(el('small', `Below the quality bar: ${it.waiting?.why ?? ''}. Improve the text below and approve, or remove it.`, 'warn'));
       if (it.status === 'held') row.append(el('small', `Why: ${(it.held?.issues ?? []).join(' · ')}. Fix the text below and approve, or remove it.`, 'warn'));
@@ -437,6 +464,7 @@
   };
   $('st-auto').addEventListener('change', async () => { await loadStudio({ autopilot: $('st-auto').checked }); $('st-msg').textContent = $('st-auto').checked ? '🎬 Autopilot ON: the hive schedules 1 post a day.' : 'Autopilot OFF: daily posts wait for your approval.'; });
   // 📤 Upload from the phone: photos become a 1440 px JPEG (Instagram-ready), MP4 videos go as they are (max 24 MB)
+  for (const id of ['st-when', 'st-fb', 'st-ig', 'st-bs', 'st-th', 'st-tg', 'st-dc', 'st-x', 'st-file']) $(id)?.addEventListener(id === 'st-when' ? 'input' : 'change', showRealWhen);
   $('st-file').addEventListener('change', async () => {
     const f = $('st-file').files[0];
     if (!f) return;

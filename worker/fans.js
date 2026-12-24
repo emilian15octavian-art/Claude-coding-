@@ -606,7 +606,8 @@ export const fans = async (request, env, pathname) => {
         return json({ ok: true, item, list });
       }
       const { IG_NOT_IN_API } = await import('./igfeatures.js');
-      return json({ list, barrier: (await env.WALL.get('barrier', 'json')) ?? {}, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true, health: await env.WALL.get('connections', 'json'), threadsRefresh: await env.WALL.get('threads-refresh', 'json'), igNotInApi: IG_NOT_IN_API });
+      const wv = await import('./waves.js');
+      return json({ list: wv.markWakes(list), wake: { hours: wv.CRON_HOURS, minute: wv.CRON_MINUTE }, barrier: (await env.WALL.get('barrier', 'json')) ?? {}, connected: !!env.META_PAGE_TOKEN, autopilot: (await env.WALL.get('autopilot', 'json'))?.on === true, health: await env.WALL.get('connections', 'json'), threadsRefresh: await env.WALL.get('threads-refresh', 'json'), igNotInApi: IG_NOT_IN_API });
     }
     // 🪝 Hook rule: view, edit (new version), revert
     if (pathname === '/api/fans/admin/hookrule') {
