@@ -29,6 +29,10 @@ export function judge(ref, items) {
     const val = c.score + (c.author ? 0.2 : 0) + (c.yearOk ? 0.1 : 0);
     if (!best || val > best.val) best = { ...c, val };
   }
+  // Shortened or changed title: same author and year, and at least 4 title words shared.
+  if (best && best.score < 0.8 && best.author && best.yearOk && best.score * words(best.title).size >= 3.99) {
+    return { ref, status: 'PARTIAL', why: 'title differs, compare', title: best.title, year: best.year, doi: best.doi };
+  }
   if (!best || best.score < 0.8 || !best.enough) return { ref, status: 'NOT FOUND' };
   const wrong = [best.author === false && 'author differs', best.yearOk === false && `year is ${best.year}`].filter(Boolean);
   return { ref, status: wrong.length ? 'MISMATCH' : 'FOUND', why: wrong.join(', '), title: best.title, year: best.year, doi: best.doi };

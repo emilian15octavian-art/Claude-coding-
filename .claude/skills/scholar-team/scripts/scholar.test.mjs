@@ -49,6 +49,13 @@ test('invented reference and short chance titles are not found', () => {
   assert.equal(judge('Popescu 2021 Religion and pain', [{ title: ['Religion'], issued: {} }]).status, 'NOT FOUND');
   assert.equal(judge('x', []).status, 'NOT FOUND');
 });
+test('shortened title of a real article is partial, not missing', () => {
+  const long = { title: ['‘I Just Filled Out a Form’ Experiences of Doctoral Students with Disabilities, Long-Term Health Conditions and/or Additional Study Needs'], author: [{ family: 'O’Connor' }], issued: { 'date-parts': [[2024]] }, DOI: '10.16993/sjdr.1104' };
+  const ref = "'I Just Filled Out a Form' Experiences of Doctoral Students with Disabilities";
+  assert.equal(judge(`O'Connor 2024 ${ref}`, [long]).status, 'PARTIAL');
+  assert.equal(judge(`Popescu 2024 ${ref}`, [long]).status, 'NOT FOUND');
+  assert.equal(exitCode([{ status: 'PARTIAL' }]), 1);
+});
 test('network trouble is an error, never found', async () => {
   const bad = await check('x', async () => { throw new Error('down'); });
   assert.equal(bad.status, 'ERROR');
