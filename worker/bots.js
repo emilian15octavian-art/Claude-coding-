@@ -1742,6 +1742,7 @@ const healer = async (env, results) => {
   const sick = Object.entries(results).filter(([name, r]) => name !== 'healer' && r && r.ok === false);
   const patients = [];
   const { deskAdd } = await import('./desk.js');
+  const { MESSENGERS } = await import('./growth.js');
   for (const [name, r] of sick) {
     const kind = diagnose(r);
     let action;
@@ -1751,6 +1752,7 @@ const healer = async (env, results) => {
       else { action = 'still failing after 2 retries: sent to the Claude desk'; await deskAdd(env, `🩺 Healer: the ${name} bot keeps failing with a temporary-looking error after 2 retries: "${String(r.summary).slice(0, 200)}". Check the cause (quota, outside service), fix and ship.`, 'healer', `healer-${name}-${new Date().toISOString().slice(0, 10)}`); }
     } else if (kind === 'connection') action = 'needs the band: one-tap fix card on the Support desk';
     else if (kind === 'code') { action = 'code repair job filed on the Claude desk'; await deskAdd(env, `🩺 Healer: the ${name} bot crashed: "${String(r.summary).slice(0, 240)}". Reproduce with npm run check:worker, fix at the source, add a check, ship.`, 'healer', `healer-${name}-${String(r.summary).replace(/[^a-z]/gi, '').slice(0, 40)}`); }
+    else if (MESSENGERS.has(name)) continue; // it has a card for the band: a message, not an illness
     else {
       const was = before.patients.find((p) => p.bot === name);
       const shifts = (was?.shifts ?? 0) + 1;

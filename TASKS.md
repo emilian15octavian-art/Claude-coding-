@@ -130,6 +130,7 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
   - [x] **Z3** Newsroom /comic/ + /comic/ro/: 8 memes, 15 stickers (EN + RO), 4 GIFs, own header
   - [ ] **Z3b** Bulgarian daily verses are in English (no public-domain Bible added yet): find and check one
   - [ ] **DESK** Claude desk has 68 open jobs (23 Dec), mostly repeats: one open job per finding (trendScout ×8, curator ×8), close what is done; then the real ones: trendScout 403 from Composio, promoter leaving slots empty
+    - 24 Dec: one open job per finding (bots that put the date in the id), a job of the band is never pushed off the desk, a signature under a quote is no longer "a pause dash", the Support desk having a message is no longer "failing" (GROW-3, supportDesk half). Tests in check:worker. Live after the next release.
   - [ ] **Z4** Romanian feasts calendar 2027, each card ready 7 days before
   - [ ] **Z5** Bigger, more playful Mr. D.O.M. chat
   - [ ] **Z6-Z10** Shows/shop, games/Palace, About/gallery, sing-along, comic in 14 languages

@@ -906,6 +906,8 @@ await t('studio', async () => {
         ok(!repeats([day('2026-11-25', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls a 2-day problem a repeat');
         ok(!repeats([day('2026-11-22', ['courier']), day('2026-11-24', ['courier']), day('2026-11-26', ['courier'])]).length, 'The Growth bot calls 3 records with gaps "3 days in a row"');
         // D4: auth waits (an account waiting for a reconnect) are an alert, no longer ignored
+        const msg = dayStats({ supportDesk: { ok: false, date: '2026-11-26T16:37:00Z', summary: '2 thing(s) need you now' } }, {}, [], gNow), broke = dayStats({ supportDesk: { ok: false, crashes: 1, date: '2026-11-26T16:37:00Z' } }, {}, [], gNow);
+        ok(!msg.failing.length && broke.failing.includes('supportDesk'), 'The Support desk counts as failing when it only has a message for the band (a crash must still count)');
         const aw = dayStats({}, {}, [{ status: 'queued', when: '2026-11-26T16:30:00Z', results: { threads: { ok: false, auth: true, error: 'token expired (auth)', at: '2026-11-26T16:37:00Z' }, tiktok: { ok: false, skipped: true, auth: true, error: 'not connected (auth)', at: '2026-11-26T15:00:00Z' }, bluesky: { ok: true, at: '2026-11-26T16:37:00Z' } } }], gNow);
         ok(aw.authWaits.threads === 1 && aw.authWaits.tiktok === 1 && !aw.authWaits.bluesky && !aw.platformFails.threads, `Growth ignores auth waits (${JSON.stringify(aw)})`);
         const awDay = (d) => ({ date: d, failing: [], posts: { held: 0 }, platformFails: {}, authWaits: { threads: 3 } });
@@ -1181,6 +1183,22 @@ await t('Claude desk', async () => {
   const { deskAdd, deskList } = await import(path.join(root, 'worker/desk.js'));
   await deskAdd(e, 'Hive bot "x" is paused', 'support desk', 'bot-x-2026-01-01'); await deskAdd(e, 'Hive bot "x" is paused', 'support desk', 'bot-x-2026-01-01');
   ok((await deskList(e)).filter((j) => j.id === 'bot-x-2026-01-01').length === 1, 'A bot must not file the same open problem twice');
+  {
+    const d = { WALL: (() => { const m = new Map(); return { get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; })() };
+    for (const day of ['01', '02', '03']) for (const b of ['bot-trendScout', 'curator']) await deskAdd(d, `${b} finding, day ${day}`, 'bot', `${b}-2026-12-${day}`);
+    let l = await deskList(d);
+    ok(l.length === 2 && l.every((j) => j.seen === 3 && /day 03/.test(j.text)), `The same finding on three days must stay one desk job (${l.length} jobs)`);
+    await deskAdd(d, 'another bot is paused', 'bot', 'bot-domLab-2026-12-03');
+    ok((await deskList(d)).length === 3, 'Two different bots must not share one desk job');
+    const { deskReply } = await import(path.join(root, 'worker/desk.js'));
+    for (const j of (await deskList(d))) await deskReply(d, j.id, 'fixed');
+    await deskAdd(d, 'curator again', 'bot', 'curator-2026-12-03'); await deskAdd(d, 'curator again', 'bot', 'curator-2026-12-03');
+    ok((await deskList(d)).filter((j) => j.status === 'open').length === 1, 'A finding that comes back after an answer must be filed once');
+    await deskAdd(d, 'A real wish from the band', 'band');
+    for (let i = 0; i < 120; i += 1) await deskAdd(d, `idea number ${i}`, 'hunter', `hunter-idea-${i}`);
+    l = await deskList(d);
+    ok(l.length === 80 && l.some((j) => j.by === 'band' && j.status === 'open') && l.at(-1).text === 'idea number 119', 'Bot jobs pushed an open job of the band off the desk');
+  }
   res = await F(e, '/api/fans/admin/claude-desk', 'POST', JSON.stringify({ remove: jobs[0].id }), admin);
   ok(!(await res.json()).jobs.some((j) => j.id === jobs[0].id), 'A job cannot be removed');
 });
@@ -2457,6 +2475,7 @@ await t('SITE humaniser gate + Curator (DIP 9 Dec: human text, no AI dashes, tid
   const slop = slopFindings('We are thrilled to announce a game-changer, it\'s not just music, it\'s a journey');
   ok(slop.length >= 3, `Humaniser: stock AI phrases are not found (${slop.join(', ')})`);
   ok(!slopFindings('Day job until 5. Mic at 7. 10–12 songs.').length, 'Humaniser flags clean band text');
+  ok(!slopFindings('the refreshment of the soul.\n— Johann Sebastian Bach\n').length && slopFindings('Loud band — quiet lives').length === 1, 'A signature under a quote must not count as a pause dash (and a real pause dash must)');
   // the viral exam's safe fix humanises hive text, never a post the band approved
   const { examAndFix } = await import(path.join(root, 'worker/viral.js'));
   const hive = { text: 'Why we never stop — even at 3am\nChristian groove metal from Romania.\nSend this to a friend.\nWhat keeps you going?\n#a #b #c', media: { drive: 'abcdefghij12', type: 'video' } };

@@ -10,12 +10,15 @@
 import { deskAdd, deskList } from './desk.js';
 
 const DAY = 864e5;
+// These bots answer "not ok" when they have something for the band to do. That is a message, not a broken bot
+// (a crash still counts).
+export const MESSENGERS = new Set(['supportDesk']);
 
 export const dayStats = (bots = {}, healer = {}, studio = [], now = Date.now()) => {
   const since = now - DAY;
   const recent = (iso) => { const t = Date.parse(iso); return t >= since && t <= now; }; // the last 24 h only, never future posts
   // a bot counts only if it failed in the last 24 h or is paused (a weekly bot's one old failure is not a daily problem)
-  const failing = Object.entries(bots).filter(([n, r]) => n !== 'growth' && r && r.ok === false && (recent(r.date) || (r.pausedUntil && Date.parse(r.pausedUntil) > now))).map(([n]) => n).sort();
+  const failing = Object.entries(bots).filter(([n, r]) => n !== 'growth' && !(MESSENGERS.has(n) && !(r?.crashes > 0)) && r && r.ok === false && (recent(r.date) || (r.pausedUntil && Date.parse(r.pausedUntil) > now))).map(([n]) => n).sort();
   const posts = { published: 0, failed: 0, held: 0, repaired: 0, skipped: 0 };
   const platformFails = {}, authWaits = {};
   for (const x of studio) {

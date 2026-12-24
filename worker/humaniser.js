@@ -46,7 +46,8 @@ const STRUCTURES = [
   [/\b(?:this|it) is(?:n'?t| not) about [^.!?\n]{2,60}[.!] it'?s about\b/i, '"it isn\'t about X, it\'s about Y"'],
 ];
 export const slopFindings = (text) => {
-  const s = String(text ?? '');
+  // a dash that starts a line is a signature or a list ("— Johann Sebastian Bach"), the same rule as in humanise()
+  const s = String(text ?? '').replace(/^[ \t]*[—–-][ \t]+/gm, '');
   const low = s.toLowerCase();
   const out = [];
   if (s.replace(INVISIBLE, '') !== s) out.push('hidden watermark characters');
