@@ -76,3 +76,7 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-23 release bea3d73 live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
 - free AI caption writer off (promo.aiCaptions): it invented facts; post-deploy clean per peer
+
+## 2026-12-24 release a3227c1 live (released by session_017gMmfEYS8ZwasbREmFsZfm with DIP OK)
+- desk de-dup + band jobs never evicted, January feast bulletins, D.O.M. full screen + fixed Ko-fi support answer + honestLinks; post-deploy clean per peer
+- D1-savior reel queued my1fzdxdnyx 25 Dec 16:30Z IG+FB (standing viral-gate rule, score 86)
