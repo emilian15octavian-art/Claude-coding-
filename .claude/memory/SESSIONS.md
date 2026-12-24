@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 24 Dec 04:20: `8d9a120` passed 26/26 + sim, on the work branch, waits for DIP: Z4 January feasts (New Year in 14 languages; Epiphany, St John, Culture Day, Union Day in EN+RO), Z5 bigger Mr. D.O.M. chat (songs, quiz, GIFs, no AI), blank chat buttons fixed, and 5e2ad5f (desk). New Year must be live by 31 Dec.
 - 24 Dec 03:10: hive sync. Desk 68 → 50 open jobs (18 proven done or repeats closed with a reason; trendScout was already fixed on 16 Dec). `5e2ad5f` stops the daily repeats and two false alarms: 26/26 + sim clear, on the work branch, NOT on main (waits for DIP). Christmas picture my0qd9qzet8 shows an old Facebook pre-booking error: harmless, the Courier posts it through Composio.
 - 24 Dec 02:35: DIP's link obscura vetted, tested against Chromium and added (tools/obscura): good for reading pages, not for testing the site.
 - 24 Dec 02:00: **`73492ba` LIVE** (DIP): the Christmas bulletin and the Christmas picture (my0qd9qzet8, 25 Dec 08:30 UTC) moved from the 24th to the 25th. DIP's rule: nobody says Merry Christmas before Christmas; a feast starts on its day, not on the eve.
