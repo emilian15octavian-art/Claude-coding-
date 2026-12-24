@@ -79,7 +79,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | obscura | tool | `tools/obscura/README.md` | Small Rust headless browser: public pages to markdown. Pinned 0.2.9 with checksum, no stealth build; Chromium stays for tests (side by side in the README) | 2026-12-24 |
 | explainer-video | tool | `tools/explainer-video/README.md` | Cartoon and stick-figure scenes drawn in code to vertical MP4 (doorlessai, MIT, pinned 2bb84a4, tested 24 Dec). Our own characters only, no ads | 2026-12-24 |
 | pc-brain | tool | `pc-brain/README.md` | Plugs this brain (skills, rules, canary, agents, hive MCP) into Claude Code, OpenCode, Kilo, Codex and Cline on DIP's PC; backup, restore, undo. | 2026-12-24 |
-| codebase-memory | tool | `tools/codebase-memory/README.md` | Code map: who calls what. MIT, pinned v0.13.0 with checksums. Replaces graphify (side by side in README). | 2026-12-24 |
+| codebase-memory | tool | `tools/codebase-memory/README.md` | Code map: who calls what. MIT, pinned v0.13.0 with checksums. Used next to graphify (side by side in README). | 2026-12-24 |
 | academy | script/python | `.claude/library/scripts/python/academy.py` | Download Claude Academy (academy.claude.com) course outlines and public lesson text into staging/ for study notes. | 2026-12-02 |
 | ingest | script/python | `.claude/library/scripts/python/ingest.py` | Turn course material (PPTX, PDF, video/audio URL or file) into plain-text markdown for study notes. | 2026-12-02 |
 | revenue_scan | script/python | `.claude/library/scripts/python/revenue_scan.py` | Find brain artifacts not yet in the revenue ledger and score their income potential (zero LLM tokens). | 2026-12-02 |

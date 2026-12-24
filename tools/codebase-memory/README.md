@@ -22,4 +22,4 @@ Good for: who calls this function, what breaks if I change it. Not good for "why
 | "Who calls deskAdd" (truth: 8 to 9 files) | 18 callers across the worker files | 1 file |
 | "When does a queued post really go out" | weak | weak |
 
-Result: codebase-memory replaces graphify.
+Result: use codebase-memory for "who calls X". graphify stays next to it (relayed by the site session, 24 Dec).
