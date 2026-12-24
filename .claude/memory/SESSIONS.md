@@ -23,6 +23,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 24 Dec 02:35: DIP's link obscura vetted, tested against Chromium and added (tools/obscura): good for reading pages, not for testing the site.
 - 24 Dec 02:00: **`73492ba` LIVE** (DIP): the Christmas bulletin and the Christmas picture (my0qd9qzet8, 25 Dec 08:30 UTC) moved from the 24th to the 25th. DIP's rule: nobody says Merry Christmas before Christmas; a feast starts on its day, not on the eve.
 - 24 Dec: **`bea3d73` LIVE** (DIP's OK, 26/26 + sim): the hive's free AI no longer writes captions. Open for DIP: Instagram bio link + name field, Account Status, Threads login, stop the December Reels job, who posts on the hour. Offered: read older posts for invented lines.
 - 24 Dec 00:10: **`98b49c2` LIVE** (DIP's OK, 26/26 + sim): social overhaul, 11 scripted reels, stories, one Metricool hand-off. Evening slot 20:30 UTC belongs to the scripted reel from 25 Dec. Removed one queued autopilot post for 24 Dec 20:30 (invented facts, second post in the slot), told DIP. Next: SOC-T, no free AI captions.
