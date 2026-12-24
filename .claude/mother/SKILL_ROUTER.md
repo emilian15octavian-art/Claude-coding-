@@ -14,12 +14,14 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | cloud-failover | `autonomous-core` `claude-code-automation` |
 | api-integration | `claude-api-tool-use` `mcp-server-python` `skill-authoring` `tool-registry` |
 | verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
+| career | `career-agency` `translate-meaning` |
 | brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
 
 ## Pairs (a skill names these; load them together)
 
 - `autonomous-core` → `revenue-capture`, `tool-registry`
+- `career-agency` → `translate-meaning`
 - `caption-writer` → `hook-writer`
 - `code-review-and-quality` → `performance-optimization`, `security-and-hardening`
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`

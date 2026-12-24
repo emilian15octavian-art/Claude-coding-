@@ -37,6 +37,7 @@ export const INTENTS = {
   "cloud-failover": ["failover", "rate-limit", "429", "fallback", "cloud", "router"],
   "api-integration": ["api", "apis", "mcp", "tool use", "endpoint", "sdk", "integration"],
   "verify-ship": ["verify", "tests", "hook", "hooks", "ci", "headless", "scheduled", "automation"],
+  "career": ["job", "jobs", "cv", "interview", "salary", "career", "phd", "sponsors"],
   "brain-ops": ["skill.md", "registry", "revenue", "brain", "library"],
 };
 

@@ -12,6 +12,8 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
+| session_017gMmfEi834RViDgDC5Sovc | Career agency | Dip's job, interview, negotiation and funding team (skill `career-agency`, agents `career-*`) | active |
+| session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Legal and contract questions; the career team hands contracts to it | active |
 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
@@ -149,3 +151,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 25 Dec queued: D1 my1fzdxdnyx 16:30Z (IG+FB). Also on 25 Dec: my0qd9qzet8 08:30Z (Evening news, Christmas edition); 20:30Z scripted reel not yet in the studio list.
 - 1 JAN 2027 NOTE: hive has DIP-approved cartoon reel my1g8n53lla at 20:30Z on New Year's resolutions (RUSH louder, neighbour moves). My 11:30Z/16:30Z reels that day must avoid the resolutions angle.
 - 25 Dec update: DIP moved his Christmas picture to my1gc82ldep 19:30Z (FB + Bluesky); my0qd9qzet8 08:30Z removed. 25 Dec: D1 16:30Z, picture 19:30Z, hive scripted reel 20:30Z (not mine).
+
+### session_017gMmfEi834RViDgDC5Sovc (Career agency)
+- 2026-12-24: built skill `career-agency` and six agents (scout, gatekeeper, writer, coach, dealmaker, funder) plus `build_cv.py`, which refuses unsourced numbers and private files inside this public repo. Private material is in Dip's Drive, never here. Drafts only: Dip approves every send. Open: outside repos (career-ops, ResumeSkills) were read, not installed; holy-ghost check still due before adopting any.
+- Lesson: `mother.mjs router` drops hand-made entries (`content-loop` first, rust order). Add rows by hand until the generator keeps them.
