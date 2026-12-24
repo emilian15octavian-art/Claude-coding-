@@ -377,6 +377,24 @@
       "triggers": "Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta",
       "installed": "2026-12-09",
       "updated": "2026-12-09"
+    },
+    "high-output-management": {
+      "repo": "wondelai/skills",
+      "sha": "c85fda4",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "I just became a manager, I''m drowning in meetings, I can''t let go of work",
+      "installed": "2026-12-24",
+      "updated": "2026-12-24"
+    },
+    "ios-hig-design": {
+      "repo": "wondelai/skills",
+      "sha": "c85fda4",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "make my app feel native, review my SwiftUI screen",
+      "installed": "2026-12-24",
+      "updated": "2026-12-24"
     }
   },
   "seen": {
@@ -403,6 +421,17 @@
     "wondelai/skills/grow-app": "2026-12-08",
     "wondelai/skills/grow-business": "2026-12-09",
     "wondelai/skills/grow-website": "2026-12-09",
-    "wondelai/skills/harness-audit": "2026-12-09"
+    "wondelai/skills/harness-audit": "2026-12-09",
+    "wondelai/skills/high-output-management": "2026-12-24",
+    "wondelai/skills/high-perf-browser": "2026-12-24",
+    "wondelai/skills/hillclimb": "2026-12-24",
+    "wondelai/skills/hundred-million-offers": "2026-12-24",
+    "wondelai/skills/improve-app": "2026-12-24",
+    "wondelai/skills/improve-business": "2026-12-24",
+    "wondelai/skills/improve-code-quality": "2026-12-24",
+    "wondelai/skills/improve-website": "2026-12-24",
+    "wondelai/skills/influence-psychology": "2026-12-24",
+    "wondelai/skills/inspired-product": "2026-12-24",
+    "wondelai/skills/ios-hig-design": "2026-12-24"
   }
 }

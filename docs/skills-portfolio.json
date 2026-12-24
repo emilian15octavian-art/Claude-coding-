@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09",
+  "generated": "2026-12-24",
   "skills": {
     "contagious": {
       "repo": "wondelai/skills",
@@ -378,6 +378,24 @@
       "triggers": "Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta",
       "installed": "2026-12-09",
       "updated": "2026-12-09"
+    },
+    "high-output-management": {
+      "repo": "wondelai/skills",
+      "sha": "c85fda4",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "I just became a manager, I''m drowning in meetings, I can''t let go of work",
+      "installed": "2026-12-24",
+      "updated": "2026-12-24"
+    },
+    "ios-hig-design": {
+      "repo": "wondelai/skills",
+      "sha": "c85fda4",
+      "license": "MIT License",
+      "category": "UX & Conversion",
+      "triggers": "make my app feel native, review my SwiftUI screen",
+      "installed": "2026-12-24",
+      "updated": "2026-12-24"
     }
   }
 }
