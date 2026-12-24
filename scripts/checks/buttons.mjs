@@ -88,7 +88,7 @@ async function pictures() {
   if (!(await on())) r.error('Home: tapping the film scene does not play the song', 'See data-tap in src/components/Report.astro.');
   await page.touchscreen.tap(195, 260); await page.waitForTimeout(200);
   if (await on()) r.error('Home: tapping the scene again does not stop the song', 'See data-tap in src/components/Report.astro.');
-  for (const [u, sel] of [['/en/music/killer-maze/', '.cover'], ['/en/about/', '.m-link .m-img'], ['/en/press/', '.qr-figure img'], ['/en/press/', '.photo img'], ['/comic/ep-9/', '.panels img']]) {
+  for (const [u, sel] of [['/en/music/killer-maze/', '.cover'], ['/en/about/', '.man .face'], ['/en/press/', '.qr-figure img'], ['/en/press/', '.photo img'], ['/comic/ep-9/', '.panels img']]) {
     await page.goto(base + u);
     if (!(await page.locator(sel).evaluateAll((es) => es.length && es.every((e) => e.closest('a[href]'))))) r.error(`${u}: a picture (${sel}) looks pressable but is not`, 'Wrap it in a link.');
   }

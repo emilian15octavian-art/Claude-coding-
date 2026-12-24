@@ -29,7 +29,7 @@ const withPhoto = members.filter((m) => m.data.photo);
     <h2 id="members" class="visually-hidden">{t(lang, 'about.members')}</h2>
     {withPhoto.map((m) => (
       <article class={`man man-${m.data.order}`}>
-        <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 48rem) 50vw, 100vw" class="face" />
+        {m.data.instagram ? <a class="m-link" href={m.data.instagram} rel="noopener noreferrer" tabindex="-1"><Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 48rem) 50vw, 100vw" class="face" /></a> : <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 48rem) 50vw, 100vw" class="face" />}
         <div class="who">
           {isPlaceholder(m.data.name) ? <h3>{pick(lang, m.data.role)}</h3> : <><h3 translate="no">{m.data.name.replace(/\s*\(.*\)$/, '')}</h3>{/\(/.test(m.data.name) && <p class="aka ltr" translate="no">{m.data.name.match(/\((.*)\)/)![1]}</p>}<p class="does">{pick(lang, m.data.role)}</p></>}
           {m.data.bio && <p>{pick(lang, m.data.bio)}</p>}
@@ -81,6 +81,7 @@ const withPhoto = members.filter((m) => m.data.photo);
   .man { display: grid; grid-template-rows: auto 1fr; color: #0b0a0a; }
   .man-1 { background: #ece3b8; } .man-2 { background: #fff; }
   .man :global(.face) { inline-size: 100%; block-size: auto; max-block-size: 80svh; aspect-ratio: 4 / 5; object-fit: contain; }
+  .m-link { display: block; }
   .who { display: grid; align-content: start; gap: 0.4rem; padding: var(--space-m) max(var(--gutter), 5%) var(--space-l); border-block-start: 6px solid #0b0a0a; }
   .who h3 { font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.88; letter-spacing: -0.02em; }
   .aka { font: 900 var(--step-2)/1 var(--font-display); color: #b3121d; }
