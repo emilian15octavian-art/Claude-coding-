@@ -94,7 +94,8 @@ export const withGuide = (reply, question, lang) => {
 };
 // 🖤 "How can I support the band?" gets one true answer, never the AI's: on 24 Dec 2026 it sent a Romanian fan to an
 // address that does not exist. The Ko-fi address must match src/content/settings/site.json (check:worker compares them).
-export const KOFI = 'https://ko-fi.com/marinescuemiliand8one';
+// Not exported: Cloudflare refuses to start a worker whose main file exports a plain text (check:runtime).
+const KOFI = 'https://ko-fi.com/marinescuemiliand8one';
 const SUPPORT = W('ko-?fi|hall of founders|donat|donez|donar|donac|donaz|doner|support (?:you|the band|your|bleeding|rush|mr|this)|sustin|soutenir|soutien|faire un don(?!\\p{L})|sostener|supportar|apoyar|apoyo|unterstutzen|spende|steunen|wesprzec|wspierac|wspomoc|darowizn|tamogat|adomany|поддерж|пожертв|донат|подкреп|дарен|подрж|донац|podrz|στηρι|υποστηρι|δωρεα');
 const SUPPORT_SAY = {
   en: ['€5 on Ko-fi gets you a personal thank-you from the band and a place in the Hall of Founders:', 'No money? Send one song to a friend. That helps too.'],

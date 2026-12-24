@@ -1229,8 +1229,8 @@ await t('Mr. D.O.M. always guides somewhere', async () => {
 });
 
 await t('Mr. D.O.M. never invents a link', async () => {
-  const { honestLinks, supportAnswer, KOFI } = index;
-  ok(JSON.parse(fs.readFileSync(path.join(root, 'src/content/settings/site.json'), 'utf8')).links?.kofiUrl === KOFI || fs.readFileSync(path.join(root, 'src/content/settings/site.json'), 'utf8').includes(`"${KOFI}"`), 'The Ko-fi address in worker/index.js is not the one in site.json');
+  const { honestLinks, supportAnswer } = index, KOFI = fs.readFileSync(path.join(root, 'src/content/settings/site.json'), 'utf8').match(/"kofiUrl": "([^"]+)"/)[1];
+  ok(supportAnswer('How can I support the band?', 'en').includes(`${KOFI}\n`), 'The Ko-fi address in worker/index.js is not the one in site.json');
   const facts = 'Music: /ro/muzica/ and /ro/muzica/killer-maze/. Listen: https://soundcloud.com/bleedingdebts316 Watch: https://www.youtube.com/@bleedingdebts316. Booking: bleedingdebts316@gmail.com. Contact /ro/contact/';
   const same = ['Ascultă aici: /ro/muzica/killer-maze/ sau https://soundcloud.com/bleedingdebts316.', 'Scrie la bleedingdebts316@gmail.com', 'Mr. D.I.P. și RUSH cântă, e tare. Nu e așa?', 'Site: https://bleedingdebts316.com/ro/muzica/', 'Pagina de start: /ro/'];
   for (const x of same) ok(honestLinks(x, facts) === x, `A true answer is changed: ${JSON.stringify([x, honestLinks(x, facts)])}`);
