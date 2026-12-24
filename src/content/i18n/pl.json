@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galeria",
       "title": "Galeria zdjęć | Bleeding Debts 316",
-      "description": "Zdjęcia koncertowe i studyjne Bleeding Debts 316, z podaniem autorów.",
+      "description": "Zdjęcia Bleeding Debts 316 z teledysków do wszystkich czterech piosenek.",
       "heading": "Galeria"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Zwrotka",
     "bridge": "Przejście",
     "sharePart": "Udostępnij ten fragment",
+    "sharePic": "Wyślij jako obraz",
     "findLine": "Znajdź piosenkę po wersie",
     "findHint": "Wpisz kilka słów, które pamiętasz",
     "findNone": "Żaden wers nie pasuje. Spróbuj wpisać mniej słów.",
@@ -268,6 +269,7 @@
     "next": "Następne zdjęcie",
     "photoBy": "Zdjęcie: {name}",
     "counter": "{n} z {total}",
+    "all": "Wszystkie {n} zdjęć",
     "noPhotos": "Zdjęcia już wkrótce.",
     "sessions": "Sesje zdjęciowe",
     "count": "{n} zdjęć",

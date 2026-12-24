@@ -3,6 +3,7 @@
 // Linktree link and member Instagram links are there, and nothing makes the page scroll sideways.
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { langs, result, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
@@ -70,9 +71,15 @@ try {
     await p.goto('http://localhost:4420/en/music/');
     ok(await p.locator('a[href*="linktr.ee"]').count() > 0, `music @${w}: the Linktree link is missing`);
     await p.goto('http://localhost:4420/en/about/');
-    ok(await p.locator('.members a[href^="https://www.instagram.com/"]').count() >= 2, `about @${w}: each member needs an Instagram link`);
+    ok(await p.locator('.men a[href^="https://www.instagram.com/"]').count() >= 2, `about @${w}: each member needs an Instagram link`);
     await p.goto('http://localhost:4420/en/gallery/', { waitUntil: 'networkidle' });
     ok(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 1, `gallery @${w}: the page scrolls sideways`);
+    // Gallery: one chapter per song, named as released, six photos first; every photo is still there and opens
+    const files = fs.readdirSync('src/content/gallery').filter((f) => f.endsWith('.json') && !f.startsWith('example-')).length;
+    const gal = await p.evaluate(() => ({ names: [...document.querySelectorAll('.session h2')].map((h) => h.textContent), top: [...document.querySelectorAll('.top')].map((u) => u.children.length), all: document.querySelectorAll('[data-gallery] > li').length }));
+    ok(gal.names.join('|') === 'Killer Maze|cornucopium|Gray Gatz Be|InsurREXion (MANIA)' && gal.top.every((n) => n === 6) && gal.all === files, `gallery @${w}: chapters or photos are wrong (${JSON.stringify(gal)}, ${files} photos in the content folder)`);
+    await p.locator('.rest summary').first().click();
+    ok(await p.locator('.rest [data-gallery] a').first().isVisible(), `gallery @${w}: "All photos" does not open the rest`);
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open the page with the console and fix it.');
     await p.close();
   }
@@ -98,6 +105,14 @@ try {
   }
   await p.locator('[data-send]').first().click();
   okL(/Cutting winds approaching[\s\S]*Killer Maze[\s\S]*\/en\/music\/killer-maze\/#part-1$/.test(await p.evaluate(() => window.__copied || '')), 'Share this part does not copy the lines with the link to that part');
+  // Send as a picture: a real 1080x1350 JPEG with the words, the song's colour and no error, on the longest part of every song
+  for (const song of Object.keys(titles)) {
+    await p.goto(`http://localhost:4420/en/music/${song}/`);
+    const i = await p.evaluate(() => { const c = [...document.querySelectorAll('[data-card]')], n = c.map((b) => b.closest('.part').innerText.length); return n.indexOf(Math.max(...n)); });
+    const file = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.locator('[data-card]').nth(i).click()]).then(([d]) => d.path()).catch(() => null);
+    const m = file && await sharp(file).metadata(), dark = file && (await sharp(await sharp(file).extract({ left: 0, top: 1290, width: 1080, height: 60 }).png().toBuffer()).stats()).channels[0].mean;
+    okL(m?.width === 1080 && m?.height === 1350 && m?.format === 'jpeg' && dark < 60, `${song}: "Send as a picture" does not make the picture (${JSON.stringify(m && [m.width, m.height, m.format, dark])})`);
+  }
   await p.goto('http://localhost:4420/en/music/#lyrics');
   const search = async (q) => { await p.fill('#line-q', q); return p.locator('[data-hits] a').evaluateAll((as) => as.map((x) => [x.getAttribute('href'), x.innerText])); };
   let hit = await search('BLURRY gates');

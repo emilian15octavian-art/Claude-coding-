@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galerie",
       "title": "Galerie foto | Bleeding Debts 316",
-      "description": "Fotografii live și de studio cu Bleeding Debts 316, cu numele fotografilor.",
+      "description": "Fotografii cu Bleeding Debts 316 din videoclipurile celor patru piese.",
       "heading": "Galerie"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Strofă",
     "bridge": "Punte",
     "sharePart": "Trimite partea asta",
+    "sharePic": "Trimite ca imagine",
     "findLine": "Găsește o piesă după un vers",
     "findHint": "Scrie câteva cuvinte pe care ți le amintești",
     "findNone": "Niciun vers nu se potrivește. Încearcă mai puține cuvinte.",
@@ -268,6 +269,7 @@
     "next": "Fotografia următoare",
     "photoBy": "Foto: {name}",
     "counter": "{n} din {total}",
+    "all": "Toate cele {n} fotografii",
     "noPhotos": "Fotografiile vin în curând.",
     "sessions": "Sesiuni foto",
     "count": "{n} fotografii",

@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "معرض الصور",
       "title": "معرض الصور | Bleeding Debts 316",
-      "description": "صور حية وصور استوديو لفرقة Bleeding Debts 316 مع أسماء المصورين.",
+      "description": "صور لفرقة Bleeding Debts 316 من فيديوهات الأغاني الأربع.",
       "heading": "معرض الصور"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "مقطع",
     "bridge": "جسر",
     "sharePart": "شارك هذا الجزء",
+    "sharePic": "أرسلها كصورة",
     "findLine": "ابحث عن أغنية بسطر منها",
     "findHint": "اكتب بضع كلمات تتذكرها",
     "findNone": "لا يوجد سطر مطابق. جرّب كلمات أقل.",
@@ -268,6 +269,7 @@
     "next": "الصورة التالية",
     "photoBy": "تصوير: {name}",
     "counter": "{n} من {total}",
+    "all": "كل الصور ({n})",
     "noPhotos": "الصور قادمة قريبًا.",
     "sessions": "جلسات التصوير",
     "count": "{n} صورة",
