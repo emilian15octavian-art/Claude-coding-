@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galerie",
       "title": "Fotogalerie | Bleeding Debts 316",
-      "description": "Live- und Studiofotos von Bleeding Debts 316, mit Nennung der Fotografen.",
+      "description": "Fotos von Bleeding Debts 316 aus den Videos aller vier Songs.",
       "heading": "Galerie"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Strophe",
     "bridge": "Überleitung",
     "sharePart": "Diese Stelle teilen",
+    "sharePic": "Als Bild senden",
     "findLine": "Finde einen Song anhand einer Zeile",
     "findHint": "Schreib ein paar Wörter, an die du dich erinnerst",
     "findNone": "Keine Zeile passt. Versuch es mit weniger Wörtern.",
@@ -268,6 +269,7 @@
     "next": "Nächstes Foto",
     "photoBy": "Foto: {name}",
     "counter": "{n} von {total}",
+    "all": "Alle {n} Fotos",
     "noPhotos": "Fotos kommen bald.",
     "sessions": "Fotosessions",
     "count": "{n} Fotos",

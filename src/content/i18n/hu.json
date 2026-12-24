@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galéria",
       "title": "Fotógaléria | Bleeding Debts 316",
-      "description": "A Bleeding Debts 316 koncert- és stúdiófotói, a fotósok megnevezésével.",
+      "description": "Fotók a Bleeding Debts 316-ról, mind a négy dal klipjéből.",
       "heading": "Galéria"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Versszak",
     "bridge": "Átvezetés",
     "sharePart": "Rész megosztása",
+    "sharePic": "Küldés képként",
     "findLine": "Dal keresése egy sor alapján",
     "findHint": "Írj be néhány szót, amire emlékszel",
     "findNone": "Nincs ilyen sor. Próbáld kevesebb szóval.",
@@ -268,6 +269,7 @@
     "next": "Következő fotó",
     "photoBy": "Fotó: {name}",
     "counter": "{n} / {total}",
+    "all": "Mind a {n} fotó",
     "noPhotos": "A fotók hamarosan érkeznek.",
     "sessions": "Fotózások",
     "count": "{n} fotó",

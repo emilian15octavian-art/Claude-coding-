@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galería",
       "title": "Galería de fotos | Bleeding Debts 316",
-      "description": "Fotos en directo y de estudio de Bleeding Debts 316, con créditos de los fotógrafos.",
+      "description": "Fotos de Bleeding Debts 316 de los videoclips de las cuatro canciones.",
       "heading": "Galería"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Estrofa",
     "bridge": "Puente",
     "sharePart": "Compartir esta parte",
+    "sharePic": "Enviar como imagen",
     "findLine": "Encuentra una canción por un verso",
     "findHint": "Escribe unas palabras que recuerdes",
     "findNone": "Ningún verso coincide. Prueba con menos palabras.",
@@ -268,6 +269,7 @@
     "next": "Foto siguiente",
     "photoBy": "Foto: {name}",
     "counter": "{n} de {total}",
+    "all": "Las {n} fotos",
     "noPhotos": "Las fotos llegarán pronto.",
     "sessions": "Sesiones de fotos",
     "count": "{n} fotos",

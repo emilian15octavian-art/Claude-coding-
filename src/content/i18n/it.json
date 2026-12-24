@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galleria",
       "title": "Galleria fotografica | Bleeding Debts 316",
-      "description": "Foto live e in studio dei Bleeding Debts 316, con i crediti dei fotografi.",
+      "description": "Foto dei Bleeding Debts 316 dai video di tutte e quattro le canzoni.",
       "heading": "Galleria"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Strofa",
     "bridge": "Ponte",
     "sharePart": "Condividi questa parte",
+    "sharePic": "Invia come immagine",
     "findLine": "Trova una canzone da un verso",
     "findHint": "Scrivi qualche parola che ricordi",
     "findNone": "Nessun verso corrisponde. Prova con meno parole.",
@@ -268,6 +269,7 @@
     "next": "Foto successiva",
     "photoBy": "Foto: {name}",
     "counter": "{n} di {total}",
+    "all": "Tutte le {n} foto",
     "noPhotos": "Le foto arriveranno presto.",
     "sessions": "Servizi fotografici",
     "count": "{n} foto",

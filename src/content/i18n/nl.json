@@ -44,7 +44,7 @@
     "gallery": {
       "nav": "Galerij",
       "title": "Fotogalerij | Bleeding Debts 316",
-      "description": "Live- en studiofoto's van Bleeding Debts 316, met vermelding van de fotografen.",
+      "description": "Foto's van Bleeding Debts 316 uit de video's van alle vier de nummers.",
       "heading": "Galerij"
     },
     "press": {
@@ -203,6 +203,7 @@
     "verse": "Couplet",
     "bridge": "Brug",
     "sharePart": "Deel dit stuk",
+    "sharePic": "Stuur als afbeelding",
     "findLine": "Vind een nummer via een regel",
     "findHint": "Typ een paar woorden die je je herinnert",
     "findNone": "Geen regel gevonden. Probeer minder woorden.",
@@ -268,6 +269,7 @@
     "next": "Volgende foto",
     "photoBy": "Foto: {name}",
     "counter": "{n} van {total}",
+    "all": "Alle {n} foto's",
     "noPhotos": "Foto's komen binnenkort.",
     "sessions": "Fotosessies",
     "count": "{n} foto's",

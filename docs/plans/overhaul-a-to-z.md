@@ -43,8 +43,8 @@ Still open from the critic: one true, checkable detail per report (needs DIP), c
 - [x] **Z5 Mr. D.O.M. bigger** (24 Dec; the visit is not stored, so the privacy page stays true): full-height chat, plays song excerpts, shows comic panels and stickers in answers, quizzes, remembers the visit on the device.
 - [ ] **Z6 Shows and shop**: honest pages that sell the band: "Bring us to your city" with a city vote; first product only when it exists.
 - [ ] **Z7 Games and Palace**: same lettering and colours, better hit feedback, a door from every level to its song; playtest in the gate.
-- [ ] **Z8 About and gallery**: the two men as characters in the story; 52 photos cut to the best 24, one grade per song.
-- [ ] **Z9 Sing-along** on all four songs; lyric cards to share.
+- [x] **Z8 About and gallery** (24 Dec): About opens on the film of their two shadows, both men as big characters; the gallery is four chapters named by song, the best 24 photos first, the other 28 one tap away.
+- [ ] **Z9 Sing-along**: excerpts of all four songs already sing with their lines; every part of the lyrics can be sent as a picture (24 Dec). Open: whole-song sing-along, needs word timings for cornucopium (after 0:52), Gray Gatz Be and InsurREXion (T12, DIP's PC).
 - [ ] **Z10 Comic in 14 languages** (Romanian first), then opened to Google.
 
 ## Test list A to Z (every feature, same questions: does it work, is it clear, is it ours, would you show a friend?)

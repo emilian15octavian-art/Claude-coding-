@@ -6,22 +6,38 @@ import Base from '../layouts/Base.astro';
 import GuideLinks from '../components/GuideLinks.astro';
 import Musicians from '../components/Musicians.astro';
 import Icon from '../components/Icon.astro';
-import PageHead from '../components/PageHead.astro';
+import Report from '../components/Report.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
 import { getBand, getMembers, getPage, isPlaceholder } from '../lib/data';
-import { countryName, roleInline } from '../lib/format';
+import { countryName } from '../lib/format';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const [band, members, bio] = await Promise.all([getBand(), getMembers(), getPage(lang, 'bio')]);
 const { Content } = await render(bio.entry);
 const origin = [band.city, countryName(lang, band.countryCode)].filter(Boolean).join(', ');
-const named = members.filter((m) => !isPlaceholder(m.data.name));
 // Member cards: only members with a real photo (name, or role when the name is not public yet)
 const withPhoto = members.filter((m) => m.data.photo);
 ---
 <Base lang={lang} pageKey="about" pageType="AboutPage">
-  <PageHead lang={lang} pageKey="about" lead={pick(lang, band.shortBio)} />
+  <!-- their real shadows, from the last shot of the Killer Maze video -->
+  <Report lang={lang} film="two" focus="50% 30%" focusPhone="46% 30%" eager labelledby="about-h" class="about-top">
+    <h1 id="about-h" class="mast"><span class="visually-hidden">Bleeding Debts 316: </span>{t(lang, 'story.title')}</h1>
+    <p class="told">{pick(lang, band.shortBio)}</p>
+  </Report>
+  {withPhoto.length > 0 && <section class="men" aria-labelledby="members">
+    <h2 id="members" class="visually-hidden">{t(lang, 'about.members')}</h2>
+    {withPhoto.map((m) => (
+      <article class={`man man-${m.data.order}`}>
+        {m.data.instagram ? <a class="m-link" href={m.data.instagram} rel="noopener noreferrer" tabindex="-1"><Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 48rem) 50vw, 100vw" class="face" /></a> : <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[480, 960]} sizes="(min-width: 48rem) 50vw, 100vw" class="face" />}
+        <div class="who">
+          {isPlaceholder(m.data.name) ? <h3>{pick(lang, m.data.role)}</h3> : <><h3 translate="no">{m.data.name.replace(/\s*\(.*\)$/, '')}</h3>{/\(/.test(m.data.name) && <p class="aka ltr" translate="no">{m.data.name.match(/\((.*)\)/)![1]}</p>}<p class="does">{pick(lang, m.data.role)}</p></>}
+          {m.data.bio && <p>{pick(lang, m.data.bio)}</p>}
+          {m.data.instagram && <a class="ig ltr" href={m.data.instagram} rel="noopener noreferrer" translate="no"><Icon name="instagram" size={18} />@{m.data.instagram.replace(/\/$/, '').split('/').pop()}</a>}
+        </div>
+      </article>
+    ))}
+  </section>}
   <section class="container about" aria-labelledby="facts">
     <div class="facts-box">
       <h2 id="facts">{t(lang, 'about.facts')}</h2>
@@ -30,7 +46,7 @@ const withPhoto = members.filter((m) => m.data.photo);
         <div><dt>{t(lang, 'about.factGenre')}</dt><dd>{band.genre.join(', ')}</dd></div>
         <div><dt>{t(lang, 'about.factOrigin')}</dt><dd>{origin}</dd></div>
         {band.foundingYear && <div><dt>{t(lang, 'about.factFounded')}</dt><dd>{band.foundingYear}</dd></div>}
-        <div><dt>{t(lang, 'about.factMembers')}</dt><dd>{members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : `${m.data.name}: ${roleInline(lang, pick(lang, m.data.role))}`)).join(' · ')}</dd></div>
+        <div><dt>{t(lang, 'about.factMembers')}</dt><dd>{members.map((m) => (isPlaceholder(m.data.name) ? pick(lang, m.data.role) : m.data.name)).join(' · ')}</dd></div>
       </dl>
     </div>
     <div class="prose" lang={bio.isFallback ? 'en' : undefined}>
@@ -38,27 +54,10 @@ const withPhoto = members.filter((m) => m.data.photo);
       <Content />
     </div>
   </section>
-  <section class="container section" aria-labelledby="creed">
-    <blockquote class="creed">
-      <h2 id="creed" class="visually-hidden">{t(lang, 'about.creed')}</h2>
-      <p>{pick(lang, band.creed)}</p>
-    </blockquote>
+  <section class="creed" aria-labelledby="creed">
+    <h2 id="creed" class="visually-hidden">{t(lang, 'about.creed')}</h2>
+    <p class="container">{pick(lang, band.creed)}</p>
   </section>
-  {withPhoto.length > 0 && <section class="container" aria-labelledby="members">
-    <h2 id="members" class="mh">{t(lang, 'about.members')}</h2>
-    <ul class="grid members" role="list">
-      {withPhoto.map((m) => (
-        <li class="card">
-          {m.data.instagram ? <a class="m-link" href={m.data.instagram} rel="noopener noreferrer" tabindex="-1"><Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" /></a> : <Picture src={m.data.photo!} alt={m.data.photoAlt ? pick(lang, m.data.photoAlt) : ''} formats={['avif', 'webp']} widths={[320, 480, 720]} sizes="(min-width: 48rem) 24rem, 100vw" loading="lazy" class="m-img" />}
-          <div class="card-body">
-            {isPlaceholder(m.data.name) ? <h3>{pick(lang, m.data.role)}</h3> : <><h3 translate="no">{m.data.name}</h3><p class="muted">{pick(lang, m.data.role)}</p></>}
-            {m.data.instagram && <a class="ig ltr" href={m.data.instagram} rel="noopener noreferrer" translate="no"><Icon name="instagram" size={16} />@{m.data.instagram.replace(/\/$/, '').split('/').pop()}</a>}
-            {m.data.bio && <p>{pick(lang, m.data.bio)}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>}
   <Musicians lang={lang} />
   <GuideLinks lang={lang} />
   <ComicStrip lang={lang} />
@@ -69,12 +68,26 @@ const withPhoto = members.filter((m) => m.data.photo);
   .facts-box { padding: var(--space-l); background: var(--surface); border-radius: calc(var(--radius) * 2); }
   .facts-box h2 { font-size: var(--step-1); margin-block-end: var(--space-m); }
   dl { display: grid; gap: var(--space-s); } dt { font-size: var(--step--1); color: var(--text-muted); font-weight: 800; } dd { font-weight: 700; }
-  .creed { padding: var(--space-xl) var(--space-l); border-inline-start: 6px solid var(--accent); background: var(--surface); border-radius: var(--radius); }
-  .creed p { font-size: var(--step-2); font-weight: 900; line-height: 1.25; max-inline-size: 40ch; }
-  .mh { font-size: var(--step-2); margin-block-end: var(--space-m); }
-  .members { --min: 15rem; list-style: none; padding: 0; }
-  .ig { display: inline-flex; align-items: center; gap: 0.35rem; min-block-size: 44px; font-size: var(--step--1); font-weight: 700; color: var(--text-muted); }
-  .ig:hover { color: var(--text); }
+  .prose :global(p:first-of-type) { font: 900 var(--step-3)/1.05 var(--font-display); }
+  /* phones: the picture keeps the upper part, so both shadows are seen and the words sit under them */
+  @media (max-width: 47.99rem) {
+    :global(.about-top .film) { inset-block-end: 38% !important; }
+    :global(.about-top .film)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, #0b0a0a, rgb(11 10 10 / 0) 38%); }
+  }
+  .mast { font-size: clamp(3.4rem, 12vw, 10rem); line-height: 0.88; letter-spacing: -0.02em; }
+  .told { font-size: var(--step-1); font-weight: 600; line-height: 1.45; max-inline-size: 54ch; }
+  /* the two of them, side by side, each on the ground of his own drawing */
+  .men { display: grid; margin-block-end: var(--space-xl); }
+  .man { display: grid; grid-template-rows: auto 1fr; color: #0b0a0a; }
+  .man-1 { background: #ece3b8; } .man-2 { background: #fff; }
+  .man :global(.face) { inline-size: 100%; block-size: auto; max-block-size: 80svh; aspect-ratio: 4 / 5; object-fit: contain; }
   .m-link { display: block; }
-  .m-img, .m-img :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .who { display: grid; align-content: start; gap: 0.4rem; padding: var(--space-m) max(var(--gutter), 5%) var(--space-l); border-block-start: 6px solid #0b0a0a; }
+  .who h3 { font-size: clamp(3rem, 7vw, 6.5rem); line-height: 0.88; letter-spacing: -0.02em; }
+  .aka { font: 900 var(--step-2)/1 var(--font-display); color: #b3121d; }
+  .does { max-inline-size: 38ch; font-weight: 700; }
+  .ig { display: inline-flex; align-items: center; justify-self: start; gap: 0.4rem; min-block-size: 44px; font-weight: 800; color: inherit; }
+  @media (min-width: 48rem) { .men { grid-template-columns: 1fr 1fr; } }
+  .creed { margin-block: var(--space-xl); padding-block: clamp(3rem, 12vh, 7rem); background: #e5383b; color: #0b0a0a; }
+  .creed p { font: 900 clamp(2.2rem, 6.5vw, 5.5rem)/0.95 var(--font-display); text-wrap: balance; }
 </style>
