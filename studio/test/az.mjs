@@ -47,7 +47,7 @@ try {
     await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForSelector('#newProject');
     const fc = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await fc).setFiles(files);
     await pg.waitForSelector('text=Pick a song from the phone', { timeout: 300e3 });
-    const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles([song]);
+    const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles([song]); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 2 && document.querySelector('#editor:not([hidden])'), null, { timeout: 300e3 });
     await pg.waitForTimeout(800); cancelPickers = true;
     // one of each lane so every drag can be tried
@@ -146,7 +146,7 @@ try {
     }
     // play / pause / undo / redo / zoom
     where = 'transport';
-    for (const id of ['#play', '#play', '#zoomIn', '#zoomOut', '#undo', '#redo']) { await pg.click(id, { timeout: 5000 }).catch((e) => problems.push(`${vname} [transport ${id}] ${e.message.split('\n').find((l) => /intercepts/.test(l)) || e.message.slice(0, 80)}`)); await pg.waitForTimeout(120); clicks++; }
+    for (const id of ['#play', '#play', '#zoomIn', '#zoomOut', '#undo', '#redo', '#tSplit', '#undo', '#tSnap', '#tSnap', '#tFit']) { if (!(await pg.locator(id).isVisible())) { if (!/zoom/.test(id)) problems.push(`${vname} [transport ${id}] not visible`); continue; } await pg.click(id, { timeout: 5000 }).catch((e) => problems.push(`${vname} [transport ${id}] ${e.message.split('\n').find((l) => /intercepts/.test(l)) || e.message.slice(0, 80)}`)); await pg.waitForTimeout(120); clicks++; }
     log.push(`${vname}: ${clicks} taps across every tool and panel`);
     await pg.close();
   }

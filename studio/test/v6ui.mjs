@@ -42,7 +42,7 @@ try {
   await pg.goto(URL0); await pg.waitForSelector('#newProject');
   const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await chooser).setFiles(files);
   await pg.waitForSelector('text=Pick a song from the phone', { timeout: 240e3 });
-  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song);
+  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
   await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 }); await pg.waitForTimeout(1200);
   const E = (fn, arg) => pg.evaluate(fn, arg);
   let SID = null; const center = () => E((id) => { const B = window.__bd316; const c = B.player.out; const b = B.player.boxes[id]; if (!b) return [-1, -1, -1]; const x = c.getContext('2d').getImageData(Math.floor(b.x + b.w * 0.1), Math.floor(b.y + b.h * 0.15), 1, 1).data; return [...x].slice(0, 3); }, SID);

@@ -1,3 +1,4 @@
+import { SFX_BANK } from './sfxbank.js';
 // Built-in sound bank: every effect is synthesised on the device with an OfflineAudioContext,
 // so the app ships zero audio files and there is nothing to license. Your own packs (Drive
 // "All Sound Effects In One Download", phone files) are added next to these in the Sounds panel.
@@ -38,6 +39,7 @@ const R = {
   'record-scratch': { cat: 'Retro', dur: 0.6, make(c) { const n = noise(c, 0.6), f = c.createBiquadFilter(), g = c.createGain(); f.type = 'bandpass'; f.Q.value = 6; f.frequency.setValueAtTime(400, 0); f.frequency.linearRampToValueAtTime(2500, 0.15); f.frequency.linearRampToValueAtTime(300, 0.35); f.frequency.linearRampToValueAtTime(1800, 0.55); env(c, g, [[0, 0.9], [0.6, 0.0001]]); n.connect(f).connect(g).connect(c.destination); n.start(); } },
 };
 
+Object.assign(R, SFX_BANK);
 export const SFX_LIST = Object.entries(R).map(([id, r]) => ({ id, name: id.replace(/-/g, ' '), cat: r.cat, dur: r.dur, builtin: true }));
 export const SFX_CATS = [...new Set(SFX_LIST.map((s) => s.cat))];
 
@@ -46,7 +48,7 @@ const cache = new Map();
 export async function sfxBuffer(id) {
   if (cache.has(id)) return cache.get(id);
   const r = R[id]; if (!r) throw new Error(`unknown sound ${id}`);
-  const p = (async () => { const c = new OfflineAudioContext(1, Math.ceil(r.dur * SR), SR); r.make(c); return c.startRendering(); })();
+  const p = (async () => { const c = new OfflineAudioContext(1, Math.ceil(r.dur * SR), SR); r.make(c); const b = await c.startRendering(); const d = b.getChannelData(0); let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); if (pk > 0.95) { const k = 0.9 / pk; for (let i = 0; i < d.length; i++) d[i] *= k; } return b; })();
   cache.set(id, p); return p;
 }
 export const isBuiltinSfx = (id) => !!R[id];

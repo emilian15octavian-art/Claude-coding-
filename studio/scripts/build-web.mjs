@@ -79,3 +79,11 @@ for (const f of ['index.aff', 'index.dic', 'license']) await cp(path.join(NM, 'd
 
 let kb = 0; const walk = async (d) => { for (const f of await readdir(d)) { const p = path.join(d, f), s = await stat(p); if (s.isDirectory()) await walk(p); else kb += s.size / 1024; } }; await walk(OUT);
 console.log(`✓ public/build ready (${Math.round(kb / 1024)} MB): editor bundle, ${tr.length} transitions, ${FONTS.length} fonts, MediaPipe, miniPaint`);
+
+// 9) Dip's DaVinci packs, compressed (2054 LUTs + 1739 sounds, ~57 MB). Purchased packs: kept in the
+// git-ignored studio/private/ (or BD316_PACKS_ZIP) and only copied into local builds / the APK.
+{
+  const src = process.env.BD316_PACKS_ZIP || path.join(ROOT, 'private', 'bd316-packs.zip');
+  if (existsSync(src)) { await mkdir(path.join(OUT, 'packs'), { recursive: true }); await cp(src, path.join(OUT, 'packs', 'bd316-packs.zip')); console.log(`✓ DaVinci packs bundled (${((await stat(src)).size / 1e6).toFixed(0)} MB)`); }
+  else console.log('· DaVinci packs not bundled (no studio/private/bd316-packs.zip): the app still imports them from Drive');
+}

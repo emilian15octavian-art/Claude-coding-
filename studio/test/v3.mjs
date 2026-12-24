@@ -67,6 +67,7 @@ try {
   if (!process.argv.includes('--lyrics-only')) {
   await pick('[data-act=director]', [take, broll]);
   await pg.waitForSelector('text=Pick a song from the phone', { timeout: 300e3 }); await pick('text=Pick a song from the phone', [song]);
+  await pg.waitForSelector('#dirGo', { timeout: 300e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 300e3 }); await pg.click('#dirUse');
   await until(() => window.__bd316?.P?.video?.length > 1 && document.querySelector('#editor:not([hidden])'));
   const s1 = await pg.evaluate(() => { const P = window.__bd316.P; const m = Object.values(P.media); const tk = m.find((x) => /take_live/.test(x.name)), sg = m.find((x) => x.kind === 'audio'), br = m.find((x) => /broll/.test(x.name));
     return { sync: tk?.sync, brSync: br?.sync, voice: sg?.voice?.length || 0, lip: P.video.filter((c) => c.lip).map((c) => ({ in: c.in, media: c.media === tk?.id })) }; });
@@ -79,9 +80,9 @@ try {
   // lip-sync check on every frame of synced clips: picture time == song time - offset
   const frameErr = await pg.evaluate(async () => { const { frameAt, layout } = window.__bd316; const P = window.__bd316.P, music = P.audio.find((a) => a.kind === 'music'); let worst = 0, n = 0;
     const d = layout(P).duration;
-    for (let t = 0; t < d; t += 1 / 10) { for (const ly of frameAt(P, t).layers || []) { if (!ly.clip?.lip) continue; const m = P.media[ly.clip.media]; const songT = music.in + (t - music.start); worst = Math.max(worst, Math.abs(ly.srcT - (songT - m.sync.offset))); n++; } }
-    return { worst, n }; }).catch((e) => ({ err: e.message }));
-  if (frameErr.err) log.push(`  (frame check skipped: ${frameErr.err})`); else if (frameErr.n) ok(frameErr.worst < 1 / 30 + 1e-6, `lip-synced frames stay on the song (${frameErr.n} frames, worst ${frameErr.worst.toFixed(4)} s)`);
+    for (let t = 0; t < d; t += 1 / 10) { for (const ly of frameAt(P, t).layers || []) { if (!ly.clip?.lip) continue; const m = P.media[ly.clip.media]; const songT = music.in + (t - music.start); const e = Math.abs(ly.srcT - (songT - m.sync.offset)); if (e > worst) { worst = e; window.__lipBad = { t, tpl: P.template, clip: { ...ly.clip, transition: undefined }, srcT: ly.srcT, want: songT - m.sync.offset, music: { start: music.start, in: music.in } }; } n++; } }
+    return { worst, n, bad: worst > 0.04 ? JSON.stringify(window.__lipBad) : '' }; }).catch((e) => ({ err: e.message }));
+  if (frameErr.err) log.push(`  (frame check skipped: ${frameErr.err})`); else if (frameErr.n) ok(frameErr.worst < 1 / 30 + 1e-6, `lip-synced frames stay on the song (${frameErr.n} frames, worst ${frameErr.worst.toFixed(4)} s) ${frameErr.bad || ''}`);
 
   // the mouth/movement path: the face-landmark model loads and reads a movement series from a real clip
   const fm = await pg.evaluate(async () => { const B = window.__bd316; const tk = Object.values(B.P.media).find((x) => /take_live/.test(x.name)); return B.faceMotion(tk.id, 3); });

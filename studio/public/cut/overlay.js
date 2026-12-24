@@ -50,7 +50,9 @@ export const STYLES = {
   // Pro titles: motion rebuilt from Dip's DaVinci "Plugin Titles" pack (fusion.js); brand colours
   pro: { name: 'Pro Title', font: 'Montserrat', size: 0.062, color: '#ffffff', accent: RED, subColor: GOLD, upper: true, shadow: true },
 };
-export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom', 'type', 'words', 'bounce', 'glitch', 'blur', 'spread', 'flip', 'rotate', 'wipe', 'circle'], out: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom', 'wipe', 'glitch'], loop: ['none', 'pulse', 'beat', 'shake', 'float', 'flicker', 'blink', 'glow', 'marquee'] };
+export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'zoom', 'type', 'words', 'bounce', 'glitch', 'blur', 'spread', 'flip', 'rotate', 'wipe', 'circle', 'letters', 'wave', 'scramble', 'drop', 'elastic', 'cascade', 'neon-on', 'rise-blur', 'zoom-letters', 'swing'], out: ['none', 'fade', 'pop', 'slide-up', 'slide-down', 'zoom', 'wipe', 'glitch', 'letters-out', 'scatter', 'blur-out', 'fall'], loop: ['none', 'pulse', 'beat', 'shake', 'float', 'flicker', 'blink', 'glow', 'marquee', 'wave', 'jitter', 'rainbow', 'bounce-letters', 'beat-letters'] };
+/** Animations drawn letter by letter (kinetic typography). */
+export const LETTER_ANIMS = new Set(['letters', 'wave', 'scramble', 'drop', 'elastic', 'cascade', 'neon-on', 'rise-blur', 'zoom-letters', 'swing', 'letters-out', 'scatter', 'fall', 'jitter', 'rainbow', 'bounce-letters', 'beat-letters']);
 export const PRO_BARS = ['none', 'wipe', 'side', 'frame', 'circle'];
 
 /** Keyframes: item.kf = [{t (seconds from item start), x, y, scale, rot, opacity}] eased between keys. */
@@ -114,6 +116,7 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   if (outA === 'slide-up') dy -= (1 - kout) * 0.08 * H;
   if (outA === 'slide-down') dy += (1 - kout) * 0.08 * H;
   if (outA === 'wipe') reveal = Math.min(reveal, easeOut(kout));
+  if (outA === 'blur-out') { blur = Math.max(blur, (1 - kout) * 14); alpha *= kout; }
   if (outA === 'glitch' && kout < 1) { dx += (((local * 977) % 1) - 0.5) * 0.04 * W * (1 - kout); alpha *= kout > 0.2 ? 1 : kout * 5; }
   const loop = a.loop || 'none';
   if (loop === 'pulse') sc *= 1 + 0.04 * Math.sin(local * 6);
@@ -146,7 +149,9 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   if (gl) { st.glow = gl; }
   if (st.box && st.box !== 'none') { ctx.fillStyle = st.box; roundRect(ctx, -bw / 2 - pad, -bh / 2 - pad * 0.7, bw + pad * 2, bh + pad * 1.4, st.round ? fs * 0.6 : fs * 0.18); ctx.fill(); }
   if (st.bar) { ctx.fillStyle = st.bar; ctx.fillRect(-bw / 2 - fs * 0.6, -bh / 2 - fs * 0.2, fs * 0.22, bh + fs * 0.4); }
-  let wordIdx = 0;
+  let wordIdx = 0; let charBase = 0;
+  const perL = LETTER_ANIMS.has(inA) || LETTER_ANIMS.has(outA) || LETTER_ANIMS.has(loop);
+  let beatK = 0; if (beats.length) { const last = beats.filter((b) => b <= t).at(-1); if (last !== undefined) beatK = Math.max(0, 1 - (t - last) / 0.2); }
   const activeWord = st.active ? (wt ? wordAt : Math.floor(clamp(local / Math.max(0.3, dur * 0.85), 0, 0.999) * raw.split(/\s+/).length)) : -1;
   lines.forEach((ln, li) => {
     const y = -bh / 2 + lh * (li + 0.5);
@@ -157,7 +162,8 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
         if (wordIdx < wordsShown) drawGlyphs(ctx, st, w, x + ctx.measureText(w).width / 2, y, fs, wordIdx === activeWord ? st.active : null);
         x += ww; wordIdx++;
       }
-    } else drawGlyphs(ctx, st, ln, 0, y, fs, null);
+    } else if (perL) { charBase = drawLetters(ctx, st, ln, y, fs, { inA, outA, loop, local, dur, inS, outS, base: charBase, total: raw.length, beatK, H }); }
+    else drawGlyphs(ctx, st, ln, 0, y, fs, null);
   });
   if (sub) {
     const kd = clamp((local - inS * 0.4) / inS, 0, 1); ctx.globalAlpha = alpha * easeOut(kd);
@@ -167,6 +173,51 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   ctx.restore();
   const hw = (bw / 2 + pad + fs * 0.2) * sc, hh = (bh / 2 + pad + fs * 0.1) * sc, sh = sub ? sfs * 2.2 * sc : 0;
   return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2 + sh, cx, cy };
+}
+const GL = '!#$%&*+0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ?';
+/** Kinetic typography: each letter gets its own timing (stagger), offset, scale, rotation and alpha. */
+function drawLetters(ctx, st, ln, y, fs, o) {
+  const chars = [...ln]; const total = Math.max(1, o.total); const w = ctx.measureText(ln).width; let x = -w / 2;
+  const stagger = Math.min(0.06, (o.inS * 1.6) / total), each = Math.max(0.12, o.inS);
+  chars.forEach((ch, j) => {
+    const i = o.base + j; const cw = ctx.measureText(ch).width;
+    const pi = clamp((o.local - i * stagger) / each, 0, 1), po = clamp((o.dur - o.local - (total - i) * Math.min(0.04, o.outS / total)) / Math.max(0.1, o.outS), 0, 1);
+    let a = 1, dx = 0, dy = 0, sc = 1, r = 0, glyph = ch, color = null, bl = 0;
+    switch (o.inA) {
+      case 'letters': sc = pi < 1 ? back(pi) : 1; a = Math.min(1, pi * 3); break;
+      case 'wave': dy = (1 - easeOut(pi)) * fs * 0.9; a = pi; break;
+      case 'scramble': if (pi < 1 && ch !== ' ') glyph = GL[Math.floor((o.local * 30 + i * 7) % GL.length)]; a = Math.min(1, 0.4 + pi); break;
+      case 'drop': { const e = pi < 1 ? 1 - Math.abs(Math.cos(pi * Math.PI * 1.5)) * (1 - pi) : 1; dy = -(1 - e) * fs * 2.2 * (pi < 0.35 ? 1 : 0.4); a = Math.min(1, pi * 4); break; }
+      case 'elastic': sc = pi < 1 ? 1 + Math.sin(pi * Math.PI * 4) * (1 - pi) * 0.6 : 1; a = Math.min(1, pi * 4); break;
+      case 'cascade': r = (1 - easeOut(pi)) * -70; dy = (1 - easeOut(pi)) * -fs * 0.6; a = pi; break;
+      case 'neon-on': a = pi >= 1 ? 1 : ((Math.floor(o.local * 40 + i * 13) % 5) > 1 ? pi : 0.05); break;
+      case 'rise-blur': dy = (1 - easeOut(pi)) * fs * 0.5; a = pi; bl = (1 - pi) * 8; break;
+      case 'zoom-letters': sc = 3 - 2 * easeOut(pi); a = pi; break;
+      case 'swing': r = (1 - easeOut(pi)) * 90 * (j % 2 ? 1 : -1); a = pi; break;
+      default: break;
+    }
+    switch (o.outA) {
+      case 'letters-out': sc *= po; a *= po; break;
+      case 'scatter': dx += (1 - po) * ((i * 7919) % 200 - 100) / 100 * fs * 3; dy += (1 - po) * ((i * 104729) % 200 - 100) / 100 * fs * 3; r += (1 - po) * 180; a *= po; break;
+      case 'fall': dy += (1 - po) ** 2 * o.H * 0.4; r += (1 - po) * 40 * (j % 2 ? 1 : -1); a *= po; break;
+      default: break;
+    }
+    switch (o.loop) {
+      case 'wave': dy += Math.sin(o.local * 6 - i * 0.55) * fs * 0.12; break;
+      case 'jitter': dx += (((Math.floor(o.local * 12) * 31 + i * 17) % 7) - 3) * fs * 0.012; dy += (((Math.floor(o.local * 12) * 13 + i * 29) % 7) - 3) * fs * 0.012; break;
+      case 'rainbow': color = `hsl(${(i * 24 + o.local * 120) % 360} 90% 60%)`; break;
+      case 'bounce-letters': dy -= Math.max(0, Math.sin(o.local * 8 - i * 0.7)) * fs * 0.18; break;
+      case 'beat-letters': sc *= 1 + o.beatK * 0.35 * ((i % 3) === 0 ? 1 : 0.4); dy -= o.beatK * fs * 0.08 * (j % 2 ? 1 : -1); break;
+      default: break;
+    }
+    if (a > 0.01 && ch !== ' ') {
+      ctx.save(); ctx.globalAlpha *= a; if (bl) ctx.filter = `blur(${bl.toFixed(1)}px)`;
+      ctx.translate(x + cw / 2 + dx, y + dy); ctx.rotate((r * Math.PI) / 180); ctx.scale(sc, sc);
+      drawGlyphs(ctx, color ? { ...st, color } : st, glyph, 0, 0, fs, null); ctx.restore();
+    }
+    x += cw;
+  });
+  return o.base + chars.length + 1;
 }
 function drawGlyphs(ctx, st, s, x, y, fs, activeColor) {
   if (st.glow) { ctx.shadowColor = st.glow; ctx.shadowBlur = fs * 0.5; }

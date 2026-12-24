@@ -16,7 +16,6 @@ export class Player {
     this.glc = document.createElement('canvas');
     this.comp = new Compositor(this.glc);
     this.pipR = new PipRenderer();
-    for (const l of LOOKS) if (l.id !== 'none') { const lut = lutFromFn(l.f); this.comp.setLut(l.id, lut); this.pipR.setLut(l.id, lut); }
     this.getProject = getProject; this.onTime = onTime || (() => {}); this.onState = onState || (() => {});
     this.t = 0; this.playing = false; this.els = new Map(); this.urls = new Map(); this.images = new Map(); this.trProgs = new Map();
     this.ac = null; this.sources = []; this.boxes = {}; this.skipOverlay = null; this.raf = 0;

@@ -1,6 +1,6 @@
 {
   "name": "bd316-studio",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "private": true,
   "type": "module",
   "description": "Local-first AI video, photo and music-video studio: PC worker + phone PWA. FFmpeg + optional Ollama/Demucs/faster-whisper/OpenCV.",
@@ -15,7 +15,7 @@
     "ui": "node test/ui.mjs",
     "build:web": "node scripts/build-web.mjs",
     "sim": "node test/sim.mjs",
-    "test:all": "node --test test/*.test.mjs && node test/e2e.mjs && node test/ui.mjs && node scripts/build-web.mjs && node test/sim.mjs && node test/edge.mjs && node test/az.mjs && node test/v3.mjs && node test/v4ui.mjs && node test/v5ui.mjs && node test/v6ui.mjs",
+    "test:all": "node --test test/*.test.mjs && node test/e2e.mjs && node test/ui.mjs && node scripts/build-web.mjs && node test/sim.mjs && node test/edge.mjs && node test/az.mjs && node test/v3.mjs && node test/v4ui.mjs && node test/v5ui.mjs && node test/v6ui.mjs && node test/v7ui.mjs",
     "az": "node test/az.mjs",
     "v3": "node test/v3.mjs",
     "test:footage": "node test/frame.mjs",
@@ -23,6 +23,7 @@
     "v4": "node test/v4ui.mjs",
     "v5": "node test/v5ui.mjs",
     "v6": "node test/v6ui.mjs",
+    "v7": "node test/v7ui.mjs",
     "test:long": "node test/long.mjs"
   },
   "license": "MIT",

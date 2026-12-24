@@ -34,7 +34,7 @@ try {
   const fc = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await fc).setFiles(files.filter((f) => !/\.(m4a|mp3|wav)$/i.test(f)));
   await pg.waitForSelector('text=Pick a song from the phone', { timeout: 600e3 });
   const songs = files.filter((f) => /\.(m4a|mp3|wav)$/i.test(f));
-  if (songs.length) { const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(songs); } else await pg.click('text=No song');
+  if (songs.length) { const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(songs); } else await pg.click('text=No song'); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
   await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 600e3 });
   const P0 = await pg.evaluate(() => JSON.parse(JSON.stringify(window.__bd316.P)));
   const media = Object.values(P0.media); await (await import('node:fs/promises')).writeFile(path.join(dir, 'media.json'), JSON.stringify(media)); const vis = media.filter((m) => m.kind !== 'audio');

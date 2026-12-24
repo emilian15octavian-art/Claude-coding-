@@ -2,6 +2,7 @@
 // Your .cube packs (Drive "All LUT Packs", PC sync or phone import) are parsed by parseCube() and
 // sit in the same list, so every look runs through the same GPU path in preview and export.
 
+import { BANK_LOOKS } from './looksbank.js';
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const luma = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 const sat = (r, g, b, s) => { const l = luma(r, g, b); return [l + (r - l) * s, l + (g - l) * s, l + (b - l) * s]; };
@@ -38,6 +39,9 @@ export const LOOKS = [
   { id: 'luxury', name: 'Luxury', f: (r, g, b) => { const [R, G, B] = sat(r, g, b, 0.9); return [curve(R, 0.02, 1.08, 1.0), curve(G, 0.02, 1.05, 0.97), curve(B, 0.04, 1.0, 0.92)]; } },
 ];
 
+for (const l of LOOKS) l.cat = l.id === 'none' ? 'All' : l.id.startsWith('bd-') || l.id === 'noir-red' ? 'BD316' : 'Classic';
+LOOKS.push(...BANK_LOOKS);
+
 export const LUT_SIZE = 33;
 /** Build Uint8 RGBA data for a 3D texture from a look function. */
 export function lutFromFn(f, n = LUT_SIZE) {
@@ -64,4 +68,12 @@ export function parseCube(text) {
   const d = new Uint8Array(size ** 3 * 4);
   for (let i = 0, j = 0; i < size ** 3; i++) for (let k = 0; k < 4; k++) d[j++] = k === 3 ? 255 : Math.round(clamp((vals[i * 3 + k] - min[k]) / (max[k] - min[k])) * 255);
   return { size, data: d };
+}
+
+/** Built-in looks are turned into LUT textures only when first used (120+ looks, so startup stays fast). */
+const lutCache = new Map();
+export function builtinLut(id) {
+  if (lutCache.has(id)) return lutCache.get(id);
+  const l = LOOKS.find((x) => x.id === id); if (!l || id === 'none') return null;
+  const d = lutFromFn(l.f); lutCache.set(id, d); return d;
 }

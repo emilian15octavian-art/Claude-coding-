@@ -8,6 +8,8 @@ import { layout, clipDur } from './timeline.js';
 const MOODS = [
   ['flash', /thermal|infrared|negative|x.?ray/i],
   ['hype', /cyber|neon|led|rgb|toxic|crimson|matrix/i],
+  ['cinema', /nolan/i],
+  ['moody', /tokyo/i],
   ['memory', /retro|vintage|sixties|60s|70s|80s|sepia|faded|icy|fade\b|film/i],
   ['moody', /urban|moody|dubai|night|dark|noir|bleach|midnight/i],
   ['cinema', /imdb|movie|cinematic|allround|teal|orange|blockbuster|vendetta/i],

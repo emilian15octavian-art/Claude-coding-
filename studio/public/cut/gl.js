@@ -1,3 +1,4 @@
+import { builtinLut } from './filters.js';
 // GPU compositor (WebGL2). One "clip" shader draws any frame source (video element, decoded
 // VideoFrame/canvas, photo) with fit, transform, colour adjustments, a 3D LUT and effects into an
 // offscreen texture; gl-transitions (482 MIT shaders) mix two of those; the result lands on the canvas.
@@ -15,13 +16,17 @@ uniform float srcA, dstA, fitMode, scale, rot, flipX, lutAmt, lutOn, time;
 uniform vec2 off;
 uniform float bright, contrast, satur, exposure, temp, tint, vignette, grain, fade, highlights, shadows, sharpen;
 uniform float rgb, glitch, vhs, zoomBlur, bw, invert, mirror, glow, pixel, poster, bgMode, opacity;
+uniform float hue, split, kaleido, blurA, scan, leak, bars, duo;
 uniform vec4 flash; uniform vec3 bgColor;
 uniform float keyOn, keySim, keySmooth, keySpill; uniform vec3 keyColor;
 float rnd(vec2 c){ return fract(sin(dot(c, vec2(12.9898,78.233))) * 43758.5453); }
 vec2 srcUv(vec2 q, float k){ return vec2(q.x / (k * srcA) + 0.5, 0.5 - q.y / k); }
 vec3 samp(vec2 u){ return texture(tex, u).rgb; }
+vec3 hueRot(vec3 c, float a){ const mat3 toY = mat3(0.299,0.596,0.211, 0.587,-0.274,-0.523, 0.114,-0.322,0.312); const mat3 toR = mat3(1.0,1.0,1.0, 0.956,-0.272,-1.106, 0.621,-0.647,1.703); vec3 y = toY * c; float h = atan(y.z, y.y) + a, ch = length(y.yz); return toR * vec3(y.x, ch * cos(h), ch * sin(h)); }
 void main(){
+  vec2 uv0 = uv; vec2 uv = split > 1.5 ? fract(uv0 * split) : uv0;
   vec2 q = vec2((uv.x - 0.5) * dstA, uv.y - 0.5);
+  if (kaleido > 0.5) { float seg = 6.2831853 / max(2.0, kaleido * 2.0); float r = length(q), a = mod(atan(q.y, q.x) + time * 0.3, seg); a = abs(a - seg * 0.5); q = vec2(cos(a), sin(a)) * r; }
   if (mirror > 0.5 && q.x > 0.0) q.x = -q.x;
   q -= vec2(off.x * dstA, -off.y);
   float c = cos(-rot), s = sin(-rot); q = vec2(c*q.x - s*q.y, s*q.x + c*q.y);
@@ -52,6 +57,7 @@ void main(){
       float sp2 = clamp(1.0 - d / max(0.001, keySim * 0.4 + 0.12), 0.0, 1.0) * keySpill; float lum = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(col, vec3(lum), sp2);
     }
     if (zoomBlur > 0.0) { vec3 acc = col; for (int i = 1; i < 10; i++) { float f = 1.0 - float(i) * 0.012 * zoomBlur; acc += samp((u - 0.5) * f + 0.5); } col = acc / 10.0; }
+    if (blurA > 0.0) col = mix(col, texture(tex, u, 1.0 + blurA * 5.0).rgb, clamp(blurA * 1.5, 0.0, 1.0));
     if (glow > 0.0) { vec3 b = texture(tex, u, 4.0).rgb; col += max(b - 0.45, 0.0) * glow * 1.6; }
     if (sharpen > 0.0) { vec2 px = vec2(1.0) / vec2(textureSize(tex, 0)); vec3 n = samp(u + vec2(px.x,0.0)) + samp(u - vec2(px.x,0.0)) + samp(u + vec2(0.0,px.y)) + samp(u - vec2(0.0,px.y)); col += (col * 4.0 - n) * sharpen * 0.5; }
   }
@@ -67,13 +73,18 @@ void main(){
   col = clamp(col, 0.0, 1.0);
   if (lutOn > 0.5) { float n = float(textureSize(lut, 0).x); vec3 g = texture(lut, col * ((n - 1.0) / n) + 0.5 / n).rgb; col = mix(col, g, lutAmt); }
   if (poster > 0.0) { float pl = dot(col, vec3(0.2126, 0.7152, 0.0722)); vec3 pc = floor(col * 4.0 + 0.5) / 4.0; float th = smoothstep(0.32, 0.42, pl); vec3 sol = mix(pc * vec3(0.35, 0.1, 0.55), mix(pc, vec3(1.0, 0.92, 0.75), 0.35) * 1.25, th); col = mix(col, sol, poster); }
+  if (hue != 0.0) col = clamp(hueRot(col, hue * 6.2831853), 0.0, 1.0);
+  if (duo > 0.0) { float dl = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(col, mix(vec3(0.05, 0.0, 0.02), vec3(0.95, 0.2, 0.22), smoothstep(0.1, 0.9, dl)), duo); }
   if (bw > 0.0) { float m = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(col, vec3(m), bw); }
   if (invert > 0.0) col = mix(col, 1.0 - col, invert);
   col = mix(col, vec3(0.5), fade * 0.35);
   if (vhs > 0.0) col *= 0.92 + 0.08 * sin(uv.y * 900.0);
+  if (scan > 0.0) { col *= 1.0 - scan * 0.35 * (0.5 + 0.5 * sin(uv0.y * 1400.0)); col *= vec3(1.0 + scan * 0.06, 1.0, 1.0 - scan * 0.04); float cd = distance(uv0, vec2(0.5)); col *= 1.0 - smoothstep(0.55, 0.8, cd) * scan * 0.6; }
+  if (leak > 0.0) { vec2 lp = vec2(0.15 + 0.7 * fract(time * 0.07), 0.25 + 0.2 * sin(time * 0.5)); float ld = distance(uv0 * vec2(dstA, 1.0), lp * vec2(dstA, 1.0)); col += vec3(1.0, 0.45, 0.15) * leak * 0.75 * exp(-ld * 2.6) + vec3(1.0, 0.85, 0.5) * leak * 0.2 * smoothstep(0.6, 1.0, uv0.x); }
   if (vignette > 0.0) { float d = distance(uv, vec2(0.5)); col *= 1.0 - smoothstep(0.35, 0.85, d) * vignette; }
   if (grain > 0.0) col += (rnd(uv * 997.0 + fract(time * 7.13)) - 0.5) * grain * 0.18;
   col = mix(col, flash.rgb, flash.a);
+  if (bars > 0.0 && abs(uv0.y - 0.5) > 0.5 - bars * 0.13) col = vec3(0.0);
   o = vec4(clamp(col, 0.0, 1.0), opacity * ka);
 }`;
 
@@ -87,7 +98,7 @@ const COPY_FS = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D tex; void main(){ o = texture(tex, uv); }`;
 
 export const DEFAULT_ADJ = { bright: 0, contrast: 0, satur: 0, exposure: 0, temp: 0, tint: 0, vignette: 0, grain: 0, fade: 0, highlights: 0, shadows: 0, sharpen: 0 };
-export const DEFAULT_FX = { rgb: 0, glitch: 0, vhs: 0, zoomBlur: 0, bw: 0, invert: 0, mirror: 0, glow: 0, pixel: 0, poster: 0 };
+export const DEFAULT_FX = { rgb: 0, glitch: 0, vhs: 0, zoomBlur: 0, bw: 0, invert: 0, mirror: 0, glow: 0, pixel: 0, poster: 0, hue: 0, split: 0, kaleido: 0, blurA: 0, scan: 0, leak: 0, bars: 0, duo: 0 };
 
 let TRANSITIONS = null;
 export async function loadTransitions(base = 'build/transitions.json') {
@@ -153,8 +164,9 @@ export class Compositor {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.srcTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch { return; }
-    const needMip = p.bg === 'blur' || (p.fx?.glow || 0) > 0;
+    const needMip = p.bg === 'blur' || (p.fx?.glow || 0) > 0 || (p.fx?.blurA || 0) > 0;
     if (needMip) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    if (p.lut && p.lut !== 'none' && !this.luts.has(p.lut)) { const d = p.lut.startsWith('dv-') ? Compositor.dvSource?.(+p.lut.slice(3)) : Compositor.lutSource?.(p.lut); if (d) this.setLut(p.lut, d); }
     const lutTex = p.lut && p.lut !== 'none' ? this.luts.get(p.lut) : null;
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, lutTex || null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, target === null ? null : this.fbos[target].fb); gl.viewport(0, 0, this.w, this.h);
@@ -199,3 +211,4 @@ export class Compositor {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }
+Compositor.lutSource = builtinLut;

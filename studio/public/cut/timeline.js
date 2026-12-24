@@ -5,6 +5,7 @@
 // Main-track clips play back to back; a clip's transition overlaps it with the next one.
 
 import { subjectAt, keepInFrame } from './framing.js';
+import { applyFx } from './fxbank.js';
 export const ASPECTS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '4:3': [4, 3], '21:9': [21, 9], '3:4': [3, 4] };
 export const RES = { 480: 480, 720: 720, 1080: 1080, 1440: 1440, 2160: 2160 };
 export const uid = (p = '') => p + Math.random().toString(36).slice(2, 9);
@@ -94,34 +95,7 @@ export function clipAnim(c, local, dur) {
 }
 
 /** Effects active at t from the effects track: returns fx amounts + flash + shake offset. */
-export function effectsAt(p, t, base = {}) {
-  const fx = { ...base }; let flash = [1, 1, 1, 0], sx = 0, sy = 0, extraScale = 1;
-  for (const e of p.effects || []) {
-    if (t < e.start || t > e.end) continue;
-    const k = clamp((t - e.start) / Math.max(0.01, e.end - e.start), 0, 1), amt = e.amount ?? 1;
-    const decay = (1 - k) ** 2 * amt;
-    switch (e.type) {
-      case 'flash': flash = [1, 1, 1, decay * 0.85]; break;
-      case 'flash-red': flash = [0.9, 0.13, 0.15, decay * 0.7]; break;
-      case 'flash-black': flash = [0, 0, 0, decay * 0.9]; break;
-      case 'strobe': flash = [1, 1, 1, Math.floor(t * 16) % 2 ? 0.7 * amt : 0]; break;
-      case 'shake': { const f = 38; sx += Math.sin(t * f * 1.7) * 0.025 * decay * 1.6; sy += Math.cos(t * f * 2.3) * 0.025 * decay * 1.6; extraScale *= 1 + 0.05 * decay; break; }
-      case 'punch': extraScale *= 1 + 0.12 * decay; break;
-      case 'rgb': fx.rgb = Math.max(fx.rgb || 0, decay * 1.4 + 0.2 * amt); break;
-      case 'glitch': fx.glitch = Math.max(fx.glitch || 0, amt * (0.4 + 0.6 * (1 - k))); fx.rgb = Math.max(fx.rgb || 0, 0.6 * amt); break;
-      case 'vhs': fx.vhs = Math.max(fx.vhs || 0, amt); break;
-      case 'zoom-blur': fx.zoomBlur = Math.max(fx.zoomBlur || 0, decay * 2.5); extraScale *= 1 + 0.06 * decay; break;
-      case 'bw': fx.bw = Math.max(fx.bw || 0, amt); break;
-      case 'invert': fx.invert = Math.max(fx.invert || 0, Math.floor(t * 8) % 2 ? amt : 0); break;
-      case 'glow': fx.glow = Math.max(fx.glow || 0, amt); break;
-      case 'pixel': fx.pixel = Math.max(fx.pixel || 0, amt * (1 - k)); break;
-      case 'mirror': fx.mirror = 1; break;
-      case 'poster': fx.poster = Math.max(fx.poster || 0, amt); break;
-      default: break;
-    }
-  }
-  return { fx, flash, sx, sy, extraScale };
-}
+export function effectsAt(p, t, base = {}) { return applyFx(p.effects, t, base, p.beats?.beats || []); }
 
 /**
  * Everything needed to draw frame t: up to two clip layers (from/to) with source times and
@@ -140,7 +114,7 @@ export function frameAt(p, t, L = layout(p)) {
     const filt = c.filter && c.filter.id !== 'inherit' ? c.filter : p.filter;
     out.layers.push({ idx, clip: c, media: c.media, srcT: src, local, params: {
       fit: c.fit || 'cover', scale: (c.scale || 1) * m.s * an.s * ef.extraScale, x: (c.x || 0) + m.x + an.x + ef.sx, y: (c.y || 0) + m.y + an.y + ef.sy,
-      rot: (c.rot || 0) + (m.r || 0) + an.r, flip: !!c.flip, lut: filt?.id || 'none', lutAmt: filt?.amt ?? 1,
+      rot: (c.rot || 0) + (m.r || 0) + an.r + (ef.extraRot || 0), flip: !!c.flip, lut: filt?.id || 'none', lutAmt: filt?.amt ?? 1,
       adj: { ...(p.adj || {}), ...(c.adj || {}) }, fx: ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
     } });
     // keep the subject (faces / people found at import) in frame, whatever the zoom, motion or ratio
@@ -184,4 +158,22 @@ export class History {
   push(p) { this.stack.push(JSON.stringify(p)); if (this.stack.length > this.limit) this.stack.shift(); this.redoStack = []; }
   undo(p) { if (!this.stack.length) return null; this.redoStack.push(JSON.stringify(p)); return JSON.parse(this.stack.pop()); }
   redo(p) { if (!this.redoStack.length) return null; this.stack.push(JSON.stringify(p)); return JSON.parse(this.redoStack.pop()); }
+}
+
+/**
+ * Lip-synced clips must show the moment of the take that matches the song at their place on the
+ * timeline. Any fix that changes a clip's length before them (flash-frame merge, transition
+ * shortening, opening trim, shot swap) moves them in time: this puts each one back on its song
+ * moment (picture time = song time - the take's offset). Returns how many clips moved.
+ */
+export function relockLip(p) {
+  const music = p.audio?.find((a) => a.kind === 'music'); if (!music || !p.video.some((c) => c.lip)) return 0;
+  const L = layout(p); let moved = 0;
+  p.video.forEach((c, i) => {
+    const m = p.media[c.media]; if (!c.lip || !m?.sync || m.kind !== 'video' || (c.speed || 1) !== 1) return;
+    const d = c.out - c.in; const want = (music.in || 0) + (L.starts[i] - (music.start || 0)) - m.sync.offset;
+    if (want < 0 || want + d > m.duration + 0.02) { delete c.lip; return; } // that song moment is not in the take: it becomes a normal shot
+    if (Math.abs(want - c.in) > 1e-3) { c.in = +want.toFixed(3); c.out = +(want + d).toFixed(3); moved++; }
+  });
+  return moved;
 }

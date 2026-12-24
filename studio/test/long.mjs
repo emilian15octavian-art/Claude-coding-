@@ -70,7 +70,7 @@ try {
   // 2. footage + song through the Director pickers
   const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await chooser).setFiles(clips);
   await pg.waitForSelector('text=Pick a song from the phone', { timeout: 600e3 });
-  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song);
+  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
   await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 600e3 });
   report.push(`import + first Director edit: ${Math.round((Date.now() - t0) / 1000)} s`);
 

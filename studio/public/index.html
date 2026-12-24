@@ -85,10 +85,15 @@
       <button class="icon play" id="play" aria-label="Play">▶</button>
       <button class="icon" id="redo" aria-label="Redo">↷</button>
       <span class="grow"></span>
-      <button class="icon" id="zoomOut" aria-label="Zoom out timeline">－</button>
-      <button class="icon" id="zoomIn" aria-label="Zoom in timeline">＋</button>
+      <button class="icon tbtn" id="tSplit" aria-label="Split at the playhead" title="Split (S)">✂</button>
+      <button class="icon tbtn" id="tDel" aria-label="Delete selected" title="Delete (Del)">🗑</button>
+      <button class="icon tbtn" id="tSnap" aria-label="Snapping on or off" title="Snapping">🧲</button>
+      <button class="icon tbtn" id="tFit" aria-label="Fit the whole edit" title="Fit">⤢</button>
+      <button class="icon wide" id="zoomOut" aria-label="Zoom out timeline">－</button>
+      <button class="icon wide" id="zoomIn" aria-label="Zoom in timeline">＋</button>
     </div>
     <div class="timeline" id="timeline">
+      <div class="tlGrip" id="tlGrip" aria-label="Drag to resize the timeline"></div>
       <div class="playhead"></div>
       <div class="tlScroll" id="tlScroll"><div class="tlInner" id="tlInner"></div></div>
     </div>

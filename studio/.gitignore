@@ -2,3 +2,4 @@ py/__pycache__/
 node_modules/
 dist/*.apk
 public/build/
+private/

@@ -89,7 +89,6 @@ export async function exportVideo(p, opts = {}) {
   if (!codec) throw new Error(`This device cannot encode ${W}x${H} video: try a lower resolution`);
   const glc = document.createElement('canvas'); const comp = new Compositor(glc); comp.resize(W, H);
   const pipR = new PipRenderer();
-  for (const l of LOOKS) if (l.id !== 'none') { const lut = lutFromFn(l.f); comp.setLut(l.id, lut); pipR.setLut(l.id, lut); }
   for (const lut of opts.luts || []) try { const cube = parseCube(lut.text); comp.setLut(lut.id, cube); pipR.setLut(lut.id, cube); } catch { /* skip bad */ }
   const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d');
   const images = new Map(opts.images || []);

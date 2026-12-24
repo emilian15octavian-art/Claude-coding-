@@ -43,7 +43,7 @@ try {
     await pg.screenshot({ path: path.join(OUT, 'shots', `${vname}-home.png`) });
     const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await chooser).setFiles(files);
     await pg.waitForSelector('text=Pick a song from the phone', { timeout: 240e3 });
-    const sc = pg.waitForEvent('filechooser'); const ta = Date.now(); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song);
+    const sc = pg.waitForEvent('filechooser'); const ta = Date.now(); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 }); await pg.waitForTimeout(1500);
     inv[`${vname}:directorSeconds`] = (Date.now() - ta) / 1000;
     await pg.screenshot({ path: path.join(OUT, 'shots', `${vname}-editor.png`) });

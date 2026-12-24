@@ -1,7 +1,7 @@
 // On-device Auto-Director: (template, media metas, optional song analysis) -> project timeline.
 // Cuts land on beats (faster in choruses/drops), every clip uses its most interesting unused
 // moment, effects hit kicks/snares, SFX sit on cuts and drops, text follows the template script.
-import { uid, newProject, layout, clipDur } from './timeline.js';
+import { uid, newProject, layout, clipDur, relockLip } from './timeline.js';
 import { syncedIn } from './sync.js';
 import { applyLookArc } from './lookarc.js';
 import { placeSfxArc } from './sfxdirector.js';
@@ -210,6 +210,17 @@ export function autoEdit(opts) {
   if (fxPool.includes('strobe')) for (const t of drops) fx('strobe', t, Math.min(1.2, 60 / (an?.bpm || 120) * 2), 0.8);
   if (!drops.length && fxPool.includes('flash') && cuts.length > 3) fx('flash', cuts[Math.floor(cuts.length / 2)], 0.3);
 
+  // ---- director signature: each style has its own effect vocabulary from the 64-effect bank ----
+  // tpl.sig = [{ type, at: 'sections'|'drops'|'chorus'|'downbeats'|'start'|'end'|'all', every, dur, amount }]
+  for (const g of tpl.sig || []) {
+    const secs = (an?.sections || []).filter((x) => x.start > win.start + 0.5 && x.start < win.end - 1);
+    const pts = g.at === 'sections' ? secs.map((x) => x.start - win.start) : g.at === 'drops' ? drops
+      : g.at === 'chorus' ? secs.filter((x) => ['chorus', 'drop'].includes(x.label)).map((x) => x.start - win.start)
+      : g.at === 'downbeats' ? downs.filter(hiAt) : g.at === 'start' ? [0] : g.at === 'end' ? [Math.max(0, len - (g.dur || 2))] : g.at === 'all' ? [0] : [];
+    pts.filter((_, i) => i % (g.every || 1) === 0).forEach((t) => fx(g.type, t, g.at === 'all' ? len : g.dur || 1, g.amount ?? 1));
+  }
+  if (tpl.fxDensity && tpl.fxDensity < 1) { const keep = Math.max(1, Math.round(1 / tpl.fxDensity)); let k = 0; p.effects = p.effects.filter((e) => e.end - e.start > 2 || (k++ % keep) === 0); }
+
   // ---- grade: Look Arc (a LUT mood per song section, from your packs or the built-ins) ----
   const arc = opts.lookArc ?? tpl.lookArc;
   if (arc) p.lookArcSummary = applyLookArc(p, { an, win, luts: opts.luts || [], arc, amt: opts.lutAmt ?? 0.85, seed: opts.seed || 1 });
@@ -274,6 +285,7 @@ export function autoEdit(opts) {
   if (ret) applyRetention(p, { hooks: opts.hook ? [opts.hook] : tpl.hooks, drop: drops[0], beats, openLoop: tpl.openLoop ?? (tpl.format || tpl.script ? false : undefined), loop: tpl.loop });
   p.caption = tpl.caption || ''; p.music = tpl.music || '';
   p.beats = { bpm: an?.bpm || 0, beats, downbeats: downs, cuts: cuts.slice(0, -1), window: win };
+  relockLip(p);
   return p;
 }
 

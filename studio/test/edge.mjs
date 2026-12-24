@@ -53,7 +53,7 @@ try {
   const fc = pg.waitForEvent('filechooser'); await pg.click('[data-act=director]'); await (await fc).setFiles(vis);
   await pg.waitForSelector('text=Pick a song from the phone', { timeout: 300e3 });
   const toast = await pg.textContent('#toast');
-  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles([F('song.mp3')]);
+  const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles([F('song.mp3')]); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
   await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 300e3 });
   const info = await pg.evaluate(() => { const P = window.__bd316.P; return { media: Object.values(P.media).map((m) => ({ n: m.name, k: m.kind, w: m.w, h: m.h, d: m.duration, eng: m.engine, tr: m.track?.length })), clips: P.video.length, aspect: P.aspect }; });
   const names = info.media.map((m) => m.n);

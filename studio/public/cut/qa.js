@@ -4,7 +4,7 @@
 // checks again (fixes can uncover new issues), up to 3 passes. Pure logic: no DOM, so Node tests
 // run it too. Spelling uses nspell (MIT) with the en_US Hunspell dictionary (dictionary-en,
 // MIT AND BSD), loaded only when the Typo bot is needed.
-import { layout, clipDur, frameAt } from './timeline.js';
+import { layout, clipDur, frameAt, relockLip } from './timeline.js';
 import { subjectAt, project } from './framing.js';
 import { styleOf } from './overlay.js';
 import { logoSpot } from './autoedit.js';
@@ -335,6 +335,7 @@ export function autoFix(P, ctx = {}) {
   for (let pass = 0; pass < 3; pass++) {
     const todo = audit(P, ctx).filter((i) => i.fix); if (!todo.length) break;
     for (const it of todo) { try { it.fix(); fixed.push(it); } catch (e) { console.warn('fix failed', it.bot, e.message); } }
+    relockLip(P); // fixes can change lengths before a lip-synced take: put it back on its song moment
   }
   const left = audit(P, ctx);
   return { fixed, left, score: scoreOf(left) };

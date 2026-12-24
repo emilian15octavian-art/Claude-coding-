@@ -68,6 +68,13 @@ try {
     const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); const fc2 = await sc;
     assert.equal(await fc2.element().getAttribute('accept'), 'audio/*', 'song picker = audio only');
     await fc2.setFiles(files.filter((f) => !f.endsWith('.mp4')));
+    // v7: the Director asks short or long, then makes 4 versions to choose from
+    await pg.waitForSelector('#dirGo', { timeout: 240e3 }); assert.equal(await pg.locator('.fmtCard').count(), 2, 'short + long choice');
+    await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 300e3 });
+    const nv = await pg.locator('.verCard').count(); assert.ok(nv >= 3, `the Director offers several versions (${nv})`);
+    await pg.locator('.verCard').nth(1).click(); await pg.waitForTimeout(600); await pg.click('#dirPlay'); await pg.waitForTimeout(1200); await pg.click('#dirPlay');
+    assert.ok(!(await pg.textContent('#dirTime')).startsWith('00:00.0'), 'a version plays in the picker');
+    await pg.locator('.verCard').nth(0).click(); await pg.waitForTimeout(300); await pg.click('#dirUse');
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 });
     const info = await pg.evaluate(() => { const P = window.__bd316.P; return { tpl: P.template, clips: P.video.length, media: Object.keys(P.media).length, used: new Set(P.video.map((c) => c.media)).size, fx: P.effects.length, bpm: P.beats?.bpm, music: P.audio.some((a) => a.kind === 'music') }; });
     assert.equal(info.media, 13, 'all 13 files imported'); assert.ok(info.music, 'song on the timeline'); assert.equal(info.used, 12, `all 12 clips used (${info.used})`);
@@ -135,6 +142,7 @@ try {
       pickImages: async () => ({ files: [] }), pickFiles: async (o) => { window.__picks.push(['files', (o.types || []).join()]); return { files: [{ webPath: `/_gallery/${songName}`, name: songName, mimeType: 'audio/mp4' }] }; } } } }; }, { vids, songName });
     await pg.goto(URL0); await pg.waitForSelector('#newProject');
     await pg.click('[data-act=director]'); await pg.waitForSelector('text=Pick a song from the phone', { timeout: 120e3 }); await pg.click('text=Pick a song from the phone');
+    await pg.waitForSelector('#dirGo', { timeout: 120e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 300e3 }); await pg.click('#dirUse');
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 120e3 });
     const got = await pg.evaluate(async () => ({ picks: window.__picks, media: Object.values(window.__bd316.P.media).map((m) => m.kind), inbox: await (async () => { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('incoming'); let n = 0; for await (const k of d.keys()) n++; return n; } catch { return -1; } })() }));
     assert.deepEqual(got.picks, [['media', 0], ['files', 'audio/*']], 'gallery (unlimited) first, then the audio picker');

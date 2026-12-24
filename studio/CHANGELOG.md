@@ -1,5 +1,38 @@
 # Changelog
 
+## v7.0.0 (24 December 2026): drag anything anywhere, Director gives you choices, your DaVinci packs inside the app
+
+**Timeline, rebuilt for fingers and mouse.**
+- Every track has rows. Overlapping texts, overlays, effects and sounds each get their own row, and there is always an empty ＋ row underneath.
+- Hold an item for a moment, then drag it left or right in time and up or down to any row of its track. A quick swipe still scrolls.
+- Drag a clip down off the main track to turn it into an overlay. Drag an overlay onto the main track to make it a clip.
+- New buttons above the timeline: ✂ split, 🗑 delete, 🧲 snapping on/off, ⤢ fit the whole edit. Split works on clips, texts, overlays, effects and sounds.
+- The timeline scrolls in both directions and auto-scrolls when you drag past its edge. Drag its top edge to make it taller or shorter (remembered).
+- On PC: S split, Delete, Ctrl+D duplicate, Ctrl+Z / Ctrl+Y, Space play, arrow keys.
+- Fixed a bug, found by the new test, where the timeline lost its row and item tags. Moving items between rows could not work before.
+
+**AI Director gives you choices.**
+- Step 1: Short (Reels/TikTok/Shorts: 9:16, 4:5, 1:1) or Long (full song: 16:9, 9:16, 1:1). The app suggests one from the song length.
+- Step 2: it makes 4 different versions, each in another director style, with a score and stats (cuts, effects, look).
+- Play any version in the picker before choosing. "↻ 4 more ideas" makes 4 new ones. "Keep all" saves every version as a draft.
+
+**Banks.**
+- Filters: 118 looks in 16 categories, plus 20 one-tap colour corrections in Adjust.
+- Effects: 64 in 10 categories, including kaleidoscope, split screen, VHS rewind, CRT, light leaks, duotone, cinema bars and earthquake.
+- Sounds: 105 built-in sounds in 14 categories.
+- Text: 54 in/out/loop animations, 17 of them letter-by-letter (wave, scramble, cascade, neon-on, scatter...), and 36 text templates.
+
+**Your DaVinci Resolve packs, compressed and inside the app (works offline).**
+- All 2,054 LUTs from "All LUT Packs in one Download", 11 packs, in 7.5 MB. Your Drive copy is 461 MB. Each LUT matches your original exactly at every checked point.
+- All 1,739 sounds from "All Sound Effects In One Download", in 49 MB. Your Drive copy is 8 GB of WAV.
+- Filters → ★ My packs: one chip per pack, with thumbnails. Sounds → DaVinci packs: search, one chip per pack, tap to listen, ＋ Use.
+- The Director and the SFX Director use your pack LUTs (by song section) and your pack sounds (risers, impacts, whooshes) automatically.
+- The packs are bought, so they are never put in Git. They go only into the APK sent to Dip.
+
+**Tests.**
+- New `test/v7ui.mjs`: Director short and long, 4 versions, play, more ideas, keep all. Timeline row drags, split, delete, keyboard, clip ↔ overlay, snap, fit, resize. Every bank. The packs in the app. Then 400 random taps, drags and scrolls ("monkey test").
+- New `test/banks.test.mjs`: every effect changes the picture, and the LUT decoder is exact.
+
 ## v6.0.0 (23 December 2026): A-to-Z audit, then CapCut-level layers, clip, text, sound and lyric tools
 
 First, every tool and panel was audited on the folded Fold 4 and PC screen sizes (`test/audit.mjs`). The full

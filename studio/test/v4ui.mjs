@@ -57,7 +57,7 @@ try {
     // use a lab template on real media (through the Director pickers, gallery then song)
     const chooser = pg.waitForEvent('filechooser'); await pg.click('[data-nav=home]'); await pg.click('[data-act=director]'); await (await chooser).setFiles(files);
     await pg.waitForSelector('text=Pick a song from the phone', { timeout: 240e3 });
-    const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song);
+    const sc = pg.waitForEvent('filechooser'); await pg.click('text=Pick a song from the phone'); await (await sc).setFiles(song); await pg.waitForSelector('#dirGo', { timeout: 600e3 }); await pg.click('#dirGo'); await pg.waitForSelector('#dirUse', { timeout: 900e3 }); await pg.click('#dirUse');
     await pg.waitForFunction(() => window.__bd316?.P?.video?.length > 0, null, { timeout: 240e3 });
     const lab = await pg.evaluate(async () => { const B = window.__bd316; const saved = JSON.parse(localStorage.getItem('myTemplates') || '[]')[0];
       await B.useTemplate(saved, { aspect: '9:16' }, Object.values(B.P.media)); const P = B.P;
