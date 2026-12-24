@@ -71,9 +71,9 @@ const FEAST_DAYS = [['2026-12-24', 'en', ''], ['2026-12-25', 'en', 'christmas'],
   ['2027-01-01', 'ro', 'newyear'], ['2027-01-02', 'ar', 'newyear'], ['2027-01-03', 'en', ''], ['2027-01-06', 'ro', 'epiphany'], ['2027-01-06', 'ru', ''], ['2027-01-07', 'ru', 'christmas'], ['2027-01-07', 'en', 'stjohn'],
   ['2027-01-07', 'fr', ''], ['2027-01-15', 'ro', 'culture'], ['2027-01-24', 'en', 'union'], ['2027-01-25', 'ro', '']];
 const feast = async () => {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } }), fixF = 'See src/data/feasts.ts and src/components/Bulletin.astro.';
+  const fixF = 'See src/data/feasts.ts and src/components/Bulletin.astro.', c = await b.newContext({ viewport: { width: 390, height: 844 } });
   await each(FEAST_DAYS, 4, async ([day, l, id]) => {
-    const p = await c.newPage(), box = p.locator('.bulletin'); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
+    const own = await b.newContext({ viewport: { width: 390, height: 844 } }) /* the clock belongs to the context: one each */, p = await own.newPage(), box = p.locator('.bulletin'); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
     if (await box.isVisible() !== !!id) r.error(`Feast bulletin on ${day} for ${l}: ${id ? `${id} is missing` : 'showing on a day without a feast'}`, fixF);
     else if (id) {
       const want = id === 'christmas' ? null : JSON.parse(fs.readFileSync(path.join(dist, `news/feast/${id}-${l}.json`), 'utf8'));
@@ -82,7 +82,7 @@ const feast = async () => {
       if (want && (Object.keys(want).some((k) => want[k] !== got[k]) || got.verse)) r.error(`Feast bulletin ${id} for ${l} shows other words than its own`, fixF);
       if (got.seen !== 'visible' || got.pic !== `/news/cards/${id}-${l}.jpg` || got.img !== `/news/cards/${id}.webp`) r.error(`Feast bulletin ${id} for ${l}: wrong picture or hidden words (${got.pic}, ${got.img}, ${got.seen})`, fixF);
     }
-    await p.close();
+    await own.close();
   });
   // the words cannot be loaded: no half-empty bulletin
   const q = await c.newPage(); await q.route('**/news/feast/**', (x) => x.abort()); await q.goto(`${base}/en/?feast=newyear`); await q.waitForTimeout(600);

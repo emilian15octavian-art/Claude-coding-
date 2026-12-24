@@ -260,8 +260,18 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     log!.append(a); scroll();
   };
 
+  // Restore this tab's conversation
+  let restored = !history.length;
+  const restore = () => {
+    if (restored) return; restored = true;
+    log!.querySelector('[data-chips]')?.remove();
+    for (const m of history) add(m.content, m.role === 'user' ? 'me' : 'bot');
+    suggest('');
+  };
+
   const ask = async (q: string, retrying = false) => {
     if (busy) return;
+    restore(); // the earlier conversation first, if it is still loading
     busy = true; if (send) send.disabled = true;
     log!.querySelector('[data-chips]')?.remove();
     log!.querySelectorAll('.retry').forEach((r) => r.remove());
@@ -286,14 +296,6 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     } finally { busy = false; if (send) send.disabled = false; }
   };
 
-  // Restore this tab's conversation
-  let restored = !history.length;
-  const restore = () => {
-    if (restored) return; restored = true;
-    log!.querySelector('[data-chips]')?.remove();
-    for (const m of history) add(m.content, m.role === 'user' ? 'me' : 'bot');
-    suggest('');
-  };
   root?.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((b) => b.addEventListener('click', () => ask(b.textContent!.trim())));
   // New chat: clears this tab's conversation and shows the greeting again
   root?.querySelector('[data-new]')?.addEventListener('click', () => {

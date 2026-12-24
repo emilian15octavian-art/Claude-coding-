@@ -44,6 +44,7 @@ try {
     // memory across pages
     await p.goto('http://localhost:4430/en/', { waitUntil: 'networkidle' });
     await p.click('.dom-open');
+    await p.locator('.dom-log .msg.me').waitFor({ timeout: 5000 }).catch(() => {});
     ok(await p.locator('.dom-log .msg.me').count() === 1, `@${w}: the conversation is lost when moving to another page`);
     // without the AI: a song with its lines, the quiz to the end, a moving picture; closing the window stops the music
     const asked = sent.length, dock = p.locator('[data-dock] button');
