@@ -12,6 +12,9 @@
 
 Leave out: money problems, long illness history, praise, several topics, "to whom it may concern".
 
+## Before sending
+Read aloud once. Cut every sentence that could go to anyone else. No claim that Dip read a work unless Dip did. Check name, title, address on the official page, Cc, deadline. One question at the end. Avoid holidays; send on a weekday morning.
+
 ## Rhythm
 - Reply to any professor within 2 working days.
 - Follow up once after 10 working days, once more after 3 weeks, then close politely.
