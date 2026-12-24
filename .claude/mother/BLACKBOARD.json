@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T21:32:35.257Z",
+  "updated": "2026-12-24T16:36:50.033Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -67,6 +67,11 @@
       "text": "Shared session memory for all chats: .claude/memory (OWNER, SESSIONS, CANARY). Run node scripts/memory/canary.mjs at start; skill session-memory.",
       "by": "social-session",
       "date": "2026-12-08"
+    },
+    {
+      "text": "scholar-team: Crossref works from the Composio workbench but not from this session's network; cite.mjs reports ERROR, never FOUND, when blocked",
+      "by": "claude",
+      "date": "2026-12-24"
     }
   ],
   "anti_patterns": [
@@ -124,6 +129,11 @@
       "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
       "by": "claude",
       "date": "2026-12-23"
+    },
+    {
+      "text": "mother.mjs router overwrites hand-added rows in SKILL_ROUTER.md (rust, content-loop first): diff before committing, or add only your row",
+      "by": "claude",
+      "date": "2026-12-24"
     }
   ]
 }

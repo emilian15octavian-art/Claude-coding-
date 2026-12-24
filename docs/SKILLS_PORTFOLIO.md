@@ -87,3 +87,9 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `viral-reverse-engineering` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Viral Hooks | why did this go viral,, break down this viral post/video,, reverse engineer,, what made this work, | 2026-12-04 |
 
 24 Dec 2026, added next to graphify (which stays): **codebase-memory-mcp** v0.13.0 beat graphify 0.9.133 on the site code (18 callers found against 1 file; map in 6.6 s against 11.8 s). Details: `tools/codebase-memory/README.md`.
+
+## Scholar
+
+| Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `scholar-team` | own (no text or code copied) | Scholar | phd, doctorate, scholarship, thesis, supervisor, journal | 2026-12-24 |

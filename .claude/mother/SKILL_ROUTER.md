@@ -16,6 +16,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
 | brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
+| scholar | `scholar-team` |
 
 ## Pairs (a skill names these; load them together)
 
