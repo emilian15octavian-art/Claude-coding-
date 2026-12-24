@@ -1,7 +1,7 @@
 // Cartoon reel "There are two of us": RUSH gets louder, the neighbour moves, and finds out who lives next door.
 // draw(t) returns the whole picture at second t (1080 × 1920), so every run gives the same film. Our own characters only.
 export const total = 14.6;
-export const caption = `RUSH's New Year's resolution: louder\nSatire, but the band is real: two guys from Romania making groove metal after work.\nThe scream is from our song cornucopium.\nSend this to your neighbour. Or to whoever moved.\n\n#newyearsresolution #neighbours #metalmemes #groovemetal #bleedingdebts316`;
+export const caption = `RUSH's New Year's resolution: louder\nSatire, but the band is real: two guys from Romania making groove metal after work.\nThe scream is from our song cornucopium.\nWhich one are you: the loud one or the one who moved?\n\n#newyearsresolution #neighbours #metalmemes #groovemetal #bleedingdebts316`;
 // sound: v = music video, ss = from second; fx = the site's own sound bank
 export const sound = [
   { v: 'k', ss: 8, at: 0, dur: 3.3, gain: 0.3, low: 420 }, { fx: 'click-1', at: 2.35, gain: 0.8 }, { fx: 'click-1', at: 2.6, gain: 0.8 }, { fx: 'click-1', at: 2.82, gain: 0.9 }, { fx: 'click-1', at: 3.02, gain: 1 },
