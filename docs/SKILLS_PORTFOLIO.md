@@ -85,3 +85,5 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `social` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Viral Hooks | When the user wants organic social content for LinkedIn, X, Instagram, TikTok, or Facebook | 2026-12-04 |
 | `trend-jacking` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Viral Hooks | trend,, trending,, jump on this trend,, trendjack, | 2026-12-04 |
 | `viral-reverse-engineering` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Viral Hooks | why did this go viral,, break down this viral post/video,, reverse engineer,, what made this work, | 2026-12-04 |
+
+24 Dec 2026, better tool wins: **codebase-memory-mcp** v0.13.0 beat graphify 0.9.133 on the site code (18 callers found against 1 file; map in 6.6 s against 11.8 s). Details: `tools/codebase-memory/README.md`.
