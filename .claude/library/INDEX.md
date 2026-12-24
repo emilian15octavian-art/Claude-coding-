@@ -77,6 +77,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | youtube-shorts | skill | `.claude/skills/youtube-shorts/SKILL.md` | >- | 2026-12-08 |
 | yt-* (11 skills) | skill | `.claude/skills/yt-script/SKILL.md` | YouTube scripts, title + thumbnail lint, retention reading, chapters, Shorts from long videos (Jakeschincariol/youtube-agent-skill @ a2feb21, MIT, read line by line: standard-library Python, no network) | 2026-12-23 |
 | obscura | tool | `tools/obscura/README.md` | Small Rust headless browser: public pages to markdown. Pinned 0.2.9 with checksum, no stealth build; Chromium stays for tests (side by side in the README) | 2026-12-24 |
+| explainer-video | candidate | `tools/explainer-video/README.md` | 132 code-drawn animation styles to MP4 (doorlessai, MIT, 2bb84a4). Read and scanned, not installed or tested yet | 2026-12-24 |
 | academy | script/python | `.claude/library/scripts/python/academy.py` | Download Claude Academy (academy.claude.com) course outlines and public lesson text into staging/ for study notes. | 2026-12-02 |
 | ingest | script/python | `.claude/library/scripts/python/ingest.py` | Turn course material (PPTX, PDF, video/audio URL or file) into plain-text markdown for study notes. | 2026-12-02 |
 | revenue_scan | script/python | `.claude/library/scripts/python/revenue_scan.py` | Find brain artifacts not yet in the revenue ledger and score their income potential (zero LLM tokens). | 2026-12-02 |
