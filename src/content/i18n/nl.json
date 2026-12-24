@@ -439,7 +439,20 @@
       "joke2": "🐒 Ik heb één keer gaan headbangen. Van mijn tak gevallen. Het was het waard.",
       "welcome": "👋 Welkom! Ik ben Mr. D.O.M. Tik links op ✦ voor muziek, video's, games en meer, of vraag me wat je wilt."
     },
-    "dismiss": "Sluiten"
+    "dismiss": "Sluiten",
+    "fun": {
+      "play": "Speel een nummer",
+      "quiz": "Nummerquiz",
+      "gif": "Laat me lachen",
+      "heard": "Goede keuze. Ik heb het zelf uitgekozen.",
+      "ask": "Uit welk nummer komt deze regel?",
+      "right": "Klopt. Je hebt goede oren.",
+      "wrong": "Nee, dat was {title}. Luister:",
+      "next": "Volgende regel",
+      "all": "{n} van de {m}. Zelfs RUSH moest je antwoorden controleren.",
+      "some": "{n} van de {m}. De nummers staan hier, ik zeg het maar.",
+      "smile": "Zo ziet de band eruit op een gewone dinsdag."
+    }
   },
   "news": {
     "lead": "De opkomst van een onafhankelijke band uit Roemenië: twee kerels, geen label, geen budget, elke dag. Je hoort het hier als eerste.",
@@ -766,6 +779,12 @@
     "text": "Goedenavond. Ik ben een aap en voor één keer heb ik geen ramp te melden. Ander nieuws: RUSH heeft de basdrum vijf hele minuten zachter gezet. Deskundigen controleren het nog.",
     "sign": "Vrolijk kerstfeest van Mr. D.I.P., RUSH en de aap.",
     "save": "Bewaar de kaart"
+  },
+  "newyear": {
+    "kicker": "Het avondnieuws, nieuwjaarseditie",
+    "head": "Nieuw jaar. Zelfde band.",
+    "text": "Goedenavond. RUSH heeft maar één voornemen voor het nieuwe jaar: harder. Zijn buren hebben er ook één: verhuizen. We wensen beide partijen een rustig jaar.",
+    "sign": "Gelukkig nieuwjaar van Mr. D.I.P., RUSH en de aap."
   },
   "wise": {
     "title": "Muzikanten die het meenden",

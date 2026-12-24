@@ -439,7 +439,20 @@
       "joke2": "🐒 I tried headbanging once. Fell off my branch. Worth it.",
       "welcome": "👋 Welcome! I'm Mr. D.O.M. Tap ✦ on the left side for music, videos, games and more, or ask me anything."
     },
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "fun": {
+      "play": "Play a song",
+      "quiz": "Song quiz",
+      "gif": "Make me smile",
+      "heard": "Good choice. I picked it myself.",
+      "ask": "Which song is this line from?",
+      "right": "Right. You have good ears.",
+      "wrong": "No, that was {title}. Listen:",
+      "next": "Next line",
+      "all": "{n} out of {m}. Even RUSH had to check your answers.",
+      "some": "{n} out of {m}. The songs are right here, just saying.",
+      "smile": "This is the band on a normal Tuesday."
+    }
   },
   "news": {
     "lead": "The rise of an independent band from Romania: two guys, no label, no budget, every single day. You hear it here first.",
@@ -766,6 +779,12 @@
     "text": "Good evening. I am a monkey, and for once there is no disaster to report. In other news, RUSH turned the kick drum down for five whole minutes. Experts are still checking.",
     "sign": "Merry Christmas from Mr. D.I.P., RUSH and the monkey.",
     "save": "Save the card"
+  },
+  "newyear": {
+    "kicker": "Evening news, New Year edition",
+    "head": "New year. Same band.",
+    "text": "Good evening. RUSH has only one resolution for the new year: louder. His neighbours have one too: move house. We wish both sides a peaceful year.",
+    "sign": "Happy New Year from Mr. D.I.P., RUSH and the monkey."
   },
   "wise": {
     "title": "Musicians who meant it",

@@ -439,7 +439,20 @@
       "joke2": "🐒 Am încercat headbanging o dată. Am căzut de pe creangă. A meritat.",
       "welcome": "👋 Bun venit! Eu sunt Mr. D.O.M. Apasă ✦ din stânga pentru muzică, videoclipuri, jocuri și altele, sau întreabă-mă orice."
     },
-    "dismiss": "Închide"
+    "dismiss": "Închide",
+    "fun": {
+      "play": "Pune o piesă",
+      "quiz": "Quiz cu piese",
+      "gif": "Fă-mă să zâmbesc",
+      "heard": "Bună alegere. Am ales-o chiar eu.",
+      "ask": "Din ce piesă e versul ăsta?",
+      "right": "Corect. Ai ureche bună.",
+      "wrong": "Nu, era {title}. Ascultă:",
+      "next": "Următorul vers",
+      "all": "{n} din {m}. Până și RUSH a trebuit să verifice răspunsurile.",
+      "some": "{n} din {m}. Piesele sunt chiar aici, zic și eu.",
+      "smile": "Așa arată trupa într-o marți obișnuită."
+    }
   },
   "news": {
     "lead": "Ascensiunea unei trupe independente din România: doi băieți, fără casă de discuri, fără buget, în fiecare zi. Afli totul aici, primul.",
@@ -766,6 +779,12 @@
     "text": "Bună seara. Sunt o maimuță și, în sfârșit, nu am niciun dezastru de anunțat. În alte știri, RUSH a dat toba mare mai încet timp de cinci minute întregi. Experții încă verifică.",
     "sign": "Crăciun fericit de la Mr. D.I.P., RUSH și maimuță.",
     "save": "Salvează felicitarea"
+  },
+  "newyear": {
+    "kicker": "Știrile de seară, ediție de Anul Nou",
+    "head": "An nou. Aceeași trupă.",
+    "text": "Bună seara. RUSH are o singură hotărâre pentru anul nou: mai tare. Și vecinii lui au una: să se mute. Le dorim ambelor părți un an liniștit.",
+    "sign": "La mulți ani de la Mr. D.I.P., RUSH și maimuță."
   },
   "wise": {
     "title": "Muzicieni care au vorbit serios",

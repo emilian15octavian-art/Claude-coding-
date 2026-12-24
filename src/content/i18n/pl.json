@@ -439,7 +439,20 @@
       "joke2": "🐒 Raz spróbowałem headbangingu. Spadłem z gałęzi. Było warto.",
       "welcome": "👋 Witaj! Jestem Mr. D.O.M. Dotknij ✦ po lewej, by znaleźć muzykę, teledyski, gry i więcej, albo zapytaj mnie o cokolwiek."
     },
-    "dismiss": "Zamknij"
+    "dismiss": "Zamknij",
+    "fun": {
+      "play": "Włącz utwór",
+      "quiz": "Quiz z utworów",
+      "gif": "Rozśmiesz mnie",
+      "heard": "Dobry wybór. Sam go wybrałem.",
+      "ask": "Z którego utworu jest ten wers?",
+      "right": "Zgadza się. Masz dobre ucho.",
+      "wrong": "Nie, to był {title}. Posłuchaj:",
+      "next": "Następny wers",
+      "all": "{n} z {m}. Nawet RUSH musiał sprawdzić odpowiedzi.",
+      "some": "{n} z {m}. Utwory są tuż obok, tak tylko mówię.",
+      "smile": "Tak wygląda zespół w zwykły wtorek."
+    }
   },
   "news": {
     "lead": "Droga w górę niezależnego zespołu z Rumunii: dwóch facetów, bez wytwórni, bez budżetu, każdego dnia. Tu dowiesz się o wszystkim pierwszy.",
@@ -766,6 +779,12 @@
     "text": "Dobry wieczór. Jestem małpą i choć raz nie mam do ogłoszenia żadnej katastrofy. Poza tym RUSH ściszył stopę na całe pięć minut. Eksperci wciąż to sprawdzają.",
     "sign": "Wesołych Świąt życzą Mr. D.I.P., RUSH i małpa.",
     "save": "Zapisz kartkę"
+  },
+  "newyear": {
+    "kicker": "Wiadomości wieczorne, wydanie noworoczne",
+    "head": "Nowy rok. Ten sam zespół.",
+    "text": "Dobry wieczór. RUSH ma tylko jedno postanowienie na nowy rok: głośniej. Jego sąsiedzi też mają jedno: przeprowadzić się. Obu stronom życzymy spokojnego roku.",
+    "sign": "Szczęśliwego Nowego Roku życzą Mr. D.I.P., RUSH i małpa."
   },
   "wise": {
     "title": "Muzycy, którzy mówili szczerze",

@@ -40,7 +40,7 @@ Still open from the critic: one true, checkable detail per report (needs DIP), c
       2026: 25 to 27 Dec Christmas. 2027: 1 Jan · 6 Jan Epiphany · 7 Jan St John · 24 Jan Union Day · 24 Feb Dragobete · 1 Mar Mărțișor · 8 Mar ·
       25 Apr Palm Sunday · 2 May Orthodox Easter · 1 May · 1 Jun Children's Day · 20 Jun Pentecost · 24 Jun Sânziene · 15 Aug Dormition ·
       31 Aug Romanian Language Day · 30 Nov St Andrew · 1 Dec National Day · 6 Dec St Nicholas. Good Friday (30 Apr): silence, one verse, no joke.
-- [ ] **Z5 Mr. D.O.M. bigger**: full-height chat, plays song excerpts, shows comic panels and stickers in answers, quizzes, remembers the visit on the device.
+- [x] **Z5 Mr. D.O.M. bigger** (24 Dec; the visit is not stored, so the privacy page stays true): full-height chat, plays song excerpts, shows comic panels and stickers in answers, quizzes, remembers the visit on the device.
 - [ ] **Z6 Shows and shop**: honest pages that sell the band: "Bring us to your city" with a city vote; first product only when it exists.
 - [ ] **Z7 Games and Palace**: same lettering and colours, better hit feedback, a door from every level to its song; playtest in the gate.
 - [ ] **Z8 About and gallery**: the two men as characters in the story; 52 photos cut to the best 24, one grade per song.

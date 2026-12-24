@@ -439,7 +439,20 @@
       "joke2": "🐒 Egyszer kipróbáltam a headbangelést. Leestem az ágról. Megérte.",
       "welcome": "👋 Üdv! Mr. D.O.M. vagyok. Bal oldalt a ✦ gombnál zenét, videókat, játékokat és mást találsz, vagy kérdezz bátran."
     },
-    "dismiss": "Bezárás"
+    "dismiss": "Bezárás",
+    "fun": {
+      "play": "Játssz le egy dalt",
+      "quiz": "Dalkvíz",
+      "gif": "Nevettess meg",
+      "heard": "Jó választás. Én választottam.",
+      "ask": "Melyik dalból van ez a sor?",
+      "right": "Helyes. Jó füled van.",
+      "wrong": "Nem, ez a {title} volt. Hallgasd meg:",
+      "next": "Következő sor",
+      "all": "{n} a {m}-ből. Még RUSH-nak is ellenőriznie kellett a válaszaidat.",
+      "some": "{n} a {m}-ből. A dalok itt vannak, csak mondom.",
+      "smile": "Így néz ki a zenekar egy átlagos kedden."
+    }
   },
   "news": {
     "lead": "Egy független romániai zenekar felemelkedése: két srác, kiadó nélkül, költségvetés nélkül, minden nap. Itt mindenről elsőként értesülsz.",
@@ -766,6 +779,12 @@
     "text": "Jó estét! Majom vagyok, és most az egyszer nincs katasztrófa, amit bejelentsek. Más hírek: RUSH öt teljes percre lehalkította a lábdobot. A szakértők még ellenőrzik.",
     "sign": "Áldott karácsonyt kíván Mr. D.I.P., RUSH és a majom.",
     "save": "Képeslap mentése"
+  },
+  "newyear": {
+    "kicker": "Esti hírek, újévi kiadás",
+    "head": "Új év. Ugyanaz a zenekar.",
+    "text": "Jó estét! RUSH egyetlen dolgot fogadott meg az új évre: hangosabban. A szomszédai is megfogadtak egyet: elköltöznek. Mindkét félnek nyugodt évet kívánunk.",
+    "sign": "Boldog új évet kíván Mr. D.I.P., RUSH és a majom."
   },
   "wise": {
     "title": "Zenészek, akik komolyan gondolták",

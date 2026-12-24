@@ -5,20 +5,17 @@
  * What it does, like the better site assistants: replies write themselves out, page links become buttons,
  * follow-up suggestions after each answer, 👍/👎 (a 👎 trains him), knows the page you are on, voice input
  * where the browser has it, "Try again" on errors, "New chat", a growing text box (Enter sends).
+ * Songs, the quiz and moving pictures work without the AI (src/scripts/dom-fun.ts). Page names and excerpts are fetched
+ * when the window opens (/dom/extras/<lang>.json), so they weigh nothing on the pages.
  * The conversation is kept for this tab only (sessionStorage) and is not stored by the site.
  */
-import { locales, type Locale } from '../i18n/locales';
-import { path, type PageKey } from '../i18n/routes';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
 import { t } from '../i18n/t';
 import { getReleases, getVideos } from '../lib/data';
 import DomFace from './DomFace.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
-// Page buttons: every site path Mr. D.O.M. may mention, with its name in this language
-const keys: PageKey[] = ['home', 'music', 'videos', 'news', 'shows', 'shop', 'about', 'gallery', 'press', 'newsletter', 'contact', 'collab', 'links'];
-const pages: Record<string, string> = {};
-for (const l of locales) for (const k of keys) pages[path(k, l)] = t(lang, `pages.${k}.nav`);
-for (const r of await getReleases()) for (const l of locales) pages[`${path('music', l)}${r.id}/`] = `♪ ${r.data.title}`;
 const follow = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => t(lang, `dom.chip${n}`));
 // Proactive bubbles (news, tips, a joke): what the newest song and video are, and where each tip points
 const [rel, vid] = await Promise.all([getReleases(), getVideos()]);
@@ -36,7 +33,6 @@ const nudges = [
 ].filter(Boolean);
 const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES', de: 'de-DE', nl: 'nl-NL', pl: 'pl-PL', hu: 'hu-HU', ar: 'ar', ru: 'ru-RU', bg: 'bg-BG', sr: 'sr-RS', el: 'el-GR' }[lang] ?? 'en-US';
 ---
-<script type="application/json" id="dom-pages" is:inline set:html={JSON.stringify(pages).replace(/</g, '\\u003c')} />
 <div class="dom" data-dom data-lang={lang} data-speech={speech} data-error={t(lang, 'dom.error')} data-ask={t(lang, 'dom.askBand')} data-contact={path('contact', lang)}
   data-follow={JSON.stringify(follow)} data-retry={t(lang, 'dom.retry')} data-thanks={t(lang, 'dom.thanks')}
   data-up={t(lang, 'dom.helpful')} data-down={t(lang, 'dom.notHelpful')} data-listening={t(lang, 'dom.listening')}
@@ -63,6 +59,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
         {[1, 2, 3, 4].map((n) => <button type="button" class="chip" data-chip>{t(lang, `dom.chip${n}`)}</button>)}
       </div>
     </div>
+    <div class="dock" data-dock hidden></div>
     <form class="dom-form" data-dom-form>
       <label for="dom-q" class="visually-hidden">{t(lang, 'dom.placeholder')}</label>
       <textarea id="dom-q" class="input" name="q" rows="1" maxlength="500" autocomplete="off" placeholder={t(lang, 'dom.placeholder')} required></textarea>
@@ -89,37 +86,61 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   :global(body.in-film) .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (max-width: 30rem) { .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dom-open { padding: 0.4rem; inline-size: 52px; justify-content: center; } }
   .dom-panel {
-    inset: auto 1rem 1rem auto; margin: 0; inline-size: min(25rem, calc(100vw - 2rem)); max-block-size: min(40rem, calc(100dvh - 2rem));
+    inset: auto 1rem 1rem auto; margin: 0; inline-size: min(28rem, calc(100vw - 2rem)); block-size: min(46rem, calc(100dvh - 2rem)); max-block-size: none; overflow: hidden;
     padding: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);
     background: var(--bg); color: var(--text); box-shadow: 0 16px 40px rgb(0 0 0 / 0.45);
     &:popover-open { display: flex; flex-direction: column; }
     &:global(.is-open) { display: flex; flex-direction: column; }
   }
-  @media (max-width: 30rem) { .dom-panel { inset: auto 0.5rem 0.5rem 0.5rem; inline-size: auto; max-block-size: calc(100dvh - 1rem); } }
+  
   :global([dir='rtl']) .dom-panel { inset: auto auto 1rem 1rem; }
+  /* phones: a full screen, like any chat app (--vh and --vt follow the keyboard) */
+  @media (max-width: 40rem) { .dom-panel, :global([dir='rtl']) .dom-panel { inset: var(--vt, 0px) 0 auto; inline-size: 100%; max-inline-size: none; block-size: var(--vh, 100dvh); border: 0; border-radius: 0; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); } }
   .dom-head { display: flex; align-items: center; gap: 0.25rem; padding: 0.4rem 0.4rem 0.4rem 1rem; border-block-end: 1px solid var(--border); }
-  .dom-title { font-weight: 900; font-size: var(--step--1); }
+  .dom-title { font: 900 1.35rem/1 var(--font-display); }
   .dom-icon { display: grid; place-items: center; inline-size: 44px; block-size: 44px; flex: none; border: 0; border-radius: 999px; background: transparent; color: var(--text); font-size: 1.05rem; cursor: pointer; &:hover { background: var(--surface-2); } }
   .dom-icon[hidden] { display: none; }
   .dom-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: grid; gap: 0.6rem; align-content: start; min-block-size: 12rem; }
-  .msg { max-inline-size: 88%; padding: 0.55rem 0.8rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step--1); line-height: 1.45; }
-  .msg.bot { background: var(--surface-2); justify-self: start; border-end-start-radius: 0.25rem; }
-  .msg.me { background: var(--primary); color: var(--on-primary); justify-self: end; border-end-end-radius: 0.25rem; }
-  .msg :global(a) { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
-  .typing { display: inline-flex; gap: 0.3rem; align-items: center; min-block-size: 1.4em; }
-  .typing :global(i) { inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: currentColor; opacity: 0.35; animation: dot 1.2s infinite ease-in-out; }
-  .typing :global(i:nth-child(2)) { animation-delay: 0.15s; } .typing :global(i:nth-child(3)) { animation-delay: 0.3s; }
+  /* (:global because the script adds these: a scoped style would never reach them) */
+  .dom-log :global(.msg) { max-inline-size: 88%; padding: 0.55rem 0.8rem; border-radius: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step--1); line-height: 1.45; }
+  .dom-log :global(.msg.bot) { background: var(--surface-2); justify-self: start; border-end-start-radius: 0.25rem; }
+  .dom-log :global(.msg.me) { background: var(--primary); color: var(--on-primary); justify-self: end; border-end-end-radius: 0.25rem; }
+  .dom-log :global(.msg a) { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+  .dom-log :global(.typing) { display: inline-flex; gap: 0.3rem; align-items: center; min-block-size: 1.4em; }
+  .dom-log :global(.typing i) { inline-size: 0.45rem; block-size: 0.45rem; border-radius: 50%; background: currentColor; opacity: 0.35; animation: dot 1.2s infinite ease-in-out; }
+  .dom-log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; } .dom-log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
   @keyframes dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 0.9; transform: translateY(-0.2rem); } }
-  .actions { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-self: start; max-inline-size: 92%; }
-  .go { display: inline-flex; align-items: center; min-block-size: 40px; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: var(--step--1); font-weight: 800; text-decoration: none; }
-  .go:hover { filter: brightness(1.1); }
-  .rate { display: flex; align-items: center; gap: 0.15rem; justify-self: start; margin-block-start: -0.35rem; font-size: 0.75rem; color: var(--text-muted); }
-  .rate button { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 0.95rem; opacity: 0.7; &:hover { opacity: 1; background: var(--surface-2); } }
-  .rate button[aria-pressed='true'] { opacity: 1; background: var(--surface-2); }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .chip { min-block-size: 44px; padding: 0.35rem 0.8rem; border: 1px solid var(--primary); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: var(--step--1); cursor: pointer; &:hover { background: var(--surface-2); } }
-  .retry { justify-self: start; min-block-size: 40px; padding: 0.3rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 700; cursor: pointer; }
-  .ask { display: inline-flex; align-items: center; min-block-size: 44px; justify-self: start; font-size: var(--step--1); font-weight: 700; }
+  .dom-log :global(.actions) { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-self: start; max-inline-size: 92%; }
+  .dom-log :global(.go) { display: inline-flex; align-items: center; min-block-size: 40px; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: var(--step--1); font-weight: 800; text-decoration: none; }
+  .dom-log :global(.go:hover) { filter: brightness(1.1); }
+  .dock { display: flex; gap: 0.4rem; padding: 0.6rem 0.6rem 0; border-block-start: 1px solid var(--border); }
+  .dock[hidden] { display: none; }
+  .dock + .dom-form { border-block-start: 0; }
+  .dock :global(button) { flex: 1 1 auto; min-block-size: 48px; padding: 0.3rem 0.5rem; line-height: 1.15; border: 0; background: #f4f0ea; color: #0b0a0a; font: inherit; font-size: var(--step--1); font-weight: 900; cursor: pointer; }
+  @media (hover: hover) { .dock :global(button:hover) { background: #e5383b; } }
+  .dock :global(button:active) { background: #e5383b; }
+  .dom-log :global(.face) { inline-size: 5.5rem; block-size: auto; }
+  /* a song: its own colour, the line being sung, the whole song one tap away */
+  .dom-log :global(.tune) { display: grid; inline-size: min(100%, 22rem); background: #0b0a0a; color: #f4f0ea; }
+  .dom-log :global(.tune-btn) { display: flex; align-items: center; gap: 0.7rem; min-block-size: 56px; padding: 0.6rem 1rem; border: 0; background: var(--hot, #e5383b); color: #0b0a0a; font: 900 1.05rem/1.1 var(--font-sans); text-align: start; cursor: pointer; }
+  .dom-log :global(.tune-btn > :nth-child(2)) { flex: 1; }
+  .dom-log :global(.sung) { margin: 0; padding: 0.9rem 1rem; font: 900 2.1rem/0.95 var(--font-display); text-wrap: balance; border-block-start: 4px solid var(--hot, #e5383b); }
+  .dom-log :global(.tune-full) { display: flex; align-items: center; min-block-size: 44px; padding-inline: 1rem; color: inherit; font-size: var(--step--1); font-weight: 800; }
+  .dom-log :global(.quote) { margin: 0; padding: 1.1rem 1rem; background: #0b0a0a; color: #f4f0ea; font: 900 2.1rem/0.95 var(--font-display); text-wrap: balance; border-inline-start: 8px solid #e5383b; }
+  .dom-log :global(.opts) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+  .dom-log :global(.opt) { min-block-size: 52px; padding: 0.4rem 0.7rem; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: 800 var(--step--1)/1.15 var(--font-sans); cursor: pointer; }
+  .dom-log :global(.opt:disabled) { cursor: default; opacity: 0.65; }
+  .dom-log :global(.opt.yes) { background: #3df0c0; border-color: #3df0c0; color: #0b0a0a; opacity: 1; }
+  .dom-log :global(.opt.no) { border-color: #e5383b; text-decoration: line-through; opacity: 1; }
+  .dom-log :global(.gif) { inline-size: min(100%, 15rem); block-size: auto; }
+  .dom-log :global(.song-killer-maze) { --hot: #5fc3e4; } .dom-log :global(.song-cornucopium) { --hot: #b79bff; } .dom-log :global(.song-gray-gatz-be) { --hot: #ff8b3d; } .dom-log :global(.song-insurrexion-mania) { --hot: #3df0c0; }
+  .dom-log :global(.rate) { display: flex; align-items: center; gap: 0.15rem; justify-self: start; margin-block-start: -0.35rem; font-size: 0.75rem; color: var(--text-muted); }
+  .dom-log :global(.rate button) { display: grid; place-items: center; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 0.95rem; opacity: 0.7; &:hover { opacity: 1; background: var(--surface-2); } }
+  .dom-log :global(.rate button[aria-pressed='true']) { opacity: 1; background: var(--surface-2); }
+  .dom-log :global(.chips) { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .dom-log :global(.chip) { min-block-size: 44px; padding: 0.35rem 0.8rem; border: 1px solid var(--primary); border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: var(--step--1); cursor: pointer; &:hover { background: var(--surface-2); } }
+  .dom-log :global(.retry) { justify-self: start; min-block-size: 40px; padding: 0.3rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: var(--step--1); font-weight: 700; cursor: pointer; }
+  .dom-log :global(.ask) { display: inline-flex; align-items: center; min-block-size: 44px; justify-self: start; font-size: var(--step--1); font-weight: 700; }
   .dom-form { display: flex; align-items: end; gap: 0.35rem; padding: 0.6rem; border-block-start: 1px solid var(--border); }
   .dom-form .input { min-inline-size: 0; flex: 1; resize: none; max-block-size: 7.5rem; min-block-size: 44px; line-height: 1.35; font: inherit; }
   .send { min-inline-size: 48px; min-block-size: 44px; padding: 0 0.9rem; }
@@ -136,10 +157,11 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   .nudge-text { flex: 1; padding: 0.3rem 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--step--1); line-height: 1.4; text-align: start; cursor: pointer; }
   .nudge-x { display: grid; place-items: center; flex: none; inline-size: 36px; block-size: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); cursor: pointer; &:hover { background: var(--surface-2); } }
   @keyframes nudge-in { from { opacity: 0; transform: translateY(0.5rem) scale(0.97); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .typing :global(i) { animation: none; opacity: 0.6; } .nudge { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .dom-log :global(.typing i) { animation: none; opacity: 0.6; } .nudge { animation: none; } }
 </style>
 
 <script>
+  import { domFun, type Extras } from '../scripts/dom-fun';
   const root = document.querySelector<HTMLElement>('[data-dom]');
   const form = root?.querySelector<HTMLFormElement>('[data-dom-form]');
   const log = root?.querySelector<HTMLElement>('[data-dom-log]');
@@ -149,7 +171,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   type Msg = { role: 'user' | 'assistant'; content: string };
   const KEY = 'domChat';
   const D = root?.dataset ?? {};
-  const pages = JSON.parse(document.getElementById('dom-pages')?.textContent || '{}') as Record<string, string>;
+  let pages: Record<string, string> = {}, fun: ReturnType<typeof domFun> | null = null;
   const follow = JSON.parse(D.follow || '[]') as string[];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let history: Msg[] = [];
@@ -186,6 +208,17 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     tick();
   });
 
+  // Fetched once, when the window opens. Without it the chat still answers; only page names and the dock are missing.
+  let extras: Promise<void> | null = null;
+  const ready = () => (extras ??= fetch(`/dom/extras/${D.lang}.json`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then((x: Extras) => {
+    pages = x.pages;
+    const f = fun = domFun(x, { log: log!, say: (text) => typeOut(text), me: (text) => { log!.querySelector('[data-chips]')?.remove(); add(text, 'me'); }, scroll });
+    const dock = root!.querySelector<HTMLElement>('[data-dock]')!;
+    for (const [icon, label, go] of [['▶', x.say.play, f.play], ['?', x.say.quiz, f.quiz], ['🤘', x.say.gif, f.smile]] as const) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span aria-hidden="true">${icon}</span> `; b.append(label); b.addEventListener('click', () => { if (!busy) go(); }); dock.append(b); }
+    dock.hidden = false;
+    const face = document.createElement('img'); face.className = 'face'; face.src = '/play/dom.svg'; face.alt = ''; face.width = 88; face.height = 88; log!.querySelector('.msg.bot')?.before(face);
+  }).catch(() => { extras = null; }));
+
   // Under a reply: buttons for the pages it mentions, then 👍/👎
   const afterReply = (q: string, reply: string) => {
     const seen = new Set<string>();
@@ -195,6 +228,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
       for (const u of paths) { const a = document.createElement('a'); a.className = 'go'; a.href = u; a.textContent = `${pages[u] ?? pages[u + '/']} →`; box.append(a); }
       log!.append(box);
     }
+    fun?.mention(`${reply} ${q}`);
     const rate = document.createElement('div'); rate.className = 'rate';
     for (const [vote, icon, label] of [['up', '👍', D.up], ['down', '👎', D.down]] as const) {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = icon; b.setAttribute('aria-label', label || vote); b.setAttribute('aria-pressed', 'false');
@@ -237,7 +271,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     try {
       const res = await fetch('/api/dom', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lang: D.lang, messages: history.slice(-8), page: { path: location.pathname, title: document.title } }) });
-      const data = await res.json();
+      const data = await res.json(); await ready();
       typing.remove(); root!.classList.remove('dom-talking');
       const reply = String(data.reply || D.error);
       history.push({ role: 'assistant', content: reply }); save();
@@ -253,17 +287,19 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   };
 
   // Restore this tab's conversation
-  if (history.length && log) {
-    log.querySelector('[data-chips]')?.remove();
+  let restored = !history.length;
+  const restore = () => {
+    if (restored) return; restored = true;
+    log!.querySelector('[data-chips]')?.remove();
     for (const m of history) add(m.content, m.role === 'user' ? 'me' : 'bot');
     suggest('');
-  }
+  };
   root?.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((b) => b.addEventListener('click', () => ask(b.textContent!.trim())));
   // New chat: clears this tab's conversation and shows the greeting again
   root?.querySelector('[data-new]')?.addEventListener('click', () => {
-    history = []; save();
-    const greet = log!.querySelector('.msg.bot')!.cloneNode(true) as HTMLElement;
-    log!.replaceChildren(greet); suggest(''); input?.focus();
+    fun?.stop(); history = []; save();
+    const greet = [...log!.querySelectorAll<HTMLElement>('.face')].slice(0, 1).concat(log!.querySelector<HTMLElement>('.msg.bot')!);
+    log!.replaceChildren(...greet); suggest(''); input?.focus();
   });
   // Text box: grows with the text; Enter sends, Shift+Enter makes a new line
   const grow = () => { if (!input) return; input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 120)}px`; };
@@ -276,7 +312,16 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
     ask(q).then(() => input!.focus());
   });
   // Opening the window puts the cursor in the text box
-  panel?.addEventListener('toggle', (e) => { if ((e as ToggleEvent).newState === 'open') setTimeout(() => { input?.focus(); scroll(); }, 30); });
+  // (not on touch screens: the keyboard would cover half of the window before the visitor has seen it)
+  const touch = matchMedia('(pointer: coarse)').matches, vv = window.visualViewport;
+  const fit = () => { if (vv && panel) { panel.style.setProperty('--vh', `${vv.height}px`); panel.style.setProperty('--vt', `${vv.offsetTop}px`); } };
+  panel?.addEventListener('toggle', (e) => {
+    const open = (e as ToggleEvent).newState === 'open';
+    if (!open) { fun?.stop(); vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit); return; }
+    fit(); vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+    ready().then(() => { restore(); scroll(); });
+    setTimeout(() => { if (!touch) input?.focus(); scroll(); }, 30);
+  });
 
   // Proactive bubbles: news, tips and a joke, now and then. First after 25 s, then at most one every 2 minutes, never more
   // than 3 per visit; two dismissals or opening the chat stop them for this visit. Each hides itself after 12 s.
@@ -301,10 +346,10 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
       current = next; st.n++; st.seen.push(next.id); keep();
       txt.textContent = next.text; box.hidden = false; clearTimeout(hideT); hideT = window.setTimeout(hide, 12000);
     };
-    txt?.addEventListener('click', () => {
+    txt?.addEventListener('click', async () => {
       const n = current; hide(); if (!n) return;
       if (n.open === 'explore') { document.getElementById('explore')?.showPopover(); return; }
-      panel?.showPopover();
+      panel?.showPopover(); await ready(); restore();
       log!.querySelector('[data-chips]')?.remove();
       add(n.text, 'bot'); history.push({ role: 'assistant', content: n.text }); save();
       if (n.href) { const b = document.createElement('div'); b.className = 'actions'; const a = document.createElement('a'); a.className = 'go'; a.href = n.href; a.textContent = `${pages[n.href] ?? pages[n.href.split('#')[0]] ?? '→'} →`; b.append(a); log!.append(b); }

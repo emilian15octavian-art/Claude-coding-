@@ -439,7 +439,20 @@
       "joke2": "🐒 Probé el headbanging una vez. Me caí de la rama. Mereció la pena.",
       "welcome": "👋 ¡Bienvenido! Soy Mr. D.O.M. Toca ✦ a la izquierda para música, vídeos, juegos y más, o pregúntame lo que quieras."
     },
-    "dismiss": "Cerrar"
+    "dismiss": "Cerrar",
+    "fun": {
+      "play": "Pon una canción",
+      "quiz": "Quiz de canciones",
+      "gif": "Hazme sonreír",
+      "heard": "Buena elección. La elegí yo.",
+      "ask": "¿De qué canción es este verso?",
+      "right": "Correcto. Tienes buen oído.",
+      "wrong": "No, era {title}. Escucha:",
+      "next": "Siguiente verso",
+      "all": "{n} de {m}. Hasta RUSH tuvo que revisar tus respuestas.",
+      "some": "{n} de {m}. Las canciones están aquí mismo, solo lo digo.",
+      "smile": "Así es la banda un martes cualquiera."
+    }
   },
   "news": {
     "lead": "El ascenso de una banda independiente de Rumanía: dos tipos, sin sello, sin presupuesto, cada día. Te enteras aquí primero.",
@@ -766,6 +779,12 @@
     "text": "Buenas noches. Soy un mono y, por una vez, no tengo ningún desastre que contar. En otras noticias, RUSH ha bajado el bombo durante cinco minutos enteros. Los expertos siguen comprobándolo.",
     "sign": "Feliz Navidad de parte de Mr. D.I.P., RUSH y el mono.",
     "save": "Guardar la tarjeta"
+  },
+  "newyear": {
+    "kicker": "Las noticias de la noche, edición de Año Nuevo",
+    "head": "Año nuevo. La misma banda.",
+    "text": "Buenas noches. RUSH tiene un solo propósito para el año nuevo: tocar más fuerte. Sus vecinos también tienen uno: mudarse. Deseamos a ambas partes un año tranquilo.",
+    "sign": "Feliz Año Nuevo de parte de Mr. D.I.P., RUSH y el mono."
   },
   "wise": {
     "title": "Músicos que lo decían en serio",

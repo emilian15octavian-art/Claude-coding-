@@ -439,7 +439,20 @@
       "joke2": "🐒 Ho provato a fare headbanging una volta. Caduto dal ramo. Ne è valsa la pena.",
       "welcome": "👋 Benvenuto! Sono Mr. D.O.M. Tocca ✦ a sinistra per musica, video, giochi e altro, o chiedimi qualsiasi cosa."
     },
-    "dismiss": "Chiudi"
+    "dismiss": "Chiudi",
+    "fun": {
+      "play": "Metti un brano",
+      "quiz": "Quiz sui brani",
+      "gif": "Fammi sorridere",
+      "heard": "Ottima scelta. L'ho scelto io.",
+      "ask": "Da quale brano viene questo verso?",
+      "right": "Esatto. Hai orecchio.",
+      "wrong": "No, era {title}. Ascolta:",
+      "next": "Verso successivo",
+      "all": "{n} su {m}. Persino RUSH ha dovuto controllare le risposte.",
+      "some": "{n} su {m}. I brani sono proprio qui, dico solo questo.",
+      "smile": "Ecco la band in un martedì qualunque."
+    }
   },
   "news": {
     "lead": "L’ascesa di una band indipendente dalla Romania: due ragazzi, niente etichetta, niente budget, ogni singolo giorno. Lo sai qui per primo.",
@@ -766,6 +779,12 @@
     "text": "Buonasera. Sono una scimmia e, per una volta, non ho nessun disastro da annunciare. Intanto RUSH ha abbassato la grancassa per cinque minuti interi. Gli esperti stanno ancora verificando.",
     "sign": "Buon Natale da Mr. D.I.P., RUSH e dalla scimmia.",
     "save": "Salva il biglietto"
+  },
+  "newyear": {
+    "kicker": "Il telegiornale della sera, edizione di Capodanno",
+    "head": "Anno nuovo. Stessa band.",
+    "text": "Buonasera. RUSH ha un solo proposito per l'anno nuovo: suonare più forte. Anche i suoi vicini ne hanno uno: traslocare. Auguriamo a entrambe le parti un anno sereno.",
+    "sign": "Buon anno da Mr. D.I.P., RUSH e dalla scimmia."
   },
   "wise": {
     "title": "Musicisti che ci credevano davvero",

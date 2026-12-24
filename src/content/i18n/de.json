@@ -439,7 +439,20 @@
       "joke2": "🐒 Ich hab einmal Headbanging probiert. Vom Ast gefallen. Hat sich gelohnt.",
       "welcome": "👋 Willkommen! Ich bin Mr. D.O.M. Tippe links auf ✦ für Musik, Videos, Spiele und mehr, oder frag mich einfach."
     },
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "fun": {
+      "play": "Spiel einen Song",
+      "quiz": "Song-Quiz",
+      "gif": "Bring mich zum Lächeln",
+      "heard": "Gute Wahl. Ich habe ihn selbst ausgesucht.",
+      "ask": "Aus welchem Song ist diese Zeile?",
+      "right": "Richtig. Du hast gute Ohren.",
+      "wrong": "Nein, das war {title}. Hör zu:",
+      "next": "Nächste Zeile",
+      "all": "{n} von {m}. Sogar RUSH musste deine Antworten prüfen.",
+      "some": "{n} von {m}. Die Songs sind gleich hier, nur so nebenbei.",
+      "smile": "So sieht die Band an einem normalen Dienstag aus."
+    }
   },
   "news": {
     "lead": "Der Aufstieg einer unabhängigen Band aus Rumänien: zwei Typen, kein Label, kein Budget, jeden Tag. Du hörst es hier zuerst.",
@@ -766,6 +779,12 @@
     "text": "Guten Abend. Ich bin ein Affe, und ausnahmsweise gibt es keine Katastrophe zu melden. Außerdem hat RUSH die Bassdrum ganze fünf Minuten leiser gedreht. Fachleute prüfen das noch.",
     "sign": "Frohe Weihnachten von Mr. D.I.P., RUSH und dem Affen.",
     "save": "Karte speichern"
+  },
+  "newyear": {
+    "kicker": "Die Abendnachrichten, Neujahrsausgabe",
+    "head": "Neues Jahr. Gleiche Band.",
+    "text": "Guten Abend. RUSH hat nur einen Vorsatz für das neue Jahr: lauter. Seine Nachbarn haben auch einen: umziehen. Wir wünschen beiden Seiten ein ruhiges Jahr.",
+    "sign": "Ein frohes neues Jahr von Mr. D.I.P., RUSH und dem Affen."
   },
   "wise": {
     "title": "Musiker, die es ernst meinten",

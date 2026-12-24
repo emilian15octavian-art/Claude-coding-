@@ -439,7 +439,20 @@
       "joke2": "🐒 J'ai essayé le headbang une fois. Tombé de ma branche. Ça valait le coup.",
       "welcome": "👋 Bienvenue ! Moi, c'est Mr. D.O.M. Touche ✦ à gauche pour la musique, les vidéos, les jeux et plus, ou pose-moi une question."
     },
-    "dismiss": "Fermer"
+    "dismiss": "Fermer",
+    "fun": {
+      "play": "Jouer un morceau",
+      "quiz": "Quiz musical",
+      "gif": "Fais-moi sourire",
+      "heard": "Bon choix. C'est moi qui l'ai choisi.",
+      "ask": "De quel morceau vient ce vers ?",
+      "right": "Exact. Tu as l'oreille.",
+      "wrong": "Non, c'était {title}. Écoute :",
+      "next": "Vers suivant",
+      "all": "{n} sur {m}. Même RUSH a dû vérifier tes réponses.",
+      "some": "{n} sur {m}. Les morceaux sont juste ici, je dis ça comme ça.",
+      "smile": "Voici le groupe un mardi ordinaire."
+    }
   },
   "news": {
     "lead": "L’ascension d’un groupe indépendant de Roumanie : deux gars, sans label, sans budget, chaque jour. Tu l’apprends ici en premier.",
@@ -766,6 +779,12 @@
     "text": "Bonsoir. Je suis un singe et, pour une fois, je n'ai aucune catastrophe à annoncer. Par ailleurs, RUSH a baissé la grosse caisse pendant cinq minutes entières. Les experts vérifient encore.",
     "sign": "Joyeux Noël de la part de Mr. D.I.P., de RUSH et du singe.",
     "save": "Enregistrer la carte"
+  },
+  "newyear": {
+    "kicker": "Le journal du soir, édition du Nouvel An",
+    "head": "Nouvelle année. Même groupe.",
+    "text": "Bonsoir. RUSH n'a pris qu'une résolution pour la nouvelle année : jouer plus fort. Ses voisins en ont pris une aussi : déménager. Nous souhaitons aux deux camps une année paisible.",
+    "sign": "Bonne année de la part de Mr. D.I.P., de RUSH et du singe."
   },
   "wise": {
     "title": "Des musiciens sincères",

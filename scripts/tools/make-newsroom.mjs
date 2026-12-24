@@ -1,14 +1,14 @@
 // The newsroom's pictures, drawn from the band's own art only: Mr. D.O.M. (public/play/dom-full.svg), RUSH's cat faces and
 // real photos of Mr. D.I.P. cut out in tools/newsroom/ (no AI faces). Chromium sets the type, so Arabic, Greek and Cyrillic are right.
-//   node scripts/tools/make-newsroom.mjs [cards|stickers|memes|gifs]   (no word = everything) → public/news/
-// Texts: cards from src/content/i18n/*.json "xmas" + the daily verse John 1:5; stickers and memes below, English and Romanian.
+//   node scripts/tools/make-newsroom.mjs [cards|stickers|memes|gifs] [feast]   (no word = everything) → public/news/
+// Texts: cards from src/content/i18n/*.json "xmas" + the daily verse John 1:5, "newyear", and src/data/feasts.ts; stickers and memes below, English and Romanian.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), out = path.join(root, 'public/news');
-const only = process.argv[2], want = (k) => !only || only === k;
+const only = process.argv[2], one = process.argv[3], want = (k) => !only || only === k;
 const b64 = (f, m) => `data:${m};base64,${fs.readFileSync(path.join(root, f)).toString('base64')}`;
 const font = (fam, f, range = '') => `@font-face{font-family:${fam};font-weight:1 1000;src:url(${b64(f, 'font/woff2')});${range && `unicode-range:${range}`}}`;
 const F = 'node_modules/@fontsource-variable/', S = 'sofia-sans-extra-condensed', C = 'U+0400-04FF', G = 'U+0370-03FF,U+1F00-1FFF', X = 'U+0100-02BA,U+1E00-1EFF';
@@ -28,6 +28,21 @@ const desk = (w) => `<svg viewBox="0 0 1080 430" style="width:${w};display:block
 const globe = '<svg viewBox="0 0 800 800" class="globe"><g fill="none" stroke="#0b0a0a" stroke-width="7" opacity=".5">' + [90, 200, 300, 385].map((r) => `<ellipse cx="400" cy="400" rx="${r}" ry="390"/>`).join('') + [-240, -120, 0, 120, 240].map((y) => `<path d="M${400 - Math.sqrt(1 - (y / 390) ** 2) * 388} ${400 + y}H${400 + Math.sqrt(1 - (y / 390) ** 2) * 388}"/>`).join('') + '</g></svg>';
 // the night of the bulletin: one star, a few flakes (fixed places, the same in every language)
 const night = `<svg viewBox="0 0 1080 900" preserveAspectRatio="xMinYMin slice" class="night"><defs><radialGradient id="s" cx="25%" cy="21%" r="62%"><stop offset="0" stop-color="#f7d58a"/><stop offset=".12" stop-color="#7a5a2c"/><stop offset=".5" stop-color="#1b1716"/><stop offset="1" stop-color="#0b0a0a"/></radialGradient></defs><rect width="1080" height="900" fill="url(#s)"/><g transform="translate(-270 0)"><path d="M540 20Q548 176 572 184Q700 190 716 196Q576 204 570 214Q552 236 540 520Q528 236 510 214Q504 204 364 196Q380 190 508 184Q532 176 540 20Z" fill="#fff6dd"/></g>${Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 397) % 1080}" cy="${(i * 211) % 880}" r="${2 + (i % 4) * 1.6}" fill="#f4f0ea" opacity="${0.35 + (i % 5) * 0.13}"/>`).join('')}</svg>`;
+// January: one drawn scene per feast behind the news desk (1080 × 900), and what the monkey wears
+const flakes = (n, o = 1) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 397) % 1080}" cy="${(i * 211) % 880}" r="${2 + (i % 4) * 1.6}" fill="#f4f0ea" opacity="${(0.35 + (i % 5) * 0.13) * o}"/>`).join('');
+const sky = (glow, x, y, body) => `<svg viewBox="0 0 1080 900" preserveAspectRatio="xMinYMin slice" class="night"><defs><radialGradient id="s" cx="${x}%" cy="${y}%" r="62%"><stop offset="0" stop-color="${glow}"/><stop offset=".45" stop-color="#1b1716"/><stop offset="1" stop-color="#0b0a0a"/></radialGradient></defs><rect width="1080" height="900" fill="url(#s)"/>${body}</svg>`;
+const burst = (x, y, r, c, n = 16) => `<g stroke="${c}" stroke-width="7" stroke-linecap="round">${Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI, q = i % 2 ? 0.72 : 1; return `<path d="M${x + Math.cos(a) * r * 0.32} ${y + Math.sin(a) * r * 0.32}L${x + Math.cos(a) * r * q} ${y + Math.sin(a) * r * q}"/>`; }).join('')}</g><circle cx="${x}" cy="${y}" r="9" fill="${c}"/>`;
+const cone = '<g transform="translate(60 21) rotate(8)"><path d="M-22 4L6-46L30 4Z" fill="#e5383b" stroke="#0b0a0a" stroke-width="1.5"/><path d="M-13-12L20-18M-19 0L28-6" stroke="#f4f0ea" stroke-width="4"/><circle cx="6" cy="-46" r="6" fill="#f7d58a" stroke="#0b0a0a" stroke-width="1.5"/></g>';
+const beanie = '<g transform="translate(60 22)"><path d="M-33 2Q-34-34 0-35Q34-34 33 2Z" fill="#e5383b" stroke="#0b0a0a" stroke-width="1.5"/><path d="M-20-6V-27M-7-6V-32M7-6V-32M20-6V-27" stroke="#0b0a0a" stroke-width="1.6" opacity=".5"/><rect x="-36" y="-6" width="72" height="13" rx="6.5" fill="#f4f0ea" stroke="#0b0a0a" stroke-width="1.5"/><circle cx="0" cy="-37" r="7.5" fill="#f4f0ea" stroke="#0b0a0a" stroke-width="1.5"/></g>';
+const wear = (h) => (h ? domSvg.replace('viewBox="0 0 120 200"', 'viewBox="0 -35 120 235"').replace('</svg>', `${h}</svg>`) : domSvg);
+const dancer = (x, c) => `<g transform="translate(${x} 470)"><circle cx="0" cy="-96" r="25" fill="#d9a47c" stroke="#0b0a0a" stroke-width="5"/><path d="M-27-104Q0-140 27-104Z" fill="${c}" stroke="#0b0a0a" stroke-width="5"/><path d="M-30-66H30L42 44H-42Z" fill="#f4f0ea" stroke="#0b0a0a" stroke-width="5"/><path d="M-37 0H37L40 22H-40Z" fill="${c}"/><path d="M-18 46L-26 116M18 46L30 112" stroke="#f4f0ea" stroke-width="15" stroke-linecap="round"/></g>`;
+const SCENES = {
+  newyear: [cone, sky('#4a2320', 27, 30, `${burst(270, 250, 190, '#f7d58a')}${burst(96, 470, 105, '#e5383b', 12)}${burst(470, 110, 84, '#f4f0ea', 12)}${burst(455, 500, 78, '#f7d58a', 12)}${flakes(20, 0.6)}`)],
+  epiphany: [beanie, sky('#5b7488', 27, 24, `<circle cx="270" cy="190" r="86" fill="#f4f0ea"/><path d="M0 400H1080V900H0Z" fill="#16222b"/>${[[60, 440, 250], [330, 480, 210], [20, 530, 180], [250, 570, 280], [600, 450, 190], [830, 540, 230]].map(([x, y, w]) => `<path d="M${x} ${y}l${w * 0.18}-22h${w * 0.6}l${w * 0.22} 26l-${w * 0.2} 22h-${w * 0.66}Z" fill="#dfe8ec" stroke="#0b0a0a" stroke-width="5"/>`).join('')}<path d="M210 412h120M180 430h180" stroke="#f4f0ea" stroke-width="7" stroke-linecap="round" opacity=".7"/>${flakes(40)}`)],
+  stjohn: [cone, sky('#6b4a20', 27, 34, `<g stroke="#0b0a0a" stroke-width="7"><path d="M60 600V410Q60 380 90 380H450Q480 380 480 410V600Z" fill="#d9a47c"/><path d="M60 440V410Q60 380 90 380H450Q480 380 480 410V440Q455 480 430 440Q405 490 375 440Q345 480 315 440Q290 495 260 440Q230 480 205 440Q175 490 145 440Q100 480 60 440Z" fill="#f4f0ea"/><path d="M130 380V270Q130 240 160 240H380Q410 240 410 270V380Z" fill="#e5383b"/></g>${[180, 240, 300, 360].map((x) => `<rect x="${x - 8}" y="164" width="16" height="78" fill="#f4f0ea" stroke="#0b0a0a" stroke-width="4"/><path d="M${x} 108Q${x + 24} 142 ${x} 160Q${x - 24} 142 ${x} 108Z" fill="#f7d58a"/>`).join('')}<text x="270" y="347" text-anchor="middle" font-family="D" font-weight="900" font-size="112" fill="#0b0a0a">ION</text>`)],
+  culture: ['', sky('#7a5a2c', 27, 18, `<path d="M270 30Q276 128 288 134Q366 138 376 142Q290 146 286 152Q276 164 270 260Q264 164 254 152Q250 146 164 142Q174 138 252 134Q264 128 270 30Z" fill="#fff6dd"/><g stroke="#0b0a0a" stroke-width="8" stroke-linejoin="round"><path d="M34 350L270 400L506 350V590L270 650L34 590Z" fill="#e5383b"/><path d="M56 330Q170 310 270 380V610Q170 550 56 566Z" fill="#f4f0ea"/><path d="M484 330Q370 310 270 380V610Q370 550 484 566Z" fill="#fffaf0"/></g><g stroke="#0b0a0a" stroke-width="7" stroke-linecap="round" opacity=".65">${[0, 1, 2, 3].map((i) => `<path d="M88 ${376 + i * 44}Q160 ${370 + i * 44} ${i === 3 ? 180 : 232} ${(i === 3 ? 384 : 404) + i * 44}M452 ${376 + i * 44}Q380 ${370 + i * 44} ${i === 3 ? 360 : 308} ${(i === 3 ? 384 : 404) + i * 44}"/>`).join('')}</g>${flakes(24, 0.7)}`)],
+  union: ['', sky('#4a2f20', 27, 40, `<path d="M-20 70Q270 190 560 60Q800 150 1100 60" fill="none" stroke="#f4f0ea" stroke-width="6"/>${Array.from({ length: 12 }, (_, i) => { const x = 10 + i * 48, y = 88 + Math.sin(((x + 20) / 580) * Math.PI) * 48; return `<path d="M${x} ${y}h40l-20 56Z" fill="${['#2f5fb3', '#f2c230', '#e5383b'][i % 3]}" stroke="#0b0a0a" stroke-width="4"/>`; }).join('')}<g transform="translate(-26 -12) scale(1.24)"><path d="M80 420Q135 470 175 420Q225 470 270 420Q320 470 365 420Q415 470 460 420" fill="none" stroke="#d9a47c" stroke-width="16" stroke-linecap="round"/>${[[80, '#2f5fb3'], [175, '#f2c230'], [270, '#e5383b'], [365, '#f2c230'], [460, '#2f5fb3']].map(([x, c]) => dancer(x, c)).join('')}</g>`)],
+};
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage();
 const shoot = async (html, w, h, { dir = 'ltr', lang = 'en', clear = false } = {}) => {
@@ -52,6 +67,18 @@ if (want('cards')) {
   }
   // the same scene without words, for the home page
   fs.writeFileSync(path.join(d, 'christmas.webp'), await sharp(await shoot(`<style>.night{position:absolute;inset:0;width:100%;height:100%}.dom{position:absolute;left:720px;top:130px;width:470px;translate:-50% 0}.desk{position:absolute;left:0;top:760px}</style>${night}<div class="dom">${dom(true)}</div><div class="desk">${desk('1080px')}</div>`, 1080, 900)).resize(900).webp({ quality: 78 }).toBuffer());
+  const { feasts } = await import(path.join(root, 'src/data/feasts.ts'));
+  for (const [id, [hatSvg, scene]] of Object.entries(SCENES)) {
+    if (one && one !== id) continue;
+    const ft = feasts[id];
+    for (const l of ft.text ? Object.keys(ft.text) : Object.keys(bible).concat('en', 'bg')) {
+      const x = ft.text?.[l] ?? JSON.parse(fs.readFileSync(path.join(root, `src/content/i18n/${l}.json`), 'utf8'))[ft.key], dir = l === 'ar' ? 'rtl' : 'ltr', bdi = (s) => s.replace(/Mr\. D\.I\.P\.|RUSH/g, '<bdi>$&</bdi>');
+      const card = (h) => `<style>.night{position:absolute;inset:0;width:100%;height:${h * 0.62}px}.dom{position:absolute;left:${1080 * 0.72}px;top:${h * 0.075}px;width:${h * 0.33}px;translate:-50% 0}.low{position:absolute;inset:${h * 0.525}px 0 0;padding:0 70px 56px;display:flex;flex-direction:column;gap:${h * 0.017}px;background:#171514;border-top:8px solid #f4f0ea}.k{align-self:start;background:#e5383b;color:#0b0a0a;padding:10px 24px;margin-top:-34px;font-weight:900;font-size:34px}.v{font-size:38px;line-height:1.35}.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:30px;font-size:31px}.logo{width:170px;flex:none;color:#f4f0ea}</style>${scene}<div class="dom">${wear(hatSvg)}</div>
+      <div class="low"><p class="k">${x.kicker}</p><h1 class="d" data-fit="${h * 0.13}" style="font-size:120px">${x.head}</h1><p class="v" data-fit="${h * 0.2}">${bdi(x.text)}</p><div class="foot"><p>${bdi(x.sign)}</p><svg class="logo" viewBox="0 0 1224 616">${logo}</svg></div></div>`;
+      fs.writeFileSync(path.join(d, `${id}-${l}.jpg`), await sharp(await shoot(card(1350), 1080, 1350, { dir, lang: l })).jpeg({ quality: 82, mozjpeg: true }).toBuffer());
+    }
+    fs.writeFileSync(path.join(d, `${id}.webp`), await sharp(await shoot(`<style>.night{position:absolute;inset:0;width:100%;height:100%}.dom{position:absolute;left:775px;top:130px;width:450px;translate:-50% 0}.desk{position:absolute;left:0;top:760px}</style>${scene}<div class="dom">${wear(hatSvg)}</div><div class="desk">${desk('1080px')}</div>`, 1080, 900)).resize(900).webp({ quality: 78 }).toBuffer());
+  }
 }
 
 const ST = [ // id, art, English, Romanian, width of the art in px

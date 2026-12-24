@@ -3,29 +3,32 @@
 import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
 import { daily } from '../data/daily/index';
-import { feasts } from '../data/feasts';
+import { feastsFor } from '../data/feasts';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const { verses, versesLang } = daily(lang);
 const n = daily('en').verses.findIndex((v) => v[0] === 'John 1:5');
 const verse = versesLang === lang ? verses[n] : null; // no verse rather than one in another language
-const f = feasts.christmas, [from, to] = f.lang[lang] ?? [f.from, f.to];
+const days = JSON.stringify(feastsFor(lang));
 const card = `/news/cards/christmas-${lang}.jpg`;
 ---
-<section class="bulletin" aria-labelledby="xmas-h" data-feast="christmas" data-from={from} data-to={to} hidden>
+<section class="bulletin" aria-labelledby="xmas-h" data-days={days} data-lang={lang} hidden>
   <div class="container news-row">
     <img src="/news/cards/christmas.webp" width="900" height="750" alt="" loading="lazy" decoding="async" />
     <div class="words">
       <p class="kick">{t(lang, 'xmas.kicker')}</p>
       <h2 id="xmas-h">{t(lang, 'xmas.head')}</h2>
-      <p>{t(lang, 'xmas.text')}</p>
+      <p class="text">{t(lang, 'xmas.text')}</p>
       {verse && <blockquote><p>{verse[1]}</p><cite>{verse[0]}</cite></blockquote>}
       <p class="sign">{t(lang, 'xmas.sign')}</p>
       <p class="btn-row"><button type="button" class="btn btn-primary" data-send-pic={card}>{t(lang, 'ui.share')}</button><a class="btn" href={card} download={`bleedingdebts316-christmas-${lang}.jpg`} data-astro-prefetch="false">{t(lang, 'xmas.save')}</a></p>
     </div>
   </div>
 </section>
-<script is:inline>(function(){var b=document.currentScript.previousElementSibling,d=new Date(),p=function(n){return('0'+n).slice(-2)},k=p(d.getMonth()+1)+'-'+p(d.getDate());if((k>=b.dataset.from&&k<=b.dataset.to)||location.search.indexOf('feast='+b.dataset.feast)>0)b.hidden=false})()</script>
+<script is:inline>(function(){var b=document.currentScript.previousElementSibling,D=b.dataset,d=new Date(),p=function(n){return('0'+n).slice(-2)},k=p(d.getMonth()+1)+'-'+p(d.getDate()),q=(location.search.match(/[?&]feast=([a-z]+)/)||[])[1],
+f=JSON.parse(D.days).filter(function(x){return q?x[0]===q:k>=x[1]&&k<=x[2]})[0];if(!f)return;b.hidden=false;if(f[0]==='christmas')return;
+var $=function(s){return b.querySelector(s)},c='/news/cards/'+f[0],h=$('.words');h.style.visibility='hidden';$('blockquote')&&$('blockquote').remove();$('img').src=c+'.webp';$('[data-send-pic]').dataset.sendPic=$('[download]').href=c+'-'+D.lang+'.jpg';$('[download]').download='bleedingdebts316-'+f[0]+'-'+D.lang+'.jpg';
+fetch('/news/feast/'+f[0]+'-'+D.lang+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(w){$('.kick').textContent=w.kicker;$('h2').textContent=w.head;$('.text').textContent=w.text;$('.sign').textContent=w.sign;h.style.visibility=''}).catch(function(){b.hidden=true})})()</script>
 <script>import '../scripts/send-picture';</script>
 <style>
   .bulletin { background: #171514; border-block-end: 8px solid var(--accent); color: #f4f0ea; }

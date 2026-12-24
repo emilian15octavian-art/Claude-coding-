@@ -8,7 +8,7 @@ import { startServer } from './serve.mjs';
 const r = result('dom', 'Mr. D.O.M. chat: send, reply, page buttons, feedback, follow-ups, retry, new chat, memory');
 requireDist(r);
 const server = await startServer(4430);
-const b = await chromium.launch({ args: ['--no-sandbox'] });
+const b = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 const ok = (c, m) => { if (!c) r.error(m, 'Check src/components/DomChat.astro.'); };
 try {
   for (const w of [360, 1280]) {
@@ -34,10 +34,41 @@ try {
     await p.locator('.dom-log .rate button').last().click();
     await p.waitForTimeout(150);
     ok(fb[0]?.vote === 'down' && fb[0]?.q === 'When is the next show?', `@${w}: 👎 is not sent`);
+    // what the script adds to the window wears the same clothes as what the page came with (24 Dec: blank grey buttons)
+    const bare = await p.evaluate(() => [...document.querySelectorAll('.dom-log .msg, .dom-log .chip, .dom-log .go')].filter((e) => {
+      const c = getComputedStyle(e), n = (v) => (v.match(/[\d.]+/g) || []).map(Number), lum = (v) => { const [x, y, z] = n(v).map((k) => { k /= 255; return k <= 0.03928 ? k / 12.92 : ((k + 0.055) / 1.055) ** 2.4; }); return 0.2126 * x + 0.7152 * y + 0.0722 * z; };
+      let bg = c.backgroundColor, up = e; while (n(bg)[3] === 0 && up.parentElement) { up = up.parentElement; bg = getComputedStyle(up).backgroundColor; }
+      const [hi, lo] = [lum(c.color), lum(bg)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) < 4.5 || c.borderRadius === '0px';
+    }).map((e) => `${e.className}: ${e.textContent.slice(0, 30)}`));
+    ok(!bare.length, `@${w}: unreadable or unstyled in the chat: ${bare.join(' · ')}`);
     // memory across pages
     await p.goto('http://localhost:4430/en/', { waitUntil: 'networkidle' });
     await p.click('.dom-open');
     ok(await p.locator('.dom-log .msg.me').count() === 1, `@${w}: the conversation is lost when moving to another page`);
+    // without the AI: a song with its lines, the quiz to the end, a moving picture; closing the window stops the music
+    const asked = sent.length, dock = p.locator('[data-dock] button');
+    await dock.first().waitFor({ timeout: 5000 }).catch(() => {});
+    ok(await dock.count() === 3, `@${w}: the song, quiz and smile buttons are missing (${await dock.count()})`);
+    ok(await p.evaluate(() => { const d = document.querySelector('[data-dock]').getBoundingClientRect(); return [...document.querySelectorAll('[data-dock] button')].every((x) => { const k = x.getBoundingClientRect(); return k.left >= d.left && k.right <= d.right + 1 && k.height >= 44; }); }), `@${w}: a button under the chat is cut off or too small`);
+    await dock.nth(0).click();
+    await p.waitForFunction(() => document.querySelector('.tune.playing .sung')?.textContent.length > 3, null, { timeout: 8000 }).catch(() => {});
+    ok(await p.locator('.tune.playing .sung').count() === 1, `@${w}: "Play a song" does not play with its lines`);
+    await dock.nth(1).click();
+    ok(await p.locator('.tune.playing').count() === 0, `@${w}: the song keeps playing under the quiz`);
+    for (let i = 0; i < 4; i++) {
+      await p.waitForFunction((k) => document.querySelectorAll('.opts').length === k, i + 1, { timeout: 5000 }).catch(() => {});
+      const o = p.locator('.opts').last(); ok(await o.locator('button').count() === 4, `@${w}: quiz question ${i + 1} has no four answers`);
+      const title = await p.locator('.quote').last().textContent(); ok(!/insur|cornuc|gray g|killer/i.test(title), `@${w}: the quiz line gives the title away: ${title}`);
+      await o.locator('button').first().click(); await p.waitForSelector('.opts:last-of-type .yes, .opts .yes', { timeout: 3000 }).catch(() => {});
+      if (i < 3) { await p.locator('.dom-log > .chip').last().click({ timeout: 5000 }).catch(() => {}); }
+    }
+    await p.waitForFunction(() => /\d out of 4/.test(document.querySelector('.dom-log').textContent), null, { timeout: 6000 }).catch(() => {});
+    ok(/1 out of 4/.test(await p.locator('.dom-log').textContent()), `@${w}: the quiz does not end with the right score (always the first answer must give 1 out of 4)`);
+    await dock.nth(2).click(); ok(await p.locator('.dom-log .gif').count() === 1, `@${w}: no moving picture`);
+    ok(sent.length === asked, `@${w}: songs, quiz or pictures were sent to the AI`);
+    await p.locator('.tune-btn').first().click(); await p.locator('#dom-panel [popovertargetaction=hide]').click(); await p.waitForTimeout(200);
+    ok(await p.locator('.tune.playing').count() === 0, `@${w}: the song keeps playing after the chat is closed`);
+    await p.click('.dom-open'); await p.click('[data-new]');
     // error -> retry
     fail = true;
     await p.locator('.dom-log .chip').first().click();
@@ -70,6 +101,13 @@ try {
     for (const e of errs) r.error(`script error @${w}: ${e}`, 'Open the page with the console.');
     await p.close();
   }
-  r.note('Chat window tested at 360px and 1280px with a stubbed answer.');
+  // phones: the window fills the screen, in Arabic too
+  for (const l of ['en', 'ar']) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await c.newPage(); await p.goto(`http://localhost:4430/${l}/`, { waitUntil: 'load' }); await p.click('.dom-open'); await p.waitForTimeout(400);
+    const x = await p.locator('#dom-panel').evaluate((e) => { const k = e.getBoundingClientRect(); return [k.left, k.top, k.width, k.height].map(Math.round).join(); });
+    ok(x === '0,0,390,844', `/${l}/ on a phone: the chat does not fill the screen (${x})`);
+    await c.close();
+  }
+  r.note('Chat window tested at 360px and 1280px with a stubbed answer, and full screen on a phone in English and Arabic.');
 } finally { await b.close(); server.close(); }
 r.finish();

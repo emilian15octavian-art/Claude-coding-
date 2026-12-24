@@ -64,15 +64,34 @@ const film = async () => {
   if (mp4) r.error('home: films are downloaded although the visitor asked for less motion', fix);
   await calm.close();
 };
-// Feast-day bulletin: on its days only, Russian and Serbian Christmas on 7 January, card picture there
+// Feast-day bulletins (src/data/feasts.ts): the right one on its days, nothing on the days between, never on the eve,
+// Russian and Serbian Christmas on 7 January, Romanian days only in Romanian and English; words, picture and card are there
+const { feastsFor } = await import(path.join(root, 'src/data/feasts.ts'));
+const FEAST_DAYS = [['2026-12-24', 'en', ''], ['2026-12-25', 'en', 'christmas'], ['2026-12-27', 'ro', 'christmas'], ['2026-12-28', 'en', ''], ['2026-12-25', 'sr', ''], ['2026-12-31', 'ro', ''],
+  ['2027-01-01', 'ro', 'newyear'], ['2027-01-02', 'ar', 'newyear'], ['2027-01-03', 'en', ''], ['2027-01-06', 'ro', 'epiphany'], ['2027-01-06', 'ru', ''], ['2027-01-07', 'ru', 'christmas'], ['2027-01-07', 'en', 'stjohn'],
+  ['2027-01-07', 'fr', ''], ['2027-01-15', 'ro', 'culture'], ['2027-01-24', 'en', 'union'], ['2027-01-25', 'ro', '']];
 const feast = async () => {
-  const c = await b.newContext({ viewport: { width: 390, height: 844 } });
-  for (const [day, l, on] of [['2026-12-24', 'en', 0], ['2026-12-25', 'en', 1], ['2026-12-27', 'ro', 1], ['2026-12-28', 'en', 0], ['2026-12-25', 'sr', 0], ['2027-01-06', 'ru', 0], ['2027-01-07', 'ru', 1]]) {
-    const p = await c.newPage(); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
-    if (await p.locator('.bulletin').isVisible() !== !!on) r.error(`Christmas bulletin on ${day} for ${l}: ${on ? 'missing' : 'showing on the wrong day'}`, 'See src/data/feasts.ts.');
+  const c = await b.newContext({ viewport: { width: 390, height: 844 } }), fixF = 'See src/data/feasts.ts and src/components/Bulletin.astro.';
+  await each(FEAST_DAYS, 4, async ([day, l, id]) => {
+    const p = await c.newPage(), box = p.locator('.bulletin'); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
+    if (await box.isVisible() !== !!id) r.error(`Feast bulletin on ${day} for ${l}: ${id ? `${id} is missing` : 'showing on a day without a feast'}`, fixF);
+    else if (id) {
+      const want = id === 'christmas' ? null : JSON.parse(fs.readFileSync(path.join(dist, `news/feast/${id}-${l}.json`), 'utf8'));
+      if (want) await p.waitForFunction((h) => document.querySelector('.bulletin h2').textContent === h, want.head, { timeout: 5000 }).catch(() => {});
+      const got = await box.evaluate((e) => { const q = (s) => e.querySelector(s); return { kicker: q('.kick').textContent, head: q('h2').textContent, text: q('.text').textContent, sign: q('.sign').textContent, pic: q('[data-send-pic]').dataset.sendPic, img: q('img').getAttribute('src'), seen: getComputedStyle(q('.words')).visibility, verse: !!q('blockquote') }; });
+      if (want && (Object.keys(want).some((k) => want[k] !== got[k]) || got.verse)) r.error(`Feast bulletin ${id} for ${l} shows other words than its own`, fixF);
+      if (got.seen !== 'visible' || got.pic !== `/news/cards/${id}-${l}.jpg` || got.img !== `/news/cards/${id}.webp`) r.error(`Feast bulletin ${id} for ${l}: wrong picture or hidden words (${got.pic}, ${got.img}, ${got.seen})`, fixF);
+    }
     await p.close();
+  });
+  // the words cannot be loaded: no half-empty bulletin
+  const q = await c.newPage(); await q.route('**/news/feast/**', (x) => x.abort()); await q.goto(`${base}/en/?feast=newyear`); await q.waitForTimeout(600);
+  if (await q.locator('.bulletin').isVisible()) r.error('A feast bulletin stays open without its words when they cannot be loaded', fixF);
+  for (const l of langs) {
+    const days = feastsFor(l).map(([id, from, to]) => ({ id, from, to }));
+    for (const { id } of days) if (!fs.existsSync(path.join(dist, `news/cards/${id}-${l}.jpg`)) || !fs.existsSync(path.join(dist, `news/cards/${id}.webp`))) r.error(`Card missing: ${id} for ${l}`, 'node scripts/tools/make-newsroom.mjs cards');
+    for (const x of days) for (const y of days) if (x.id < y.id && x.from <= y.to && y.from <= x.to) r.error(`Two feasts on the same day for ${l}: ${x.id} and ${y.id}`, 'Give one of them other days in src/data/feasts.ts.');
   }
-  for (const l of langs) if (!fs.existsSync(path.join(dist, `news/cards/christmas-${l}.jpg`))) r.error(`Christmas card missing for ${l}`, 'node scripts/tools/make-newsroom.mjs cards');
   await c.close();
 };
 const letters = async (l) => {
