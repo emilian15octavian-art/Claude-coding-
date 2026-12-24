@@ -92,6 +92,48 @@ export const withGuide = (reply, question, lang) => {
   const hit = GUIDE_INTENTS.find(([rx, ar]) => rx.test(q) || ar.test(question));
   return hit ? `${reply}\n👉 /${lang}/${hit[2][lang] || hit[2].en}/` : reply;
 };
+// 🖤 "How can I support the band?" gets one true answer, never the AI's: on 24 Dec 2026 it sent a Romanian fan to an
+// address that does not exist. The Ko-fi address must match src/content/settings/site.json (check:worker compares them).
+export const KOFI = 'https://ko-fi.com/marinescuemiliand8one';
+const SUPPORT = W('ko-?fi|hall of founders|donat|donez|donar|donac|donaz|doner|support (?:you|the band|your|bleeding|rush|mr|this)|sustin|soutenir|soutien|faire un don(?!\\p{L})|sostener|supportar|apoyar|apoyo|unterstutzen|spende|steunen|wesprzec|wspierac|wspomoc|darowizn|tamogat|adomany|поддерж|пожертв|донат|подкреп|дарен|подрж|донац|podrz|στηρι|υποστηρι|δωρεα');
+const SUPPORT_SAY = {
+  en: ['€5 on Ko-fi gets you a personal thank-you from the band and a place in the Hall of Founders:', 'No money? Send one song to a friend. That helps too.'],
+  ro: ['Cu 5 € pe Ko-fi primești o mulțumire personală de la trupă și un loc în Hall of Founders:', 'Nu ai bani? Trimite o piesă unui prieten. Ajută și asta.'],
+  fr: ['Avec 5 € sur Ko-fi, tu reçois un merci personnel du groupe et une place dans le Hall of Founders :', 'Pas d\'argent ? Envoie un morceau à un ami. Ça aide aussi.'],
+  it: ['Con 5 € su Ko-fi ricevi un grazie personale dalla band e un posto nella Hall of Founders:', 'Niente soldi? Manda un brano a un amico. Aiuta anche quello.'],
+  es: ['Con 5 € en Ko-fi recibes un agradecimiento personal de la banda y un lugar en el Hall of Founders:', '¿Sin dinero? Envía una canción a un amigo. Eso también ayuda.'],
+  de: ['Für 5 € auf Ko-fi bekommst du ein persönliches Dankeschön der Band und einen Platz in der Hall of Founders:', 'Kein Geld? Schick einem Freund einen Song. Das hilft auch.'],
+  nl: ['Voor € 5 op Ko-fi krijg je een persoonlijk bedankje van de band en een plek in de Hall of Founders:', 'Geen geld? Stuur een nummer naar een vriend. Dat helpt ook.'],
+  pl: ['Za 5 € na Ko-fi dostajesz osobiste podziękowanie od zespołu i miejsce w Hall of Founders:', 'Nie masz pieniędzy? Wyślij utwór znajomemu. To też pomaga.'],
+  hu: ['5 €-ért a Ko-fin személyes köszönetet kapsz a zenekartól és helyet a Hall of Foundersben:', 'Nincs pénzed? Küldj el egy dalt egy barátodnak. Az is segít.'],
+  ru: ['За 5 € на Ko-fi ты получишь личную благодарность от группы и место в Hall of Founders:', 'Нет денег? Отправь одну песню другу. Это тоже помогает.'],
+  bg: ['За 5 € в Ko-fi получаваш лична благодарност от групата и място в Hall of Founders:', 'Нямаш пари? Изпрати една песен на приятел. И това помага.'],
+  sr: ['За 5 € на Ko-fi добијаш личну захвалност бенда и место у Hall of Founders:', 'Немаш новца? Пошаљи једну песму пријатељу. И то помаже.'],
+  el: ['Με 5 € στο Ko-fi παίρνεις ένα προσωπικό ευχαριστώ από την μπάντα και μια θέση στο Hall of Founders:', 'Δεν έχεις χρήματα; Στείλε ένα τραγούδι σε έναν φίλο. Βοηθάει κι αυτό.'],
+  ar: ['مقابل 5 € على Ko-fi تحصل على شكر شخصي من الفرقة ومكان في Hall of Founders:', 'لا تملك المال؟ أرسل أغنية إلى صديق. هذا يساعد أيضًا.'],
+};
+export const supportAnswer = (question, lang) => (SUPPORT.test(plain(question)) || /دعم|تبرع/u.test(question) ? `🐒 ${SUPPORT_SAY[lang][0]} ${KOFI}\n${SUPPORT_SAY[lang][1]}` : '');
+
+// No invented links: an outside address stays only if it is written in the FACTS (or is the band's own). A made-up address on
+// a site the band does use becomes the band's real one; any other is removed, and so is a page of this site that does not exist.
+const URLISH = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|ro|net|org|io|fm|me|tv|eu|info|app|dev|link|page|site|shop|store|co|de|fr|it|es|nl|pl|hu|ru|bg|rs|gr|be|gg|ly)(?![\p{L}\d.-]*@)(?:\/[^\s<>"')\]]*)?/giu;
+const bare = (u) => u.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[.,;:!?/)]+$/, '');
+export const honestLinks = (reply, facts) => {
+  const real = [...new Set([...(facts.match(URLISH) ?? []), KOFI, 'https://bleedingdebts316.com', 'https://soundcloud.com/bleedingdebts316', 'https://youtube.com/@bleedingdebts316'].map((u) => u.replace(/[.,;:!?)]+$/, '')))];
+  const known = new Map(real.map((u) => [bare(u), u])), pages = new Set(facts.match(/\/[a-z]{2}\/[a-z0-9\-/]*/g) ?? []);
+  const slash = (u) => (u.endsWith('/') ? u : `${u}/`);
+  let out = reply.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => (/^bleedingdebts316@gmail\.com$/i.test(m) || facts.includes(m) ? m : 'bleedingdebts316@gmail.com'));
+  out = out.replace(URLISH, (m, at, all) => {
+    if (all[at - 1] === '@') return m; // part of an e-mail address
+    const end = m.match(/[.,;:!?)]+$/)?.[0] ?? '', b = bare(m), host = b.split('/')[0];
+    if (known.has(b)) return m;
+    if (host === 'bleedingdebts316.com') { const p = b.slice(host.length); return pages.has(slash(p)) ? m : `https://bleedingdebts316.com${end}`; }
+    const same = real.find((u) => bare(u).split('/')[0] === host);
+    return same ? same + end : end;
+  });
+  if (pages.size) out = out.replace(/(^|[\s("“„«:])(\/[a-z]{2}\/[a-z0-9\-/]*)(#[a-z0-9-]+)?/g, (m, pre, p) => (p.length === 4 || pages.has(slash(p)) ? m : pre));
+  return out.replace(/\(\s*\)/g, '').replace(/^[ \t()[\].,:;!?]+$/gm, '').replace(/\n{3,}/g, '\n\n').replace(/[ \t]{2,}/g, ' ').replace(/ +([.,!?])/g, '$1').trim();
+};
 // 👍/👎 on an answer: kept (last 200, no personal data) for the Dom Lab; a 👎 question is queued for the Trainer.
 export const domFeedback = async (request, env) => {
   if (request.method !== 'POST') return json({ error: 'POST only' }, 405);
@@ -128,13 +170,16 @@ export const domChat = async (request, env) => {
   // One question every 3 seconds per visitor keeps the free AI allowance for everyone
   if (await limited(env, request, 'dom', 3)) return json({ reply: '🐒 Easy, tiger! Give the monkey 3 seconds to peel his banana, then ask again.', source: 'faq', unknown: false }, 429);
 
+  const support = supportAnswer(last.content, lang);
+  if (support) return json({ reply: support, source: 'faq', unknown: false });
+
   // (FAQ answers guide to a page too)
   if (!env.AI) { const faq = fallback(last.content, lang), reply = withGuide(faq, last.content, lang); if (unknownDefault(faq)) await logUnknown(env, last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(faq), aiError: 'no AI binding' }); }
-  let facts = '';
+  let facts = '', sheet = '';
   for (const file of [`/dom/${lang}.txt`, '/llms.txt']) {
     try {
       const r = await env.ASSETS.fetch(new Request(new URL(file, request.url)));
-      if (r.ok) { facts = (await r.text()).slice(0, 14000); break; }
+      if (r.ok) { sheet = await r.text(); facts = sheet.slice(0, 14000); break; }
     } catch { /* try the next file */ }
   }
   // The Hall of Founders: Mr. D.O.M. knows the supporters by name and always calls them founders
@@ -176,6 +221,7 @@ export const domChat = async (request, env) => {
         .replace(/(^|[\s(])\/(?!(?:en|fr|ro|it|es|de|nl|pl|hu|ar|ru|bg|sr|el)\/)[a-z0-9-]+(?:\/[a-z0-9-]*)*\/?(?=[\s).,!?]|$)/g, '$1')
         .replace(/(\/[a-z]{2}\/[a-z0-9\-/]*)([\s\S]*?)\n+\s*\1\s*$/, '$1$2')
         .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      reply = honestLinks(reply, sheet);
       reply = withGuide(reply, last.content, lang);
       if (reply) { if (unknown) await logUnknown(env, last.content, lang); return json({ reply, source: 'ai', model, unknown }); }
       errors.push(`${model}: empty answer`);

@@ -1228,6 +1228,29 @@ await t('Mr. D.O.M. always guides somewhere', async () => {
   ok(/Rush The Flow/.test(fallback('Who is in the band? Tell me from the heart', 'en')), 'The offline fallback answers a members question with the songs');
 });
 
+await t('Mr. D.O.M. never invents a link', async () => {
+  const { honestLinks, supportAnswer, KOFI } = index;
+  ok(JSON.parse(fs.readFileSync(path.join(root, 'src/content/settings/site.json'), 'utf8')).links?.kofiUrl === KOFI || fs.readFileSync(path.join(root, 'src/content/settings/site.json'), 'utf8').includes(`"${KOFI}"`), 'The Ko-fi address in worker/index.js is not the one in site.json');
+  const facts = 'Music: /ro/muzica/ and /ro/muzica/killer-maze/. Listen: https://soundcloud.com/bleedingdebts316 Watch: https://www.youtube.com/@bleedingdebts316. Booking: bleedingdebts316@gmail.com. Contact /ro/contact/';
+  const same = ['Ascultă aici: /ro/muzica/killer-maze/ sau https://soundcloud.com/bleedingdebts316.', 'Scrie la bleedingdebts316@gmail.com', 'Mr. D.I.P. și RUSH cântă, e tare. Nu e așa?', 'Site: https://bleedingdebts316.com/ro/muzica/', 'Pagina de start: /ro/'];
+  for (const x of same) ok(honestLinks(x, facts) === x, `A true answer is changed: ${JSON.stringify([x, honestLinks(x, facts)])}`);
+  const bad = [['Donează la http://bleedingdebts316.ro/ro/kofidonatie/ acum', /\.ro\/ro|bleedingdebts316\.ro/], ['Vezi /ro/sponsorizare/ pentru detalii', /sponsorizare/], ['Pe soundcloud.com/bleeding-debts-oficial.', /oficial/], ['Mail: contact@bleedingdebts316.ro', /\.ro/], ['Ko-fi: https://ko-fi.com/bleedingdebts', /ko-fi\.com\/bleedingdebts/], ['https://bleedingdebts316.com/ro/doneaza/', /doneaza/]];
+  for (const [x, no] of bad) ok(!no.test(honestLinks(x, facts)), `An invented address stays in the answer: ${honestLinks(x, facts)}`);
+  ok(honestLinks('Pe soundcloud.com/bleeding-debts-oficial.', facts).includes('https://soundcloud.com/bleedingdebts316.'), 'A wrong SoundCloud address is not replaced by the real one');
+  ok(honestLinks('O donație.\n\nhttp://x-y.ro/a/(http://x-y.ro/a/)', facts) === 'O donație.', 'A removed address leaves its brackets behind');
+  // asked in each language: one fixed answer with the real address, the AI is not asked
+  const asks = { en: 'How can I support the band?', ro: 'Cum pot susține trupa?', fr: 'Comment soutenir le groupe ?', it: 'Come posso sostenere la band?', es: '¿Cómo puedo apoyar a la banda?', de: 'Wie kann ich die Band unterstützen?', nl: 'Hoe kan ik de band steunen?', pl: 'Jak mogę wesprzeć zespół?', hu: 'Hogyan támogathatom a zenekart?', ru: 'Как поддержать группу?', bg: 'Как мога да подкрепя групата?', sr: 'Како могу да подржим бенд?', el: 'Πώς μπορώ να στηρίξω την μπάντα;', ar: 'كيف يمكنني دعم الفرقة؟' };
+  let n = 200;
+  for (const [l, q] of Object.entries(asks)) {
+    const e = env(); let ai = 0; e.AI = { run: async () => { ai++; return { response: 'http://bleedingdebts316.ro/kofi' }; } };
+    const d = await (await index.default.fetch(req('/api/dom', 'POST', JSON.stringify({ lang: l, messages: [{ role: 'user', content: q }] }), ip(n++)), e)).json();
+    ok(d.reply.includes(KOFI) && !ai && d.reply === supportAnswer(q, l), `${l}: "${q}" does not get the fixed answer (${d.reply.slice(0, 80)})`);
+    const chip = JSON.parse(fs.readFileSync(path.join(root, `src/content/i18n/${l}.json`), 'utf8')).dom.chip7;
+    ok(supportAnswer(chip, l), `${l}: the suggestion "${chip}" does not get the fixed answer`);
+  }
+  for (const q of ['Who are the founders of the band?', 'Can you play a support slot for our tour?', 'Who is in the band?', 'Where can I listen?', 'Do you support other bands?', 'Is this song about abandonment?']) ok(!supportAnswer(q, 'en'), `"${q}" gets the donation answer`);
+});
+
 await t('Mr. D.O.M. links are cleaned', async () => {
   const e = env();
   e.AI = { run: async () => ({ response: 'Listen on the Music page: /ro/muzica/. Also on SoundCloud.\n\n/muzica/' }) };
