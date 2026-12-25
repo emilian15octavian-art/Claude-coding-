@@ -19,6 +19,10 @@ Share stems and raw takes by private link only.
 
 This matters: Bandcamp bans music made wholly or largely with AI, and Wacken Metal Battle asks for human members. If a future song uses an AI tool or an AI-made loop, update the statement first.
 
+## RouteNote is not the proof
+
+RouteNote also accepts AI music, so its approval doesn't show that people made the songs. There is no official "human-made" approval we need to apply for. The folder above is the proof.
+
 ## If a detector says "AI" by mistake
 
 Reply calmly with the folder link and the credits sheet, and ask for a person to review it.

@@ -1,6 +1,25 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "items": [
+  {
+   "id": "routenote-check",
+   "name": "RouteNote: collect release details",
+   "kind": "foundation",
+   "url": "https://support.routenote.com/kb-article/what-does-my-release-status-mean/",
+   "cost": "free",
+   "status": "ready",
+   "deadline": null,
+   "opens": null,
+   "remote": true,
+   "fit": 5,
+   "value": 5,
+   "effort": 1,
+   "after": [],
+   "next": "In Discography note, for each of the 4 songs: status, ISRC, UPC, store list, and whether YouTube Content ID is on.",
+   "checked": "2026-12-25",
+   "evidence": "search",
+   "note": "DIP says the 4 songs are out through RouteNote, not on Spotify. RouteNote approval is not proof of human-made: it also accepts AI music. RouteNote does not collect songwriter royalties."
+  },
   {
    "id": "proof",
    "name": "Human-proof folder",
@@ -12,7 +31,7 @@
    "opens": null,
    "remote": true,
    "fit": 5,
-   "value": 5,
+   "value": 4,
    "effort": 2,
    "after": [],
    "next": "Collect the 6 items in docs/agency/HUMAN_PROOF.md into one Drive folder.",
@@ -33,7 +52,9 @@
    "fit": 5,
    "value": 5,
    "effort": 3,
-   "after": [],
+   "after": [
+    "routenote-check"
+   ],
    "next": "Both writers join: mandate form, ID copy, membership form, and a declaration for the 4 songs.",
    "checked": "2026-12-24",
    "evidence": "search",
@@ -52,7 +73,9 @@
    "fit": 5,
    "value": 4,
    "effort": 3,
-   "after": [],
+   "after": [
+    "routenote-check"
+   ],
    "next": "Both performers send the signed form, ID copy, 2 photos, IBAN and repertoire. Phone 021 307 92 00.",
    "checked": "2026-12-24",
    "evidence": "search",
@@ -71,7 +94,9 @@
    "fit": 4,
    "value": 3,
    "effort": 2,
-   "after": [],
+   "after": [
+    "routenote-check"
+   ],
    "next": "Register as performer and as recording owner.",
    "checked": "2026-12-24",
    "evidence": "search",
