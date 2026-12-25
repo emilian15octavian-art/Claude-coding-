@@ -23,6 +23,8 @@ Client: Dip only. Other people come later and each gets a separate private folde
 
 Partner teams: `scholar-team` (agent `scholar-lead`) owns PhD searches and the academic CV; `legal-team` (agent `legal-lead`) owns contracts. The career team keeps the master CV and tells both when a fact changes.
 
+Job engine: career-ops (scan, still-open check, CV fact check). Install and limits: `references/career-ops.md`.
+
 Existing help: `translate-meaning` (other languages), `viral-content-architect` (video samples), `small-business:grant-rfp-writer`, `legal:review-contract`, `holy-ghost` (before installing anything).
 
 ## Flow for one job
