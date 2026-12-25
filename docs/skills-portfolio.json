@@ -540,6 +540,24 @@
       "triggers": "site without a public API, private API client, HAR",
       "installed": "2026-12-25",
       "updated": "2026-12-25"
+    },
+    "career-ops": {
+      "repo": "own wrapper for career-ops-hq/career-ops",
+      "sha": "9f657a7",
+      "license": "MIT",
+      "category": "Career & Education",
+      "triggers": "job link, CV, cover letter, interview, PhD, scholarship",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "git-hunt": {
+      "repo": "own",
+      "sha": "-",
+      "license": "own",
+      "category": "Engineering",
+      "triggers": "find a repo, save tokens, reverse API, task slow or blocked",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
     }
   }
 }

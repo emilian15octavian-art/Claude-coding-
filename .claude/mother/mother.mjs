@@ -40,6 +40,7 @@ export const INTENTS = {
   "brain-ops": ["skill.md", "registry", "revenue", "brain", "library"],
   "decisions-risk": ["probability", "odds", "risk", "simulate"],
   forms: ["form", "forms", "blanks", "signature", "declaration"],
+  career: ["job", "jobs", "cv", "interview", "scholarships", "phd", "career-ops"],
   legal: ["lawyer", "lawyers", "legal", "chargebacks", "refunds"],
 };
 

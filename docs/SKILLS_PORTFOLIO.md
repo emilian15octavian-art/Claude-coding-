@@ -29,6 +29,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `browser-testing-with-devtools` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Tests in real browsers via Chrome DevTools MCP | 2026-12-25 |
 | `uv` | [astral-sh/claude-code-plugins](https://github.com/astral-sh/claude-code-plugins) | Engineering | Python, pip, venv, packages, run a script, uvx | 2026-12-25 |
 | `reverse-api-engineer` | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Engineering | site without a public API, private API client, HAR | 2026-12-25 |
+| `career-ops` | own wrapper for [career-ops](https://github.com/career-ops-hq/career-ops) (MIT, pinned) | Career & Education | job link, CV, cover letter, interview, PhD, scholarship | 2026-12-25 |
+| `git-hunt` | own | Engineering | find a repo, save tokens, reverse API, task slow or blocked | 2026-12-25 |
 | `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
 | `code-simplification` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Simplifies code for clarity | 2026-12-25 |

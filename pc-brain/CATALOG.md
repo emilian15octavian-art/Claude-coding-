@@ -26,6 +26,8 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Skill `reverse-api-engineer` + PC | Own site only, never for social media posting |
 | [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) | Shelf: `node scripts/skills/library.mjs find/get` | 2,766 skills, fetched one at a time |
 | [uv](https://docs.astral.sh/uv/) | Skill `uv` + PC | Python tools and scripts; `winget install --id=astral-sh.uv -e` |
+| [career-ops](https://github.com/career-ops-hq/career-ops) | Skill `career-ops` + PC: `node scripts/career/setup.mjs` | Jobs, CV, interviews, studies. Needs Node 22.19+; personal data stays in `~/career-ops-data` |
+| [phd-search-agent](https://github.com/Tqhuyen/phd-search-agent) | Same setup command | PhD guides (text); its Python tools not run yet |
 | [blender-mcp](https://github.com/ahujasid/blender-mcp) | PC | 3D in Blender |
 | [codex](https://github.com/openai/codex), [cline](https://github.com/cline/cline) | PC | Agents: `link` connects them |
 | [OpenHands](https://github.com/OpenHands/OpenHands) | PC | Agent in its own container |
