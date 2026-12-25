@@ -4,7 +4,7 @@ Start here: say **"agency"** or run `node scripts/agency/agency.mjs today`. You 
 
 ## The honest picture
 
-- **Music income comes first, trading second.** On past prices our best simple method made about 9% a year before tax: roughly $90 on $1,000, with a 19% fall along the way. That can't fund a career. Royalties, sales, licensing and grants can start from zero.
+- **Music income comes first, trading second.** On past prices our best simple method made about 9% a year before tax: roughly $90 on $1,000, with a 19% fall along the way. Simply holding everything made more (about 16% a year) but once fell 58%. That can't fund a career. Royalties, sales, licensing and grants can start from zero.
 - **Money that isn't there can't be invested.** "Free funds" here means play money until the band has real profit to spare.
 - **Trading results so far:** [TRADING_REPORT.md](TRADING_REPORT.md). Every method failed the strict gate.
 
@@ -19,7 +19,7 @@ Start here: say **"agency"** or run `node scripts/agency/agency.mjs today`. You 
 | 5. Contests and showcases | January to July | Wacken Metal Battle Romania, MMB Bucharest, Posada Rock | Live line-up is solved first |
 | 6. Grant | before 1 March 2027 | AFCN session II: needs a PFA, association or company, and co-funding of 10 to 15% | Eligibility confirmed in writing |
 | 7. Trading with play money | running | Three methods against buy and hold | 126 trading days recorded, around late June 2027 |
-| 8. Small real investing | only if step 7 clears its bar | At most 10% of music profit, never rent, food or borrowed money | You decide and place it yourself |
+| 8. Small real investing | only if a method passes the strict test and step 7 | At most 10% of music profit, never rent, food or borrowed money | You decide and place it yourself |
 
 Register for royalties before pushing for airplay: plays of undeclared songs may not be paid.
 

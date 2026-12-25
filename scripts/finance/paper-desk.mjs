@@ -13,7 +13,7 @@ export const LIVE_BAR = { days: 126, maxDrawdown: 0.1 };
 export function advance(ledger, rows) {
   if (!ledger) {
     const date = rows.at(-1).date;
-    ledger = { simulationOnly: true, started: date, last: null, holdBase: rows.at(-1).px, hold: [], accounts: Object.fromEntries(Object.keys(STRATEGIES).map((n) => [n, { state: newAccount(), equity: [], trades: [] }])) };
+    ledger = { simulationOnly: true, started: date, last: null, holdValue: null, hold: [], accounts: Object.fromEntries(Object.keys(STRATEGIES).map((n) => [n, { state: newAccount(), equity: [], trades: [] }])) };
   }
   let added = 0;
   rows.forEach((r, i) => {
@@ -22,8 +22,9 @@ export function advance(ledger, rows) {
       a.trades.push(...step(a.state, rows.slice(i - WARMUP, i + 1), STRATEGIES[n]));
       a.equity.push([r.date, Math.round(a.state.equity * 100) / 100]);
     }
-    const s = Object.keys(ledger.holdBase);
-    ledger.hold.push([r.date, Math.round((1000 / s.length) * s.reduce((t, k) => t + r.px[k] / ledger.holdBase[k], 0) * 100) / 100]);
+    const s = Object.keys(r.px);
+    ledger.holdValue = Object.fromEntries(s.map((k) => [k, ledger.holdValue ? (ledger.holdValue[k] * r.px[k]) / rows[i - 1].px[k] : 1000 / s.length]));
+    ledger.hold.push([r.date, Math.round(Object.values(ledger.holdValue).reduce((t, x) => t + x, 0) * 100) / 100]);
     ledger.last = r.date;
     added++;
   });
@@ -31,8 +32,9 @@ export function advance(ledger, rows) {
 }
 
 const curve = (pairs) => pairs.map(([date, equity]) => ({ date, equity }));
-export function verdict(a, hold) {
+export function verdict(a, hold, gatePass) {
   const c = curve(a.equity), s = stats(c), h = stats(curve(hold)), why = [];
+  if (!gatePass) why.push("fails the strict test on past prices");
   if (s.days < LIVE_BAR.days) why.push(`${s.days} of ${LIVE_BAR.days} days recorded`);
   if (s.total <= 0) why.push("no profit yet");
   if (-s.maxDrawdown > LIVE_BAR.maxDrawdown) why.push("fell too far");
@@ -42,14 +44,14 @@ export function verdict(a, hold) {
 }
 
 export function report(ledger, rows, source) {
-  const pct = (x) => `${(x * 100).toFixed(2)}%`, line = [];
+  const pct = (x) => `${(x * 100).toFixed(2)}%`, line = [], cards = scorecard(rows);
   for (const [n, a] of Object.entries(ledger.accounts)) {
     const s = stats(curve(a.equity)), held = Object.entries(a.state.pending ?? {}).map(([k, w]) => `${UNIVERSE[k].name} ${(w * 100).toFixed(0)}%`);
-    const now = Object.entries(a.state.units).map(([k, u]) => `${UNIVERSE[k].name} ${((u * rows.at(-1).px[k] * 100) / a.state.equity).toFixed(0)}%`);
-    line.push(`| ${n} | $${a.state.equity.toFixed(2)} | ${pct(s.total)} | ${pct(s.maxDrawdown)} | ${now.join(", ") || "cash"}${a.state.pending ? `; next: ${held.join(", ") || "cash"}` : ""} | ${verdict(a, ledger.hold).join("; ") || "bar cleared: talk it through first"} |`);
+    const now = Object.entries(a.state.held).map(([k, x]) => `${UNIVERSE[k].name} ${((x * 100) / a.state.equity).toFixed(0)}%`);
+    line.push(`| ${n} | $${a.state.equity.toFixed(2)} | ${pct(s.total)} | ${pct(s.maxDrawdown)} | ${now.join(", ") || "cash"}${a.state.pending ? `; next: ${held.join(", ") || "cash"}` : ""} | ${verdict(a, ledger.hold, cards.find((c) => c.name === n).wf.pass).join("; ") || "bar cleared: talk it through first"} |`);
   }
   const h = stats(curve(ledger.hold));
-  return `# Paper-trading desk\n\n**Play money. No broker, no real orders. Not financial advice.** Written by \`scripts/finance/paper-desk.mjs\`.\n\nPrices up to ${rows.at(-1).date} (${source}). Paper accounts started ${ledger.started} with $1,000 each.\n\n## Paper accounts\n\n| Method | Value | Result | Worst fall | Holding | Ready for real money? |\n|---|---|---|---|---|---|\n${line.join("\n")}\n| buy and hold (the bar to beat) | $${ledger.hold.at(-1)[1].toFixed(2)} | ${pct(h.total)} | ${pct(h.maxDrawdown)} | equal parts of everything | comparison only |\n\n## Test on past prices (${rows[WARMUP].date} to ${rows.at(-1).date})\n\n${table(scorecard(rows))}\n\nThe strict gate is the one from the 4 December plan: at least 9 of 10 periods must each be profitable, with a profit factor of 1.6 or more and no fall over 3%. Trading costs of ${RISK.cost * 100}% are included; tax is not. Past results don't predict future ones, and these ten assets were picked knowing they still exist.\n\n## Risk rules\n\nNo borrowing, no short selling. At most ${RISK.maxAsset * 100}% in one asset, ${RISK.maxCrypto * 100}% in crypto, ${RISK.maxEnergy * 100}% in energy. A ${RISK.breaker * 100}% fall from the top moves the account to cash for ${RISK.coolDays} trading days.\n`;
+  return `# Paper-trading desk\n\n**Play money. No broker, no real orders. Not financial advice.** Written by \`scripts/finance/paper-desk.mjs\`.\n\nPrices up to ${rows.at(-1).date} (${source}). Paper accounts started ${ledger.started} with $1,000 each.\n\n## Paper accounts\n\n| Method | Value | Result | Worst fall | Holding | Ready for real money? |\n|---|---|---|---|---|---|\n${line.join("\n")}\n| buy and hold (the bar to beat) | $${ledger.hold.at(-1)[1].toFixed(2)} | ${pct(h.total)} | ${pct(h.maxDrawdown)} | equal parts of everything | comparison only |\n\n## Test on past prices (${rows[WARMUP].date} to ${rows.at(-1).date})\n\n${table(cards)}\n\nThe strict gate is the one from the 4 December plan: at least 9 of 10 periods must each be profitable, with a profit factor of 1.6 or more and no fall over 3%. Trading costs of ${RISK.cost * 100}% are included; tax is not. Past results don't predict future ones, and these ten assets were picked knowing they still exist.\n\n## Risk rules\n\nNo borrowing, no short selling. At most ${RISK.maxAsset * 100}% in one asset, ${RISK.maxCrypto * 100}% in crypto, ${RISK.maxEnergy * 100}% in energy. A ${RISK.breaker * 100}% fall from the top moves the account to cash for ${RISK.coolDays} trading days.\n`;
 }
 
 function selfTest() {
@@ -73,9 +75,14 @@ function selfTest() {
   ok("same day twice changes nothing", advance(structuredClone(two.ledger), rise).added === 0);
   const jumps = structuredClone(one); for (let n = 381; n <= rise.length; n++) advance(jumps, rise.slice(0, n));
   ok("daily runs equal one catch-up run", JSON.stringify(jumps) === JSON.stringify(two.ledger));
+  // A 2-for-1 split and a dividend rewrite every earlier price; the paper accounts must not notice.
+  const rewritten = rise.map((r) => ({ date: r.date, px: { ...r.px, SPY: r.px.SPY * 0.5, XLE: r.px.XLE * 0.97 } }));
+  const mid = advance(advance(null, rise.slice(0, 380)).ledger, rise.slice(0, 400)).ledger;
+  const a1 = advance(structuredClone(mid), rise).ledger, a2 = advance(structuredClone(mid), rewritten).ledger;
+  ok("splits and dividends do not distort results", Object.keys(STRATEGIES).every((n) => Math.abs(a1.accounts[n].state.equity - a2.accounts[n].state.equity) < 0.01) && Math.abs(a1.hold.at(-1)[1] - a2.hold.at(-1)[1]) < 0.02);
   ok("stale prices refused", checkRows(rise, "2030-01-01").some((e) => e.includes("days old")));
   const bad = structuredClone(rise); bad[300].px.SPY *= 3; ok("price glitch refused", checkRows(bad).length > 0);
-  ok("new account is not ready for real money", verdict(one.accounts.trend, one.hold).length > 0);
+  ok("new account is not ready for real money", verdict(one.accounts.trend, one.hold, true).length > 0);
   if (fail) process.exit(1);
   console.log("self-test passed (synthetic data)");
 }

@@ -16,4 +16,5 @@ if (process.argv.includes('--rotate')) {
 const m = s.match(/Token: \*\*([^*]+)\*\*/);
 if (!m) { console.error('CANARY FAIL: no token line'); process.exit(2); }
 const owner = fs.readFileSync(path.join(dir, 'OWNER.md'), 'utf8').match(/Name: \*\*(\w+)\*\*/);
+if (process.argv.includes('--short')) { console.log(`CANARY OK ${m[1]} | call the owner DIP | economy: few steps, no waiting loops`); process.exit(0); } // sent with every message, so it stays tiny
 console.log(`CANARY OK ${m[1]} | owner=${owner ? owner[1] : '?'} | sessions=${(fs.readFileSync(path.join(dir,'SESSIONS.md'),'utf8').match(/^\| session_/gm)||[]).length}`);

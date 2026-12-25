@@ -1,2 +1,1 @@
-Installed by .claude/skill-hunter on 2026-12-08 from https://github.com/addyosmani/agent-skills (commit 57d90c8, MIT License).
-Original copyright and license: see the source repository. Vetted: security rules passed, Markdown only.
+From https://github.com/addyosmani/agent-skills (commit 702dac3, 2026-12-22, MIT License, Copyright (c) 2025 Addy Osmani). Vetted 2026-12-25: every script read, scan clean (one false alarm). Pinned; update only through a new vetting.

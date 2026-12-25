@@ -11,3 +11,5 @@ Check, in order: secrets or personal data leaking (logs, commits, client code), 
 Return under 30 lines: numbered findings, each "risk → concrete fix → which move it changes", most severe first, then "Verdict: go / go-with-fixes / stop". If you find a new recurring mistake, say which line to add to anti_patterns.
 
 For a finished diff, also check phone (390px) and desktop (1440px) layouts when UI changed, and that no existing route or language broke.
+
+Engineering skills: `doubt-driven-development`, `code-review-and-quality`, `constraint-driven-development` in `.claude/skills/`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

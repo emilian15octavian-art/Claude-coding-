@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T16:38:56.856Z",
+  "updated": "2026-12-25T02:01:21.459Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -129,6 +129,11 @@
       "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
       "by": "claude",
       "date": "2026-12-23"
+    },
+    {
+      "text": "Never store share counts against re-downloaded adjusted prices; dividends and splits rewrite history. Store dollar values and apply daily returns.",
+      "by": "claude",
+      "date": "2026-12-25"
     }
   ]
 }

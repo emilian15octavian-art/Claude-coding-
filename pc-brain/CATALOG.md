@@ -11,6 +11,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [explainer-video](https://github.com/doorlessai/explainer-video) | In | Our cartoon reels |
 | [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) | In | 11 YouTube skills |
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | In | Finds new skills |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | In | 25 engineering skills, shared by every agent |
 | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | In | Game skills |
 | [superpowers](https://github.com/obra/superpowers) | In (Claude) | Work method. On the PC in Claude: type `/plugin` and search for superpowers |
 | [anthropics/skills](https://github.com/anthropics/skills) | In (Claude) | Documents, design, skill making |
@@ -43,3 +44,4 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [craft-anything](https://github.com/storytold/craft-anything) | No | Too early; watching it |
 | [fastsh](https://github.com/QwinkleTee/fastsh), [gittrend.io](https://gittrend.io) | No | Could not be found or checked |
 | Skool classroom | No | Members only: export the lessons to Drive and I will read them |
+| [openGym](https://github.com/DuarteSantos8/openGym) | Phone | DIP's own gym tracker (24 Dec): free, no account, no ads, AGPL-3.0, active, about 27,600 stars. Take the signed APK from its GitHub releases, "Standard" size. Not part of the site; never copy its code there |

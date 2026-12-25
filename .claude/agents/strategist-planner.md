@@ -15,3 +15,5 @@ Return exactly this, under 40 lines:
 4. Files to change (paths) and tests that prove each move.
 5. Open questions only if they block move 1.
 Save the blueprint to docs/plans/<feature>.md and add one TASKS.md line per move group (each verifiable). Never pad; never write feature code.
+
+Engineering skills: `spec-driven-development`, `planning-and-task-breakdown`, `api-and-interface-design`, `idea-refine` in `.claude/skills/`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

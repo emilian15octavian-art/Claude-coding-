@@ -56,23 +56,26 @@ export function riskOfficer(target, rules = RISK) {
   return w;
 }
 
-export const newAccount = (cash = 1000) => ({ cash, units: {}, peak: cash, pending: null, cooling: 0, lastRebalance: null, equity: cash, costs: 0, breakerHits: 0 });
+export const newAccount = (cash = 1000) => ({ cash, held: {}, peak: cash, pending: null, cooling: 0, lastRebalance: null, equity: cash, costs: 0, breakerHits: 0 });
 
 // Advance one trading day. A decision made at today's close is filled at the NEXT close, so no look-ahead.
 export function step(acc, hist, strategy, rules = RISK) {
-  const { date, px } = hist.at(-1);
-  const value = () => acc.cash + Object.entries(acc.units).reduce((s, [k, u]) => s + u * px[k], 0);
+  const { date, px } = hist.at(-1), before = hist.at(-2)?.px;
+  // Holdings are kept in dollars and grown by today's return. Adjusted prices are rewritten after every dividend or
+  // split, so share counts from an earlier download would no longer match.
+  for (const s of Object.keys(acc.held)) acc.held[s] *= px[s] / before[s];
+  const value = () => acc.cash + Object.values(acc.held).reduce((s, x) => s + x, 0);
   const trades = [];
   if (acc.pending) {
     const eq = value();
-    const names = new Set([...Object.keys(acc.units), ...Object.keys(acc.pending)]);
-    const deltas = [...names].map((s) => [s, (acc.pending[s] || 0) * eq - (acc.units[s] || 0) * px[s]]);
+    const names = new Set([...Object.keys(acc.held), ...Object.keys(acc.pending)]);
+    const deltas = [...names].map((s) => [s, (acc.pending[s] || 0) * eq - (acc.held[s] || 0)]);
     const fee = deltas.reduce((a, [, d]) => a + Math.abs(d), 0) * rules.cost;
     for (const [s, d] of deltas) {
       if (Math.abs(d) < 1e-9) continue;
-      acc.units[s] = (acc.units[s] || 0) + d / px[s];
+      acc.held[s] = (acc.held[s] || 0) + d;
       acc.cash -= d;
-      if (!acc.pending[s]) delete acc.units[s];
+      if (!acc.pending[s]) delete acc.held[s];
       trades.push({ date, asset: s, amount: Math.round(d * 100) / 100 });
     }
     acc.cash -= fee;

@@ -24,16 +24,32 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 
 | Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
 | :--- | :--- | :--- | :--- | :--- |
+| `accessibility-engineering` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found | 2026-12-25 |
+| `api-and-interface-design` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Guides stable API and interface design | 2026-12-25 |
+| `browser-testing-with-devtools` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Tests in real browsers via Chrome DevTools MCP | 2026-12-25 |
+| `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
+| `code-simplification` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Simplifies code for clarity | 2026-12-25 |
+| `constraint-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Establishes a project's quality bar as a written contract and stops agents quietly lowering it | 2026-12-25 |
 | `context-engineering` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Optimizes agent context setup | 2026-12-08 |
 | `debugging-and-error-recovery` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Guides systematic root-cause debugging | 2026-12-08 |
+| `deprecation-and-migration` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Manages deprecation and migration | 2026-12-25 |
+| `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Records decisions and documentation, and detects when documentation has drifted from the code it describes | 2026-12-25 |
+| `doubt-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Subjects every non-trivial decision to a fresh-context adversarial review before it stands | 2026-12-25 |
+| `frontend-ui-engineering` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Builds production-quality, accessible, responsive user-facing UIs | 2026-12-25 |
+| `git-workflow-and-versioning` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Structures git workflow practices | 2026-12-25 |
 | `harness-audit` | [wondelai/skills](https://github.com/wondelai/skills) | Engineering | Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta | 2026-12-09 |
+| `idea-refine` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking | 2026-12-25 |
 | `incremental-implementation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Delivers changes incrementally in thin, verifiable slices | 2026-12-08 |
+| `interview-me` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Extracts what the user actually wants instead of what they think they should want | 2026-12-25 |
+| `observability-and-instrumentation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Instruments code so production behavior is visible and diagnosable | 2026-12-25 |
 | `performance-optimization` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Optimizes application performance across frontend, backend, queries, and databases | 2026-12-08 |
 | `planning-and-task-breakdown` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Breaks work into ordered tasks | 2026-12-08 |
 | `security-and-hardening` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Hardens code against vulnerabilities | 2026-12-08 |
+| `shipping-and-launch` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Prepares production launches | 2026-12-25 |
 | `source-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Grounds every implementation decision in official documentation | 2026-12-08 |
 | `spec-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Creates specs before coding | 2026-12-08 |
+| `test-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Drives development with tests using the red-green-refactor loop | 2026-12-25 |
 
 ## Growth
 
@@ -87,3 +103,15 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `viral-reverse-engineering` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Viral Hooks | why did this go viral,, break down this viral post/video,, reverse engineer,, what made this work, | 2026-12-04 |
 
 24 Dec 2026, added next to graphify (which stays): **codebase-memory-mcp** v0.13.0 beat graphify 0.9.133 on the site code (18 callers found against 1 file; map in 6.6 s against 11.8 s). Details: `tools/codebase-memory/README.md`.
+
+## Legal
+
+| Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `legal-team` | own (workflow ideas from [anthropics/claude-for-legal](https://github.com/anthropics/claude-for-legal), Apache-2.0; no text or code copied) | Legal | scam, refund, chargeback, complaint, application, contract, tax | 2026-12-24 |
+
+## Decisions
+
+| Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `best-odds` | own | Decisions | probability, risk, simulate, best option, stuck | 2026-12-25 |
