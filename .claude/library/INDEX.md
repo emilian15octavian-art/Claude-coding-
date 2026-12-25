@@ -78,6 +78,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | yt-* (11 skills) | skill | `.claude/skills/yt-script/SKILL.md` | YouTube scripts, title + thumbnail lint, retention reading, chapters, Shorts from long videos (Jakeschincariol/youtube-agent-skill @ a2feb21, MIT, read line by line: standard-library Python, no network) | 2026-12-23 |
 | obscura | tool | `tools/obscura/README.md` | Small Rust headless browser: public pages to markdown. Pinned 0.2.9 with checksum, no stealth build; Chromium stays for tests (side by side in the README) | 2026-12-24 |
 | explainer-video | tool | `tools/explainer-video/README.md` | Cartoon and stick-figure scenes drawn in code to vertical MP4 (doorlessai, MIT, pinned 2bb84a4, tested 24 Dec). Our own characters only, no ads | 2026-12-24 |
+| token-economy | skill | `.claude/skills/token-economy/SKILL.md` | Saves tokens and avoids the shared 5-hour limit; gauge in `scripts/economy/usage.mjs`. | 2026-12-25 |
 | pc-brain | tool | `pc-brain/README.md` | Plugs this brain (skills, rules, canary, agents, hive MCP) into Claude Code, OpenCode, Kilo, Codex and Cline on DIP's PC; backup, restore, undo. | 2026-12-24 |
 | codebase-memory | tool | `tools/codebase-memory/README.md` | Code map: who calls what. MIT, pinned v0.13.0 with checksums. Used next to graphify (side by side in README). | 2026-12-24 |
 | academy | script/python | `.claude/library/scripts/python/academy.py` | Download Claude Academy (academy.claude.com) course outlines and public lesson text into staging/ for study notes. | 2026-12-02 |
@@ -112,3 +113,4 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | storage janitor | workflow | `.github/workflows/storage-janitor.yml` + `.github/actions/free-disk` | Daily prune of artifacts/caches older than 7 days; runner disk freeing | 2026-12-04 |
 | growth-log | log | `.claude/growth-log.md` | One line per daily run | 2026-11-26 |
 | daily run | scheduled task | claude.ai scheduled tasks | "Daily autonomous-core upgrade", 22:47 Europe/Bucharest | 2026-11-26 |
+| open skills shelf | library | `scripts/skills/library.mjs` + `.claude/library/open-skills/` | Find and fetch any of 2,766 MIT/Apache skills on demand | 2026-12-25 |

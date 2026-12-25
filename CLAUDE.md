@@ -28,6 +28,10 @@ The live Bleeding Debts 316 website moved to **GitLab** on 6 November 2026:
 ## Skills portfolio
 Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`; catalog: [docs/SKILLS_PORTFOLIO.md](docs/SKILLS_PORTFOLIO.md).
 `node .claude/skill-hunter/hunt.mjs` finds and vets new ones daily (security rules + license + relevance; capped at 2/day); review queue: `docs/SKILLS_CANDIDATES.md`.
+No installed skill fits? `node scripts/skills/library.mjs find <words>`, then `get <name>` (2,766 open skills on the shelf, no tokens until used).
+
+## Economy (all chats)
+All of DIP's chats share one 5-hour limit. Follow the `token-economy` skill: few steps, no waiting loops, save after every slice. Gauge: `node scripts/economy/usage.mjs 3`.
 
 ## Shared memory + canary (all sessions, from 9 Dec 2026)
 Owner is **Dip**. At session start run `node scripts/memory/canary.mjs` and state the token in your first reply; read `.claude/memory/OWNER.md` and `SESSIONS.md`. Update your row/notes in `SESSIONS.md` and push before ending. Full method: `session-memory` skill. Posts go out only through the site hive (Postiz).

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T16:58:29.708Z",
+  "updated": "2026-12-25T02:01:21.459Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -69,6 +69,11 @@
       "date": "2026-12-08"
     },
     {
+      "text": "Music agency live: skill music-agency, docs/agency/ROADMAP.md, scripts/agency + scripts/finance (play money). Register UCMR-ADA/CREDIDAM before airplay pushes.",
+      "by": "claude",
+      "date": "2026-12-24"
+    },
+    {
       "text": "scholar-team: Crossref works from the Composio workbench but not from this session's network; cite.mjs reports ERROR, never FOUND, when blocked",
       "by": "claude",
       "date": "2026-12-24"
@@ -134,6 +139,11 @@
       "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
       "by": "claude",
       "date": "2026-12-23"
+    },
+    {
+      "text": "Never store share counts against re-downloaded adjusted prices; dividends and splits rewrite history. Store dollar values and apply daily returns.",
+      "by": "claude",
+      "date": "2026-12-25"
     },
     {
       "text": "mother.mjs router overwrites hand-added rows in SKILL_ROUTER.md (rust, content-loop first): diff before committing, or add only your row",

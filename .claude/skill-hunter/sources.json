@@ -207,6 +207,29 @@
       "storyboard",
       "animation",
       "dubbing"
+    ],
+    "Career & Education": [
+      "job",
+      "jobs",
+      "career",
+      "resume",
+      "cv",
+      "interview",
+      "scholarship",
+      "phd",
+      "job application",
+      "cover letter"
+    ],
+    "Token Economy & Reverse API": [
+      "token usage",
+      "token budget",
+      "context window",
+      "compaction",
+      "reverse engineer",
+      "openapi",
+      "har",
+      "api client",
+      "undocumented api"
     ]
   },
   "discovery": {
@@ -233,7 +256,14 @@
       "short video template automation in:readme",
       "topic:browser-automation mcp",
       "topic:claude-code created:>2026-11-01",
-      "topic:agent-skills created:>2026-11-01"
+      "topic:agent-skills created:>2026-11-01",
+      "claude code token usage in:readme topic:claude-code",
+      "topic:context-engineering",
+      "SKILL.md reverse engineer api in:readme",
+      "topic:openapi har",
+      "topic:job-search agent",
+      "phd application skill in:readme",
+      "scholarship agent in:readme"
     ]
   },
   "watch": [

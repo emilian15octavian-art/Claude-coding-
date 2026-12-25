@@ -281,84 +281,84 @@
     },
     "code-review-and-quality": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Conducts multi-axis code review",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "context-engineering": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Optimizes agent context setup",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "debugging-and-error-recovery": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Guides systematic root-cause debugging",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "incremental-implementation": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Delivers changes incrementally in thin, verifiable slices",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "performance-optimization": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Optimizes application performance across frontend, backend, queries, and databases",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "planning-and-task-breakdown": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Breaks work into ordered tasks",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "security-and-hardening": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Hardens code against vulnerabilities",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "source-driven-development": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Grounds every implementation decision in official documentation",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "spec-driven-development": {
       "repo": "addyosmani/agent-skills",
-      "sha": "57d90c8",
+      "sha": "702dac3",
       "license": "MIT License",
       "category": "Engineering",
       "triggers": "Creates specs before coding",
       "installed": "2026-12-08",
-      "updated": "2026-12-08"
+      "updated": "2026-12-25"
     },
     "grow-website": {
       "repo": "wondelai/skills",
@@ -377,6 +377,186 @@
       "triggers": "Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta",
       "installed": "2026-12-09",
       "updated": "2026-12-09"
+    },
+    "accessibility-engineering": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "api-and-interface-design": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Guides stable API and interface design",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "browser-testing-with-devtools": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Tests in real browsers via Chrome DevTools MCP",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "ci-cd-and-automation": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Automates CI/CD pipeline setup",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "code-simplification": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Simplifies code for clarity",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "constraint-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Establishes a project's quality bar as a written contract and stops agents quietly lowering it",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "deprecation-and-migration": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Manages deprecation and migration",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "documentation-and-adrs": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Records decisions and documentation, and detects when documentation has drifted from the code it describes",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "doubt-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Subjects every non-trivial decision to a fresh-context adversarial review before it stands",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "frontend-ui-engineering": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Builds production-quality, accessible, responsive user-facing UIs",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "git-workflow-and-versioning": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Structures git workflow practices",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "idea-refine": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "interview-me": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Extracts what the user actually wants instead of what they think they should want",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "observability-and-instrumentation": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Instruments code so production behavior is visible and diagnosable",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "shipping-and-launch": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Prepares production launches",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "test-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "sha": "702dac3",
+      "license": "MIT License",
+      "category": "Engineering",
+      "triggers": "Drives development with tests using the red-green-refactor loop",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "uv": {
+      "repo": "astral-sh/claude-code-plugins",
+      "sha": "5909ea5",
+      "license": "MIT",
+      "category": "Engineering",
+      "triggers": "Python, pip, venv, packages, run a script, uvx",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "reverse-api-engineer": {
+      "repo": "kalil0321/reverse-api-engineer",
+      "sha": "3e14ceb",
+      "license": "MIT",
+      "category": "Engineering",
+      "triggers": "site without a public API, private API client, HAR",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "career-ops": {
+      "repo": "own wrapper for career-ops-hq/career-ops",
+      "sha": "9f657a7",
+      "license": "MIT",
+      "category": "Career & Education",
+      "triggers": "job link, CV, cover letter, interview, PhD, scholarship",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "git-hunt": {
+      "repo": "own",
+      "sha": "-",
+      "license": "own",
+      "category": "Engineering",
+      "triggers": "find a repo, save tokens, reverse API, task slow or blocked",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
     }
   },
   "seen": {

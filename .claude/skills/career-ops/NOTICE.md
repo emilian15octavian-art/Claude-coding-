@@ -1,0 +1,1 @@
+Wrapper written for this repo. Uses career-ops (MIT, santifer / career-ops-hq, commit 9f657a7) and phd-search-agent (MIT, Tqhuyen, commit dc6a84c). Neither is copied here; `scripts/career/setup.mjs` fetches both.
