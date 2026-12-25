@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T21:32:35.257Z",
+  "updated": "2026-12-25T02:01:21.459Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -67,6 +67,11 @@
       "text": "Shared session memory for all chats: .claude/memory (OWNER, SESSIONS, CANARY). Run node scripts/memory/canary.mjs at start; skill session-memory.",
       "by": "social-session",
       "date": "2026-12-08"
+    },
+    {
+      "text": "Music agency live: skill music-agency, docs/agency/ROADMAP.md, scripts/agency + scripts/finance (play money). Register UCMR-ADA/CREDIDAM before airplay pushes.",
+      "by": "claude",
+      "date": "2026-12-24"
     }
   ],
   "anti_patterns": [
@@ -124,6 +129,11 @@
       "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
       "by": "claude",
       "date": "2026-12-23"
+    },
+    {
+      "text": "Never store share counts against re-downloaded adjusted prices; dividends and splits rewrite history. Store dollar values and apply daily returns.",
+      "by": "claude",
+      "date": "2026-12-25"
     }
   ]
 }

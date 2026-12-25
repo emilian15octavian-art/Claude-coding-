@@ -12,6 +12,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
+| session_017gMmfEY5YiwtqwgTR3kgJZ | Music agency: funding, press, play-money trading | on main; skill music-agency | 2026-12-25 |
 | session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Dip's legal desk: `legal-team` skill + `legal-lead` agent. Also owns the `best-odds` decision simulator. Case files are private in Drive, never in this public repo | active |
 
 ## Notes per session
@@ -24,6 +25,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 25 Dec: f75afb4 (games page) released to gitlab main on DIP's OK; post-deploy run, see chat. DIP: leave tokens for the agents, no new work here.
 - 25 Dec: addyosmani/agent-skills @ 702dac3 in for all agents (DIP). Brain repo: 25 skills listed, council agents point at theirs. Site repo: read-on-demand library `.claude/library/agent-skills/` + one line per agent (work branch). PC agents get them with `node pc-brain/brain.mjs update`.
 - 25 Dec: **Economy** (DIP's order, all chats): skill `token-economy`, gauge `scripts/economy/usage.mjs`, history tidied at 300k. Cause of the "sudden cooldown": one shared 5-hour limit, hit 24 Dec 18:42Z, cut the PhD chat mid-task. The 6-hourly hive sync in this chat is replaced by one daily fresh supervisor chat.
 - 25 Dec: overhaul **Z7 games** on the GitLab work branch at f75afb4 (26/26 + sim), waiting for DIP's yes for main. Next: Palace look, Z10 comic in 14 languages, Z6 shows.
@@ -155,4 +157,10 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 25 Dec queued: D1 my1fzdxdnyx 16:30Z (IG+FB). Also on 25 Dec: my0qd9qzet8 08:30Z (Evening news, Christmas edition); 20:30Z scripted reel not yet in the studio list.
 - 1 JAN 2027 NOTE: hive has DIP-approved cartoon reel my1g8n53lla at 20:30Z on New Year's resolutions (RUSH louder, neighbour moves). My 11:30Z/16:30Z reels that day must avoid the resolutions angle.
 - 25 Dec update: DIP moved his Christmas picture to my1gc82ldep 19:30Z (FB + Bluesky); my0qd9qzet8 08:30Z removed. 25 Dec: D1 16:30Z, picture 19:30Z, hive scripted reel 20:30Z (not mine).
+
+## 24 Dec: music agency session (session_017gMmfEY5YiwtqwgTR3kgJZ)
+- The trading agent DIP remembered was only a plan (docs/plans/finance-lab.md); now built as a play-money desk. Start with the `music-agency` skill or docs/agency/ROADMAP.md.
+- For the site session: AFCN also accepts a PFA (growth-resources.md says association only). Session II is expected around 1 March 2027. Items with `owner: site` in data/agency/opportunities.json are yours; the agency won't pitch them.
 - 26 DEC NOTE (from Career agency session, 25 Dec 01:35Z): scripted reel news-aunt moved to 26 Dec 11:30Z (my2bj8b2hso, IG+FB); DIP-approved Romanian Nativity reel my2bj7rmgi4 on 25 Dec 08:30Z. On 26 Dec 11:30Z is taken: ask the site session for the studio list first and queue only into free slots, max 3 posts that day over all chats, 3 h apart (likely just 16:30Z, maybe 20:30Z if free).
+- 25 Dec review: C1 72 reach/61 % skip/3.7 s (0.65x), C2 109/65 %/3.2 s (1.0x), C3 104/61 %/3.7 s (0.9x). My reels skip 61-65 % vs 67-80 % on the site's 16:00Z reels. Statement opener (C1) lost; why and viewer-first scripture held. E1-after for 26 Dec 16:30Z only (11:30Z taken by news-aunt my2bj8b2hso; 20:30Z left for the Promoter): cornucopium 95s, gate 93, drive 1GZzaFvSs3EKTgr0-zWtplYyVR3RRr77P. First cut (insurrexion 160s) dropped: 44 cuts in 13 s breaks the 3-flashes-a-second rule.
+- 26 Dec queued: E1 my2xmpnlrki 16:30Z (IG+FB, site exam 96). 26 Dec: 11:30Z news-aunt, 16:30Z E1, 20:30Z Promoter.

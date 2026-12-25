@@ -1,0 +1,41 @@
+# Paper-trading desk: play money only. Reads public prices, updates the pretend accounts, commits the report. No broker, no secrets, no deploy.
+name: paper-desk
+on:
+  schedule:
+    - cron: "23 5 * * 2-6" # after each US trading day has closed
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/finance/**", ".github/workflows/paper-desk.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: paper-desk
+jobs:
+  desk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Self-tests
+        run: |
+          node scripts/finance/walkforward.mjs --self-test
+          node scripts/finance/prop-rules.mjs --self-test
+          node scripts/finance/paper-desk.mjs --self-test
+      - name: Prices and paper accounts
+        run: |
+          node scripts/finance/fetch-prices.mjs
+          node scripts/finance/paper-desk.mjs
+          cat docs/agency/TRADING_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the report
+        run: |
+          git add data/finance/paper-ledger.json docs/agency/TRADING_REPORT.md
+          if git diff --cached --quiet; then echo "nothing new today"; exit 0; fi
+          git config user.name "paper-desk[bot]"
+          git config user.email "paper-desk@users.noreply.github.com"
+          git commit -m "Paper desk: $(date -u +%Y-%m-%d)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

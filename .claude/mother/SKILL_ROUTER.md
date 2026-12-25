@@ -40,4 +40,4 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `deprecation-and-migration` → `incremental-implementation`
 - `doubt-driven-development` → `code-review-and-quality`, `debugging-and-error-recovery`, `source-driven-development`, `test-driven-development`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 104.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 105.

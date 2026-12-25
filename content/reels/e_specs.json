@@ -1,0 +1,41 @@
+[
+ {
+  "id": "E1-after",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 95,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "The tree is still up. So why do you feel empty?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "The noise stops. Your questions don't.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "You're allowed to still be healing.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/E1-after.mp4"
+ }
+]
