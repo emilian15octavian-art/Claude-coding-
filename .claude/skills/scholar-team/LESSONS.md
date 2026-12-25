@@ -12,3 +12,5 @@
 - Search for "PhD by distance" plus scholarship, not only "remote PhD". Some universities fund part-time distance study; check visits, part-time pay and how long the money lasts.
 - A candidate with lived experience of the topic can research it: autoethnography. Build credentials in order: ORCID, conference abstract, short article, co-author, supervisor. Interviews with others need ethics approval first.
 - Search scholarships for reserved disability places ("awarded to a candidate with a disability"), not only for disability charities: most charities fund organisations, while universities fund people. Check the supervisor-contact date, which can be weeks before the deadline.
+- Before chasing a music PhD, check three gates: a music master's, a local language, and home-fee status. A theology school that supervises popular music can be the better door for a musician with a theology degree.
+- Search old mail for admission replies by phrase ("your application", "delighted to welcome you"), not by school name: an acceptance can sit unread for weeks.
