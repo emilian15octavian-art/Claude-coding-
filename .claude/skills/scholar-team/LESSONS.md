@@ -14,3 +14,5 @@
 - Search scholarships for reserved disability places ("awarded to a candidate with a disability"), not only for disability charities: most charities fund organisations, while universities fund people. Check the supervisor-contact date, which can be weeks before the deadline.
 - Before chasing a music PhD, check three gates: a music master's, a local language, and home-fee status. A theology school that supervises popular music can be the better door for a musician with a theology degree.
 - Search old mail for admission replies by phrase ("your application", "delighted to welcome you"), not by school name: an acceptance can sit unread for weeks.
+- Check study dates against the faculty's own emails (defence session, oath, certificate) before a CV goes out: the programme years and the defence year can differ.
+- When unfair treatment was verbal, build proof from dated notes, witnesses and unanswered written requests, and follow every conversation with a short confirming email. Time limits run from the event, so note dates first.
