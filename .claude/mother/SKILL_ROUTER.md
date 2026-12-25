@@ -6,14 +6,14 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | :--- | :--- |
 | viral-hooks | `caption-writer` `contagious` `content-calendar` `ffmpeg-skill` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-gate` `viral-reverse-engineering` `youtube-shorts` `yt-script` `yt-shorts` `yt-viral` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `grow-website` `improve-retention` `marketing-psychology` |
-| music-seo | `harness-audit` `hyperframes` `launch` `refactoring-ui` `skill-finder` `tiktok-growth` `yt-seo` |
+| music-seo | `git-workflow-and-versioning` `harness-audit` `hyperframes` `launch` `refactoring-ui` `shipping-and-launch` `skill-finder` `tiktok-growth` `yt-seo` |
 | copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-| cro-ux | `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
+| cro-ux | `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
-| api-integration | `claude-api-tool-use` `mcp-server-python` `rust-testing` `skill-authoring` `tool-registry` |
-| verify-ship | `claude-code-automation` `debugging-and-error-recovery` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `token-economy` `verify-work` `viral-gate` |
+| api-integration | `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `mcp-server-python` `rust-testing` `skill-authoring` `tool-registry` |
+| verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `token-economy` `verify-work` `viral-gate` |
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
 | legal | `legal-team` (agent `legal-lead`) |
@@ -21,23 +21,23 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 
 ## Pairs (a skill names these; load them together)
 
+- `accessibility-engineering` → `frontend-ui-engineering`
+- `api-and-interface-design` → `deprecation-and-migration`
 - `autonomous-core` → `revenue-capture`, `tool-registry`
 - `caption-writer` → `hook-writer`
-- `code-review-and-quality` → `performance-optimization`, `security-and-hardening`
+- `ci-cd-and-automation` → `debugging-and-error-recovery`
+- `code-review-and-quality` → `constraint-driven-development`, `performance-optimization`, `security-and-hardening`
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`
 - `community-management` → `social-strategy`
+- `constraint-driven-development` → `ci-cd-and-automation`, `code-review-and-quality`, `interview-me`, `performance-optimization`
 - `content-calendar` → `caption-writer`, `reels-script`, `social`, `social-strategy`
 - `content-loop` → `bd316-storytelling`, `hook-writer`, `yt-package`, `yt-retention`
 - `conversion-optimization` → `create-website`, `cro-methodology`, `design-everyday-things`, `grow-website`
 - `create-game-assets` → `game-feel`, `performance-optimization`
 - `create-website` → `conversion-optimization`, `cro-methodology`, `design-everyday-things`, `grow-website`
+- `debugging-and-error-recovery` → `test-driven-development`
+- `deprecation-and-migration` → `incremental-implementation`
+- `doubt-driven-development` → `code-review-and-quality`, `debugging-and-error-recovery`, `source-driven-development`, `test-driven-development`
 - `drive-motivation` → `hooked-ux`, `improve-retention`
-- `find-skills` → `skill-finder`
-- `grow-app` → `drive-motivation`, `hooked-ux`, `improve-retention`, `jobs-to-be-done`
-- `grow-website` → `contagious`, `conversion-optimization`, `create-website`, `cro-methodology`
-- `hook-writer` → `caption-writer`, `reels-script`, `short-form-video-script`
-- `hooked-ux` → `contagious`, `improve-retention`
-- `hyperframes` → `hyperframes-cli`, `media-use`, `reverse-any-video`, `style-sampling`
-- `hyperframes-cli` → `media-use`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 85.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 101.
