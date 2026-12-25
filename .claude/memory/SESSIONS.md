@@ -25,6 +25,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 25 Dec: f75afb4 (games page) released to gitlab main on DIP's OK; post-deploy run, see chat. DIP: leave tokens for the agents, no new work here.
 - 25 Dec: addyosmani/agent-skills @ 702dac3 in for all agents (DIP). Brain repo: 25 skills listed, council agents point at theirs. Site repo: read-on-demand library `.claude/library/agent-skills/` + one line per agent (work branch). PC agents get them with `node pc-brain/brain.mjs update`.
 - 25 Dec: **Economy** (DIP's order, all chats): skill `token-economy`, gauge `scripts/economy/usage.mjs`, history tidied at 300k. Cause of the "sudden cooldown": one shared 5-hour limit, hit 24 Dec 18:42Z, cut the PhD chat mid-task. The 6-hourly hive sync in this chat is replaced by one daily fresh supervisor chat.
 - 25 Dec: overhaul **Z7 games** on the GitLab work branch at f75afb4 (26/26 + sim), waiting for DIP's yes for main. Next: Palace look, Z10 comic in 14 languages, Z6 shows.
