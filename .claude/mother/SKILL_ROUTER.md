@@ -9,7 +9,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | music-seo | `best-odds` `git-workflow-and-versioning` `harness-audit` `hyperframes` `launch` `refactoring-ui` `shipping-and-launch` `skill-finder` `tiktok-growth` `yt-seo` |
 | copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-| cro-ux | `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
+| cro-ux | `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `ios-hig-design` `jobs-to-be-done` `refactoring-ui` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
 | api-integration | `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `mcp-server-python` `rust-testing` `skill-authoring` `tool-registry` |
@@ -37,6 +37,6 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `create-website` → `conversion-optimization`, `cro-methodology`, `design-everyday-things`, `grow-website`
 - `debugging-and-error-recovery` → `test-driven-development`
 - `deprecation-and-migration` → `incremental-implementation`
-- `doubt-driven-development` → `code-review-and-quality`, `debugging-and-error-recovery`, `source-driven-development`, `test-driven-development`
+- `design-everyday-things` → `ios-hig-design`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 104.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 106.
