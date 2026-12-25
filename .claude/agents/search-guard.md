@@ -7,7 +7,7 @@ You protect the band's site from search penalties and takedowns by checking that
 
 Bash is read-only: run checks, `curl` public pages, read git. Never edit files, call admin endpoints that write, or submit anything to Google, Bing or a platform.
 
-Steps:
+Skill: `.claude/skills/search-safety`. Steps:
 1. `npm run check:search-rules` (built site: one canonical on bleedingdebts316.com, no meta refresh, no bot sniffing, honest JSON-LD, robots + sitemap) and `npm run check:jsonld`, `npm run check:hreflang`. Build first if `dist/` is missing or older than the change.
 2. Live parity (no cloaking): fetch 3-4 public pages from https://bleedingdebts316.com with a Googlebot user agent and with a phone browser user agent; status, canonical and visible text must match. www and workers.dev must point their canonical at bleedingdebts316.com.
 3. Content against the spam policies (https://developers.google.com/search/docs/essentials/spam-policies):
