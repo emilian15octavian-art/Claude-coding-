@@ -1,4 +1,6 @@
 {
+  "autoCompactWindow": 300000,
+  "skillListingBudgetFraction": 0.006,
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
@@ -114,7 +116,7 @@
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/memory/canary.mjs\" && echo \"[memory] Owner is DIP: address him as DIP in every reply (canary). One hive = all Claude Code chats (.claude/memory/SESSIONS.md) + the site hive (live site worker/bots.js, GitLab bleedingdebts316-website, map .claude/supervisor/HIVE.md there). Peers: send_message by session id.\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/memory/canary.mjs\" --short",
             "timeout": 10
           }
         ]

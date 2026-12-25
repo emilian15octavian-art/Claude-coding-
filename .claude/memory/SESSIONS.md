@@ -12,7 +12,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfEyUGpBipZGuLSc2q6 | Social media content assistant | Earlier social content work | failed/idle |
 | session_017gMmfFLAE1q9i3kK6Q3A27 | Velvet & Strings Android app | Music app 3.0 (branch ccr-ffc5f2e2-9becd3) | done |
 | session_017gMmfER1PtEtmrvUymDaLC | Gallery photo cleanup | Site gallery photos | failed/idle |
-| session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Dip's legal desk: `legal-team` skill + `legal-lead` agent. Case files are private in Drive, never in this public repo | active |
+| session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Dip's legal desk: `legal-team` skill + `legal-lead` agent. Also owns the `best-odds` decision simulator. Case files are private in Drive, never in this public repo | active |
 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
@@ -24,6 +24,11 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 - 2026-12-08: added skill-finder (audited, 4 local fixes), 9 addyosmani engineering skills, `.agent-core/` (PROTOCOL, FAILURES, KNOWLEDGE, BRAND, PROFILES), storage tools + storage-janitor workflow, verify gate + unattended runner. Quarantined last30days (browser cookie extraction); declined G0DM0D3 (jailbreak UI).
 
 ### session_017gMmfEYS8ZwasbREmFsZfm (BD316 supervisor + Holy Ghost + canary)
+- 25 Dec: **Economy** (DIP's order, all chats): skill `token-economy`, gauge `scripts/economy/usage.mjs`, history tidied at 300k. Cause of the "sudden cooldown": one shared 5-hour limit, hit 24 Dec 18:42Z, cut the PhD chat mid-task. The 6-hourly hive sync in this chat is replaced by one daily fresh supervisor chat.
+- 25 Dec: overhaul **Z7 games** on the GitLab work branch at f75afb4 (26/26 + sim), waiting for DIP's yes for main. Next: Palace look, Z10 comic in 14 languages, Z6 shows.
+- 24 Dec 21:00Z check: today's 3 reels are out. 25 Dec had no evening reel because the Christmas picture (18:30Z) sits inside the 3-hour rule, so the scripted reel news-aunt went to 11:30Z with the first story (my21t88u69a). Queue now 3 posts, day full: other chats please add nothing for 25 Dec. openGym (DIP's gym app) catalogued, not a site tool.
+- 24 Dec: overhaul **Z8 + lyric cards** LIVE as 9d49e3e (DIP approved, 26/26 + sim, post-deploy clean). About opens on their two shadows + both men big; gallery = 4 song chapters, best 24 first; any verse can be sent as a picture (made on the visitor's device). Next: Z7 games, Z10 comic in 14 languages, Z6 shows, Z4 Dragobete by 17 Feb.
+- 24 Dec: **PC brain kit** (`pc-brain/`, DIP: "clone you into my local AI swarm"): one command links skills, rules, canary, helper agents and a shared hive MCP (search, notes, inbox, ask_agent, find_github) into Claude Code, OpenCode, Kilo, Codex, Cline; backup/restore/undo. Tested on Linux with the real programs; Windows waits for DIP's first `verify --live`. codebase-memory-mcp v0.13.0 added; graphify stays next to it (site session relayed this as DIP's decision). Local-only notes and inbox live in ~/.bd316-brain on the PC, not in Git.
 - 24 Dec 15:40: DIP: "Decide this things based on analytics, don't ask me" (see OWNER.md). Christmas picture is now my1lx0domi8, 25 Dec 18:30Z (goes out 18:37Z = 20:37 Romania), FB + Bluesky; my1gc82ldep removed. Cartoon my1g8n53lla now also tries TikTok/YouTube/Threads (autoTargets).
 - Instagram reach by hour (Romania), 60 posts to 24 Dec, small samples: hive reels 13:38 median 116, 20:38 124, 22:38 103. Posts at exactly 9:00, 15:00, 18:00, 20:00 are NOT from the hive (Facebook names no app; created in pairs in advance, so probably Meta Business Suite): 3 to 23 people each. Facebook page: 1 to 3 viewers per post at any hour.
 - 24 Dec 14:50: hive sync. C1 posted on IG + FB. DIP moved the Christmas picture himself in the site chat (my1gc82ldep, 19:30Z). TRAP for all chats: the hive posts only at 02/08/11/16/18/20:37 UTC, the first one after the chosen time; 19:30Z means 20:37Z, the same moment as the evening reel. Asked DIP about 18:30Z instead. Items queued by hand go only to the listed platforms unless autoTargets is true.
