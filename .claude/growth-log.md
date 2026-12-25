@@ -16,3 +16,4 @@
 - 2026-12-23 03:13Z autopilot: doctor 1 problem (Codeberg IP block); live d79c0b4 (GROW-9 fix) since ~01:30Z; only connector/supportDesk red (Threads key, X, direct Meta key: need DIP). No new fixes.
 - 2026-12-23: queued 3 Christmas Eve reels from the social session (standing viral-gate rule, 92/83/90): my01efxil7h 11:30Z, my01egdtv52 16:30Z, my01egslhgh 20:30Z (IG+FB)
 - 2026-12-24 autopilot: doctor 1 problem (Codeberg blocks this machine's IP: DIP pushes the mirror from his PC); Composio connection sweep not run (approval request interrupted); no code fixes needed today.
+- 2026-12-25 autopilot: doctor 1 problem (Codeberg mirror, needs DIP's PC); hive 24 Dec: 3/3 reels published IG+FB, failing bots none, 1 Facebook native pre-schedule miss (known: Meta key lacks pages_manage_posts, T05-T08); scouting skipped to save tokens (DIP 25 Dec economy rule); 25 Dec queue 08:37 Christmas reel, 16:37 D1, 18:37 picture

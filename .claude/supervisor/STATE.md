@@ -1,7 +1,7 @@
 # Supervisor STATE (keep < 40 lines; read first, update after every subtask or tool error)
 
 - **Objective:** launch-ready site + fan app by 10 Dec 2026, free tiers only. Top: T00 cross-platform posting.
-- **Live:** main = 6fef0a6 (released 9 Dec ~17:40 UTC with DIP's OK; merge watcher 11 pages + 28/28 files OK, live audit 22 pages x 2 widths 0 problems).
+- **Live:** main = 9d49e3e (24 Dec, released by the peer session with DIP's OK; post-deploy clean). Work branch ahead: Z7 games f75afb4 (26/26 + sim, waits for DIP's OK in the peer chat), autoCompactWindow, agent-skills.
 - **Step in progress:** SITE slice 1 (humaniser gate, Curator bot, updates panel, blog by 3) gated 23/23 on 6aeafbb; waiting for DIP release OK. VID waits for the Resolve plugin folder (re-check 10 Dec 14:00Z).
 - **Half-wired:** none in the main checkout. REFS.md being written by an agent (T19).
 - **Blockers:** band decisions T17/T18 plans; band keys T05-T09; deploy needs band OK.
