@@ -51,7 +51,7 @@
     const game = make('rhythm', {
       reset: () => ({ fever: 0, alive: true, score: 0, combo: 0, best: 0, hits: 0, perfect: 0, total: 0, t: -1, flash: [0, 0, 0, 0], judge: '', jt: 0, chart: buildChart(song), started: false, fx: [] }),
       step: (s, dt) => {
-        if (!s.started) { s.started = true; window.Chip?.stop(); window.Chip?.play(song); } // fresh start: the notes follow the music's own clock
+        if (!s.started) { s.started = true; window.Chip?.stop(); music(song); } // fresh start: the notes follow the music's own clock
         const c = window.Chip?.clock(); s.t = c ? c.now - c.start : s.t + dt;
         for (const n of s.chart.notes) if (!n.hit && !n.miss && s.t - n.t > 0.16) { n.miss = true; s.combo = 0; s.judge = 'MISS'; s.jt = 0.4; }
         s.flash = s.flash.map((f) => Math.max(0, f - dt * 4)); s.jt -= dt; s.fx = stepFx(s.fx, dt, 200); if (s.fever > 0) s.fever -= dt;

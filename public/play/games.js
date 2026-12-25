@@ -64,13 +64,26 @@
   let sbGame = 'platform', sbMode = 'week', sbData = null;
   const sbRender = () => {
     const list = $('[data-sb-list]'); list.replaceChildren();
-    $('[data-sb-game]').textContent = `· ${NAMES[sbGame]}`;
+    $('[data-sb-game]').textContent = NAMES[sbGame];
     const rows = sbData?.[sbMode] ?? [];
     if (!rows.length) { const li = document.createElement('li'); li.className = 'muted'; li.textContent = sbData ? 'No scores yet. Be the first!' : 'Leaderboard is offline right now.'; list.append(li); return; }
     for (const r of rows) { const li = document.createElement('li'); const n = document.createElement('span'); n.textContent = r.name; const b = document.createElement('b'); b.textContent = Number(r.score).toLocaleString(); li.append(n, b); list.append(li); }
   };
   const sbLoad = async (game) => { sbGame = game; sbData = null; sbRender(); try { const r = await fetch(`/api/games?game=${game}`); sbData = r.ok ? await r.json() : null; } catch { sbData = null; } sbRender(); };
   $$('[data-sb]').forEach((b) => b.addEventListener('click', () => { sbMode = b.dataset.sb; $$('[data-sb]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); sbRender(); }));
+
+  // ---------- the door from a game to its song ----------
+  // every game and every level carries the name of a band song: the end screen leads to the real one, in the visitor's language
+  const SONGS = { 'Killer Maze': ['killer-maze', '#5fc3e4'], cornucopium: ['cornucopium', '#b79bff'], 'Gray Gatz Be': ['gray-gatz-be', '#ff8b3d'], 'InsurREXion (MANIA)': ['insurrexion-mania', '#3df0c0'] };
+  const MUSIC = { en: 'music', fr: 'musique', ro: 'muzica', it: 'musica', es: 'musica', ar: 'musiqa', ru: 'muzyka', el: 'mousiki', de: 'musik', nl: 'muziek', pl: 'muzyka', hu: 'zene', bg: 'muzika', sr: 'muzika' }; // = src/i18n/routes.ts
+  let song = null;
+  const songDoor = () => {
+    const a = $('[data-end-song]'), s = SONGS[song]; a.hidden = !s; if (!s) return;
+    let lang = 'en'; try { lang = localStorage.getItem('bd316lang') || 'en'; } catch { /* private mode */ }
+    if (!MUSIC[lang]) lang = 'en';
+    a.href = `/${lang}/${MUSIC[lang]}/${s[0]}/`; a.style.setProperty('--hot', s[1]);
+    $('img', a).src = `img/s-${s[0]}.webp`; $('[data-end-song-name]').textContent = song;
+  };
 
   // ---------- end-of-game dialog ----------
   const end = $('[data-end]');
@@ -84,6 +97,7 @@
     $('[data-end-title]').textContent = isBest && score > 0 ? '🔥 New personal best!' : title;
     $('[data-end-score]').textContent = score.toLocaleString();
     $('[data-end-best]').textContent = isBest ? '' : `(best ${best.toLocaleString()})`;
+    if (game === 'puzzle') song = null; songDoor();
     const pw = $('[data-end-piece]'); pw.hidden = !pieces; pw.textContent = pieces > 1 ? `🧩 ${pieces} puzzle pieces won this run!` : '🧩 1 puzzle piece won this run!';
     $('[data-end-msg]').textContent = '';
     $('[data-end-fact]').textContent = FACTS[Math.floor(Math.random() * FACTS.length)];
@@ -136,7 +150,7 @@
   };
   let hero = HEROES[store.get('hero', 'dom')] ? store.get('hero', 'dom') : 'dom';
   const sfx = (n) => window.Chip?.sfx(n);
-  const music = (n) => { if (!window.Chip?.muted) window.Chip?.play(n); };
+  const music = (n) => { song = n; if (!window.Chip?.muted) window.Chip?.play(n); };
   // pixel heroes from sprites.js; frame = idle | run1 | run2 | jump
   const drawHero = (g, who, cx, fy, h, face = 1, frame = 'idle') => window.Sprites.drawHero(g, who, typeof frame === 'string' ? frame : 'idle', cx, fy, h, face);
   const runFrame = (t) => (Math.floor(t * 10) % 2 ? 'run1' : 'run2');
@@ -678,7 +692,6 @@
   ];
   const SUPPORT = [
     ['🎮 These games are free, made by two guys after their day jobs.', '/en/#support', '☕ Buy the band a coffee and join the Hall of Founders →'],
-    ['🤘 Liked the 8-bit tune? The real song hits harder.', '/en/music/', 'Hear Bleeding Debts 316 →'],
     ['✉️ New levels and new songs land in the newsletter first.', '/en/#newsletter', 'Get them first →'],
     ['🖤 Every share helps an independent band more than you think.', '/en/#support', 'Ways to support →'],
   ];
@@ -723,7 +736,7 @@
   let current = platform;
   const updateBest = () => $$('[data-game]').forEach((p) => { const b = $('[data-best]', p); if (b) { const v = store.get(`best:${p.dataset.game}`, 0); b.textContent = v ? `Your best: ${v.toLocaleString()}` : 'Set your first score'; } });
   const show = (name) => {
-    $$('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    $$('[data-tab]').forEach((t) => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', String(on)); const row = t.parentElement; if (on && row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - row.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' }); });
     $$('[data-game]').forEach((p) => { p.hidden = p.dataset.game !== name; });
     Object.values(GAMES).forEach((gm) => gm !== GAMES[name] && gm.stop()); window.Chip?.stop();
     current = GAMES[name];

@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, follow">
-<title>Play — Bleeding Debts 316</title>
+<title>Play: eight games from Bleeding Debts 316</title>
 <meta name="description" content="Mini-games from Bleeding Debts 316: D.O.M.'s Climb, Riff Runner, Debt Blocks, Rhythm 316, Riff Squadron, Banana Slinger, Debt Brawl and Pet D.O.M. Win puzzle pieces by finishing levels and build your own photo library.">
 <link rel="icon" href="/favicon.svg">
 <link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/heal.js"></script>
 <link rel="stylesheet" href="play.css">
 </head>
 <body>
 <header class="top">
-  <a class="home" href="/" aria-label="Back to the Bleeding Debts 316 site"><img src="logo.svg" alt="" width="92" height="46"></a>
+  <a class="home" href="/" aria-label="Back to the Bleeding Debts 316 site"><svg viewBox="0 0 1224 616" width="92" height="46" aria-hidden="true"><use href="logo.svg#logo"/></svg></a>
   <h1><span class="box">Play</span></h1>
   <a class="mute fanlink" href="/fan/" aria-label="Your fan pass">🏅</a>
   <button type="button" class="mute" data-mute aria-pressed="false" aria-label="Sound">🔇</button>
@@ -30,72 +31,72 @@
   </div>
 
   <nav class="tabs" role="tablist" aria-label="Games">
-    <button type="button" role="tab" aria-selected="true" aria-controls="g-platform" id="t-platform" data-tab="platform">🐒 D.O.M.'s Climb</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-runner" id="t-runner" data-tab="runner">🏃 Riff Runner</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-blocks" id="t-blocks" data-tab="blocks">🧱 Debt Blocks</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-rhythm" id="t-rhythm" data-tab="rhythm">🥁 Rhythm 316</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-squad" id="t-squad" data-tab="squad">🎸 Riff Squadron</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-sling" id="t-sling" data-tab="sling">🍌 Banana Slinger</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-brawl" id="t-brawl" data-tab="brawl">👊 Debt Brawl</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-pet" id="t-pet" data-tab="pet">🐵 Pet D.O.M.</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="g-library" id="t-library" data-tab="library">🖼️ My library</button>
+    <button type="button" role="tab" aria-selected="true" aria-controls="g-platform" id="t-platform" data-tab="platform"><img src="img/g-platform.webp" alt="" width="160" height="120"><span>D.O.M.'s Climb</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-runner" id="t-runner" data-tab="runner"><img src="img/g-runner.webp" alt="" width="160" height="120"><span>Riff Runner</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-blocks" id="t-blocks" data-tab="blocks"><img src="img/g-blocks.webp" alt="" width="160" height="120"><span>Debt Blocks</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-rhythm" id="t-rhythm" data-tab="rhythm"><img src="img/g-rhythm.webp" alt="" width="160" height="120"><span>Rhythm 316</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-squad" id="t-squad" data-tab="squad"><img src="img/g-squad.webp" alt="" width="160" height="120"><span>Riff Squadron</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-sling" id="t-sling" data-tab="sling"><img src="img/g-sling.webp" alt="" width="160" height="120"><span>Banana Slinger</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-brawl" id="t-brawl" data-tab="brawl"><img src="img/g-brawl.webp" alt="" width="160" height="120"><span>Debt Brawl</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-pet" id="t-pet" data-tab="pet"><img src="img/g-pet.webp" alt="" width="160" height="120"><span>Pet D.O.M.</span></button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="g-library" id="t-library" data-tab="library"><img src="img/g-library.webp" alt="" width="160" height="120"><span>My library</span></button>
   </nav>
 
   <section id="g-platform" role="tabpanel" aria-labelledby="t-platform" class="panel" data-game="platform">
-    <p class="how">Reach the amp at the end of each level (every level is a band song, with its own 8-bit theme). Grab bananas and notes, jump on the debt collectors, mind the gaps. <b>Every level you finish wins a puzzle piece.</b> <span class="keys">Phone: slide your left thumb on ◀ ▶, hold JUMP for higher · Keyboard: ← → to run, Space / ↑ to jump, E for your ★ special</span></p>
     <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="D.O.M.'s Climb game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">D.O.M.'s Climb</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <p class="turn-hint" aria-hidden="true">↻ Turn your phone sideways for a bigger view</p>
     <div class="pad hold" data-pad><div class="dpad" data-dpad role="group" aria-label="Run left or right (slide your thumb)"><button type="button" data-k="left" aria-label="Run left" tabindex="-1">◀</button><button type="button" data-k="right" aria-label="Run right" tabindex="-1">▶</button></div><span class="sp"></span><button type="button" class="special" data-special aria-label="Special move">★</button><button type="button" data-k="up" class="jump" aria-label="Jump (hold for higher)">JUMP</button></div>
+    <p class="how">Reach the amp at the end of each level (every level is a band song, with its own 8-bit theme). Grab bananas and notes, jump on the debt collectors, mind the gaps. <b>Every level you finish wins a puzzle piece.</b> <span class="keys">Phone: slide your left thumb on ◀ ▶, hold JUMP for higher · Keyboard: ← → to run, Space / ↑ to jump, E for your ★ special</span></p>
   </section>
 
   <section id="g-runner" role="tabpanel" aria-labelledby="t-runner" class="panel" data-game="runner" hidden>
-    <p class="how">Switch lanes, jump the debts, catch the notes. It keeps getting faster. <b>Every new stage you reach wins a puzzle piece.</b> <span class="keys">Phone: tap the left or right side to switch lanes, the middle (or swipe ↑) to jump · Keyboard: arrows / A D W, Space, E for your ★ special</span></p>
     <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Runner game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Riff Runner</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Jump">▲</button><button type="button" class="special" data-k="special" aria-label="Special move">★</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
+    <p class="how">Switch lanes, jump the debts, catch the notes. It keeps getting faster. <b>Every new stage you reach wins a puzzle piece.</b> <span class="keys">Phone: tap the left or right side to switch lanes, the middle (or swipe ↑) to jump · Keyboard: arrows / A D W, Space, E for your ★ special</span></p>
   </section>
 
   <section id="g-blocks" role="tabpanel" aria-labelledby="t-blocks" class="panel" data-game="blocks" hidden>
-    <p class="how">Fill whole rows to clear them; every 8 rows is a new, faster level. <b>Every level you reach wins a puzzle piece.</b> <span class="keys">Drag ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
     <div class="stage"><canvas width="300" height="560" data-canvas role="img" aria-label="Debt Blocks game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Debt Blocks</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><button type="button" data-k="up" aria-label="Turn">⟳</button><button type="button" data-k="down" aria-label="Drop">▼</button><button type="button" data-k="right" aria-label="Right">▶</button></div>
+    <p class="how">Fill whole rows to clear them; every 8 rows is a new, faster level. <b>Every level you reach wins a puzzle piece.</b> <span class="keys">Drag ← → to move, tap to turn, swipe ↓ to drop · or arrows, ↑ to turn, Space to drop</span></p>
   </section>
 
   <section id="g-rhythm" role="tabpanel" aria-labelledby="t-rhythm" class="panel" data-game="rhythm" hidden>
-    <p class="how">Hit the notes as they cross the line, in time with the 8-bit theme of a Bleeding Debts 316 song. Turn the sound on! 30 hits in a row starts 🔥 316 FEVER (double points). <b>70% accuracy or more wins a puzzle piece.</b> <span class="keys">Phone: tap the lanes · Keyboard: D F J K (or the arrows)</span></p>
     <div class="songs" role="group" aria-label="Pick a song" data-songs></div>
     <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Rhythm 316 game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Rhythm 316</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad lanes" data-pad><button type="button" data-lane="0" aria-label="Lane 1">D</button><button type="button" data-lane="1" aria-label="Lane 2">F</button><button type="button" data-lane="2" aria-label="Lane 3">J</button><button type="button" data-lane="3" aria-label="Lane 4">K</button></div>
+    <p class="how">Hit the notes as they cross the line, in time with the 8-bit theme of a Bleeding Debts 316 song. Turn the sound on! 30 hits in a row starts 🔥 316 FEVER (double points). <b>70% accuracy or more wins a puzzle piece.</b> <span class="keys">Phone: tap the lanes · Keyboard: D F J K (or the arrows)</span></p>
   </section>
 
   <section id="g-squad" role="tabpanel" aria-labelledby="t-squad" class="panel" data-game="squad" hidden>
-    <p class="how">Ride the guitar ship and blast the swarm of bills with notes. They swoop down and drop coins; every third wave brings the Big Debt. Catch power-ups (🎶 triple notes, ⚡ rapid riffs, 🛡️ amp shield, 💣 316 bomb), charge your ★ special, and beat the MEGA INVOICE every third wave. <b>Waves and bosses win puzzle pieces.</b> <span class="keys">Phone: drag to steer (it fires by itself), ★ for your special · Keyboard: ← →, E</span></p>
     <div class="stage"><canvas width="360" height="560" data-canvas role="img" aria-label="Riff Squadron game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Riff Squadron</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" data-k="left" aria-label="Left">◀</button><span class="sp"></span><button type="button" class="special" data-k="special" aria-label="Special move">★</button><span class="sp"></span><button type="button" data-k="right" aria-label="Right">▶</button></div>
+    <p class="how">Ride the guitar ship and blast the swarm of bills with notes. They swoop down and drop coins; every third wave brings the Big Debt. Catch power-ups (🎶 triple notes, ⚡ rapid riffs, 🛡️ amp shield, 💣 316 bomb), charge your ★ special, and beat the MEGA INVOICE every third wave. <b>Waves and bosses win puzzle pieces.</b> <span class="keys">Phone: drag to steer (it fires by itself), ★ for your special · Keyboard: ← →, E</span></p>
   </section>
 
   <section id="g-sling" role="tabpanel" aria-labelledby="t-sling" class="panel" data-game="sling" hidden>
-    <p class="how">Pull the slingshot back, aim and let go: knock the debt collectors off their towers of crates. Bananas left over are bonus points, and each tower gives you one golden 316 banana (★) that explodes. <b>Every tower you clear wins a puzzle piece.</b> <span class="keys">Phone or mouse: drag back from the slingshot and release · Keyboard: arrows aim, Space flings</span></p>
     <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="Banana Slinger game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Banana Slinger</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad" data-pad><button type="button" class="special" data-k="special" aria-label="Load the golden 316 banana">★</button></div>
+    <p class="how">Pull the slingshot back, aim and let go: knock the debt collectors off their towers of crates. Bananas left over are bonus points, and each tower gives you one golden 316 banana (★) that explodes. <b>Every tower you clear wins a puzzle piece.</b> <span class="keys">Phone or mouse: drag back from the slingshot and release · Keyboard: arrows aim, Space flings</span></p>
   </section>
 
   <section id="g-brawl" role="tabpanel" aria-labelledby="t-brawl" class="panel" data-game="brawl" hidden>
-    <p class="how">Walk the street as your hero and punch through waves of debt collectors. Grab 🎸 guitars, 🎤 mic stands and 🍌 bananas to fight with, ☕ coffee to heal, charge your ★ special (D.I.P. Mic Blast, RUSH Bass Drop, D.O.M. Banana Barrage) and take down the LOAN SHARK at the end of every street. <b>Every street you clear wins a puzzle piece.</b> <span class="keys">Phone: joystick, 👊 punch, ⤒ jump, ★ special · Keyboard: arrows, Space, X jump, E special</span></p>
     <div class="stage wide"><canvas width="480" height="300" data-canvas role="img" aria-label="Debt Brawl game"></canvas>
       <div class="overlay" data-overlay><canvas class="lineup" width="120" height="48" data-lineup aria-hidden="true"></canvas><p class="big">Debt Brawl</p><p data-best></p><button type="button" class="go" data-start>▶ Play</button></div></div>
     <div class="pad hold" data-pad><div class="stick" data-stick role="group" aria-label="Move (drag your thumb)"><i data-knob></i></div><span class="sp"></span><button type="button" class="special" data-special aria-label="Special move">★</button><button type="button" class="jump small" data-jumpbtn aria-label="Jump">⤒</button><button type="button" class="jump" data-punch aria-label="Punch">👊</button></div>
+    <p class="how">Walk the street as your hero and punch through waves of debt collectors. Grab 🎸 guitars, 🎤 mic stands and 🍌 bananas to fight with, ☕ coffee to heal, charge your ★ special (D.I.P. Mic Blast, RUSH Bass Drop, D.O.M. Banana Barrage) and take down the LOAN SHARK at the end of every street. <b>Every street you clear wins a puzzle piece.</b> <span class="keys">Phone: joystick, 👊 punch, ⤒ jump, ★ special · Keyboard: arrows, Space, X jump, E special</span></p>
   </section>
 
   <section id="g-pet" role="tabpanel" aria-labelledby="t-pet" class="panel" data-game="pet" hidden>
-    <p class="how">Mr. D.O.M. lives here now. Feed him bananas, play with him, keep him clean and let him sleep: he gets hungry, bored and sleepy in real time, even while you are away. Every game you play elsewhere earns him bananas. <b>Every second level he reaches wins a puzzle piece.</b></p>
     <div class="stage"><canvas width="360" height="480" data-canvas role="img" aria-label="Mr. D.O.M., your pet"></canvas></div>
     <div class="pet-btns"><button type="button" data-pet="feed">🍌 Feed</button><button type="button" data-pet="play">🎸 Play</button><button type="button" data-pet="wash">🫧 Wash</button><button type="button" data-pet="sleep">💤 Sleep</button></div>
+    <p class="how">Mr. D.O.M. lives here now. Feed him bananas, play with him, keep him clean and let him sleep: he gets hungry, bored and sleepy in real time, even while you are away. Every game you play elsewhere earns him bananas. <b>Every second level he reaches wins a puzzle piece.</b></p>
   </section>
 
   <section id="g-library" role="tabpanel" aria-labelledby="t-library" class="panel" data-game="library" hidden>
@@ -123,15 +124,15 @@
 
   <dialog class="end" data-end>
     <form method="dialog" class="end-in">
-      <img src="dom.svg" alt="" width="56" height="56" class="end-dom">
-      <p class="big" data-end-title>Game over</p>
+            <p class="big" data-end-title>Game over</p>
       <p class="end-score"><b data-end-score>0</b> points <span data-end-best></span></p>
       <p data-end-piece class="piece-won" hidden></p>
+      <a class="door" data-end-song hidden><img alt="" width="240" height="135"><span><small>The song behind it</small><b data-end-song-name></b><i>Hear the real one</i></span></a>
       <p class="fact muted small" data-end-fact></p>
       <p class="support-line" data-end-support hidden></p>
       <label class="nm">Your name for the leaderboard<input type="text" data-name maxlength="18" autocomplete="nickname" placeholder="e.g. RiffMonkey"></label>
       <p class="msg" data-end-msg role="status"></p>
-      <div class="row"><button type="button" class="go" data-submit>🏆 Save score</button><button type="button" data-again>↻ Again</button><button type="button" data-share>📲 Challenge a friend</button><button type="submit" value="close">Close</button></div>
+      <div class="row"><button type="button" class="go" data-submit>🏆 Save score</button><button type="button" data-again autofocus>↻ Again</button><button type="button" data-share>📲 Challenge a friend</button><button type="submit" value="close">Close</button></div>
     </form>
   </dialog>
 </main>

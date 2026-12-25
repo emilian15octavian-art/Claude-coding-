@@ -1,6 +1,8 @@
 // /play/ in a real browser: each game starts, takes input, ends, awards puzzle pieces, and sends a score; the
 // photo puzzle can be solved; the leaderboard shows; the worker refuses impossible and rude scores.
+import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 import { chromium } from 'playwright';
 import { result, root, requireDist } from './lib.mjs';
 import { startServer } from './serve.mjs';
@@ -35,6 +37,10 @@ try {
     await p.reload({ waitUntil: 'networkidle' });
     ok(await p.locator('[data-sb-list] li').first().innerText().then((t) => t.includes('Top')), `@${w}: the leaderboard does not load`);
     ok(await p.locator('[data-game="platform"]').isVisible(), `@${w}: D.O.M.'s Climb is not the first game`);
+    // the band's logo is really drawn (until 25 Dec 2026 it was an <img> of a bare <symbol>: an empty space), every game shows a picture of itself
+    const logo = await p.locator('.home svg').screenshot(); const px = (await sharp(logo).greyscale().stats()).channels[0];
+    ok(px.stdev > 40, `@${w}: the band's logo is not visible in the games header (contrast ${px.stdev.toFixed(0)})`);
+    ok(await p.evaluate(async () => { const im = [...document.querySelectorAll('[data-tab] img')]; await Promise.all(im.map((i) => i.decode().catch(() => {}))); return im.length === 9 && im.every((i) => i.naturalWidth > 0); }), `@${w}: a game has no picture (scripts/tools/make-game-pictures.mjs)`);
     // heroes: pick RUSH, it is remembered
     await p.click('[data-hero="rush"]');
     ok(await p.evaluate(() => window.__play.hero) === 'rush' && /RUSH/.test(await p.locator('[data-hero-perk]').innerText()), `@${w}: picking a hero does not work`);
@@ -96,6 +102,15 @@ try {
     await p.keyboard.type('316'); await p.waitForTimeout(100);
     ok(/3:16/.test(await p.locator('[data-toast]').innerText()), `@${w}: the 316 easter egg does not fire`);
     // library: 3 pieces from each game complete photo 1, then put it together
+    // the door from a game to its song: right name, a page that exists, in the visitor's language; none after a photo puzzle
+    for (const [g, name, slug] of [['platform', 'Killer Maze', 'killer-maze'], ['runner', 'InsurREXion (MANIA)', 'insurrexion-mania'], ['blocks', 'cornucopium', 'cornucopium'], ['brawl', 'Gray Gatz Be', 'gray-gatz-be']]) for (const lang of ['en', 'ro', 'ar']) {
+      const d = await p.evaluate(([game, l]) => {
+        localStorage.setItem('bd316lang', l); document.querySelector(`[data-game="${game}"] [data-start]`).click(); window.__play.GAMES[game].stop(); window.__play.finish(game, 10, 1);
+        const a = document.querySelector('[data-end-song]'); const out = [a.hidden, a.querySelector('b').textContent, a.getAttribute('href')]; document.querySelector('[data-end]').close(); return out;
+      }, [g, lang]);
+      ok(!d[0] && d[1] === name && d[2].startsWith(`/${lang}/`) && d[2].endsWith(`/${slug}/`) && fs.existsSync(path.join(root, 'dist', d[2], 'index.html')), `@${w}: the end screen of ${g} does not lead to ${name} in ${lang} (${d.join(' ')})`);
+    }
+    ok(await p.evaluate(() => { localStorage.setItem('bd316lang', 'en'); window.__play.finish('puzzle', 10, 1); const h = document.querySelector('[data-end-song]').hidden; document.querySelector('[data-end]').close(); return h; }), `@${w}: a photo puzzle shows a song that has nothing to do with it`);
     await p.click('[data-tab="library"]');
     // (from an empty library: on a slow machine the runs above sometimes win a real piece, and the count was then 10)
     await p.evaluate(() => { const l = window.__play.lib, d = l.data(); d.photos.forEach((x) => Object.assign(x, { platform: 0, runner: 0, blocks: 0, done: false })); l.save(d); });
