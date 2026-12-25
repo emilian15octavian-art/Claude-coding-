@@ -11,6 +11,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [explainer-video](https://github.com/doorlessai/explainer-video) | In | Our cartoon reels |
 | [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) | In | 11 YouTube skills |
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | In | Finds new skills |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | In | 25 engineering skills, shared by every agent |
 | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | In | Game skills |
 | [superpowers](https://github.com/obra/superpowers) | In (Claude) | Work method. On the PC in Claude: type `/plugin` and search for superpowers |
 | [anthropics/skills](https://github.com/anthropics/skills) | In (Claude) | Documents, design, skill making |

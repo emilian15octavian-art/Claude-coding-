@@ -95,9 +95,9 @@
     {
       "id": "addyosmani-agent-skills",
       "topic": "skills",
-      "fact": "addyosmani/agent-skills (MIT): 9 engineering skills installed (debugging, spec/planning, review, security, context, performance, incremental, source-driven); accessibility-engineering held for review (ships audit-a11y.sh).",
-      "source": "skill-hunter run 2026-12-08",
-      "verified": "2026-12-08"
+      "fact": "addyosmani/agent-skills (MIT): 25 of 26 skills installed at 702dac3, used by all council agents; using-agent-skills (second router), hooks and agents left out.",
+      "source": "vetted by hand 2026-12-25",
+      "verified": "2026-12-25"
     },
     {
       "id": "craft-anything",
