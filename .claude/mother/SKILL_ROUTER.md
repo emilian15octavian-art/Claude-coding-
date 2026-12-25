@@ -17,8 +17,10 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | decisions-risk | `best-odds` `security-and-hardening` |
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
-| career | `career-agency` `career-ops` `interview-me` `jobs-to-be-done` `skill-finder` |
+| career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
+| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
+| scholar | `scholar-team` |
 
 ## Pairs (a skill names these; load them together)
 
@@ -27,8 +29,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `autonomous-core` → `revenue-capture`, `tool-registry`, `uv`
 - `best-odds` → `token-economy`
 - `caption-writer` → `hook-writer`
-- `career-agency` → `career-ops`, `translate-meaning`
-- `career-ops` → `form-filler`, `music-agency`
+- `career-ops` → `form-filler`, `linkedin`, `scholar-team`, `legal-team`, `translate-meaning`
 - `ci-cd-and-automation` → `debugging-and-error-recovery`
 - `code-review-and-quality` → `constraint-driven-development`, `performance-optimization`, `security-and-hardening`
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`

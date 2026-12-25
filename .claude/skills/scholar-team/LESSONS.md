@@ -1,0 +1,18 @@
+# Lessons (no personal data)
+- Changing the topic with each email reads as no topic. One question per season.
+- Lead with the research question. Circumstances belong in the access request, not the first letter.
+- Mass mail gets no answer. A reply from a professor is worth more than 50 new addresses: answer it within 2 days.
+- Romanian funded places usually go in the July session. By September often only fee places are left.
+- A proposal describes research still to be done. A finished monograph with conclusions weakens an application.
+- "Remote PhD" is rarely advertised. Ask about presence days after interest is shown, before signing.
+- Aggregator sites get deadlines and amounts wrong. Open the official page every time.
+- Write to a person whose research fits. Admissions, support and general offices answer with links or not at all.
+- An old proposal's reference list is not evidence. Look up every title before reuse; drop what no catalogue knows.
+- Say in one line which past work of the candidate fits the professor's own. The master's thesis is often the best link.
+- Search for "PhD by distance" plus scholarship, not only "remote PhD". Some universities fund part-time distance study; check visits, part-time pay and how long the money lasts.
+- A candidate with lived experience of the topic can research it: autoethnography. Build credentials in order: ORCID, conference abstract, short article, co-author, supervisor. Interviews with others need ethics approval first.
+- Search scholarships for reserved disability places ("awarded to a candidate with a disability"), not only for disability charities: most charities fund organisations, while universities fund people. Check the supervisor-contact date, which can be weeks before the deadline.
+- Before chasing a music PhD, check three gates: a music master's, a local language, and home-fee status. A theology school that supervises popular music can be the better door for a musician with a theology degree.
+- Search old mail for admission replies by phrase ("your application", "delighted to welcome you"), not by school name: an acceptance can sit unread for weeks.
+- Check study dates against the faculty's own emails (defence session, oath, certificate) before a CV goes out: the programme years and the defence year can differ.
+- When unfair treatment was verbal, build proof from dated notes, witnesses and unanswered written requests, and follow every conversation with a short confirming email. Time limits run from the event, so note dates first.

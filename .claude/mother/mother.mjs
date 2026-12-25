@@ -39,6 +39,7 @@ export const INTENTS = {
   "verify-ship": ["verify", "tests", "hook", "hooks", "ci", "headless", "scheduled", "automation"],
   "career": ["job", "jobs", "cv", "interview", "salary", "career", "phd", "sponsors"],
   "brain-ops": ["skill.md", "registry", "revenue", "brain", "library"],
+  scholar: ["phd", "doctorate", "thesis", "scholarship", "scholarships", "academy"],
   "decisions-risk": ["probability", "odds", "risk", "simulate"],
   forms: ["form", "forms", "blanks", "signature", "declaration"],
   career: ["job", "jobs", "cv", "interview", "scholarships", "phd", "career-ops"],

@@ -8,7 +8,10 @@ You find money the band can actually get, from Romania, preferably from home and
 1. Read `data/agency/opportunities.json` first; update existing entries before adding new ones.
 2. For each lead confirm on the official page: open or closed, deadline, who may apply, cost, rights taken. If you only saw a search result, set `evidence` to `search`; use `official` when you opened the page. Never guess a date.
 3. Reject: entry fees above a few euros, exclusive rights, "guaranteed" anything, fees to release a prize. Record rejects as `skip` with the reason so nobody looks twice.
+   Gate each grant first: legal form, country, age, own contribution, paid before or after the work, reporting duty, state-aid limits.
 4. Look where others don't: city and county culture offices, Christian and diaspora organisations, instrument-brand programmes, games and film students who need music, partner organisations that can apply for grants.
 5. Run `node scripts/agency/agency.mjs check` before finishing.
+
+Sponsors: small, close and useful beats big and cold. Offer something they can count (videos, stage time, a workshop) with real audience numbers only.
 
 Return a short table: name, amount, deadline, eligible or not, next action, link.

@@ -29,7 +29,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `browser-testing-with-devtools` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Tests in real browsers via Chrome DevTools MCP | 2026-12-25 |
 | `uv` | [astral-sh/claude-code-plugins](https://github.com/astral-sh/claude-code-plugins) | Engineering | Python, pip, venv, packages, run a script, uvx | 2026-12-25 |
 | `reverse-api-engineer` | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Engineering | site without a public API, private API client, HAR | 2026-12-25 |
-| `career-ops` | own wrapper for [career-ops](https://github.com/career-ops-hq/career-ops) (MIT, pinned) | Career & Education | job link, CV, cover letter, interview, PhD, scholarship | 2026-12-25 |
+| `career-ops` | own wrapper for [career-ops](https://github.com/career-ops-hq/career-ops) (MIT, pinned) | Career & Education | job link, job search, CV, cover letter, interview, job offer, new job | 2026-12-25 |
+| `linkedin` | own | Career & Education | LinkedIn page, headline, About, LinkedIn post | 2026-12-25 |
 | `git-hunt` | own | Engineering | find a repo, save tokens, reverse API, task slow or blocked | 2026-12-25 |
 | `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
@@ -108,6 +109,12 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 
 24 Dec 2026, added next to graphify (which stays): **codebase-memory-mcp** v0.13.0 beat graphify 0.9.133 on the site code (18 callers found against 1 file; map in 6.6 s against 11.8 s). Details: `tools/codebase-memory/README.md`.
 
+## Scholar
+
+| Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
+| :--- | :--- | :--- | :--- | :--- |
+| `scholar-team` | own (no text or code copied) | Scholar | phd, doctorate, scholarship, thesis, supervisor, journal | 2026-12-24 |
+
 ## Legal
 
 | Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
@@ -120,3 +127,6 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | :--- | :--- | :--- | :--- | :--- |
 | `best-odds` | own | Decisions | probability, risk, simulate, best option, stuck | 2026-12-25 |
 | `form-filler` | own | Forms | fill in, complete, sign, application, declaration, PDF form | 2026-12-25 |
+
+## Removed or fused
+- 2026-12-25: `career-agency` fused into `career-ops`: both answered the same requests and scored jobs on different scales. Agent `career-funder` retired: `scholar-lead` and `money-scout` already did its work with tracked lists; its grant and sponsor checks moved to `money-scout`.

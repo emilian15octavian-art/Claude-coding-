@@ -74,6 +74,16 @@
       "date": "2026-12-24"
     },
     {
+      "text": "scholar-team: Crossref works from the Composio workbench but not from this session's network; cite.mjs reports ERROR, never FOUND, when blocked",
+      "by": "claude",
+      "date": "2026-12-24"
+    },
+    {
+      "text": "Node fetch ignores HTTPS_PROXY: set NODE_USE_ENV_PROXY=1 before start or it fails with ENOTFOUND even for allowed hosts. OpenAlex and Crossref are now allowed in the Default environment.",
+      "by": "claude",
+      "date": "2026-12-24"
+    },
+    {
       "text": "Job search 'remote' filters return hybrid and on-site jobs: read the advert's workplace field and full text (GETANYAPI_LINKEDIN_JOB via Composio) before ranking.",
       "by": "career-session",
       "date": "2026-12-24"
@@ -139,6 +149,11 @@
       "text": "Never store share counts against re-downloaded adjusted prices; dividends and splits rewrite history. Store dollar values and apply daily returns.",
       "by": "claude",
       "date": "2026-12-25"
+    },
+    {
+      "text": "mother.mjs router overwrites hand-added rows in SKILL_ROUTER.md (rust, content-loop first): diff before committing, or add only your row",
+      "by": "claude",
+      "date": "2026-12-24"
     },
     {
       "text": "A banned-words list is not a truth check: every CV claim needs a source, and public files never list the owner's weak points.",

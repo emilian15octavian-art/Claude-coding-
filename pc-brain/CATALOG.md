@@ -1,7 +1,7 @@
 # Every link DIP gave, and where it stands (24 Dec 2026)
 
-"In" = part of the brain or the site now. "PC" = checked, install when a job needs it. "Read" = ideas only. "No" = not used, with the reason.
-Installing all of them at once would slow the agents down and open security holes, so each one waits until it has a job.
+What works in the cloud right now, with the date of its last real test: [docs/TOOLBELT.md](../docs/TOOLBELT.md). That page is the truth; the states below say where each tool belongs.
+"In" = part of the brain or the site. "Cloud" = installed and tested by `node scripts/toolbelt/check.mjs --install`. "PC" = runs on your computer. "Read" = ideas only. "No" = not used, with the reason.
 Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the site project.
 
 | Link | State | What for |
@@ -20,27 +20,30 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | In | Fetch and file tools |
 | [claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | In | Studying videos |
 | [free-claude-code](https://github.com/Alishahryar1/free-claude-code) | PC | Free models when the Claude limit is used up. [Guide](../tools/free-claude-code/README.md) |
-| [context-mode](https://github.com/mksglu/context-mode) | PC | Saves tokens. [Guide](../tools/context-mode/README.md) |
+| [context-mode](https://github.com/mksglu/context-mode) | Cloud + PC | Saves tokens. [Guide](../tools/context-mode/README.md) |
 | [locally-uncensored](https://github.com/PurpleDoubleD/locally-uncensored) | PC | Local chat and images. [Guide](../tools/locally-uncensored/README.md) |
 | [github-mcp-server](https://github.com/github/github-mcp-server) | PC | Not needed: `gh` and `find_github` do it |
-| [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Skill `reverse-api-engineer` + PC | Own site only, never for social media posting |
+| [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Cloud + PC | Own site only, never for social media posting |
 | [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) | Shelf: `node scripts/skills/library.mjs find/get` | 2,766 skills, fetched one at a time |
-| [uv](https://docs.astral.sh/uv/) | Skill `uv` + PC | Python tools and scripts; `winget install --id=astral-sh.uv -e` |
-| [career-ops](https://github.com/career-ops-hq/career-ops) | Skill `career-ops` + PC: `node scripts/career/setup.mjs` | Jobs, CV, interviews, studies. Needs Node 22.19+; personal data stays in `~/career-ops-data` |
-| [phd-search-agent](https://github.com/Tqhuyen/phd-search-agent) | Same setup command | PhD guides (text); its Python tools not run yet |
+| [uv](https://docs.astral.sh/uv/) | Cloud + PC | Python tools and scripts; `winget install --id=astral-sh.uv -e` |
+| [career-ops](https://github.com/career-ops-hq/career-ops) | Cloud + PC | Jobs, CV, interviews, studies. Needs Node 22.19+; personal data stays in `~/career-ops-data` |
+| [phd-search-agent](https://github.com/Tqhuyen/phd-search-agent) | Cloud (guides) | PhD guides (text); its Python tools not run yet |
 | [blender-mcp](https://github.com/ahujasid/blender-mcp) | PC | 3D in Blender |
-| [codex](https://github.com/openai/codex), [cline](https://github.com/cline/cline) | PC | Agents: `link` connects them |
+| [codex](https://github.com/openai/codex), [cline](https://github.com/cline/cline) | Cloud + PC | They start in the cloud; answering needs a login. `link` connects them |
 | [OpenHands](https://github.com/OpenHands/OpenHands) | PC | Agent in its own container |
 | [voicestudio](https://github.com/debpalash/voicestudio), [openwhispr](https://github.com/OpenWhispr/openwhispr), [cap](https://github.com/capsoftware/cap) | PC | Voice, dictation, screen recording |
 | [open-seo](https://github.com/every-app/open-seo), [seo-skills](https://github.com/seranking/seo-skills) | PC | SEO. The second needs a paid account |
 | [appflowy](https://github.com/appflowy-io/appflowy), [openproject](https://github.com/opf/openproject), [cal.diy](https://github.com/calcom/cal.diy), [chatwoot](https://github.com/chatwoot/chatwoot) | PC | Need a server of their own; no job for them yet |
-| [bevy](https://github.com/bevyengine/bevy), [godot](https://github.com/godotengine/godot), [tauri](https://github.com/tauri-apps/tauri) | PC | A game or app you can download |
-| [ghidra](https://github.com/NationalSecurityAgency/ghidra), [radare2](https://github.com/radareorg/radare2), [frida](https://github.com/frida/frida) | PC | SWBF3 work |
-| [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF), [Apktool](https://github.com/iBotPeaches/Apktool), [jadx](https://github.com/skylot/jadx), [androguard](https://github.com/androguard/androguard), [objection](https://github.com/sensepost/objection), [mitmproxy](https://github.com/mitmproxy/mitmproxy), [ZAP](https://github.com/zaproxy/zaproxy) | PC | Security tests of our own things only |
+| [godot](https://github.com/godotengine/godot) | Cloud + PC | Games you can download |
+| [bevy](https://github.com/bevyengine/bevy), [tauri](https://github.com/tauri-apps/tauri) | PC | A game or app you can download |
+| [ghidra](https://github.com/NationalSecurityAgency/ghidra) | PC | SWBF3 work |
+| [radare2](https://github.com/radareorg/radare2), [frida](https://github.com/frida/frida) | Cloud + PC | SWBF3 work |
+| [MobSF](https://github.com/MobSF/Mobile-Security-Framework-MobSF), [ZAP](https://github.com/zaproxy/zaproxy) | PC | Security tests of our own things only |
+| [Apktool](https://github.com/iBotPeaches/Apktool), [jadx](https://github.com/skylot/jadx), [androguard](https://github.com/androguard/androguard), [objection](https://github.com/sensepost/objection), [mitmproxy](https://github.com/mitmproxy/mitmproxy) | Cloud + PC | Security tests of our own things only |
 | [cybersecurity-resources](https://github.com/evabenn/cybersecurity-resources) | In | Holy Ghost's reading list |
 | [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) | Read | A list to search in |
 | [langgraph](https://github.com/langchain-ai/langgraph), [openai-agents-python](https://github.com/openai/openai-agents-python), [AutoAgents](https://github.com/liquidos-ai/AutoAgents), [adk-rust](https://github.com/zavora-ai/adk-rust) | Read | For programming a new agent. The hive already does this job |
-| [rust](https://github.com/rust-lang/rust), [tokio](https://github.com/tokio-rs/tokio), [serde](https://github.com/serde-rs/serde), [actix-web](https://github.com/actix/actix-web) | Read | Building blocks. We have 3 Rust skills |
+| [rust](https://github.com/rust-lang/rust), [tokio](https://github.com/tokio-rs/tokio), [serde](https://github.com/serde-rs/serde), [actix-web](https://github.com/actix/actix-web) | Cloud | Building blocks. We have 3 Rust skills |
 | [aibuilderspace](https://aibuilderspace.substack.com) | In | The good repos from its posts are in the site |
 | [Rattle](https://allenvert.com/rattle/) | Read | Unfinished research |
 | [autogen](https://github.com/microsoft/autogen), [MetaGPT](https://github.com/FoundationAgents/MetaGPT), [SWE-agent](https://github.com/SWE-agent/SWE-agent), [aider](https://github.com/paul-gauthier/aider) | No | Stopped, replaced or no longer updated |

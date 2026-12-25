@@ -545,7 +545,7 @@
       "sha": "9f657a7",
       "license": "MIT",
       "category": "Career & Education",
-      "triggers": "job link, CV, cover letter, interview, PhD, scholarship",
+      "triggers": "job link, job search, CV, cover letter, interview, job offer, new job",
       "installed": "2026-12-25",
       "updated": "2026-12-25"
     },
