@@ -1,6 +1,7 @@
 # Content log: one line per post (newest first). Rule and method: skill `content-loop`
 | Date | Post | Series | Reach | Skip % | Watch s | Sends | × median | Lesson | Next post changes |
 |---|---|---|---|---|---|---|---|---|---|
+| 25 Dec | Romanian Nativity greeting (Ioan 3:16) | greeting | pending | | | | | Handed to the site session, gate 82 | Change vs the face-hook reels: Romanian text and still scenes with a why-question, no face. Compare with the reel median (60) |
 | 1 Jan 2027 | "There are two of us" cartoon (my1g8n53lla) | cartoon | pending | | | | | First drawn story; opening says plainly whose resolution it is; twist at 10 s | Change vs the face-hook reels: a drawn story with a twist instead of a face. Compare with the reel median (60) and the face-hook median (111) |
 | 25 Dec | D1-savior Luke 2:11 (gray-gatz-be 170s) | face-hook reels | pending | | | | | Queued, gate 86 | Change vs C: why-hook opening on a scripture reel (B3's why+night held watch longest) |
 | 23 Dec | non-series posts only (site 16:00Z reel, feed carousels) | other | 4-13 | 71-80 | 7-14 | 0 | n/a | Too small to tell (under 30 reached); no face-hook reel posted that day | Keep face-hook reels in the main slots |
