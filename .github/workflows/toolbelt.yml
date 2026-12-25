@@ -1,0 +1,55 @@
+# Priority 0 (DIP): installs every tool he gave us on a clean machine each day and really tests it.
+# No AI, no tokens, no secrets. Opens one issue when something breaks and closes it when it works again.
+name: toolbelt
+on:
+  schedule:
+    - cron: "40 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/toolbelt/**", "scripts/career/**", ".github/workflows/toolbelt.yml"]
+permissions: {}
+concurrency:
+  group: toolbelt
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Get uv
+        run: pipx install uv
+      - name: Install and test everything
+        run: |
+          set -o pipefail
+          node scripts/toolbelt/check.mjs --links
+          node scripts/toolbelt/check.mjs --install --heavy 2>&1 | tee result.txt
+      - if: always()
+        run: grep -E "^(❌|[0-9]+/)" result.txt >> "$GITHUB_STEP_SUMMARY" || true
+  report:
+    needs: test
+    if: always() && needs.test.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.test.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(gh issue list --state open --search 'in:title "Toolbelt: a tool is broken"' --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = success ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "All tools work again: $RUN"; fi
+          elif [ -z "$n" ]; then
+            gh issue create --title "Toolbelt: a tool is broken" --body "Priority 0. Result: $RUN. Fix with the install-engineer agent, then install-tester."
+          fi

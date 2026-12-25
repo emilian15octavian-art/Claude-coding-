@@ -17,7 +17,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | decisions-risk | `best-odds` `security-and-hardening` |
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
-| career | `career-ops` `interview-me` `jobs-to-be-done` `skill-finder` |
+| career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
 
 ## Pairs (a skill names these; load them together)
