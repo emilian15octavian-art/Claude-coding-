@@ -115,6 +115,26 @@ const SUPPORT_SAY = {
 };
 export const supportAnswer = (question, lang) => (SUPPORT.test(plain(question)) || /دعم|تبرع/u.test(question) ? `🐒 ${SUPPORT_SAY[lang][0]} ${KOFI}\n${SUPPORT_SAY[lang][1]}` : '');
 
+// ✉️ "How can I contact you?" gets one fixed answer too (25 Dec 2026: the AI wrote German into Greek and "two ways for me to
+// like you" in Serbian). Address = src/content/band/band.json; page slug = src/i18n/routes.ts (check:worker compares both).
+const MAIL = 'bleedingdebts316@gmail.com';
+const CONTACT_SLUG = { en: 'contact', fr: 'contact', ro: 'contact', it: 'contatti', es: 'contacto', ar: 'ittisal', ru: 'kontakty', el: 'epikoinonia', de: 'kontakt', nl: 'contact', pl: 'kontakt', hu: 'kapcsolat', bg: 'kontakt', sr: 'kontakt' };
+const CONTACT = W('contact(?! sport| lens)|skontakt|get in touch|reach (?:you|the band|out)|e-?mail|kontakt|contatt|legatura|kapcsolat|elerhet|erhetl|связат|свърж|контакт|επικοινων');
+const CONTACT_SAY = {
+  en: 'Write to the band at', ro: 'Scrie-ne la', fr: 'Écris au groupe à', it: 'Scrivi alla band a', es: 'Escribe a la banda a',
+  de: 'Schreib der Band an', nl: 'Schrijf de band op', pl: 'Napisz do zespołu na', hu: 'Írj a zenekarnak:', ru: 'Пиши группе на',
+  bg: 'Пиши на групата на', sr: 'Пиши бенду на', el: 'Γράψε στην μπάντα στο', ar: 'راسل الفرقة على',
+};
+const CONTACT_FORM = {
+  en: 'Or use the form:', ro: 'Sau folosește formularul:', fr: 'Ou utilise le formulaire :', it: 'Oppure usa il modulo:', es: 'O usa el formulario:',
+  de: 'Oder nutze das Formular:', nl: 'Of gebruik het formulier:', pl: 'Albo użyj formularza:', hu: 'Vagy használd az űrlapot:', ru: 'Или заполни форму:',
+  bg: 'Или използвай формата:', sr: 'Или попуни формулар:', el: 'Ή χρησιμοποίησε τη φόρμα:', ar: 'أو استخدم النموذج:',
+};
+export const contactAnswer = (question, lang) => {
+  const l = CONTACT_SAY[lang] ? lang : 'en';
+  return CONTACT.test(plain(question)) || /تواصل|اتصال|راسل|بريد/u.test(question) ? `🐒 ${CONTACT_SAY[l]} ${MAIL}\n${CONTACT_FORM[l]} /${l}/${CONTACT_SLUG[l]}/` : '';
+};
+
 // No invented links: an outside address stays only if it is written in the FACTS (or is the band's own). A made-up address on
 // a site the band does use becomes the band's real one; any other is removed, and so is a page of this site that does not exist.
 const URLISH = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|ro|net|org|io|fm|me|tv|eu|info|app|dev|link|page|site|shop|store|co|de|fr|it|es|nl|pl|hu|ru|bg|rs|gr|be|gg|ly)(?![\p{L}\d.-]*@)(?:\/[^\s<>"')\]]*)?/giu;
@@ -173,6 +193,8 @@ export const domChat = async (request, env) => {
 
   const support = supportAnswer(last.content, lang);
   if (support) return json({ reply: support, source: 'faq', unknown: false });
+  const contact = contactAnswer(last.content, lang);
+  if (contact) return json({ reply: contact, source: 'faq', unknown: false });
 
   // (FAQ answers guide to a page too)
   if (!env.AI) { const faq = fallback(last.content, lang), reply = withGuide(faq, last.content, lang); if (unknownDefault(faq)) await logUnknown(env, last.content, lang); return json({ reply, source: 'faq', unknown: unknownDefault(faq), aiError: 'no AI binding' }); }

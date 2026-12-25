@@ -1248,6 +1248,17 @@ await t('Mr. D.O.M. never invents a link', async () => {
     const chip = JSON.parse(fs.readFileSync(path.join(root, `src/content/i18n/${l}.json`), 'utf8')).dom.chip7;
     ok(supportAnswer(chip, l), `${l}: the suggestion "${chip}" does not get the fixed answer`);
   }
+  // ✉️ "How can I contact you?" in each language: one fixed answer (real address + this site's contact page), never the AI
+  const { contactAnswer } = index, MAIL = JSON.parse(fs.readFileSync(path.join(root, 'src/content/band/band.json'), 'utf8')).email;
+  const routes = fs.readFileSync(path.join(root, 'src/i18n/routes.ts'), 'utf8').match(/contact: \{([^}]+)\}/)[1];
+  const contactAsks = { en: 'How can I contact you?', ro: 'Cum vă pot contacta?', fr: 'Comment vous contacter ?', it: 'Come posso contattarvi?', es: '¿Cómo puedo contactar con la banda?', de: 'Wie kann ich euch kontaktieren?', nl: 'Hoe kan ik contact opnemen?', pl: 'Jak mogę się z wami skontaktować?', hu: 'Hogyan érhetlek el?', ru: 'Как с вами связаться?', bg: 'Как да се свържа с вас?', sr: 'Како могу да вас контактирам?', el: 'Πώς μπορώ να επικοινωνήσω μαζί σας;', ar: 'كيف يمكنني التواصل معكم؟' };
+  for (const [l, q] of Object.entries(contactAsks)) {
+    const e = env(); let ai = 0; e.AI = { run: async () => { ai++; return { response: 'Υπάρχει μια Möglichkeit' }; } };
+    const d = await (await index.default.fetch(req('/api/dom', 'POST', JSON.stringify({ lang: l, messages: [{ role: 'user', content: q }] }), ip(n++)), e)).json();
+    const slug = routes.match(new RegExp(`${l}: '([^']+)'`))[1];
+    ok(!ai && d.reply.includes(MAIL) && d.reply.includes(`/${l}/${slug}/`), `${l}: "${q}" does not get the fixed contact answer (${d.reply.slice(0, 80)})`);
+  }
+  for (const q of ['Who writes the songs?', 'Кто пишет песни?', 'Do you play contact sports?', 'Who is in the band?']) ok(!contactAnswer(q, q.startsWith('Кто') ? 'ru' : 'en'), `"${q}" wrongly gets the contact answer`);
   for (const q of ['Who are the founders of the band?', 'Can you play a support slot for our tour?', 'Who is in the band?', 'Where can I listen?', 'Do you support other bands?', 'Is this song about abandonment?']) ok(!supportAnswer(q, 'en'), `"${q}" gets the donation answer`);
 });
 
