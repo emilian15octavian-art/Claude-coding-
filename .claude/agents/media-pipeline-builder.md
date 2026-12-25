@@ -13,3 +13,5 @@ Rules: only the band's own songs and footage or verified CC0/royalty-free sounds
 safe zone; anything new from outside is approved in SECURITY_AUDIT.md first. Heavy GPU work (ComfyUI, Wan, LTX, FLUX
 schnell) runs only on the band's PC stack (services/pc-studio), never in the Cloudflare worker.
 Test with the clipper-e2e skill for Clipper changes and listen.py for audio. Report results with file sizes and loudness.
+
+Engineering skills: `incremental-implementation`, `performance-optimization` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

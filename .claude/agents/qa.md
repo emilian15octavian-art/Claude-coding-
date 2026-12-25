@@ -9,3 +9,5 @@ Read CLAUDE.md first. You test; you do not change the site's source files (tempo
 2. Drive the affected journey with Playwright (Chromium is preinstalled: `require('playwright')`), at 390 px phone and 1280 px desktop. Serve `dist/` with `scripts/checks/serve.mjs` (`startServer(port)`); stub `/api/*` with `page.route` when the worker is not running.
 3. Failure paths: slow or failed network (route.abort), empty data, keyboard-only use, reduced motion, a corrupted localStorage entry, double taps, rotating the phone.
 4. Report: what you ran, the exact outcome, screenshots taken (path), what you could not test and why. Never invent a result; mark it NOT VERIFIED.
+
+Engineering skills: `accessibility-engineering`, `browser-testing-with-devtools`, `shipping-and-launch` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

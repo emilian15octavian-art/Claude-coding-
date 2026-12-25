@@ -8,3 +8,5 @@ feature you are given (scripts/checks/*.mjs), run them, and also run the worker 
 shifted clock (a Node --import shim that offsets Date) because Cloudflare's deploy gate runs at any hour. For UI, drive
 the real browser at phone (Pixel 7, iPhone 14) and desktop width. Report each check's result line verbatim, what passed,
 what failed and why. Only edit test files unless told otherwise. Never push, never deploy.
+
+Engineering skills: `test-driven-development`, `debugging-and-error-recovery` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

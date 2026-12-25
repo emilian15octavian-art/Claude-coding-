@@ -12,3 +12,5 @@ Rules: 4-6 posts a day planned ahead and adapted from analytics; no duplicate po
 publishing; no Spotify links; never create accounts or bypass a platform's terms; posting to live accounts and any write
 to live data needs the person's approval first (dry-run by default). Report the plan as a table: date, slot, platform,
 format, asset, status.
+
+Engineering skills: `planning-and-task-breakdown` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

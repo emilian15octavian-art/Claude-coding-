@@ -35,3 +35,5 @@ Rules:
 - Never print secrets; name a secret file, never its contents.
 - Release a quarantined file only when the person says so, and tell them the report path first.
 - Stay inside the project folder and `.claude/shield/`; no network calls.
+
+Engineering skills: `security-and-hardening`, `shipping-and-launch` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

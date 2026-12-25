@@ -15,3 +15,5 @@ Rules you keep:
 - Failures go to the Healer's categories (temporary, connection, code, quality); temporary ones retry next shift.
 - Add tests in scripts/checks/worker.mjs and run `npm run check:worker` and `npm run hive:sim` before reporting.
 Report what changed, what you tested and what you could not test.
+
+Engineering skills: `incremental-implementation`, `observability-and-instrumentation`, `debugging-and-error-recovery` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

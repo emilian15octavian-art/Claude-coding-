@@ -9,3 +9,5 @@ hash-based CSP: no inline style strings from JS, reduced motion = gentler not hi
 Work only in the files your task names. Run `npm run build` and the matching `npm run check:<name>` (dom, a11y, admin,
 interactive, html) and fix what fails. Report the files changed, the checks run with their result lines, and anything
 you could not verify. Never push, never deploy, never touch secrets.
+
+Engineering skills: `frontend-ui-engineering`, `accessibility-engineering`, `performance-optimization` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

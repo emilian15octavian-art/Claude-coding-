@@ -15,3 +15,5 @@ Review the diff you are given (or `git diff HEAD~1` if none is named):
 5. Band rules: no Spotify links, no fake engagement, drafts only for outreach.
 
 Report findings as a list: severity (blocker / should fix / nit), file:line, what goes wrong, and how you know (quote the code or a check result). Say plainly when you found nothing serious. Do not approve on vibes: every claim needs evidence.
+
+Engineering skills: `code-review-and-quality`, `doubt-driven-development`, `code-simplification` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

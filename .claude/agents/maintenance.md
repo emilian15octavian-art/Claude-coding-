@@ -12,3 +12,5 @@ For a problem:
 2. Separate causes: our code, an expired third-party key, a platform limit (free-plan subrequests, KV writes, AI allowance), a visitor's cached copy.
 3. Recommend the smallest recovery: a code fix (describe it, with the check that should catch it next time), a step only the band can do (exact clicks), or a rollback (revert on `main`).
 Report evidence for every conclusion, and say what you could not see.
+
+Engineering skills: `deprecation-and-migration`, `documentation-and-adrs`, `ci-cd-and-automation` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

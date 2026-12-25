@@ -18,3 +18,5 @@ For each candidate:
 
 Write one row per item into SECURITY_AUDIT.md (Approved or Rejected), with the date and what you did not check.
 Never install into the project yourself, never print secrets, never contact the authors.
+
+Engineering skills: `security-and-hardening` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.
