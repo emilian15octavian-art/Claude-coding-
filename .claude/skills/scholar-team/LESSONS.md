@@ -10,3 +10,4 @@
 - An old proposal's reference list is not evidence. Look up every title before reuse; drop what no catalogue knows.
 - Say in one line which past work of the candidate fits the professor's own. The master's thesis is often the best link.
 - Search for "PhD by distance" plus scholarship, not only "remote PhD". Some universities fund part-time distance study; check visits, part-time pay and how long the money lasts.
+- A candidate with lived experience of the topic can research it: autoethnography. Build credentials in order: ORCID, conference abstract, short article, co-author, supervisor. Interviews with others need ethics approval first.
