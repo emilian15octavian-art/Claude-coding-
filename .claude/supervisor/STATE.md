@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-25T01:51:48Z (auto)
-- diff: no diff
-- dirty (0):
+- at: 2026-12-25T12:52:30Z (auto)
+- diff:  4 files changed, 133 insertions(+), 4 deletions(-)
+- dirty (6): claude/library/INDEX.md, package.json, scripts/checks/run-all.mjs, scripts/tools/doctor.mjs, .claude/agents/search-guard.md, scripts/checks/search-rules.mjs
 <!-- /AUTO-SNAPSHOT -->

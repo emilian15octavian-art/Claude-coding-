@@ -2,8 +2,62 @@
 
 | Artifact | Category | Path | Purpose | Updated |
 |---|---|---|---|---|
+| LICENSE | agent-skills | `.claude/library/agent-skills/LICENSE` | Copyright (c) 2025 Addy Osmani | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/accessibility-engineering/SKILL.md` | Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found. Use when auditing a page or component for accessibility, running axe | 2026-12-25 |
+| accessibility-checklist.md | agent-skills | `.claude/library/agent-skills/accessibility-engineering/references/shared/accessibility-checklist.md` | Accessibility Checklist | 2026-12-25 |
+| audit-a11y.sh | agent-skills | `.claude/library/agent-skills/accessibility-engineering/scripts/audit-a11y.sh` | accessibility-engineering: audit-a11y.sh | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/api-and-interface-design/SKILL.md` | Guides stable API and interface design. Use when designing APIs, module boundaries, or any public interface. Use when creating REST or GraphQL endpoints, defini | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/browser-testing-with-devtools/SKILL.md` | Tests in real browsers via Chrome DevTools MCP. Use when building or debugging anything that runs in a browser. Use when you need to inspect the DOM, capture co | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/ci-cd-and-automation/SKILL.md` | Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test run | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/code-review-and-quality/SKILL.md` | Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself, another agent, or a human. Use when you need to ass | 2026-12-25 |
+| agent-first-clis.md | agent-skills | `.claude/library/agent-skills/code-review-and-quality/references/shared/agent-first-clis.md` | Agent-First CLI Support Criteria | 2026-12-25 |
+| performance-checklist.md | agent-skills | `.claude/library/agent-skills/code-review-and-quality/references/shared/performance-checklist.md` | Performance Checklist | 2026-12-25 |
+| security-checklist.md | agent-skills | `.claude/library/agent-skills/code-review-and-quality/references/shared/security-checklist.md` | Security Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/code-simplification/SKILL.md` | Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend tha | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/constraint-driven-development/SKILL.md` | Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane de | 2026-12-25 |
+| floor-guard.md | agent-skills | `.claude/library/agent-skills/constraint-driven-development/references/floor-guard.md` | Floor guard: reference implementation | 2026-12-25 |
+| quality-gate.mjs | agent-skills | `.claude/library/agent-skills/constraint-driven-development/scripts/quality-gate.mjs` | Exit 0: below threshold; 1: blocking findings; 2: unusable report or invocation. | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/context-engineering/SKILL.md` | Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configure  | 2026-12-25 |
+| agent-first-clis.md | agent-skills | `.claude/library/agent-skills/context-engineering/references/shared/agent-first-clis.md` | Agent-First CLI Support Criteria | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/debugging-and-error-recovery/SKILL.md` | Guides systematic root-cause debugging. Use when tests fail, builds break, something that worked yesterday broke, behavior doesn't match expectations, or you en | 2026-12-25 |
+| agent-first-clis.md | agent-skills | `.claude/library/agent-skills/debugging-and-error-recovery/references/shared/agent-first-clis.md` | Agent-First CLI Support Criteria | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/deprecation-and-migration/SKILL.md` | Manages deprecation and migration. Use when removing old systems, APIs, or features. Use when migrating users from one implementation to another. Use when migra | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/documentation-and-adrs/SKILL.md` | Records decisions and documentation, and detects when documentation has drifted from the code it describes. Use when you need to document an architecture decisi | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/doubt-driven-development/SKILL.md` | Subjects every non-trivial decision to a fresh-context adversarial review before it stands. Use when you want every assumption cross-examined before proceeding, | 2026-12-25 |
+| orchestration-patterns.md | agent-skills | `.claude/library/agent-skills/doubt-driven-development/references/shared/orchestration-patterns.md` | Orchestration Patterns | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/frontend-ui-engineering/SKILL.md` | Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layout | 2026-12-25 |
+| accessibility-checklist.md | agent-skills | `.claude/library/agent-skills/frontend-ui-engineering/references/shared/accessibility-checklist.md` | Accessibility Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/git-workflow-and-versioning/SKILL.md` | Structures git workflow practices. Use when making any code change. Use when committing, branching, resolving conflicts, splitting uncommitted work in a messy w | 2026-12-25 |
+| agent-first-clis.md | agent-skills | `.claude/library/agent-skills/git-workflow-and-versioning/references/shared/agent-first-clis.md` | Agent-First CLI Support Criteria | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/idea-refine/SKILL.md` | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress | 2026-12-25 |
+| examples.md | agent-skills | `.claude/library/agent-skills/idea-refine/examples.md` | Ideation Session Examples | 2026-12-25 |
+| frameworks.md | agent-skills | `.claude/library/agent-skills/idea-refine/frameworks.md` | Ideation Frameworks Reference | 2026-12-25 |
+| refinement-criteria.md | agent-skills | `.claude/library/agent-skills/idea-refine/refinement-criteria.md` | Refinement & Evaluation Criteria | 2026-12-25 |
+| idea-refine.sh | agent-skills | `.claude/library/agent-skills/idea-refine/scripts/idea-refine.sh` | This script helps initialize the ideas directory for the idea-refine skill. | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/incremental-implementation/SKILL.md` | Delivers changes incrementally in thin, verifiable slices. Use when implementing any feature or change that touches more than one file, or when picking up the n | 2026-12-25 |
+| definition-of-done.md | agent-skills | `.claude/library/agent-skills/incremental-implementation/references/shared/definition-of-done.md` | Definition of Done | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/interview-me/SKILL.md` | Extracts what the user actually wants instead of what they think they should want. Achieves this through one-question-at-a-time interview until ~95% confidence  | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/observability-and-instrumentation/SKILL.md` | Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, tracing, or alerting. Use when shipping any feature that r | 2026-12-25 |
+| observability-checklist.md | agent-skills | `.claude/library/agent-skills/observability-and-instrumentation/references/shared/observability-checklist.md` | Observability Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/performance-optimization/SKILL.md` | Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance regres | 2026-12-25 |
+| optimization-patterns.md | agent-skills | `.claude/library/agent-skills/performance-optimization/references/optimization-patterns.md` | Optimization Patterns | 2026-12-25 |
+| performance-checklist.md | agent-skills | `.claude/library/agent-skills/performance-optimization/references/shared/performance-checklist.md` | Performance Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/planning-and-task-breakdown/SKILL.md` | Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into implementable tasks. Use when a task feels too large  | 2026-12-25 |
+| definition-of-done.md | agent-skills | `.claude/library/agent-skills/planning-and-task-breakdown/references/shared/definition-of-done.md` | Definition of Done | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/security-and-hardening/SKILL.md` | Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or externa | 2026-12-25 |
+| hardening-patterns.md | agent-skills | `.claude/library/agent-skills/security-and-hardening/references/hardening-patterns.md` | Hardening Patterns | 2026-12-25 |
+| security-checklist.md | agent-skills | `.claude/library/agent-skills/security-and-hardening/references/shared/security-checklist.md` | Security Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/shipping-and-launch/SKILL.md` | Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-laun | 2026-12-25 |
+| accessibility-checklist.md | agent-skills | `.claude/library/agent-skills/shipping-and-launch/references/shared/accessibility-checklist.md` | Accessibility Checklist | 2026-12-25 |
+| definition-of-done.md | agent-skills | `.claude/library/agent-skills/shipping-and-launch/references/shared/definition-of-done.md` | Definition of Done | 2026-12-25 |
+| performance-checklist.md | agent-skills | `.claude/library/agent-skills/shipping-and-launch/references/shared/performance-checklist.md` | Performance Checklist | 2026-12-25 |
+| security-checklist.md | agent-skills | `.claude/library/agent-skills/shipping-and-launch/references/shared/security-checklist.md` | Security Checklist | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/spec-driven-development/SKILL.md` | Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when drafting a PRD or require | 2026-12-25 |
+| SKILL.md | agent-skills | `.claude/library/agent-skills/test-driven-development/SKILL.md` | Drives development with tests using the red-green-refactor loop. Use when implementing any logic, fixing any bug, or changing any behavior. Use when you need to | 2026-12-25 |
+| testing-patterns.md | agent-skills | `.claude/library/agent-skills/test-driven-development/references/shared/testing-patterns.md` | Testing Patterns Reference (JavaScript/TypeScript) | 2026-12-25 |
 | cloud-nodes.md | library | `.claude/library/cloud-nodes.md` | Free compute nodes (Gate 2: offload heavy work) | 2026-12-08 |
 | hive-nodes.md | library | `.claude/library/hive-nodes.md` | Hive nodes | 2026-12-08 |
+| skills-catalog.md | library | `.claude/library/skills-catalog.md` | External skills catalog (DIP, 23 Dec 2026) | 2026-12-23 |
 | update_index.py | scripts | `.claude/library/scripts/update_index.py` | Zero-token bookkeeping (PostToolUse on Write/Edit): rebuilds .claude/library/INDEX.md from scratch whenever a | 2026-12-08 |
 | verify_before_stop.py | scripts | `.claude/library/scripts/verify_before_stop.py` | Zero-token verify gate (Stop hook, run by .claude/supervisor/hooks/ledger.mjs). Before a turn ends it checks the work | 2026-12-09 |
 | autonomous-core | skill | `.claude/skills/autonomous-core/SKILL.md` | Entry point for the band's autonomous protocol - routes to the right engine: social swarm (outliers, hooks, comments, virality score, 14-day calendar), course i | 2026-12-08 |
@@ -14,9 +68,55 @@
 | clone-partner | skill | `.claude/skills/clone-partner/SKILL.md` | Pair or triple up on hard work - x2 couple (Alpha builds, Beta adversarially verifies) or x3 triad (+ Gamma harvests data/heavy jobs) in isolated git worktrees, | 2026-12-08 |
 | connect-apps | skill | `.claude/skills/connect-apps/SKILL.md` | Reach an outside app (Canva, YouTube, Instagram, TikTok, Gmail, Notion, Drive and others) when its own connector is missing or failed to connect. Use before say | 2026-12-08 |
 | course-ingest | skill | `.claude/skills/course-ingest/SKILL.md` | Learn from courses, decks and videos - turn .pptx (slides + speaker notes), PDFs, audio/video and permitted course videos into cited notebooks, then into skills | 2026-12-08 |
+| egd-accessibility-design | skill | `.claude/skills/egd-accessibility-design/SKILL.md` | Build accessibility into design decisions instead of treating it as late-stage options work. | 2026-12-23 |
+| egd-bug-triage | skill | `.claude/skills/egd-bug-triage/SKILL.md` | Classify bugs by player impact, reproducibility, severity, and milestone risk so the team fixes the right things first. | 2026-12-23 |
+| egd-core-loop-design | skill | `.claude/skills/egd-core-loop-design/SKILL.md` | Define the primary player activity loop and the support loops that sustain mastery, variety, and progression. | 2026-12-23 |
+| egd-economy-balancing | skill | `.claude/skills/egd-economy-balancing/SKILL.md` | Design and tune currencies, sinks, rewards, prices, and inflation control so the economy supports progression and retention. | 2026-12-23 |
+| egd-game-feel-design | skill | `.claude/skills/egd-game-feel-design/SKILL.md` | Design moment-to-moment feedback — hit-stop, screen shake, tweening, and response timing — so actions feel readable and satisfying. | 2026-12-23 |
+| egd-level-design | skill | `.claude/skills/egd-level-design/SKILL.md` | Shape level flow, pacing, navigation, encounter staging, and spatial teaching. | 2026-12-23 |
+| egd-liveops-design | skill | `.claude/skills/egd-liveops-design/SKILL.md` | Design seasonal, event, or post-launch content that extends engagement without destabilizing the core product. | 2026-12-23 |
+| egd-localization-pipeline | skill | `.claude/skills/egd-localization-pipeline/SKILL.md` | Prepare the project for translation, cultural adaptation, text expansion, and voice or subtitle variability. | 2026-12-23 |
+| egd-onboarding-tutorial-design | skill | `.claude/skills/egd-onboarding-tutorial-design/SKILL.md` | Teach the player the game clearly, gradually, and in a way that supports retention rather than overload. | 2026-12-23 |
+| egd-playtest-analysis | skill | `.claude/skills/egd-playtest-analysis/SKILL.md` | Turn raw playtest observation into actionable design, UX, tuning, and production decisions. | 2026-12-23 |
+| egd-procgen-design | skill | `.claude/skills/egd-procgen-design/SKILL.md` | Design procedural content systems with seeds, constraints, and validation gates so generated output stays fun and shippable. | 2026-12-23 |
+| egd-progression-design | skill | `.claude/skills/egd-progression-design/SKILL.md` | Structure long-term and short-term progression so players experience growth, goals, and retention without uncontrolled complexity. | 2026-12-23 |
+| egd-qa-test-matrix | skill | `.claude/skills/egd-qa-test-matrix/SKILL.md` | Build a coverage matrix that shows what must be tested, on which configurations, and at what milestone confidence level. | 2026-12-23 |
+| egd-save-system-patterns | skill | `.claude/skills/egd-save-system-patterns/SKILL.md` | Define reliable persistence boundaries, save formats, recovery behavior, and migration policy. | 2026-12-23 |
+| egd-sprite-pipeline | skill | `.claude/skills/egd-sprite-pipeline/SKILL.md` | Define import, slicing, atlas packing, and naming rules for 2D sprite assets. | 2026-12-23 |
+| egd-ui-hud-patterns | skill | `.claude/skills/egd-ui-hud-patterns/SKILL.md` | Structure HUD and menu implementation so UI remains understandable, maintainable, and aligned with UX goals. | 2026-12-23 |
+| egd-web-build-release | skill | `.claude/skills/egd-web-build-release/SKILL.md` | Configure build tooling and ship browser game builds to static hosts with repeatable release hygiene. | 2026-12-23 |
+| egd-web-canvas-rendering | skill | `.claude/skills/egd-web-canvas-rendering/SKILL.md` | Apply canvas 2D and WebGL rendering conventions for crisp scaling, clean layering, and batched draws. | 2026-12-23 |
+| egd-web-game-architecture | skill | `.claude/skills/egd-web-game-architecture/SKILL.md` | Structure the game loop, fixed-timestep simulation, state machines, and decoupled systems for a browser game. | 2026-12-23 |
+| egd-web-input-touch | skill | `.claude/skills/egd-web-input-touch/SKILL.md` | Abstract input into named actions across keyboard, mouse, touch, and gamepad, including mobile on-screen controls. | 2026-12-23 |
+| egd-web-js-ts-standards | skill | `.claude/skills/egd-web-js-ts-standards/SKILL.md` | Write readable, maintainable JavaScript or TypeScript game code with consistent modules, typing, and tooling. | 2026-12-23 |
+| egd-web-performance | skill | `.claude/skills/egd-web-performance/SKILL.md` | Keep a browser game inside its frame budget through allocation discipline, pooling, and devtools-driven profiling. | 2026-12-23 |
+| egd-web-testing | skill | `.claude/skills/egd-web-testing/SKILL.md` | Test browser games with fast unit tests for pure logic, headless smoke tests, and a deliberate browser matrix. | 2026-12-23 |
 | fable-playbook | skill | `.claude/skills/fable-playbook/SKILL.md` | How to plan a task, break it into steps and check your own work before saying it is done. Use for any multi-step build, fix or investigation, especially on the  | 2026-12-08 |
 | frontend-design | skill | `.claude/skills/frontend-design/SKILL.md` | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making ch | 2026-12-08 |
+| gd-audio-design | skill | `.claude/skills/gd-audio-design/SKILL.md` | > | 2026-12-23 |
+| gd-camera-systems | skill | `.claude/skills/gd-camera-systems/SKILL.md` | > | 2026-12-23 |
+| gd-card-game | skill | `.claude/skills/gd-card-game/SKILL.md` | > | 2026-12-23 |
+| gd-game-ai | skill | `.claude/skills/gd-game-ai/SKILL.md` | > | 2026-12-23 |
+| gd-game-docs | skill | `.claude/skills/gd-game-docs/SKILL.md` | > | 2026-12-23 |
+| gd-game-feel | skill | `.claude/skills/gd-game-feel/SKILL.md` | > | 2026-12-23 |
+| gd-game-loop | skill | `.claude/skills/gd-game-loop/SKILL.md` | > | 2026-12-23 |
+| gd-game-ui-ux | skill | `.claude/skills/gd-game-ui-ux/SKILL.md` | > | 2026-12-23 |
+| gd-input-systems | skill | `.claude/skills/gd-input-systems/SKILL.md` | > | 2026-12-23 |
+| gd-level-design | skill | `.claude/skills/gd-level-design/SKILL.md` | > | 2026-12-23 |
+| gd-performance-optimization | skill | `.claude/skills/gd-performance-optimization/SKILL.md` | > | 2026-12-23 |
+| gd-physics-tuning | skill | `.claude/skills/gd-physics-tuning/SKILL.md` | > | 2026-12-23 |
+| gd-platformer | skill | `.claude/skills/gd-platformer/SKILL.md` | > | 2026-12-23 |
+| gd-procedural-gen | skill | `.claude/skills/gd-procedural-gen/SKILL.md` | > | 2026-12-23 |
+| gd-prototype-fast | skill | `.claude/skills/gd-prototype-fast/SKILL.md` | > | 2026-12-23 |
+| gd-puzzle | skill | `.claude/skills/gd-puzzle/SKILL.md` | > | 2026-12-23 |
+| gd-roguelike | skill | `.claude/skills/gd-roguelike/SKILL.md` | > | 2026-12-23 |
+| gd-save-systems | skill | `.claude/skills/gd-save-systems/SKILL.md` | > | 2026-12-23 |
+| gd-tower-defense | skill | `.claude/skills/gd-tower-defense/SKILL.md` | > | 2026-12-23 |
+| gd-web-game-playtest | skill | `.claude/skills/gd-web-game-playtest/SKILL.md` | > | 2026-12-23 |
+| genjutsu-motion-principles | skill | `.claude/skills/genjutsu-motion-principles/SKILL.md` | "Motion design foundation - timing, easing, enter/exit patterns, accessibility, performance." | 2026-12-18 |
+| genjutsu-tells | skill | `.claude/skills/genjutsu-tells/SKILL.md` | "Internal genjutsu module - the reflexes a model falls into when nothing asked for them (invented data, decorative filler, converged layouts, hollow copy), each | 2026-12-18 |
 | graphify | skill | `.claude/skills/graphify/SKILL.md` | "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question shou | 2026-12-08 |
+| hallmark | skill | `.claude/skills/hallmark/SKILL.md` | "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never us | 2026-12-18 |
 | hive-desk | skill | `.claude/skills/hive-desk/SKILL.md` | Work inside the Bleeding Debts 316 hive from a Claude session - read and answer the Claude desk on the admin page, check the hive and AI status, and act through | 2026-12-09 |
 | hive-evolution | skill | `.claude/skills/hive-evolution/SKILL.md` | Cross-history recall and hive co-creation - search past Claude chats before solving, discover peer sessions and the site's bot hive, share upgrades (path + comm | 2026-12-08 |
 | hive-growth | skill | `.claude/skills/hive-growth/SKILL.md` | The Bleeding Debts 316 growth playbook learned from real results - what to post, how to open, the viral exam, posting routes (Composio, Metricool, Drive reels,  | 2026-12-08 |
@@ -121,8 +221,11 @@
 | security-audit | skill | `.claude/skills/security-audit/SKILL.md` | Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Use for security questions, focused reviews, vulner | 2026-12-08 |
 | ship-site | skill | `.claude/skills/ship-site/SKILL.md` | Check, commit and push a change to the live Bleeding Debts 316 site. Use every time site, worker, admin or tool files changed and the work is ready to go live. | 2026-12-09 |
 | skill-creator | skill | `.claude/skills/skill-creator/SKILL.md` | Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an e | 2026-12-08 |
+| skill-finder | skill | `.claude/skills/skill-finder/SKILL.md` | Find and use any of the community skills on SkillsMP (skillsmp.com) on demand, safely. Use when a task needs know-how no installed skill covers ("is there a ski | 2026-12-23 |
 | social-swarm | skill | `.claude/skills/social-swarm/SKILL.md` | Social intelligence for the band - find outlier posts (3-10x an account's own baseline) from official sources, deconstruct hooks and pacing in the band's own re | 2026-12-08 |
-| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Index of the tools, CLIs, MCP connectors and skills installed for this workspace, with how to invoke each and where it was audited. Check it before searching fo | 2026-12-10 |
+| tool-registry | skill | `.claude/skills/tool-registry/SKILL.md` | Index of the tools, CLIs, MCP connectors and skills installed for this workspace, with how to invoke each and where it was audited. Check it before searching fo | 2026-12-24 |
+| translate-meaning | skill | `.claude/skills/translate-meaning/SKILL.md` | Write and translate text so the meaning stays exact and it reads as if written in that language. Use for any site text, post, caption, song description or Bible | 2026-12-23 |
+| unslop-anything | skill | `.claude/skills/unslop-anything/SKILL.md` | Find and fix AI-generated, vibe-coded, or template-looking UI and UX in mobile apps, web apps, and websites. Mobile - SwiftUI, UIKit, Jetpack Compose, React Nat | 2026-12-18 |
 | video-captions | skill | `.claude/skills/video-captions/SKILL.md` | "Make the captions for a talking-head Reel: two or three words a screen and never more than three visible, built from the cut's word timings, placed where they  | 2026-12-08 |
 | video-cut | skill | `.claude/skills/video-cut/SKILL.md` | "Cut raw talking-head footage into a tight spoken edit. Finds the best complete take of every line, removes every bit of dead air down to the frame, never clips | 2026-12-08 |
 | video-sound-effects | skill | `.claude/skills/video-sound-effects/SKILL.md` | "Put a sound effect on every movement in a Reel, at the exact frame it moves, chosen from a curated 45-sound bank for what actually fits. One riser after the ho | 2026-12-08 |
@@ -142,8 +245,9 @@
 | clean-stills.py | tool | `scripts/tools/clean-stills.py` | Usage: pip install opencv-python-headless && python3 scripts/tools/clean-stills.py still1.jpg still2.jpg ... | 2026-12-05 |
 | clean.mjs | tool | `scripts/tools/clean.mjs` | clean state. Cross-platform (Node fs, no rm -rf): dist/, .astro/, node_modules/.cache/, reports/*.png. | 2026-12-08 |
 | clipper-e2e.mjs | tool | `scripts/tools/clipper-e2e.mjs` | the Clipper, finds the moments, renders clips in two styles, then measures the files (length, frame rate, size), | 2026-12-09 |
+| codebase-memory.sh | tool | `scripts/tools/codebase-memory.sh` | Code map for Claude sessions (DIP, 24 Dec 2026): codebase-memory-mcp v0.13.0 (MIT, DeusData), replaces graphify. | 2026-12-24 |
 | compact-svg.cjs | tool | `scripts/tools/compact-svg.cjs` | const [, , input, output] = process.argv; | 2026-12-05 |
-| doctor.mjs | tool | `scripts/tools/doctor.mjs` | Zero AI tokens, read-only: it changes no code and writes no live data. The daily scheduled Claude session runs it | 2026-12-09 |
+| doctor.mjs | tool | `scripts/tools/doctor.mjs` | Zero AI tokens, read-only: it changes no code and writes no live data. The daily scheduled Claude session runs it | 2026-12-25 |
 | drawer-shot.mjs | tool | `scripts/tools/drawer-shot.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
 | enhance-gallery.py | tool | `scripts/tools/enhance-gallery.py` | Second-pass enhancement for gallery photos, grouped by photo session. | 2026-12-08 |
 | fast-debug.mjs | tool | `scripts/tools/fast-debug.mjs` | import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { chromium } from 'playwright'; | 2026-12-08 |
@@ -157,17 +261,23 @@
 | ingest.py | tool | `scripts/tools/ingest.py` | 📚 Ingest (course-ingest skill): turn a deck, PDF, audio/video file or a permitted video URL into a Markdown notebook | 2026-12-08 |
 | listen.py | tool | `scripts/tools/listen.py` | 👂 Listener: open-source models "listen" to sounds and reels so a human isn't the only check. | 2026-12-08 |
 | live-audit.mjs | tool | `scripts/tools/live-audit.mjs` | reports script errors, failed same-site requests, broken internal links on each page and sideways scrolling. | 2026-12-09 |
+| live-missing.mjs | tool | `scripts/tools/live-missing.mjs` | Exit 1 when something is missing. Then: add the original to src/content/live-i18n/_source.json and the translation to every <lang>.json. | 2026-12-23 |
 | lyric-align.py | tool | `scripts/tools/lyric-align.py` | 🎯 Lyric aligner: the band's REAL lyrics + the song → word-by-word timings that follow the singing. | 2026-12-08 |
 | lyric-reel.mjs | tool | `scripts/tools/lyric-reel.mjs` | 🎤 Lyric reel: any free-to-use or own video + a band song + lyric lines → a 9:16 reel with big word-by-word lyric | 2026-12-08 |
 | maintain.mjs | tool | `scripts/tools/maintain.mjs` | installs nothing and touches no live data. It reports: | 2026-12-09 |
+| make-cartoon.mjs | tool | `scripts/tools/make-cartoon.mjs` | node scripts/tools/make-cartoon.mjs <name> --videos <folder with the 4 music videos> --out <file.mp4> [--sheet <file.png>] | 2026-12-24 |
 | make-clips.mjs | tool | `scripts/tools/make-clips.mjs` | ✂️ Song clip maker (hive edition of the Clipper): turns the band's own music videos into ready-to-post 9:16 reels. | 2026-12-08 |
 | make-covers.mjs | tool | `scripts/tools/make-covers.mjs` | black background, the logo, and the song title in a heavy rounded font, with the first letter | 2026-12-05 |
+| make-game-pictures.mjs | tool | `scripts/tools/make-game-pictures.mjs` | own videos (s-<song>.webp). Run after a game changes its look: node scripts/tools/make-game-pictures.mjs (needs dist/). | 2026-12-25 |
 | make-icons.mjs | tool | `scripts/tools/make-icons.mjs` | Usage: node scripts/tools/make-icons.mjs | 2026-12-05 |
+| make-newsroom.mjs | tool | `scripts/tools/make-newsroom.mjs` | real photos of Mr. D.I.P. cut out in tools/newsroom/ (no AI faces). Chromium sets the type, so Arabic, Greek and Cyrillic are right. | 2026-12-24 |
 | make-placeholders.py | tool | `scripts/tools/make-placeholders.py` | Usage: python3 scripts/tools/make-placeholders.py | 2026-12-05 |
-| make-qr.mjs | tool | `scripts/tools/make-qr.mjs` | Makes the band's QR codes (posters, stickers, merch, socials) in public/press/: | 2026-12-09 |
+| make-qr.mjs | tool | `scripts/tools/make-qr.mjs` | Makes the band's QR codes (posters, stickers, merch, socials) in public/press/: | 2026-12-16 |
 | make-reel.py | tool | `scripts/tools/make-reel.py` | Reel maker: turns a photo + a trending text format + a song clip into a vertical 9:16 Reel (1080x1920, MP4, H.264/AAC), | 2026-12-08 |
 | make-reel2.py | tool | `scripts/tools/make-reel2.py` | Reel maker v2 (Bleeding Debts 316 format): audio-reactive vertical Reels built on the 3-step retention structure. | 2026-12-08 |
 | make-reels.mjs | tool | `scripts/tools/make-reels.mjs` | 🎬 Reel maker: turns the site's designed 4:5 images (carousel slides, comic sneak peeks) into 9:16 Instagram/TikTok/ | 2026-12-08 |
+| make-shorts.mjs | tool | `scripts/tools/make-shorts.mjs` | Series: Monkey news · Quiet / LOUD · Useful heavy · Guess. Scripts: tools/shorts/scripts.mjs | 2026-12-23 |
+| make-sticker-kit.mjs | tool | `scripts/tools/make-sticker-kit.mjs` | PVC sticker print kit for the band's QR code: what a sticker printer asks for. | 2026-12-16 |
 | measure-pages.mjs | tool | `scripts/tools/measure-pages.mjs` | Usage: node scripts/tools/measure-pages.mjs [label]   → prints a table and saves reports/measure-<label>.json | 2026-12-08 |
 | merge-claude-settings.mjs | tool | `scripts/tools/merge-claude-settings.mjs` | Merge a settings snippet into a Claude Code settings.json without losing anything. | 2026-12-08 |
 | play-debug.mjs | tool | `scripts/tools/play-debug.mjs` | import { chromium } from 'playwright'; | 2026-12-08 |
@@ -182,3 +292,5 @@
 | subset-arabic.mjs | tool | `scripts/tools/subset-arabic.mjs` | Makes small Arabic font files (≈14 KB instead of ≈49 KB each) with only the letters Arabic text needs, | 2026-12-05 |
 | tenten-audit.mjs | tool | `scripts/tools/tenten-audit.mjs` | built site (dist/, served by scripts/checks/serve.mjs) at 1440×900 and 390×844 and measures, per page view: | 2026-12-08 |
 | trace-logo.cjs | tool | `scripts/tools/trace-logo.cjs` | Usage: npm i --no-save potrace && node scripts/tools/trace-logo.cjs input.png output.svg | 2026-12-05 |
+| awesome-gamedev-agent-skills.LICENSE | vendor-licenses | `.claude/library/vendor-licenses/awesome-gamedev-agent-skills.LICENSE` | http://www.apache.org/licenses/ | 2026-12-23 |
+| everything-game-dev-code.LICENSE | vendor-licenses | `.claude/library/vendor-licenses/everything-game-dev-code.LICENSE` | Permission is hereby granted, free of charge, to any person obtaining a copy | 2026-12-23 |
