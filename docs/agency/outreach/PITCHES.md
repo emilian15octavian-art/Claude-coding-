@@ -10,7 +10,7 @@ Hi [name],
 
 [One true sentence about their show.]
 
-We're Bleeding Debts 316, two Christians from Romania playing groove and nu metal. InsurREXion (MANIA) is about breaking the habits you keep falling back into. I think it could fit your show.
+We're Bleeding Debts 316, two Christians from Romania playing groove and nu metal. InsurREXion (MANIA) is about breaking the habits you keep falling back into. I think it could fit your show. Everything you hear is made by the two of us, no AI.
 
 Listen: https://www.youtube.com/watch?v=6a5vW-o_RiQ
 Lyrics: https://bleedingdebts316.com/en/music/insurrexion-mania/
@@ -26,7 +26,7 @@ Mr. D.I.P., Bleeding Debts 316
 
 Hi,
 
-We're a two-man Christian metal band from Romania. We released our first four songs this year without a label, and they're about faith, doubt and what the past costs you.
+We're a two-man Christian metal band from Romania. We released our first four songs this year without a label, and they're about faith, doubt and what the past costs you. The music is 100% human-made, no AI.
 
 Start with Killer Maze: https://www.youtube.com/watch?v=juXYo7hpjTM
 Press kit: https://bleedingdebts316.com/en/press/
@@ -41,7 +41,7 @@ Mr. D.I.P.
 
 Bună ziua,
 
-Suntem Bleeding Debts 316, un duo de groove și nu metal din România. Anul acesta am lansat primele patru piese, fără casă de discuri. Versurile vorbesc despre credință, îndoială și trecut.
+Suntem Bleeding Debts 316, un duo de groove și nu metal din România. Anul acesta am lansat primele patru piese, fără casă de discuri. Versurile vorbesc despre credință, îndoială și trecut. Muzica este făcută 100% de oameni, fără AI.
 
 Cel mai nou videoclip, Killer Maze: https://www.youtube.com/watch?v=juXYo7hpjTM
 Poze și biografie: https://bleedingdebts316.com/ro/presa/
