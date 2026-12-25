@@ -1,0 +1,99 @@
+{
+ "version": 2,
+ "simulationOnly": true,
+ "started": "2026-12-23",
+ "last": "2026-12-23",
+ "holdValue": {
+  "SPY": 100,
+  "GLD": 100,
+  "IEF": 100,
+  "DBC": 100,
+  "XLE": 100,
+  "URA": 100,
+  "ICLN": 100,
+  "PHO": 100,
+  "BTC-USD": 100,
+  "ETH-USD": 100
+ },
+ "hold": [
+  [
+   "2026-12-23",
+   1000
+  ]
+ ],
+ "accounts": {
+  "trend": {
+   "state": {
+    "cash": 1000,
+    "held": {},
+    "peak": 1000,
+    "pending": {
+     "SPY": 0.1,
+     "XLE": 0.1,
+     "PHO": 0.1
+    },
+    "cooling": 0,
+    "lastRebalance": "2026-12",
+    "equity": 1000,
+    "costs": 0,
+    "breakerHits": 0
+   },
+   "equity": [
+    [
+     "2026-12-23",
+     1000
+    ]
+   ],
+   "trades": []
+  },
+  "momentum": {
+   "state": {
+    "cash": 1000,
+    "held": {},
+    "peak": 1000,
+    "pending": {
+     "XLE": 0.2,
+     "PHO": 0.2,
+     "DBC": 0.2,
+     "SPY": 0.2
+    },
+    "cooling": 0,
+    "lastRebalance": "2026-12",
+    "equity": 1000,
+    "costs": 0,
+    "breakerHits": 0
+   },
+   "equity": [
+    [
+     "2026-12-23",
+     1000
+    ]
+   ],
+   "trades": []
+  },
+  "calm": {
+   "state": {
+    "cash": 1000,
+    "held": {},
+    "peak": 1000,
+    "pending": {
+     "SPY": 0.03617994995622773,
+     "XLE": 0.02991175392436161,
+     "PHO": 0.0417920257374554
+    },
+    "cooling": 0,
+    "lastRebalance": "2026-12",
+    "equity": 1000,
+    "costs": 0,
+    "breakerHits": 0
+   },
+   "equity": [
+    [
+     "2026-12-23",
+     1000
+    ]
+   ],
+   "trades": []
+  }
+ }
+}

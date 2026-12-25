@@ -4,6 +4,7 @@ Source: the live site's CLAUDE.md on GitLab (read 2026-12-02) and the owner's br
 
 - **Who:** independent metal band from Romania. **Rush The Flow**: production, mixing, composing. **Mr. D.I.P.**: vocals, lyrics.
 - **Sound:** independent metal, groove and rap metal, Christian metal.
+- **Human-made:** the music is 100% human-made, no AI (confirmed by DIP, 25 December 2026). This covers the songs only: some visuals and admin work use AI and are labelled.
 - **Themes:** faith, doubt and grace; heavy music made after day jobs; free everywhere.
 - **Community:** The Debt Collectors.
 - **Site:** https://claude-coding.bleedingdebts316.workers.dev (14 languages; admin at `/admin/`).
