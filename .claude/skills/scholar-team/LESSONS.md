@@ -17,5 +17,6 @@
 - Check study dates against the faculty's own emails (defence session, oath, certificate) before a CV goes out: the programme years and the defence year can differ.
 - When unfair treatment was verbal, build proof from dated notes, witnesses and unanswered written requests, and follow every conversation with a short confirming email. Time limits run from the event, so note dates first.
 - Simulated readers (24 letters, 25 Dec 2026): the weakest line was usually the one about past rejections. "I have not found a supervisor for this subject in Romania" says it without a complaint.
-- One ask beats two or three. Send funding questions to the graduate office, not in the first letter to a professor. One sharp question beats a broad topic.
+- One sharp research question beat a broad topic almost every time. A big favour works best alone. Extra questions are fine when they are short, practical and quick to answer: short funding questions won in two letters and lost in others, so test each letter instead of cutting by rule (20 of 24 new versions won, 4 old ones stayed).
+- After a rewrite wins, recheck it against the owner's limits: a "clearer" version can slip in a named institution next to a personal story.
 - When asking for a reference, add what you can send, an easy way to say no and a reply date.
