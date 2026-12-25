@@ -9,3 +9,4 @@
 - Write to a person whose research fits. Admissions, support and general offices answer with links or not at all.
 - An old proposal's reference list is not evidence. Look up every title before reuse; drop what no catalogue knows.
 - Say in one line which past work of the candidate fits the professor's own. The master's thesis is often the best link.
+- Search for "PhD by distance" plus scholarship, not only "remote PhD". Some universities fund part-time distance study; check visits, part-time pay and how long the money lasts.
