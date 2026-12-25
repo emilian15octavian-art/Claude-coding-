@@ -1,0 +1,99 @@
+{
+  "updated": "2026-12-25",
+  "offers": [
+    {
+      "id": "google-ai-plus-ro-students",
+      "app": "Google AI Plus (Gemini + 400 GB)",
+      "what": "12 months free for university students in Romania, 18+",
+      "ends": "2026-12-31",
+      "url": "https://blog.google/intl/ro-ro/produse/anul-scolar-studentesc-incepe-cu-12-luni-gratuite-de-google-ai-plus/",
+      "catch": "Needs a payment method; renews at the normal price (one source: 26.99 lei/month) unless cancelled. Not open while last year's free Gemini offer still runs.",
+      "evidence": "official page for the offer, press for the end date, card and price",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "filmora-xmas-2026",
+      "app": "Filmora",
+      "what": "Christmas sale, up to 64% off: yearly plans seen from $69.99",
+      "ends": "2026-12-27",
+      "url": "https://filmora.wondershare.com/sales-promotion.html",
+      "catch": "Paid, renews by itself.",
+      "evidence": "official",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "capcut-trial",
+      "app": "CapCut Pro",
+      "what": "7-day free trial, all year",
+      "ends": null,
+      "url": "https://www.capcut.com/pricing",
+      "catch": "No card needed on the web, says CapCut. Only accounts that never had Pro, and not in every country: look for a \"Free Trial\" badge. No Christmas or New Year sale on the Pro plan on 25 Dec 2026. Usual price $19.99/month.",
+      "evidence": "official",
+      "checked": "2026-12-25"
+    }
+  ],
+  "windows": [
+    {
+      "name": "New Year sales",
+      "from": "12-26",
+      "to": "01-05"
+    },
+    {
+      "name": "Student and back-to-school offers",
+      "from": "08-15",
+      "to": "10-15"
+    },
+    {
+      "name": "Black Friday and Cyber Monday",
+      "from": "11-10",
+      "to": "12-03"
+    },
+    {
+      "name": "Christmas sales",
+      "from": "12-14",
+      "to": "12-25"
+    }
+  ],
+  "watch": [
+    {
+      "app": "CapCut Pro",
+      "url": "https://www.capcut.com/pricing"
+    },
+    {
+      "app": "Filmora",
+      "url": "https://filmora.wondershare.com/sales-promotion.html"
+    },
+    {
+      "app": "Canva Pro",
+      "url": "https://www.canva.com/pricing/"
+    },
+    {
+      "app": "Adobe Creative Cloud",
+      "url": "https://www.adobe.com/creativecloud/plans.html"
+    },
+    {
+      "app": "OpusClip",
+      "url": "https://www.opus.pro/pricing"
+    },
+    {
+      "app": "Higgsfield",
+      "url": "https://higgsfield.ai/pricing"
+    },
+    {
+      "app": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing"
+    },
+    {
+      "app": "Epidemic Sound",
+      "url": "https://www.epidemicsound.com/pricing/"
+    },
+    {
+      "app": "Splice",
+      "url": "https://splice.com/pricing"
+    },
+    {
+      "app": "Plugin Boutique",
+      "url": "https://www.pluginboutique.com/deals"
+    }
+  ]
+}

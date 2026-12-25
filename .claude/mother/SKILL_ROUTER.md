@@ -19,6 +19,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
 | career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
+| app-deals (promo, trial, discount, free premium) | `app-deals` |
 | rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
 | scholar | `scholar-team` |
 
