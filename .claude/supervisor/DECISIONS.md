@@ -79,3 +79,10 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
 - 43 game skills installed (`gd-*` from awesome-gamedev-agent-skills, `egd-*` from everything-game-dev-code), text only, shield clean, licences in .claude/library/vendor-licenses/.
 - Every other skill from the repos DIP sent is in .claude/library/skills-catalog.md (716 rows, pinned commits) and is read on demand.
 - Rule: any task touching public/play/ or the games starts by invoking the matching gd-/egd- skills; any other task checks the catalog via the skill-finder skill before building from scratch.
+
+## 2026-12-25 DIP: "Always" / "take this matter into your own hands"
+- Do fixes myself whenever access allows; hand DIP a step only when Google/Meta/etc. require the owner in person.
+- Search Console ownership can't be done by API here: Composio's managed GSC app lacks the siteverification scope,
+  and the google_site_verification toolkit needs DIP's own OAuth app (no managed auth). DNS TXT needs zone DNS
+  write, which the Cloudflare key lacks. So the Verify click stays with DIP; the autopilot (step 0b) reminds and
+  takes over everything after it.
