@@ -6,3 +6,6 @@
 - A proposal describes research still to be done. A finished monograph with conclusions weakens an application.
 - "Remote PhD" is rarely advertised. Ask about presence days after interest is shown, before signing.
 - Aggregator sites get deadlines and amounts wrong. Open the official page every time.
+- Write to a person whose research fits. Admissions, support and general offices answer with links or not at all.
+- An old proposal's reference list is not evidence. Look up every title before reuse; drop what no catalogue knows.
+- Say in one line which past work of the candidate fits the professor's own. The master's thesis is often the best link.
