@@ -55,3 +55,6 @@ A Claude Code cloud session needs a **GitLab token** saved for `gitlab.com` (fin
 - **One** schedule (the bot team, every 8 hours) in Cloudflare, with a request budget per shift (`worker/bots.js`).
 - **No CI pipelines** on the code host (no `.gitlab-ci.yml`), no automatic commits, no bots that crawl other sites.
 - One account per person on each platform; never create extra accounts to get around a block.
+
+## www redirect (25 Dec 2026)
+`www.bleedingdebts316.com` is served by the separate Worker `bd316-www-redirect` (301 to the apex). Source and rebuild steps: `infra/www-redirect/README.md`.
