@@ -8,9 +8,9 @@ Prices up to 2026-12-23 (Yahoo Finance chart API, adjusted close). Paper account
 
 | Method | Value | Result | Worst fall | Holding | Ready for real money? |
 |---|---|---|---|---|---|
-| trend | $1000.00 | 0.00% | 0.00% | cash; next: US shares 10%, Oil and gas companies 10%, Water infrastructure 10% | 0 of 126 days recorded; no profit yet; not better than doing nothing |
-| momentum | $1000.00 | 0.00% | 0.00% | cash; next: Oil and gas companies 20%, Water infrastructure 20%, Commodity basket 20%, US shares 20% | 0 of 126 days recorded; no profit yet; not better than doing nothing |
-| calm | $1000.00 | 0.00% | 0.00% | cash; next: US shares 4%, Oil and gas companies 3%, Water infrastructure 4% | 0 of 126 days recorded; no profit yet; not better than doing nothing |
+| trend | $1000.00 | 0.00% | 0.00% | cash; next: US shares 10%, Oil and gas companies 10%, Water infrastructure 10% | fails the strict test on past prices; 0 of 126 days recorded; no profit yet; not better than doing nothing |
+| momentum | $1000.00 | 0.00% | 0.00% | cash; next: Oil and gas companies 20%, Water infrastructure 20%, Commodity basket 20%, US shares 20% | fails the strict test on past prices; 0 of 126 days recorded; no profit yet; not better than doing nothing |
+| calm | $1000.00 | 0.00% | 0.00% | cash; next: US shares 4%, Oil and gas companies 3%, Water infrastructure 4% | fails the strict test on past prices; 0 of 126 days recorded; no profit yet; not better than doing nothing |
 | buy and hold (the bar to beat) | $1000.00 | 0.00% | 0.00% | equal parts of everything | comparison only |
 
 ## Test on past prices (2018-09-19 to 2026-12-23)
