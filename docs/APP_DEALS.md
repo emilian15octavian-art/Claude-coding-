@@ -14,11 +14,11 @@ Kept by `scripts/deals/deals.mjs` (daily, no tokens). Facts: `data/deals.json`. 
 |---|---|
 | [CapCut Pro](https://www.capcut.com/pricing) | 7-day free trial, save up to 80% |
 | [Filmora](https://filmora.wondershare.com/sales-promotion.html) | 10% off, 15% off, 20% off, 25% off, 30% off, 46% off, 7 days free, christmas sale, holiday deals, save up to 64%, up to 20% off, up to 64% off |
-| [Canva Pro](https://www.canva.com/pricing/) | nothing readable: check by hand |
-| [Adobe Creative Cloud](https://www.adobe.com/creativecloud/plans.html) | nothing readable: check by hand |
+| [Canva Pro](https://www.canva.com/pricing/) | checked by a chat in sale seasons |
+| [Adobe Creative Cloud](https://www.adobe.com/creativecloud/plans.html) | checked by a chat in sale seasons |
 | [OpusClip](https://www.opus.pro/pricing) | save up to 50% |
-| [Higgsfield](https://higgsfield.ai/pricing) | nothing readable: check by hand |
+| [Higgsfield](https://higgsfield.ai/pricing) | no offer words found |
 | [ElevenLabs](https://elevenlabs.io/pricing) | 12 months free, 2 months free, 50% off, 83% off, up to 25% off |
-| [Epidemic Sound](https://www.epidemicsound.com/pricing/) | nothing readable: check by hand |
-| [Splice](https://splice.com/pricing) | nothing readable: check by hand |
-| [Plugin Boutique](https://www.pluginboutique.com/deals) | 10% off, 28% off, 30% off, 33% off, 40% off, 50% off, 51% off, 60% off, 65% off, 67% off, 69% off, 70% off, 74% off, 75% off, 84% off |
+| [Epidemic Sound](https://www.epidemicsound.com/pricing/) | no offer words found |
+| [Splice](https://splice.com) | checked by a chat in sale seasons |
+| [Plugin Boutique](https://www.pluginboutique.com/deals) | checked by a chat in sale seasons |

@@ -65,11 +65,13 @@
     },
     {
       "app": "Canva Pro",
-      "url": "https://www.canva.com/pricing/"
+      "url": "https://www.canva.com/pricing/",
+      "manual": true
     },
     {
       "app": "Adobe Creative Cloud",
-      "url": "https://www.adobe.com/creativecloud/plans.html"
+      "url": "https://www.adobe.com/creativecloud/plans.html",
+      "manual": true
     },
     {
       "app": "OpusClip",
@@ -89,11 +91,13 @@
     },
     {
       "app": "Splice",
-      "url": "https://splice.com/pricing"
+      "url": "https://splice.com",
+      "manual": true
     },
     {
       "app": "Plugin Boutique",
-      "url": "https://www.pluginboutique.com/deals"
+      "url": "https://www.pluginboutique.com/deals",
+      "manual": true
     }
   ]
 }

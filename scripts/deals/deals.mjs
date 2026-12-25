@@ -73,14 +73,14 @@ function selfTest() {
 if (process.argv.includes('--self-test')) selfTest();
 else {
   const now = new Date(), data = JSON.parse(readFileSync(DATA)), state = existsSync(STATE) ? JSON.parse(readFileSync(STATE)) : { seen: {}, told: [] };
-  const pages = process.argv.includes('--offline') ? [] : await Promise.all(data.watch.map(read));
+  const pages = process.argv.includes('--offline') ? [] : await Promise.all(data.watch.filter(w => !w.manual).map(read));
   const { alerts, next } = plan(data, state, pages, now);
   const live = data.offers.filter(o => !o.ends || daysLeft(o.ends, now) >= 0);
   const md = ['# App deals', '', 'Kept by `scripts/deals/deals.mjs` (daily, no tokens). Facts: `data/deals.json`. Rules: skill `app-deals`.', '',
     '| App | Offer | Ends | Watch out | Proof |', '|---|---|---|---|---|',
     ...live.map(o => `| [${o.app}](${o.url}) | ${o.what} | ${o.ends || 'no end date'} | ${o.catch} | ${o.evidence}, ${o.checked} |`), '',
     '## Seen on official pages', '', '| App | Words found on the page |', '|---|---|',
-    ...data.watch.map(w => `| [${w.app}](${w.url}) | ${(next.seen[w.app] || []).join(', ') || 'nothing readable: check by hand'} |`), ''].join('\n');
+    ...data.watch.map(w => `| [${w.app}](${w.url}) | ${w.manual ? 'checked by a chat in sale seasons' : (next.seen[w.app] || []).join(', ') || 'no offer words found'} |`), ''].join('\n');
   writeFileSync(REPORT, md); writeFileSync(STATE, JSON.stringify(next, null, 1) + '\n');
   pages.forEach(p => console.log(p.ok ? 'read  ' : 'FAILED', p.app, p.status, p.found.join(', ')));
   console.log(`${alerts.length} alert(s)`); alerts.forEach(a => console.log('-', a));
