@@ -21,6 +21,13 @@ Tuesday to Thursday, about 9:10 in the reader's own time zone, in the second wor
 ## Test before saving
 Have a sceptical reader answer: would you reply, which sentence is weakest, what sounds generic? Name removed. Fix, then save. Typical failures: no true link to the reader's own work, method too vague, two favours asked at once.
 
+**Always simulate (Dip, 25 Dec 2026, standing rule)**, for every letter, reply, follow-up and proposal page:
+1. Blind reader in the role of the real recipient: likely reply, reason to ignore, weakest line.
+2. Write a second version that fixes it. Add no new facts.
+3. Blind A/B, 8 votes, order swapped each time. Keep the new version at 6 of 8 or better; otherwise keep the old one.
+4. Prepare the answers to the two likeliest replies.
+5. Log what really happened. Real replies outrank the simulation: it compares versions, it does not predict people.
+
 ## Romania (backup route)
 - Dip's goal is a PhD abroad. Romania runs in parallel, never instead.
 - Warm words are not a place. Count only: a written yes, a published number of funded places, a ranked list.

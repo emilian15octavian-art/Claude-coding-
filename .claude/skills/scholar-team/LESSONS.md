@@ -16,3 +16,6 @@
 - Search old mail for admission replies by phrase ("your application", "delighted to welcome you"), not by school name: an acceptance can sit unread for weeks.
 - Check study dates against the faculty's own emails (defence session, oath, certificate) before a CV goes out: the programme years and the defence year can differ.
 - When unfair treatment was verbal, build proof from dated notes, witnesses and unanswered written requests, and follow every conversation with a short confirming email. Time limits run from the event, so note dates first.
+- Simulated readers (24 letters, 25 Dec 2026): the weakest line was usually the one about past rejections. "I have not found a supervisor for this subject in Romania" says it without a complaint.
+- One ask beats two or three. Send funding questions to the graduate office, not in the first letter to a professor. One sharp question beats a broad topic.
+- When asking for a reference, add what you can send, an easy way to say no and a reply date.
