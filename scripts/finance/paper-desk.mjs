@@ -10,10 +10,13 @@ import { propCheck } from "./prop-rules.mjs";
 
 export const LIVE_BAR = { days: 126, maxDrawdown: 0.1 };
 
+const VERSION = 2; // 2: holdings in dollars instead of share counts
+
 export function advance(ledger, rows) {
+  if (ledger && ledger.version !== VERSION) throw new Error(`paper ledger has format ${ledger.version ?? 1}, expected ${VERSION}: archive it and start a new one`);
   if (!ledger) {
     const date = rows.at(-1).date;
-    ledger = { simulationOnly: true, started: date, last: null, holdValue: null, hold: [], accounts: Object.fromEntries(Object.keys(STRATEGIES).map((n) => [n, { state: newAccount(), equity: [], trades: [] }])) };
+    ledger = { version: VERSION, simulationOnly: true, started: date, last: null, holdValue: null, hold: [], accounts: Object.fromEntries(Object.keys(STRATEGIES).map((n) => [n, { state: newAccount(), equity: [], trades: [] }])) };
   }
   let added = 0;
   rows.forEach((r, i) => {
@@ -80,6 +83,8 @@ function selfTest() {
   const mid = advance(advance(null, rise.slice(0, 380)).ledger, rise.slice(0, 400)).ledger;
   const a1 = advance(structuredClone(mid), rise).ledger, a2 = advance(structuredClone(mid), rewritten).ledger;
   ok("splits and dividends do not distort results", Object.keys(STRATEGIES).every((n) => Math.abs(a1.accounts[n].state.equity - a2.accounts[n].state.equity) < 0.01) && Math.abs(a1.hold.at(-1)[1] - a2.hold.at(-1)[1]) < 0.02);
+  let old = ""; try { advance({ ...structuredClone(one), version: 1 }, rise); } catch (e) { old = e.message; }
+  ok("old ledger format is refused", /format 1/.test(old));
   ok("stale prices refused", checkRows(rise, "2030-01-01").some((e) => e.includes("days old")));
   const bad = structuredClone(rise); bad[300].px.SPY *= 3; ok("price glitch refused", checkRows(bad).length > 0);
   ok("new account is not ready for real money", verdict(one.accounts.trend, one.hold, true).length > 0);
