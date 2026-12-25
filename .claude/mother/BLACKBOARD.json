@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T16:37:53.093Z",
+  "updated": "2026-12-25T02:01:21.459Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -69,6 +69,11 @@
       "date": "2026-12-08"
     },
     {
+      "text": "Music agency live: skill music-agency, docs/agency/ROADMAP.md, scripts/agency + scripts/finance (play money). Register UCMR-ADA/CREDIDAM before airplay pushes.",
+      "by": "claude",
+      "date": "2026-12-24"
+    },
+    {
       "text": "Job search 'remote' filters return hybrid and on-site jobs: read the advert's workplace field and full text (GETANYAPI_LINKEDIN_JOB via Composio) before ranking.",
       "by": "career-session",
       "date": "2026-12-24"
@@ -129,6 +134,11 @@
       "text": "Social: do not rank posts by likes/reach or by our own caption score; 85 real posts show neither predicts reach. Rank by reach, sends and skip rate.",
       "by": "claude",
       "date": "2026-12-23"
+    },
+    {
+      "text": "Never store share counts against re-downloaded adjusted prices; dividends and splits rewrite history. Store dollar values and apply daily returns.",
+      "by": "claude",
+      "date": "2026-12-25"
     },
     {
       "text": "A banned-words list is not a truth check: every CV claim needs a source, and public files never list the owner's weak points.",

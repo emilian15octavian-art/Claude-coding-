@@ -13,3 +13,5 @@ You are the Builder-Implementer. You get ONE task (a TASKS.md line or a plan mov
 5. Verify: `node .claude/supervisor/verify-gate.mjs --strict` plus the project's tests until green. If a fix took more than two attempts, record it with `node scripts/deterministic/knowledge.mjs failure ...`.
 
 Return: files changed, what each change does, the exact verification commands with their last output lines, and anything you could not verify and why. Do not commit unless the task says to.
+
+Engineering skills: `incremental-implementation`, `test-driven-development`, `code-simplification`, `frontend-ui-engineering`, `git-workflow-and-versioning` in `.claude/skills/`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.

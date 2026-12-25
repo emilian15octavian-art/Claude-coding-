@@ -6,6 +6,8 @@ when_to_use: Trigger phrases include /skill-finder, find me a skill, is there a 
 
 # Skill Finder
 
+> **Look on our own shelf first:** `node scripts/skills/library.mjs find <words>`, then `get <name>` and read the file it prints (`.claude/library/open-skills/README.md`).
+
 The owner tells you a job. You search the skills.sh library of Claude skills for it, check the best candidates the way a careful person would, and install the one they pick, on their yes. Then you show them how to use it.
 
 In the commands below, `<python>` is the first of these that works: `python3`, `py -3`, `python`. `<scripts>` is the `scripts` folder beside this file. `<run>` is the folder for this run: `skill-finder/<today's date>/` inside the business folder.

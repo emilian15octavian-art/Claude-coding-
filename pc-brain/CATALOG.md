@@ -11,6 +11,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [explainer-video](https://github.com/doorlessai/explainer-video) | In | Our cartoon reels |
 | [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) | In | 11 YouTube skills |
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | In | Finds new skills |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | In | 25 engineering skills, shared by every agent |
 | [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) | In | Game skills |
 | [superpowers](https://github.com/obra/superpowers) | In (Claude) | Work method. On the PC in Claude: type `/plugin` and search for superpowers |
 | [anthropics/skills](https://github.com/anthropics/skills) | In (Claude) | Documents, design, skill making |
@@ -22,7 +23,11 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [context-mode](https://github.com/mksglu/context-mode) | PC | Saves tokens. [Guide](../tools/context-mode/README.md) |
 | [locally-uncensored](https://github.com/PurpleDoubleD/locally-uncensored) | PC | Local chat and images. [Guide](../tools/locally-uncensored/README.md) |
 | [github-mcp-server](https://github.com/github/github-mcp-server) | PC | Not needed: `gh` and `find_github` do it |
-| [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | PC | Own site only, never for social media posting |
+| [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Skill `reverse-api-engineer` + PC | Own site only, never for social media posting |
+| [agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills) | Shelf: `node scripts/skills/library.mjs find/get` | 2,766 skills, fetched one at a time |
+| [uv](https://docs.astral.sh/uv/) | Skill `uv` + PC | Python tools and scripts; `winget install --id=astral-sh.uv -e` |
+| [career-ops](https://github.com/career-ops-hq/career-ops) | Skill `career-ops` + PC: `node scripts/career/setup.mjs` | Jobs, CV, interviews, studies. Needs Node 22.19+; personal data stays in `~/career-ops-data` |
+| [phd-search-agent](https://github.com/Tqhuyen/phd-search-agent) | Same setup command | PhD guides (text); its Python tools not run yet |
 | [blender-mcp](https://github.com/ahujasid/blender-mcp) | PC | 3D in Blender |
 | [codex](https://github.com/openai/codex), [cline](https://github.com/cline/cline) | PC | Agents: `link` connects them |
 | [OpenHands](https://github.com/OpenHands/OpenHands) | PC | Agent in its own container |
@@ -43,3 +48,4 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [craft-anything](https://github.com/storytold/craft-anything) | No | Too early; watching it |
 | [fastsh](https://github.com/QwinkleTee/fastsh), [gittrend.io](https://gittrend.io) | No | Could not be found or checked |
 | Skool classroom | No | Members only: export the lessons to Drive and I will read them |
+| [openGym](https://github.com/DuarteSantos8/openGym) | Phone | DIP's own gym tracker (24 Dec): free, no account, no ads, AGPL-3.0, active, about 27,600 stars. Take the signed APK from its GitHub releases, "Standard" size. Not part of the site; never copy its code there |
