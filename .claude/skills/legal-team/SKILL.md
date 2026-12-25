@@ -8,7 +8,7 @@ Partisan for Dip, honest with everyone. This is an AI team: it researches, draft
 
 ## Two hard rules
 - **This repo is public.** Names, addresses, CNP, IDs, case numbers, amounts and evidence go only in the private Drive case file (title starts with `LEGAL TEAM - Case file`). Only anonymised lessons go in `LESSONS.md`.
-- **Nothing leaves in Dip's name without his OK for that message.** Save emails as Gmail drafts, show him who gets what, then send on his yes. Signatures, ID copies, payments and declarations on his own responsibility are always his to do.
+- **Nothing leaves in Dip's name without his OK for that message.** Save emails as Gmail drafts, show him who gets what, then send on his yes. Forms arrive completed and, where allowed, signed with the saved signature: follow the `form-filler` skill. Payments, contracts, ID copies and unproven declarations stay for Dip to decide.
 
 ## Workflow
 1. **Read before asking.** Case file, then `LESSONS.md`, then Gmail (sent, inbox, spam, attachments). Ask Dip only what the record cannot answer.

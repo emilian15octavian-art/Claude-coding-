@@ -39,6 +39,7 @@ export const INTENTS = {
   "verify-ship": ["verify", "tests", "hook", "hooks", "ci", "headless", "scheduled", "automation"],
   "brain-ops": ["skill.md", "registry", "revenue", "brain", "library"],
   "decisions-risk": ["probability", "odds", "risk", "simulate"],
+  forms: ["form", "forms", "blanks", "signature", "declaration"],
   legal: ["lawyer", "lawyers", "legal", "chargebacks", "refunds"],
 };
 

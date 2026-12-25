@@ -115,3 +115,4 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | Skill Name | Source Repo | Category | Trigger Keywords | Installed Date |
 | :--- | :--- | :--- | :--- | :--- |
 | `best-odds` | own | Decisions | probability, risk, simulate, best option, stuck | 2026-12-25 |
+| `form-filler` | own | Forms | fill in, complete, sign, application, declaration, PDF form | 2026-12-25 |
