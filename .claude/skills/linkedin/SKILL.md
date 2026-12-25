@@ -24,7 +24,7 @@ LinkedIn restricts accounts that use bots, scrapers or extensions that act for y
 ## Posts
 1. At most 2 a week, on weekdays, at least 2 days apart. LinkedIn is not part of the band's 3 posts a day.
 2. One true story from real work: what went wrong, what changed, what it taught. First two lines must stand alone. 80 to 200 words, short lines, 0 to 3 hashtags.
-3. Every number has a source he could show. No invented client, result, quote or feeling. Say it when AI made something.
+3. Every number has a source he could show. No invented client, result, quote or feeling. Say it when AI made something. The songs are 100% human-made: any mention of AI near the band says "never the music", and AI stays out of the headline and banner.
 4. Never name his employer, colleagues, users or anything from work. No health, legal, money or family matters. No complaints about people.
 5. Show DIP the exact text and picture. Post only after his yes for that post. Then note the link and date in the Doc.
 6. After 7 days write down reactions and comments, and change one thing in the next post.
