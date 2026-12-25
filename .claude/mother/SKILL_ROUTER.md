@@ -9,24 +9,15 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | music-seo | `harness-audit` `hyperframes` `launch` `refactoring-ui` `skill-finder` `tiktok-growth` `yt-seo` |
 | copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-<<<<<<< HEAD
-| cro-ux | `community-management` `conversion-optimization` `copywriting` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `grow-app` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` |
-| beat-sync | `autonomous-core` |
-| cloud-failover | `autonomous-core` `claude-code-automation` |
-| api-integration | `claude-api-tool-use` `mcp-server-python` `skill-authoring` `tool-registry` |
-| verify-ship | `claude-code-automation` `debugging-and-error-recovery` `short-form-video-script` `skill-authoring` `source-driven-development` `verify-work` |
-| brain-ops | `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
-| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
-| legal | `legal-team` (agent `legal-lead`) |
-| decisions-risk | `best-odds` |
-=======
 | cro-ux | `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `drive-motivation` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
 | api-integration | `claude-api-tool-use` `mcp-server-python` `rust-testing` `skill-authoring` `tool-registry` |
 | verify-ship | `claude-code-automation` `debugging-and-error-recovery` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `token-economy` `verify-work` `viral-gate` |
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
->>>>>>> origin/main
+| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
+| legal | `legal-team` (agent `legal-lead`) |
+| decisions-risk | `best-odds` |
 
 ## Pairs (a skill names these; load them together)
 
