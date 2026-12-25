@@ -30,6 +30,7 @@ const steps = [
   ['html', 'HTML validation'],
   ['links', 'Internal links'],
   ['jsonld', 'Structured data'],
+  ['search-rules', 'Google Search rules'],
   ['hreflang', 'hreflang'],
   ['security', 'Security'],
   ...(deploy ? [] : [['a11y', 'Accessibility'], ['interactive', 'Interactive parts'], ['buttons', 'Buttons (every one pressed)'], ['admin', 'Admin page (real browser)'], ['experience', 'Experience (devices, film, reachable pages)'], ['music', 'Music playlist (real browser)'], ['dom', 'Mr. D.O.M. chat (real browser)'], ['play', 'Games (real browser)'], ['palace', 'The Palace game (real browser)'], ['runtime', 'Worker in Cloudflare’s engine']]),

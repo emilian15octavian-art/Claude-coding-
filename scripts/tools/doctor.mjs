@@ -98,7 +98,22 @@ if (process.env.DOCTOR_LIVE !== '0') {
     const home = await (await get('https://bleedingdebts316.com/en/')).r.text();
     if (!/rel="canonical" href="https:\/\/bleedingdebts316\.com\//.test(home)) domainFails.push('/en/ canonical link is not on bleedingdebts316.com');
   } catch (e) { domainFails.push(`search-engine files unreadable (${e.name})`); }
-  if (domainFails.length) bad('connection', `own domain: ${domainFails.join('; ')}`, 'Cloudflare → Workers & Pages → claude-coding → Domains & Routes; or deploy the branch that moved canonical links');
+  // Google rules (no cloaking): Googlebot and a phone browser must get the same status, the same canonical and no
+  // noindex header on public pages. A difference here is what earns a manual action or a silent demotion.
+  const UA = { bot: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', phone: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Mobile Safari/537.36' };
+  for (const p of ['/en/', '/ro/', '/en/music/', '/play/']) {
+    try {
+      const seen = {};
+      for (const [who, ua] of Object.entries(UA)) {
+        const r = await fetch(`https://bleedingdebts316.com${p}`, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': ua } });
+        const body = await r.text();
+        seen[who] = { status: r.status, canon: (body.match(/rel="canonical" href="([^"]+)"/) ?? [])[1] ?? '', noindex: /noindex/i.test(r.headers.get('x-robots-tag') ?? '') };
+      }
+      if (seen.bot.status !== seen.phone.status || seen.bot.canon !== seen.phone.canon) domainFails.push(`${p} differs for Googlebot (${seen.bot.status}, ${seen.bot.canon}) and people (${seen.phone.status}, ${seen.phone.canon})`);
+      if (seen.bot.noindex) domainFails.push(`${p} sends X-Robots-Tag noindex`);
+    } catch (e) { domainFails.push(`${p} Googlebot comparison failed (${e.name})`); }
+  }
+  if (domainFails.length) bad('connection', `own domain:${domainFails.join('; ')}`, 'Cloudflare → Workers & Pages → claude-coding → Domains & Routes; or deploy the branch that moved canonical links');
   else ok('connection', 'bleedingdebts316.com and www serve the live build; robots + canonical point search engines at it');
   try {
     const sha = async (u, pick) => {

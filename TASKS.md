@@ -152,3 +152,6 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 - [x] **T20** Runtime check runs on Miniflare 5 (v4 converter + explicit module list; 15 features in workerd) — see commit
 - [!] **T11** Lab on real phones — blocked: needs a physical phone.
 - [!] **BG** Bulgarian public-domain Bible — blocked: no free source found (getbible, eBible checked).
+- [x] **SEO-1** 🔎 Google rules guard (DIP 25 Dec: "protected… does not violate any Google rule… always check"): `check:search-rules` in the full check (one canonical on bleedingdebts316.com, no meta refresh, no bot sniffing/cloaking, no review stars, no keyword stuffing, robots + sitemap honest; 5 planted violations all caught), doctor compares Googlebot vs phone daily, `search-guard` agent — live audit 25 Dec: 0 violations
+- [ ] **SEO-2** 🔎 www.bleedingdebts316.com answers 200 (canonical → apex, so no penalty); Google prefers a server 301 — needs DIP's OK for a Cloudflare redirect rule
+- [!] **SEO-3** 🔎 Search Console for https://bleedingdebts316.com (manual actions, security issues, indexing) — needs DIP's Google login; the verification file google853763245a87759b.html already answers on the domain
