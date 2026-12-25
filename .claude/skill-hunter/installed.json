@@ -521,6 +521,24 @@
       "triggers": "Drives development with tests using the red-green-refactor loop",
       "installed": "2026-12-25",
       "updated": "2026-12-25"
+    },
+    "uv": {
+      "repo": "astral-sh/claude-code-plugins",
+      "sha": "5909ea5",
+      "license": "MIT",
+      "category": "Engineering",
+      "triggers": "Python, pip, venv, packages, run a script, uvx",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
+    },
+    "reverse-api-engineer": {
+      "repo": "kalil0321/reverse-api-engineer",
+      "sha": "3e14ceb",
+      "license": "MIT",
+      "category": "Engineering",
+      "triggers": "site without a public API, private API client, HAR",
+      "installed": "2026-12-25",
+      "updated": "2026-12-25"
     }
   },
   "seen": {

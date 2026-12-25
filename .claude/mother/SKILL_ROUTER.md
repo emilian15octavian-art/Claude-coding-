@@ -13,7 +13,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
 | api-integration | `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `mcp-server-python` `rust-testing` `skill-authoring` `tool-registry` |
-| verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `token-economy` `verify-work` `viral-gate` |
+| verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `reverse-api-engineer` `token-economy` `uv` `verify-work` `viral-gate` |
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
 | decisions-risk | `best-odds` `security-and-hardening` |
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
