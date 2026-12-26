@@ -185,25 +185,6 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
   /* the hero photos keep changing, as a slow fade without movement (the hero styles keep only the fade) */
   .hero-loop.go .slide { animation-duration: 60s !important; }
 }
-/* the cathedral ray: one faint shaft of light from above that sways like a stage light (faith + live show) */
-.aether b {
-  position: absolute; inset-block-start: -20vh; inset-inline-start: 50%; inline-size: 110vmax; block-size: 110vmax;
-  translate: -50% 0; transform-origin: 50% 0; opacity: 0.07;
-  background: conic-gradient(from 168deg at 50% 0, transparent 0deg, #ffd166 8deg, #fff 12deg, #e5383b 18deg, transparent 26deg);
-  animation: aether-sway 46s ease-in-out infinite alternate;
-}
-@keyframes aether-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-/* film grain: a still layer of fine noise, so the gradients never show banding and the page feels like film */
-.aether::after {
-  content: ''; position: absolute; inset: 0; opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme='light'] .aether b { opacity: 0.05;
-  background: conic-gradient(from 168deg at 50% 0, transparent 0deg, #ffd166 8deg, #f4a3a4 14deg, transparent 26deg); }
-:root[data-theme='light'] .aether::after { opacity: 0.025; }
-/* screens that redraw slowly (e-ink, some power-saving modes): still light, no motion */
-@media (update: slow) { .aether i, .aether b { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .aether b { animation-duration: 460s; } }
 @media print { .site-header, .site-footer, .lang-notice { display: none !important; } html, body { background: #fff; color: #000; } }
 
 /* Fan wall and Videos page: uploaded videos and click-to-load reels (src/scripts/wall-media.ts) */
@@ -260,31 +241,49 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 .lyrics > summary { cursor: pointer; font-weight: 800; font-size: var(--step-1, 1.1rem); padding: 0.4rem 0; }
 .lyrics-body { white-space: pre-wrap; line-height: 1.7; margin-block-start: var(--space-s, 0.75rem); }
 
-/* Aether (DIP 26 Dec 2026): a slow living light behind every page, band red, wine and gold drifting like stage haze.
+/* Aether (DIP 26 Dec 2026): a slow living light behind every page, band red, wine and gold drifting like stage haze,
+   with one faint shaft of light from above that sways like a stage light (faith + live show).
    Pattern: the aurora/mesh-gradient background used across open-source UI kits (soft radial lights moved only with
-   transform, no blur filter, no canvas, no JS), written here for the band's colours. Behind everything, never clickable. */
-.aether { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: layout paint; }
-.aether i {
-  position: absolute; inline-size: 70vmax; block-size: 70vmax; border-radius: 50%;
-  opacity: var(--aether-o, 0.22);
-  animation: aether-drift var(--aether-t, 80s) ease-in-out infinite alternate;
+   transform, no blur filter, no canvas, no JS), written here for the band's colours. Two moving layers only, so phones
+   and slow machines composite it cheaply. Behind everything, never clickable. */
+.aether {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: layout paint;
+  /* film grain, painted once and never moved: keeps the gradients from banding and gives the page a film feel */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-.aether i:nth-child(1) { inset-block-start: -40vmax; inset-inline-start: -30vmax;
-  background: radial-gradient(closest-side, #e5383b, rgb(229 56 59 / 0.35) 45%, transparent); --aether-t: 70s; }
-.aether i:nth-child(2) { inset-block-end: -45vmax; inset-inline-end: -35vmax;
-  background: radial-gradient(closest-side, #6a0f1a, rgb(106 15 26 / 0.4) 50%, transparent); --aether-o: 0.4; --aether-t: 95s; animation-direction: alternate-reverse; }
-.aether i:nth-child(3) { inset-block-start: 30vh; inset-inline-start: 35vw; inline-size: 50vmax; block-size: 50vmax;
-  background: radial-gradient(closest-side, #ffd166, rgb(255 209 102 / 0.25) 40%, transparent); --aether-o: 0.09; --aether-t: 120s; }
+.aether::before, .aether::after { content: ''; position: absolute; }
+/* the haze: three lights in one layer */
+.aether::before {
+  inset: -30%; opacity: 0.32;
+  background:
+    radial-gradient(40% 40% at 20% 15%, #e5383b, transparent 70%),
+    radial-gradient(45% 45% at 85% 90%, #6a0f1a, transparent 70%),
+    radial-gradient(25% 25% at 60% 55%, rgb(255 209 102 / 0.35), transparent 70%);
+  animation: aether-drift 80s ease-in-out 2s infinite alternate; /* starts after the page has loaded */
+}
 @keyframes aether-drift {
   0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
-  50% { transform: translate3d(12vw, 8vh, 0) scale(1.15) rotate(25deg); }
-  100% { transform: translate3d(-8vw, 14vh, 0) scale(0.95) rotate(-15deg); }
+  50% { transform: translate3d(6%, 4%, 0) scale(1.1) rotate(8deg); }
+  100% { transform: translate3d(-5%, 7%, 0) scale(0.96) rotate(-6deg); }
 }
-/* light theme: the same light, much fainter, multiplied so it tints instead of glowing */
-:root[data-theme='light'] .aether i { opacity: calc(var(--aether-o, 0.22) * 0.35); }
-/* reduced motion: a gentler version, not removed: the light still breathes, ten times slower and smaller */
+/* the ray */
+.aether::after {
+  inset-block-start: -20vh; inset-inline-start: 50%; inline-size: 110vmax; block-size: 110vmax;
+  translate: -50% 0; transform-origin: 50% 0; opacity: 0.07;
+  background: conic-gradient(from 168deg at 50% 0, transparent 0deg, #ffd166 8deg, #fff 12deg, #e5383b 18deg, transparent 26deg);
+  animation: aether-sway 46s ease-in-out 2s infinite alternate;
+}
+@keyframes aether-sway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+/* day theme: the same light, about a third as strong, so it tints the white instead of glowing */
+:root[data-theme='light'] .aether::before { opacity: 0.12; }
+:root[data-theme='light'] .aether::after { opacity: 0.05; background: conic-gradient(from 168deg at 50% 0, transparent 0deg, #ffd166 8deg, #f4a3a4 14deg, transparent 26deg); }
+/* reduced motion: a gentler version, not removed: the light only breathes, ten times slower
+   (!important: it must beat the global 0.01ms rule, which would make it flicker) */
+@keyframes aether-breathe { from { transform: scale(1); } to { transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) {
-  .aether i { animation-duration: calc(var(--aether-t, 80s) * 10); animation-name: aether-breathe; }
-  @keyframes aether-breathe { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .aether::before { animation: aether-breathe 800s ease-in-out infinite alternate !important; }
+  .aether::after { animation-duration: 460s !important; }
 }
+/* screens that redraw slowly (e-ink, some power-saving modes): still light, no motion */
+@media (update: slow) { .aether::before, .aether::after { animation: none; } }
 @media print { .aether { display: none; } }
