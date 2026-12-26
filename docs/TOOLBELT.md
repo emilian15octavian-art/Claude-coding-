@@ -6,29 +6,30 @@ Install one: `node scripts/toolbelt/check.mjs --install --only <id>`. Install al
 
 | Tool | Link | State | Note |
 |---|---|---|---|
-| uv | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | ✅ Works, tested 2026-12-25 |  |
-| reverse-api-engineer | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | ✅ Works, tested 2026-12-25 |  |
-| claude-real-video | [HUANGCHIHHUNGLeo/claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | ✅ Works, tested 2026-12-25 |  |
-| frida | [frida/frida](https://github.com/frida/frida) | ✅ Works, tested 2026-12-25 |  |
-| androguard | [androguard/androguard](https://github.com/androguard/androguard) | ✅ Works, tested 2026-12-25 |  |
-| objection | [sensepost/objection](https://github.com/sensepost/objection) | ✅ Works, tested 2026-12-25 | starts here; real use needs an Android phone on USB |
-| mitmproxy | [mitmproxy/mitmproxy](https://github.com/mitmproxy/mitmproxy) | ✅ Works, tested 2026-12-25 |  |
-| radare2 | [radareorg/radare2](https://github.com/radareorg/radare2) | ✅ Works, tested 2026-12-25 |  |
-| jadx | [skylot/jadx](https://github.com/skylot/jadx) | ✅ Works, tested 2026-12-25 |  |
-| apktool | [iBotPeaches/Apktool](https://github.com/iBotPeaches/Apktool) | ✅ Works, tested 2026-12-25 |  |
-| codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | ✅ Works, tested 2026-12-25 |  |
-| obscura | [h4ckf0r0day/obscura](https://github.com/h4ckf0r0day/obscura) | ✅ Works, tested 2026-12-25 |  |
-| fetch-mcp | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | ✅ Works, tested 2026-12-25 |  |
-| playwright-mcp | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | ✅ Works, tested 2026-12-25 |  |
-| context7 | [upstash/context7](https://github.com/upstash/context7) | ✅ Works, tested 2026-12-25 |  |
-| context-mode | [mksglu/context-mode](https://github.com/mksglu/context-mode) | ✅ Works, tested 2026-12-25 | needs Node 24: the script brings its own |
-| skills-cli | [vercel-labs/skills](https://github.com/vercel-labs/skills) | ✅ Works, tested 2026-12-25 |  |
-| codex | [openai/codex](https://github.com/openai/codex) | ✅ Works, tested 2026-12-25 | starts here; answering needs DIP's OpenAI login |
-| cline | [cline/cline](https://github.com/cline/cline) | ✅ Works, tested 2026-12-25 | starts here; answering needs a model login |
-| langgraph | [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | ✅ Works, tested 2026-12-25 |  |
-| openai-agents | [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | ✅ Works, tested 2026-12-25 | loads here; running needs an OpenAI key |
-| career-ops | [career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops) | ✅ Works, tested 2026-12-25 |  |
-| skills-in-repo | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill), [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), [agentos.guide/free/1000-open-source-skills](https://agentos.guide/free/1000-open-source-skills/), [evabenn/cybersecurity-resources](https://github.com/evabenn/cybersecurity-resources), [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | ✅ Works, tested 2026-12-25 |  |
+| uv | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | ✅ Works, tested 2026-12-26 |  |
+| reverse-api-engineer | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | ✅ Works, tested 2026-12-26 |  |
+| claude-real-video | [HUANGCHIHHUNGLeo/claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | ✅ Works, tested 2026-12-26 |  |
+| frida | [frida/frida](https://github.com/frida/frida) | ✅ Works, tested 2026-12-26 |  |
+| androguard | [androguard/androguard](https://github.com/androguard/androguard) | ✅ Works, tested 2026-12-26 |  |
+| objection | [sensepost/objection](https://github.com/sensepost/objection) | ✅ Works, tested 2026-12-26 | starts here; real use needs an Android phone on USB |
+| mitmproxy | [mitmproxy/mitmproxy](https://github.com/mitmproxy/mitmproxy) | ✅ Works, tested 2026-12-26 |  |
+| radare2 | [radareorg/radare2](https://github.com/radareorg/radare2) | ✅ Works, tested 2026-12-26 |  |
+| jadx | [skylot/jadx](https://github.com/skylot/jadx) | ✅ Works, tested 2026-12-26 |  |
+| apktool | [iBotPeaches/Apktool](https://github.com/iBotPeaches/Apktool) | ✅ Works, tested 2026-12-26 |  |
+| codebase-memory-mcp | [DeusData/codebase-memory-mcp](https://github.com/DeusData/codebase-memory-mcp) | ✅ Works, tested 2026-12-26 |  |
+| obscura | [h4ckf0r0day/obscura](https://github.com/h4ckf0r0day/obscura) | ✅ Works, tested 2026-12-26 |  |
+| fetch-mcp | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | ✅ Works, tested 2026-12-26 |  |
+| playwright-mcp | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | ✅ Works, tested 2026-12-26 |  |
+| context7 | [upstash/context7](https://github.com/upstash/context7) | ✅ Works, tested 2026-12-26 |  |
+| context-mode | [mksglu/context-mode](https://github.com/mksglu/context-mode) | ✅ Works, tested 2026-12-26 | needs Node 24: the script brings its own |
+| skills-cli | [vercel-labs/skills](https://github.com/vercel-labs/skills) | ✅ Works, tested 2026-12-26 |  |
+| codex | [openai/codex](https://github.com/openai/codex) | ✅ Works, tested 2026-12-26 | starts here; answering needs DIP's OpenAI login |
+| cline | [cline/cline](https://github.com/cline/cline) | ✅ Works, tested 2026-12-26 | starts here; answering needs a model login |
+| langgraph | [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | ✅ Works, tested 2026-12-26 |  |
+| openai-agents | [openai/openai-agents-python](https://github.com/openai/openai-agents-python) | ✅ Works, tested 2026-12-26 | loads here; running needs an OpenAI key |
+| career-ops | [career-ops-hq/career-ops](https://github.com/career-ops-hq/career-ops), [Tqhuyen/phd-search-agent](https://github.com/Tqhuyen/phd-search-agent) | ✅ Works, tested 2026-12-26 |  |
+| ghost-studio | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | ✅ Works, tested 2026-12-26 | film clips cost Higgsfield credits: DIP is asked first |
+| skills-in-repo | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills), [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill), [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills), [sickn33/agentic-awesome-skills](https://github.com/sickn33/agentic-awesome-skills), [agentos.guide/free/1000-open-source-skills](https://agentos.guide/free/1000-open-source-skills/), [evabenn/cybersecurity-resources](https://github.com/evabenn/cybersecurity-resources), [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | ✅ Works, tested 2026-12-26 |  |
 | claude-plugins | [obra/superpowers](https://github.com/obra/superpowers), [anthropics/skills](https://github.com/anthropics/skills) | 📖 Nothing to install | Claude plugins: loaded by the app in every chat, not by this script |
 | godot | [godotengine/godot](https://github.com/godotengine/godot) | ✅ Works, tested 2026-12-25 |  |
 | rust | [rust-lang/rust](https://github.com/rust-lang/rust), [tokio-rs/tokio](https://github.com/tokio-rs/tokio), [serde-rs/serde](https://github.com/serde-rs/serde), [actix/actix-web](https://github.com/actix/actix-web) | ✅ Works, tested 2026-12-25 |  |

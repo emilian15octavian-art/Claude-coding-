@@ -43,6 +43,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Records decisions and documentation, and detects when documentation has drifted from the code it describes | 2026-12-25 |
 | `doubt-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Subjects every non-trivial decision to a fresh-context adversarial review before it stands | 2026-12-25 |
 | `frontend-ui-engineering` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Builds production-quality, accessible, responsive user-facing UIs | 2026-12-25 |
+| `ghost` | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | UX & Conversion | Design a site from brief to build: credited references, 16 ready components, audits | 2026-12-26 |
+| `ghost-scroll` | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | UX & Conversion | A page whose scroll plays a film; frame packer and player included | 2026-12-26 |
 | `git-workflow-and-versioning` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Structures git workflow practices | 2026-12-25 |
 | `harness-audit` | [wondelai/skills](https://github.com/wondelai/skills) | Engineering | Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta | 2026-12-09 |
 | `idea-refine` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking | 2026-12-25 |
