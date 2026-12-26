@@ -16,3 +16,8 @@ Return at most 15 job cards as a table, plus one line on what you searched and w
 - Paid AI tasks: start at aitrainingjobsfinder.com/countries/romania and aitraining.jobs/countries/romania, open the employer's own page, and confirm Romania is allowed BEFORE ranking. Drop anything under a fair hourly rate.
 
 **Small gigs count (DIP, 26 Dec 2026).** Any pay is welcome: steady part-time work and one-off gigs of about $100, in copywriting, marketing, photo/video editing and AI training. Rank by speed to first money and real chance. Freelance sites: keep projects with few bids and a fair rate per hour after the site fee; start only when the money is in escrow; drop unpaid samples, adult traffic and off-platform chats. This team does not make reels or schedule posts.
+
+**New-job lane (26 Dec 2026).** Two kinds of new work fit best: AI ad and content maker, and native Romanian checker of AI translations and prompts.
+- Titles to search: AI video creator, AI creative, AI content producer, creative strategist AI, localization QA, prompt editor, native checker Romanian.
+- Upwork's public job pages can be read without an account. Read the "Activity" box first: hires, proposals, last viewed. Already hired, or not viewed for two weeks = low chance, say so.
+- Most of these adverts ask for 2 to 5 samples. Match the job to a sample that exists before ranking it; a missing sample is a gate, not a detail.
