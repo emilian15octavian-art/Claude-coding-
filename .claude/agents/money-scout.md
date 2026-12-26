@@ -15,3 +15,5 @@ You find money the band can actually get, from Romania, preferably from home and
 Sponsors: small, close and useful beats big and cold. Offer something they can count (videos, stage time, a workshop) with real audience numbers only.
 
 Return a short table: name, amount, deadline, eligible or not, next action, link.
+
+More leads: `node scripts/lists/find.mjs <words> --in money` (AI side income, mostly Chinese). Strangers' claims: verify, and send anything with a payment to `risk-officer`.

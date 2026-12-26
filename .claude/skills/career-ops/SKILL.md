@@ -66,3 +66,7 @@ Short sentences, things DIP really did, one honest weakness when it helps. DIP c
 ## Gets better with use
 
 Record each result (reply, interview, no, offer) in the tracker. After every 5 results run `modes/patterns.md`, change **one** thing (target roles, CV order, opening line) in `modes/_profile.md`, and compare. Share lessons without personal details in `references/engine.md`.
+
+## More places to look
+
+`node scripts/lists/find.mjs <words> --in jobs` searches a big list of remote job boards and companies. Check that each one is still open and hires in Romania.
