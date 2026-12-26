@@ -38,12 +38,12 @@ const expect = (cond, msg, fix) => { if (!cond) r.error(msg, fix); };
   await page.keyboard.press('Escape');
   expect(!(await page.locator('#site-menu').evaluate((el) => el.matches(':popover-open'))), 'Mobile menu does not close with Escape');
   // Theme toggle remembered across pages
-  const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const before = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor /* the page colour lives on html since the aether light (26 Dec) */);
   await page.click('[data-theme-toggle]');
-  const after = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const after = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor /* the page colour lives on html since the aether light (26 Dec) */);
   expect(before !== after, 'Theme toggle does not change the colours');
   await page.goto(base + '/en/music/');
-  expect((await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) === after, 'Theme choice is not remembered on the next page');
+  expect((await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor /* the page colour lives on html since the aether light (26 Dec) */)) === after, 'Theme choice is not remembered on the next page');
   await ctx.close();
 }
 // One language at a time: posts, milestones and the launch title written on the admin page appear only in the page's language,
