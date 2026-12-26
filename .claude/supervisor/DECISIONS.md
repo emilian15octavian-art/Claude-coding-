@@ -90,3 +90,4 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
 ## 2026-12-26 DIP: Meta Business Suite pictures (07:00Z + 13:00Z) count toward the 3 posts a day
 - On those days the hive has ONE slot, 16:30Z (social chat reels). The Promoter must not plan 20:30Z then; CAP3 guard to enforce.
 - 27 Dec: removed F1-debt my4egkv8hwd (payload in c564228 content/reels/hive_items_f.json) and Promoter my4vsvohp4 (exam 54/85), DIP approved via question box.
+- 26 Dec 21:45Z: Meta Business Suite also posts an IG reel at 16:00Z most days (18-25 Dec), so DIP alone often fills 3. Hive holds the 6 reels from the scheduling chat (bd316-1206/1208 a-c, site exam 68-80, revised captions requested) and F1-debt until DIP lists his Meta days for 28 Dec-6 Jan (social chat asking him).
