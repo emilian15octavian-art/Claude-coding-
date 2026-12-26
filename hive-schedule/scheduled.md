@@ -63,3 +63,10 @@ Daily scheduling is stopped until the owner chooses a fix. The exam-passed video
 - 22 Dec: 481218017 Threads, 481218067 TikTok, 481218110 YouTube (other automation): ERROR, same limit.
 - 23 Dec: the owner chose a manual post kit. The 12 never-published, exam-passed Reels from 5–8 Dec are in
   `MANUAL-POST-KIT-24-27-DEC.md` for 24–27 Dec (3 a day). Nothing was scheduled in Metricool.
+
+## 26 Dec: hand-off to the site hive
+
+- The daily Metricool task (trig_017JsUMV2QfYC6HBrMFGQza8) has been paused since 25 Dec 22:50 UTC. OWNER.md now says posts go out only through the site hive.
+- The owner approved handing over the unposted kit Reels. Sent to the site session for the hive Studio: bd316-1208-a/b/c and
+  bd316-1206-a/b/c, each with the site line "bleedingdebts316.com". 1206-a must go on a Sunday. Slots are up to the post-scheduler
+  (max 3 a day, 4-5 h apart). Studio ids are pending the site session's reply.
