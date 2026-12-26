@@ -62,6 +62,13 @@ const film = async () => {
   const q = await calm.newPage(); let mp4 = 0; q.on('request', (x) => { if (x.url().endsWith('.mp4')) mp4++; });
   await q.goto(`${base}/en/`, { waitUntil: 'load' }); await q.waitForTimeout(1200);
   if (mp4) r.error('home: films are downloaded although the visitor asked for less motion', fix);
+  // Aether (26 Dec): the living light stays for calm visitors (gentler, not removed) and never takes clicks
+  const aether = await q.evaluate(() => { const a = document.querySelector('.aether'), i = a?.querySelector('i');
+    return a && { pe: getComputedStyle(a).pointerEvents, z: getComputedStyle(a).zIndex, anim: i && getComputedStyle(i).animationName }; });
+  const fixA = 'See .aether in src/styles/global.css and src/layouts/Base.astro.';
+  if (!aether) r.error('aether: the living light layer is missing from the page', fixA);
+  else if (aether.pe !== 'none' || aether.z !== '-1') r.error(`aether: the light layer could cover the page (pointer-events ${aether.pe}, z-index ${aether.z})`, fixA);
+  else if (aether.anim !== 'aether-breathe') r.error(`aether: calm visitors should get the slow breathing light, got "${aether.anim}"`, fixA);
   await calm.close();
 };
 // Feast-day bulletins (src/data/feasts.ts): the right one on its days, nothing on the days between, never on the eve,
