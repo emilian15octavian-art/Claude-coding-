@@ -67,6 +67,16 @@ class Vet(unittest.TestCase):
     def test_oauth_app_added(self):
         self.assertEqual(mail(subject="A third-party OAuth application has been added to your account")["urgency"], "medium")
 
+    def test_real_google_wording(self):
+        for text, urgency in [
+            ("SomeApp was granted access to your linked Google Account", "medium"),
+            ("You allowed SomeApp for Google Drive access to some of your Google Account data", "medium"),
+            ("SomeApp a primit acces la contul tău Google conectat", "medium"),
+            ("Your Google Account was recovered successfully", "high"),
+            ("Conectare nouă pe un dispozitiv", "high"),
+        ]:
+            self.assertEqual(mail(text=text)["urgency"], urgency, text)
+
     def test_empty_message(self):
         self.assertEqual(vet({})["verdict"], "UNCERTAIN")
 

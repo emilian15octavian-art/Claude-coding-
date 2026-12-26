@@ -24,13 +24,14 @@ BRANDS = {
 # First match wins, so the most serious events come first.
 EVENTS = [
     ("password or recovery change", "high",
-     r"password (was |has been )?(changed|reset)|recovery (email|phone)[^.]{0,40}(changed|added|updated)"
+     r"account (was )?recovered|cont\w* (a fost )?recuperat|password (was |has been )?(changed|reset)|recovery (email|phone)[^.]{0,40}(changed|added|updated)"
      r"|2-step verification[^.]{0,30}(off|disabled|removed)|parol\w+ (a fost )?(schimbat|modificat|resetat)"),
     ("new device or blocked sign-in", "high",
      r"new (sign-?in|log-?in|device)|sign-?in attempt|suspicious (activity|sign-?in)"
      r"|(conectare|autentificare) nou|dispozitiv nou"),
     ("app got access to account data", "medium",
-     r"(granted|given|has|allowed)\s+access to your (google )?(account|gmail|drive|contacts|calendar)"
+     r"(granted|given|has|allowed)\s+access to your (linked )?(google )?(account|gmail|drive|contacts|calendar)"
+     r"|you allowed [^.]{1,60} access to|a primit acces la contul"
      r"|oauth application has been (added|authori[sz]ed)|personal access token[^.]{0,30}(added|created)"
      r"|(read|send|delete|manage)[^.]{0,30}(your )?(gmail|email messages|drive files|contacts)"),
     ("basic sign-in with an app", "low",
