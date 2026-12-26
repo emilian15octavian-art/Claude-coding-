@@ -83,3 +83,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-24 release bc71529 live (DIP approved via question box)
 - WHEN: Studio shows real posting time, pushed-back and skipped posts; gate 26/26 + sim, reviewer fixes in; post-deploy: merge watcher [], routes 200, 22 pages x 2 widths 0 problems; live studio returns postsAt + wake
+
+## 2026-12-26 release 9df9cf6 live (DIP: "Yes make it live")
+- AETHER living light (2 moving layers, day+night, reduced-motion breathing, print white); review fixes in; check:experience + check:interactive + check:buttons updated. Gate 27/27 + sim clear. Post-deploy: live, merge watcher [], routes 200, 22 pages x2, 0 problems. Rollback: revert 9df9cf6 range on main.
