@@ -86,3 +86,7 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
   and the google_site_verification toolkit needs DIP's own OAuth app (no managed auth). DNS TXT needs zone DNS
   write, which the Cloudflare key lacks. So the Verify click stays with DIP; the autopilot (step 0b) reminds and
   takes over everything after it.
+
+## 2026-12-26 DIP: Meta Business Suite pictures (07:00Z + 13:00Z) count toward the 3 posts a day
+- On those days the hive has ONE slot, 16:30Z (social chat reels). The Promoter must not plan 20:30Z then; CAP3 guard to enforce.
+- 27 Dec: removed F1-debt my4egkv8hwd (payload in c564228 content/reels/hive_items_f.json) and Promoter my4vsvohp4 (exam 54/85), DIP approved via question box.
