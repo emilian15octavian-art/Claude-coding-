@@ -7,21 +7,19 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | viral-hooks | `caption-writer` `contagious` `content-calendar` `ffmpeg-skill` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-gate` `viral-reverse-engineering` `youtube-shorts` `yt-script` `yt-shorts` `yt-viral` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `grow-website` `improve-retention` `marketing-psychology` |
 | music-seo | `best-odds` `git-workflow-and-versioning` `harness-audit` `hyperframes` `launch` `refactoring-ui` `shipping-and-launch` `tiktok-growth` `yt-seo` |
-| copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
+| copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `linkedin` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-| cro-ux | `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `reverse-api-engineer` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
+| cro-ux | `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `ios-hig-design` `jobs-to-be-done` `refactoring-ui` `reverse-api-engineer` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
 | api-integration | `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `git-hunt` `mcp-server-python` `reverse-api-engineer` `rust-testing` `skill-authoring` `tool-registry` |
 | verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `token-economy` `verify-work` `viral-gate` |
+| career | `career-ops` `interview-me` `jobs-to-be-done` `linkedin` `scholar-team` `skill-finder` |
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
+| scholar | `scholar-team` |
 | decisions-risk | `best-odds` `security-and-hardening` |
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
-| career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
-| app-deals (promo, trial, discount, free premium) | `app-deals` |
-| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
-| scholar | `scholar-team` |
 
 ## Pairs (a skill names these; load them together)
 
@@ -29,8 +27,8 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `api-and-interface-design` → `deprecation-and-migration`
 - `autonomous-core` → `revenue-capture`, `tool-registry`, `uv`
 - `best-odds` → `token-economy`
-- `caption-writer` → `hook-writer`
-- `career-ops` → `form-filler`, `linkedin`, `scholar-team`, `legal-team`, `translate-meaning`
+- `caption-writer` → `hook-writer`, `linkedin`
+- `career-ops` → `form-filler`, `linkedin`
 - `ci-cd-and-automation` → `debugging-and-error-recovery`
 - `code-review-and-quality` → `constraint-driven-development`, `performance-optimization`, `security-and-hardening`
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`
@@ -44,4 +42,4 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 - `debugging-and-error-recovery` → `test-driven-development`
 - `deprecation-and-migration` → `incremental-implementation`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 109.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 114.
