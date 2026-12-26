@@ -54,6 +54,7 @@ Contact/collaborate forms · Admin (key login, Claude desk, Studio, bot team).
 Before any task, pick the matching skills and invoke them: game work (`public/play/`, levels, controls, juice,
 seasonal events, playtests) starts with the `gd-*`/`egd-*` skills; anything else checks `skill-finder` and
 `.claude/library/skills-catalog.md` (716 skills from the repos DIP sent, read on demand) before building from scratch.
+No site skill fits, or a tool is missing: `node .claude/tools/brain.mjs find <words>` (skill `brain-toolbelt`).
 
 ## Design constraints
 Nunito, black/white/band red `#e5383b`, gold `#ffd166`; phone first; touch targets ≥ 44 px; every UI string in all
