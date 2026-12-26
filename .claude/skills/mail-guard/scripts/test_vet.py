@@ -50,6 +50,23 @@ class Vet(unittest.TestCase):
         a = OK.replace("google.com", "shop.example").replace("mx.shop.example", "mx.google.com")
         self.assertEqual(vet({"from": "a@shop.example", "auth": [a]})["verdict"], "UNCERTAIN")
 
+    def test_official_bank_warning_is_not_called_a_scam(self):
+        a = OK.replace("header.from=google.com", "header.from=revolut.com")
+        r = vet({"from": "Revolut <no-reply@revolut.com>", "text": "Never pay a deposit to strangers", "auth": [a]})
+        self.assertEqual((r["verdict"], r["urgency"]), ("UNCERTAIN", "review"))
+
+    def test_hurry_from_unchecked_sender(self):
+        self.assertEqual(vet({"from": "a@x.example", "subject": "ACTION REQUIRED", "auth": []})["verdict"], "SUSPICIOUS")
+
+    def test_newsletter_tracker_is_only_a_doubt(self):
+        a = OK.replace("header.from=google.com", "header.from=n.example")
+        m = {"from": "a@n.example", "auth": [a]}
+        self.assertEqual(vet({**m, "html": '<a href="https://t.example">shop.example</a>'})["verdict"], "UNCERTAIN")
+        self.assertEqual(vet({**m, "html": '<a href="https://t.example">google.com</a>'})["verdict"], "SUSPICIOUS")
+
+    def test_oauth_app_added(self):
+        self.assertEqual(mail(subject="A third-party OAuth application has been added to your account")["urgency"], "medium")
+
     def test_empty_message(self):
         self.assertEqual(vet({})["verdict"], "UNCERTAIN")
 

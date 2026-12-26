@@ -31,6 +31,7 @@ EVENTS = [
      r"|(conectare|autentificare) nou|dispozitiv nou"),
     ("app got access to account data", "medium",
      r"(granted|given|has|allowed)\s+access to your (google )?(account|gmail|drive|contacts|calendar)"
+     r"|oauth application has been (added|authori[sz]ed)|personal access token[^.]{0,30}(added|created)"
      r"|(read|send|delete|manage)[^.]{0,30}(your )?(gmail|email messages|drive files|contacts)"),
     ("basic sign-in with an app", "low",
      r"sign in with google|you shared some google account data"),
@@ -98,12 +99,16 @@ def vet(msg):
             continue
         shown = re.search(r"(?:https?://)?((?:[\w-]+\.)+[a-z]{2,})", re.sub(r"<[^>]+>", "", label).strip().lower())
         if real and shown and not (host_in(real, [shown[1]]) or host_in(shown[1], [real]) or (known and host_in(real, known))):
-            bad.append(f"link shows {shown[1]} but opens {real}")
+            # Newsletters wrap links in trackers; a fake link to a known brand is the real danger.
+            fake_brand = any(host_in(shown[1], d) for d in BRANDS.values())
+            (bad if fake_brand or dmarc != "pass" else unsure).append(f"link shows {shown[1]} but opens {real}")
 
     demands = [label for label, rx in DEMANDS if re.search(rx, body)]
-    # Real companies do say "action required", so hurry alone is only a doubt.
+    # A confirmed bank may warn about fees or codes, so there it is a doubt, not proof.
+    official = dmarc == "pass" and known is not None and not bad
     for label in demands:
-        (unsure if label.startswith("pushes") else bad).append(label)
+        soft = official or (label.startswith("pushes") and dmarc == "pass")
+        (unsure if soft else bad).append(label)
 
     event, urgency = next(((e, u) for e, u, rx in EVENTS if re.search(rx, body)), ("other", "review"))
     verdict = "SUSPICIOUS" if bad else "UNCERTAIN" if unsure else "GENUINE"
