@@ -101,13 +101,15 @@ async function oldBrowser() {
   await page.route(`${base}/en/`, async (q) => { const a = await q.fetch(); await q.fulfill({ response: a, body: (await a.text()).replace(/(<[^>]*\sid="(?:site-menu|explore|dom-panel)"[^>]*?)\spopover(?=[\s>])/g, '$1') }); });
   await page.goto(`${base}/en/`); await page.waitForTimeout(600);
   for (const [open, panel] of [['.menu-btn', '#site-menu'], ['.drawer-tab', '#explore'], ['.dom-open', '#dom-panel']]) {
-    const p = page.locator(panel), shown = () => p.isVisible();
+    const p = page.locator(panel);
     if (await p.evaluate((e) => e.hasAttribute('popover'))) { r.error(`Old browser test: ${panel} still has the popover attribute`, 'Fix the test.'); continue; }
-    if (await shown()) r.error(`Old browser: ${panel} is open before anyone presses`, 'See .pop-fallback in global.css.');
-    await page.locator(open).first().tap(); await page.waitForTimeout(450);
-    if (!(await shown())) { r.error(`Old browser: ${open} does not open ${panel}`, 'See the fallback in src/components/Header.astro.'); continue; }
+    // wait for the state, not a fixed sleep: the panels slide for 0.32 s and a busy machine runs that late (26 Dec)
+    const hidden = () => p.waitFor({ state: 'hidden', timeout: 3000 }).then(() => true, () => false);
+    if (!(await hidden())) r.error(`Old browser: ${panel} is open before anyone presses`, 'See .pop-fallback in global.css.');
+    await page.locator(open).first().tap();
+    if (!(await p.waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false))) { r.error(`Old browser: ${open} does not open ${panel}`, 'See the fallback in src/components/Header.astro.'); continue; }
     await p.locator('[popovertargetaction=hide]').first().tap(); await page.waitForTimeout(600);
-    if (await shown()) r.error(`Old browser: ${panel} does not close`, 'See the fallback in src/components/Header.astro.');
+    if (!(await hidden())) r.error(`Old browser: ${panel} does not close`, 'See the fallback in src/components/Header.astro.');
   }
   await ctx.close();
 }
