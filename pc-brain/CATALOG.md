@@ -53,3 +53,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [fastsh](https://github.com/QwinkleTee/fastsh), [gittrend.io](https://gittrend.io) | No | Could not be found or checked |
 | Skool classroom | No | Members only: export the lessons to Drive and I will read them |
 | [openGym](https://github.com/DuarteSantos8/openGym) | Phone | DIP's own gym tracker (24 Dec): free, no account, no ads, AGPL-3.0, active, about 27,600 stars. Take the signed APK from its GitHub releases, "Standard" size. Not part of the site; never copy its code there |
+| [awesome-remote-job](https://github.com/lukasz-madon/awesome-remote-job), [awesome-public-datasets](https://github.com/awesomedata/awesome-public-datasets), [awesome-systematic-trading](https://github.com/paperswithbacktest/awesome-systematic-trading), [ai-money-maker-handbook](https://github.com/XiaomingX/ai-money-maker-handbook), [awesome](https://github.com/sindresorhus/awesome) | Cloud | Searched together: `node scripts/lists/find.mjs <words>` |
+| [n8n](https://github.com/n8n-io/n8n) | Cloud, on request | Automations by drag and drop. For always-on use, run it on the PC |
+| [ai-goofish-monitor](https://github.com/Usagi-org/ai-goofish-monitor) | No | Chinese market bot that swaps accounts to avoid blocks |
+| [TelegramGroup](https://github.com/AZeC4/TelegramGroup) | No | Referral links and account sellers: scam risk |
