@@ -2,18 +2,18 @@
 
 **Play money. No broker, no real orders. Not financial advice.** Written by `scripts/finance/paper-desk.mjs`.
 
-Prices up to 2026-12-24 (Yahoo Finance chart API, adjusted close). Paper accounts started 2026-12-23 with $1,000 each.
+Prices up to 2026-12-28 (Yahoo Finance chart API, adjusted close). Paper accounts started 2026-12-23 with $1,000 each.
 
 ## Paper accounts
 
 | Method | Value | Result | Worst fall | Holding | Ready for real money? |
 |---|---|---|---|---|---|
-| trend | $999.40 | -0.06% | -0.06% | US shares 10%, Oil and gas companies 10%, Water infrastructure 10% | fails the strict test on past prices; 1 of 126 days recorded; no profit yet; not better than doing nothing |
-| momentum | $998.40 | -0.16% | -0.16% | Oil and gas companies 20%, Water infrastructure 20%, Commodity basket 20%, US shares 20% | fails the strict test on past prices; 1 of 126 days recorded; no profit yet; not better than doing nothing |
-| calm | $999.78 | -0.02% | -0.02% | US shares 4%, Oil and gas companies 3%, Water infrastructure 4% | fails the strict test on past prices; 1 of 126 days recorded; no profit yet; not better than doing nothing |
-| buy and hold (the bar to beat) | $1010.53 | 1.05% | 0.00% | equal parts of everything | comparison only |
+| trend | $999.29 | -0.07% | -0.07% | US shares 10%, Oil and gas companies 10%, Water infrastructure 10% | fails the strict test on past prices; 2 of 126 days recorded; no profit yet; not better than doing nothing |
+| momentum | $996.56 | -0.34% | -0.34% | Oil and gas companies 20%, Water infrastructure 20%, Commodity basket 20%, US shares 20% | fails the strict test on past prices; 2 of 126 days recorded; no profit yet; not better than doing nothing |
+| calm | $999.71 | -0.03% | -0.03% | US shares 4%, Oil and gas companies 3%, Water infrastructure 4% | fails the strict test on past prices; 2 of 126 days recorded; no profit yet; not better than doing nothing |
+| buy and hold (the bar to beat) | $1007.80 | 0.78% | -0.27% | equal parts of everything | comparison only |
 
-## Test on past prices (2018-09-19 to 2026-12-24)
+## Test on past prices (2018-09-19 to 2026-12-28)
 
 | Method | Per year | Worst fall | Sharpe | Profitable periods | Strict gate |
 |---|---|---|---|---|---|
