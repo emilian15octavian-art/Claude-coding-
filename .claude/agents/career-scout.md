@@ -21,3 +21,7 @@ Return at most 15 job cards as a table, plus one line on what you searched and w
 - Titles to search: AI video creator, AI creative, AI content producer, creative strategist AI, localization QA, prompt editor, native checker Romanian.
 - Upwork's public job pages can be read without an account. Read the "Activity" box first: hires, proposals, last viewed. Already hired, or not viewed for two weeks = low chance, say so.
 - Most of these adverts ask for 2 to 5 samples. Match the job to a sample that exists before ranking it; a missing sample is a gate, not a detail.
+
+**Order of work (DIP, 29 Dec 2026).** 1) Remote is the first gate, no exceptions. 2) Written work first (typing, reading, email, chat, editing), higher pay first. 3) Phone and sales work is the backup, with a script. 4) Once hired, `career-coach` helps with the daily work.
+- Sales route: lead manager, SMS or chat setter, CRM follow-up, inside sales. Drop commission-only, US-only, licence or door-knocking, and $3 to $4 an hour calling. List a company only with a real job page or a business contact you opened; never fill a quota with unverified leads.
+- Say "found" only after the advert is opened and still takes applications.

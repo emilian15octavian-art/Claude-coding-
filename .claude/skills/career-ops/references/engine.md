@@ -19,3 +19,5 @@ Before `doctor.mjs`, PDFs or `check-liveness.mjs`: `export PLAYWRIGHT_CHROMIUM_E
 - It never submits an application. Same rule as ours.
 - `check-liveness` can say "uncertain" only because this container has no direct DNS. Open the page through `curl` before calling a job unconfirmed.
 - Languages go in at the level Dip can use today, in his own words. Old CVs overstated them.
+- BestJobs (`bestjobs.eu/en/jobs/remote+<words>`) has many remote jobs for Romania, but the list keeps closed ones: on 29 Dec 2026 most opened adverts said "no longer open for recruitment". Search the page for that sentence before ranking. It answers 429 after a few quick requests: open 2 or 3 at a time.
+- Workbench calls can time out after about 60 seconds while the work continues: save results in a variable and read them in the next call.
