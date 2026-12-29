@@ -16,7 +16,7 @@ Kept by `scripts/deals/deals.mjs` (daily, no tokens). Facts: `data/deals.json`. 
 | [Canva Pro](https://www.canva.com/pricing/) | checked by a chat in sale seasons |
 | [Adobe Creative Cloud](https://www.adobe.com/creativecloud/plans.html) | checked by a chat in sale seasons |
 | [OpusClip](https://www.opus.pro/pricing) | save up to 50% |
-| [Higgsfield](https://higgsfield.ai/pricing) | no offer words found |
+| [Higgsfield](https://higgsfield.ai/pricing) | 50% off |
 | [ElevenLabs](https://elevenlabs.io/pricing) | 12 months free, 2 months free, 50% off, 83% off, up to 25% off |
 | [Epidemic Sound](https://www.epidemicsound.com/pricing/) | no offer words found |
 | [Splice](https://splice.com) | checked by a chat in sale seasons |
