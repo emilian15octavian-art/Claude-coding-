@@ -1,9 +1,10 @@
 /**
  * Feast-day bulletins on the home page (src/components/Bulletin.astro). Each shows only on its days, by the visitor's own
  * calendar, so nothing has to be released on the day. Dates are month-day, first and last day included.
- * Christmas is written into the page; the others are fetched on their day (src/pages/news/feast/), so the page stays light.
- * Russian and Serbian visitors keep Christmas on 7 January. Add ?feast=christmas (or another name) to a home page address
+ * The first feast of the list is written into the page; the others are fetched on their day (src/pages/news/feast/), so the page stays light.
+ * Russian and Serbian visitors keep Christmas on 7 January. Add ?feast=union (or another name) to a home page address
  * to see it any day. Pictures: node scripts/tools/make-newsroom.mjs cards
+ * Rule (DIP, 29 Dec 2026): "we don't need a holiday theme now": the winter holidays are off until WINTER_HOLIDAYS is true again (ask DIP first).
  * Rule (DIP, 24 Dec 2026): nobody says Merry Christmas before Christmas; a feast starts on its day, not on the eve.
  * Rule (DIP, 23 Dec 2026): we are the joke, never the faith.
  */
@@ -14,6 +15,9 @@ export interface Feast {
   text?: Record<string, Words>; // Romanian days: only the languages written here. Without it: src/content/i18n "<key>.*", every language
   key?: string;
 }
+/** Christmas, New Year, Epiphany, Saint John, and the Christmas sticker and GIF in the newsroom. When this is turned on, also run: node scripts/tools/make-newsroom.mjs stickers (the sticker zip) */
+export const WINTER_HOLIDAYS: boolean = false;
+const WINTER = ['christmas', 'newyear', 'epiphany', 'stjohn'];
 export const feasts: Record<string, Feast> = {
   christmas: { key: 'xmas', from: '12-25', to: '12-27', lang: { ru: ['01-07', '01-08'], sr: ['01-07', '01-08'] } },
   newyear: { key: 'newyear', from: '01-01', to: '01-02' },
@@ -34,5 +38,5 @@ export const feasts: Record<string, Feast> = {
     ro: { kicker: 'Știrile de seară, ediție de Unire', head: 'Doi au devenit unul.', text: 'Bună seara. Pe 24 ianuarie 1859, Țara Românească a ales același domn ca Moldova: pe Alexandru Ioan Cuza. Două țări s-au înțeles asupra unui om. Cei doi muzicieni ai noștri încă nu se înțeleg asupra unui tempo.', sign: 'La mulți ani de Ziua Unirii, de la Mr. D.I.P., RUSH și maimuță.' },
   } },
 };
-export const feastsFor = (lang: string) => Object.entries(feasts).filter(([, f]) => !f.text || f.text[lang])
+export const feastsFor = (lang: string) => Object.entries(feasts).filter(([id, f]) => (WINTER_HOLIDAYS || !WINTER.includes(id)) && (!f.text || f.text[lang]))
   .map(([id, f]) => [id, ...(f.lang?.[lang] ?? [f.from, f.to])] as [string, string, string]);

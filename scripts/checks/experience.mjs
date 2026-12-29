@@ -71,19 +71,21 @@ const film = async () => {
   else if (aether.anim !== 'aether-breathe' || parseFloat(aether.dur) < 100) r.error(`aether: calm visitors should get the slow breathing light, got "${aether.anim}" over ${aether.dur}`, fixA);
   await calm.close();
 };
-// Feast-day bulletins (src/data/feasts.ts): the right one on its days, nothing on the days between, never on the eve,
-// Russian and Serbian Christmas on 7 January, Romanian days only in Romanian and English; words, picture and card are there
-const { feastsFor } = await import(path.join(root, 'src/data/feasts.ts'));
+// Feast-day bulletins (src/data/feasts.ts): the right one on its days, nothing on the days between, Romanian days only in
+// Romanian and English; words, picture and card are there. DIP switched the winter holidays off (29 Dec 2026): none of them
+// may show on any day. When WINTER_HOLIDAYS is on, the full winter calendar is tested again.
+const { feastsFor, WINTER_HOLIDAYS: W } = await import(path.join(root, 'src/data/feasts.ts'));
 const FEAST_DAYS = [['2026-12-24', 'en', ''], ['2026-12-25', 'en', 'christmas'], ['2026-12-27', 'ro', 'christmas'], ['2026-12-28', 'en', ''], ['2026-12-25', 'sr', ''], ['2026-12-31', 'ro', ''],
   ['2027-01-01', 'ro', 'newyear'], ['2027-01-02', 'ar', 'newyear'], ['2027-01-03', 'en', ''], ['2027-01-06', 'ro', 'epiphany'], ['2027-01-06', 'ru', ''], ['2027-01-07', 'ru', 'christmas'], ['2027-01-07', 'en', 'stjohn'],
-  ['2027-01-07', 'fr', ''], ['2027-01-15', 'ro', 'culture'], ['2027-01-24', 'en', 'union'], ['2027-01-25', 'ro', '']];
+  ['2027-01-07', 'fr', ''], ['2027-01-15', 'ro', 'culture'], ['2027-01-24', 'en', 'union'], ['2027-01-25', 'ro', '']]
+  .map(([day, l, id]) => [day, l, W || ['culture', 'union'].includes(id) ? id : '']);
 const feast = async () => {
   const fixF = 'See src/data/feasts.ts and src/components/Bulletin.astro.', c = await b.newContext({ viewport: { width: 390, height: 844 } });
   await each(FEAST_DAYS, 4, async ([day, l, id]) => {
     const own = await b.newContext({ viewport: { width: 390, height: 844 } }) /* the clock belongs to the context: one each */, p = await own.newPage(), box = p.locator('.bulletin'); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(`${base}/${l}/`);
     if (await box.isVisible() !== !!id) r.error(`Feast bulletin on ${day} for ${l}: ${id ? `${id} is missing` : 'showing on a day without a feast'}`, fixF);
     else if (id) {
-      const want = id === 'christmas' ? null : JSON.parse(fs.readFileSync(path.join(dist, `news/feast/${id}-${l}.json`), 'utf8'));
+      const want = id === feastsFor(l)[0][0] ? null : JSON.parse(fs.readFileSync(path.join(dist, `news/feast/${id}-${l}.json`), 'utf8'));
       if (want) await p.waitForFunction((h) => document.querySelector('.bulletin h2').textContent === h, want.head, { timeout: 5000 }).catch(() => {});
       const got = await box.evaluate((e) => { const q = (s) => e.querySelector(s); return { kicker: q('.kick').textContent, head: q('h2').textContent, text: q('.text').textContent, sign: q('.sign').textContent, pic: q('[data-send-pic]').dataset.sendPic, img: q('img').getAttribute('src'), seen: getComputedStyle(q('.words')).visibility, verse: !!q('blockquote') }; });
       if (want && (Object.keys(want).some((k) => want[k] !== got[k]) || got.verse)) r.error(`Feast bulletin ${id} for ${l} shows other words than its own`, fixF);
@@ -92,7 +94,7 @@ const feast = async () => {
     await own.close();
   });
   // the words cannot be loaded: no half-empty bulletin
-  const q = await c.newPage(); await q.route('**/news/feast/**', (x) => x.abort()); await q.goto(`${base}/en/?feast=newyear`); await q.waitForTimeout(600);
+  const q = await c.newPage(); await q.route('**/news/feast/**', (x) => x.abort()); await q.goto(`${base}/en/?feast=union`); await q.waitForTimeout(600);
   if (await q.locator('.bulletin').isVisible()) r.error('A feast bulletin stays open without its words when they cannot be loaded', fixF);
   for (const l of langs) {
     const days = feastsFor(l).map(([id, from, to]) => ({ id, from, to }));

@@ -8,6 +8,7 @@ import dispExt from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia
 import nun from '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2?url';
 import nunExt from '@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2?url';
 import { EPISODES } from '../lib/comics';
+import { WINTER_HOLIDAYS } from '../data/feasts';
 interface Props { lang: 'en' | 'ro' }
 const { lang } = Astro.props;
 const T = {
@@ -32,6 +33,7 @@ const ST: [string, string, string][] = [
 ];
 const GI: [string, string, string][] = [['dom-headbang', 'Mr. D.O.M. headbanging', 'Mr. D.O.M. dă din cap'], ['dip-scream', 'Mr. D.I.P. screaming', 'Mr. D.I.P. urlă'], ['rush-nod', 'RUSH the cat nodding', 'Pisica RUSH aprobă'], ['dom-christmas', 'Mr. D.O.M. in the snow', 'Mr. D.O.M. în ninsoare']];
 const k = lang === 'en' ? 1 : 2;
+const now = (m: string[]) => WINTER_HOLIDAYS || !m[0].endsWith('christmas');
 const faces = [['Sofia Sans Extra Condensed Variable', disp, ''], ['Sofia Sans Extra Condensed Variable', dispExt, 'unicode-range:U+0100-02BA'], ['Nunito Variable', nun, ''], ['Nunito Variable', nunExt, 'unicode-range:U+0100-02BA']].map(([f, u, r]) => `@font-face{font-family:'${f}';font-weight:1 1000;font-display:swap;src:url(${u}) format('woff2');${r}}`).join('');
 ---
 <!doctype html>
@@ -72,11 +74,11 @@ const faces = [['Sofia Sans Extra Condensed Variable', disp, ''], ['Sofia Sans E
   <ul class="memes">{ME.map((m) => <li><button type="button" data-send-pic={`/news/memes/${lang}/${m[0]}.jpg`}><img src={`/news/memes/${lang}/${m[0]}.jpg`} width="1080" height="1080" loading="lazy" decoding="async" alt={m[k]}><span class="vh">{T.send}</span></button></li>)}</ul></section>
 
   <section aria-labelledby="stickers"><h2 id="stickers">{T.st}</h2><p>{T.stLead}</p>
-  <ul class="stickers">{ST.map((m) => <li><button type="button" data-send-pic={`/news/stickers/${lang}/${m[0]}.webp`}><img src={`/news/stickers/${lang}/${m[0]}.webp`} width="512" height="512" loading="lazy" decoding="async" alt={m[k]}><span class="vh">{T.send}</span></button></li>)}</ul>
+  <ul class="stickers">{ST.filter(now).map((m) => <li><button type="button" data-send-pic={`/news/stickers/${lang}/${m[0]}.webp`}><img src={`/news/stickers/${lang}/${m[0]}.webp`} width="512" height="512" loading="lazy" decoding="async" alt={m[k]}><span class="vh">{T.send}</span></button></li>)}</ul>
   <p><a class="big" href={`/news/stickers/${lang}/bd316-stickers-${lang}.zip`} download data-astro-prefetch="false">{T.zip}</a></p></section>
 
   <section aria-labelledby="gifs"><h2 id="gifs">{T.gifs}</h2><p>{T.gifLead}</p>
-  <ul class="gifs">{GI.map((m) => <li><button type="button" data-send-pic={`/news/gifs/${m[0]}.gif`}><picture><source media="(prefers-reduced-motion: reduce)" srcset={`/news/gifs/${m[0]}-still.webp`}><img src={`/news/gifs/${m[0]}.gif`} width="400" height="400" loading="lazy" decoding="async" alt={m[k]}></picture><span class="vh">{T.send}</span></button></li>)}</ul></section>
+  <ul class="gifs">{GI.filter(now).map((m) => <li><button type="button" data-send-pic={`/news/gifs/${m[0]}.gif`}><picture><source media="(prefers-reduced-motion: reduce)" srcset={`/news/gifs/${m[0]}-still.webp`}><img src={`/news/gifs/${m[0]}.gif`} width="400" height="400" loading="lazy" decoding="async" alt={m[k]}></picture><span class="vh">{T.send}</span></button></li>)}</ul></section>
 
   <p><a class="big" href={T.nl}>{T.cta}</a></p>
 </main>
