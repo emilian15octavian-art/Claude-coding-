@@ -31,7 +31,8 @@ var $=function(s){return b.querySelector(s)},c='/news/cards/'+f[0],h=$('.words')
 fetch('/news/feast/'+f[0]+'-'+D.lang+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(w){$('.kick').textContent=w.kicker;$('h2').textContent=w.head;$('.text').textContent=w.text;$('.sign').textContent=w.sign;h.style.visibility=''}).catch(function(){b.hidden=true})})()</script>
 <script>import '../scripts/send-picture';</script>
 <style>
-  .bulletin { background: #171514; border-block-end: 8px solid var(--accent); color: #f4f0ea; }
+  /* always dark: these colours do not follow the light theme */
+  .bulletin { --accent: #e5383b; --primary: #f4f0ea; --on-primary: #0b0a0a; --text: #f4f0ea; --text-muted: #bdb6ad; background: #171514; border-block-end: 8px solid var(--accent); color: #f4f0ea; }
   .bulletin[hidden] { display: none; }
   /* (not called .in: the scroll fade puts that class on the section itself) */
   .news-row { display: grid; gap: var(--space-l); align-items: center; padding-block: 0 clamp(2.5rem, 8vh, 5rem); }
