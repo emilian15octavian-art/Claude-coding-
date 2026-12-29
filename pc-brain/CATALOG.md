@@ -57,3 +57,11 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [n8n](https://github.com/n8n-io/n8n) | Cloud, on request | Automations by drag and drop. For always-on use, run it on the PC |
 | [ai-goofish-monitor](https://github.com/Usagi-org/ai-goofish-monitor) | No | Chinese market bot that swaps accounts to avoid blocks |
 | [TelegramGroup](https://github.com/AZeC4/TelegramGroup) | No | Referral links and account sellers: scam risk |
+| [agency-agents](https://github.com/msitarzewski/agency-agents), [MiniMax-H3](https://github.com/MiniMax-AI/MiniMax-H3), [minimax-h3-skill](https://github.com/teskor-hub/minimax-h3-skill) | Cloud + PC | 283 specialist agents and 2 video prompt skills: `node scripts/agents/library.mjs find <words>`, then `get <id>` |
+| [MiniMax-MCP](https://github.com/MiniMax-AI/MiniMax-MCP), [mmx-cli](https://github.com/MiniMax-AI/cli) | Cloud, key needed | Not needed now: MiniMax H3 already works through Higgsfield |
+| [minimax-h3-comfyui-desktop-mcp](https://github.com/elderlansouza/minimax-h3-comfyui-desktop-mcp), [H3 weights](https://huggingface.co/MiniMaxAI/MiniMax-H3) | PC | Needs ComfyUI and a big graphics card |
+| [awesome-minimax-h3-guide](https://github.com/flyneai/awesome-minimax-h3-guide), [H3 prompt topic](https://github.com/topics/minimax-h3-prompts) | Read | Prompt lists |
+| [Hermes video guide](https://agentos.guide/free/marquee-hermes-11-video/), [hermes-office](https://github.com/Adolanium/hermes-office), [dioramic](https://github.com/faze39/dioramic) | PC | Recipes rewritten in `docs/VIDEO_PROMPT_RECIPES.md` |
+| [Mitosis](https://mitosis.be-of-dao.com/) | Web | Song visualiser in the browser, free version |
+| [promptkura](https://promptkura.me/library) | No | Needs DIP's sign-in: export the prompts to Drive |
+| [Sculta (was Forma)](https://github.com/wrong-nebula/sculta) | Cloud + PC | 3D models from a few lines of text, no Blender or graphics card. `node scripts/agents/library.mjs get sculta` |

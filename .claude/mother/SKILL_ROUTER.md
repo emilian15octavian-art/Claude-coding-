@@ -20,6 +20,8 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
 | app-deals (promo, trial, discount, free premium) | `app-deals` |
+| a specialist we have no skill for (PR, ASO, game design, sales...) | `node scripts/agents/library.mjs find <words>`, then `get <id>` and read that one file |
+| AI video prompt (MiniMax H3, Higgsfield) | `node scripts/agents/library.mjs get h3-prompt-writing`; recipes: `docs/VIDEO_PROMPT_RECIPES.md` |
 | rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
 | scholar | `scholar-team` |
 
