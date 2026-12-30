@@ -17,3 +17,8 @@ Checked 2026-12-24 where marked ok; others `[verify]` on the official site befor
 | Chargeback (your bank) | Card payments | Run after the scheme's limits | Contract rules, not law |
 
 The EU ODR platform closed in July 2025. Do not send anyone there.
+
+## EU routes against a bank (checked 30 Dec 2026)
+- **Bank of Lithuania, supervisory complaint:** separate from its dispute procedure. For breaches of legal requirements, on its own signed form, by email in English. Ask for no money, or it is handled as a dispute. Disclose any running ADR case.
+- **ECC Romania:** free help against traders in another EU country. Not for traders in Romania or outside the EU. Wants a short, dated, unemotional story without legal citations.
+- **Not for a dispute with one bank:** EBA, European Commission, SOLVIT, European Parliament petitions.
