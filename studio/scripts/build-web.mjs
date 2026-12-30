@@ -37,6 +37,8 @@ const tr = JSON.parse(await readFile(path.join(NM, 'gl-transitions/gl-transition
   .map((x) => ({ n: x.name, a: x.author, l: x.license, d: (x.description || '').slice(0, 120), tags: x.tags || [], pt: x.paramsTypes || {}, dp: x.defaultParams || {}, g: x.glsl }));
 await writeFile(path.join(OUT, 'transitions.json'), JSON.stringify(tr));
 await cp(path.join(NM, 'gl-transitions/LICENSE'), path.join(OUT, 'transitions.LICENSE.txt'));
+// Rust DSP (rust/studio-dsp, MIT, ours): prebuilt WebAssembly committed in public/cut/wasm; `npm run rust:build` rebuilds it.
+await mkdir(path.join(OUT, 'wasm'), { recursive: true }); await cp(path.join(ROOT, 'public/cut/wasm/studio_dsp.wasm'), path.join(OUT, 'wasm', 'studio_dsp.wasm'));
 
 // 3) fonts (OFL)
 const FONTS = ['anton/files/anton-latin-400-normal', 'bebas-neue/files/bebas-neue-latin-400-normal', 'oswald/files/oswald-latin-700-normal', 'montserrat/files/montserrat-latin-800-normal', 'russo-one/files/russo-one-latin-400-normal', 'bangers/files/bangers-latin-400-normal', 'permanent-marker/files/permanent-marker-latin-400-normal', 'playfair-display/files/playfair-display-latin-700-italic', 'roboto-mono/files/roboto-mono-latin-700-normal', 'pacifico/files/pacifico-latin-400-normal', 'creepster/files/creepster-latin-400-normal', 'unifrakturcook/files/unifrakturcook-latin-700-normal'];

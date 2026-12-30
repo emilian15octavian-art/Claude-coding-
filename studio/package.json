@@ -27,7 +27,8 @@
     "release100": "node test/release100.mjs",
     "speech": "node test/speech.mjs",
     "v9": "node test/v9ui.mjs",
-    "test:long": "node test/long.mjs"
+    "test:long": "node test/long.mjs",
+    "rust:build": "cd rust/studio-dsp && cargo test --release && cargo clippy --release --all-targets -- -D warnings && cargo build --release --target wasm32-unknown-unknown && cp target/wasm32-unknown-unknown/release/studio_dsp.wasm ../../public/cut/wasm/"
   },
   "license": "MIT",
   "devDependencies": {

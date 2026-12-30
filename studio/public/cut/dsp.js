@@ -201,7 +201,7 @@ export function smooth(env, sigma = 2) {
 /** Full analysis of mono PCM at SR. Used by both sides; `external` lets the PC plug in Beat This. */
 export function analyzePcm(pcm, opts = {}) {
   const duration = pcm.length / SR;
-  const feat = features(pcm);
+  const feat = opts.feat || features(pcm); // opts.feat: the same frames from the Rust module (dspwasm.js)
   const onsetEnv = feat.flux.map((v, i) => 0.3 * v + 0.7 * feat.low[i]);
   const sm = smooth(onsetEnv, 1.5);
   let { bpm, confidence } = tempo(sm, feat.fps);
@@ -217,6 +217,7 @@ export function analyzePcm(pcm, opts = {}) {
     snares: peaks(feat.high, feat.fps, { delta: 0.12, wait: 0.18 }),
     sections: sections(feat, bars, duration),
     energyCurve: downsample(feat.rms, feat.fps, 4),
+    dspEngine: feat.engine || 'js',
   };
 }
 

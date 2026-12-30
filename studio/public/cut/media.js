@@ -3,6 +3,7 @@
 // "interest" score (motion, sharpness, brightness) via Mediabunny + WebCodecs; songs get beats.
 import { Input, BlobSource, ALL_FORMATS, CanvasSink, AudioBufferSink } from 'mediabunny';
 import { analyzePcm, SR } from './dsp.js';
+import { initDspWasm, features as fastFeatures } from './dspwasm.js';
 import { uid } from './timeline.js';
 
 const mem = new Map();        // id -> Blob (fallback when OPFS is missing, and a hot cache)
@@ -143,7 +144,8 @@ export async function analyzeSong(buf) {
   const oc = new OfflineAudioContext(1, len, SR); const s = oc.createBufferSource(); s.buffer = buf; s.connect(oc.destination); s.start();
   const mono = (await oc.startRendering()).getChannelData(0);
   await new Promise((r) => setTimeout(r, 0));
-  return analyzePcm(mono);
+  await initDspWasm(); // Rust frame analysis (about 4x faster); falls back to JavaScript by itself
+  return analyzePcm(mono, { feat: fastFeatures(mono) });
 }
 
 /** Waveform peaks for drawing (perSec points per second). */

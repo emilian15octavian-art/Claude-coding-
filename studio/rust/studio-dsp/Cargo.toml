@@ -1,0 +1,25 @@
+[package]
+name = "studio-dsp"
+version = "0.1.0"
+edition = "2021"
+description = "BD316 Studio hot paths in Rust, compiled to WebAssembly for the phone app: audio frame features (FFT spectral flux) and colour scopes."
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[lints.rust]
+missing_docs = "warn"
+
+[lints.clippy]
+perf = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+needless_collect = "deny"

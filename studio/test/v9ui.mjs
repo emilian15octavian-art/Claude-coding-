@@ -95,7 +95,9 @@ try {
   });
   await check('Every camera move draws a picture (no black frame) on the real compositor', async () => {
     const r = await E(async () => { const B = window.__bd316, moves = ['dolly-zoom', 'orbit-left', 'whip-right', 'handheld', 'dutch', 'fpv', 'crane-up', 'drift']; const bad = [];
-      for (const z of moves) { B.P.video[0].zoom = z; B.player.seek(0.4); await new Promise((r) => setTimeout(r, 120)); const c = B.player.out; const d = c.getContext('2d').getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; if (s / (d.length / 4) < 30) bad.push(z); }
+      const lum = () => { const c = B.player.out; const d = c.getContext('2d').getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4); };
+      // wait for the decoded frame like a viewer would (up to 2 s: background face scanning can slow the first seek)
+      for (const z of moves) { B.P.video[0].zoom = z; B.player.seek(0.4); let L = 0; for (let t = 0; t < 20 && (L = lum()) < 30; t++) await new Promise((r) => setTimeout(r, 100)); if (L < 30) bad.push(z); }
       return bad; });
     return [r.length === 0, `black: ${r.join(',')}`];
   });
@@ -188,6 +190,10 @@ try {
     await pick(() => pg.click('#tplSong'), [song]); await pg.waitForFunction(() => !!window.__bd316.tplRanked, null, { timeout: 60e3 });
     const r = await E(() => ({ title: window.__bd316.tplRanked.title, n: window.__bd316.tplRanked.list.length })); const cards = await pg.locator('#tplGrid > *').count();
     return [r.n >= 10 && cards >= 10 && /BPM/.test(r.title), `${r.title} · ${cards} cards`];
+  });
+  await check('Rust: the song was analysed by the Rust WebAssembly module (not the JavaScript fallback)', async () => {
+    const r = await E(async () => { const m = (await window.__bd316.store.listMedia()).filter((x) => x.analysis?.bpm); return m.map((x) => ({ e: x.analysis.dspEngine, bpm: x.analysis.bpm })); });
+    return [r.length > 0 && r.every((x) => x.e === 'rust'), JSON.stringify(r)];
   });
   await check('Templates: "Like a video" reads the reference cuts and saves a matching template', async () => {
     await pg.locator('#tplCats .chip.on').click(); await pg.waitForTimeout(150);

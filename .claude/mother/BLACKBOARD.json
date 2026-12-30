@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T17:39:11.745Z",
+  "updated": "2026-12-30T20:41:16.635Z",
   "active_objectives": [
     {
       "text": "Site launch 10 Dec 2026: keep npm run check 22/22 + hive:sim clear on every deploy (GitLab main only)",
@@ -72,6 +72,11 @@
       "text": "awesome-llm-apps (Apache-2.0) LLM-panel pattern: independent round 1 + anonymous UPHOLD/REJECT round 2 = studio/public/cut/panel.js review bot",
       "by": "claude",
       "date": "2026-12-17"
+    },
+    {
+      "text": "Rust in the BD316 Studio app (30 Dec): crate studio/rust/studio-dsp compiles to WebAssembly (rustup target wasm32-unknown-unknown, no wasm-bindgen, plain extern C exports, 33 KB). Song frame analysis 1150 ms JS -> 420 ms Rust/WASM on a 6-min song (2.7x), bit-identical output after f32 rounding. Lesson: the first naive port was SLOWER than V8 JS (1283 ms); the win came from a real-input FFT (half-size complex FFT) and sqrt instead of hypot. Measure before and after. Loader pattern with JS fallback: studio/public/cut/dspwasm.js; test: studio/test/rustdsp.test.mjs; rebuild: npm run rust:build.",
+      "by": "claude",
+      "date": "2026-12-30"
     }
   ],
   "anti_patterns": [
