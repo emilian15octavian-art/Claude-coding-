@@ -70,3 +70,5 @@ Daily scheduling is stopped until the owner chooses a fix. The exam-passed video
 - The owner approved handing over the unposted kit Reels. Sent to the site session for the hive Studio: bd316-1208-a/b/c and
   bd316-1206-a/b/c, each with the site line "bleedingdebts316.com". 1206-a must go on a Sunday. Slots are up to the post-scheduler
   (max 3 a day, 4-5 h apart). Studio ids are pending the site session's reply.
+- 30 Dec: the site session's checker passes all 6 at 92 when the hook is the first line of the caption. The owner said
+  "POSTPONE FOR NOW", so the site session was asked to hold all 6 and queue nothing until the owner says go.
