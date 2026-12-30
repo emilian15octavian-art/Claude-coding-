@@ -2,19 +2,19 @@
 
 For Mr. D.I.P. · 30 December 2026 · Phase 1 is only about **reaching the right people and learning from them**. Selling comes later, on purpose.
 
-**How sure is each fact?** ✔ = checked on the real page or in our own numbers. ◻ = read in search results only, check before you rely on it. 💡 = our judgement.
+**How sure is each fact?** ✔ = checked on the real page or in our own numbers. ◻ = read in search results only, check before you rely on it. (our view) = our judgement.
 
 ---
 
 ## 1. The short answer
 
 1. **We have a "why stay" problem more than a "nobody sees us" problem.** About 5,100 people saw us on Instagram this month, 93 % of them outside Romania. Very few stayed. ✔
-2. **People abroad don't get a reason in the first second.** The words "Christian metal" make a stranger expect a sermon. Our real story, two men who doubt out loud, comes much later on the page. 💡
+2. **People abroad don't get a reason in the first second.** The words "Christian metal" make a stranger expect a sermon. Our real story, two men who doubt out loud, comes much later on the page. (our view)
 3. **What works for us is a question about a private habit.** "Why is it easier to pray at 3am than at noon?" reached 162 people, our best of the series. "Who we are" posts sank from 43 to 2. ✔
 4. **Bands like ours grew with one strange, clear idea and one song that carried it**, then an outsider (press, a reaction channel, a contest) made it louder. We found no case where a website brought the strangers. The site's job is to make them stay. ✔ for the bands we checked
 5. **So: one flagship song, ten question videos with your face, ten personal messages to people with an audience, one simple gift for an e-mail address.** Then we count, keep what worked and drop the rest.
 
-**Our one sentence** 💡 (needs your yes): *"Loud songs about faith, doubt and the things we hide. No sermon."*
+**Our one sentence** (our view) (needs your yes): *"Loud songs about faith, doubt and the things we hide. No sermon."*
 
 ---
 
@@ -48,7 +48,7 @@ Read it with care: followers were gathered over all months, and many Romanian fo
 | Vera with real news | 132 | 59 % | 11.2 s | She holds people when she has *news* |
 | "The tree is still up. So why do you feel empty?" | 38 | 69 % | 4.0 s | A statement before the question kills it |
 | Vera introducing herself again | 43, falling to 2 | 60 to 83 % | | A repeated introduction dies |
-| Template posts ("… 🔥 We disagree.") | 7 to 20 | 67 to 86 % | | They use up the day's places |
+| Template posts ("… We disagree.") | 7 to 20 | 67 to 86 % | | They use up the day's places |
 | Photos and carousels | 15 to 20 | | | Almost no strangers see them |
 
 **The biggest hole:** shares. Almost nobody sends our posts to a friend, and sending is a strong sign for reaching new people. Every script below is written so that someone thinks *"this is exactly my friend"*.
@@ -87,7 +87,7 @@ An **open question they can't answer yet**, and one clear door to the answer. Ne
 
 ## 4. Who our people are
 
-You asked us to find people who think like you. From what you told us and what our own posts show, call them **thinkers with scars** 💡. They:
+You asked us to find people who think like you. From what you told us and what our own posts show, call them **thinkers with scars** (our view). They:
 - like heavy music and hate being preached at
 - ask bigger questions than they can say at work
 - believe there is *something more*, inside a church or far from one
@@ -171,7 +171,7 @@ Nine winners are a small group, and thousands who did the same are not on any li
 
 **Phase 1 (January to March): stages 1 to 4.** Stage 5 gets built. Stages 6 and 7 stay quiet.
 
-### The free gift for an e-mail 💡
+### The free gift for an e-mail (our view)
 **"Which song are you today?"**: four questions, one song, plus one page in your own words about what that song cost you. It isn't sold anywhere, so it is worth an address. It needs four short true stories from you.
 *Blind spot:* today's sign-up sends an e-mail to our inbox and **nothing back to the fan**. We need a free mailing service that sends the gift and the confirmation by itself. The site is already prepared for Brevo.
 
@@ -203,7 +203,7 @@ Forbidden: false hurry, "last chance", invented fans, using someone's grief or i
 ## 8. Scripts for you to film
 
 **How to film:** phone, daylight from a window, your eyes on the lens, one take, no music while you speak. Say the question in the first second. No hello, no name. Then two seconds of silence. The song comes in **after** your last word.
-**[Your truth]** is a gap only you can fill, one real sentence. If nothing true comes, skip that script. Never invent one.
+**[Your truth]** is a gap only you can fill, one real sentence. If nothing true comes, skip that script. Never invent one. The other sentences are my suggestions too, for example "I used to think that made me a bad Christian" or "we make ours after work". **If a line isn't true for you, change it or cut it.**
 Every script: 12 to 25 seconds, English subtitles, tap to *"Which one is about you?"* on the site.
 
 ### 1. Faith and doubt → InsurREXion (MANIA)
