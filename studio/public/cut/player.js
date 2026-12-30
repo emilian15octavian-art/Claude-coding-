@@ -1,5 +1,6 @@
 // Live preview: plays the timeline with hardware <video> elements, the GPU compositor and
 // WebAudio (song + SFX + clip sound), clocked by the audio context so picture follows sound.
+import { logoKey } from './brand.js';
 import { Compositor } from './gl.js';
 import { frameAt, layout, clipDur } from './timeline.js';
 import { drawOverlays } from './overlay.js';
@@ -74,14 +75,15 @@ export class Player {
       this.comp.drawTransition(pr && !(pr instanceof Promise) ? pr : null, f.transition.progress, f.transition.params);
     } else { this.comp.clear(null, p.bg === 'blur' ? [0, 0, 0] : undefined); this.comp.drawSource(src(f.layers[0], 0), f.layers[0].params, null); }
     this.ctx.drawImage(this.glc, 0, 0, W, H);
-    this.boxes = drawOverlays(this.ctx, W, H, p, t, this.images, { skip: this.skipOverlay, pip: (s, tt) => this.pipFrame(s, tt) });
+    this.boxes = drawOverlays(this.ctx, W, H, p, t, this.images, { skip: this.skipOverlay, still: this.still, pip: (s, tt) => this.pipFrame(s, tt) });
     if (this.guides) drawSafeZones(this.ctx, W, H, p.aspect, this.guides);
   }
 
   pipFrame(s, t) {
     let src = null;
     if (s.kind === 'video') { const v = this.els.get(`${s.media}#p${s.id}`); if (!v) { this.element(s.media, `p${s.id}`); return null; } src = v.readyState >= 2 ? v : null; }
-    else src = this.images.get(s.kind === 'logo' ? 'logo' : s.media) || null;
+    else if (s.kind === 'logo') { const k = logoKey(s); src = this.images.get(k) || null; if (!src && s.src && !this.images.has(`${k}#loading`)) { this.images.set(`${k}#loading`, 1); const im = new Image(); im.onload = () => { this.images.set(k, im); this.draw(); }; im.src = s.src; } }
+    else src = this.images.get(s.media) || null;
     if (!src) return null; return needsGpu(s) ? this.pipR.render(s, src, t) : src;
   }
   /** Overlay video layers: seek / play each one while it is on screen. */
@@ -125,6 +127,9 @@ export class Player {
     this.syncPips(t, playing);
   }
 
+  /** For tests: every wired clip <video> feeds the current play's master (its own sound is audible). */
+  clipSoundRouted() { let n = 0; for (const v of this.els.values()) { if (!v._g) continue; if (v._master !== this.master) return -1; n++; } return n; }
+
   seek(t) { this.t = Math.max(0, Math.min(t, this.duration)); if (this.playing) { this.pause(); this.play(); return; } this.syncElements(this.t); this.draw(); this.onTime(this.t); }
 
   async ensureAudio() { if (!this.ac) this.ac = new AudioContext({ latencyHint: 'interactive' }); if (this.ac.state === 'suspended') await this.ac.resume(); return this.ac; }
@@ -153,7 +158,10 @@ export class Player {
     }
     // clip sound: route each <video> through a gain (unmuted only when its clip has volume)
     for (const [key, v] of this.els) {
-      if (!v._g) { try { const src = ac.createMediaElementSource(v); v._g = ac.createGain(); src.connect(v._g).connect(master); } catch { /* already wired */ } }
+      // a <video> can be wired into Web Audio only once; its gain is re-routed into each play's
+      // master, so the clip's own sound (speech, live sound) is heard on every play, not only the first
+      if (!v._g) { try { const src = ac.createMediaElementSource(v); v._g = ac.createGain(); src.connect(v._g); } catch (e) { console.warn('clip sound', e.message); } }
+      if (v._g) { try { v._g.disconnect(); } catch { /* not connected yet */ } v._g.connect(master); v._master = master; }
       v.muted = false; void key;
     }
     const loop = () => {

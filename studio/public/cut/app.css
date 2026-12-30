@@ -264,3 +264,13 @@ body.sheetOpen .toast { bottom: 60%; }
 .vstat { font-size: 11px; color: var(--dim); } .vscore { font-size: 12px; font-weight: 800; color: var(--gold); }
 .row.wrap { flex-wrap: wrap; gap: 8px; }
 .sndSearch { width: 100%; margin: 4px 0 6px; padding: 10px 12px; border-radius: 10px; background: var(--bg3); color: var(--fg); border: 1px solid #333; font-size: 14px; }
+.hed { right: -12px; top: -12px; background: #fff !important; color: #000 !important; }
+.textEdit { width: 100%; font-size: 18px; min-height: 96px; resize: vertical; }
+.capEdit { width: 100%; min-height: 90px; }
+.brandKit input { width: 100%; } .brandLogoPrev { width: 56px; height: 56px; object-fit: contain; background: #222; border-radius: 8px; }
+.clip.sel { z-index: 4; } .clip.sel .trim { z-index: 5; }
+/* trim handles sit fully outside the block and their big touch area only grows outward, so a short
+   selected block (a 1 s effect or sound) can still be grabbed in the middle and moved */
+.btrim.in { left: -14px; } .btrim.out { right: -14px; }
+.btrim.in::before { inset: -6px 0 -6px -10px; } .btrim.out::before { inset: -6px -10px -6px 0; }
+.chipBlk.sel, .aud.sel { min-width: 24px; }

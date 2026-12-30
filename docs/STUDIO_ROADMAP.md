@@ -3,7 +3,14 @@
 An app designer's honest view of what a CapCut-class editor needs, and where BD316 Studio stands
 after v3.0.0 (17 Dec 2026). Scores are out of 10 per area; the weighted total is the "1 to 100".
 
-## Where we are: 77 / 100 (v7.0.0, weighted sum of the table below; v6 summed to 74.5, v5 to 71, v4 to 68, v3 to 63)
+## Where we are: 78 / 100 (v8.0.0; v7 summed to 77, v6 to 74.5, v5 to 71, v4 to 68, v3 to 63)
+
+v8 was a reliability release: 100 numbered checks done the way a person uses the app (typing on the keyboard,
+drags, taps, reloads, export) found 9 real bugs (typed text lost, ✕ and trim handles dead, drags dropping the
+finger, short blocks unmovable, QA bots rewriting the user's words), plus a talking-video test found the clip
+voice going silent after the first play. All fixed; brand kit for any artist; 💬 Auto captions from speech.
+Text/captions 9 → 9.5, AI team + QA 8 → 8.5. The phone speed/stability row is unchanged: still never measured
+on a real phone.
 
 v7 added: multi-row timeline with drag anywhere (time and row, clip ↔ overlay), split/delete/snap/fit bar, resizable
 timeline; Director picker (short or long, 4 versions to watch, more ideas, keep all); 118 looks, 64 effects, 105 built-in

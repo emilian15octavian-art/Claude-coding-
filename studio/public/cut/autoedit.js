@@ -9,6 +9,7 @@ import { PRO_TITLES, proTitleItem } from './protitles.js';
 import { SFX_ROLES } from './sfxroles.js';
 import { grammarScore, pacedBeats, scaleOf, grammarOf } from './grammar.js';
 import { applyRetention } from './retention.js';
+import { getBrand, brandText, logoSrc } from './brand.js';
 
 const TR_MAP = {
   cut: null, zoom: 'CrossZoom', whip: 'WhipPan', glitch: 'GlitchDisplace', flash: 'FlashFade', dissolve: 'Fade',
@@ -236,7 +237,8 @@ export function autoEdit(opts) {
   if (sfx.end) sfxAt(sfx.end, Math.max(0, len - 1.2), 0.6);
 
   // ---- text ----
-  const T = (o) => p.text.push({ id: uid('t'), x: 0.5, y: 0.42, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' }, ...o });
+  const BR = getBrand();
+  const T = (o) => { const text = brandText(o.text, BR); if (!String(text || '').trim()) return; p.text.push({ id: uid('t'), x: 0.5, y: 0.42, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' }, ...o, text }); };
   const firstDrop = drops[0] ?? len * 0.4;
   if (!tpl.hooks && (opts.hook || tpl.text)) { const tx = tpl.text || { style: 'hook', at: 0, dur: 2.5 }; const htxt = opts.hook || tx.text; const need = (String(htxt).match(/\S+/g) || []).length / 3.2 + 0.4;
     T({ text: htxt, style: tx.style, start: tx.at || 0, end: Math.min(len, (tx.at || 0) + (tx.dur > 50 ? len : Math.max(tx.dur || 2.5, need))), y: tx.style === 'lower' ? 0.8 : tx.style === 'stamp' ? 0.08 : 0.38 }); }
@@ -252,20 +254,21 @@ export function autoEdit(opts) {
     }
   }
   if (tpl.titleCard) {
-    T({ text: `bleeding debts316\n${(opts.title || songTitle(opts.song?.name)).toLowerCase()}`.trim(), style: 'bd-title', start: 0, end: Math.min(len, 4), x: 0.32, y: 0.32, anim: { in: 'fade', out: 'fade', loop: 'none' } });
+    T({ text: `${BR.mode === 'bd316' ? 'bleeding debts316' : (BR.name || '').toLowerCase()}\n${(opts.title || songTitle(opts.song?.name)).toLowerCase()}`.trim(), style: 'bd-title', start: 0, end: Math.min(len, 4), x: 0.32, y: 0.32, anim: { in: 'fade', out: 'fade', loop: 'none' } });
   }
   if (tpl.hooks?.length) {
     const hooks = opts.hook ? [opts.hook, ...tpl.hooks.slice(1)] : tpl.hooks; const each = Math.min(3.2, len / (hooks.length + 1.5));
     hooks.forEach((h, i) => T({ text: h, style: tpl.hookStyle || 'hook', start: +(i * each).toFixed(2), end: +((i + 1) * each).toFixed(2), y: 0.33, anim: { in: 'fade', out: 'none', loop: 'none' } }));
     if (tpl.songTitle) T({ keepCase: true, text: opts.title || songTitle(opts.song?.name) || 'NEW SINGLE', style: tpl.hookStyle || 'hook', start: +(hooks.length * each).toFixed(2), end: len, y: 0.66, anim: { in: 'pop', out: 'none', loop: 'none' } });
   }
-  if (tpl.siteLine) T({ text: `${tpl.siteLine}  ·  ${tpl.siteLine}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: p.aspect === '16:9' ? 0.8 : 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
+  const site = BR.mode === 'bd316' ? tpl.siteLine : BR.site;
+  if (tpl.siteLine && site) T({ text: `${site}  ·  ${site}`, style: 'marquee', start: Math.max(0, len - 4), end: len, y: p.aspect === '16:9' ? 0.8 : 0.9, anim: { in: 'none', out: 'none', loop: 'marquee' } });
   if (opts.lyrics?.length) placeLyrics(p, opts.lyrics, downs.length ? downs : cuts, len, tpl.lyricStyle);
   // Pro title (motion from the DaVinci pack): opening card with the song title
   const proIdx = opts.proTitle ?? tpl.proTitle;
   if (proIdx !== undefined && proIdx !== null && proIdx !== false) {
     const pre = PRO_TITLES[Math.abs(+proIdx || 0) % PRO_TITLES.length]; const title = opts.title || songTitle(opts.song?.name) || 'NEW SINGLE';
-    p.text.push(proTitleItem(pre, { start: 0.3, end: Math.min(len, p.aspect === '16:9' ? 5 : 3.2), y: p.aspect === '16:9' ? 0.5 : 0.42, text: title, sub: 'BLEEDING DEBTS 316', uid }));
+    p.text.push(proTitleItem(pre, { start: 0.3, end: Math.min(len, p.aspect === '16:9' ? 5 : 3.2), y: p.aspect === '16:9' ? 0.5 : 0.42, text: title, sub: BR.mode === 'bd316' ? 'BLEEDING DEBTS 316' : (BR.name || 'NEW SINGLE').toUpperCase(), uid }));
   }
   // long format: chapter cards on section changes (lower left, side bar) + list for the description
   if ((opts.chapters ?? tpl.chapters) && len >= 90) {
@@ -276,7 +279,7 @@ export function autoEdit(opts) {
   // logo: bottom-right on landscape (BD316 video look); top-right on vertical/square, clear of the
   // TikTok/Reels buttons and the lyric line
   const LS = logoSpot(p.aspect, opts.logoCorner);
-  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: len, x: LS.x, y: LS.y, scale: opts.logoScale || 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
+  if (opts.brandLogo !== false) p.stickers.push({ id: uid('s'), kind: 'logo', ...logoSrc(), start: 0, end: len, x: LS.x, y: LS.y, scale: opts.logoScale || 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } });
   else p.noLogo = true;
   // SFX Director (after text/logo so it sees the final cut): every sound has a job
   if (sfxArc) p.sfxSummary = placeSfxArc(p, { an, win, bank: opts.sfxBank || defaultBank(), level: typeof sfxArc === 'string' ? sfxArc : 'normal' });

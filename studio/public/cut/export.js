@@ -1,5 +1,6 @@
 // Export: renders every frame through the same compositor as the preview, decoding sources
 // frame-accurately with Mediabunny (WebCodecs), mixes audio offline, and writes an MP4.
+import { logoKey } from './brand.js';
 import { Input, BlobSource, ALL_FORMATS, CanvasSink, AudioBufferSink, Output, Mp4OutputFormat, BufferTarget, CanvasSource, AudioBufferSource, getFirstEncodableVideoCodec, canEncodeAudio, QUALITY_HIGH, QUALITY_VERY_HIGH, QUALITY_MEDIUM } from 'mediabunny';
 import { master, limit } from './dsp.js';
 import { Compositor } from './gl.js';
@@ -93,6 +94,7 @@ export async function exportVideo(p, opts = {}) {
   const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d');
   const images = new Map(opts.images || []);
   if (!images.has('logo')) { const logo = new Image(); logo.src = 'brand/logo-white.png'; await logo.decode().catch(() => {}); if (logo.naturalWidth) images.set('logo', logo); }
+  for (const s of p.stickers) if (s.kind === 'logo' && s.src && !images.has(logoKey(s))) { const im = new Image(); im.src = s.src; await im.decode().catch(() => {}); if (im.naturalWidth) images.set(logoKey(s), im); }
   for (const m of Object.values(p.media)) if (m.kind === 'image' && !images.has(m.id)) images.set(m.id, await createImageBitmap(await getBlob(m.id)));
   for (const s of p.stickers) if (s.kind === 'image' && s.media && !images.has(s.media)) images.set(s.media, await createImageBitmap(await getBlob(s.media)).catch(() => null));
 
@@ -129,7 +131,7 @@ export async function exportVideo(p, opts = {}) {
     if (vt && (await vt.canDecode())) { const k = Math.min(1, 1280 / Math.max(vt.displayWidth, vt.displayHeight)); const sink = new CanvasSink(vt, { width: Math.max(2, Math.round((vt.displayWidth * k) / 2) * 2), height: Math.max(2, Math.round((vt.displayHeight * k) / 2) * 2), fit: 'fill', poolSize: 2 }); pipIters.set(st.id, sink.canvasesAtTimestamps(times)[Symbol.asyncIterator]()); }
     else pipIters.set(st.id, elementIter(await getBlob(m.id), times));
   }
-  const pipFn = (st, t) => { const src = st.kind === 'video' ? pipCur.get(st.id) : images.get(st.kind === 'logo' ? 'logo' : st.media); if (!src) return null; return needsGpu(st) ? pipR.render(st, src, t) : src; };
+  const pipFn = (st, t) => { const src = st.kind === 'video' ? pipCur.get(st.id) : images.get(st.kind === 'logo' ? logoKey(st) : st.media); if (!src) return null; return needsGpu(st) ? pipR.render(st, src, t) : src; };
   const vcodecQuality = { medium: QUALITY_MEDIUM, high: QUALITY_HIGH, max: QUALITY_VERY_HIGH }[opts.quality || 'high'];
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
   const vsrc = new CanvasSource(out, { codec, quality: vcodecQuality, keyFrameInterval: 2 });

@@ -61,3 +61,15 @@ Format per entry: Symptom · Root cause · Fix / workaround · Guardrail. Real i
 - **Root cause:** Repo forbids Actions from opening PRs; branch name skills/daily-DATE collided on a same-day rerun
 - **Fix / workaround:** Fallback: issue with compare link; branch name gets GITHUB_RUN_ID
 - **Guardrail:** autopilot-health.yml opens one issue when any workflow's latest run fails
+
+## 2026-12-30 · BD316 Studio: typed captions lost on the phone (v7)
+- **Symptom:** Dip typed captions in "Edit text" and they were not saved
+- **Root cause:** the textarea was only read by the red Done button; ✓, tap outside and back discarded it. Every UI test set text through code, never by typing
+- **Fix / workaround:** every text box saves on input (liveText), one undo step per typing session, draft saved 400 ms after the last key; sheet close finalises
+- **Guardrail:** studio/test/release100.mjs checks 17-32 type with the keyboard and close the box every way; skill app-release-qa: a feature is tested only when the test does what a finger does
+
+## 2026-12-30 · BD316 Studio: timeline drags dropped the finger
+- **Symptom:** trimming stopped after the first move; clip end could not be trimmed; short effects could not be moved; ✕ on the preview did nothing
+- **Root cause:** pointer capture on elements the timeline re-renders or moves (capture is released when the element leaves the page); transition button above the trim handle; trim touch area covered a 16 px block; wrap's pointer capture retargeted the ✕ click
+- **Fix / workaround:** track(pid) follows the finger on window; selected clip and its handles above transition buttons; touch areas only grow outward; ✕/✎ return before capture
+- **Guardrail:** release100 checks 34-58 (real mouse drags at fit zoom, element-under-finger reported on failure)

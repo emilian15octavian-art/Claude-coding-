@@ -5,15 +5,15 @@
 import { layout } from './timeline.js';
 import { roleOf } from './autoedit.js';
 import { ARMY, audit, autoFix, loadSpeller, scoreOf } from './qa.js';
+import { getBrand, brandText } from './brand.js';
 
-const SITE = 'bleedingdebts316.com';
 const HOOK_BANK = [
   'When your prayers need distortion', 'Faith doesn\'t have to whisper.', 'Play this at the gym and tell me you didn\'t lift heavier',
   'Your playlist needed this.', 'POV: worship hits different with a breakdown', 'Romanian Christian metal. Made after day jobs.',
   'Turn it up. Then turn it up again.', 'This riff was written at 2 AM after a 10-hour shift', 'Headphones on. Trust me.',
   'Two guys, one van, zero excuses.', 'Psalm 150 said praise Him with loud cymbals.', 'Wait for the drop.',
 ];
-const TAGS = ['#christianmetal', '#bleedingdebts316', '#metalcore', '#newmusic', '#romania', '#worship', '#metal', '#heavymusic'];
+const whoFor = (b = getBrand()) => (b.name ? `${b.name}${b.about ? `, ${b.about}` : ''}` : 'a music artist');
 
 // ---------- LLM bridge (optional) ----------
 export async function llm(system, user, { pc } = {}) {
@@ -60,9 +60,10 @@ export const BOTS = [
   { id: 'hooks', icon: '✍️', name: 'Hook writer', job: 'Writes 5 scroll-stopping first lines in the BD316 voice',
     async run(api) {
       const { P } = api; const song = songOf(P)?.name?.replace(/\.[a-z0-9]+$/i, '') || 'the new single';
-      const ai = await llm('You write short-video hooks for Bleeding Debts 316, a Romanian Christian metal duo (Mr. D.I.P. and Rush The Flow). Hooks: max 9 words, true, no fake numbers, no clickbait lies. Reply JSON {"hooks":[5 strings]}.', `Song: ${song}. Footage: ${Object.keys(P.media).length} clips.`, api);
-      const hooks = (ai?.hooks?.length ? ai.hooks : pick(HOOK_BANK, 5)).slice(0, 5);
-      return { say: [`Hooks for ${song} (${ai ? llmLabel(api.pc) : 'BD316 hook bank'}):`], actions: hooks.map((hk) => ({ label: hk, run: () => api.setHook(hk) })) };
+      const ai = await llm(`You write short-video hooks for ${whoFor()}. Hooks: max 9 words, true, no fake numbers, no clickbait lies. Reply JSON {"hooks":[5 strings]}.`, `Song: ${song}. Footage: ${Object.keys(P.media).length} clips.`, api);
+      const B = getBrand(); const bank = B.mode === 'bd316' ? HOOK_BANK : [...new Set(HOOK_BANK.map((x) => brandText(x, B)).filter((x) => !/Romanian|Psalm|worship|day jobs|Two guys/i.test(x)).concat(['Wait for the drop.', 'Headphones on. Trust me.', 'Your playlist needed this.', 'Turn it up. Then turn it up again.', 'POV: you found your new favourite song', 'Save this for later.']))];
+      const hooks = (ai?.hooks?.length ? ai.hooks : pick(bank, 5)).slice(0, 5);
+      return { say: [`Hooks for ${song} (${ai ? llmLabel(api.pc) : B.mode === 'bd316' ? 'BD316 hook bank' : 'hook bank'}):`], actions: hooks.map((hk) => ({ label: hk, run: () => api.setHook(hk) })) };
     } },
   { id: 'lyrics', icon: '🎤', name: 'Lyrics', job: 'Puts every lyric line on the bars in your yellow lyric style',
     run(api) {
@@ -124,11 +125,11 @@ export const BOTS = [
   { id: 'caption', icon: '#️⃣', name: 'Caption', job: 'Caption, hashtags and the site line for every platform',
     async run(api) {
       const { P } = api; const song = songOf(P)?.name?.replace(/\.[a-z0-9]+$/i, '') || 'the new single';
-      const ai = await llm('Write a short Instagram/TikTok caption for Bleeding Debts 316 (Romanian Christian metal duo). True facts only, 1-2 lines, 1 question to drive comments. JSON {"caption":"..."}', `Song: ${song}`, api);
+      const B = getBrand(); const ai = await llm(`Write a short Instagram/TikTok caption for ${whoFor(B)}. True facts only, 1-2 lines, 1 question to drive comments. JSON {"caption":"..."}`, `Song: ${song}`, api);
       const base = ai?.caption || `${song} 🔥 Which part hit hardest? 👇`;
       // long videos: YouTube chapters (0:00 Intro, 1:12 Chorus 1...) from the edit's sections
       const ch = P.chapters?.length > 2 ? `\n\nChapters:\n${P.chapters.map((c) => c.label).join('\n')}` : '';
-      const cap = `${base}\n\nFull song + tour: ${SITE}${ch}\n${pick(TAGS, 6).join(' ')}`;
+      const cap = `${base}${B.site ? `\n\nFull song: ${B.site}` : ''}${ch}\n${pick(B.tags, Math.min(6, B.tags.length)).join(' ')}`;
       return { say: [cap, 'If the video uses AI-made footage, add "Made with AI" when posting.'], actions: [{ label: 'Use this caption', run: () => { api.before(); P.caption = cap; api.commit('Caption saved: shown after export'); } }, { label: 'Copy', run: () => navigator.clipboard?.writeText(cap).then(() => api.toast('Copied')) }] };
     } },
   { id: 'publish', icon: '📅', name: 'Publish', job: 'Exports the right sizes and plans 3 posts a day, 4-5 h apart',
@@ -140,6 +141,6 @@ export const BOTS = [
 ];
 export const findBot = (id) => BOTS.find((b) => b.id === id);
 /** Context for the QA army: speller (lazy, may be null offline-first install) + BD316 hooks/tags. */
-export async function qaContext() { return { speller: await loadSpeller().catch(() => null), hooks: HOOK_BANK, tags: TAGS }; }
+export async function qaContext() { const B = getBrand(); return { speller: await loadSpeller().catch(() => null), hooks: HOOK_BANK, tags: B.tags.slice(0, 4) }; }
 /** Silent pass before export: apply every safe fix. Returns { fixed, left, score }. */
 export async function preflight(P) { return autoFix(P, await qaContext()); }

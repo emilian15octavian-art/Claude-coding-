@@ -1,5 +1,48 @@
 # Changelog
 
+## v8.0.0 (30 December 2026): checked like a release, typing fixed, a studio for any artist
+
+**The bug you hit is fixed.** Text typed in "Edit text" was only kept when you pressed the red
+Done button; ✓, tapping outside or going back lost it. Now every text box (captions, hooks, lyric
+lines, the post caption after export) saves as you type, one Undo step per typing session, and the
+draft is saved a moment after you stop.
+
+**Editing like CapCut.**
+- Double-tap a text on the video to type in it; ✎ on its box does the same; "＋ Add text" opens the
+  keyboard straight away. The AI prompt bar runs on Enter.
+- ✂ Split on texts, stickers and effects (not only clips).
+- A just-added sticker or text can be grabbed at once (it used to be 0 px wide during its
+  in-animation). The selected item is shown at rest while you edit it.
+- Tap around the video to deselect; tap a draft's name to open it.
+- Fixed: ✕ on a selected text/sticker did nothing (the tap went to the video behind it).
+- Fixed: the clip's right trim handle sat under the transition button and could not be dragged.
+- Fixed: trimming stopped after the first finger move, and a block dragged to another row could
+  drop the finger (the timeline re-drew under it). Drags now follow the finger to the end.
+- Fixed: a short selected effect or sound was all trim handle and could not be moved.
+- The QA army never rewrites words you typed yourself (it suggests instead).
+
+**Videos with people talking in them** (your report).
+- Fixed: a clip's own sound (speech, live sound) only played the first time you pressed play; after
+  a pause it went silent in the preview. The export always had it; now the preview does too.
+- 💬 Auto captions (speech) in Text: listens to what people say in the clips (and voice tracks,
+  never the song), puts word-timed caption lines on the video, and you fix any misheard word by
+  double-tapping the line. "Detect lyrics" with no song now does the same instead of stopping.
+- Checked with real talking clips: play twice, volume, split, extract the voice to its own track,
+  undo, captions, fixing a caption by typing, adding a song over it, export with the speech in it
+  (`npm run speech`, 13 checks).
+
+**Brand kit: a studio for any artist** (Settings → Brand kit).
+- 🩸 Bleeding Debts 316, 🎤 My own artist (name, link line, hashtags, one-line bio, logo image)
+  or ⚪ No brand.
+- Templates, hooks, captions, titles, the Caption/Hook bots and the QA army follow the chosen
+  brand; with "No brand" nothing adds a band name, a link line or a logo.
+- Logo on/off as the default and per video; the QA army no longer puts a logo back after you
+  switched it off.
+
+**Tested before release: 100 numbered checks done the way a person uses the app** (keyboard
+typing, taps, drags, scrolls, reloads, export), now a permanent gate (`npm run release100`), plus
+the full regression. The checks found 9 real bugs, all fixed above.
+
 ## v7.0.0 (24 December 2026): drag anything anywhere, Director gives you choices, your DaVinci packs inside the app
 
 **Timeline, rebuilt for fingers and mouse.**

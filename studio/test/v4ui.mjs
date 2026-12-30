@@ -109,9 +109,9 @@ try {
 
     // --- Settings: brand defaults ---
     await pg.evaluate(() => document.querySelector('#eClose')?.click()); await pg.waitForSelector('#home:not([hidden])'); await pg.click('#hSettings');
-    await pg.waitForSelector('text=Brand defaults');
+    await pg.waitForSelector('text=Brand kit');
     assert.equal(await overflow(), false, `${vname}: settings overflows`);
-    report.push(`${vname}: Settings shows Brand defaults (logo, corner, Look Arc, SFX)`);
+    report.push(`${vname}: Settings shows the Brand kit (artist, logo, corner, Look Arc, SFX)`);
     await pg.close();
   }
   assert.deepEqual(problems, [], 'no page errors');

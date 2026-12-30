@@ -1,3 +1,4 @@
+import { logoKey } from './brand.js';
 import { drawLayer, needsGpu } from './pip.js';
 // Text + sticker layer, drawn on a 2D canvas over the GPU frame (preview and export share it).
 // Styles default to the Bleeding Debts 316 look: Nunito Black, white/red/gold, logo bottom right.
@@ -284,7 +285,7 @@ export function drawSticker(ctx, W, H, s0, t, images, pip = null, beats = []) {
   let w = size, h = size;
   if (s.kind === 'emoji') { ctx.font = `${size}px "Noto Color Emoji", "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.value, 0, size * 0.05); }
   else {
-    const img = (s.kind === 'video' || needsGpu(s)) && pip ? pip(s, t) : images?.get(s.kind === 'logo' ? 'logo' : s.media);
+    const img = (s.kind === 'video' || needsGpu(s)) && pip ? pip(s, t) : images?.get(s.kind === 'logo' ? logoKey(s) : s.media);
     if (img) { const iw = img.videoWidth || img.width || 1, ih = img.videoHeight || img.height || 1; const ar = iw / ih; w = ar >= 1 ? size : size * ar; h = ar >= 1 ? size / ar : size; if (s.flip) ctx.scale(-1, 1); drawLayer(ctx, img, w, h, s); }
   }
   ctx.restore();
@@ -292,9 +293,15 @@ export function drawSticker(ctx, W, H, s0, t, images, pip = null, beats = []) {
 }
 
 /** Draw all overlays at t; returns hit boxes keyed by item id. */
-export function drawOverlays(ctx, W, H, p, t, images, { clear = false, skip = null, pip = null } = {}) {
+/** While an item is selected for editing it is shown at rest (after its in-animation, before its out),
+ *  like CapCut: a just-added sticker or text can be grabbed at once instead of being 0 px wide. */
+function restT(it, t) {
+  if (t < it.start || t > it.end) return t; const a = it.anim || {}; const i0 = it.start + (a.in && a.in !== 'none' ? (a.inSec ?? 0.35) + 0.02 : 0), o0 = it.end - (a.out && a.out !== 'none' ? (a.outSec ?? 0.35) + 0.02 : 0);
+  return i0 < o0 ? Math.min(Math.max(t, i0), o0) : t;
+}
+export function drawOverlays(ctx, W, H, p, t, images, { clear = false, skip = null, pip = null, still = null } = {}) {
   if (clear) ctx.clearRect(0, 0, W, H); const boxes = {};
-  for (const s of p.stickers || []) { if (skip === s.id) continue; if (s.hidden) continue; const b = drawSticker(ctx, W, H, s, t, images, pip, p.beats?.beats || []); if (b) boxes[s.id] = b; }
-  for (const it of p.text || []) { if (skip === it.id) continue; const b = drawText(ctx, W, H, it, t, p.beats?.beats || []); if (b) boxes[it.id] = b; }
+  for (const s of p.stickers || []) { if (skip === s.id) continue; if (s.hidden) continue; const b = drawSticker(ctx, W, H, s, still === s.id ? restT(s, t) : t, images, pip, p.beats?.beats || []); if (b) boxes[s.id] = b; }
+  for (const it of p.text || []) { if (skip === it.id) continue; const b = drawText(ctx, W, H, it, still === it.id ? restT(it, t) : t, p.beats?.beats || []); if (b) boxes[it.id] = b; }
   return boxes;
 }

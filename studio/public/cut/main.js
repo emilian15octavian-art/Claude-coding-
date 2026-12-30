@@ -27,8 +27,9 @@ import { exportVideo, saveVideo, shareVideo, mixAudio } from './export.js';
 import * as store from './store.js';
 import { BOTS, findBot, llmLabel, recommendTemplate, preflight } from './assistant.js';
 import { roleOf } from './autoedit.js';
+import { getBrand, setBrand, cleanTags, hasLogo, brandText, logoSrc } from './brand.js';
 
-const VERSION = '7.0.0';
+const VERSION = '8.0.0';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -230,7 +231,7 @@ async function renderHome() {
     const thumb = Object.values(p.media || {}).find((m) => m.thumbs?.length)?.thumbs[0];
     return h('div', { class: 'draft' },
       h('button', { class: 'dthumb', style: thumb ? { backgroundImage: `url(${thumb})` } : {}, onclick: () => openProject(p.id) }, h('span', {}, fmt(layout(p).duration))),
-      h('div', { class: 'dmeta' }, h('b', {}, p.name), h('small', {}, `${p.aspect} · ${new Date(p.updated).toLocaleDateString()}`)),
+      h('div', { class: 'dmeta', onclick: () => openProject(p.id) }, h('b', {}, p.name), h('small', {}, `${p.aspect} · ${new Date(p.updated).toLocaleDateString()}`)),
       h('button', { class: 'icon', 'aria-label': 'More', onclick: () => draftMenu(p) }, '⋯'));
   }) : [h('p', { class: 'hint pad' }, 'No drafts yet. Tap New project, or pick a template.')]));
 }
@@ -328,7 +329,7 @@ async function sfxBankFor(seed = 1) {
 /** Settings-driven options for every auto-edit: brand logo, packs, look arc and SFX defaults. */
 async function editOpts(t) {
   await loadDvPacks();
-  const logo = localStorage.getItem('logoDefault') !== 'off';
+  const logo = localStorage.getItem('logoDefault') !== 'off' && hasLogo();
   const arcPref = localStorage.getItem('lookArcDefault') || 'template';
   return {
     brandLogo: logo, logoCorner: localStorage.getItem('logoCorner') || undefined, logoScale: +(localStorage.getItem('logoScale') || 0) || undefined,
@@ -696,6 +697,22 @@ async function lutData(l) {
 }
 
 // ---------- SETTINGS ----------
+/** Brand kit editor: BD316 defaults, your own artist (name, link, hashtags, logo) or no brand at all. */
+function brandKitUI() {
+  const B = getBrand(); const box = h('div', { class: 'brandKit' });
+  const save = (b) => { setBrand(b); brandLogoImg = null; toast(b.mode === 'none' ? 'No brand: no logo, no link line' : b.mode === 'bd316' ? 'Brand: Bleeding Debts 316' : `Brand: ${b.name || 'your artist'}`); renderSettings(); };
+  const raw = (() => { try { return JSON.parse(localStorage.getItem('brandKit') || 'null') || {}; } catch (e) { void e; return {}; } })();
+  box.append(h('div', { class: 'chips', id: 'brandMode' }, ...[['bd316', '🩸 Bleeding Debts 316'], ['custom', '🎤 My own artist'], ['none', '⚪ No brand']].map(([k, n]) => h('button', { class: `chip${B.mode === k ? ' on' : ''}`, dataset: { mode: k }, onclick: () => save({ ...raw, mode: k }) }, n))));
+  if (B.mode === 'custom') {
+    const f = (id, label, val, ph) => [h('label', { class: 'lbl' }, label), h('input', { id, value: val || '', placeholder: ph })];
+    const logoPrev = h('img', { class: 'brandLogoPrev', src: raw.logo || '', alt: '', hidden: !raw.logo });
+    box.append(...f('bkName', 'Artist / brand name', raw.name, 'e.g. Ana Pop'), ...f('bkSite', 'Link line (site, Spotify, link in bio)', raw.site, 'e.g. anapop.com'), ...f('bkTags', 'Hashtags', (raw.tags || []).join(' '), '#newmusic #pop'), ...f('bkAbout', 'One line about the artist (AI writers use it)', raw.about, 'e.g. indie pop singer from Cluj'),
+      h('div', { class: 'row' }, logoPrev, h('button', { class: 'pill ghost', onclick: async () => { const [file] = await pickFiles('image', false); if (!file) return; const url = await shrinkLogo(file); logoPrev.src = url; logoPrev.hidden = false; raw.logo = url; } }, '＋ Logo image (PNG with transparency)'), h('button', { class: 'pill ghost', onclick: () => { raw.logo = ''; logoPrev.hidden = true; } }, 'No logo')),
+      h('button', { class: 'pill red', id: 'bkSave', onclick: () => save({ mode: 'custom', name: $('#bkName').value, site: $('#bkSite').value, tags: cleanTags($('#bkTags').value), about: $('#bkAbout').value, logo: raw.logo || '' }) }, 'Save brand'));
+  } else box.append(h('p', { class: 'hint' }, B.mode === 'none' ? 'Neutral: templates use no band names, no logo and no link line.' : 'Templates, hooks, captions, QA bots and the logo use Bleeding Debts 316.'));
+  return box;
+}
+async function shrinkLogo(file) { const img = await createImageBitmap(file); const k = Math.min(1, 512 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png'); }
 async function renderSettings() {
   const info = await storageInfo();
   const body = $('#settingsBody');
@@ -705,8 +722,9 @@ async function renderSettings() {
     h('label', { class: 'lbl' }, 'Address'), h('input', { id: 'sSrv', value: pc.base, placeholder: 'http://192.168.1.20:8316' }),
     h('label', { class: 'lbl' }, 'Token'), h('input', { id: 'sTok', value: pc.tok, placeholder: 'printed by the PC' }),
     h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: async () => { pc.base = $('#sSrv').value.trim().replace(/\/$/, ''); pc.tok = $('#sTok').value.trim(); localStorage.setItem('srv', pc.base); localStorage.setItem('tok', pc.tok); await pcSync(false); } }, 'Connect + sync library'), h('button', { class: 'pill ghost', onclick: () => go('pc') }, 'Open PC Pro AI')),
-    h('h3', {}, 'Brand defaults (new edits)'),
-    h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: localStorage.getItem('logoDefault') !== 'off', onchange: (e) => localStorage.setItem('logoDefault', e.target.checked ? 'on' : 'off') }), ' Put the BD316 logo on new videos (each video can still turn it on/off: Canvas or Stickers → BD316 logo)'),
+    h('h3', {}, 'Brand kit (who the videos are for)'),
+    brandKitUI(),
+    h('label', { class: 'lbl' }, h('input', { type: 'checkbox', id: 'logoDefault', checked: localStorage.getItem('logoDefault') !== 'off', onchange: (e) => localStorage.setItem('logoDefault', e.target.checked ? 'on' : 'off') }), ' Put the logo on new videos (each video can still switch it: Stickers → Logo on/off)'),
     h('label', { class: 'lbl' }, 'Logo corner'), h('div', { class: 'chips' }, ...[['', 'Auto'], ['tl', '↖'], ['tr', '↗'], ['bl', '↙'], ['br', '↘']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('logoCorner') || '') === k ? ' on' : ''}`, onclick: () => { if (k) localStorage.setItem('logoCorner', k); else localStorage.removeItem('logoCorner'); renderSettings(); } }, n))),
     h('label', { class: 'lbl' }, 'Look Arc on auto-edits'), h('div', { class: 'chips' }, ...[['template', 'As the template says'], ...Object.entries(ARCS).map(([k, a]) => [k, a.name]), ['off', 'Off']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('lookArcDefault') || 'template') === k ? ' on' : ''}`, onclick: () => { localStorage.setItem('lookArcDefault', k); renderSettings(); } }, n))),
     h('label', { class: 'lbl' }, 'SFX Director on templates without it'), h('div', { class: 'chips' }, ...[['', 'Off'], ['subtle', 'Subtle'], ['normal', 'Normal'], ['heavy', 'Heavy']].map(([k, n]) => h('button', { class: `chip${(localStorage.getItem('sfxArcDefault') || '') === k ? ' on' : ''}`, onclick: () => { if (k) localStorage.setItem('sfxArcDefault', k); else localStorage.removeItem('sfxArcDefault'); renderSettings(); } }, n))),
@@ -764,6 +782,7 @@ async function sendToPhoto(blob) {
 // =====================================================================
 // EDITOR
 // =====================================================================
+let brandLogoImg = null;
 let P = null, editorPlayer = null, hist = new History(), sel = null, pps = 60, saveT = 0, following = true;
 const view = $('#view');
 
@@ -852,7 +871,7 @@ function packRows(items, len) {
 const blkLabel = {
   audio: (a) => (a.mute ? '🔇 ' : '') + (a.kind === 'music' ? `♫ ${P.media[a.media]?.name || ''}` : a.kind === 'voice' ? `🎤 ${P.media[a.media]?.name || 'voice'}` : `✦ ${a.sfx || P.media[a.media]?.name || ''}`),
   text: (t) => `${t.lyric ? '♪' : 'T'} ${t.text}`,
-  sticker: (s) => (s.hidden ? '🚫 ' : '') + (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? 'BD316 logo' : s.kind === 'video' ? `🎬 ${P.media[s.media]?.name || 'overlay'}` : s.kind === 'image' ? `🖼 ${P.media[s.media]?.name || 'overlay'}` : '🖼 overlay'),
+  sticker: (s) => (s.hidden ? '🚫 ' : '') + (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? (s.src ? 'Logo' : 'BD316 logo') : s.kind === 'video' ? `🎬 ${P.media[s.media]?.name || 'overlay'}` : s.kind === 'image' ? `🖼 ${P.media[s.media]?.name || 'overlay'}` : '🖼 overlay'),
   effect: (e) => `✺ ${FX_LIST.find((x) => x.id === e.type)?.name || e.type}`,
 };
 function renderTimeline() {
@@ -920,6 +939,13 @@ function edgeScroll(ev) {
   if (ev.clientY < r.top) tls.scrollTop -= 8; else if (ev.clientY > r.bottom) tls.scrollTop += 8; // only past the edge, so a drag along a row never drifts
 }
 /** Hold-to-lift: returns a promise-like gate. Moves before the hold = scrolling (released to the browser). */
+/** Follow one finger until it lifts, on the window: the timeline re-renders and blocks change rows
+ *  during a drag, and a captured element that leaves the page would drop the finger (Chrome Android). */
+function track(pid, mv, up) {
+  const m = (ev) => { if (ev.pointerId === pid) mv(ev); };
+  const u = (ev) => { if (ev.pointerId !== pid) return; window.removeEventListener('pointermove', m); window.removeEventListener('pointerup', u); window.removeEventListener('pointercancel', u); up(ev); };
+  window.addEventListener('pointermove', m); window.addEventListener('pointerup', u); window.addEventListener('pointercancel', u);
+}
 function holdGate(e, blk, onLift) {
   const x0 = e.clientX, y0 = e.clientY; let done = false;
   const cancel = () => { done = true; clearTimeout(tm); blk.removeEventListener('pointermove', pm); blk.removeEventListener('pointerup', cancel); blk.removeEventListener('pointercancel', cancel); };
@@ -967,7 +993,6 @@ function bindBlock(blk, it, g) {
       $('#tc').textContent = `${fmt(it.start)} → ${fmt(isAud ? it.start + audioLen(it) : it.end)}`;
     };
     const up = () => {
-      blk.removeEventListener('pointermove', mv); blk.removeEventListener('pointerup', up); blk.removeEventListener('pointercancel', up);
       blk.classList.remove('lifting'); $('#timeline').classList.remove('dragging'); $$('.trk.drop').forEach((x) => x.classList.remove('drop')); tlDrag = null;
       blk.dataset.dragged = '1'; setTimeout(() => delete blk.dataset.dragged, 0);
       if (!moved) { renderAll(); return; }
@@ -975,7 +1000,7 @@ function bindBlock(blk, it, g) {
       if (target?.group === g.key) it.row = target.row;
       commit(side === 'move' ? (target && target.group === g.key ? `Moved to row ${target.row + 1}` : 'Moved') : 'Trimmed');
     };
-    blk.addEventListener('pointermove', mv); blk.addEventListener('pointerup', up); blk.addEventListener('pointercancel', up);
+    track(pid, mv, up);
   }
 }
 /** Main-track clips: hold (selected or not) and drag left/right to reorder, or down into the overlay rows. */
@@ -996,7 +1021,7 @@ function bindClip(blk, c) {
       blk.style.transform = `translate(${ev.clientX - x0 + tls.scrollLeft - sl0}px, ${target ? 8 : 0}px)`;
     };
     const up = (ev) => {
-      clearTimeout(timer); blk.removeEventListener('pointermove', mv); blk.removeEventListener('pointerup', up); blk.removeEventListener('pointercancel', up);
+      clearTimeout(timer);
       blk.classList.remove('lifting'); blk.style.transform = ''; tlDrag = null; $('#timeline').classList.remove('dragging'); $$('.trk.drop').forEach((x) => x.classList.remove('drop'));
       blk.dataset.dragged = '1'; setTimeout(() => delete blk.dataset.dragged, 0);
       if (!on) { renderAll(); return; }
@@ -1007,7 +1032,7 @@ function bindClip(blk, c) {
       if (j === i) { renderAll(); return; }
       before(); P.video.splice(i, 1); P.video.splice(j, 0, c); commit(`Clip moved to place ${j + 1}`);
     };
-    blk.addEventListener('pointermove', mv); blk.addEventListener('pointerup', up); blk.addEventListener('pointercancel', up);
+    track(pid, mv, up);
   }
 }
 /** A main-track clip becomes an overlay layer at time t (picture-in-picture), keeping its trim and look. */
@@ -1040,8 +1065,8 @@ function trimHandle(c, side) {
     const mv = (ev) => { const d = ((ev.clientX - x0) / pps) * (c.speed || 1);
       if (side === 'in') c.in = clamp(orig.in + d, 0, c.out - 0.1); else c.out = clamp(orig.out + d, c.in + 0.1, m.kind === 'image' || c.freeze ? c.in + 600 : m.duration);
       renderTimeline(); editorPlayer.draw(); };
-    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); commit(); };
-    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up);
+    const up = () => commit();
+    track(e.pointerId, mv, up);
   });
   return el;
 }
@@ -1102,13 +1127,15 @@ function clearKeyframes() { const it = item(); if (!it?.kf?.length) return toast
 
 // ---------- on-canvas editing of text/stickers ----------
 function drawHandles() {
+  if (editorPlayer) { const st = sel && (sel.type === 'text' || sel.type === 'sticker') ? sel.id : null; if (editorPlayer.still !== st) { editorPlayer.still = st; editorPlayer.draw(); } }
   const hd = $('#handles'); hd.replaceChildren(); const it = item(); if (!it || !(sel.type === 'text' || sel.type === 'sticker')) return;
   const b = editorPlayer.boxes[it.id]; if (!b) return; const k = $('#canvasWrap').clientWidth / view.width;
-  hd.append(h('div', { class: 'hbox', style: { left: `${b.x * k}px`, top: `${b.y * k}px`, width: `${b.w * k}px`, height: `${b.h * k}px`, transform: `rotate(${it.rot || 0}deg)` } }, h('i', { class: 'hx', onclick: () => delSel() }, '✕'), h('i', { class: 'hrot' }, '⟳'), h('i', { class: 'hsz' }, '⤡')));
+  hd.append(h('div', { class: 'hbox', style: { left: `${b.x * k}px`, top: `${b.y * k}px`, width: `${b.w * k}px`, height: `${b.h * k}px`, transform: `rotate(${it.rot || 0}deg)` } }, h('i', { class: 'hx', onclick: () => delSel() }, '✕'), sel?.type === 'text' ? h('i', { class: 'hed', title: 'Edit text', onclick: (e) => { e.stopPropagation(); openPanel('textedit'); } }, '✎') : null, h('i', { class: 'hrot' }, '⟳'), h('i', { class: 'hsz' }, '⤡')));
 }
 (() => {
-  const wrap = $('#canvasWrap'); let g = null; const pts = new Map();
+  const wrap = $('#canvasWrap'); let g = null; const pts = new Map(); let lastTap = { id: null, t: 0 };
   wrap.addEventListener('pointerdown', (e) => {
+    if (e.target.classList.contains('hed') || e.target.classList.contains('hx')) return; // their own click handlers
     const r = wrap.getBoundingClientRect(), k = view.width / r.width; const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); wrap.setPointerCapture(e.pointerId);
     if (pts.size === 2 && g) { const [a, b] = [...pts.values()]; g.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), s: g.it.scale || 1, rot: g.it.rot || 0, size: g.it.size || 1 }; return; }
@@ -1116,6 +1143,8 @@ function drawHandles() {
     if (cls.contains('hrot') || cls.contains('hsz')) it = item();
     else { const hit = Object.entries(editorPlayer.boxes).reverse().find(([, b]) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (hit) { const id = hit[0]; const type = P.text.some((t) => t.id === id) ? 'text' : 'sticker'; if (sel?.id !== id) select(type, id); it = item(); } }
     if (!it) { if (sel && (sel.type === 'text' || sel.type === 'sticker')) { sel = null; renderAll(); } else editorPlayer.toggle(); return; }
+    // double tap on a text = type in it (CapCut)
+    const now = performance.now(); if (sel?.type === 'text' && lastTap.id === sel.id && now - lastTap.t < 380 && !cls.contains('hrot') && !cls.contains('hsz')) { lastTap = { id: null, t: 0 }; openPanel('textedit'); return; } lastTap = { id: sel?.id, t: now };
     before(); const base = it; it = kfTarget(it); g = { base, it, mode: cls.contains('hrot') ? 'rot' : cls.contains('hsz') ? 'size' : 'move', x0: e.clientX, y0: e.clientY, ox: it.x, oy: it.y, s: it.scale || 1, size: it.size || 1, rot: it.rot || 0, rect: r, b: editorPlayer.boxes[it.id] };
   });
   wrap.addEventListener('pointermove', (e) => {
@@ -1162,10 +1191,10 @@ const TOOLS = {
   root: [['✂', 'Edit', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); }], ['♫', 'Audio', () => openPanel('audio')], ['T', 'Text', () => openPanel('text')], ['☺', 'Stickers', () => openPanel('stickers')], ['✺', 'Effects', () => openPanel('effects')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['⧓', 'Transitions', () => { if (P.video.length) select('clip', P.video[clipIndexAtPlayhead()].id); openPanel('transitions'); }], ['⚡', 'AutoCut', () => openPanel('autocut')], ['✎', 'Lyric Studio', () => openPanel('lyrics')], ['🎞', 'Free footage', () => stockPanel()], ['▭', 'Ratio', () => openPanel('ratio')], ['▒', 'Canvas', () => openPanel('canvas')], ['🤖', 'AI team', () => openPanel('ai')], ['⧉', 'Overlay', () => openPanel('overlay')], ['📐', 'Guides', () => cycleGuides()], ['＋', 'Add media', addClips]],
   layer: [['◆', 'Keyframe', () => openPanel('keys')], ['↯', 'Animation', () => openPanel('textanim')], ['🎚', 'Blend', () => openPanel('blend')], ['⬭', 'Mask', () => openPanel('mask')], ['🟩', 'Chroma key', () => openPanel('chroma')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['🔊', 'Volume', () => openPanel('volume'), (x) => x.kind === 'video'], ['⏩', 'Speed', () => openPanel('layerspeed'), (x) => x.kind === 'video'], ['⇋', 'Flip', () => { const x = item(); before(); x.flip = !x.flip; commit(x.flip ? 'Flipped' : 'Unflipped'); }], ['👁', 'Hide', () => { const x = item(); before(); x.hidden = !x.hidden; commit(x.hidden ? 'Hidden (kept on the timeline)' : 'Visible'); }], ['⤓', 'To main track', () => layerToMain()], ['📋', 'Copy look', () => copyLook()], ['📌', 'Paste look', () => pasteLook()], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   clip: [['✂', 'Split', () => splitSel()], ['⏩', 'Speed', () => openPanel('speed')], ['🔊', 'Volume', () => openPanel('volume')], ['↯', 'Animation', () => openPanel('anim')], ['⤢', 'Motion', () => openPanel('motion')], ['◑', 'Filters', () => openPanel('filters')], ['☼', 'Adjust', () => openPanel('adjust')], ['✺', 'Effects', () => openPanel('clipfx')], ['⧓', 'Transition', () => openPanel('transitions')], ['▣', 'Crop/Fit', () => openPanel('crop')], ['🎯', 'Framing', () => openPanel('framing')], ['✨', 'Auto-enhance', () => autoEnhanceClip()], ['🎯', 'Match colour', () => openPanel('match')], ['❄', 'Freeze', () => { before(); const id = freezeAt(P, editorPlayer.t); if (id) { sel = { type: 'clip', id }; commit('Freeze frame: 1.5 s hold (trim it on the timeline)'); } }], ['⏪', 'Reverse', () => { const c = item(); if (c.freeze || P.media[c.media]?.kind !== 'video') return toast('Only video clips can play backwards'); before(); c.reverse = !c.reverse; commit(c.reverse ? 'Reversed (preview steps frame by frame; export is smooth)' : 'Plays forward'); }], ['🎵', 'Extract audio', () => extractAudio()], ['📋', 'Copy look', () => copyLook()], ['📌', 'Paste look', () => pasteLook()], ['📌', 'Paste to all', () => pasteLook(true)], ['🎤', 'Lip-sync', () => lipSyncClip()], ['🌫', 'B-roll', () => { const m = P.media[item().media]; before(); m.role = roleOf(m) === 'broll' ? 'perf' : 'broll'; commit(m.role === 'broll' ? 'Marked as B-roll (cutaway)' : 'Marked as performance'); }], ['◐', 'Photoshop', () => clipToPhoto()], ['⇆', 'Replace', () => replaceClip()], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
-  text: [['✎', 'Edit', () => openPanel('textedit')], ['◆', 'Keyframe', () => openPanel('keys')], ['Aa', 'Style', () => openPanel('textstyle')], ['F', 'Font', () => openPanel('font')], ['●', 'Color', () => openPanel('color')], ['↯', 'Animation', () => openPanel('textanim')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
-  sticker: [['◆', 'Keyframe', () => openPanel('keys')], ['↯', 'Animation', () => openPanel('textanim')], ['◐', 'Opacity', () => openPanel('opacity')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  text: [['✎', 'Edit', () => openPanel('textedit')], ['✂', 'Split', () => splitSel()], ['◆', 'Keyframe', () => openPanel('keys')], ['Aa', 'Style', () => openPanel('textstyle')], ['F', 'Font', () => openPanel('font')], ['●', 'Color', () => openPanel('color')], ['↯', 'Animation', () => openPanel('textanim')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  sticker: [['✂', 'Split', () => splitSel()], ['◆', 'Keyframe', () => openPanel('keys')], ['↯', 'Animation', () => openPanel('textanim')], ['◐', 'Opacity', () => openPanel('opacity')], ['⏱', 'Timing', () => openPanel('timing')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
   audio: [['⇋', 'Sync to video', () => syncAudioItem()], ['🔊', 'Volume', () => openPanel('volume')], ['🎛', 'Sound FX', () => openPanel('afx')], ['✂', 'Split', () => splitAudio()], ['◢', 'Fades', () => openPanel('fades')], ['⏱', 'Timing', () => openPanel('timing')], ['♩', 'Beats', () => openPanel('beats')], ['🔥', 'Viral moments', () => openPanel('viral')], ['🗑', 'Delete', () => delSel()]],
-  effect: [['⏱', 'Timing', () => openPanel('timing')], ['◐', 'Amount', () => openPanel('opacity')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
+  effect: [['✂', 'Split', () => splitSel()], ['⏱', 'Timing', () => openPanel('timing')], ['◐', 'Amount', () => openPanel('opacity')], ['⧉', 'Duplicate', () => dupSel()], ['🗑', 'Delete', () => delSel()]],
 };
 function renderToolbar() {
   const set = sel ? (sel.type === 'sticker' && isLayer(item()) ? TOOLS.layer.filter((x) => !x[3] || x[3](item())) : TOOLS[sel.type]) : TOOLS.root; const tb = $('#toolbar');
@@ -1187,13 +1216,25 @@ async function reframeAI() { const { autoReframe } = await import('./ai.js'); be
 async function clipToPhoto() { const c = item(); const m = P.media[c.media]; if (m.kind === 'image') return sendToPhoto(await getBlob(m.id)); const cv = document.createElement('canvas'); cv.width = view.width; cv.height = view.height; cv.getContext('2d').drawImage(view, 0, 0); cv.toBlob((b) => sendToPhoto(b), 'image/png'); }
 
 // ---------- panels (bottom sheet on phones, side panel on PC/unfolded) ----------
-function closeSheet() { $('#sheet').hidden = true; document.body.classList.remove('sheetOpen'); }
+function closeSheet() { document.activeElement?.blur?.(); endTextSession(); $('#sheet').hidden = true; document.body.classList.remove('sheetOpen'); }
 $('#sheetClose').onclick = closeSheet;
+// tap on the empty area around the video = deselect the text/sticker (CapCut)
+$('#stage').addEventListener('pointerdown', (e) => { if (e.target.id === 'stage' && sel && (sel.type === 'text' || sel.type === 'sticker')) { sel = null; renderAll(); } });
 function sheet(title, ...content) { $('#sheetTitle').textContent = title; $('#sheetBody').replaceChildren(...content.flat()); $('#sheet').hidden = false; document.body.classList.add('sheetOpen'); }
 const slider = (label, val, min, max, step, on, fmtv = (v) => (+v).toFixed(2)) => { const o = h('output', {}, fmtv(val)); return h('label', { class: 'sl' }, h('span', {}, label), h('input', { type: 'range', min, max, step, value: val, oninput: (e) => { o.textContent = fmtv(e.target.value); on(+e.target.value, false); }, onchange: (e) => on(+e.target.value, true) }), o); };
 const grid = (items, cls = 'opts') => h('div', { class: cls }, ...items);
 const opt = (label, on, active = false, extra = {}) => h('button', { class: `opt${active ? ' on' : ''}`, onclick: on, ...extra }, label);
 let liveEdit = false;
+/** Text typed in any box is kept as you type (like CapCut): one undo step per editing session,
+ *  the preview redraws on every key, the draft is saved a moment after you stop, and closing the
+ *  sheet (✓, tap outside, back) keeps it too. */
+let textSession = null;
+function liveText(el, set, { redraw = true } = {}) {
+  const push = () => { if (!P) return; if (!textSession) { before(); textSession = { done: () => { textSession = null; P && renderAll(); } }; } set(el.value); if (redraw) editorPlayer?.draw(); P.updated = Date.now(); clearTimeout(saveT); const proj = P; saveT = setTimeout(() => store.saveProject(proj).catch((e) => toast(`Save failed: ${e.message}`)), 400); };
+  el.addEventListener('input', push); el.addEventListener('change', () => { push(); endTextSession(); });
+  return el;
+}
+function endTextSession() { if (textSession) textSession.done(); }
 function live(fn) { return (v, final) => { if (!liveEdit) { before(); liveEdit = true; } fn(v); editorPlayer.draw(); if (final) { liveEdit = false; commit(); } }; }
 const isLayer = (x) => x && (x.kind === 'video' || x.kind === 'image');
 const target = () => (sel?.type === 'clip' || (sel?.type === 'sticker' && isLayer(item())) ? item() : null);
@@ -1298,16 +1339,21 @@ async function openPanel(kind) {
     case 'beats': { const m = P.media[it.media]; const an = m?.analysis; sheet('Beats', h('p', {}, an ? `${an.bpm} BPM · ${an.beats.length} beats · sections: ${an.sections.map((s) => s.label).join(' › ')}` : 'No beat analysis for this sound.'), an ? h('button', { class: 'pill red', onclick: () => { before(); const off = (it.in || 0) - it.start; P.beats = { bpm: an.bpm, beats: an.beats.map((b) => b - off).filter((b) => b >= 0), downbeats: an.downbeats.map((b) => b - off).filter((b) => b >= 0) }; snapCutsToBeats(); commit('Cuts snapped to the beat'); } }, 'Snap all cuts to the beat') : null); break; }
     case 'text': {
       const proBtn = (pre, label) => h('button', { class: 'tstyle pro', onclick: () => addPro(pre) }, label);
-      sheet('Text', h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => addText('hook', 'YOUR TEXT') }, '＋ Add text'), h('button', { class: 'pill ghost', onclick: () => openPanel('lyrics') }, '✎ Lyrics / captions')),
+      sheet('Text', h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => addText('hook', 'YOUR TEXT') }, '＋ Add text'), h('button', { class: 'pill ghost', onclick: () => openPanel('lyrics') }, '✎ Lyrics / captions'), h('button', { class: 'pill ghost', onclick: () => speechCaptionsFlow() }, '💬 Auto captions (speech)')),
         h('h4', {}, '✨ Text templates (text + style + animation in one tap)'), grid(TEXT_TEMPLATES.map((tp) => { const s = STYLES[tp.style] || {}; return h('button', { class: 'tstyle', onclick: () => addTextTemplate(tp), style: { fontFamily: `"${s.font}"`, color: s.color, background: s.box && s.box !== 'none' ? s.box : '#151515' } }, tp.name); }), 'opts tstyles'),
         h('h4', {}, `🎬 Pro Titles (motion from your DaVinci "Plugin Titles" pack)`), grid(PRO_TITLES.map((pre) => proBtn(pre, pre.name)), 'opts tstyles'),
         packTitles.length ? h('details', {}, h('summary', {}, `Your imported titles (${packTitles.length})`), grid(packTitles.map((r) => proBtn({ ...recipeToTitle(r), text: (r.lines[0] || 'TITLE').replace(/four editors?/i, 'BLEEDING DEBTS 316'), sub: r.lines[1] ? 'NEW SINGLE' : '' }, `${r.name.replace(/^FOUR Editors /i, '')} · ${recipeToTitle(r).anim.in}`)), 'opts tstyles')) : null,
         h('button', { class: 'pill ghost', onclick: async () => { if (await importPackFlow()) openPanel('text'); } }, '＋ Import DaVinci titles (.zip / .drfx / .setting)'),
         h('h4', {}, 'Styles (BD316 brand first)'), grid(Object.entries(STYLES).map(([k, s]) => h('button', { class: 'tstyle', onclick: () => addText(k, s.name.toUpperCase()), style: { fontFamily: `"${s.font}"`, color: s.color, background: s.box && s.box !== 'none' ? s.box : '#151515', WebkitTextStroke: s.stroke ? `1px ${s.stroke}` : '' } }, s.name)), 'opts tstyles'),
-        h('h4', {}, 'Quick hooks'), grid(['WAIT FOR THE DROP', 'POV: first time hearing this', 'NEW SINGLE OUT NOW', 'LINK IN BIO', 'Bleeding Debts 316', 'Romanian Christian metal', 'Turn the volume up 🔊', 'Which riff hit hardest?'].map((t) => opt(t, () => addText('hook', t)))));
+        h('h4', {}, 'Quick hooks'), grid(['WAIT FOR THE DROP', 'POV: first time hearing this', 'NEW SINGLE OUT NOW', 'LINK IN BIO', ...(getBrand().name ? [getBrand().name] : []), ...(getBrand().mode === 'bd316' ? ['Romanian Christian metal'] : []), 'Turn the volume up 🔊', 'Which part hit hardest?'].map((t) => opt(t, () => addText('hook', t)))));
       break;
     }
-    case 'textedit': { const ta = h('textarea', { rows: 3 }, it.text); sheet('Edit text', ta, h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => { before(); it.text = ta.value; commit(); closeSheet(); } }, 'Done'), h('button', { class: 'pill ghost', onclick: () => { ta.value = balanceLines(ta.value, P.aspect === '9:16' ? 18 : 32); } }, '⚖ Balance lines'), h('button', { class: 'pill ghost', onclick: () => { ta.value = ta.value === ta.value.toUpperCase() ? ta.value.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : ta.value.toUpperCase(); } }, 'Aa ↔ AA'))); setTimeout(() => ta.focus(), 50); break; }
+    case 'textedit': {
+      const ta = liveText(h('textarea', { rows: 4, class: 'textEdit', placeholder: 'Type your text', enterkeyhint: 'done' }, it.text), (v) => { it.text = v; it.userEdited = true; delete it.wt; });
+      const put = (v) => { ta.value = v; ta.dispatchEvent(new Event('input')); };
+      const count = h('small', { class: 'hint' }); const upd = () => { count.textContent = `${ta.value.length} characters · ${ta.value.split('\n').length} line(s) · saved as you type`; }; ta.addEventListener('input', upd); upd();
+      sheet('Edit text', ta, count, h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => closeSheet() }, 'Done'), h('button', { class: 'pill ghost', onclick: () => put(balanceLines(ta.value, P.aspect === '9:16' ? 18 : 32)) }, '⚖ Balance lines'), h('button', { class: 'pill ghost', onclick: () => put(ta.value === ta.value.toUpperCase() ? ta.value.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : ta.value.toUpperCase()) }, 'Aa ↔ AA'), h('button', { class: 'pill ghost', onclick: () => put('') }, 'Clear')));
+      const focusEnd = () => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }; focusEnd(); setTimeout(() => { if (document.activeElement !== ta && !$('#sheet').hidden) focusEnd(); }, 60); break; }
     case 'textstyle': sheet('Style', grid(Object.entries(STYLES).map(([k, s]) => h('button', { class: `tstyle${it.style === k ? ' on' : ''}`, onclick: () => { before(); it.style = k; it.custom = {}; commit(); openPanel('textstyle'); }, style: { fontFamily: `"${s.font}"`, color: s.color, background: s.box && s.box !== 'none' ? s.box : '#151515' } }, s.name)), 'opts tstyles'),
       slider('Size', it.size || 1, 0.3, 4, 0.05, live((v) => { it.size = v; })), slider('Opacity', it.opacity ?? 1, 0, 1, 0.05, live((v) => { it.opacity = v; })),
       h('div', { class: 'row' }, ...['box', 'stroke', 'shadow'].map((k) => h('button', { class: 'pill ghost', onclick: () => { before(); it.custom = { ...(it.custom || {}) }; if (k === 'box') it.custom.box = (it.custom.box ?? STYLES[it.style]?.box) && (it.custom.box ?? STYLES[it.style]?.box) !== 'none' ? 'none' : '#e5383b'; if (k === 'stroke') it.custom.stroke = it.custom.stroke ? '' : '#000000'; if (k === 'shadow') it.custom.shadow = !it.custom.shadow; commit(); } }, `Toggle ${k}`)))); break;
@@ -1330,8 +1376,8 @@ async function openPanel(kind) {
     }
     case 'logo': {
       const lg = P.stickers.find((x) => x.kind === 'logo'); const on = !!lg;
-      const corner = (cn) => { before(); const sp = logoSpot(P.aspect, cn); if (!lg) { P.noLogo = false; P.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: +layout(P).duration.toFixed(3), ...sp, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } else Object.assign(lg, sp, { pinned: true }); commit('Logo moved'); openPanel('logo'); };
-      sheet('🩸 BD316 logo', h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: on, onchange: (e) => { before(); if (e.target.checked) { P.noLogo = false; const sp = logoSpot(P.aspect, localStorage.getItem('logoCorner') || undefined); P.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: +layout(P).duration.toFixed(3), ...sp, scale: +(localStorage.getItem('logoScale') || 0.22), rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } else { P.stickers = P.stickers.filter((x) => x.kind !== 'logo'); P.noLogo = true; } commit(e.target.checked ? 'Logo on' : 'Logo off: the QA army won\'t add it back'); openPanel('logo'); } }), ' Show the BD316 logo on this video'),
+      const corner = (cn) => { before(); const sp = logoSpot(P.aspect, cn); if (!lg) { P.noLogo = false; P.stickers.push({ id: uid('s'), kind: 'logo', ...logoSrc(), start: 0, end: +layout(P).duration.toFixed(3), ...sp, scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } else Object.assign(lg, sp, { pinned: true }); commit('Logo moved'); openPanel('logo'); };
+      sheet(getBrand().mode === 'bd316' ? '🩸 BD316 logo' : '🏷 Logo', h('label', { class: 'lbl' }, h('input', { type: 'checkbox', checked: on, onchange: (e) => { before(); if (e.target.checked) { P.noLogo = false; const sp = logoSpot(P.aspect, localStorage.getItem('logoCorner') || undefined); P.stickers.push({ id: uid('s'), kind: 'logo', ...logoSrc(), start: 0, end: +layout(P).duration.toFixed(3), ...sp, scale: +(localStorage.getItem('logoScale') || 0.22), rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } else { P.stickers = P.stickers.filter((x) => x.kind !== 'logo'); P.noLogo = true; } commit(e.target.checked ? 'Logo on' : 'Logo off: the QA army won\'t add it back'); openPanel('logo'); } }), ' Show the BD316 logo on this video'),
         h('h4', {}, 'Corner'), grid([['tl', '↖ Top left'], ['tr', '↗ Top right'], ['bl', '↙ Bottom left'], ['br', '↘ Bottom right']].map(([k, n]) => opt(n, () => corner(k)))),
         lg ? slider('Size', lg.scale, 0.08, 0.5, 0.01, live((v) => { lg.scale = v; lg.pinned = true; })) : null,
         lg ? slider('Opacity', lg.opacity ?? 0.85, 0.2, 1, 0.05, live((v) => { lg.opacity = v; })) : null,
@@ -1410,7 +1456,7 @@ async function openPanel(kind) {
       break;
     }
     case 'layerspeed': sheet('Speed (overlay)', slider('Speed', it.speed || 1, 0.25, 4, 0.05, live((v) => { it.speed = v; }), (v) => `${(+v).toFixed(2)}x`), slider('Start inside the clip', it.in || 0, 0, Math.max(0.1, (P.media[it.media]?.duration || 1) - 0.1), 0.05, live((v) => { it.in = v; }), (v) => fmt(v))); break;
-    case 'stickers': sheet('Stickers', h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => openPanel('logo') }, '🩸 BD316 logo on/off'), h('button', { class: 'pill ghost', onclick: addImageSticker }, '＋ Photo / PNG'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut out person (AI)')), grid(EMOJI.map((e) => h('button', { class: 'emoji', onclick: () => addSticker({ kind: 'emoji', value: e }) }, e)), 'emojis')); break;
+    case 'stickers': sheet('Stickers', h('div', { class: 'row' }, h('button', { class: 'pill', onclick: () => openPanel('logo') }, '🏷 Logo on/off'), h('button', { class: 'pill ghost', onclick: addImageSticker }, '＋ Photo / PNG'), h('button', { class: 'pill ghost', onclick: () => addImageSticker(true) }, '✂ Cut out person (AI)')), grid(EMOJI.map((e) => h('button', { class: 'emoji', onclick: () => addSticker({ kind: 'emoji', value: e }) }, e)), 'emojis')); break;
     case 'lyrics': {
       const cur = P.text.filter(isLyric).sort((a, b) => a.start - b.start).map((t) => t.text).join('\n');
       const ta = h('textarea', { rows: 7, placeholder: 'Optional: paste your lyrics (one line per line on screen). With them, detection keeps YOUR words and only takes the timing from the song.' }, P.lyricSheet || localStorage.getItem('lyricSheet') || cur); ta.value = P.lyricSheet || localStorage.getItem('lyricSheet') || cur;
@@ -1441,7 +1487,7 @@ async function openPanel(kind) {
       const D = layout(P).duration;
       const row = (t, i) => {
         const inp = h('input', { value: t.text, class: t.review?.length ? 'warn' : '', title: t.review?.length ? `Check: ${t.review.join(', ')}` : '' }); inp.value = t.text;
-        inp.onchange = () => { before(); const old = t.text.split(/\s+/).length; t.text = inp.value.trim() || t.text; if (t.text.split(/\s+/).length !== old) delete t.wt; delete t.review; commit('Line edited'); };
+        const words0 = t.text.split(/\s+/).length; liveText(inp, (v) => { t.text = v; t.userEdited = true; if (v.split(/\s+/).length !== words0) delete t.wt; delete t.review; });
         const nudge = (k, d) => () => { before(); t[k] = +Math.min(D, Math.max(0, t[k] + d)).toFixed(2); if (t.end <= t.start + 0.2) t.end = +(t.start + 0.3).toFixed(2); commit(); openPanel('lyricedit'); };
         return h('div', { class: `lyrRow${t.review?.length ? ' check' : ''}` },
           h('button', { class: 'icon', title: 'Play this line', onclick: () => { editorPlayer.seek(t.start); editorPlayer.play(); setTimeout(() => editorPlayer.pause(), Math.max(400, (t.end - t.start) * 1000 + 200)); } }, '▶'),
@@ -1471,7 +1517,7 @@ async function openPanel(kind) {
     }
     case 'autocut': sheet('AutoCut: re-edit with a template', h('p', { class: 'hint' }, 'Keeps your media and song, rebuilds cuts/effects/text.'), grid(allTemplates().map((t) => tplCard(t, (x) => { closeSheet(); const media = Object.values(P.media); openTemplate(x, media); })), 'tplGrid small')); break;
     case 'ai': {
-      const ta = h('input', { placeholder: 'e.g. faster cuts, black and white, add flash on drops, text "NEW SINGLE"' });
+      const ta = h('input', { id: 'aiCmd', enterkeyhint: 'go', placeholder: 'e.g. faster cuts, black and white, add flash on drops, text "NEW SINGLE"', onkeydown: (e) => { if (e.key === 'Enter') aiCommand(ta.value); } });
       sheet(`AI team · ${llmLabel(pc)}`, h('div', { class: 'bots' }, ...BOTS.map((b) => h('button', { class: 'bot', onclick: () => runBot(b.id) }, h('i', {}, b.icon), h('b', {}, b.name), h('small', {}, b.job)))),
         h('h4', {}, 'Or tell the editor what to do'), ta, h('button', { class: 'pill red', onclick: () => aiCommand(ta.value) }, 'Apply'), h('p', { class: 'hint' }, 'Understands: faster/slower cuts, filter names, black and white, flash/shake/glitch on beats, slow motion, mute clips, louder/quieter music, add text "…", remove text, 16:9 / 9:16 / square, logo on/off, reframe.'), grid(['faster cuts', 'cyber look', 'flash on drops', 'shake on kicks', 'slow motion', 'black and white', 'add text "WAIT FOR IT"', 'square'].map((s) => opt(s, () => aiCommand(s))))); break;
     }
@@ -1506,9 +1552,9 @@ async function runBot(id) {
   busy(false);
   sheet(`${b.icon} ${b.name}`, ...out.say.map((l) => h('p', { class: 'botsay' }, l)), h('div', { class: 'opts' }, ...out.actions.map((a) => h('button', { class: 'opt', onclick: async () => { await a.run(); } }, a.label))), h('button', { class: 'pill ghost', onclick: () => openPanel('ai') }, '‹ AI team'));
 }
-function addPro(pre) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = proTitleItem(pre, { start: +t.toFixed(3), end: +Math.min(D, t + 4).toFixed(3), text: pre.text === 'YOUR TITLE' ? 'YOUR TITLE' : pre.text, sub: pre.sub, uid }); P.text.push(it); sel = { type: 'text', id: it.id }; commit(`🎬 ${pre.name || 'Pro title'}: tap ✎ Edit to change the words`); }
-function addTextTemplate(tp) { before(); const t = editorPlayer.t, D = layout(P).duration; const z = SAFE_BOX(P.aspect); const it = { id: uid('t'), text: tp.text, style: tp.style, start: +t.toFixed(3), end: +Math.min(D, t + tp.len).toFixed(3), x: tp.x ?? 0.5, y: Math.min(z.y1, Math.max(z.y0, tp.y)), scale: 1, rot: 0, anim: { ...tp.anim } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(`${tp.name}: tap Edit to change the words`); }
-function addText(style, text) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = { id: uid('t'), text, style, start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.45, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(); openPanel('textedit'); }
+function addPro(pre) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = proTitleItem(pre, { start: +t.toFixed(3), end: +Math.min(D, t + 4).toFixed(3), text: pre.text === 'YOUR TITLE' ? 'YOUR TITLE' : brandText(pre.text), sub: brandText(pre.sub), uid }); P.text.push(it); sel = { type: 'text', id: it.id }; commit(`🎬 ${pre.name || 'Pro title'}: tap ✎ Edit to change the words`); }
+function addTextTemplate(tp) { before(); const t = editorPlayer.t, D = layout(P).duration; const z = SAFE_BOX(P.aspect); const it = { id: uid('t'), text: brandText(tp.text), style: tp.style, start: +t.toFixed(3), end: +Math.min(D, t + tp.len).toFixed(3), x: tp.x ?? 0.5, y: Math.min(z.y1, Math.max(z.y0, tp.y)), scale: 1, rot: 0, anim: { ...tp.anim } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(`${tp.name}: tap Edit to change the words`); }
+function addText(style, text) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = { id: uid('t'), text: brandText(text), style, start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.45, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(); openPanel('textedit'); }
 function cycleGuides() { const order = ['off', 'tiktok', 'reels', 'shorts']; const cur = editorPlayer.guides || 'off'; const nx = order[(order.indexOf(cur) + 1) % order.length]; editorPlayer.guides = nx === 'off' ? null : nx; localStorage.setItem('guides', nx); editorPlayer.draw(); toast(nx === 'off' ? 'Guides off' : `Safe zone + thirds: ${PLATFORM_UI[nx].name} buttons shown in red (never exported)`); }
 async function addOverlay(m0 = null) {
   let m = m0; if (!m) { const { media } = await importWithUi(await pickFiles('visual', false)); m = media[0]; if (!m) return; P.media[m.id] = m; }
@@ -1593,9 +1639,31 @@ function snapCutsToBeats() {
   P.video.forEach((c, i) => { if (i === P.video.length - 1) return; const end = L.starts[i] + clipDur(c); const nb = beats.reduce((a, b) => (Math.abs(b - end) < Math.abs(a - end) ? b : a)); const d = (nb - end) * c.speed; const m = P.media[c.media]; c.out = clamp(c.out + d, c.in + 0.1, m.kind === 'image' ? 600 : m.duration); });
 }
 /** Lyric detection on the phone: Whisper hears the song, optional sheet alignment, lines onto the timeline. */
+/** Auto captions from what people SAY in the clips (and voice tracks): the song and sound effects are
+ *  left out, the timeline's spoken sound is mixed exactly as it plays (trims, speed, volume), then
+ *  transcribed with word timings into editable caption lines. */
+async function speechCaptionsFlow({ model, lang, asr } = {}) {
+  const spoken = P.video.some((c) => (c.vol ?? 1) > 0 && P.media[c.media]?.kind === 'video' && P.media[c.media]?.hasAudio !== false) || P.audio.some((a) => a.kind === 'voice' && !a.mute);
+  if (!spoken) return toast('No spoken sound: the clips are muted or silent. Turn the clip volume up (🔊 Volume) or add a voice track.', 6000);
+  closeSheet(); const L = await import('./lyricsai.js'); const len = layout(P).duration;
+  const ac = new AbortController(); busyAbort = ac;
+  try {
+    busy('Auto captions', 0, 'Mixing the spoken sound', true); busyAbort = ac;
+    const voiceOnly = { ...P, audio: P.audio.filter((a) => a.kind === 'voice'), stickers: P.stickers, duck: null, loudness: -16 };
+    const mix = await mixAudio(voiceOnly, len);
+    const r = await L.detectLyrics(wavOf(mix), { model, lang, from: 0, to: len, asr: asr || window.__bd316asr, signal: ac.signal, onProgress: (f, txt) => { busy('Auto captions', f, txt, true); busyAbort = ac; } });
+    if (!r.words?.length) { busy(false); return toast('No words heard. Type the captions with ＋ Add text, or try a bigger model in Lyrics → Settings.', 6000); }
+    before(); const items = L.lyricTextItems(L.wordsToLines(r.words), { style: 'subtitle', offset: 0, len, uid });
+    for (const it of items) { delete it.lyric; it.speech = true; it.y = 0.8; it.anim = { in: 'words', out: 'fade', loop: 'none' }; }
+    P.text = P.text.filter((t) => !t.speech); P.text.push(...items);
+    busy(false); commit(`💬 ${items.length} caption lines from the speech · tap one to fix a word`); toast(`💬 ${items.length} caption lines added from the speech. Double-tap any line to fix it.`, 6000);
+    return { lines: items.length };
+  } catch (e) { busy(false); toast(e.message === 'Cancelled' ? 'Auto captions cancelled' : `Auto captions failed: ${e.message}`, 6000); return { error: e.message }; }
+  finally { busyAbort = null; }
+}
 async function detectLyricsFlow({ sheet: sheetLines = [], model, lang, reuse = false, asr } = {}) {
   const music = P.audio.find((x) => x.kind === 'music'); const song = music && P.media[music.media];
-  if (!song) return toast('Add a song first (Audio → Music)', 4000);
+  if (!song) return speechCaptionsFlow({ model, lang, asr });
   closeSheet(); const L = await import('./lyricsai.js');
   try {
     let words = reuse ? P.lyricWords : null;
@@ -1648,7 +1716,7 @@ function aiCommand(s) {
   if (/remove (all )?text/.test(s)) { P.text = []; done.push('text removed'); }
   if (m && /text|title|hook|caption|write/.test(s)) { const t = editorPlayer.t; P.text.push({ id: uid('t'), text: m[1], style: /title/.test(s) ? 'title' : 'hook', start: t, end: Math.min(layout(P).duration, t + 3), x: 0.5, y: 0.4, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade' } }); done.push(`text "${m[1]}"`); }
   if (/16:9|landscape|youtube/.test(s)) { P.aspect = '16:9'; done.push('16:9'); } else if (/9:16|vertical|reel|tiktok/.test(s)) { P.aspect = '9:16'; done.push('9:16'); } else if (/square|1:1/.test(s)) { P.aspect = '1:1'; done.push('1:1'); }
-  if (/logo off|no logo|remove logo/.test(s)) { P.stickers = P.stickers.filter((x) => x.kind !== 'logo'); P.noLogo = true; done.push('logo off'); } else if (/logo/.test(s)) { addSticker({ kind: 'logo' }); done.push('logo on'); }
+  if (/logo off|no logo|remove logo/.test(s)) { P.stickers = P.stickers.filter((x) => x.kind !== 'logo'); P.noLogo = true; done.push('logo off'); } else if (/logo/.test(s)) { addSticker({ kind: 'logo', ...logoSrc() }); done.push('logo on'); }
   if (/4k/.test(s)) { P.res = 2160; done.push('4K export'); }
   if (/enhance|fix (the )?colou?r|auto ?colou?r/.test(s) && !/voice/.test(s)) { done.push('auto-enhance'); }
   const layers = P.stickers.filter(isLayer); const lay = sel?.type === 'sticker' && isLayer(item()) ? [item()] : layers;
@@ -1715,7 +1783,7 @@ async function doExport(st) {
     const saved = await saveVideo(res.blob, name); busy(false);
     modal((b, close) => b.append(h('h3', {}, '✓ Exported'), h('p', {}, `${res.w}×${res.h} · ${fmt(res.duration)} · ${(res.blob.size / 1e6).toFixed(1)} MB · ${res.codec.toUpperCase()} · rendered in ${res.seconds.toFixed(0)}s`), h('p', { class: 'hint' }, `Saved to ${saved.where}`),
       qaR ? h('p', { class: 'botsay' }, `🛡 QA score ${qaR.score}/100${qaR.fixed.length ? ` · fixed ${qaR.fixed.length} issue(s)` : ''}${qaR.left.length ? ` · ${qaR.left.length} tip(s) in AI team → QA army` : ''}`) : null,
-      P.caption ? h('div', {}, h('label', { class: 'lbl' }, 'Caption'), h('textarea', { rows: 3 }, P.caption), h('button', { class: 'pill ghost', onclick: () => navigator.clipboard?.writeText(P.caption).then(() => toast('Caption copied')) }, 'Copy caption')) : null,
+      h('div', {}, h('label', { class: 'lbl' }, 'Caption (saved as you type)'), liveText(h('textarea', { rows: 4, class: 'capEdit', placeholder: 'Write the post caption, hashtags...' }, P.caption || ''), (v) => { P.caption = v; }, { redraw: false }), h('button', { class: 'pill ghost', onclick: () => navigator.clipboard?.writeText(P.caption || '').then(() => toast('Caption copied')) }, 'Copy caption')),
       h('div', { class: 'row end' }, h('button', { class: 'pill ghost', onclick: close }, 'Close'), saved.uri ? h('button', { class: 'pill red', onclick: () => shareVideo(saved.uri, P.name) }, 'Share / Post') : null)));
   } catch (e) { busy(false); toast(e.message, 6000); }
 }
@@ -1729,5 +1797,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
+export const __test = { get sel() { return sel; }, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
 window.__bd316 = __test;

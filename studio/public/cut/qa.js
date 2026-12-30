@@ -12,6 +12,7 @@ import { retentionReport, fillGaps, loopSeam } from './retention.js';
 import { grammarReport } from './grammar.js';
 
 const uid = (p) => `${p}${Math.random().toString(36).slice(2, 9)}`;
+import { getBrand, logoSrc } from './brand.js';
 export const SITE = 'bleedingdebts316.com';
 const BRAND_WORDS = ['bleeding', 'debts', 'bd316', 'bleedingdebts316', 'dip', 'd.i.p', 'rush', 'flow', 'cornucopium', 'insurrexion', 'romanian', 'metalcore', 'deathcore', 'djent', 'riff', 'riffs', 'breakdown', 'pov', 'tiktok', 'youtube', 'reels', 'shorts', 'instagram', 'spotify', 'psalm', 'yeah', 'ok', 'okay', 'hmm', 'gonna', 'wanna', 'gotta', 'ya', 'yo',
   'headbang', 'headbanging', 'mosh', 'moshpit', 'shred', 'shredding', 'growl', 'growls', 'singalong', 'setlist', 'merch', 'livestream', 'playlist', 'vlog', 'broll', 'reel', 'collab', 'drummer', 'bassist', 'frontman', 'gig', 'gigs', 'amp', 'amps', 'distorted', 'hashtag', 'unplugged', 'acoustic', 'downtuned', 'chugs', 'shout', 'outro', 'intro', 'prechorus', 'worship', 'hallelujah', 'amen'];
@@ -28,7 +29,7 @@ export function loadSpeller({ aff, dic, base = 'build/dict/' } = {}) {
   if (!spellerP) spellerP = (async () => {
     const { default: nspell } = await import('nspell');
     if (!aff) { const [a, d] = await Promise.all([fetch(`${base}en.aff`), fetch(`${base}en.dic`)]); if (!a.ok || !d.ok) throw new Error('dictionary missing'); aff = await a.text(); dic = await d.text(); }
-    const sp = nspell(aff, dic); BRAND_WORDS.forEach((w) => sp.add(w)); return sp;
+    const sp = nspell(aff, dic); BRAND_WORDS.forEach((w) => sp.add(w)); for (const w of `${getBrand().name} ${getBrand().site}`.split(/[^\p{L}0-9.']+/u)) if (w) { sp.add(w); sp.add(w.toLowerCase()); } return sp;
   })().catch((e) => { spellerP = null; throw e; });
   return spellerP;
 }
@@ -127,15 +128,17 @@ export const ARMY = [
     if (!speller) return [];
     return P.text.flatMap((t) => {
       if (!looksEnglish(t.text, speller)) return [];
-      return typos(t.text, speller).map(({ word, suggestion }) => (suggestion && !LYRIC.test(t)
+      const own = new Set(`${getBrand().name} ${getBrand().site}`.toLowerCase().split(/[^\p{L}0-9']+/u));
+      return typos(t.text, speller).filter(({ word }) => !own.has(word.toLowerCase())).map(({ word, suggestion }) => (suggestion && !LYRIC.test(t) && !t.userEdited
         ? { sev: 'fix', msg: `"${word}" → "${suggestion}"`, fix: () => { t.text = t.text.replace(new RegExp(`\\b${word}\\b`), suggestion); } }
-        : { sev: 'warn', msg: `Check the spelling of "${word}"${LYRIC.test(t) ? ' (lyric line: not changed)' : ''}` }));
+        : { sev: 'warn', msg: `Check the spelling of "${word}"${suggestion ? ` (maybe "${suggestion}")` : ''}${LYRIC.test(t) ? ' (lyric line: not changed)' : t.userEdited ? ' (your text: not changed)' : ''}` }));
     });
   } },
   { id: 'grammar', icon: '📝', name: 'Grammar & punctuation', area: 'text', check(P) {
     return P.text.filter((t) => !NOFIX.test(t.style)).flatMap((t) => { const p = polish(t.text); return p !== t.text ? [{ sev: 'fix', msg: `"${t.text.slice(0, 40)}" → "${p.slice(0, 40)}"`, fix: () => { t.text = p; } }] : []; });
   } },
   { id: 'brand', icon: '🩸', name: 'Brand spelling', area: 'text', check(P) {
+    if (getBrand().mode !== 'bd316') return [];
     const out = P.text.filter((t) => !NOFIX.test(t.style)).flatMap((t) => { const p = brandFix(t.text); return p !== t.text ? [{ sev: 'fix', msg: `Brand name: "${p.slice(0, 40)}"`, fix: () => { t.text = p; } }] : []; });
     if (P.caption) { const p = brandFix(P.caption); if (p !== P.caption) out.push({ sev: 'fix', msg: 'Brand name spelling in the caption', fix: () => { P.caption = p; } }); }
     return out;
@@ -270,9 +273,9 @@ export const ARMY = [
   } },
   // ----- brand + viral -----
   { id: 'logo', icon: '🩸', name: 'Logo', area: 'brand', check(P) {
-    if (P.noLogo || P.stickers.some((s) => s.kind === 'logo')) return [];
+    if (P.noLogo || P.brandLogo === false || !getBrand().logo || getBrand().mode === 'none' || P.stickers.some((s) => s.kind === 'logo')) return [];
     const D = layout(P).duration;
-    return [{ sev: 'fix', msg: 'No BD316 logo: added bottom-right', fix: () => { P.stickers.push({ id: uid('s'), kind: 'logo', start: 0, end: +D.toFixed(3), ...logoSpot(P.aspect), scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } }];
+    return [{ sev: 'fix', msg: 'No logo: added bottom-right (switch it off in Settings → Brand kit)', fix: () => { P.stickers.push({ id: uid('s'), kind: 'logo', ...logoSrc(), start: 0, end: +D.toFixed(3), ...logoSpot(P.aspect), scale: 0.22, rot: 0, opacity: 0.85, anim: { in: 'fade', out: 'none' } }); } }];
   } },
   { id: 'hook', icon: '🪝', name: 'Hook', area: 'viral', check(P, { hooks = ['Wait for the drop.'] } = {}) {
     if (!isShort(P) && layout(P).duration > 90) return [];
@@ -308,10 +311,11 @@ export const ARMY = [
     if (D < 5 && P.video.length) return [{ sev: 'warn', msg: `${D.toFixed(1)} s is too short to count as a view on most platforms (aim for 7 s+)` }];
     return [];
   } },
-  { id: 'caption', icon: '#️⃣', name: 'Caption', area: 'viral', check(P, { tags = ['#christianmetal', '#bleedingdebts316', '#metalcore', '#newmusic'] } = {}) {
-    if (!P.caption) return [{ sev: 'warn', msg: 'No caption yet: the Caption bot writes one with the site line', act: 'caption' }];
+  { id: 'caption', icon: '#️⃣', name: 'Caption', area: 'viral', check(P, { tags } = {}) {
+    const B = getBrand(); tags ||= B.tags.slice(0, 4);
+    if (!P.caption) return [{ sev: 'warn', msg: `No caption yet: the Caption bot writes one${B.site ? ' with your link line' : ''}`, act: 'caption' }];
     const out = []; const n = (P.caption.match(/#[\p{L}0-9_]+/gu) || []).length;
-    if (!P.caption.includes(SITE)) out.push({ sev: 'fix', msg: 'Caption is missing the site line', fix: () => { P.caption = `${P.caption.trim()}\n\nFull song + tour: ${SITE}`; } });
+    if (B.site && !P.caption.includes(B.site)) out.push({ sev: 'fix', msg: 'Caption is missing your link line', fix: () => { P.caption = `${P.caption.trim()}\n\nFull song: ${B.site}`; } });
     if (n < 3) out.push({ sev: 'fix', msg: `${n} hashtag(s): 3-8 reach the right people`, fix: () => { const have = new Set((P.caption.match(/#[\p{L}0-9_]+/gu) || []).map((x) => x.toLowerCase())); P.caption = `${P.caption.trim()}\n${tags.filter((x) => !have.has(x)).slice(0, 4 - n + 1).join(' ')}`; } });
     if (n > 8) out.push({ sev: 'fix', msg: `${n} hashtags look like spam: trimmed to 8`, fix: () => { let k = 0; P.caption = P.caption.replace(/\s?#[\p{L}0-9_]+/gu, (m) => (++k > 8 ? '' : m)); } });
     if (!/\?/.test(P.caption)) out.push({ sev: 'tip', msg: 'Ask a question in the caption: comments push reach' });
