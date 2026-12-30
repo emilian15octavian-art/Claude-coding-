@@ -238,7 +238,8 @@ export const igPostsToday = (list, igRecent = [], now = Date.now()) => {
   const today = roDay(now), seen = new Set();
   for (const c of igRecent) if (c.at && roDay(c.at) === today) seen.add(String(c.id));
   let n = seen.size;
-  for (const x of list) { const r = x.results?.instagram; if (r?.ok && !r.scheduled && r.at && roDay(r.at) === today && !seen.has(String(r.id))) n++; }
+  // a result without an id cannot be matched to the account list: counted only while the list has none of today's posts after it
+  for (const x of list) { const r = x.results?.instagram; if (r?.ok && !r.scheduled && r.at && roDay(r.at) === today && (r.id ? !seen.has(String(r.id)) : !igRecent.some((c) => c.at && Date.parse(c.at) >= Date.parse(r.at) - 6e4))) n++; }
   return n;
 };
 // the next calendar day (Romania) at the same clock time: where a capped post moves to
@@ -492,7 +493,13 @@ export const courier = async (env) => {
     if (igKnown && item.platforms.includes('instagram') && !item.results.instagram?.ok && !item.results.instagram?.skipped && igPostsToday(list, igRecent) >= IG_DAY_CAP) {
       const why = `Instagram already has ${IG_DAY_CAP} posts today (the band's daily limit, Meta Business Suite posts included)`;
       if (item.platforms.some((p) => item.results[p]?.ok)) item.results.instagram = { ok: false, skipped: true, capped: true, error: `${why}: not posted there`, at: new Date().toISOString() };
-      else { item.capMoved = { from: item.when, at: new Date().toISOString(), why }; item.when = nextIgDay(item.when); capped++; continue; }
+      else {
+        const to = nextIgDay(item.when), shift = Date.parse(to) - Date.parse(item.when);
+        item.capMoved = { from: item.when, at: new Date().toISOString(), why }; item.when = to;
+        // wave posts measure lateness from courierAt: it moves too, or the next wake-up would drop the post as stale
+        if (item.courierAt) item.courierAt = new Date(Date.parse(item.courierAt) + shift).toISOString();
+        delete item.missed; capped++; continue;
+      }
     }
     // 📁 Reels kept in the band's Google Drive: get a fresh link right before posting (links last one hour)
     if (item.media?.drive) {
@@ -628,7 +635,7 @@ export const courier = async (env) => {
   await readBack();
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   const heldNote = held ? `; ${held} post(s) held for the band to check (see the Studio)` : '';
-  return { ok: !fails && !mcFailed, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred && !(x.capMoved && Date.parse(x.when) > Date.now())).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + (capped ? `; ${capped} moved to tomorrow (Instagram already has ${IG_DAY_CAP} posts today)` : '') + mcNote() + ` (~${m.used} of ${m.limit} requests)` };
+  return { ok: !fails && !mcFailed, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred && !(x.capMoved && Date.parse(x.when) > Date.now())).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + (capped ? `; ${capped} moved to tomorrow (Instagram already has ${IG_DAY_CAP} posts today)` : '') + (!igKnown && due.some((x) => x.platforms.includes('instagram')) ? '; Instagram daily cap not checked (the account could not be read)' : '') + mcNote() + ` (~${m.used} of ${m.limit} requests)` };
 };
 
 // 🔑 Keys box helper (worker/keys.js): only this file talks to Meta

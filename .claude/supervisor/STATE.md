@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-26T17:12:03Z (auto)
-- diff:  1 file changed, 6 insertions(+), 4 deletions(-)
-- dirty (1): cripts/checks/buttons.mjs
+- at: 2026-12-30T01:37:01Z (auto)
+- diff:  1 file changed, 3 insertions(+), 3 deletions(-)
+- dirty (1): claude/supervisor/STATE.md
 <!-- /AUTO-SNAPSHOT -->
