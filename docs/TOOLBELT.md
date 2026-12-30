@@ -9,6 +9,7 @@ Install one: `node scripts/toolbelt/check.mjs --install --only <id>`. Install al
 | uv | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | ✅ Works, tested 2026-12-29 |  |
 | reverse-api-engineer | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | ✅ Works, tested 2026-12-29 |  |
 | claude-real-video | [HUANGCHIHHUNGLeo/claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | ✅ Works, tested 2026-12-29 |  |
+| vera-video-check | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | ✅ Works, tested 2026-12-30 | Machine check of talking videos (faster-whisper + mediapipe). Our own videos only: its pillow and protobuf versions have open security notes |
 | frida | [frida/frida](https://github.com/frida/frida) | ✅ Works, tested 2026-12-29 |  |
 | androguard | [androguard/androguard](https://github.com/androguard/androguard) | ✅ Works, tested 2026-12-29 |  |
 | objection | [sensepost/objection](https://github.com/sensepost/objection) | ✅ Works, tested 2026-12-29 | starts here; real use needs an Android phone on USB |
