@@ -5,6 +5,8 @@ metadata:
   version: 2.3.6
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
+
 # Copywriting
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.

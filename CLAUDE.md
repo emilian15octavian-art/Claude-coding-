@@ -37,6 +37,10 @@ All of DIP's chats share one 5-hour limit. Follow the `token-economy` skill: few
 ## Shared memory + canary (all sessions, from 9 Dec 2026)
 Owner is **Dip**. At session start run `node scripts/memory/canary.mjs` and state the token in your first reply; read `.claude/memory/OWNER.md` and `SESSIONS.md`. Update your row/notes in `SESSIONS.md` and push before ending. Full method: `session-memory` skill. Posts go out only through the site hive (Postiz).
 
+## Standing checks (30 Dec 2026)
+DIP gave you a file, link or rule? Use it, then `node scripts/memory/inbox.mjs add "<what>" "<where>" "<good for>" "<who>"` and push (all chats read `.claude/memory/SHELF.md`). After a usage limit: skill `after-cooldown`.
+"Is it installed?" → run `node scripts/toolbelt/installed.mjs <name or link>`, repair every ❌, then answer with proof. Before any post, script, pitch or page → skills `music-marketing` + `target-audience`.
+
 ## Mother system (shared brain for every session, subagent and CLI worker)
 Start: the SessionStart hook prints a sync summary from `.claude/mother/` (skill router, blackboard, API registry).
 Route tasks with `.claude/mother/SKILL_ROUTER.md`; log discoveries/mistakes with `node .claude/mother/mother.mjs bb add ...`.

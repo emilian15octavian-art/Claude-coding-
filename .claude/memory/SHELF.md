@@ -1,0 +1,22 @@
+# Shared shelf: what DIP gave us, for every chat and agent
+
+DIP, 30 Dec 2026: what goes into one chat belongs to all. Read the line, open it if it helps your task, use it.
+**Got something from DIP?** Same turn: read it, use it, then `node scripts/memory/inbox.mjs add "<what>" "<where>" "<good for>" "<who>"`, commit, push. Every chat hears of new lines by itself; the script costs no tokens when nothing is new.
+This file is public. Private things (CV, legal, money, health, reports, mail) are only named here; the details are in DIP's private Doc "PRIVATE - What DIP gave us (shared shelf)" in Drive.
+
+Format: `- date | what | where | good for | who`
+
+<!-- newest first -->
+- 2026-12-30 | Music Marketing folder (101 files: books, course, scripts) | skill `music-marketing` | every post, script, pitch, sale, interview | all content chats and agents
+- 2026-12-30 | Guide "What to Build With Claude" (4 projects) | https://charliehills.ai/guides/what-to-build-with-claude | getting found on Google, 3D bookshelf, own connector, team helper | site, supervisor
+- 2026-12-30 | Two skill zips: nonstop, agent harness setup | skills `nonstop`, `harness-audit`, `learn-from-corrections` | long jobs, clean memory | all
+- 2026-12-30 | Audience guide (Romanian) | skill `target-audience` | who we speak to | all content chats
+- 2026-12-30 | Free Claude Code guide (PDF) | `pc-brain/` | running a helper on DIP's own PC | local studio, supervisor
+- 2026-12-30 | Vera's full kit | Drive, Vera's folder; skill `vera-presenter` | anything Vera says or shows | site, social, video
+- 2026-12-28 | 55 links: picture, video and agent tools | `docs/TOOLBELT.md` | free pictures and video on the PC, coding helpers | video studio, supervisor
+- 2026-12-28 | Agent library (283 agents) | `node scripts/agents/library.mjs find <words>` | a specialist for one task | all
+- 2026-12-27 | 1,000 open skills | `node scripts/skills/library.mjs find <words>` | a method nobody has installed yet | all
+- 2026-12-27 | Book "PreSold" | GitLab site repo, living playbook | pages that explain before they sell | site, marketing
+- 2026-12-26 | Career files | private, Career chat (`career-lead`) | jobs only | career
+- 2026-12-26 | Study files | private, Scholar chat (`scholar-lead`) | PhD and grants only | scholar
+- 2026-12-26 | Band's official lyrics, videos, logos | Drive, Bleeding Debts folder | every quote and clip: word for word | all content chats

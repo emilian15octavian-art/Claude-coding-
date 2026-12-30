@@ -15,6 +15,8 @@ metadata:
 license: MIT
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
+
 # Hook Writer
 
 The hook is the highest-leverage line in any piece of content. On a feed, attention is the

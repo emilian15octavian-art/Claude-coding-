@@ -14,6 +14,8 @@ metadata:
 license: MIT
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
+
 # Caption Writer
 
 A caption is not a description of the post. It's the part of the post that does the *work* —

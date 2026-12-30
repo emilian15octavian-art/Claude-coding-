@@ -2,6 +2,8 @@
 name: music-agency
 description: The Bleeding Debts 316 agency - funding, royalties, grants, contests, radio, press, sponsors and the play-money trading desk. Use when DIP says "agency", asks how to fund the band, what to do next, where the trading or investing agent is, or wants music sent to radio, press or contests.
 ---
+
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/selling.md`.
 # Music agency
 
 1. Run `node scripts/agency/agency.mjs today`. Show the three actions, the first one in bold, nothing else unless asked.
