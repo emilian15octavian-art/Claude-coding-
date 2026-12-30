@@ -64,6 +64,22 @@ for (const [name, url] of Object.entries(MODELS)) {
   await cp(c, path.join(MP, name));
 }
 
+// 4b) v9 on-phone "cut out anything" (salient object): U^2-Net small, Apache-2.0 (github.com/xuebinqin/U-2-Net),
+// ONNX export published on the rembg GitHub release; checked by SHA-256 so a changed file never ships
+{
+  const ONNX = { 'u2netp.onnx': ['https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx', '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8'] };
+  const MD = path.join(OUT, 'models'); await mkdir(MD, { recursive: true });
+  const { createHash } = await import('node:crypto');
+  for (const [name, [url, sha]] of Object.entries(ONNX)) {
+    const c = path.join(CACHE, name);
+    if (!existsSync(c)) { const res = await fetch(url); if (!res.ok) { console.error(`✗ model download failed (${res.status}): ${url}`); process.exit(1); } await writeFile(c, Buffer.from(await res.arrayBuffer())); }
+    const got = createHash('sha256').update(await readFile(c)).digest('hex');
+    if (got !== sha) { await rm(c); console.error(`✗ ${name}: checksum ${got} is not the pinned ${sha}`); process.exit(1); }
+    await cp(c, path.join(MD, name));
+  }
+  await writeFile(path.join(MD, 'NOTICE.txt'), 'u2netp.onnx: U^2-Net (small), Copyright Xuebin Qin et al., Apache License 2.0, https://github.com/xuebinqin/U-2-Net\n');
+}
+
 // 5) miniPaint (MIT) photo editor, without source maps
 const PH = path.join(OUT, 'photo'); await mkdir(path.join(PH, 'dist'), { recursive: true });
 for (const f of await readdir(path.join(NM, 'minipaint/dist'))) if (!f.endsWith('.map')) await cp(path.join(NM, 'minipaint/dist', f), path.join(PH, 'dist', f));
