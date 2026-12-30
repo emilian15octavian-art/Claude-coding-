@@ -824,5 +824,13 @@
     "contact": "Concerti, stampa o solo un saluto? Scrivici, tesoro. Legge la band, non io.",
     "collab": "Hai un talento, un palco o una causa? Dillo alla band, tesoro. Io ti tengo la porta.",
     "faq": "Domande, tesoro? Comincia da qui. Le risposte sono sincere, anche quelle imbarazzanti."
+  },
+  "mirror": {
+    "title": "Quale parla di te?",
+    "q1": "Preghi di più quando sei sicuro o quando non riesci a dormire?",
+    "q2": "Quale vecchia bugia ti racconti ancora?",
+    "q3": "Chi ti ha detto di stare zitto e l’ha chiamata gentilezza?",
+    "q4": "È una scelta se le due strade finiscono allo stesso modo?",
+    "none": "Nessuna? Va bene così. Non siamo per tutti."
   }
 }

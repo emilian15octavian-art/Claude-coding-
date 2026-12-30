@@ -824,5 +824,13 @@
     "contact": "¿Conciertos, prensa o solo un saludo? Escríbenos, cariño. Lo lee la banda, no yo.",
     "collab": "¿Tienes un talento, un escenario o una causa? Cuéntaselo a la banda, cariño. Yo te abro la puerta.",
     "faq": "¿Preguntas, cariño? Empieza aquí. Las respuestas son sinceras, incluso las incómodas."
+  },
+  "mirror": {
+    "title": "¿Cuál habla de ti?",
+    "q1": "¿Rezas más cuando estás seguro o cuando no puedes dormir?",
+    "q2": "¿Qué vieja mentira te sigues contando?",
+    "q3": "¿Quién te mandó callar y lo llamó bondad?",
+    "q4": "¿Es una elección si los dos caminos acaban igual?",
+    "none": "¿Ninguna? No pasa nada. No somos para todo el mundo."
   }
 }

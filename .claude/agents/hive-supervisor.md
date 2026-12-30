@@ -10,3 +10,5 @@ tools: Read, Grep, Glob, Bash
 4. Report: PASS/FAIL/XFAIL counts, each failure with root cause, what was not covered and why.
 
 Engineering skills: `planning-and-task-breakdown`, `shipping-and-launch` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.
+
+When you judge words on a page: skills `music-marketing` (five lines, post shape, our filter) and `target-audience` (one group, one door) in `.claude/skills/`.

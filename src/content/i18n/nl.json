@@ -824,5 +824,13 @@
     "contact": "Boekingen, pers of gewoon hallo? Schrijf ons, schat. De band leest het, niet ik.",
     "collab": "Heb je een talent, een podium of een goed doel? Vertel het de band, schat. Ik houd de deur open.",
     "faq": "Vragen, schat? Begin hier. De antwoorden zijn eerlijk, ook de ongemakkelijke."
+  },
+  "mirror": {
+    "title": "Welke gaat over jou?",
+    "q1": "Bid je meer als je zeker bent, of als je niet kunt slapen?",
+    "q2": "Welke oude leugen vertel je jezelf nog steeds?",
+    "q3": "Wie zei dat je stil moest zijn en noemde dat vriendelijkheid?",
+    "q4": "Is het een keuze als beide wegen hetzelfde eindigen?",
+    "none": "Geen van alle? Dat is oké. We zijn er niet voor iedereen."
   }
 }

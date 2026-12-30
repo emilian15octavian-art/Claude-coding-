@@ -824,5 +824,13 @@
     "contact": "Concerte, presă sau doar un salut? Scrie-ne, dragă. Citește trupa, nu eu.",
     "collab": "Ai un talent, o scenă sau o cauză? Spune-i trupei, dragă. Eu îți țin ușa.",
     "faq": "Întrebări, dragă? Începe de aici. Răspunsurile sunt sincere, chiar și cele stânjenitoare."
+  },
+  "mirror": {
+    "title": "Care este despre tine?",
+    "q1": "Te rogi mai mult când ești sigur sau când nu poți dormi?",
+    "q2": "Ce minciună veche îți mai spui și azi?",
+    "q3": "Cine ți-a cerut să taci și a numit asta bunătate?",
+    "q4": "Mai e o alegere dacă ambele drumuri se termină la fel?",
+    "none": "Niciuna? E în regulă. Nu suntem pentru toată lumea."
   }
 }

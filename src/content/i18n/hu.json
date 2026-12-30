@@ -824,5 +824,13 @@
     "contact": "Fellépés, sajtó vagy csak egy szia? Írj nekünk, drágám. A zenekar olvassa el, nem én.",
     "collab": "Van egy tehetséged, egy színpadod vagy egy ügyed? Mondd el a zenekarnak, drágám. Én tartom az ajtót.",
     "faq": "Kérdésed van, drágám? Kezdd itt. A válaszok őszinték, még a kínosak is."
+  },
+  "mirror": {
+    "title": "Melyik szól rólad?",
+    "q1": "Akkor imádkozol többet, amikor biztos vagy, vagy amikor nem tudsz aludni?",
+    "q2": "Melyik régi hazugságot mondod még mindig magadnak?",
+    "q3": "Ki mondta, hogy hallgass, és nevezte ezt kedvességnek?",
+    "q4": "Választás az, ha mindkét út ugyanúgy ér véget?",
+    "none": "Egyik sem? Semmi baj. Nem mindenkinek szólunk."
   }
 }

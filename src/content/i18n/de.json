@@ -824,5 +824,13 @@
     "contact": "Booking, Presse oder nur ein Hallo? Schreib uns, Schätzchen. Die Band liest es, nicht ich.",
     "collab": "Du hast ein Talent, eine Bühne oder ein Anliegen? Sag es der Band, Schätzchen. Ich halte dir die Tür auf.",
     "faq": "Fragen, Schätzchen? Fang hier an. Die Antworten sind ehrlich, auch die unangenehmen."
+  },
+  "mirror": {
+    "title": "Welche Frage handelt von dir?",
+    "q1": "Betest du mehr, wenn du dir sicher bist oder wenn du nicht schlafen kannst?",
+    "q2": "Welche alte Lüge erzählst du dir noch immer?",
+    "q3": "Wer wollte, dass du still bist, und nannte es Güte?",
+    "q4": "Ist es eine Wahl, wenn beide Wege gleich enden?",
+    "none": "Keine davon? Das ist okay. Wir sind nicht für jeden."
   }
 }

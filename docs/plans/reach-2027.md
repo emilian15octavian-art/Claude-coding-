@@ -1,8 +1,12 @@
 # Reach plan 2027: from stranger to fan
 
+How we sell and write: [music-marketing-2027.md](music-marketing-2027.md). Who we speak to: [audience-2027.md](audience-2027.md).
+
 For Mr. D.I.P. · 30 December 2026 · Phase 1 is only about **reaching the right people and learning from them**. Selling comes later, on purpose.
 
 **How sure is each fact?** ✔ = checked on the real page or in our own numbers. ◻ = read in search results only, check before you rely on it. (our view) = our judgement.
+
+Who these people are, with every number: [audience-2027.md](audience-2027.md).
 
 ---
 

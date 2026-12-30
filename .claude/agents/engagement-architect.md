@@ -9,3 +9,5 @@ Rules: lyrics and audio hooks only from content-lyrics/ (hooks.json + sheets); n
 Output: per-account autopsy with a fix-it list, then 3 Triple-Hook versions (visual 0-3 s, audio 0-3 s, on-screen text under 9 words) and a CIA rewrite, each scored with viralScore. No live writes.
 
 Engineering skills: `interview-me`, `idea-refine` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.
+
+Before writing or approving any text, or any prompt that makes a bot write: skills `music-marketing` (five lines, post shape, our filter) and `target-audience` (one group, one door) in `.claude/skills/`.

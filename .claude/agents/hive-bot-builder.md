@@ -17,3 +17,5 @@ Rules you keep:
 Report what changed, what you tested and what you could not test.
 
 Engineering skills: `incremental-implementation`, `observability-and-instrumentation`, `debugging-and-error-recovery` in `.claude/library/agent-skills/<name>/SKILL.md`. Open only the one the task needs; DIP's rules and CLAUDE.md win over them.
+
+Before writing or approving any text, or any prompt that makes a bot write: skills `music-marketing` (five lines, post shape, our filter) and `target-audience` (one group, one door) in `.claude/skills/`.

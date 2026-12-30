@@ -824,5 +824,13 @@
     "contact": "Koncerty, prasa czy tylko cześć? Napisz do nas, skarbie. Czyta to zespół, nie ja.",
     "collab": "Masz talent, scenę albo ważną sprawę? Powiedz zespołowi, skarbie. Ja przytrzymam ci drzwi.",
     "faq": "Pytania, skarbie? Zacznij tutaj. Odpowiedzi są szczere, nawet te niewygodne."
+  },
+  "mirror": {
+    "title": "Które pytanie jest o tobie?",
+    "q1": "Modlisz się więcej, gdy masz pewność, czy gdy nie możesz spać?",
+    "q2": "Jakie stare kłamstwo wciąż sobie powtarzasz?",
+    "q3": "Kto kazał ci milczeć i nazwał to dobrocią?",
+    "q4": "Czy to wybór, jeśli obie drogi kończą się tak samo?",
+    "none": "Żadne? W porządku. Nie jesteśmy dla każdego."
   }
 }

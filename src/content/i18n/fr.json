@@ -824,5 +824,13 @@
     "contact": "Un concert, la presse ou juste bonjour ? Écris-nous, trésor. C'est le groupe qui lit, pas moi.",
     "collab": "Tu as un talent, une scène ou une cause ? Dis-le au groupe, trésor. Je te tiens la porte.",
     "faq": "Des questions, trésor ? Commence ici. Les réponses sont honnêtes, même les plus gênantes."
+  },
+  "mirror": {
+    "title": "Laquelle parle de toi ?",
+    "q1": "Pries-tu davantage quand tu es sûr de toi ou quand tu n’arrives pas à dormir ?",
+    "q2": "Quel vieux mensonge te racontes-tu encore ?",
+    "q3": "Qui t’a dit de te taire en appelant ça de la bonté ?",
+    "q4": "Est-ce un choix si les deux routes finissent pareil ?",
+    "none": "Aucune ? Ce n’est pas grave. On n’est pas faits pour tout le monde."
   }
 }

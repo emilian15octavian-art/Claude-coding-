@@ -824,5 +824,13 @@
     "contact": "Booking, press or just hello? Write to us, darling. The band reads it, not me.",
     "collab": "Got a talent, a stage or a cause? Tell the band, darling. I will hold the door.",
     "faq": "Questions, darling? Start here. The answers are honest, even the awkward ones."
+  },
+  "mirror": {
+    "title": "Which one is about you?",
+    "q1": "Do you pray more when you are sure, or when you can’t sleep?",
+    "q2": "Which old lie do you still tell yourself?",
+    "q3": "Who told you to be quiet and called it kindness?",
+    "q4": "Is it a choice if both roads end the same?",
+    "none": "None of them? That’s okay. We’re not for everyone."
   }
 }

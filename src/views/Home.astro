@@ -6,6 +6,7 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import { locales, type Locale } from '../i18n/locales';
 import Report from '../components/Report.astro';
+import WhichOne from '../components/WhichOne.astro';
 import Vera from '../components/Vera.astro';
 import Bulletin from '../components/Bulletin.astro';
 import { EPISODES } from '../lib/comics';
@@ -99,6 +100,9 @@ const doors = [
       </Report>
     ))}
   </div>
+
+  <!-- Four questions people already ask themselves, each opening the song that answers it -->
+  <WhichOne lang={lang} />
 
   <!-- The full songs, straight after the story: whoever is moved can press play -->
   <section id="music" class="section container" aria-labelledby="songs">
