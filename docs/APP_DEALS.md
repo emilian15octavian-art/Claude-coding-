@@ -22,7 +22,7 @@ Kept by `scripts/deals/deals.mjs` (daily, no tokens). Facts: `data/deals.json`. 
 | [Adobe Creative Cloud (students, Romania)](https://www.adobe.com/ro/creativecloud/buy/students.html) | 19.66 €/month in the first year | no end date | Yearly plan; price rises after year 1. | official, 2026-12-30 |
 | [GitHub Student Developer Pack](https://education.github.com/pack) | GitHub Pro and partner tools, free | no end date | Sources disagree on whether new Copilot Student sign-ups are paused. | search, 2026-12-30 |
 | [ElevenLabs Pro (disability)](https://elevenlabs.io/impact-healthcare) | 5 years free, renewable, for permanent voice loss, worldwide | no end date | Permanent voice loss only. Blind or low vision: ElevenReader Ultra, US only. | official, 2026-12-30 |
-| [TECH-ASSIST voucher (disability, Romania)](https://anpd.gov.ro/web/proiecte/proiecte-europene/incluziune-sociala-a-persoanelor-cu-dizabilitati/) | Assistive technology up to 39,900 lei | no end date | Valid certificate and a recommendation; ranked per county. Not confirmed that enrolment is open now. | press, 2026-12-30 |
+| [TECH-ASSIST voucher (disability, Romania)](https://anpd.gov.ro/web/proiecte/proiecte-europene/incluziune-sociala-a-persoanelor-cu-dizabilitati/) | Assistive technology up to 39,900 lei | no end date | Valid certificate and a recommendation; ranked per county. Software counts as assistive technology on the ANPDPD page. Not confirmed that enrolment is open now: infoline 0787 781 984, Mon-Fri 12-14. | press, 2026-12-30 |
 
 ## Seen on official pages
 
