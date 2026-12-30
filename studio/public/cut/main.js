@@ -8,6 +8,7 @@ import { frameStats, mergeStats, autoEnhance, matchTo } from './colorai.js';
 import { TEMPLATES, CATEGORIES, findTemplate, formatToTemplate } from './templates.js';
 import { SFX_LIST, SFX_CATS } from './sfx.js';
 import { LOOKS, lutFromFn } from './filters.js';
+import { searchTemplates, songFit, refFromSeries, matchReference, templateFromReference } from './tplfind.js';
 import { freezeAt, newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt, CAMERA_MOVES } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
 import { autoEdit, placeLyrics, placeLyricsTimed, isLyric, logoSpot } from './autoedit.js';
@@ -93,7 +94,7 @@ window.addEventListener('popstate', () => { if (!$('#modal').hidden) { $('#modal
 // ---------- file picking ----------
 // On the phone app: clips and photos come ONLY from the Gallery (Android Photo Picker),
 // songs from the audio picker. In a browser: the same split with two file inputs.
-const KINDS = { any: '*/*', visual: 'video/*,image/*', image: 'image/*', audio: 'audio/*', cube: '.cube', pack: '.zip,.drfx,.cube,.setting,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg' };
+const KINDS = { any: '*/*', visual: 'video/*,image/*', image: 'image/*', video: 'video/*', audio: 'audio/*', cube: '.cube', pack: '.zip,.drfx,.cube,.setting,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg' };
 const nativePicker = () => (window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FilePicker) || null;
 // Gallery files are streamed into app storage (OPFS) so a 2 GB phone video never sits in memory;
 // browsers without OPFS writable streams fall back to an in-memory blob.
@@ -124,6 +125,7 @@ async function pickFiles(kind = 'visual', multiple = true) {
     let r;
     if (kind === 'visual') r = await FP.pickMedia({ limit: multiple ? 0 : 1, readData: false, skipTranscoding: true });
     else if (kind === 'image') r = await FP.pickImages({ limit: multiple ? 0 : 1, readData: false, skipTranscoding: true });
+    else if (kind === 'video') r = await FP.pickVideos({ limit: multiple ? 0 : 1, readData: false, skipTranscoding: true });
     else if (kind === 'audio') r = await FP.pickFiles({ types: ['audio/*'], limit: multiple ? 0 : 1, readData: false });
     else r = await FP.pickFiles({ limit: multiple ? 0 : 1, readData: false });
     const files = await nativeToFiles(r?.files); busy(false);
@@ -363,7 +365,56 @@ function renderLab(grid) {
     ...labIdeas.map(labCard),
     ...(myTemplates.length ? [h('h4', { class: 'labMine' }, `★ Saved (${myTemplates.length})`), ...myTemplates.map((t) => h('div', { class: 'labCard' }, tplCard(t, openTemplate), h('button', { class: 'pill ghost', onclick: () => { myTemplates = myTemplates.filter((x) => x.id !== t.id); localStorage.setItem('myTemplates', JSON.stringify(myTemplates)); renderTemplates(); } }, 'Remove')))] : []));
 }
+let tplQuery = '', tplRanked = null;
+$('#tplSearch')?.addEventListener('input', (e) => { tplQuery = e.target.value; tplRanked = null; renderTemplates(); });
+$('#tplSong')?.addEventListener('click', () => tplMatchSong());
+$('#tplRef')?.addEventListener('click', () => tplLikeVideo());
+/** "Match my song": rank every template by how its pace suits a song from the phone (tempo + energy). */
+async function tplMatchSong(file) {
+  const f = file || (await pickFiles('audio', false))[0]; if (!f) return;
+  const { media } = await importWithUi([f]); const song = media[0]; if (!song?.analysis) return toast('Could not read that song');
+  const an = { ...song.analysis, duration: song.duration };
+  tplRanked = { title: `Best for ${song.name.replace(/\.[^.]+$/, '')} (${Math.round(an.bpm || 0)} BPM)`, list: allTemplates().map((t) => ({ t, f: songFit(t, an) })).sort((a, b) => b.f - a.f).map((x) => x.t).slice(0, 24) };
+  renderTemplates(); return tplRanked;
+}
+/** "Like a video": measure a reference video's cut rhythm and colour on the phone, rank templates by it
+ *  and offer a new template that cuts the same way. */
+async function tplLikeVideo(file) {
+  const f = file || (await pickFiles('video', false))[0]; if (!f) return;
+  busy('Studying the reference video', 0, 'cuts · pace · colour');
+  try {
+    const ref = await measureReference(f, (x) => busy('Studying the reference video', x, 'cuts · pace · colour'));
+    if (!ref) { busy(false); return toast('That video is too short to read'); }
+    const made = templateFromReference(ref, 120, `Like ${f.name.replace(/\.[^.]+$/, '').slice(0, 24)}`);
+    tplRanked = { title: `Like ${f.name.slice(0, 28)}: ${ref.cutsPerMin} cuts/min`, list: [made, ...matchReference(allTemplates(), ref).slice(0, 20)] };
+    myTemplates.push(made); localStorage.setItem('myTemplates', JSON.stringify(myTemplates));
+    busy(false); renderTemplates(); toast(`🎬 ${ref.cuts} cuts found (${ref.avgShot}s per shot). New template "${made.name}" saved to For you.`, 6000);
+    return { ref, made };
+  } catch (e) { busy(false); toast(`Could not read that video: ${e.message}`); return null; }
+}
+async function measureReference(file, onProgress = () => {}) {
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; const url = URL.createObjectURL(file); v.src = url;
+  try {
+    await new Promise((res, rej) => { v.onloadeddata = res; v.onerror = () => rej(new Error('cannot open')); });
+    const dur = Math.min(v.duration || 0, 90), fps = 6, n = Math.floor(dur * fps); if (n < 8) return null;
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48; const ctx = c.getContext('2d', { willReadFrequently: true });
+    let prev = null; const diffs = new Float32Array(n); let br = 0, sa = 0, wa = 0;
+    for (let i = 0; i < n; i++) {
+      v.currentTime = i / fps; await new Promise((r) => { v.onseeked = r; });
+      ctx.drawImage(v, 0, 0, 48, 48); const d = ctx.getImageData(0, 0, 48, 48).data; const cur = new Float32Array(48 * 48);
+      let fb = 0, fs = 0, fw = 0;
+      for (let k = 0; k < 48 * 48; k++) { const r = d[k * 4] / 255, g = d[k * 4 + 1] / 255, b = d[k * 4 + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b); cur[k] = 0.299 * r + 0.587 * g + 0.114 * b; fb += cur[k]; fs += mx ? (mx - mn) / mx : 0; fw += r - b; }
+      br += fb / 2304; sa += fs / 2304; wa += fw / 2304;
+      if (prev) { let s = 0; for (let k = 0; k < cur.length; k++) s += Math.abs(cur[k] - prev[k]); diffs[i] = Math.min(1, (s / cur.length) * 4); }
+      prev = cur; if (i % 6 === 0) onProgress(i / n);
+    }
+    return refFromSeries(diffs, fps, { bright: br / n, sat: sa / n, warm: wa / n, aspect: v.videoWidth > v.videoHeight * 1.2 ? '16:9' : '9:16' });
+  } finally { URL.revokeObjectURL(url); }
+}
 function renderTemplates() {
+  const q = $('#tplSearch'); if (q && q.value !== tplQuery) q.value = tplQuery;
+  if (tplRanked) { $('#tplCats').replaceChildren(h('button', { class: 'chip on', onclick: () => { tplRanked = null; renderTemplates(); } }, `✕ ${tplRanked.title}`)); return $('#tplGrid').replaceChildren(...tplRanked.list.map((t) => tplCard(t, openTemplate))); }
+  if (tplQuery.trim()) { const r = searchTemplates(allTemplates(), tplQuery); $('#tplCats').replaceChildren(h('span', { class: 'hint' }, r.length ? `${r.length} templates for "${tplQuery}"` : `Nothing for "${tplQuery}" yet: try fast, slow, lyrics, talking, dark, retro, long`)); return $('#tplGrid').replaceChildren(...r.map((t) => tplCard(t, openTemplate))); }
   $('#tplCats').replaceChildren(...CATEGORIES.map((c) => h('button', { class: `chip${c.id === tplCat ? ' on' : ''}`, onclick: () => { tplCat = c.id; renderTemplates(); } }, c.name)));
   if (tplCat === 'lab') return renderLab($('#tplGrid'));
   $('#tplGrid').replaceChildren(...allTemplates().filter((t) => t.cat.includes(tplCat)).map((t) => tplCard(t, openTemplate)));
@@ -1744,9 +1795,14 @@ function aiCommand(s) {
   if (/freeze/.test(s)) { const id = freezeAt(P, editorPlayer.t); if (id) done.push('freeze frame'); }
   if (/reverse|backwards/.test(s)) { const c = target() || P.video[clipIndexAtPlayhead()]; if (c && P.media[c.media]?.kind === 'video') { c.reverse = true; done.push('clip reversed'); } }
   if (/safe zone|guides/.test(s)) { editorPlayer.guides = 'tiktok'; done.push('safe-zone guides'); }
+  // v9 camera moves by name ("crash zoom", "orbit left", "handheld on all clips", "fpv")
+  const camMove = CAMERA_MOVES.filter((z) => z !== 'none').sort((x, y) => y.length - x.length).find((z) => s.includes(z.replace('-', ' ')) || s.includes(z) || (z === 'orbit-left' && /\borbit\b/.test(s) && !/right/.test(s)) || (z === 'whip-right' && /\bwhip\b/.test(s) && !/left/.test(s)));
+  if (camMove && !/(beat|drop|kick|snare)/.test(s.replace(/crash zoom|beat-bounce|beat bounce/g, ''))) { const tg = /every|all clips|each clip|whole video/.test(s) ? P.video : [target() || P.video[clipIndexAtPlayhead()]].filter(Boolean); for (const c of tg) c.zoom = camMove; if (tg.length) done.push(`camera move ${camMove}${tg.length > 1 ? ` on ${tg.length} clips` : ''}`); }
+  const wantsCut = /cut ?out|remove (the )?background|isolate/.test(s) && !/green|blue|chroma/.test(s);
+  if (!done.length && wantsCut) { hist.undo(P); return cutOutFrame(); }
   if (!done.length) { hist.undo(P); return toast('Not understood yet: try the examples below'); }
   if (/enhance|fix (the )?colou?r|auto ?colou?r/.test(s) && !afxWord) { commit(`AI: ${done.join(', ')}`); return autoEnhanceClip(true); }
-  sizePreview(); commit(`AI: ${done.join(', ')}`);
+  sizePreview(); commit(`AI: ${done.join(', ')}`); if (wantsCut) cutOutFrame();
 }
 
 // filter previews: render the current frame through every look in a tiny compositor
@@ -1811,5 +1867,5 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { get sel() { return sel; }, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
+export const __test = { get sel() { return sel; }, tplMatchSong, tplLikeVideo, get tplRanked() { return tplRanked; }, aiCommand, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
 window.__bd316 = __test;

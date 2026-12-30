@@ -274,3 +274,7 @@ body.sheetOpen .toast { bottom: 60%; }
 .btrim.in { left: -14px; } .btrim.out { right: -14px; }
 .btrim.in::before { inset: -6px 0 -6px -10px; } .btrim.out::before { inset: -6px -10px -6px 0; }
 .chipBlk.sel, .aud.sel { min-width: 24px; }
+
+/* v9 template finder */
+.tplFind { display: flex; gap: 6px; padding: 6px 10px 0; flex-wrap: wrap; }
+.tplFind input { flex: 1 1 180px; min-width: 0; background: #1b1b1f; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 9px 12px; font-size: 15px; }
