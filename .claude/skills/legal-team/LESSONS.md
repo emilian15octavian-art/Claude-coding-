@@ -11,3 +11,5 @@ Format: rule | why. Newest first. Read before every matter.
 - 2026-12-30: Before adding a second dispute body, check whether the first can refuse a case the other has analysed. Run them one after the other.
 - 2026-12-30: Compare the bank's own notices with each other. Two that contradict are stronger than any argument of ours.
 - 2026-12-30: Give every escalation step a trigger (no reply by a date, a refusal, an offer below the minimum) and mark evidence have / missing / create now. Idea from a CC0 refund plan found through PromptKura.
+- 2026-12-30: Before claiming a loss, add up money sent AND money received on the public ledger. A site's own "balance" or "deposit" figure proves nothing.
+- 2026-12-30: Before opening a claim for an old payment, search the mail for a refund notice. A payment already refunded must never be claimed again.
