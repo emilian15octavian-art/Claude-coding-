@@ -21,6 +21,8 @@ const stops = [
   { href: '/play/', label: t(lang, 'vera.go3') },
   { href: '#newsletter', label: t(lang, 'vera.first') },
 ];
+// The song titles and the lyric line stay in English in every language
+const [before, titles, after] = t(lang, 'vera.script').split(/(Killer Maze\..*standing straight\.”)/);
 ---
 <section class="vera" id="vera" aria-labelledby="vera-h">
   <div class="container vera-row">
@@ -39,7 +41,7 @@ const stops = [
         {stops.map((s) => <li><a href={s.href}>{s.label} <Icon name="arrow" size={18} /></a></li>)}
         <li><button type="button" data-open-chat>{t(lang, 'dom.open')} <Icon name="arrow" size={18} /></button></li>
       </ul>
-      <details><summary>{t(lang, 'vera.says')}</summary><p>{t(lang, 'vera.script')}</p></details>
+      <details><summary>{t(lang, 'vera.says')}</summary><p>{before}<span lang="en" dir="ltr" translate="no">{titles}</span>{after}</p></details>
       <p class="note">{t(lang, 'vera.note')}</p>
     </div>
   </div>
