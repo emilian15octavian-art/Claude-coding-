@@ -1,0 +1,263 @@
+{
+  "updated": "2026-12-30",
+  "offers": [
+    {
+      "id": "google-ai-plus-ro-students",
+      "app": "Google AI Plus (Gemini + 400 GB)",
+      "what": "12 months free for university students in Romania, 18+",
+      "ends": "2026-12-31",
+      "url": "https://blog.google/intl/ro-ro/produse/anul-scolar-studentesc-incepe-cu-12-luni-gratuite-de-google-ai-plus/",
+      "catch": "Needs a payment method; renews at the normal price (one source: 26.99 lei/month) unless cancelled. Not open while last year's free Gemini offer still runs.",
+      "evidence": "official page for the offer, press for the end date, card and price",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "capcut-trial",
+      "app": "CapCut Pro",
+      "what": "7-day free trial, all year",
+      "ends": null,
+      "url": "https://www.capcut.com/pricing",
+      "catch": "No card needed on the web, says CapCut. Only accounts that never had Pro, and not in every country: look for a \"Free Trial\" badge. No Christmas or New Year sale on the Pro plan on 25 Dec 2026. Usual price $19.99/month.",
+      "evidence": "official",
+      "checked": "2026-12-25"
+    },
+    {
+      "id": "framer-students",
+      "app": "Framer (students)",
+      "what": "Basic plan ($120/year) + 1,000 AI credits a month, free",
+      "ends": null,
+      "url": "https://www.framer.com/education/students",
+      "catch": "Certified school or online programme; by application.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "zed-students",
+      "app": "Zed (students)",
+      "what": "1 year free, $10/month AI credits",
+      "ends": null,
+      "url": "https://zed.dev/education",
+      "catch": "Accredited universities worldwide; enrolment check.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "kiro-students",
+      "app": "Kiro (students)",
+      "what": "1,000 credits a month, 1 year free",
+      "ends": null,
+      "url": "https://kiro.dev/students/",
+      "catch": "Only listed universities. In Romania seen: Babeș-Bolyai, Politehnica Bucharest, Politehnica Timișoara.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "jetbrains-students",
+      "app": "JetBrains (students)",
+      "what": "All coding tools free while studying",
+      "ends": null,
+      "url": "https://sales.jetbrains.com/hc/en-gb/articles/11557849416594",
+      "catch": "Programme of 1+ year full time; not for commercial work.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "azure-students",
+      "app": "Azure for Students",
+      "what": "$100 cloud credit a year, no card",
+      "ends": null,
+      "url": "https://azure.microsoft.com/en-us/free/students",
+      "catch": "Full-time university students, school email.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "elevenreader-students",
+      "app": "ElevenReader Ultra (students)",
+      "what": "1 year free: reads PDFs and books aloud",
+      "ends": null,
+      "url": "https://elevenlabs.io/students",
+      "catch": "School email at a verified institution.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "wispr-students",
+      "app": "Wispr Flow Pro (students)",
+      "what": "3 months free voice typing, then $6/month",
+      "ends": null,
+      "url": "https://wisprflow.ai/students",
+      "catch": ".edu email, others ask Support. Renews if kept.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "ableton-students",
+      "app": "Ableton Live (students)",
+      "what": "50% off, one payment: Standard $174, Suite $374, free Live 13 upgrade",
+      "ends": null,
+      "url": "https://www.ableton.com/en/shop/education/",
+      "catch": "Student ID or proof uploaded after buying.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "lovable-students",
+      "app": "Lovable Pro (students)",
+      "what": "50% off for up to 12 months",
+      "ends": null,
+      "url": "https://lovable.dev/students",
+      "catch": "18+, school email.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "notion-students",
+      "app": "Notion (students)",
+      "what": "Education plan free",
+      "ends": null,
+      "url": "https://www.notion.com/product/notion-for-education",
+      "catch": "School email from a listed institution.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "figma-students",
+      "app": "Figma (students)",
+      "what": "Education plan free",
+      "ends": null,
+      "url": "https://www.figma.com/education/",
+      "catch": "Verified students.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "autodesk-students",
+      "app": "Autodesk (students)",
+      "what": "Maya, 3ds Max and more, free, renewed yearly",
+      "ends": null,
+      "url": "https://www.autodesk.com/education/edu-software/overview",
+      "catch": "Educational use only.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "spotify-students-ro",
+      "app": "Spotify Premium (students, Romania)",
+      "what": "1 month free, then 14 lei/month",
+      "ends": null,
+      "url": "https://www.spotify.com/ro-ro/student/",
+      "catch": "SheerID check every year; renews.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "adobe-students-ro",
+      "app": "Adobe Creative Cloud (students, Romania)",
+      "what": "19.66 €/month in the first year",
+      "ends": null,
+      "url": "https://www.adobe.com/ro/creativecloud/buy/students.html",
+      "catch": "Yearly plan; price rises after year 1.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "github-pack",
+      "app": "GitHub Student Developer Pack",
+      "what": "GitHub Pro and partner tools, free",
+      "ends": null,
+      "url": "https://education.github.com/pack",
+      "catch": "Sources disagree on whether new Copilot Student sign-ups are paused.",
+      "evidence": "search",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "elevenlabs-voice-loss",
+      "app": "ElevenLabs Pro (disability)",
+      "what": "5 years free, renewable, for permanent voice loss, worldwide",
+      "ends": null,
+      "url": "https://elevenlabs.io/impact-healthcare",
+      "catch": "Permanent voice loss only. Blind or low vision: ElevenReader Ultra, US only.",
+      "evidence": "official",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "tech-assist-ro",
+      "app": "TECH-ASSIST voucher (disability, Romania)",
+      "what": "Assistive technology up to 39,900 lei",
+      "ends": null,
+      "url": "https://anpd.gov.ro/web/proiecte/proiecte-europene/incluziune-sociala-a-persoanelor-cu-dizabilitati/",
+      "catch": "Valid certificate and a recommendation; ranked per county. Software counts as assistive technology on the ANPDPD page. Not confirmed that enrolment is open now: infoline 0787 781 984, Mon-Fri 12-14.",
+      "evidence": "press",
+      "checked": "2026-12-30"
+    }
+  ],
+  "windows": [
+    {
+      "name": "New Year sales",
+      "from": "12-26",
+      "to": "01-05"
+    },
+    {
+      "name": "Student and back-to-school offers",
+      "from": "08-15",
+      "to": "10-15"
+    },
+    {
+      "name": "Black Friday and Cyber Monday",
+      "from": "11-10",
+      "to": "12-03"
+    },
+    {
+      "name": "Christmas sales",
+      "from": "12-14",
+      "to": "12-25"
+    }
+  ],
+  "watch": [
+    {
+      "app": "CapCut Pro",
+      "url": "https://www.capcut.com/pricing"
+    },
+    {
+      "app": "Filmora",
+      "url": "https://filmora.wondershare.com/sales-promotion.html"
+    },
+    {
+      "app": "Canva Pro",
+      "url": "https://www.canva.com/pricing/",
+      "manual": true
+    },
+    {
+      "app": "Adobe Creative Cloud",
+      "url": "https://www.adobe.com/creativecloud/plans.html",
+      "manual": true
+    },
+    {
+      "app": "OpusClip",
+      "url": "https://www.opus.pro/pricing"
+    },
+    {
+      "app": "Higgsfield",
+      "url": "https://higgsfield.ai/pricing"
+    },
+    {
+      "app": "ElevenLabs",
+      "url": "https://elevenlabs.io/pricing"
+    },
+    {
+      "app": "Epidemic Sound",
+      "url": "https://www.epidemicsound.com/pricing/"
+    },
+    {
+      "app": "Splice",
+      "url": "https://splice.com",
+      "manual": true
+    },
+    {
+      "app": "Plugin Boutique",
+      "url": "https://www.pluginboutique.com/deals",
+      "manual": true
+    }
+  ]
+}

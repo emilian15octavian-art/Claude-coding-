@@ -1,0 +1,80 @@
+[
+ {
+  "id": "F1-debt",
+  "video": "/home/user/bd316-media/videos/cornucopium.mp4",
+  "start": 8,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Why are you still paying a debt that's paid?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "\"Canceling the record of debt.\"",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Colossians 2:14. It's why we're called Bleeding Debts.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/F1-debt.mp4"
+ },
+ {
+  "id": "F2-3am",
+  "video": "/home/user/bd316-media/videos/gray-gatz-be.mp4",
+  "start": 80,
+  "dur": 13,
+  "grade": "lift",
+  "onscreen": [
+   {
+    "t": 0,
+    "until": 4.2,
+    "text": "Why is it easier to pray at 3am than at noon?",
+    "size": 86,
+    "y": 0.3
+   },
+   {
+    "t": 4.2,
+    "until": 7.6,
+    "text": "At 3am there's no one left to impress.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 7.6,
+    "until": 10.4,
+    "text": "Pray at noon like it's 3am.",
+    "size": 86,
+    "y": 0.32
+   },
+   {
+    "t": 10.4,
+    "until": 13,
+    "text": "bleedingdebts316.com",
+    "size": 66,
+    "y": 0.8,
+    "wrap": 34
+   }
+  ],
+  "out": "/tmp/claude-0/s/331896172252/scratchpad/raw/F2-3am.mp4"
+ }
+]

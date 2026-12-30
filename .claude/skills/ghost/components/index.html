@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghost components</title>
+<meta name="claude:search" content="A live showcase of sixteen ready-made web components: a curved image tunnel, rising and rolling text, tinted cards, a two-ink photo printer, a brush that uncovers the drawing under a picture, a lamp for paintings, drawings that ink themselves in, a burning page, sideways scroll scenes, self-advancing steps, a sliding image wall, a blurred page edge and a glowing footer. Each one can be tried and its HTML copied. Bright yellow, red and blue bands with 3D still lifes. Also known as a component gallery, UI kit or code snippet library.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root { color-scheme: light; --ink: #17130f; --lemon: #ffd83d; --tomato: #e8502f; --blue: #2456c4; --paper: #fff; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; font: 17px/1.5 "Schibsted Grotesk", system-ui, sans-serif; color: var(--ink); background: var(--paper); overflow-x: clip; }
+h1, h2, h3, p { margin: 0; }
+h1, h2 { font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6vw, 76px); }
+h2 { font-size: clamp(32px, 4.4vw, 52px); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.in { width: min(1240px, 100% - 40px); margin-inline: auto; }
+section { padding-block: clamp(64px, 9vw, 120px); }
+.head { display: grid; gap: 14px; max-width: 640px; margin-bottom: clamp(28px, 4vw, 48px); }
+.btn { font: 600 16px/1 inherit; font-family: inherit; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--ink); color: #fff; cursor: pointer; }
+.code { display: flex; gap: 12px; align-items: center; margin-top: 28px; padding: 8px 8px 8px 20px; border-radius: 30px; background: var(--ink); color: #fff; max-width: 100%; width: fit-content; }
+.code code { font: 14px/1.5 ui-monospace, Menlo, monospace; white-space: pre; overflow-x: auto; scrollbar-width: none; }
+.code .btn { background: #fff; color: var(--ink); flex: none; }
+
+.hero { background: var(--lemon); padding-block: 20px 56px; }
+.hero header { display: flex; justify-content: space-between; align-items: center; gap: 20px; font-weight: 600; min-height: 48px; }
+.hero nav { display: flex; gap: 24px; }
+.hero nav a { text-decoration: none; padding-block: 10px; }
+.hero h1 { text-align: center; margin: clamp(28px, 5vw, 64px) auto 0; max-width: 13em; }
+.hero image-tunnel { height: clamp(300px, 36vw, 480px); --radius: 12; }
+.hero .foot { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero .foot p { max-width: 34em; }
+
+.red { background: var(--tomato); color: #1a0803; }
+.red .big { font-size: clamp(44px, 9vw, 132px); font-weight: 800; line-height: 1; letter-spacing: -.045em; margin-bottom: 36px; }
+
+.links { display: grid; font-size: clamp(34px, 6vw, 76px); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; border-top: 2px solid var(--ink); }
+.links a { text-decoration: none; padding-block: 12px; border-bottom: 2px solid var(--ink); }
+
+.cards { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); }
+.cards h3 { font-size: 19px; }
+.cards p { opacity: .72; font-size: 15px; }
+
+.blue { background: var(--blue); color: #fff; }
+.prints { display: grid; gap: 18px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.prints print-image { aspect-ratio: 4 / 5; border-radius: 14px; }
+.prints figure { margin: 0; } .prints figcaption { padding-top: 10px; font-weight: 600; }
+@media (max-width: 700px) { .prints { grid-template-columns: minmax(0, 1fr); } .prints print-image { aspect-ratio: 1; } }
+
+.under { background: #f1e8d6; }
+.under sketch-reveal { height: clamp(320px, 46vw, 620px); border-radius: 14px; }
+
+.lamp { background: #211a15; color: #f6ead8; }
+.lamp .pair { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.lamp paint-light, .fire burn-swap { height: clamp(320px, 42vw, 560px); border-radius: 14px; }
+.lamp .btn { background: var(--lemon); color: var(--ink); }
+.ink ink-in { max-width: 860px; }
+.fire { background: var(--tomato); color: #1a0803; }
+.story scrub-text { font-size: clamp(28px, 4.4vw, 56px); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; max-width: 21em; }
+.night { background: #14161c; color: #eef0f5; }
+.night edge-light { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); --light: #ffd83d; }
+.night article { padding: 26px 24px 30px; border-radius: 20px; background: #1c1f27; border: 1px solid #ffffff1c; display: grid; gap: 8px; }
+.night article p { opacity: .78; font-size: 15px; }
+scroll-scenes { --dot: var(--ink); --dots: 84px; }
+scroll-scenes > section { padding: 40px max(20px, calc(50vw - 620px)) 130px; display: grid; gap: 28px; align-items: center; grid-template-columns: 1fr 1.1fr; min-height: 100svh; }
+scroll-scenes > section img { width: 100%; height: min(58vh, 520px); object-fit: cover; border-radius: 18px; transform: scale(calc(.94 + var(--hold, 1) * .06)); }
+scroll-scenes .txt { display: grid; gap: 14px; }
+@media (max-width: 700px) { scroll-scenes > section { grid-template-columns: 1fr; align-content: center; } scroll-scenes > section img { height: 40vh; } }
+
+.steps { background: #cfe6d6; }
+.scene { height: 400px; border-radius: 24px; background: #1d3b2f; color: #fff; display: grid; place-items: center; overflow: hidden; position: relative; }
+.page { width: 230px; height: 300px; background: #fffbea; color: #28406e; border-radius: 6px; padding: 24px 22px; rotate: -3deg; font: italic 17px/1.75 Georgia, serif; position: relative; overflow: hidden; }
+.page::after { content: ""; position: absolute; inset: 0 0 auto; height: 70px; background: linear-gradient(transparent, #ffd83dcc); translate: 0 -100%; }
+.sheet { width: min(360px, 84%); background: #fff; color: var(--ink); border-radius: 18px; padding: 22px; display: grid; gap: 10px; }
+.sheet div { display: flex; justify-content: space-between; border-bottom: 1px solid #0002; padding-bottom: 8px; }
+.sheet b { background: var(--lemon); border-radius: 6px; padding: 0 8px; }
+.dish { width: 100%; height: 100%; object-fit: cover; }
+.now { position: absolute; left: 20px; right: 20px; bottom: 20px; background: #fff; color: var(--ink); border-radius: 16px; padding: 16px 18px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-active] .page::after { animation: scan 2.4s .5s ease-in-out; }
+  [data-active] .sheet div { animation: up .5s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(.25s + var(--i) * .18s); }
+  [data-active] .now { animation: up .7s .5s cubic-bezier(.16,1,.3,1) backwards; }
+  @keyframes scan { to { translate: 0 440%; } }
+  @keyframes up { from { opacity: 0; translate: 0 24px; } }
+}
+
+.wallwrap { padding-bottom: 0; } .wallwrap image-wall { height: clamp(420px, 48vw, 680px); }
+.edge .row { display: flex; flex-wrap: wrap; gap: 12px; }
+horizon-glow { padding: clamp(72px, 9vw, 120px) 0 300px; }
+horizon-glow ol { padding-left: 1.2em; display: grid; gap: 8px; margin: 0 0 28px; }
+horizon-glow .code { background: #ffffff1f; }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="in">
+    <header><span>Ghost components</span><nav aria-label="Page"><a href="#links"><roll-text>Browse</roll-text></a><a href="#use"><roll-text>Use them</roll-text></a></nav></header>
+    <h1><rise-text>Sixteen good moves, ready to drop in</rise-text></h1>
+  </div>
+  <image-tunnel id="tunnel" aria-label="Still lifes. Drag, scroll sideways or use the arrow keys."></image-tunnel>
+  <div class="in foot"><p>This curved wall is the first one. Drag it. Each component is a single file with no dependencies, and works in plain HTML, React or anything else.</p>
+  <div class="code"><code>&lt;image-tunnel&gt;&lt;img src="a.webp" alt=""&gt; ...&lt;/image-tunnel&gt;</code></div></div>
+</div>
+
+<section class="red"><div class="in">
+  <p class="big" id="riseBox"><rise-text>Sunday lunch starts on Saturday</rise-text></p>
+  <div class="head"><h2>Rising text</h2><p>Headlines climb out of a hidden edge, once, when they come into view. Screen readers hear the plain sentence.</p></div>
+  <button class="btn" id="again" type="button">Play it again</button>
+  <div class="code"><code>&lt;h1&gt;&lt;rise-text&gt;Your headline&lt;/rise-text&gt;&lt;/h1&gt;</code></div>
+</div></section>
+
+<section id="links"><div class="in">
+  <div class="head"><h2>Rolling links</h2><p>Hover them, or move through them with the Tab key.</p></div>
+  <div class="links"><a href="#cards"><roll-text>Tinted cards</roll-text></a><a href="#prints"><roll-text>Two-ink prints</roll-text></a><a href="#steps"><roll-text>Living steps</roll-text></a><a href="#wall"><roll-text>Sliding wall</roll-text></a></div>
+  <div class="code"><code>&lt;a href="/menu"&gt;&lt;roll-text&gt;Menu&lt;/roll-text&gt;&lt;/a&gt;</code></div>
+</div></section>
+
+<section id="cards" style="padding-top:0"><div class="in">
+  <div class="head"><h2>Tinted cards</h2><p>Each caption picks up a little colour from its own picture, so a mixed grid still looks like one set.</p></div>
+  <div class="cards" id="cardGrid"></div>
+  <div class="code"><code>&lt;tint-card&gt;&lt;a href="/pear"&gt;&lt;img src="pear.webp" alt=""&gt;&lt;h3&gt;Pear&lt;/h3&gt;&lt;/a&gt;&lt;/tint-card&gt;</code></div>
+</div></section>
+
+<section class="blue" id="prints"><div class="in">
+  <div class="head"><h2>Two-ink prints</h2><p>Turns any photo into dots, dither or engraved lines. Move over one to see the original through a lens.</p></div>
+  <div class="prints">
+    <figure><print-image mode="dots" cell="7" ink="#17130f" paper="#ffd83d"><img src="demo/still-05.webp" alt="A yellow pot with a white lid"></print-image><figcaption>Dots</figcaption></figure>
+    <figure><print-image mode="dither" cell="3" ink="#7a1026" paper="#ffd3dc"><img src="demo/still-02.webp" alt="A blue bowl of cherries"></print-image><figcaption>Dither</figcaption></figure>
+    <figure><print-image mode="lines" cell="8" ink="#17130f" paper="#ffffff"><img src="demo/still-11.webp" alt="A pumpkin"></print-image><figcaption>Lines</figcaption></figure>
+  </div>
+  <div class="code"><code>&lt;print-image mode="dots" ink="#17130f" paper="#ffd83d"&gt;&lt;img src="pot.webp" alt="A yellow pot"&gt;&lt;/print-image&gt;</code></div>
+</div></section>
+
+<section class="under" id="under"><div class="in">
+  <div class="head"><h2>The drawing underneath</h2><p>Brush over the picture to find the pencil lines below the paint. Let go and the colour flows back. The drawing is made from the picture itself.</p></div>
+  <sketch-reveal><img src="demo/still-02.webp" alt="A blue bowl of cherries"></sketch-reveal>
+  <div class="code"><code>&lt;sketch-reveal&gt;&lt;img src="cherries.webp" alt="A blue bowl of cherries"&gt;&lt;/sketch-reveal&gt;</code></div>
+</div></section>
+
+<section class="lamp" id="lamp"><div class="in">
+  <div class="head"><h2>A lamp for paintings</h2><p>Move over them. The surface catches the light, as if you held a lamp up to the canvas.</p></div>
+  <div class="pair"><paint-light><img src="demo/still-06.webp" alt="A pear"></paint-light><paint-light shine="1"><img src="demo/still-12.webp" alt="A ring cake"></paint-light></div>
+  <div class="code"><code>&lt;paint-light shine=".4"&gt;&lt;img src="pear.webp" alt="A pear"&gt;&lt;/paint-light&gt;</code></div>
+</div></section>
+
+<section class="ink" id="ink"><div class="in">
+  <div class="head"><h2>Drawings that ink themselves in</h2><p>Dark lines arrive first and the pale wash settles last. It plays once, when you reach it.</p></div>
+  <ink-in id="inkEl" from="left"><img src="demo/lemon-tree.svg" width="860" height="420" alt="An ink drawing of a lemon branch"></ink-in>
+  <button class="btn" id="inkAgain" type="button">Ink it again</button>
+  <div class="code"><code>&lt;ink-in from="left"&gt;&lt;img src="map.webp" alt="A map"&gt;&lt;/ink-in&gt;</code></div>
+</div></section>
+
+<section class="fire" id="fire"><div class="in">
+  <div class="head"><h2>Burn to the next picture</h2><p>A line of fire crosses once, and the next picture is behind it.</p></div>
+  <burn-swap label="Burn it"><img src="demo/still-08.webp" alt="A layer cake"><img src="demo/still-01.webp" alt="Lemons"><img src="demo/still-07.webp" alt="A tilted plate"></burn-swap>
+  <div class="code"><code>&lt;burn-swap label="Burn it"&gt;&lt;img src="a.webp" alt="A cake"&gt;&lt;img src="b.webp" alt="Lemons"&gt;&lt;/burn-swap&gt;</code></div>
+</div></section>
+
+<section class="story" id="story"><div class="in">
+  <div class="head"><h2>Text you read by scrolling</h2></div>
+  <p><scrub-text>My grandmother never wrote a recipe down. She would say <em>enough flour</em> and mean the sound the dough makes when it stops sticking. So we stood beside her with a scale, <a href="#cards">and weighed every handful</a> before it reached the bowl.</scrub-text></p>
+  <div class="code"><code>&lt;p&gt;&lt;scrub-text&gt;Your &lt;em&gt;paragraph&lt;/em&gt;&lt;/scrub-text&gt;&lt;/p&gt;</code></div>
+</div></section>
+
+<scroll-scenes id="scenes">
+  <section aria-label="Morning" style="background:#ffd83d"><div class="txt"><h2>Scenes that travel sideways</h2><p>Keep scrolling down. Each scene rests, then makes way for the next one.</p></div><img src="demo/still-04.webp" alt="Eggs"></section>
+  <section aria-label="Noon" style="background:#cfe6d6"><div class="txt"><h2>Refresh halfway</h2><p>You come back to the same place, because the scroll position is all it remembers.</p></div><img src="demo/still-09.webp" alt="An oil bottle"></section>
+  <section aria-label="Evening" style="background:#ffd3dc"><div class="txt"><h2>Or jump with the dots</h2><p>&lt;scroll-scenes&gt; with one &lt;section&gt; for each scene.</p></div><img src="demo/still-10.webp" alt="Sugared almonds"></section>
+</scroll-scenes>
+
+<section class="night" id="night"><div class="in">
+  <div class="head"><h2>Light on the edges</h2><p>Bring the pointer between two cards. Both facing edges light up.</p></div>
+  <edge-light><article><h3>Bread</h3><p>Out of the oven at seven, gone by ten.</p></article><article><h3>Pasta</h3><p>Rolled at noon, cut to order.</p></article><article><h3>Preserves</h3><p>Whatever was too ripe on Thursday.</p></article><article><h3>Coffee</h3><p>Short, and only one kind.</p></article></edge-light>
+  <div class="code"><code>&lt;edge-light class="grid"&gt;&lt;article&gt;...&lt;/article&gt; ...&lt;/edge-light&gt;</code></div>
+</div></section>
+
+<section class="steps" id="steps"><div class="in">
+  <div class="head"><h2>Living steps</h2><p>A process that plays itself, one step at a time. It waits while you hover, and a click takes over.</p></div>
+  <auto-steps seconds="6">
+    <div data-step="Photograph the page">Stains, crossings-out and all.</div>
+    <div data-scene><div class="scene"><div class="page">Eggs, three<br>Flour, as much as it takes<br>Butter, a walnut<br>Lemon, only the skin<br>Oven hot, then patience</div></div></div>
+    <div data-step="Check the words">Vague amounts become ones you can weigh.</div>
+    <div data-scene><div class="scene"><div class="sheet"><div style="--i:0">Eggs <span>3</span></div><div style="--i:1">Flour <b>250 g</b></div><div style="--i:2">Butter <b>30 g</b></div><div style="--i:3">Lemon <span>zest of 1</span></div></div></div></div>
+    <div data-step="Cook from it">One instruction at a time, big enough to read from the stove.</div>
+    <div data-scene><div class="scene"><img class="dish" src="demo/still-05.webp" alt=""><p class="now">Keep the heat low and stir until it coats the spoon.</p></div></div>
+  </auto-steps>
+  <div class="code"><code>&lt;auto-steps&gt;&lt;div data-step="Title"&gt;Text&lt;/div&gt;&lt;div data-scene&gt;...&lt;/div&gt;&lt;/auto-steps&gt;</code></div>
+</div></section>
+
+<section class="wallwrap" id="wall"><div class="in">
+  <div class="head" style="margin-bottom:0"><h2>Sliding wall</h2><p>Columns pass each other as you scroll. Add <code>drift</code> and they move by themselves, with a pause button.</p></div>
+  <div class="code"><code>&lt;image-wall&gt;&lt;img src="a.webp" alt=""&gt; ...&lt;/image-wall&gt;</code></div></div>
+  <image-wall id="wallEl"></image-wall>
+</section>
+
+<section class="edge" style="background:var(--lemon)"><div class="in">
+  <div class="head" style="margin-bottom:24px"><h2>Soft edge</h2><p>Look at the bottom of the window: the page melts away instead of being cut. It leaves when there is nothing more to scroll.</p></div>
+  <div class="row"><button class="btn" id="edgeBtn" type="button" aria-pressed="true">Turn it off</button></div>
+  <div class="code"><code>&lt;edge-blur&gt;&lt;/edge-blur&gt;</code></div>
+</div></section>
+
+<horizon-glow id="use"><div class="in">
+  <div class="head"><h2>Glowing footer</h2><p>One light at the end of the page. It leans toward your pointer, and is still when you are.</p></div>
+  <h3>Use any of them</h3>
+  <ol><li>Copy the component's file into your project.</li><li>Load it once as a module.</li><li>Write its tag wherever you want it.</li></ol>
+  <div class="code"><code>&lt;script type="module" src="horizon-glow.js"&gt;&lt;/script&gt;</code></div>
+</div></horizon-glow>
+<edge-blur id="edge"></edge-blur>
+
+<script type="module">
+import './rise-text.js'; import './roll-text.js'; import './image-tunnel.js'; import './tint-card.js'; import './print-image.js';
+import './auto-steps.js'; import './image-wall.js'; import './edge-blur.js'; import './horizon-glow.js'; import './sketch-reveal.js';
+import './paint-light.js'; import './ink-in.js'; import './burn-swap.js'; import './scrub-text.js'; import './scroll-scenes.js'; import './edge-light.js';
+const names = ['Lemons', 'A bowl of cherries', 'Stacked rings', 'Eggs', 'The yellow pot', 'A pear', 'A tilted plate', 'Layer cake', 'Oil bottle', 'Sugared almonds', 'Pumpkin', 'Ciambella'];
+const notes = ['Skin on, always', 'Eat them first', 'For the photo', 'Room temperature', 'The one with the lid', 'Ripe by Thursday', 'Mind the yolk', 'Four floors', 'Second drawer', 'Nine, then none', 'Better roasted', 'With coffee'];
+const src = (i) => `demo/still-${String(i + 1).padStart(2, '0')}.webp`;
+const pictures = () => names.map((alt, i) => Object.assign(new Image(), { src: src(i), alt }));
+tunnel.append(...pictures()); wallEl.append(...pictures());
+cardGrid.innerHTML = [0, 8, 10, 1].map((i) => `<tint-card><a href="#cards"><img src="${src(i)}" alt=""><h3>${names[i]}</h3><p>${notes[i]}</p></a></tint-card>`).join('');
+again.onclick = () => { riseBox.innerHTML = riseBox.innerHTML; };
+inkAgain.onclick = () => inkEl.replay();
+edgeBtn.onclick = () => { edge.hidden = !edge.hidden; edge.style.display = edge.hidden ? 'none' : ''; edgeBtn.setAttribute('aria-pressed', !edge.hidden); edgeBtn.textContent = edge.hidden ? 'Turn it on' : 'Turn it off'; };
+for (const box of document.querySelectorAll('.code')) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Copy' });
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(box.querySelector('code').textContent); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(box.querySelector('code')); b.textContent = 'Selected'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  };
+  box.append(b);
+}
+</script>
+</body>
+</html>

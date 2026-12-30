@@ -1,0 +1,45 @@
+# Daily look at official offer pages. No tokens, no secrets, no accounts, nothing bought. News goes into one GitHub issue, which e-mails the owner.
+name: app-deals
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/deals/**", "data/deals.json", ".github/workflows/app-deals.yml"]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: app-deals
+jobs:
+  deals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: node scripts/deals/deals.mjs --self-test
+      - run: node scripts/deals/deals.mjs --alert "$RUNNER_TEMP/alert.md"
+      - name: Tell the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          f="$RUNNER_TEMP/alert.md"; [ -s "$f" ] || exit 0
+          printf '\n@%s\n' "$GITHUB_REPOSITORY_OWNER" >> "$f"
+          gh label create app-deals --color 0E8A16 --description "Premium apps free or cheaper" --force >/dev/null
+          n=$(gh issue list --label app-deals --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file "$f"
+          else gh issue create --label app-deals --title "App deals: free or cheaper premium" --body-file "$f"; fi
+      - name: Save the list
+        run: |
+          git add data/deals-state.json docs/APP_DEALS.md
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "app-deals[bot]"
+          git config user.email "app-deals@users.noreply.github.com"
+          git commit -m "App deals: $(date -u +%Y-%m-%d)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

@@ -17,3 +17,5 @@ description: Hunts GitHub for a ready-made repo or tool for the task at hand. Us
 - **Reverse API:** first `reverse-api-engineer`, inside its limits: own site or terms that allow it, never social platforms, never around a login or a paywall.
 
 Installs always follow DIP's rules: nothing paid, no account connected and no secret given without their yes.
+
+Subject lists: `node scripts/lists/find.mjs <words>` (awesome lists, public data, trading, remote jobs, side income). Leads, not facts.

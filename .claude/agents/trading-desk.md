@@ -10,3 +10,4 @@ Simulation only. Code: `scripts/finance/`. Report: `docs/agency/TRADING_REPORT.m
 3. Don't edit a paper account's method once it has started; start a new one.
 4. Never loosen a gate, a risk cap or the data checks to make something pass.
 5. No broker code, keys or orders. Don't predict prices or promise returns. If DIP wants to use real money, go to `risk-officer`.
+6. Ideas and papers to test: `node scripts/lists/find.mjs <words> --in trading`; free data: `--in data`. A backtest claim from the list proves nothing until our engine repeats it.

@@ -17,6 +17,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `caption-writer` | [social-media-skills/skills](https://github.com/social-media-skills/skills) | Copywriting | write a caption,, caption this,, post copy,, IG caption, | 2026-12-04 |
 | `contagious` | [wondelai/skills](https://github.com/wondelai/skills) | Copywriting | go viral, word of mouth, shareable content, social currency | 2026-12-04 |
 | `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), o | 2026-12-04 |
+| `offers` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Design what we sell: value, bonuses, guarantee, price | 2026-12-30 |
+| `lead-magnets` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Plan a free gift people swap an e-mail address for | 2026-12-30 |
 | `translate-meaning` | own (method from [andrewyng/translation-agent](https://github.com/andrewyng/translation-agent), MIT) | Writing, translation | Exact meaning and natural wording in any language, faith words, one language at a time |
 | `marketing-psychology` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to apply psychology to marketing, or asks why buyers behave or value t | 2026-12-04 |
 
@@ -31,7 +33,9 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `reverse-api-engineer` | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | Engineering | site without a public API, private API client, HAR | 2026-12-25 |
 | `career-ops` | own wrapper for [career-ops](https://github.com/career-ops-hq/career-ops) (MIT, pinned) | Career & Education | job link, job search, CV, cover letter, interview, job offer, new job | 2026-12-25 |
 | `linkedin` | own | Career & Education | LinkedIn page, headline, About, LinkedIn post | 2026-12-25 |
+| `app-deals` | own | Business | app promo, CapCut Pro, free trial, discount, student offer | 2026-12-25 |
 | `git-hunt` | own | Engineering | find a repo, save tokens, reverse API, task slow or blocked | 2026-12-25 |
+| `gordian-knot` | own | Engineering | stuck twice, no workaround, "can't be done", blind spots | 2026-12-30 |
 | `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
 | `code-simplification` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Simplifies code for clarity | 2026-12-25 |
@@ -42,6 +46,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `documentation-and-adrs` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Records decisions and documentation, and detects when documentation has drifted from the code it describes | 2026-12-25 |
 | `doubt-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Subjects every non-trivial decision to a fresh-context adversarial review before it stands | 2026-12-25 |
 | `frontend-ui-engineering` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Builds production-quality, accessible, responsive user-facing UIs | 2026-12-25 |
+| `ghost` | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | UX & Conversion | Design a site from brief to build: credited references, 16 ready components, audits | 2026-12-26 |
+| `ghost-scroll` | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | UX & Conversion | A page whose scroll plays a film; frame packer and player included | 2026-12-26 |
 | `git-workflow-and-versioning` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Structures git workflow practices | 2026-12-25 |
 | `harness-audit` | [wondelai/skills](https://github.com/wondelai/skills) | Engineering | Audit and harden a repository''s AI coding agent harness across the 6 Software Factory Sta | 2026-12-09 |
 | `idea-refine` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking | 2026-12-25 |
