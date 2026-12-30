@@ -22,6 +22,8 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | legal | `legal-team` |
 | Zip, bundle, upload that failed, long document, big table | `big-files` |
 | ANY content, selling songs, merch or books, interviews, pitches, Vera scripts, SEO text | `music-marketing` first, then `target-audience` |
+| Limit reached, cooldown, `[inbox]` line, "continue" after a break | `after-cooldown` |
+| "Nonstop", "keep going until done", overnight work | `nonstop` |
 | Who is it for, audience, any post or pitch before writing | `target-audience` `jobs-to-be-done` `mom-test` |
 | Reach strangers, free gift, offers, Hormozi, positioning | `100m-leads` `money-models` `offers` `lead-magnets` `made-to-stick` `obviously-awesome` |
 | DIP pastes a link to add | `add-link` |

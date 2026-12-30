@@ -24,6 +24,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `mom-test` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Questions that get honest answers | 2026-12-30 |
 | `obviously-awesome` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Who it is for and what to compare it with | 2026-12-30 |
 | `music-marketing` | ours, learned from DIP's Music Marketing folder | Copywriting | One method for all content, selling songs, merch, books, interviews, pitches | 2026-12-30 |
+| `after-cooldown` | ours, DIP's rule | Memory | Reads every message a usage limit cut, before any work | 2026-12-30 |
+| `nonstop` | ours, idea from Charlie Hills' zip | Automation | One goal until done, few wake-ups | 2026-12-30 |
 | `target-audience` | ours, from DIP's guide | Copywriting | Who we speak to; one group and one door before writing | 2026-12-30 |
 | `lead-magnets` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Plan a free gift people swap an e-mail address for | 2026-12-30 |
 | `translate-meaning` | own (method from [andrewyng/translation-agent](https://github.com/andrewyng/translation-agent), MIT) | Writing, translation | Exact meaning and natural wording in any language, faith words, one language at a time |
