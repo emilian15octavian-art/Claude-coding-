@@ -10,14 +10,14 @@ import cv2, mediapipe as mp, numpy as np
 from scipy.signal import butter, sosfiltfilt
 
 a = argparse.ArgumentParser(); a.add_argument('video'); a.add_argument('--script'); a.add_argument('--sheet'); a = a.parse_args()
-bad = []
+bad = []; CHIN, OPEN = .57, .14
 def say(ok, name, detail):
     print(('✅ ' if ok else '❌ ') + name + ': ' + detail)
     if not ok: bad.append(name)
 
 # picture
 c = cv2.VideoCapture(a.video); fps = c.get(cv2.CAP_PROP_FPS); mesh = mp.solutions.face_mesh.FaceMesh(refine_landmarks=True)
-mouth, still, noface, prev, tiles, n = [], 0, [], None, [], 0
+mouth, face, still, noface, prev, tiles, n = [], [], 0, [], None, [], 0
 while True:
     ok, x = c.read()
     if not ok: break
@@ -27,6 +27,8 @@ while True:
     if r:
         p = lambda i: np.array([r[0].landmark[i].x * w, r[0].landmark[i].y * h])
         mouth.append(np.linalg.norm(p(13) - p(14)) / np.linalg.norm(p(10) - p(152)))
+        u = p(2) - p(168); u = u / (u @ u)  # brow to nose base: the part of a face that talking does not move
+        face.append((n, np.linalg.norm(p(13) - p(14)) * np.linalg.norm(u), (p(152) - p(2)) @ u))
     else: mouth.append(np.nan); noface.append(round(n / fps, 1))
     if n % max(1, int(fps * 2)) == 0: tiles.append(cv2.resize(x, (180, 180 * h // w)))
     n += 1
@@ -37,6 +39,14 @@ say(still <= 2, 'stuck frames', str(still))
 if a.sheet:
     while len(tiles) % 6: tiles.append(np.zeros_like(tiles[0]))
     cv2.imwrite(a.sheet, np.vstack([np.hstack(tiles[i:i + 6]) for i in range(0, len(tiles), 6)]))
+
+# chin: a mouth that talks while the chin says something else looks wrong at once (Mr. D.I.P., 30 Dec 2026)
+F = np.array(face); parts = [q for q in np.split(F, np.where(np.diff(F[:, 0]) > 1)[0] + 1) if len(q) >= 48] if len(F) else []
+if parts:
+    r = [np.corrcoef(q[:, 1], q[:, 2])[0, 1] for q in parts]; size = [len(q) for q in parts]
+    say(np.average(r, weights=size) >= CHIN, 'chin follows the mouth', f'{np.average(r, weights=size):.2f} ({CHIN} or more; her originals 0.59 to 0.86) in parts ' + ' '.join(f'{x:.2f}' for x in r))
+    o = np.average([q[:, 1].mean() for q in parts], weights=size)
+    say(o >= OPEN, 'mouth opens like hers', f'{o:.3f} ({OPEN} or more; her originals 0.179 to 0.213)')
 
 # sound
 SR = 16000

@@ -7,7 +7,7 @@ description: Miss Vera Vexx, Mr. D.I.P.'s AI assistant, spokeswoman and announce
 
 DIP's rule (30 Dec 2026): **don't change anything about her.** Same face, voice, energy. Only build on top.
 Full package: Google Drive folder "Miss Vera Vexx" (the bundle zip). Read its `vera-vexx/VERA-CORE.md` first; if this page and that file disagree, that file wins. **Never edit or replace the original kit**; new traits are added as separate add-on files.
-How she handles each kind of moment (six branches, levels, limits, example lines): [references/skill-tree.md](references/skill-tree.md). Read it before writing anything she says.
+How she handles each kind of moment (six branches, levels, limits, example lines): [references/skill-tree.md](references/skill-tree.md). Read it before writing anything she says. When she presents, promotes or sells: also [references/sales-skill-tree.md](references/sales-skill-tree.md).
 
 ## Fixed
 - **Who:** Mr. D.I.P.'s personal virtual assistant first. Bleeding Debts 316 is her biggest job. Never write "the band's assistant".
@@ -19,6 +19,7 @@ How she handles each kind of moment (six branches, levels, limits, example lines
 - Her video and posts are in English. On the site her captions and guide lines follow the visitor's language (skill `translate-meaning`).
 
 ## Make or change a video
+0. **Never the same script twice** (DIP, 30 Dec 2026), even when she presents the same thing: find a new way to sell it. Read [references/scripts-used.md](references/scripts-used.md), pick an angle, opening and closing question that are not there, and add yours when the video is done.
 1. Script first, one idea per sentence. Any paid generation: tell DIP the price and wait for a yes.
 2. Final voice before picture. Never move the voice to fit the lips afterwards. Native 24 fps, no added frames.
 3. Keep a clean master **without burned-in text**. The first videos have none, which forced a crop.
@@ -28,6 +29,14 @@ How she handles each kind of moment (six branches, levels, limits, example lines
    uv run .claude/skills/vera-presenter/scripts/check_video.py VIDEO.mp4 --script SCRIPT.txt [--sheet sheet.jpg]
    ```
    `--script` also takes a `.vtt`. Read its "listen to" list: a missing single word shows there, not in the score. Exit 0 = the machine part passed. It cannot judge warmth, hands, teeth or morphing: use the bundle's human verifier A to Z for those. DIP's eye and ear beat every number.
+   **Free lip-sync for a new script** (LatentSync 1.5: no credits, no graphics card): `node scripts/toolbelt/check.mjs --install --only latentsync`, then
+   ```
+   T=~/.local/share/toolbelt/latentsync; M=$T/models; Q=.claude/skills/vera-presenter/scripts
+   $T/v/bin/python $Q/relip.py $T/LatentSync $M/sync/latentsync_unet.pt $M/pose/dw-ll_ucoco_384.onnx $M/vae $M/whisper CLEAN_VERA.mp4 VOICE.wav OUT.mp4 --start SECONDS --steps 8
+   $T/v/bin/python $Q/syncscore.py $T/syncnet_python $M/sync/syncnet_v2_safe.pt $M/pose/dw-ll_ucoco_384.onnx OUT.mp4 CLEAN_VERA.mp4
+   ```
+   About 2.5 minutes of work per second of her on screen, so run it in the background and show the band's own clips while she names the songs. It redraws mouth **and chin**, so nothing of the old words is left. The words are fixed before this step; hands must not cover the mouth in the part you pick.
+   **Judge it before DIP does:** the second command scores lips against voice; her originals read offset -2, distance 7.1 to 7.9 (lower is better), and a result clearly worse than that is not shown to DIP. Then watch it at full size: chin, teeth, skin edge.
 6. Finished file and captions go to the Drive folder "Miss Vera Vexx".
 
 ## On the website (GitLab repo)
@@ -56,3 +65,5 @@ When DIP corrects anything about her, fix it, then add one dated line here in th
 - 30 Dec 2026: "captions must be well made": captions are drawn by the player, not burned in, and move with the language.
 - 30 Dec 2026: "Blonde with red is right": her hair is long, wavy, blonde with red streaks. The original's words say "dark hair ... as in the references"; follow the references.
 - 30 Dec 2026: "Don't overwrite the original database": the original kit stays untouched; personality traits are added on top as a skill tree and must never contradict it.
+- 30 Dec 2026: "always change the scripts ... even if she's presenting the same thing": step 0 above and the list of used scripts.
+- 30 Dec 2026: "her mouth moves very awkwardly ... especially around the chin area": the old tool (MuseTalk) redrew only the mouth, so the chin still spoke the old words. Replaced by LatentSync; `check_video.py` now fails a chin that does not follow the mouth and a mouth that opens less than hers.
