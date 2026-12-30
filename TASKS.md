@@ -4,6 +4,8 @@ Legend: `[ ]` open · `[~]` in progress · `[!]` blocked (reason given) · `[x]`
 Rules: read this first every session; one task at a time; `bash .claude/tools/integrity-check.sh` must pass before a
 box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version.json`. Branch: `ccr-31f08bec-3on9cf`.
 
+- [x] **PLAN-DATE** (30 Dec) Council and Strategist are told today's date and that the site has been live since 10 Dec (they still planned a launch countdown); test 'planners know the launch is past' in check:worker
+
 ## P0 — posting that works every day
 - [x] **T04d** Release 95b2288 live 4 Dec (band approved): Palace front door + QoL, Killer Maze video
 - [x] **T04c** Release 85a3bfa live 3 Dec (band approved via question box): A-UX1 admin form checks, busy buttons, Clear cache — merge watcher 27/27, live audit 0 problems
@@ -51,9 +53,9 @@ box is ticked; commit right after ticking. Plans: `docs/plans/`. Live: `/version
 
 - [x] **AETHER** ✨ Living light behind every page, day + night (DIP 26 Dec) — plan `docs/plans/aether-light.md` — verify: `npm run check`, screenshots — live 26 Dec as 9df9cf6 (DIP OK; 27/27 + sim, review fixes in)
 - [x] **CAP3** (30 Dec: Courier counts today's Instagram posts from any source, Romania day; 3 reached → post moves whole to tomorrow same time, or only Instagram skipped if it went out elsewhere; tests in check:worker) 📵 Instagram got 6 posts on 25 Dec (cap is 3/day across all chats): 4 on the hour (07/13/16/18Z) from an outside scheduler that no Claude chat claims (not the Studio, Metricool or the December Reels chat; PostZen signed out). Hive guard: before a slot, count posts already live on IG today (INSTAGRAM_GET_IG_USER_MEDIA) and move the slot when 3 are reached, with a test in check:worker. DIP to check Meta Business Suite Planner for the :00 posts.
-- [ ] **GROW-1** 🌱 Bluesky posting failed 3+ days in a row (desk card by growth): root cause + regression test — `worker/meta.js` — verify: `npm run check:worker`
+- [x] **GROW-1** (30 Dec: no Bluesky failure since 4 Dec, 10/10 ok since 15 Dec; the November failures were missing photos, fixed by the poster check of 27 Nov with its tests) 🌱 Bluesky posting failed 3+ days in a row (desk card by growth): root cause + regression test — `worker/meta.js` — verify: `npm run check:worker`
 - [x] **GROW-2** (24 Dec: support questions get one fixed answer with the real Ko-fi link in 14 languages, no AI; invented links are corrected or removed from every AI answer; found live: a Romanian fan was sent to a made-up address) 🌱 domLab (Mr. D.O.M.) quality 50% for 16 shifts (missed founders/Ko-fi answers): fix answers + test — verify: `npm run check:dom && npm run check:worker`
-- [ ] **GROW-3** 🌱 doctor "Site check: problems" for 10 shifts and supportDesk for 16 shifts: find the real failing item, fix, test — verify: `npm run check:worker`
+- [x] **GROW-3** (30 Dec: doctor no longer in the hive's attention list; supportDesk now reports only the real Threads key problem = GROW-7) 🌱 doctor "Site check: problems" for 10 shifts and supportDesk for 16 shifts: find the real failing item, fix, test — verify: `npm run check:worker`
 - [x] **GROW-6** 🌱 trendScout paused 9-16 Dec: Composio YouTube search answered 403 and the bot crashed into a 7-day pause. Fix: YouTube is one source, not a gate (Bluesky still studied, reason in the summary); regression test in check:worker (fails without the fix) — 15f4595
 - [!] **GROW-7** supportDesk "failing" 11-16 Dec is honest: Threads token invalid and X not connected in Composio. Needs DIP: Threads key (admin → Studio → 🔑 Paste a new key, or 🔗 Connect Threads) and X reconnect
 - [x] **GROW-8** Promoter marked "failing" on 18 Dec although the day had 3 reels queued by the social session: it now counts posts others queued for the same day (ok, "+N already queued by others"); regression test in check:worker — 54d63f0

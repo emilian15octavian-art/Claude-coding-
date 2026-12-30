@@ -328,7 +328,7 @@ const trainer = async (env) => {
   for (const x of list.slice(0, 5)) {
     const q = String(x.q || '').trim();
     if (!q || already.has(q.toLowerCase())) continue;
-    const prompt = 'A fan asked Mr. D.O.M.: "' + q + '". Draft a short, honest answer in his voice for the FAQ. Use ONLY facts from the Playbook and the website (music, links, the 10 December launch, the band story, Ko-fi founders). If the real answer is not known, such as a concert date or a personal detail, write a warm reply that says we do not have that yet and points to the newsletter and community. Never invent a fact.';
+    const prompt = 'A fan asked Mr. D.O.M.: "' + q + '". Draft a short, honest answer in his voice for the FAQ. Use ONLY facts from the Playbook and the website (music, links, the site that went live on 10 December, the band story, Ko-fi founders). If the real answer is not known, such as a concert date or a personal detail, write a warm reply that says we do not have that yet and points to the newsletter and community. Never invent a fact.';
     tasks.push({ id: Date.now().toString(36) + 't' + queued, prompt, lang: x.lang || 'en', status: 'pending', date: new Date().toISOString(), by: 'trainer', faq: q.toLowerCase() });
     already.add(q.toLowerCase());
     queued += 1;
@@ -431,7 +431,7 @@ const council = async (env, results) => {
   const direction = (await env.WALL.get('council-note')) || 'none';
   const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
-      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou chair the board of Bleeding Debts 316, an independent Christian metal band from Romania run by two guys with day jobs. Board members: ${COUNCIL.map(([n, r]) => `${n} (${r})`).join('; ')}. Read the bot reports and the band's direction, then decide the 3 most valuable moves for this week (fix problems first, then growth). For each move write one line: the move, who on the board owns it, and why, in plain human words (max 30 words). Then one line "BOARD NOTE:" with a short encouraging word for the two guys. No markdown, no invented facts.` },
+      { role: 'system', content: `PLAYBOOK (always follow):\n${await playbook(env)}\n\nYou chair the board of Bleeding Debts 316, an independent Christian metal band from Romania run by two guys with day jobs. Board members: ${COUNCIL.map(([n, r]) => `${n} (${r})`).join('; ')}. Today is ${new Date().toISOString().slice(0, 10)}; the site and app have been live since 10 December 2026 (never plan a launch countdown for it). Read the bot reports and the band's direction, then decide the 3 most valuable moves for this week (fix problems first, then growth). For each move write one line: the move, who on the board owns it, and why, in plain human words (max 30 words). Then one line "BOARD NOTE:" with a short encouraging word for the two guys. No markdown, no invented facts.` },
       { role: 'user', content: `DIRECTION FROM THE BAND: ${direction}\n\nBOT REPORTS:\n${lines}` },
     ],
     max_tokens: 280, temperature: 0.5,
@@ -1615,7 +1615,7 @@ export const OPP_SEEDS = [
   ['funding', 'Ko-fi shop + memberships', 'https://ko-fi.com/manage/shop', 'Sell the wallpaper pack and monthly founder memberships (PayPal works)'],
   ['funding', 'YouTube Partner Program', 'https://support.google.com/youtube/answer/72851', 'Shorts + videos toward monetisation, fan funding (Super Thanks)'],
   ['funding', 'AFCN music projects (online project)', 'https://www.afcn-proiecte.ro', 'Fund an online project (album, app, videos); needs an asociație partner'],
-  ['funding', 'Sponsors: Christian and music brands', 'https://bleedingdebts316.com/en/collaborate/', 'Pitch small sponsors for the 10 Dec launch (gear, strings, faith brands)'],
+  ['funding', 'Sponsors: Christian and music brands', 'https://bleedingdebts316.com/en/collaborate/', 'Pitch small sponsors for the new songs and the live site (gear, strings, faith brands)'],
 ];
 // 🎯 Opportunity desk (weekly, AI): drafts 2 human pitches for the best new leads, flags deadlines. You send them.
 const oppDesk = async (env) => {
@@ -1838,7 +1838,7 @@ const strategist = async (env, health, results) => {
     try {
       const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
         messages: [
-          { role: 'system', content: 'You are the daily strategist for an independent Christian metal band (two guys, Romania, no label) launching their own app and site on 10 December 2026. In ONE sentence (max 35 words), decide today\'s single content focus based on the data. Be concrete and honest: no invented numbers, no money spend, no cold outreach. Favour what is already working.' },
+          { role: 'system', content: 'You are the daily strategist for an independent Christian metal band (two guys, Romania, no label) whose own app and site went live on 10 December 2026 (today is ' + new Date().toISOString().slice(0, 10) + '; never call the launch upcoming). In ONE sentence (max 35 words), decide today\'s single content focus based on the data. Be concrete and honest: no invented numbers, no money spend, no cold outreach. Favour what is already working.' },
           { role: 'user', content: `Signals: ${signals.posts || 0} posts, ${signals.reactions || 0} reactions, ${signals.comments || 0} comments. Best post: ${signals.best || 'n/a'}. Hooks: ${hook}. Days to launch: ${days ?? 'n/a'}. Band direction: ${note || 'none'}.` },
         ],
         max_tokens: 90, temperature: 0.6,
@@ -1952,3 +1952,5 @@ export const writeCaption = async (env, text, kind) => {
   });
   return String(out?.response ?? '').trim();
 };
+// the two planners, exported for check:worker (they must know today's date and that the launch is past)
+export { council, strategist };

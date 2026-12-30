@@ -246,6 +246,16 @@ await t('bot team', async () => {
   r.note(`Bot shift: ${Object.keys(out.results).length}/${TEAM.length} bots ran, ${out.spent}/${BUDGET} requests.`);
 });
 
+// Regression (30 Dec): the Council still planned "a countdown to the 10 December launch" weeks after it went live.
+await t('planners know the launch is past', async () => {
+  const e = env(); const sys = [];
+  e.AI = { run: async (model, inp) => { for (const msg of inp?.messages ?? []) if (msg.role === 'system') sys.push(msg.content); return AI.run(model, inp); } };
+  const { council, strategist } = await import(path.join(root, 'worker/bots.js'));
+  await council(e, {}); await strategist(e, {}, {});
+  const today = new Date().toISOString().slice(0, 10);
+  ok(sys.length === 2 && sys.every((c) => c.includes(today) && !/launching their own app/.test(c)), "The Council or Strategist is not told today's date / still thinks the launch is ahead");
+});
+
 // Regression (27 Nov): after 3 calm runs the back-off doubled the Promoter to 48 h, so every other day had no posts.
 await t('promoter runs daily', async () => {
   const e = env();
