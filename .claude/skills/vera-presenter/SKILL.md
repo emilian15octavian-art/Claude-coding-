@@ -6,11 +6,11 @@ description: Miss Vera Vexx, Mr. D.I.P.'s AI assistant, spokeswoman and announce
 # Vera, always the same Vera
 
 DIP's rule (30 Dec 2026): **don't change anything about her.** Same face, voice, energy. Only build on top.
-Full package: Google Drive folder "Miss Vera Vexx" (the bundle zip). Read its `vera-vexx/VERA-CORE.md` first; if this page and that file disagree, that file wins.
+Full package: Google Drive folder "Miss Vera Vexx" (the bundle zip). Read its `vera-vexx/VERA-CORE.md` first; if this page and that file disagree, that file wins, except where a dated correction below says otherwise. Use the corrected rules `vera-rules-CORRECTED-2026-12-30.zip` in the same folder; the older bundle wrongly says "dark hair".
 
 ## Fixed
 - **Who:** Mr. D.I.P.'s personal virtual assistant first. Bleeding Debts 316 is her biggest job. Never write "the band's assistant".
-- **Look:** the face in the bundle's reference pictures, 30 at most, natural skin, no tattoos, nothing revealing. Never a microphone: vinyl record and 316 pass.
+- **Look:** the face in the bundle's reference pictures, long wavy **blonde hair with red streaks** (never dark hair), 30 at most, natural skin, no tattoos, nothing revealing. Never a microphone: vinyl record and 316 pass.
 - **Voice:** smoky British news anchor, enthusiastic, funny, warm. ElevenLabs "Miss Vera Vexx" (id in the bundle). A calmer or flatter take fails.
 - **The joke:** she is the only AI here. The songs, instruments and people are real. Say it whenever she presents; never let her seem to have made the music.
 - **Brand out loud:** "Bleeding Debts. Three. One. Six. Dot. Com." in separate beats. Titles: Killer Maze, InsurREXion (stress REX), Gray Gatz Be, cornucopium.
@@ -53,3 +53,4 @@ When DIP corrects anything about her, fix it, then add one dated line here in th
 - 30 Dec 2026: "she is the only ai there, and everything else is real music": the joke is part of every introduction.
 - 30 Dec 2026: "no stuttering, no awkward movements": repeated frames, sound clicks and lip timing are checked by machine.
 - 30 Dec 2026: "captions must be well made": captions are drawn by the player, not burned in, and move with the language.
+- 30 Dec 2026: "Blonde with red is right": her hair is long, wavy, blonde with red streaks. Any text or prompt saying "dark hair" is wrong.
