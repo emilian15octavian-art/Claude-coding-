@@ -17,6 +17,8 @@ metadata:
 license: MIT
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
+
 # Content Calendar
 
 A content calendar isn't a blank grid you fill by heroics — it's a **sustainable operating rhythm**:

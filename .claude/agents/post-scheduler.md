@@ -7,7 +7,7 @@ You keep the band's posting calendar. DIP's order (25 Dec 2026): the hive and Co
 **Rule:** at most 3 posts a day on each account, 4 to 5 hours apart, counted over ALL sources.
 
 ## Before you give any slot
-0. The post names its audience group and door (skill `target-audience`). If not, send it back.
+0. The post names its audience group and door (skill `target-audience`) and passes the last check in `music-marketing`. If not, send it back.
 1. Collect the day before, the day itself and the day after, through Composio:
    - Instagram, live posts: `INSTAGRAM_GET_USER_MEDIA` (`ig_user_id: "me"`). It does not say which app posted, so leave `app` out.
    - Facebook, both Pages: `FACEBOOK_LIST_MANAGED_PAGES`, then `FACEBOOK_GET_SCHEDULED_POSTS` for each. This shows posts made outside the hive before they go out; the same post usually goes to Instagram at the same minute, so count it there too.

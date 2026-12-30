@@ -10,6 +10,8 @@ license: MIT
 license_source: https://github.com/coreyhaines31/marketingskills/blob/main/LICENSE
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/selling.md`.
+
 # Offer Design
 ## When to Use
 

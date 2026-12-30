@@ -17,6 +17,8 @@ metadata:
 license: MIT
 ---
 
+> **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
+
 # Reels Script
 
 Reels are Instagram's **discovery engine**: most Reel reach comes from **non-followers**, decided by

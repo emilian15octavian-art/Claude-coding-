@@ -21,6 +21,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
 | Zip, bundle, upload that failed, long document, big table | `big-files` |
+| ANY content, selling songs, merch or books, interviews, pitches, Vera scripts, SEO text | `music-marketing` first, then `target-audience` |
 | Who is it for, audience, any post or pitch before writing | `target-audience` `jobs-to-be-done` `mom-test` |
 | Reach strangers, free gift, offers, Hormozi, positioning | `100m-leads` `money-models` `offers` `lead-magnets` `made-to-stick` `obviously-awesome` |
 | DIP pastes a link to add | `add-link` |
