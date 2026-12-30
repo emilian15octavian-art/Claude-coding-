@@ -3,6 +3,7 @@ import { withAI } from './airouter.js';
 import { games } from './games.js';
 import { survey } from './survey.js';
 import { heal } from './heal.js';
+import { media } from './range.js';
 // Cloudflare Worker in front of the static site. It only runs for the paths listed in
 // wrangler.jsonc → assets.run_worker_first; everything else is served straight from dist/.
 //  - /google…html : Google's verification file (Cloudflare would otherwise redirect "/file.html" → "/file")
@@ -296,6 +297,7 @@ export default {
     if (pathname.startsWith('/api/mesh/')) return mesh(request, env, pathname); // 🔀 git-host mesh: signed push webhooks + admin status
     if (pathname === '/api/kofi' || pathname === '/api/founders' || pathname === '/api/launch' || pathname === '/api/vault' || pathname === '/api/weather' || pathname === '/api/milestones' || pathname === '/api/newsletter/joined' || pathname === '/api/collab' || pathname.startsWith('/api/studio-media/') || pathname.startsWith('/api/fans/') || pathname.startsWith('/n/')) return fans(request, env, pathname);
     if (pathname === '/api/wall' || pathname.startsWith('/api/wall/')) return wall(request, env, pathname, { domChat: (req) => domChat(req, env), fans, qrRedirect });
+    if (/^\/(film|reels|vera)\//.test(pathname)) return media(request, env); // video and sound in parts, for iPhones
     return env.ASSETS.fetch(request);
   },
   // Weekly self-check (wrangler.jsonc → triggers.crons). Report: admin page.

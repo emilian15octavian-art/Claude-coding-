@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import VeraLine from '../components/VeraLine.astro';
 import ContactForm from '../components/ContactForm.astro';
 import Email from '../components/Email.astro';
 import { type Locale } from '../i18n/locales';
@@ -12,6 +13,7 @@ const band = await getBand();
 ---
 <Base lang={lang} pageKey="contact" pageType="ContactPage">
   <PageHead lang={lang} pageKey="contact" lead={t(lang, 'contact.intro')} />
+  <VeraLine lang={lang} say="contact" />
   <div class="container contact-grid">
     <ContactForm lang={lang} />
     {!isPlaceholder(band.bookingEmail) && <aside class="direct stack">

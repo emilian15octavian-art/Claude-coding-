@@ -3,6 +3,7 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import VeraLine from '../components/VeraLine.astro';
 import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
 import { getPage } from '../lib/data';
@@ -22,6 +23,7 @@ const schema = qa.length ? [{ '@type': 'FAQPage', mainEntity: qa.map(({ q, a }) 
   <PageHead lang={lang} pageKey={pageKey}>
     {pageKey === 'accessibility' && entry.data.updated && <p class="muted">{t(lang, 'legal.updated', { date: formatDate(lang, entry.data.updated) })}</p>}
   </PageHead>
+  {pageKey === 'faq' && <VeraLine lang={lang} say="faq" />}
   <div class="narrow">
     <article class="prose" lang={isFallback ? 'en' : undefined}><Content /></article>
   </div>

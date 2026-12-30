@@ -1,5 +1,5 @@
 ---
-/** /comic/ep-N/: one full episode of the weekly photo-comic, panel by panel (manga-style reading, one column). */
+/** /comic/ep-N/: one full episode of the monthly photo-comic, panel by panel (manga-style reading, one column). */
 import disp from '@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2?url';
 import { EPISODES, SERIES, panelAlt } from '../../lib/comics';
 export const getStaticPaths = () => EPISODES.map((e) => ({ params: { ep: `ep-${e.n}` }, props: { n: e.n } }));

@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import VeraLine from '../components/VeraLine.astro';
 import ProductCard from '../components/ProductCard.astro';
 import AnpcBadges from '../components/AnpcBadges.astro';
 import Email from '../components/Email.astro';
@@ -24,6 +25,7 @@ const sh = settings.shipping;
 ---
 <Base lang={lang} pageKey="shop" pageType="CollectionPage" schema={schema}>
   <PageHead lang={lang} pageKey="shop" lead={t(lang, 'shop.intro')} />
+  <VeraLine lang={lang} say="shop" />
   <section class="container">
     {products.length ? (
       <ul class="grid products" role="list">{products.map((p) => <li><ProductCard lang={lang} product={p} /></li>)}</ul>

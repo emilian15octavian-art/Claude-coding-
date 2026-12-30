@@ -218,6 +218,20 @@ await t('qr and chat', async () => {
   ok(res.status === 200 && (await res.json()).reply, 'Mr. D.O.M. does not answer');
 });
 
+// ---------- video in parts: Safari (iPhone, iPad, Mac) plays a video only when the server answers 206 ----------
+await t('media in parts', async () => {
+  const bytes = new Uint8Array(1000).map((_, i) => i % 251), e = { ...env(), ASSETS: { fetch: async () => new Response(bytes, { headers: { 'Content-Type': 'video/mp4', ETag: '"a"' } }) } };
+  const ask = (h) => index.default.fetch(new Request('https://x/vera/vera-hello.mp4', { headers: h }), e);
+  for (const [range, status, cr, first, n] of [['bytes=0-1', 206, 'bytes 0-1/1000', 0, 2], ['bytes=990-', 206, 'bytes 990-999/1000', 237, 10], ['bytes=-5', 206, 'bytes 995-999/1000', 242, 5], ['bytes=500-99999', 206, 'bytes 500-999/1000', 249, 500], ['bytes=1000-', 416, 'bytes */1000', undefined, 0]]) {
+    const res = await ask({ Range: range }), b = new Uint8Array(await res.arrayBuffer());
+    ok(res.status === status && res.headers.get('Content-Range') === cr && b.length === n && b[0] === first, `Video in parts: ${range} gives ${res.status} ${res.headers.get('Content-Range')} (${b.length} bytes)`, 'See worker/range.js: iPhones do not play videos without it.');
+  }
+  const whole = await ask({}), stale = await ask({ Range: 'bytes=0-1', 'If-Range': '"old"' });
+  ok(whole.status === 200 && whole.headers.get('Accept-Ranges') === 'bytes' && stale.status === 200, 'A whole video no longer loads normally');
+  const paths = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
+  ok(['film', 'reels', 'vera'].every((d) => paths.includes(`"/${d}/*"`)), 'A video folder is missing from run_worker_first in wrangler.jsonc');
+});
+
 // ---------- ZT: experience guard, live side (comic age + every page reachable) ----------
 await t('site check', async () => {
   const withHealth = (h) => ({ fetch: async (req) => (new URL(req.url).pathname === '/health.json' ? Response.json(h) : ASSETS.fetch(req)) });

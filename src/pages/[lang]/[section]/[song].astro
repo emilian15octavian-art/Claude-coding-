@@ -3,6 +3,7 @@
  * One page per song in every language, e.g. /en/music/killer-maze/, /ro/muzica/killer-maze/.
  * Own title, Google description (the song's hook), share image (the cover), song schema and hreflang.
  */
+import VeraLine from '../../../components/VeraLine.astro';
 import ShareButton from '../../../components/ShareButton.astro';
 import SupportBox from '../../../components/SupportBox.astro';
 import { Picture, getImage } from 'astro:assets';
@@ -75,6 +76,7 @@ if (video) schema.push(videoNode(site, lang, video) as never);
       {d.spotifyEmbed && <Embed lang={lang} service="Spotify" src={`https://open.spotify.com/embed/${d.spotifyEmbed}?theme=0`} title={`${d.title}: Spotify`} label={t(lang, 'music.playEmbed', { service: 'Spotify' })} />}
     </div>
   </article>
+  <VeraLine lang={lang} say="lyrics" />
   {about && (
     <section class="container section-s" aria-labelledby="about-song">
       <div class="narrow-l prose" dir="auto" lang={aboutIsFallback ? 'en' : undefined}>

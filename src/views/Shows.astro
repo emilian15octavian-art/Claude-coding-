@@ -2,6 +2,7 @@
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
+import VeraLine from '../components/VeraLine.astro';
 import ShowCard from '../components/ShowCard.astro';
 import { type Locale } from '../i18n/locales';
 import { path } from '../i18n/routes';
@@ -23,6 +24,7 @@ const schema = await Promise.all(upcoming.map(async (s) => {
 ---
 <Base lang={lang} pageKey="shows" pageType="CollectionPage" schema={schema}>
   <PageHead lang={lang} pageKey="shows" lead={t(lang, 'shows.localTime')} />
+  <VeraLine lang={lang} say="shows" />
   <section class="container section-tight" aria-labelledby="up">
     <h2 id="up" class="sh">{t(lang, 'shows.upcoming')}</h2>
     {upcoming.length ? (
