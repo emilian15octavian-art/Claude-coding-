@@ -1,0 +1,40 @@
+{
+  "title": "Twenty questions we couldn't answer",
+  "sub": "A question journal in four songs",
+  "songs": [
+    { "file": "insurrexion-mania", "title": "InsurREXion (MANIA)", "about": "For the fight inside that won't let you sleep.",
+      "q": [
+        ["My soul ain't gonna rest.", "What keeps you awake that you tell nobody about?"],
+        ["Become like the oak tree", "What would you stand up for even if you stood alone?"],
+        ["Our past says, hello", "Which habit did you inherit, and who had it before you?"],
+        ["We've wronged ourselves,|and everything we love", "Who are you still sorry about? What would you say in one sentence?"]
+      ] },
+    { "file": "gray-gatz-be", "title": "Gray Gatz Be", "about": "For the old lies you still play along with.",
+      "q": [
+        ["Decipher, great old lies", "Which old lie do you still tell yourself because it is comfortable?"],
+        ["Conjure a gimmicky role play", "Whose role are you playing this week? Who would notice if you stopped?"],
+        ["Play a hidden object game", "What have you hidden so well that you can't find it any more?"],
+        ["Buried deep|Within our mind", "What did you bury that was still alive?"]
+      ] },
+    { "file": "cornucopium", "title": "cornucopium", "about": "For the thing you never said out loud.",
+      "q": [
+        ["They thought I'll give them kindness,|Escape the sound of the silence.", "Who called your silence kindness? What did it cost you?"],
+        ["Time to jump this ship.", "Which ship are you still on only because you are afraid of the water?"],
+        ["Lost your fire while you brag the most.", "What do you talk about most: what you have, or what you lost?"],
+        ["Tin man-heart made out of scrap,", "When did you last let something hurt instead of making a joke?"]
+      ] },
+    { "file": "killer-maze", "title": "Killer Maze", "about": "For the days when every choice feels like a wall.",
+      "q": [
+        ["Take a right or left for nothing", "Is it a choice if both roads end the same? Which one do you keep taking?"],
+        ["Blurry gates bewitching", "What looks like a way out, but always brings you back?"],
+        ["Those nails with my|Very own cries", "What pain did you have to pull out yourself, because nobody else could?"],
+        ["It's like a long lost|Last time, we were told", "What were you warned about, and laughed at?"]
+      ] }
+  ],
+  "last": [
+    "What do you believe on a good day? And on a bad one?",
+    "What would you ask God if you were sure He would answer today?",
+    "Which question in this book did you skip? Why that one?",
+    "What will you do differently on Monday morning? One thing."
+  ]
+}
