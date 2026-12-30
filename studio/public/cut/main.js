@@ -8,6 +8,7 @@ import { frameStats, mergeStats, autoEnhance, matchTo } from './colorai.js';
 import { TEMPLATES, CATEGORIES, findTemplate, formatToTemplate } from './templates.js';
 import { SFX_LIST, SFX_CATS } from './sfx.js';
 import { LOOKS, lutFromFn } from './filters.js';
+import { photoTo3D, DEPTH_MOVES, DEPTH_MOVE_NAMES } from './depth.js';
 import { searchTemplates, songFit, refFromSeries, matchReference, templateFromReference } from './tplfind.js';
 import { freezeAt, newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt, CAMERA_MOVES } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
@@ -1254,6 +1255,22 @@ function renderToolbar() {
 }
 function dupSel() { const it = item(); if (!it) return; before(); const c = { ...structuredClone(it), id: uid(sel.type[0]) }; const arr = { clip: P.video, text: P.text, sticker: P.stickers, audio: P.audio, effect: P.effects }[sel.type]; arr.splice(arr.indexOf(it) + 1, 0, c); if (c.start !== undefined && sel.type !== 'audio') { const d = c.end - c.start; c.start = Math.min(c.end, layout(P).duration - 0.2); c.end = c.start + d; } commit('Duplicated'); }
 function delSel() { const it = item(); if (!it) return; before(); if (sel.type === 'sticker' && it.kind === 'logo') P.noLogo = true; const arr = { clip: P.video, text: P.text, sticker: P.stickers, audio: P.audio, effect: P.effects }[sel.type]; arr.splice(arr.indexOf(it), 1); sel = null; closeSheet(); commit('Deleted'); }
+/** 3D photo: depth from the photo, then a rendered 2.5D camera move that replaces the clip's picture. */
+async function photo3DFlow(move, clip = item()) {
+  const c = clip; if (!c) return null; const fromId = c.photo3d?.from || c.media, m0 = P.media[fromId]; if (m0?.kind !== 'image') { toast('Pick a photo clip first'); return null; }
+  busy('3D photo: reading depth', 0, DEPTH_MOVE_NAMES[move]);
+  try {
+    const img = new Image(); const url = URL.createObjectURL(await getBlob(fromId)); img.src = url; await img.decode();
+    const [W, H] = frameSize(P.aspect, Math.min(1080, P.res || 1080)), dur = Math.max(1, c.out - c.in);
+    const { blob, depth } = await photoTo3D(img, { move, W, H, dur, depth: depthCache.get(fromId), onProgress: (f) => busy(f < 0.15 ? '3D photo: reading depth' : '3D photo: moving the camera', f, DEPTH_MOVE_NAMES[move]) });
+    URL.revokeObjectURL(url); depthCache.set(fromId, depth);
+    const file = new File([blob], `${(m0.name || 'photo').replace(/\.[^.]+$/, '')}-3d-${move}.mp4`, { type: 'video/mp4' });
+    const { media } = await importWithUi([file]); const m = media[0]; if (!m) throw new Error('the 3D clip could not be read back');
+    before(); P.media[m.id] = m; c.photo3d = { from: fromId, move }; c.media = m.id; c.kind = 'video'; c.in = 0; c.out = Math.min(m.duration, dur); c.zoom = 'none';
+    await editorPlayer.prepare(); commit(`3D photo: ${DEPTH_MOVE_NAMES[move]}`); openPanel('motion'); return m;
+  } catch (e) { busy(false); toast(`3D photo failed: ${e.message}`, 6000); return null; }
+}
+const depthCache = new Map();
 async function replaceClip() { const c = item(); const { media } = await importWithUi(await pickFiles('visual', false)); if (!media[0]) return; before(); const m = media[0]; P.media[m.id] = m; const d = c.out - c.in; c.media = m.id; c.kind = m.kind; c.in = 0; c.out = m.kind === 'image' ? d : Math.min(m.duration, d); commit('Replaced'); }
 // project switch shown under Ratio: faces/people stay in frame in every ratio (on by default)
 function keepToggle() {
@@ -1365,7 +1382,8 @@ async function openPanel(kind) {
       sheet('Animation', h('h4', {}, 'In'), grid(A.map((a) => opt(a, () => { before(); c.anim = { ...c.anim, in: a }; commit(); openPanel('anim'); }, c.anim?.in === a))), h('h4', {}, 'Out'), grid(A.map((a) => opt(a, () => { before(); c.anim = { ...c.anim, out: a }; commit(); openPanel('anim'); }, c.anim?.out === a))));
       break;
     }
-    case 'motion': sheet('Camera move', h('p', { class: 'hint' }, 'A camera move over the whole clip. The subject stays in frame.'), grid(CAMERA_MOVES.map((z) => opt(z, () => { before(); c.zoom = z; commit(); openPanel('motion'); }, (c.zoom || 'none') === z))), h('button', { class: 'pill ghost', onclick: () => { before(); const z = c.zoom || 'none'; for (const x of P.video) x.zoom = z; commit(`Camera move ${z} on every clip`); } }, 'Apply to all clips')); break;
+    case 'motion': sheet('Camera move', h('p', { class: 'hint' }, 'A camera move over the whole clip. The subject stays in frame.'), grid(CAMERA_MOVES.map((z) => opt(z === 'none' ? 'No move' : z === 'fpv' ? 'FPV drone' : z[0].toUpperCase() + z.slice(1).replace('-', ' '), () => { before(); c.zoom = z; commit(); openPanel('motion'); }, (c.zoom || 'none') === z))), h('button', { class: 'pill ghost', onclick: () => { before(); const z = c.zoom || 'none'; for (const x of P.video) x.zoom = z; commit(`Camera move ${z} on every clip`); } }, 'Apply to all clips'),
+      ...(P.media[c.media]?.kind === 'image' || c.photo3d ? [h('h4', {}, '🧊 3D photo (AI depth)'), h('p', { class: 'hint' }, 'Reads the depth of the photo and moves the camera through it: near things move more than far things. Runs on the phone.'), grid(DEPTH_MOVES.map((mv) => opt(DEPTH_MOVE_NAMES[mv], () => photo3DFlow(mv), c.photo3d?.move === mv))), ...(c.photo3d ? [h('button', { class: 'pill ghost', onclick: () => { before(); c.media = c.photo3d.from; c.kind = 'image'; delete c.photo3d; commit('Back to the flat photo'); openPanel('motion'); } }, '↩ Back to the flat photo')] : [])] : [])); break;
     case 'crop': sheet('Crop / Fit', grid([['cover', 'Fill frame'], ['contain', 'Fit (bars)']].map(([f, n]) => opt(n, () => { before(); c.fit = f; commit(); openPanel('crop'); }, c.fit === f))),
       slider('Zoom', c.scale || 1, 0.3, 4, 0.01, live((v) => { c.scale = v; })), slider('Move X', c.x || 0, -1, 1, 0.005, live((v) => { c.x = v; })), slider('Move Y', c.y || 0, -1, 1, 0.005, live((v) => { c.y = v; })), slider('Rotate', c.rot || 0, -180, 180, 1, live((v) => { c.rot = v; }), (v) => `${v}°`),
       h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => { before(); c.flip = !c.flip; commit(); } }, '⇋ Flip'), h('button', { class: 'pill ghost', onclick: () => { before(); Object.assign(c, { scale: 1, x: 0, y: 0, rot: 0, flip: false }); commit('Reset'); openPanel('crop'); } }, 'Reset'), h('button', { class: 'pill', onclick: reframeAI }, '🎯 AI reframe'))); break;
@@ -1867,5 +1885,13 @@ async function doExport(st) {
   document.addEventListener('visibilitychange', () => { if (document.hidden && P) { editorPlayer?.pause(); store.saveProject(P); } });
   history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href));
 })();
-export const __test = { get sel() { return sel; }, tplMatchSong, tplLikeVideo, get tplRanked() { return tplRanked; }, aiCommand, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
+/** Re-edit the open project with a template, awaited (same path as the Director bot's re-edit). */
+async function directorRun({ template = 'bd-signature' } = {}) {
+  const t = allTemplates().find((x) => x.id === template); if (!t) throw new Error(`no template ${template}`);
+  const media = Object.values(P.media), song = media.find((m) => m.kind === 'audio') || null;
+  const np = autoEdit({ template: t, media, song, name: P.name, ...(await editOpts(t)) }); np.id = P.id;
+  if (localStorage.getItem('autoFix') !== 'off') await preflight(np).catch(() => null);
+  before(); P = np; await editorPlayer.prepare(); renderAll(); await store.saveProject(P); commit(`${P.video.length} cuts`); return P;
+}
+export const __test = { get sel() { return sel; }, photo3DFlow, directorRun, tplMatchSong, tplLikeVideo, get tplRanked() { return tplRanked; }, aiCommand, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
 window.__bd316 = __test;

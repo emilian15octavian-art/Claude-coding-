@@ -77,7 +77,21 @@ for (const [name, url] of Object.entries(MODELS)) {
     if (got !== sha) { await rm(c); console.error(`✗ ${name}: checksum ${got} is not the pinned ${sha}`); process.exit(1); }
     await cp(c, path.join(MD, name));
   }
-  await writeFile(path.join(MD, 'NOTICE.txt'), 'u2netp.onnx: U^2-Net (small), Copyright Xuebin Qin et al., Apache License 2.0, https://github.com/xuebinqin/U-2-Net\n');
+  // v9 "Photo to 3D": MiDaS v2.1 small (MIT, github.com/isl-org/MiDaS), quantised once to 17 MB by
+  // scripts/quantize-depth.py (repeatable, so both files are pinned). Python is only needed the first time.
+  const DEPTH = path.join(CACHE, 'midas_small_q8.onnx'), DEPTH_SHA = '91246373dbaacd52d2cbd7e8dfd27cdd6b67dad601689f31c15a176e3870e2bd';
+  const shaOf = async (f) => createHash('sha256').update(await readFile(f)).digest('hex');
+  if (!existsSync(DEPTH)) {
+    const raw = path.join(CACHE, 'midas_small.onnx');
+    if (!existsSync(raw)) { const res = await fetch('https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx'); if (!res.ok) { console.error(`✗ depth model download failed (${res.status})`); process.exit(1); } await writeFile(raw, Buffer.from(await res.arrayBuffer())); }
+    if (await shaOf(raw) !== '2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58') { await rm(raw); console.error('✗ midas_small.onnx: checksum mismatch'); process.exit(1); }
+    const py = process.env.BD316_PYTHON || 'python3';
+    const q = spawnSync(py, ['-I', path.join(ROOT, 'scripts', 'quantize-depth.py'), raw, DEPTH], { encoding: 'utf8' });
+    if (q.status) { console.error(`✗ could not shrink the depth model (needs: ${py} -m pip install onnxruntime onnx; or set BD316_PYTHON):\n${q.stderr.slice(-400)}`); process.exit(1); }
+  }
+  if (await shaOf(DEPTH) !== DEPTH_SHA) { await rm(DEPTH); console.error('✗ midas_small_q8.onnx: checksum mismatch'); process.exit(1); }
+  await cp(DEPTH, path.join(MD, 'midas_small_q8.onnx'));
+  await writeFile(path.join(MD, 'NOTICE.txt'), 'u2netp.onnx: U^2-Net (small), Copyright Xuebin Qin et al., Apache License 2.0, https://github.com/xuebinqin/U-2-Net\nmidas_small_q8.onnx: MiDaS v2.1 small, Copyright Intel ISL (Ranftl et al.), MIT License, https://github.com/isl-org/MiDaS (weights quantised to uint8 by scripts/quantize-depth.py)\n');
 }
 
 // 5) miniPaint (MIT) photo editor, without source maps

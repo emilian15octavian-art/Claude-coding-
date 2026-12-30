@@ -6,6 +6,14 @@
 const N = 320, MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 let sessionP = null;
 
+/** onnxruntime-web (WASM, single thread) with one model; shared by the cut-out and depth tools. */
+export async function ortSession(model) {
+  const ort = await import('onnxruntime-web/wasm');
+  const base = new URL('build/ort/', document.baseURI).href;
+  ort.env.wasm.wasmPaths = { mjs: `${base}ort-wasm-simd-threaded.asyncify.mjs`, wasm: `${base}ort-wasm-simd-threaded.asyncify.wasm` };
+  ort.env.wasm.numThreads = 1;
+  return { ort, s: await ort.InferenceSession.create(new URL(`build/models/${model}`, document.baseURI).href, { executionProviders: ['wasm'] }) };
+}
 async function session() {
   if (!sessionP) sessionP = (async () => {
     const ort = await import('onnxruntime-web/wasm');
@@ -19,7 +27,7 @@ async function session() {
 }
 
 /** RGBA pixels (any size) -> normalised 1x3x320x320 float tensor data (bilinear resize). */
-export function toInput(rgba, w, h) {
+export function toInput(rgba, w, h, N = 320) {
   const d = new Float32Array(3 * N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const sx = Math.min(w - 1, ((x + 0.5) * w) / N - 0.5), sy = Math.min(h - 1, ((y + 0.5) * h) / N - 0.5);
