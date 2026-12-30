@@ -59,6 +59,8 @@ const [before, titles, after] = t(lang, 'vera.script').split(/(Killer Maze\..*st
     document.addEventListener('play', (e) => { if (e.target !== video) video.pause(); }, true);
     box.addEventListener('click', (e) => { if ((e.target as Element).closest('a, [data-open-chat]')) video.pause(); });
     new IntersectionObserver(([seen]) => { if (seen && seen.intersectionRatio < 0.3) video.pause(); }, { threshold: 0.3 }).observe(video);
+    // the smoke behind the page holds still while she talks: weak phones need that power for a smooth video
+    for (const what of ['play', 'pause']) video.addEventListener(what, () => document.documentElement.classList.toggle('calm', !video.paused));
     video.addEventListener('ended', () => { video.load(); video.controls = false; go.hidden = false; });
   }
 </script>

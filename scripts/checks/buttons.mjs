@@ -16,8 +16,10 @@ const PRESS = new Set(['/en/', '/en/music/', '/en/music/killer-maze/', '/en/vide
 const PRESSABLE = 'button, [role=button], summary, a[href^="#"]';
 const name = (e) => `${e.tagName.toLowerCase()} "${(e.getAttribute('aria-label') || e.innerText || e.id || e.className || '').toString().trim().replace(/\s+/g, ' ').slice(0, 50)}"`;
 let controls = 0, pressed = 0;
+// Ten pages at once can starve the machine: a press that ran out of time is repeated alone at the end, and must work there (30 Dec).
+const again = new Map();
 
-async function visit(url, width) {
+async function visit(url, width, alone = false) {
   const phone = width < 500;
   const ctx = await browser.newContext({ viewport: { width, height: phone ? 780 : 850 }, hasTouch: phone, isMobile: phone, serviceWorkers: 'block' });
   const page = await ctx.newPage(), where = `${url} (${phone ? 'phone' : 'computer'})`;
@@ -59,8 +61,10 @@ async function visit(url, width) {
     let happened = 0; const up = () => { happened++; };
     page.on('request', up); page.on('download', up); page.on('popup', (p) => { up(); p.close().catch(() => {}); }); page.on('dialog', (d) => { up(); d.dismiss().catch(() => {}); });
     for (let i = 0; i < Math.min(total, 80); i++) {
+      // a press that reloads the page also wipes the numbers: number again, or every later button is silently skipped
+      if (await page.evaluate(() => !window.seen).catch(() => true)) { await page.waitForLoadState('load').catch(() => {}); await mark(); }
       const h = page.locator(`[data-press-test="${i}"]`).first();
-      const skip = await h.evaluate((e) => e.disabled || !e.checkVisibility({ visibilityProperty: true }) || e.matches('.skip-link, [popovertargetaction=hide]') || !!e.closest('[inert], [aria-hidden=true], [popover]:not(:popover-open), .dpad')).catch(() => true);
+      const skip = await h.evaluate((e) => e.disabled || !e.checkVisibility({ visibilityProperty: true }) || e.matches('.skip-link, [popovertargetaction=hide]') || !!e.closest('[inert], [aria-hidden=true], [popover]:not(:popover-open), .dpad'), null, { timeout: 2000 }).catch(() => true); // gone for good, like a play button that became the player
       if (skip) continue;
       const label = await h.evaluate(name).catch(() => '?'); happened = 0;
       try {
@@ -69,9 +73,13 @@ async function visit(url, width) {
         await (phone ? h.tap({ timeout: 5000 }) : h.click({ timeout: 5000 })); pressed++;
         let n = 0; for (let k = 0; k < 8 && !n; k++) { await page.waitForTimeout(60); n = happened + (await page.evaluate(() => window.seen?.n ?? 1).catch(() => 1)); }
         // a "previous" arrow at the start of a row has nothing to do; a chosen filter stays chosen
-        const idle = await h.evaluate((e) => e.matches('[data-prev], [aria-pressed=true], [aria-current]')).catch(() => false);
+        // asked only when nothing happened: a video button is gone after its press, and waiting for it cost 30 s each time
+        const idle = !n && await h.evaluate((e) => e.matches('[data-prev], [aria-pressed=true], [aria-current]'), null, { timeout: 2000 }).catch(() => false);
         if (!n && !idle) r.error(`${where}: pressing ${label} does nothing`, 'Give it an action, or make it look like text.');
-      } catch (e) { r.error(`${where}: ${label} cannot be pressed (${String(e).split('\n')[0].slice(0, 90)})`, 'Something blocks the finger, or it moves all the time.'); }
+      } catch (e) {
+        if (!alone && e.name === 'TimeoutError') again.set(`${url} ${width}`, [url, width, label]);
+        else r.error(`${where}: ${label} cannot be pressed (${String(e).split('\n')[0].slice(0, 90)})`, 'Something blocks the finger, or it moves all the time.');
+      }
       if (!page.url().startsWith(base + url)) { await page.goto(base + url, { waitUntil: 'load' }); await page.waitForTimeout(250); await mark(); }
       else await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.querySelectorAll(':popover-open').forEach((d) => d.hidePopover()); }).catch(() => {});
     }
@@ -116,6 +124,10 @@ async function oldBrowser() {
 
 const jobs = [...REACH.flatMap((u) => [390, 1280].map((w) => () => visit(u, w))), pictures, oldBrowser];
 await Promise.all(Array.from({ length: 10 }).map(async () => { while (jobs.length) await jobs.shift()().catch((e) => r.error(`Check stopped: ${String(e).slice(0, 160)}`, 'Run it again; if it repeats, look at the page.')); }));
+const first = [controls, pressed];
+for (const [u, w] of again.values()) await visit(u, w, true);
+if (again.size) { [controls, pressed] = first; r.note(`Pressed again alone after a timeout: ${[...again].map(([k, v]) => `${k} ${v[2]}`).join(', ')}.`); }
 r.note(`${controls} controls reachable on ${REACH.length} pages × 2 screens; ${pressed} buttons pressed.`);
 await browser.close(); server.close();
 r.finish();
+process.exit(); // keeps the exit code; a half-sent video would otherwise hold the door open
