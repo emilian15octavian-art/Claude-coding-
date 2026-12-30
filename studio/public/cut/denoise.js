@@ -14,9 +14,12 @@ export async function denoiseBuffer(buf, { from = 0, to = buf.duration, mix = 1 
   await ac.audioWorklet.addModule(`${base()}gtcrn-worklet.js`);
   const src = ac.createBufferSource(); src.buffer = buf;
   const { GtcrnWorkletNode } = await lib(); const node = new GtcrnWorkletNode(ac, { maxChannels: 1, wasmBinary: await wasm() });
+  // the model loads inside the worklet; pause the render after the first block until it says 'ready'
+  const ready = new Promise((res, rej) => { const to = setTimeout(() => rej(new Error('the noise model did not start')), 20000); node.port.onmessage = (e) => { if (e.data === 'ready') { clearTimeout(to); res(); } }; });
+  const gate = ac.suspend(128 / SR).then(async () => { await ready; await ac.resume(); });
   const wet = ac.createGain(), dry = ac.createGain(); wet.gain.value = mix; dry.gain.value = 1 - mix;
   src.connect(node).connect(wet).connect(ac.destination); if (mix < 1) src.connect(dry).connect(ac.destination);
-  src.start(0, from, to - from); const out = await ac.startRendering(); node.destroy?.();
+  src.start(256 / SR, from, to - from); const [out] = await Promise.all([ac.startRendering(), gate]); node.destroy?.();
   // the model adds a short fixed latency: line the result up with the original by cross-correlation
   const lag = bestLag(buf, out, from); const c = new OfflineAudioContext(1, len, SR).createBuffer(1, len, SR);
   c.getChannelData(0).set(out.getChannelData(0).subarray(lag, lag + len)); return c;

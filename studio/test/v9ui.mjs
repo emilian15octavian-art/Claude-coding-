@@ -49,6 +49,7 @@ async function check(name, fn) {
 const closeSheet = async () => { if (await pg.locator('#sheet:not([hidden])').count()) await pg.click('#sheetClose'); await pg.waitForTimeout(150); };
 const tool = async (label) => { const b = pg.locator('#toolbar .tool', { hasText: new RegExp(`^\\S{0,3}\\s*${label}$`, 'u') }).first(); await b.scrollIntoViewIfNeeded(); await b.click(); await pg.waitForTimeout(250); };
 const pick = async (click, files) => { const ch = pg.waitForEvent('filechooser', { timeout: 15e3 }); await click(); await (await ch).setFiles(files); };
+const byName = (re) => `window.__bd316.P.video.find((c) => ${re}.test(window.__bd316.P.media[c.media]?.name || '') || ${re}.test(window.__bd316.P.media[window.__bd316.P.video.find((x) => x === c)?.photo3d?.from]?.name || ''))`;
 const home = async () => { await closeSheet(); if (!(await pg.locator('#editor').isHidden())) { await pg.click('#eClose'); } await pg.waitForSelector('#home:not([hidden])'); };
 
 try {
@@ -114,6 +115,7 @@ try {
   });
   await check('"Cut out this video frame" adds the frame\'s main object as a movable sticker', async () => {
     const n0 = await E(() => window.__bd316.P.stickers.length);
+    await closeSheet(); await E(() => window.__bd316.select(null)); await pg.waitForTimeout(200);
     await tool('Stickers'); await pg.locator('#sheetBody button', { hasText: 'Cut out this video frame' }).click();
     await pg.waitForFunction((k) => window.__bd316.P.stickers.length > k, n0, { timeout: 90e3 });
     const s = await E(() => { const x = window.__bd316.P.stickers.at(-1); return { cutout: x.cutout, kind: x.kind }; }); return [s.cutout === true && s.kind === 'image', JSON.stringify(s)];
@@ -122,18 +124,18 @@ try {
   await check('Tap ＋ on the timeline and pick a photo from the gallery: it lands as a clip', async () => {
     await closeSheet(); await E(() => window.__bd316.select(null)); const n0 = await E(() => window.__bd316.P.video.length);
     await pick(() => pg.locator('.addEnd').first().click(), [photo]); await pg.waitForFunction((k) => window.__bd316.P.video.length > k, n0, { timeout: 60e3 });
-    return E(() => { const B = window.__bd316, c = B.P.video.at(-1); return [B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; });
+    return E(`(() => { const B = window.__bd316, c = ${byName('/guitar/')}; return [!!c && B.P.media[c.media].kind === 'image', c ? B.P.media[c.media].kind : 'missing']; })()`);
   });
   await check('Motion → "3D dolly in" turns the photo into a moving 3D clip (depth model on the phone)', async () => {
-    await E(() => window.__bd316.select('clip', window.__bd316.P.video.at(-1).id)); await pg.waitForTimeout(200); await tool('Motion');
+    await E(`window.__bd316.select('clip', ${byName('/guitar/')}.id)`); await pg.waitForTimeout(200); await tool('Motion');
     await pg.locator('#sheetBody button', { hasText: '3D dolly in' }).click();
-    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).photo3d, null, { timeout: 180e3 });
-    const r = await E(async () => { const B = window.__bd316, c = B.P.video.at(-1), L = await import('./cut/timeline.js').catch(() => null); void L; return { kind: B.P.media[c.media].kind, move: c.photo3d.move, dur: +(c.out - c.in).toFixed(2), mediaDur: B.P.media[c.media].duration }; });
+    await pg.waitForFunction(`!!${byName('/guitar/')}?.photo3d`, null, { timeout: 180e3 });
+    const r = await E(`(() => { const B = window.__bd316, c = ${byName('/guitar/')}; return { kind: B.P.media[c.media].kind, move: c.photo3d.move, dur: +(c.out - c.in).toFixed(2), mediaDur: B.P.media[c.media].duration }; })()`);
     return [r.kind === 'video' && r.move === 'dolly-in' && r.mediaDur > 1, JSON.stringify(r)];
   });
   await check('The 3D clip really moves: first and last frames differ, and the edges are never empty', async () => {
     const r = await E(async () => {
-      const B = window.__bd316, c = B.P.video.at(-1), start = B.P.video.slice(0, -1).reduce((t, x) => t + (x.out - x.in) / (x.speed || 1), 0);
+      const B = window.__bd316, c = B.P.video.find((x) => x.photo3d), i = B.P.video.indexOf(c), start = B.P.video.slice(0, i).reduce((t, x) => t + (x.out - x.in) / (x.speed || 1), 0);
       const grab = async (t) => { B.player.seek(t); await new Promise((res) => setTimeout(res, 400)); B.player.draw(t); const g = B.player.glc, cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const x = cv.getContext('2d'); x.drawImage(g, 0, 0, 64, 64); return x.getImageData(0, 0, 64, 64).data; };
       const a = await grab(start + 0.15), b = await grab(start + (c.out - c.in) - 0.15); let diff = 0, edgeDark = 0;
       for (let i = 0; i < a.length; i += 4) diff += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]);
@@ -143,18 +145,19 @@ try {
     return [r.diff > 3 && r.edgeDark === 0, JSON.stringify(r)];
   });
   await check('"Back to the flat photo" undoes the 3D move', async () => {
+    await closeSheet(); await E(`window.__bd316.select('clip', ${byName('/guitar/')}.id)`); await pg.waitForTimeout(250);
     await tool('Motion'); await pg.locator('#sheetBody button', { hasText: 'Back to the flat photo' }).click(); await pg.waitForTimeout(300); await closeSheet();
-    return E(() => { const B = window.__bd316, c = B.P.video.at(-1); return [!c.photo3d && B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; });
+    return E(`(() => { const B = window.__bd316, c = ${byName('/guitar/')}; return [!c.photo3d && B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; })()`);
   });
   // ---------- AI noise removal ----------
   await check('Volume → "AI noise removal" on a noisy talking clip: noise drops, the voice stays', async () => {
     await closeSheet(); await E(() => window.__bd316.select(null)); const n0 = await E(() => window.__bd316.P.video.length);
     await pick(() => pg.locator('.addEnd').first().click(), [noisy]); await pg.waitForFunction((k) => window.__bd316.P.video.length > k, n0, { timeout: 60e3 });
-    await E(() => window.__bd316.select('clip', window.__bd316.P.video.at(-1).id)); await pg.waitForTimeout(200); await tool('Volume');
+    await E(() => window.__bd316.select('clip', window.__bd316.P.video.find((c) => /noisy/.test(window.__bd316.P.media[c.media]?.name || '')).id)); await pg.waitForTimeout(200); await tool('Volume');
     await pg.locator('#sheetBody button', { hasText: 'AI noise removal' }).click();
-    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).cleanVoice, null, { timeout: 180e3 });
+    await pg.waitForFunction(() => !!window.__bd316.P.video.find((c) => /noisy/.test(window.__bd316.P.media[c.media]?.name || '')).cleanVoice, null, { timeout: 180e3 });
     const r = await E(async () => {
-      const B = window.__bd316, c = B.P.video.at(-1), a = B.P.audio.find((x) => x.id === c.cleanVoice), nr = await B.nrMod();
+      const B = window.__bd316, c = B.P.video.find((x) => /noisy/.test(B.P.media[x.media]?.name || '')), a = B.P.audio.find((x) => x.id === c.cleanVoice), nr = await B.nrMod();
       const before = await B.audioBuffer(c.media), after = await B.audioBuffer(a.media);
       const rms = (b) => { const d = b.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return 20 * Math.log10(Math.sqrt(s / d.length) + 1e-9); };
       // speech level: loudest 30% of 50 ms windows
@@ -165,12 +168,12 @@ try {
   });
   await check('Undo brings the original clip sound back', async () => {
     await closeSheet(); await pg.click('#undo'); await pg.waitForTimeout(300);
-    return E(() => { const c = window.__bd316.P.video.at(-1); return [!c.cleanVoice && c.vol > 0, JSON.stringify({ vol: c.vol, clean: c.cleanVoice })]; });
+    return E(() => { const c = window.__bd316.P.video.find((c) => /noisy/.test(window.__bd316.P.media[c.media]?.name || '')); return [!c.cleanVoice && c.vol > 0, JSON.stringify({ vol: c.vol, clean: c.cleanVoice })]; });
   });
   await check('Prompt bar: "remove background noise" cleans the clip under the playhead', async () => {
-    await E(() => { const B = window.__bd316; B.select('clip', B.P.video.at(-1).id); }); await E(() => window.__bd316.openPanel('ai')); await pg.waitForTimeout(250);
+    await E(() => { const B = window.__bd316; B.select('clip', B.P.video.find((x) => /noisy/.test(B.P.media[x.media]?.name || '')).id); }); await E(() => window.__bd316.openPanel('ai')); await pg.waitForTimeout(250);
     await pg.locator('#aiCmd').click(); await pg.keyboard.type('remove background noise'); await pg.keyboard.press('Enter');
-    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).cleanVoice, null, { timeout: 180e3 }); return true;
+    await pg.waitForFunction(() => !!window.__bd316.P.video.find((c) => /noisy/.test(window.__bd316.P.media[c.media]?.name || '')).cleanVoice, null, { timeout: 180e3 }); return true;
   });
   // ---------- template finder ----------
   await check('Templates: typing "talking" finds the talk template', async () => {

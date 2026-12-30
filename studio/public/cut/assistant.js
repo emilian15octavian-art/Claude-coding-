@@ -57,7 +57,7 @@ export const BOTS = [
       return { say: [`${vids.length} clips (${Math.round(total)} s of footage), ${broll} marked as B-roll${song ? `, song ${song.name} at ${song.analysis?.bpm || '?'} BPM` : ', no song'}.`, `Best fit: ${t?.name}, because ${why}.`, broll ? 'B-roll goes into the intro, the break and about 1 in 5 verse cuts.' : 'Tip: mark cutaway shots as B-roll (B-roll bot) so the break and intro use them.'],
         actions: [{ label: `Re-edit as ${t?.name}`, run: () => api.reEdit(id) }, { label: 'Re-edit as Launch Reel 14 s', run: () => api.reEdit('bd-signature-short') }, { label: 'Director style: Performance Classic (full song)', run: () => api.reEdit('ds-performance') }, { label: 'Retention short: Curiosity Gap 20 s', run: () => api.reEdit('rt-curiosity') }] };
     } },
-  { id: 'hooks', icon: '✍️', name: 'Hook writer', job: 'Writes 5 scroll-stopping first lines in the BD316 voice',
+  { id: 'hooks', icon: '✍️', name: 'Hook writer', job: 'Writes 5 scroll-stopping first lines in your brand voice',
     async run(api) {
       const { P } = api; const song = songOf(P)?.name?.replace(/\.[a-z0-9]+$/i, '') || 'the new single';
       const ai = await llm(`You write short-video hooks for ${whoFor()}. Hooks: max 9 words, true, no fake numbers, no clickbait lies. Reply JSON {"hooks":[5 strings]}.`, `Song: ${song}. Footage: ${Object.keys(P.media).length} clips.`, api);

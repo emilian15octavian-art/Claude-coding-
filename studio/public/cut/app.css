@@ -278,3 +278,10 @@ body.sheetOpen .toast { bottom: 60%; }
 /* v9 template finder */
 .tplFind { display: flex; gap: 6px; padding: 6px 10px 0; flex-wrap: wrap; }
 .tplFind input { flex: 1 1 180px; min-width: 0; background: #1b1b1f; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 9px 12px; font-size: 15px; }
+
+/* v9: the main action of a sheet stays on screen while the options scroll */
+.stickyGo { position: sticky; bottom: 8px; z-index: 6; box-shadow: 0 6px 24px #000c, 0 0 0 3px #0b0b0d; }
+/* v9: 44px touch area around the 24px handles */
+.hbox i::before { content: ''; position: absolute; inset: -10px; border-radius: 50%; }
+#sheetBody .opts:has(> .look) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hbrandName { font: 900 22px Nunito, system-ui, sans-serif; letter-spacing: .02em; }

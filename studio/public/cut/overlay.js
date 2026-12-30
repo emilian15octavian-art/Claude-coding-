@@ -138,7 +138,7 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
   if (spacing && 'letterSpacing' in ctx) ctx.letterSpacing = `${(spacing * fs).toFixed(1)}px`;
   const gl = loop === 'glow' ? (st.accent || '#e5383b') : null;
   const raw = st.upper ? String(item.text).toUpperCase() : String(item.text);
-  const lines = loop === 'marquee' ? [raw] : wrap(ctx, raw.slice(0, visibleChars), W * (item.maxW || 0.86) / sc);
+  const lines = loop === 'marquee' ? [raw] : wrap(ctx, raw.slice(0, visibleChars), W * (item.maxW || 0.86) / Math.max(0.2, item.scale || 1));
   const lh = fs * 1.18, bh = lines.length * lh, bw = Math.max(...lines.map((l) => ctx.measureText(l).width), 1);
   const cx = item.x * W + dx, cy = item.y * H + dy;
   ctx.translate(cx, cy); ctx.rotate((rot * Math.PI) / 180); ctx.scale(sc, sc * flipY);
@@ -172,8 +172,10 @@ export function drawText(ctx, W, H, item0, t, beats = []) {
     drawGlyphs(ctx, { ...st, color: st.subColor || st.color, stroke: null, glow: null }, sub, 0, bh / 2 + sfs * 0.95 + (1 - easeOut(kd)) * sfs, sfs, null);
   }
   ctx.restore();
-  const hw = (bw / 2 + pad + fs * 0.2) * sc, hh = (bh / 2 + pad + fs * 0.1) * sc, sh = sub ? sfs * 2.2 * sc : 0;
-  return { x: cx - hw, y: cy - hh, w: hw * 2, h: hh * 2 + sh, cx, cy };
+  // hit box at the RESTING size and place, so text is tappable even while it pops/zooms/slides in (v9)
+  const rs = Math.max(sc, (item.scale || 1) * 0.6), rx = item.x * W, ry = item.y * H;
+  const hw = Math.max(22, (bw / 2 + pad + fs * 0.2) * rs), hh = Math.max(22, (bh / 2 + pad + fs * 0.1) * rs), sh = sub ? sfs * 2.2 * rs : 0;
+  return { x: rx - hw, y: ry - hh, w: hw * 2, h: hh * 2 + sh, cx: rx, cy: ry };
 }
 const GL = '!#$%&*+0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ?';
 /** Kinetic typography: each letter gets its own timing (stagger), offset, scale, rotation and alpha. */

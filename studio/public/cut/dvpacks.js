@@ -70,4 +70,4 @@ export async function dvSounds() {
   if (index) return index.sounds;
   index = JSON.parse(await (await entry('index.json')).text()); return index.sounds;
 }
-export async function dvSoundFile(s) { return new File([await entry(s.f)], `${s.n}.ogg`, { type: 'audio/ogg' }); }
+export async function dvSoundFile(s) { const nm = (s.n || s.name || String(s.f || 'sound').split('/').pop().replace(/\.[^.]+$/, '')).replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'sound'; return new File([await entry(s.f)], `${nm}.ogg`, { type: 'audio/ogg' }); }

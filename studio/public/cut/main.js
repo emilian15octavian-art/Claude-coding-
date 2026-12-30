@@ -244,9 +244,11 @@ function draftMenu(p) {
     h('button', { class: 'menuBtn', onclick: async () => { const c = structuredClone(p); c.id = uid('p'); c.name = `${p.name} copy`; await store.saveProject(c); close(); renderHome(); } }, '⧉ Duplicate'),
     h('button', { class: 'menuBtn danger', onclick: async () => { if (await confirmBox(`Delete "${p.name}"? Your media stays in the library.`, 'Delete')) { await store.deleteProject(p.id); renderHome(); } close(); } }, '🗑 Delete')));
 }
+/** Unique, readable draft names: "Edit · 30 Dec 14:05" (v9: every draft was called the same). */
+const draftName = (kind = 'Edit') => `${kind} · ${new Date().toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
 $('#newProject').onclick = async () => {
   const { media } = await importWithUi(await pickFiles('visual')); if (!media.length) return;
-  const p = newProject({ name: `Project ${new Date().toLocaleDateString()}` });
+  const p = newProject({ name: draftName() });
   addMediaToProject(p, media);
   await store.saveProject(p); openProject(p.id, p);
 };
@@ -539,6 +541,14 @@ function directorPicker(media, st, vers, best, seed, used) {
   const W = aw >= ah ? 640 : Math.round(640 * (aw / ah)), Hh = aw >= ah ? Math.round(640 * (ah / aw)) : 640;
   const pl = new Player(cv, { getProject: () => cur.p, onTime: (t) => { const s = $('#dirTime'); if (s) s.textContent = `${fmt(t)} / ${fmt(cur.dur)}`; }, onState: (on) => { const x = $('#dirPlay'); if (x) x.textContent = on ? '❚❚' : '▶'; } });
   pl.setSize(W, Hh);
+  // what makes each version different (scores often tie, so say "fastest / calmest / most effects / most text")
+  const cpm = (v) => v.p.video.length / Math.max(0.1, v.dur / 60), tags = new Map(vers.map((v) => [v, []]));
+  if (vers.length > 1) {
+    const by = (f, name) => { const s2 = [...vers].sort((a, b) => f(b) - f(a)); if (f(s2[0]) > f(s2.at(-1))) tags.get(s2[0]).push(name); return s2; };
+    const pace = by(cpm, '⚡ Fastest cuts'); if (cpm(pace.at(-1)) < cpm(pace[0])) tags.get(pace.at(-1)).push('🌙 Calmest');
+    by((v) => v.p.effects.length, '✨ Most effects'); by((v) => v.p.text.length, '🔤 Most text'); by((v) => v.score, '🏆 Best score');
+  }
+  const tagOf = (v) => (tags.get(v) || []).slice(0, 2).join(' · ') || '⚖ Balanced';
   const stats = (v) => `${fmt(v.dur)} · ${v.p.video.length} cuts · ${v.p.effects.length} fx · ${v.p.text.length} texts · ${v.p.audio.filter((a) => a.kind === 'sfx').length} sfx`;
   const show = async (v) => { pl.pause(); cur = v; $$('.verCard').forEach((x) => x.classList.toggle('on', x.dataset.id === v.t.id)); const n = $('#dirName'); if (n) n.textContent = `${v.t.name}${v === best ? ' · ★ Director\'s pick' : ''}`; await pl.prepare(); pl.seek(Math.min(1.2, v.dur / 3)); };
   let closeM = () => {};
@@ -557,8 +567,8 @@ function directorPicker(media, st, vers, best, seed, used) {
       h('div', { class: 'dirStage' }, cv),
       h('div', { class: 'row' }, h('button', { class: 'icon', id: 'dirPlay', onclick: () => pl.toggle() }, '▶'), h('b', { id: 'dirName' }), h('span', { class: 'grow' }), h('span', { class: 'hint', id: 'dirTime' })),
       h('div', { class: 'verRow' }, ...vers.map((v) => h('button', { class: 'verCard', dataset: { id: v.t.id }, onclick: () => show(v) },
-        h('b', {}, `${v === best ? '★ ' : ''}${v.t.name}`), h('span', { class: 'hint' }, v.t.desc || ''), h('span', { class: 'vstat' }, stats(v)), h('span', { class: 'vscore' }, `${st.fmt === 'short' ? 'Retention' : 'Craft'} ${v.score}/100`)))),
-      h('div', { class: 'row end wrap' },
+        h('b', {}, `${v === best ? '★ ' : ''}${v.t.name}`), h('span', { class: 'hint' }, v.t.desc || ''), h('span', { class: 'vstat' }, stats(v)), h('span', { class: 'vscore' }, `${tagOf(v)} · ${st.fmt === 'short' ? 'Retention' : 'Craft'} ${v.score}/100`)))),
+      h('div', { class: 'row end wrap stickyGo' },
         h('button', { class: 'pill ghost', onclick: done }, 'Cancel'),
         h('button', { class: 'pill ghost', id: 'dirMore', onclick: () => { done(); directorVersions(media, st, seed + 4, used); } }, '↻ 4 more ideas'),
         h('button', { class: 'pill ghost', id: 'dirAll', onclick: () => open(cur, true) }, 'Keep all'),
@@ -677,14 +687,15 @@ function tapToTime(lines) {
 }
 
 async function libraryPicker() {
-  const all = await store.listMedia(); const sel = new Set();
+  // sound effects belong to the Sounds bank, not the clip/photo/song library (they were "undefined.ogg" tiles)
+  const all = (await store.listMedia()).filter((m) => !m.isSfx && m.kind !== 'lut'); const sel = new Set();
   modal((b, close) => {
     const grid = h('div', { class: 'libGrid' }, ...all.map((m) => h('button', { class: 'lib', style: m.thumbs?.[0] ? { backgroundImage: `url(${m.thumbs[0]})` } : {}, onclick: (e) => { sel.has(m.id) ? sel.delete(m.id) : sel.add(m.id); e.currentTarget.classList.toggle('on'); } }, h('span', {}, m.kind === 'audio' ? '♫ ' + m.name : m.kind === 'video' ? fmt(m.duration) : '📷'))));
     b.append(h('h3', {}, `Library (${all.length})`), all.length ? grid : h('p', { class: 'hint' }, 'Nothing imported yet.'),
       h('div', { class: 'row end' },
         h('button', { class: 'pill ghost', onclick: async () => { const r = await importWithUi(await pickFiles('visual')); close(); if (r.media.length) libraryPicker(); } }, '＋ Import'),
         h('button', { class: 'pill ghost danger', onclick: async () => { if (!sel.size || !(await confirmBox(`Delete ${sel.size} item(s) from the library? Drafts using them will miss them.`, 'Delete'))) return; for (const id of sel) { await deleteBlob(id); await store.deleteMedia(id); } close(); libraryPicker(); } }, 'Delete'),
-        h('button', { class: 'pill red', onclick: async () => { const media = all.filter((m) => sel.has(m.id)); if (!media.length) return; close(); const p = newProject({ name: 'Library edit' }); addMediaToProject(p, media); await store.saveProject(p); openProject(p.id, p); } }, 'New project')));
+        h('button', { class: 'pill red', onclick: async () => { const media = all.filter((m) => sel.has(m.id)); if (!media.length) return; close(); const p = newProject({ name: draftName('Library edit') }); addMediaToProject(p, media); await store.saveProject(p); openProject(p.id, p); } }, 'New project')));
   });
 }
 
@@ -722,6 +733,18 @@ let _bg = null;
 function bgPlayer() { if (!_bg) { const c = document.createElement('canvas'); _bg = new Player(c, { getProject: () => newProject() }); } return _bg; }
 
 // ---------- PC worker link (optional) ----------
+// "PC Pro" lives in Settings until a PC is connected (a phone alone should not see a tab that only errors) (v9)
+/** Home header follows the brand kit: BD316 logo, the artist's own logo, or their name (v9). */
+function applyHomeBrand() {
+  const img = document.querySelector('.hlogo'); if (!img) return; const b = getBrand();
+  let nm = document.querySelector('.hbrandName'); if (!nm) { nm = h('b', { class: 'hbrandName' }); img.after(nm); }
+  if (b.mode === 'bd316') { img.hidden = false; img.src = 'brand/logo-white.png'; img.alt = 'Bleeding Debts 316'; nm.hidden = true; }
+  else if (b.logo) { img.hidden = false; img.src = b.logo; img.alt = b.name || 'Logo'; nm.hidden = true; }
+  else { img.hidden = true; nm.hidden = false; nm.textContent = b.name || 'Studio'; }
+}
+setTimeout(applyHomeBrand, 0);
+const showPcTab = () => { const b = document.querySelector('[data-nav="pc"]'); if (b) b.hidden = !localStorage.getItem('srv'); };
+setTimeout(showPcTab, 0);
 const pc = { base: localStorage.getItem('srv') || (location.protocol.startsWith('http') && !window.Capacitor?.isNativePlatform?.() ? location.origin : ''), tok: localStorage.getItem('tok') || '' };
 async function pcApi(p, raw = false) { if (!pc.base) throw new Error('PC not set'); const r = await fetch(`${pc.base}${p}`, { headers: { authorization: `Bearer ${pc.tok}` } }); if (!r.ok) throw new Error(`PC: HTTP ${r.status}`); return raw ? r : r.json(); }
 async function pcSync(quiet = true) {
@@ -752,7 +775,7 @@ async function lutData(l) {
 /** Brand kit editor: BD316 defaults, your own artist (name, link, hashtags, logo) or no brand at all. */
 function brandKitUI() {
   const B = getBrand(); const box = h('div', { class: 'brandKit' });
-  const save = (b) => { setBrand(b); brandLogoImg = null; toast(b.mode === 'none' ? 'No brand: no logo, no link line' : b.mode === 'bd316' ? 'Brand: Bleeding Debts 316' : `Brand: ${b.name || 'your artist'}`); renderSettings(); };
+  const save = (b) => { setBrand(b); brandLogoImg = null; applyHomeBrand(); toast(b.mode === 'none' ? 'No brand: no logo, no link line' : b.mode === 'bd316' ? 'Brand: Bleeding Debts 316' : `Brand: ${b.name || 'your artist'}`); renderSettings(); };
   const raw = (() => { try { return JSON.parse(localStorage.getItem('brandKit') || 'null') || {}; } catch (e) { void e; return {}; } })();
   box.append(h('div', { class: 'chips', id: 'brandMode' }, ...[['bd316', '🩸 Bleeding Debts 316'], ['custom', '🎤 My own artist'], ['none', '⚪ No brand']].map(([k, n]) => h('button', { class: `chip${B.mode === k ? ' on' : ''}`, dataset: { mode: k }, onclick: () => save({ ...raw, mode: k }) }, n))));
   if (B.mode === 'custom') {
@@ -773,7 +796,7 @@ async function renderSettings() {
     h('p', { class: 'hint' }, 'Everything works on the phone alone. Connect the PC for your Drive LUT/SFX packs, viral formats, 4K AI renders (stems, Whisper lyrics) and posting.'),
     h('label', { class: 'lbl' }, 'Address'), h('input', { id: 'sSrv', value: pc.base, placeholder: 'http://192.168.1.20:8316' }),
     h('label', { class: 'lbl' }, 'Token'), h('input', { id: 'sTok', value: pc.tok, placeholder: 'printed by the PC' }),
-    h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: async () => { pc.base = $('#sSrv').value.trim().replace(/\/$/, ''); pc.tok = $('#sTok').value.trim(); localStorage.setItem('srv', pc.base); localStorage.setItem('tok', pc.tok); await pcSync(false); } }, 'Connect + sync library'), h('button', { class: 'pill ghost', onclick: () => go('pc') }, 'Open PC Pro AI')),
+    h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: async () => { pc.base = $('#sSrv').value.trim().replace(/\/$/, ''); pc.tok = $('#sTok').value.trim(); setTimeout(showPcTab, 0); localStorage.setItem('srv', pc.base); localStorage.setItem('tok', pc.tok); await pcSync(false); } }, 'Connect + sync library'), h('button', { class: 'pill ghost', onclick: () => go('pc') }, 'Open PC Pro AI')),
     h('h3', {}, 'Brand kit (who the videos are for)'),
     brandKitUI(),
     h('label', { class: 'lbl' }, h('input', { type: 'checkbox', id: 'logoDefault', checked: localStorage.getItem('logoDefault') !== 'off', onchange: (e) => localStorage.setItem('logoDefault', e.target.checked ? 'on' : 'off') }), ' Put the logo on new videos (each video can still switch it: Stickers → Logo on/off)'),
@@ -819,7 +842,7 @@ $('#photoToVideo').onclick = async () => {
   try {
     const blob = await photoCanvasBlob(); const f = new File([blob], `photo-${Date.now()}.png`, { type: 'image/png' });
     const { media } = await importWithUi([f]); if (!media.length) return;
-    if (P) { addMediaToProject(P, media, clipIndexAtPlayhead() + 1); commit('Photo added'); go('editor'); } else { const p = newProject({ name: 'Photo edit' }); addMediaToProject(p, media); await store.saveProject(p); openProject(p.id, p); }
+    if (P) { addMediaToProject(P, media, clipIndexAtPlayhead() + 1); commit('Photo added'); go('editor'); } else { const p = newProject({ name: draftName('Photo edit') }); addMediaToProject(p, media); await store.saveProject(p); openProject(p.id, p); }
   } catch (e) { toast(e.message); }
 };
 async function sendToPhoto(blob) {
@@ -923,7 +946,7 @@ function packRows(items, len) {
 const blkLabel = {
   audio: (a) => (a.mute ? '🔇 ' : '') + (a.kind === 'music' ? `♫ ${P.media[a.media]?.name || ''}` : a.kind === 'voice' ? `🎤 ${P.media[a.media]?.name || 'voice'}` : `✦ ${a.sfx || P.media[a.media]?.name || ''}`),
   text: (t) => `${t.lyric ? '♪' : 'T'} ${t.text}`,
-  sticker: (s) => (s.hidden ? '🚫 ' : '') + (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? (s.src ? 'Logo' : 'BD316 logo') : s.kind === 'video' ? `🎬 ${P.media[s.media]?.name || 'overlay'}` : s.kind === 'image' ? `🖼 ${P.media[s.media]?.name || 'overlay'}` : '🖼 overlay'),
+  sticker: (s) => (s.hidden ? '🚫 ' : '') + (s.kind === 'emoji' ? s.value : s.kind === 'logo' ? (s.src || getBrand().mode !== 'bd316' ? 'Logo' : 'BD316 logo') : s.kind === 'video' ? `🎬 ${P.media[s.media]?.name || 'overlay'}` : s.kind === 'image' ? `🖼 ${P.media[s.media]?.name || 'overlay'}` : '🖼 overlay'),
   effect: (e) => `✺ ${FX_LIST.find((x) => x.id === e.type)?.name || e.type}`,
 };
 function renderTimeline() {
@@ -1178,10 +1201,18 @@ function addKeyframe() {
 function clearKeyframes() { const it = item(); if (!it?.kf?.length) return toast('No keyframes on this item'); before(); const v = keyed(it, editorPlayer.t); Object.assign(it, { x: v.x, y: v.y, scale: v.scale, rot: v.rot, opacity: v.opacity, size: v.size }); delete it.kf; commit('Keyframes cleared'); }
 
 // ---------- on-canvas editing of text/stickers ----------
+/** Largest text size that still fits the frame (from the last drawn box), so a big drag cannot trap the text. */
+function fitTextSize(it, want) {
+  const b = editorPlayer?.boxes?.[it.id], cur = it.size || 1; if (!b || want <= cur) return want;
+  const W = editorPlayer.out.width, H = editorPlayer.out.height; return Math.min(want, cur * Math.min((W * 0.98) / b.w, (H * 0.9) / b.h));
+}
 function drawHandles() {
   if (editorPlayer) { const st = sel && (sel.type === 'text' || sel.type === 'sticker') ? sel.id : null; if (editorPlayer.still !== st) { editorPlayer.still = st; editorPlayer.draw(); } }
   const hd = $('#handles'); hd.replaceChildren(); const it = item(); if (!it || !(sel.type === 'text' || sel.type === 'sticker')) return;
-  const b = editorPlayer.boxes[it.id]; if (!b) return; const k = $('#canvasWrap').clientWidth / view.width;
+  const b0 = editorPlayer.boxes[it.id]; if (!b0) return; const k = $('#canvasWrap').clientWidth / view.width;
+  // handles stay on screen even when the item is bigger than the frame or pushed off an edge (v9)
+  const VW = view.width, VH = view.height, m = 14 / k, x0 = Math.max(m, Math.min(b0.x, VW - m * 3)), y0 = Math.max(m, Math.min(b0.y, VH - m * 3));
+  const b = { x: x0, y: y0, w: Math.max(m * 2, Math.min(b0.x + b0.w, VW - m) - x0), h: Math.max(m * 2, Math.min(b0.y + b0.h, VH - m) - y0) };
   hd.append(h('div', { class: 'hbox', style: { left: `${b.x * k}px`, top: `${b.y * k}px`, width: `${b.w * k}px`, height: `${b.h * k}px`, transform: `rotate(${it.rot || 0}deg)` } }, h('i', { class: 'hx', onclick: () => delSel() }, '✕'), sel?.type === 'text' ? h('i', { class: 'hed', title: 'Edit text', onclick: (e) => { e.stopPropagation(); openPanel('textedit'); } }, '✎') : null, h('i', { class: 'hrot' }, '⟳'), h('i', { class: 'hsz' }, '⤡')));
 }
 (() => {
@@ -1202,10 +1233,10 @@ function drawHandles() {
   wrap.addEventListener('pointermove', (e) => {
     if (!g) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); const r = g.rect; g.base.pinned = true; // placed by hand: the auto-fix bots leave it alone
     if (g.pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x); const f = d / g.pinch.d;
-      if (sel.type === 'text') g.it.size = clamp(g.pinch.size * f, 0.2, 6); else g.it.scale = clamp(g.pinch.s * f, 0.03, 3); g.it.rot = Math.round(g.pinch.rot + ((ang - g.pinch.ang) * 180) / Math.PI); }
+      if (sel.type === 'text') g.it.size = fitTextSize(g.it, clamp(g.pinch.size * f, 0.2, 6)); else g.it.scale = clamp(g.pinch.s * f, 0.03, 3); g.it.rot = Math.round(g.pinch.rot + ((ang - g.pinch.ang) * 180) / Math.PI); }
     else if (g.mode === 'move') { let nx = g.ox + (e.clientX - g.x0) / r.width, ny = g.oy + (e.clientY - g.y0) / r.height; if (Math.abs(nx - 0.5) < 0.015) nx = 0.5; if (Math.abs(ny - 0.5) < 0.015) ny = 0.5; g.it.x = clamp(nx, -0.2, 1.2); g.it.y = clamp(ny, -0.2, 1.2); }
     else { const cx = r.left + g.it.x * r.width, cy = r.top + g.it.y * r.height; const d0 = Math.hypot(g.x0 - cx, g.y0 - cy), d = Math.hypot(e.clientX - cx, e.clientY - cy);
-      if (g.mode === 'size') { if (sel.type === 'text') g.it.size = clamp(g.size * (d / d0), 0.2, 6); else g.it.scale = clamp(g.s * (d / d0), 0.03, 3); }
+      if (g.mode === 'size') { if (sel.type === 'text') g.it.size = fitTextSize(g.it, clamp(g.size * (d / d0), 0.2, 6)); else g.it.scale = clamp(g.s * (d / d0), 0.03, 3); }
       else g.it.rot = Math.round(g.rot + ((Math.atan2(e.clientY - cy, e.clientX - cx) - Math.atan2(g.y0 - cy, g.x0 - cx)) * 180) / Math.PI); }
     editorPlayer.draw(); drawHandles();
   });
@@ -1288,7 +1319,7 @@ function closeSheet() { document.activeElement?.blur?.(); endTextSession(); $('#
 $('#sheetClose').onclick = closeSheet;
 // tap on the empty area around the video = deselect the text/sticker (CapCut)
 $('#stage').addEventListener('pointerdown', (e) => { if (e.target.id === 'stage' && sel && (sel.type === 'text' || sel.type === 'sticker')) { sel = null; renderAll(); } });
-function sheet(title, ...content) { $('#sheetTitle').textContent = title; $('#sheetBody').replaceChildren(...content.flat()); $('#sheet').hidden = false; document.body.classList.add('sheetOpen'); }
+function sheet(title, ...content) { $('#sheetTitle').textContent = title; $('#sheetBody').replaceChildren(...content.flat(3).filter((x) => x !== null && x !== undefined && x !== false && x !== '')); $('#sheet').hidden = false; document.body.classList.add('sheetOpen'); }
 const slider = (label, val, min, max, step, on, fmtv = (v) => (+v).toFixed(2)) => { const o = h('output', {}, fmtv(val)); return h('label', { class: 'sl' }, h('span', {}, label), h('input', { type: 'range', min, max, step, value: val, oninput: (e) => { o.textContent = fmtv(e.target.value); on(+e.target.value, false); }, onchange: (e) => on(+e.target.value, true) }), o); };
 const grid = (items, cls = 'opts') => h('div', { class: cls }, ...items);
 const opt = (label, on, active = false, extra = {}) => h('button', { class: `opt${active ? ' on' : ''}`, onclick: on, ...extra }, label);
@@ -1317,14 +1348,15 @@ async function openPanel(kind) {
       await loadDvPacks();
       const cur = c ? c.filter : P.filter; const amt = slider('Intensity', cur?.amt ?? 1, 0, 1, 0.05, live((v) => { (c ? c.filter : P.filter).amt = v; }));
       const packs = [...new Set(pcLuts.map((l) => l.pack || 'My LUTs'))];
-      const lcat = openPanel.lookCat || (pcLuts.length ? 'My packs' : 'BD316');
+      const lcat = openPanel.lookCat || 'Popular'; const keepScroll = !$('#sheet').hidden && $('#sheetTitle').textContent.startsWith('Filter') ? $('#sheetBody').scrollTop : 0;
       const all = [...LOOKS.map((l) => ({ id: l.id, name: l.name, cat: l.cat })), ...pcLuts.map((l) => ({ id: l.id, name: `${l.name}`, pc: l, cat: 'My packs', pack: l.pack || 'My LUTs' }))];
       const lpack = lcat === 'My packs' && packs.includes(openPanel.lutPack) ? openPanel.lutPack : packs[0];
-      const inCat = all.filter((l) => l.id === 'none' || (l.cat === lcat && (!l.pc || lcat !== 'My packs' || (l.pack || 'My LUTs') === lpack)) || (lcat === 'All' && !l.pc));
+      const POPULAR = ['bd-night', 'teal-orange', 'warm', 'moody', 'bw', 'vintage', 'cine-blockbuster', 'film-portrait', 'neon-tokyo', 'matte-insta', 'drama-gold-black', 'mv-metal', 'skin-glow', 'night-city'];
+      const inCat = lcat === 'Popular' ? all.filter((l) => l.id === 'none' || POPULAR.includes(l.id)) : all.filter((l) => l.id === 'none' || (l.cat === lcat && (!l.pc || lcat !== 'My packs' || (l.pack || 'My LUTs') === lpack)) || (lcat === 'All' && !l.pc));
       const lshow = openPanel.lutShow || 48; const looks = inCat.slice(0, lshow);
       const thumbs = await filterThumbs(looks.filter((l) => !l.pc || l.pc.dv !== undefined));
       sheet(c ? `Filter (this clip) · ${all.length} looks` : `Filter (whole video) · ${all.length} looks`,
-        h('div', { class: 'chips' }, ...['My packs', ...LOOK_CATS].filter((k) => k !== 'My packs' || pcLuts.length).map((k) => h('button', { class: `chip${k === lcat ? ' on' : ''}`, onclick: () => { openPanel.lookCat = k; openPanel('filters'); } }, k === 'My packs' ? `★ My packs (${pcLuts.length})` : k))),
+        h('div', { class: 'chips' }, ...['Popular', 'My packs', ...LOOK_CATS].filter((k) => k !== 'My packs' || pcLuts.length).map((k) => h('button', { class: `chip${k === lcat ? ' on' : ''}`, onclick: () => { openPanel.lookCat = k; openPanel('filters'); } }, k === 'My packs' ? `★ My packs (${pcLuts.length})` : k))),
         lcat === 'My packs' && packs.length > 1 ? h('div', { class: 'chips' }, ...packs.map((k) => h('button', { class: `chip${k === lpack ? ' on' : ''}`, onclick: () => { openPanel.lutPack = k; openPanel.lutShow = 48; openPanel('filters'); } }, `${k} (${pcLuts.filter((l) => (l.pack || 'My LUTs') === k).length})`))) : null,
         grid(looks.map((l) => h('button', { class: `look${cur?.id === l.id ? ' on' : ''}`, onclick: async () => { if (l.pc) await ensureLut(l.pc); before(); if (c) c.filter = { id: l.id, amt: c.filter?.amt ?? 1, locked: true }; else { P.filter = { id: l.id, amt: P.filter.amt ?? 1 }; for (const x of P.video) if (x.filter?.arc) x.filter = { id: 'inherit', amt: 1 }; P.lookArc = null; } commit(); openPanel('filters'); } }, thumbs[l.id] ? h('img', { src: thumbs[l.id], alt: '' }) : h('i', {}, '◑'), h('small', {}, l.name))), 'looks'), inCat.length > looks.length ? h('button', { class: 'pill ghost', onclick: () => { openPanel.lutShow = lshow + 96; openPanel('filters'); } }, `Show more (${inCat.length - looks.length} left)`) : null, amt,
         c && sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.filter = { ...c.filter }; commit('Applied to all clips'); } }, 'Apply to all clips') : null,
@@ -1333,6 +1365,7 @@ async function openPanel(kind) {
         c ? null : h('div', {}, h('h4', {}, `🎨 Look Arc: a LUT mood per song section${P.lookArc ? ` (now: ${ARCS[P.lookArc]?.name})` : ''}`),
           h('p', { class: 'hint' }, `Intro moody, verse cinematic, chorus hype, break throwback, thermal flash on drops. Uses your packs (${pcLuts.length} LUTs) where they fit, built-in looks for the rest. Clips you graded by hand keep their look.`),
           grid(Object.entries(ARCS).map(([k, a]) => opt(a.name, async () => { before(); const music = P.audio.find((x) => x.kind === 'music'); const song = music && P.media[music.media]; const r = applyLookArc(P, { an: song?.analysis, win: { start: music?.in || 0 }, luts: pcLuts, arc: k }); for (const l of pcLuts) if (P && l.dv === undefined && usesLut(l.id)) await ensureLut(l); commit(`🎨 ${a.name}: ${r.sections.map((x) => `${x.label}→${x.mood}`).join(', ')}${r.flashes ? ` · ${r.flashes} flash hits` : ''}`); openPanel('filters'); }, P.lookArc === k)))));
+      if (keepScroll) $('#sheetBody').scrollTop = keepScroll;
       break;
     }
     case 'adjust': {
@@ -1371,8 +1404,12 @@ async function openPanel(kind) {
       break;
     }
     case 'speed': {
-      sheet('Speed', slider('Speed', c.speed, 0.1, 10, 0.05, live((v) => { const srcLen = c.out - c.in; c.speed = v; void srcLen; }), (v) => `${(+v).toFixed(2)}x`),
-        h('h4', {}, 'Curve (speed ramp)'), grid(Object.keys(RAMPS).map((r) => opt(r === 'none' ? 'Normal' : r, () => { before(); c.ramp = r; commit(); openPanel('speed'); }, (c.ramp || 'none') === r))));
+      // log slider: 1x sits in the middle, 0.1x left, 10x right; presets for one-tap speeds (v9)
+      const toPos = (v) => Math.round(Math.log10(Math.max(0.1, Math.min(10, v))) * 100), toSpd = (p) => +(10 ** (p / 100)).toFixed(2);
+      const RAMP_NAMES = { none: 'Normal', montage: 'Montage (fast-slow-fast)', hero: 'Hero (slow-fast-slow)', bullet: 'Bullet time', flashIn: 'Flash in', flashOut: 'Flash out', ramp: 'Speed up' };
+      sheet('Speed', h('div', { class: 'chips' }, ...[0.3, 0.5, 1, 1.5, 2, 3].map((v) => h('button', { class: `chip${Math.abs((c.speed || 1) - v) < 0.01 ? ' on' : ''}`, onclick: () => { before(); c.speed = v; commit(`Speed ${v}x`); openPanel('speed'); } }, `${v}x`))),
+        slider('Speed', toPos(c.speed || 1), -100, 100, 1, live((p) => { c.speed = toSpd(p); }), (p) => `${toSpd(p).toFixed(2)}x`),
+        h('h4', {}, 'Curve (speed ramp)'), grid(Object.keys(RAMPS).map((r) => opt(RAMP_NAMES[r] || r, () => { before(); c.ramp = r; commit(); openPanel('speed'); }, (c.ramp || 'none') === r))));
       break;
     }
     case 'volume': sheet('Volume', slider('Volume', (it.vol ?? 1) * 100, 0, 200, 1, live((v) => { it.vol = v / 100; it.userVol = true; }), (v) => `${Math.round(v)}%`), sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.vol = 0; commit('All clip sound muted'); } }, 'Mute all clips') : null, nrButton(it)); break;
@@ -1418,7 +1455,9 @@ async function openPanel(kind) {
       break;
     }
     case 'textedit': {
-      const ta = liveText(h('textarea', { rows: 4, class: 'textEdit', placeholder: 'Type your text', enterkeyhint: 'done' }, it.text), (v) => { it.text = v; it.userEdited = true; delete it.wt; });
+      // a brand-new text box starts empty (its sample words are only a placeholder), so typing never appends to "YOUR TEXT"
+      const fresh = it.fresh, sample = it.text;
+      const ta = liveText(h('textarea', { rows: 4, class: 'textEdit', placeholder: fresh ? `Type your text (shows "${sample}" until you type)` : 'Type your text', enterkeyhint: 'done' }, fresh ? '' : it.text), (v) => { if (fresh && !v.trim()) { it.text = sample; return; } it.text = v; it.userEdited = true; delete it.fresh; delete it.wt; });
       const put = (v) => { ta.value = v; ta.dispatchEvent(new Event('input')); };
       const count = h('small', { class: 'hint' }); const upd = () => { count.textContent = `${ta.value.length} characters · ${ta.value.split('\n').length} line(s) · saved as you type`; }; ta.addEventListener('input', upd); upd();
       sheet('Edit text', ta, count, h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => closeSheet() }, 'Done'), h('button', { class: 'pill ghost', onclick: () => put(balanceLines(ta.value, P.aspect === '9:16' ? 18 : 32)) }, '⚖ Balance lines'), h('button', { class: 'pill ghost', onclick: () => put(ta.value === ta.value.toUpperCase() ? ta.value.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : ta.value.toUpperCase()) }, 'Aa ↔ AA'), h('button', { class: 'pill ghost', onclick: () => put('') }, 'Clear')));
@@ -1594,12 +1633,12 @@ async function openPanel(kind) {
       const st = { res: P.res || 1080, fps: P.fps || 30, quality: 'high', loud: P.loudness ?? -14 };
       const chips = (arr, key) => h('div', { class: 'chips' }, ...arr.map(([v, n]) => h('button', { class: `chip${st[key] === v ? ' on' : ''}`, onclick: (e) => { st[key] = v; $$('.chip', e.target.parentNode).forEach((x) => x.classList.remove('on')); e.target.classList.add('on'); } }, n)));
       sheet('Export', h('h4', {}, 'Resolution'), chips([[720, '720p'], [1080, '1080p'], [1440, '2K'], [2160, '4K']], 'res'), h('h4', {}, 'Frame rate'), chips([[24, '24'], [25, '25'], [30, '30'], [60, '60']], 'fps'), h('h4', {}, 'Quality'), chips([['medium', 'Smaller file'], ['high', 'High'], ['max', 'Max']], 'quality'), h('h4', {}, 'Loudness'), chips([[-14, '-14 LUFS (YouTube/Spotify)'], [-9, '-9 LUFS (loud reels)'], [0, 'Keep as is']], 'loud'),
-        h('p', { class: 'hint' }, `${P.aspect} · ${fmt(layout(P).duration)} · ${frameSize(P.aspect, st.res).join('×')}`), h('button', { class: 'pill red wide', onclick: () => { P.res = st.res; P.fps = st.fps; P.loudness = st.loud; doExport(st); } }, '⇩ Export video'),
+        h('p', { class: 'hint' }, `${P.aspect} · ${fmt(layout(P).duration)} · ${frameSize(P.aspect, st.res).join('×')}`), h('button', { class: 'pill red wide stickyGo', onclick: () => { P.res = st.res; P.fps = st.fps; P.loudness = st.loud; doExport(st); } }, '⇩ Export video'),
         h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => exportCover(st.res) }, '🖼 Cover image (this frame, full res)'), h('button', { class: 'pill ghost', onclick: () => exportWav() }, '🎚 Audio only (.wav, mastered)')),
         h('p', { class: 'hint' }, 'Finish on the PC: DaVinci Resolve / Premiere / Kdenlive open these (File → Import → Timeline), then relink to your original clips.'),
         h('div', { class: 'row' }, ...[['otio', 'DaVinci / Premiere (.otio)'], ['edl', 'Any editor (.edl)']].map(([k, label]) => h('button', { class: 'pill ghost', onclick: async () => {
           const { toOTIO, toEDL } = await import('./interop.js'); const text = k === 'otio' ? JSON.stringify(toOTIO(P), null, 1) : toEDL(P);
-          const saved = await saveVideo(new Blob([text], { type: k === 'otio' ? 'application/json' : 'text/plain' }), `${P.name || 'BD316'}.${k}`); toast(`Timeline saved: ${saved.where}`, 5000); } }, label))));
+          const saved = await saveVideo(new Blob([text], { type: k === 'otio' ? 'application/json' : 'text/plain' }), `${P.name || getBrand().name || 'Video'}.${k}`); toast(`Timeline saved: ${saved.where}`, 5000); } }, label))));
       break;
     }
     default: break;
@@ -1623,7 +1662,7 @@ async function runBot(id) {
 }
 function addPro(pre) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = proTitleItem(pre, { start: +t.toFixed(3), end: +Math.min(D, t + 4).toFixed(3), text: pre.text === 'YOUR TITLE' ? 'YOUR TITLE' : brandText(pre.text), sub: brandText(pre.sub), uid }); P.text.push(it); sel = { type: 'text', id: it.id }; commit(`🎬 ${pre.name || 'Pro title'}: tap ✎ Edit to change the words`); }
 function addTextTemplate(tp) { before(); const t = editorPlayer.t, D = layout(P).duration; const z = SAFE_BOX(P.aspect); const it = { id: uid('t'), text: brandText(tp.text), style: tp.style, start: +t.toFixed(3), end: +Math.min(D, t + tp.len).toFixed(3), x: tp.x ?? 0.5, y: Math.min(z.y1, Math.max(z.y0, tp.y)), scale: 1, rot: 0, anim: { ...tp.anim } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(`${tp.name}: tap Edit to change the words`); }
-function addText(style, text) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = { id: uid('t'), text: brandText(text), style, start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.45, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' } }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(); openPanel('textedit'); }
+function addText(style, text) { before(); const t = editorPlayer.t, D = layout(P).duration; const it = { id: uid('t'), text: brandText(text), style, start: +t.toFixed(3), end: +Math.min(D, t + 3).toFixed(3), x: 0.5, y: 0.45, scale: 1, rot: 0, anim: { in: 'pop', out: 'fade', loop: 'none' }, fresh: true }; P.text.push(it); sel = { type: 'text', id: it.id }; commit(); openPanel('textedit'); setTimeout(() => $('#sheetBody .textEdit')?.focus(), 60); }
 function cycleGuides() { const order = ['off', 'tiktok', 'reels', 'shorts']; const cur = editorPlayer.guides || 'off'; const nx = order[(order.indexOf(cur) + 1) % order.length]; editorPlayer.guides = nx === 'off' ? null : nx; localStorage.setItem('guides', nx); editorPlayer.draw(); toast(nx === 'off' ? 'Guides off' : `Safe zone + thirds: ${PLATFORM_UI[nx].name} buttons shown in red (never exported)`); }
 async function addOverlay(m0 = null) {
   let m = m0; if (!m) { const { media } = await importWithUi(await pickFiles('visual', false)); m = media[0]; if (!m) return; P.media[m.id] = m; }
@@ -1673,6 +1712,14 @@ function splitAudio() {
   const a = item(); const t = editorPlayer.t; const len = (a.out ?? 1e9) - (a.in || 0); if (t <= a.start + 0.1 || t >= a.start + len - 0.1) return toast('Move the playhead inside the sound');
   before(); const cut = (a.in || 0) + (t - a.start); const b = { ...structuredClone(a), id: uid('a'), start: +t.toFixed(3), in: cut, fadeIn: 0 }; a.out = cut; a.fadeOut = 0;
   P.audio.splice(P.audio.indexOf(a) + 1, 0, b); sel = { type: 'audio', id: b.id }; commit('Sound split');
+}
+/** A model that downloads once could not be fetched: say why in plain words, offer Retry and a way to carry on. */
+function modelOffline(what, retry, others = []) {
+  const online = navigator.onLine !== false;
+  sheet(`${what} needs a one-time download`,
+    h('p', {}, online ? 'The speech model (about 75 MB) could not be downloaded right now. It downloads once, then works offline forever.' : 'You are offline. The speech model (about 75 MB) downloads once, then works offline forever.'),
+    h('p', { class: 'hint' }, 'Tip: connect to Wi-Fi, then tap Retry. Your edit is saved and nothing is lost.'),
+    h('div', { class: 'row' }, h('button', { class: 'pill red', onclick: () => { closeSheet(); retry(); } }, '↻ Retry'), ...others.map(([n, f]) => h('button', { class: 'pill ghost', onclick: () => { closeSheet(); f(); } }, n))));
 }
 /** AI noise removal (GTCRN): wind, hum, crowd, fans out of a voice. A clip's sound becomes a cleaned voice
  *  track lined up under it (the clip is muted); a voice track is cleaned in place. Undo brings it back. */
@@ -1758,7 +1805,11 @@ async function speechCaptionsFlow({ model, lang, asr } = {}) {
     P.text = P.text.filter((t) => !t.speech); P.text.push(...items);
     busy(false); commit(`💬 ${items.length} caption lines from the speech · tap one to fix a word`); toast(`💬 ${items.length} caption lines added from the speech. Double-tap any line to fix it.`, 6000);
     return { lines: items.length };
-  } catch (e) { busy(false); toast(e.message === 'Cancelled' ? 'Auto captions cancelled' : `Auto captions failed: ${e.message}`, 6000); return { error: e.message }; }
+  } catch (e) {
+    busy(false); if (e.message === 'Cancelled') { toast('Auto captions cancelled'); return { error: e.message }; }
+    if (/fetch|network|Failed to load|404|403|stalled/i.test(e.message)) modelOffline('Auto captions', () => speechCaptionsFlow(), [['✍ Type captions myself', () => addText('subtitle', 'Caption')]]); else toast(`Auto captions failed: ${e.message}`, 6000);
+    return { error: e.message };
+  }
   finally { busyAbort = null; }
 }
 async function detectLyricsFlow({ sheet: sheetLines = [], model, lang, reuse = false, asr } = {}) {
@@ -1785,7 +1836,7 @@ async function detectLyricsFlow({ sheet: sheetLines = [], model, lang, reuse = f
     return { lines: n, review: rev, fixed };
   } catch (e) {
     busy(false); if (e.message === 'Cancelled') { toast('Lyric detection cancelled'); return null; } const net = /fetch|network|Failed to load|404|403|stalled/i.test(e.message);
-    toast(net ? 'The lyric model needs internet the first time (75 MB, then it works offline). Or use Tap to time / PC Whisper.' : `Lyric detection: ${e.message}`, 7000);
+    if (net) modelOffline('Lyric detection', () => detectLyricsFlow(), [['🎵 Time lyrics by tapping', () => openPanel('lyrics')]]); else toast(`Lyric detection: ${e.message}`, 7000);
     return null;
   }
 }
@@ -1854,7 +1905,7 @@ async function filterThumbs(looks) {
 // ---------- export ----------
 async function exportCover(res) {
   const [W, H] = frameSize(P.aspect, res); const g0 = editorPlayer.guides; editorPlayer.guides = null; busy('Rendering the cover');
-  try { editorPlayer.setSize(W, H); editorPlayer.draw(); const blob = await new Promise((ok) => editorPlayer.out.toBlob(ok, 'image/jpeg', 0.94)); const saved = await saveVideo(blob, `${P.name || 'BD316'}-cover.jpg`); toast(`Cover saved: ${saved.where}`, 5000); }
+  try { editorPlayer.setSize(W, H); editorPlayer.draw(); const blob = await new Promise((ok) => editorPlayer.out.toBlob(ok, 'image/jpeg', 0.94)); const saved = await saveVideo(blob, `${P.name || getBrand().name || 'Video'}-cover.jpg`); toast(`Cover saved: ${saved.where}`, 5000); }
   catch (e) { toast(`Cover failed: ${e.message}`); }
   finally { editorPlayer.guides = g0; sizePreview(); busy(false); }
 }
@@ -1865,7 +1916,7 @@ function wavOf(buf) {
   return new Blob([dv.buffer], { type: 'audio/wav' });
 }
 async function exportWav() {
-  busy('Mixing and mastering the sound'); try { const mix = await mixAudio(P, layout(P).duration, (x) => busy(x)); const saved = await saveVideo(wavOf(mix), `${P.name || 'BD316'}-mix.wav`); toast(`Mix saved: ${saved.where}`, 5000); }
+  busy('Mixing and mastering the sound'); try { const mix = await mixAudio(P, layout(P).duration, (x) => busy(x)); const saved = await saveVideo(wavOf(mix), `${P.name || getBrand().name || 'Video'}-mix.wav`); toast(`Mix saved: ${saved.where}`, 5000); }
   catch (e) { toast(`Audio export failed: ${e.message}`); } finally { busy(false); }
 }
 async function doExport(st) {
@@ -1884,13 +1935,19 @@ async function doExport(st) {
     const lutTexts = []; for (const l of luts) { if (l.text) lutTexts.push({ id: l.id, text: l.text }); }
     const extra = []; for (const l of luts.filter((x) => !x.text)) extra.push([l.id, await lutData(l)]);
     const res = await exportVideo(P, { res: st.res, fps: st.fps, quality: st.quality, signal: ac.signal, luts: lutTexts, lutData: extra, images: [...editorPlayer.images], onProgress: (f, s) => busy('Exporting', f, s, true) });
-    const name = `${P.name || 'BD316'} ${res.w}x${res.h}.mp4`;
+    const name = `${P.name || getBrand().name || 'Video'} ${res.w}x${res.h}.mp4`;
     busy('Saving', null, name);
     const saved = await saveVideo(res.blob, name); busy(false);
+    // a ready-to-post caption from the brand kit when the user has not written one (v9)
+    if (!P.caption) { const bk = getBrand(); P.caption = [P.name && !/^(untitled|new project)/i.test(P.name) ? P.name : '', bk.site, (bk.tags || []).join(' ')].filter(Boolean).join('\n\n'); }
+    const file = new File([res.blob], name, { type: 'video/mp4' }), webShare = !saved.uri && navigator.canShare?.({ files: [file] });
+    const shareBtn = saved.uri ? h('button', { class: 'pill red', onclick: () => shareVideo(saved.uri, P.name) }, 'Share / Post')
+      : webShare ? h('button', { class: 'pill red', id: 'webShare', onclick: () => navigator.share({ files: [file], text: P.caption || '' }).catch((e) => e.name !== 'AbortError' && toast(`Share: ${e.message}`)) }, 'Share / Post')
+      : h('a', { class: 'pill red', id: 'dlAgain', href: URL.createObjectURL(res.blob), download: name }, '⬇ Download video');
     modal((b, close) => b.append(h('h3', {}, '✓ Exported'), h('p', {}, `${res.w}×${res.h} · ${fmt(res.duration)} · ${(res.blob.size / 1e6).toFixed(1)} MB · ${res.codec.toUpperCase()} · rendered in ${res.seconds.toFixed(0)}s`), h('p', { class: 'hint' }, `Saved to ${saved.where}`),
       qaR ? h('p', { class: 'botsay' }, `🛡 QA score ${qaR.score}/100${qaR.fixed.length ? ` · fixed ${qaR.fixed.length} issue(s)` : ''}${qaR.left.length ? ` · ${qaR.left.length} tip(s) in AI team → QA army` : ''}`) : null,
       h('div', {}, h('label', { class: 'lbl' }, 'Caption (saved as you type)'), liveText(h('textarea', { rows: 4, class: 'capEdit', placeholder: 'Write the post caption, hashtags...' }, P.caption || ''), (v) => { P.caption = v; }, { redraw: false }), h('button', { class: 'pill ghost', onclick: () => navigator.clipboard?.writeText(P.caption || '').then(() => toast('Caption copied')) }, 'Copy caption')),
-      h('div', { class: 'row end' }, h('button', { class: 'pill ghost', onclick: close }, 'Close'), saved.uri ? h('button', { class: 'pill red', onclick: () => shareVideo(saved.uri, P.name) }, 'Share / Post') : null)));
+      h('div', { class: 'row end' }, h('button', { class: 'pill ghost', onclick: close }, 'Close'), shareBtn)));
   } catch (e) { busy(false); toast(e.message, 6000); }
 }
 

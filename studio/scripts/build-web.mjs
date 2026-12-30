@@ -10,7 +10,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const NM = path.join(ROOT, 'node_modules'), OUT = path.join(ROOT, 'public', 'build');
+const argOf = (k) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
+// --out=<dir> builds a staging copy (tests) without touching public/build; --python=<exe> for the model step
+const NM = path.join(ROOT, 'node_modules'), OUT = argOf('out') ? path.resolve(argOf('out')) : path.join(ROOT, 'public', 'build');
 const need = (p) => { if (!existsSync(path.join(NM, p))) { console.error(`✗ missing node_modules/${p}: run "npm ci" in studio/ first`); process.exit(1); } };
 ['mediabunny', '@mediapipe/tasks-vision', 'gl-transitions', 'esbuild', 'minipaint/dist', 'dictionary-en/index.dic'].forEach(need);
 
@@ -85,9 +87,9 @@ for (const [name, url] of Object.entries(MODELS)) {
     const raw = path.join(CACHE, 'midas_small.onnx');
     if (!existsSync(raw)) { const res = await fetch('https://github.com/isl-org/MiDaS/releases/download/v2_1/model-small.onnx'); if (!res.ok) { console.error(`✗ depth model download failed (${res.status})`); process.exit(1); } await writeFile(raw, Buffer.from(await res.arrayBuffer())); }
     if (await shaOf(raw) !== '2d8c6cb8f415229daf1eb041024208e2608c9f98e17c81cc7c6ecb449c56fd58') { await rm(raw); console.error('✗ midas_small.onnx: checksum mismatch'); process.exit(1); }
-    const py = process.env.BD316_PYTHON || 'python3';
+    const py = argOf('python') || 'python3';
     const q = spawnSync(py, ['-I', path.join(ROOT, 'scripts', 'quantize-depth.py'), raw, DEPTH], { encoding: 'utf8' });
-    if (q.status) { console.error(`✗ could not shrink the depth model (needs: ${py} -m pip install onnxruntime onnx; or set BD316_PYTHON):\n${q.stderr.slice(-400)}`); process.exit(1); }
+    if (q.status) { console.error(`✗ could not shrink the depth model (needs: ${py} -m pip install onnxruntime onnx; or pass --python=<exe>):\n${q.stderr.slice(-400)}`); process.exit(1); }
   }
   if (await shaOf(DEPTH) !== DEPTH_SHA) { await rm(DEPTH); console.error('✗ midas_small_q8.onnx: checksum mismatch'); process.exit(1); }
   await cp(DEPTH, path.join(MD, 'midas_small_q8.onnx'));
@@ -97,7 +99,11 @@ for (const [name, url] of Object.entries(MODELS)) {
 // 4c) v9 AI noise removal: GTCRN (MIT) worklet + WASM from @sapphi-red/web-noise-suppressor (MIT)
 {
   const NR = path.join(OUT, 'nr'), D = path.join(ROOT, 'node_modules', '@sapphi-red', 'web-noise-suppressor', 'dist'); await mkdir(NR, { recursive: true });
-  await cp(path.join(D, 'gtcrn.wasm'), path.join(NR, 'gtcrn.wasm')); await cp(path.join(D, 'gtcrn', 'workletProcessor.js'), path.join(NR, 'gtcrn-worklet.js'));
+  await cp(path.join(D, 'gtcrn.wasm'), path.join(NR, 'gtcrn.wasm')); // the worklet loads its WASM asynchronously and outputs silence until then; an OfflineAudioContext
+  // renders faster than that, so we add a 'ready' message and denoise.js pauses the render until it arrives
+  const W = await readFile(path.join(D, 'gtcrn', 'workletProcessor.js'), 'utf8'), HOOK = 'sampleRate}),this.destroyed&&this.destroy()})()';
+  if (W.split(HOOK).length !== 2) { console.error('✗ gtcrn worklet changed upstream: update the ready hook in build-web.mjs'); process.exit(1); }
+  await writeFile(path.join(NR, 'gtcrn-worklet.js'), W.replace(HOOK, 'sampleRate}),this.port.postMessage(`ready`),this.destroyed&&this.destroy()})()'));
   await writeFile(path.join(NR, 'NOTICE.txt'), 'GTCRN speech enhancement, Copyright (c) 2024 Rong Xiaobin, MIT License, https://github.com/Xiaobin-Rong/gtcrn\nWASM build and worklet: @sapphi-red/web-noise-suppressor and gtcrn-wasm, Copyright (c) sapphi-red, MIT License\n');
 }
 
