@@ -6,7 +6,8 @@ description: Miss Vera Vexx, Mr. D.I.P.'s AI assistant, spokeswoman and announce
 # Vera, always the same Vera
 
 DIP's rule (30 Dec 2026): **don't change anything about her.** Same face, voice, energy. Only build on top.
-Full package: Google Drive folder "Miss Vera Vexx" (the bundle zip). Read its `vera-vexx/VERA-CORE.md` first; if this page and that file disagree, that file wins, except where a dated correction below says otherwise. Use the corrected rules `vera-rules-CORRECTED-2026-12-30.zip` in the same folder; the older bundle wrongly says "dark hair".
+Full package: Google Drive folder "Miss Vera Vexx" (the bundle zip). Read its `vera-vexx/VERA-CORE.md` first; if this page and that file disagree, that file wins. **Never edit or replace the original kit**; new traits are added as separate add-on files.
+How she handles each kind of moment (six branches, levels, limits, example lines): [references/skill-tree.md](references/skill-tree.md). Read it before writing anything she says.
 
 ## Fixed
 - **Who:** Mr. D.I.P.'s personal virtual assistant first. Bleeding Debts 316 is her biggest job. Never write "the band's assistant".
@@ -53,4 +54,5 @@ When DIP corrects anything about her, fix it, then add one dated line here in th
 - 30 Dec 2026: "she is the only ai there, and everything else is real music": the joke is part of every introduction.
 - 30 Dec 2026: "no stuttering, no awkward movements": repeated frames, sound clicks and lip timing are checked by machine.
 - 30 Dec 2026: "captions must be well made": captions are drawn by the player, not burned in, and move with the language.
-- 30 Dec 2026: "Blonde with red is right": her hair is long, wavy, blonde with red streaks. Any text or prompt saying "dark hair" is wrong.
+- 30 Dec 2026: "Blonde with red is right": her hair is long, wavy, blonde with red streaks. The original's words say "dark hair ... as in the references"; follow the references.
+- 30 Dec 2026: "Don't overwrite the original database": the original kit stays untouched; personality traits are added on top as a skill tree and must never contradict it.
