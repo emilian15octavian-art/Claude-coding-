@@ -14,7 +14,8 @@ DIP's rules: "installed means working" (Priority 0) and "vetted is not installed
 5. **Install, pinned, and test on a real task**, not `--help`. Add the row (id, link, tier, install, test) to `scripts/toolbelt/tools.json`, then `node scripts/toolbelt/check.mjs --install --only <id> --write`.
    Lists of prompts or agents go on a shelf (`scripts/agents/library.mjs`, `scripts/skills/library.mjs`), not into every chat.
 6. **Share.** Push to main; one row in `.claude/mother/SKILL_ROUTER.md` if chats must find it; post what it is for to the hive Knowledge box.
-7. **Tell DIP in one line per link:** works (what the test proved), or cannot run here (why, and what DIP does instead).
+7. **Prove it.** `node scripts/toolbelt/installed.mjs <name or link>` must end with DONE. Run it again whenever DIP asks "is it installed?", fix every ❌ first, and never answer from memory.
+8. **Tell DIP in one line per link:** works (what the test proved), or cannot run here (why, and what DIP does instead).
 
 Ask first: paid keys, sign-ups, accounts. Never run an installer straight from the web, scrape social platforms, or report "vetted" as done.
 

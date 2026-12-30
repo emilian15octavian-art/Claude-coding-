@@ -18,6 +18,12 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `contagious` | [wondelai/skills](https://github.com/wondelai/skills) | Copywriting | go viral, word of mouth, shareable content, social currency | 2026-12-04 |
 | `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), o | 2026-12-04 |
 | `offers` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Design what we sell: value, bonuses, guarantee, price | 2026-12-30 |
+| `100m-leads` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Reach strangers with free content and free gifts (Hormozi, MIT notes) | 2026-12-30 |
+| `money-models` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | What to sell first and next (Hormozi). His value equation stays in `offers`; `100m-offers` not taken, same content | 2026-12-30 |
+| `made-to-stick` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Ideas people remember | 2026-12-30 |
+| `mom-test` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Questions that get honest answers | 2026-12-30 |
+| `obviously-awesome` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Who it is for and what to compare it with | 2026-12-30 |
+| `target-audience` | ours, from DIP's guide | Copywriting | Who we speak to; one group and one door before writing | 2026-12-30 |
 | `lead-magnets` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Plan a free gift people swap an e-mail address for | 2026-12-30 |
 | `translate-meaning` | own (method from [andrewyng/translation-agent](https://github.com/andrewyng/translation-agent), MIT) | Writing, translation | Exact meaning and natural wording in any language, faith words, one language at a time |
 | `marketing-psychology` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to apply psychology to marketing, or asks why buyers behave or value t | 2026-12-04 |
