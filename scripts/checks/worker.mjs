@@ -220,11 +220,17 @@ await t('qr and chat', async () => {
 
 // ---------- video in parts: Safari (iPhone, iPad, Mac) plays a video only when the server answers 206 ----------
 await t('media in parts', async () => {
-  const bytes = new Uint8Array(1000).map((_, i) => i % 251), e = { ...env(), ASSETS: { fetch: async () => new Response(bytes, { headers: { 'Content-Type': 'video/mp4', ETag: '"a"' } }) } };
+  let turn = 0;
+  const bytes = new Uint8Array(1000).map((_, i) => i % 251), e = { ...env(), ASSETS: { fetch: async () => { // the file arrives in pieces of 70 bytes, like the real thing; every second time without its length
+    let at = 0; const body = new ReadableStream({ pull(c) { if (at >= 1000) c.close(); else { c.enqueue(bytes.slice(at, at + 70)); at += 70; } } });
+    return new Response(body, { headers: { 'Content-Type': 'video/mp4', ETag: '"a"', ...(turn++ % 2 ? {} : { 'Content-Length': '1000' }) } });
+  } } };
   const ask = (h) => index.default.fetch(new Request('https://x/vera/vera-hello.mp4', { headers: h }), e);
-  for (const [range, status, cr, first, n] of [['bytes=0-1', 206, 'bytes 0-1/1000', 0, 2], ['bytes=990-', 206, 'bytes 990-999/1000', 237, 10], ['bytes=-5', 206, 'bytes 995-999/1000', 242, 5], ['bytes=500-99999', 206, 'bytes 500-999/1000', 249, 500], ['bytes=1000-', 416, 'bytes */1000', undefined, 0]]) {
-    const res = await ask({ Range: range }), b = new Uint8Array(await res.arrayBuffer());
-    ok(res.status === status && res.headers.get('Content-Range') === cr && b.length === n && b[0] === first, `Video in parts: ${range} gives ${res.status} ${res.headers.get('Content-Range')} (${b.length} bytes)`, 'See worker/range.js: iPhones do not play videos without it.');
+  for (const again of [0, 1]) { turn = again;
+  for (const [range, status, cr, first, n] of [['bytes=0-', 206, 'bytes 0-999/1000', 0, 1000], ['bytes=65-215', 206, 'bytes 65-215/1000', 65, 151], ['bytes=0-1', 206, 'bytes 0-1/1000', 0, 2], ['bytes=990-', 206, 'bytes 990-999/1000', 237, 10], ['bytes=-5', 206, 'bytes 995-999/1000', 242, 5], ['bytes=500-99999', 206, 'bytes 500-999/1000', 249, 500], ['bytes=1000-', 416, 'bytes */1000', undefined, 0]]) {
+    turn = again; const res = await ask({ Range: range }), b = new Uint8Array(await res.arrayBuffer());
+    ok(res.status === status && res.headers.get('Content-Range') === cr && b.length === n && b[0] === first && b.every((x, i) => x === (first + i) % 251), `Video in parts: ${range} gives ${res.status} ${res.headers.get('Content-Range')} (${b.length} bytes)`, 'See worker/range.js: iPhones do not play videos without it.');
+  }
   }
   const whole = await ask({}), stale = await ask({ Range: 'bytes=0-1', 'If-Range': '"old"' });
   ok(whole.status === 200 && whole.headers.get('Accept-Ranges') === 'bytes' && stale.status === 200, 'A whole video no longer loads normally');
