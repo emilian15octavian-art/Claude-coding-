@@ -22,7 +22,7 @@ export async function media(request, env) {
 
 // Passes on only bytes start..end while the file streams by: never the whole video in memory (free plan: 10 ms per request).
 function cut(body, start, end) {
-  const { readable, writable } = globalThis.FixedLengthStream ? new FixedLengthStream(end - start + 1) : new TransformStream();
+  const { readable, writable } = globalThis.FixedLengthStream ? new globalThis.FixedLengthStream(end - start + 1) : new TransformStream();
   const reader = body.getReader(), writer = writable.getWriter();
   (async () => {
     for (let at = 0; at <= end;) {
