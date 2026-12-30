@@ -1509,7 +1509,9 @@ await t('composio autopilot', async () => {
     const realAI3 = e.AI; e.AI = { run: async () => ({ response: 'Riff Reveal: the [part] nobody hears on the first listen\nMoney Hook: make $[amount] fast with [x]' }) };
     const sp = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     const plan = await e.WALL.get('season-plan', 'json'); const lf = await e.WALL.get('hook-formulas-learned', 'json');
-    ok(plan?.weeks?.length === 26 && plan.weeks.every((x) => x.focus && x.formulas.length === 2) && plan.weeks.some((x) => x.keyDate?.what === 'Christmas'), `The Season Planner did not plan 26 weeks with key dates (${sp.results.seasonPlanner?.summary})`);
+    // the key dates of the next 26 weeks (this looked for Christmas all year round and failed from 28 December on)
+    const due = [['2027-01-01', 'New Year'], ['2027-05-02', 'Easter (Orthodox, Romania)'], ['2027-12-25', 'Christmas']].filter(([d]) => Date.parse(d) > Date.now() && Date.parse(d) < Date.now() + 25 * 6048e5).map((x) => x[1]);
+    ok(plan?.weeks?.length === 26 && plan.weeks.every((x) => x.focus && x.formulas.length === 2) && due.every((w) => plan.weeks.some((x) => x.keyDate?.what === w)), `The Season Planner did not plan 26 weeks with key dates (${sp.results.seasonPlanner?.summary})`);
     ok(lf?.length === 1 && lf[0].name === 'Riff Reveal', `The Season Planner did not learn (only) clean formulas from the web (${JSON.stringify(lf)})`);
     let seen2 = ''; e.AI = { run: async (_m, o) => { seen2 += JSON.stringify(o?.messages ?? ''); return { response: 'x' }; } };
     await e.WALL.put('studio', JSON.stringify(((await e.WALL.get('studio', 'json')) ?? []).filter((x) => x.by !== 'promoter')));

@@ -84,7 +84,7 @@ const speech = { en: 'en-US', fr: 'fr-FR', ro: 'ro-RO', it: 'it-IT', es: 'es-ES'
   .dom-title-face { flex: none; }
   /* during a film scene only his face stays: the words belong to the picture */
   :global(body.in-film) .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @media (max-width: 30rem) { .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dom-open { padding: 0.4rem; inline-size: 52px; justify-content: center; } }
+  @media (max-width: 56rem) { /* tablets too: a long label reached the play button (ru, 768px) */ .dom-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .dom-open { padding: 0.4rem; inline-size: 52px; justify-content: center; } }
   .dom-panel {
     inset: auto 1rem 1rem auto; margin: 0; inline-size: min(28rem, calc(100vw - 2rem)); block-size: min(46rem, calc(100dvh - 2rem)); max-block-size: none; overflow: hidden;
     padding: 0; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2);

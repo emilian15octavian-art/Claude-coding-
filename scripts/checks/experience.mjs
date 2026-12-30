@@ -111,7 +111,16 @@ const letters = async (l) => {
   if (cut.length) r.error(`/${l}/ at 320px: lettering is wider than the screen: ${cut.join(' · ')}`, fix);
   await c.close();
 };
-await Promise.all([each(devices, 4, device), film(), feast(), each(langs, 2, letters)]);
+// the first moment on a slow tablet: Mr. D.O.M.'s button must not lie on "Play the full song" while the page opens
+const opening = async () => {
+  const c = await b.newContext({ viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true }), p = await c.newPage();
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.goto(`${base}/ru/`, { waitUntil: 'load' });
+  const hit = await p.evaluate(() => { document.body.classList.remove('in-film'); const a = document.querySelector('a.full')?.getBoundingClientRect(), d = document.querySelector('.dom-open')?.getBoundingClientRect(); return !!a && !!d && a.right > d.left && a.left < d.right && a.bottom > d.top && a.top < d.bottom; });
+  if (hit) r.error('tablet /ru/: Mr. D.O.M.\'s button lies on "Play the full song" while the page opens', 'src/components/DomChat.astro, .dom-label');
+  await c.close();
+};
+await Promise.all([each(devices, 4, device), film(), opening(), feast(), each(langs, 2, letters)]);
 await b.close(); server.close?.();
 
 // Reachable: follow every link from the home page
