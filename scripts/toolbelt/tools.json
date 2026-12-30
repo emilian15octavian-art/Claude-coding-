@@ -64,7 +64,7 @@
   {"id":"hermes-video","link":"https://agentos.guide/free/marquee-hermes-11-video/","also":["https://github.com/Adolanium/hermes-office","https://github.com/faze39/dioramic","https://github.com/NousResearch/hermes-agent"],"tier":"pc","why":"Hermes plugins run in the Hermes app on the PC. The six recipes are in docs/VIDEO_PROMPT_RECIPES.md, usable here"},
   {"id":"minimax-h3-guide","link":"https://github.com/flyneai/awesome-minimax-h3-guide","also":["https://github.com/topics/minimax-h3-prompts"],"tier":"read","why":"Prompt lists to search in"},
   {"id":"mitosis","link":"https://mitosis.be-of-dao.com/","tier":"read","why":"A web page, nothing to install: drop a song in, a 3D shape grows on every beat. Free version: hide the panels with M and screen-record"},
-  {"id":"promptkura","link":"https://promptkura.me/library","tier":"out","why":"Behind a sign-in: DIP must open it and export the prompts wanted to Drive"},
+  {"id":"promptkura","link":"https://promptkura.me/library","tier":"out","why":"Needs a sign-in per chat. The legal chat has one that DIP approved (30 Dec 2026, reported by that chat): ask it to search a topic. Read and vet each item before adding it"},
   {"id":"mmx-cli","link":"https://github.com/MiniMax-AI/cli","tier":"out","why":"Does the same as minimax-mcp and needs the same paid key"}
  ]
 }
