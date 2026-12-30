@@ -1,0 +1,202 @@
+# Taki Moore
+**Stage 4 · $100k a month: from one-to-one to groups**
+
+**In one breath (our words):** Attract, Convert, Deliver. Look for conversations, not conversions. Teach once, use it many times, and coach the group instead of one person while others wait.
+
+- Quick wins come first, strategy after 30 days.
+
+## Verified frameworks
+Name as the author writes it. Every quote was found word for word on the linked page (30 Dec 2026).
+
+- **The Million Dollar Coach philosophy** ([source](https://milliondollarcoach.com)): Three elements for growing a coaching business.
+  - Attract → Convert → Deliver
+  - “When you know how to ATTRACT the right prospects, CONVERT those prospects to happy clients, and DELIVER your programs at scale, you …”
+- **The First 30 Days** ([source](https://milliondollarcoach.com/blog/dont-start-with-strategy-do-this-instead)): Delay strategy and focus first on quick wins that build passion and bring in money and clients.
+  - Delay strategy 30 days → Focus on quick wins upfront first → Aim for the program to be paid off in the first 30 to 60 days
+  - “One of the ways we figured it out is by delaying the strategy 30 days, and just focusing on quick wins upfront …”
+- **get them off the beach** ([source](https://milliondollarcoach.com/blog/dont-start-with-strategy-do-this-instead)): Help clients progress fast and get out of uncertainty so they are ready for strategic work.
+  - Get them off the beach → Get them to progress fast → Get them out of the uncertain, ready for some strategic stuff → Examples: up one belt level; get them $10,000 a month quickly
+  - “Your job is to get people off the beach and get them to progress fast.”
+- **Million Dollar Mixing Desk** ([source](https://milliondollarcoach.com/kit)): A worksheet in the kit, which includes templates from several chapters and for a variety of projects.
+  - “The worksheets in the kit are designed to make it easier for you to build your coaching business.”
+- **Your Signature System** ([source](https://milliondollarcoach.com/kit)): A worksheet in the kit, which includes templates from several chapters and for a variety of projects.
+  - “The worksheets in the kit are designed to make it easier for you to build your coaching business.”
+- **Your Business Plan** ([source](https://milliondollarcoach.com/kit)): A worksheet in the kit, which includes templates from several chapters and for a variety of projects.
+  - “The worksheets in the kit are designed to make it easier for you to build your coaching business.”
+- **Strategy Session Worksheet** ([source](https://milliondollarcoach.com/kit)): A worksheet in the kit, which includes templates from several chapters and for a variety of projects.
+  - “The worksheets in the kit are designed to make it easier for you to build your coaching business.”
+- **content and context** ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call)): A group coaching call has content—the coaching process—and context—the deliberate actions that engage the whole group.
+  - Content: check in on wins, lessons, current work, and what people need → Context: connect, coach, and congratulate throughout
+  - “There are 2 parts. There’s the content and then there’s the context.”
+- **The 3 C’s for doing group coaching well** ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call)): Three deliberate actions to use throughout a group coaching call.
+  - Connect: notice and acknowledge people → Coach: take a problem, unpack it, solve it → Congratulate: notice and comment on wins and lessons
+  - “The 3 C’s for doing group coaching well.”
+- **The Weekly Sherp check-in** ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call)): Four questions that form the content of the coaching call and help focus the group.
+  - What are your biggest wins? → What’s the biggest thing you’ve learned? → What are you working on right now? → What do you need most right now?
+  - “We ask four questions:”
+- **The Sherp sheet** ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call)): A way to make one person’s coaching interaction valuable to the whole group.
+  - Connect with the person → Ask what they need most right now → Find the question behind the question that relates to everybody → Ask the group to type answers while the person thinks → Ask what was most helpful, then ask for 3 actions to move it forward
+  - “So, I haven’t coached Shaun; I’ve coached the group.”
+- **Event-based Model** ([source](https://milliondollarcoach.com/category/deliver/decide-model)): A course-selling model that adds an event as a bonus.
+  - Sell a course → Bonus people into an event
+  - “It’s very common in the course world to sell a course and bonus people into an event.”
+- **The Triage Call** ([source](https://milliondollarcoach.com/category/deliver/leverage-coaching)): A 9-minute shortcut that signs A-grade clients.
+  - “The 9-Minute Shortcut That Signs A-grade Clients.”
+- **Super Signature** ([source](https://milliondollarcoach.com/blog/how-to-turn-a-facebook-group-into-clients)): Put it at the bottom of every email to help grow the group.
+  - Add it to the bottom of every email
+  - “It’s at the bottom of every email we send.”
+- **Hydra Videos** ([source](https://milliondollarcoach.com/blog/how-to-turn-a-facebook-group-into-clients)): Use videos as the main source of new people joining the group; offer a tool for each Seven Deadly Sins topic.
+  - Create videos around the Seven Deadly Sins → Offer a tool for each sin → Tell viewers to join the group to get the tool for free
+  - “The main source of new people joining the group.”
+- **Buckets** ([source](https://milliondollarcoach.com/blog/how-to-turn-a-facebook-group-into-clients)): Aim to get each group member into group, email, and chat.
+  - Group → Email → Chat
+  - “Our job is to get them into all three buckets.”
+- **Case Study** ([source](https://milliondollarcoach.com/blog/how-to-turn-a-facebook-group-into-clients)): Post monthly about a case study group designed to add $10,000 a month, then take the post down after a week.
+  - Post during the first week of the month → Keep the post up for a week → Take it down
+  - “We do this once a month and keep it up for a week, then we take it down to create some desire …”
+- **Survival, Stability and Success** ([source](https://milliondollarcoach.com/book)): Three income plateaus coaches can learn to break through.
+  - Survival → Stability → Success
+  - “There are three plateaus: Survival, Stability and Success (yes, even success) … and you’ll learn how to break through all of them.”
+- **one-to-many model** ([source](https://milliondollarcoach.com/book)): A scalable coaching model presented as an alternative to manual prospecting, one-to-one selling and time-for-money coaching.
+  - Use a scalable, one-to-many model instead of manual prospecting, one-to-one selling and time-for-money coaching
+  - “Instead, you need a scalable, one-to-many model.”
+- **dig, set, spike** ([source](https://milliondollarcoach.com/category/convert)): A strategy described as marketing to generate a lead, then warming people up to buy.
+  - Dig: marketing generate the lead → Set: the warm-up piece that gets people ready to buy → Spike: not explained in the page text
+  - “A couple of videos ago, I told you about this strategy that we use called dig, set, spike.”
+- **Triage Pad™** ([source](https://milliondollarcoach.com/category/convert/audition-clients)): A one-page worksheet used to qualify buyers better and build trust quickly.
+  - Use the one-page worksheet to qualify buyers and build trust
+  - “In this blog post, I want to show you the Triage Pad™, the one-page worksheet that I use to qualify buyers better …”
+- **The 3 Timeframes™** ([source](https://milliondollarcoach.com/category/convert/audition-clients)): A one-minute conversation tool used at the end of a sales conversation to help clients commit for a long period.
+  - Add a 1-minute piece of conversation at the end of your sales conversation
+  - “It’s just a 1-minute piece of conversation to put at the end of your sales conversation if you want to get clients …”
+- **The Signature System™** ([source](https://milliondollarcoach.com/category/deliver/unpack-ip)): A framework for putting together a course designed to solve one particular problem.
+  - Three key parts → 6-week course → Price point between $500 or $8k, depending on the outcome
+  - “We’re talking about how to put together a course using the framework we call The Signature System™.”
+- **The Coach-O-Matic™** ([source](https://milliondollarcoach.com/blog/how-to-get-clients-better-results-in-10-of-the-time)): A tool platform for turning repeated coaching explanations into recorded training so sessions focus on identifying the issue and giving insight.
+  - List the 10 frequently asked questions → Teach once; record instead of repeating → Probe with questions, pinpoint an issue, and point the client to the tool → Get a client the same kind of results in 10 minutes
+  - “So what I want to do right now is help shrink that time down.”
+- **Problem, Process, Promise** ([source](https://milliondollarcoach.com/blog/three-things-you-need-to-market-sell-and-deliver-your-coaching)): Three things to define to market, sell, and deliver a coaching program that gets clients real results.
+  - Problem: identify the frustrations and situations prospects want fixed → Process: explain the steps that make the change happen → Promise: define the result people want, long term and in the first 30, 60, or 90 days
+  - “Focus on the problem, the promise, and the process and you’ll do really, really well on marketing, sales, and delivery.”
+- **The 5 Dials™** ([source](https://milliondollarcoach.com/blog/the-6-numbers-to-track-as-a-coach)): The five business measures tracked in the Boardroom.
+  - Monthly revenue → Profit → Number of leads per month → Number of days in your genius → Number of free days
+  - “In our Boardroom, we track The 5 Dials™.”
+- **The Five Dials™** ([source](https://milliondollarcoach.com/blog/the-5-simple-numbers-to-grow-every-month)): Five monthly numbers to track and grow in a coaching business.
+  - Number of leads per month → Monthly revenue → Profit margins as a percentage → Number of days or weeks spent in genius → Number of free days per month
+  - “Five simple numbers that we track every single month.”
+- **Platform** ([source](https://milliondollarcoach.com/blog/how-to-stop-your-leads-from-slipping-through-the-cracks)): Use an inbox that supports tagging or labeling, replying, and snoozing leads.
+  - Tag or label people → Reply → Snooze; wait three days and nudge if needed → Check in within 24 to 48, 72 hours
+  - “What you want is some kind of inbox that lets you tag or label people, as well as reply, as well as …”
+- **Flow** ([source](https://milliondollarcoach.com/blog/how-to-stop-your-leads-from-slipping-through-the-cracks)): Create a clear path that takes someone from their current situation toward a call.
+  - Start with a simple question to get a reply → Ask about their problem → Find out about the gap → Ask “Would you like some help?” → Invite them to a call
+  - “So what you need is a flow.”
+- **Phrases** ([source](https://milliondollarcoach.com/blog/how-to-stop-your-leads-from-slipping-through-the-cracks)): Prepare questions as canned replies that can be tweaked.
+  - Copy and paste each question into a system → Tweak the replies as needed
+  - “In other words, they’re canned replies that you can tweak.”
+- **Type questions in** ([source](https://milliondollarcoach.com/blog/how-to-stop-a-client-from-hogging-a-group-coaching-call)): Have members submit questions in writing so you can respond without letting someone give a long explanation.
+  - Have them type their questions in
+  - “Have them type the questions in and that way you don’t need a bunch of explanations.”
+- **One question per person at a time** ([source](https://milliondollarcoach.com/blog/how-to-stop-a-client-from-hogging-a-group-coaching-call)): Answer one question from each person before considering anyone’s second question.
+  - One question per person at a time then go to the next person → If there’s time at the end, come back to second questions
+  - “Number two, one question per person at a time then go to the next person.”
+- **Make the repeat offenders go last** ([source](https://milliondollarcoach.com/blog/how-to-stop-a-client-from-hogging-a-group-coaching-call)): Put repeat offenders at the back of the queue, with a warning if the behavior continues.
+  - Make them go last and leave their questions to the end → Give them a warning → If it happens again, answer the question last → When the time’s done, time’s done
+  - “If you’ve got a repeat offender, make them go last and leave their questions to the end.”
+- **Add a time limit** ([source](https://milliondollarcoach.com/blog/how-to-stop-a-client-from-hogging-a-group-coaching-call)): Set a structure and time limit for questions, and use a timer to keep the call moving.
+  - Have a time limit to the questions → You got 60 seconds max to tell me what the issue is → At the 1-minute mark, ask what’s been most helpful
+  - “From the start, have a structure, have a time limit to the questions.”
+- **optimise for conversations** ([source](https://milliondollarcoach.com/blog/dont-optimise-for-conversion-do-this-instead)): Use content to prompt replies and start conversations instead of aiming for clicks and immediate purchases.
+  - Post a video on Facebook or send an email → Look for somebody to reply and start the conversation → Work out if this is somebody we can help → If it looks like a good match, they can jump onboard
+  - “What we’re really looking for is somebody to reply and start the conversation because conversions happen in conversations.”
+- **The Exit Door** ([source](https://milliondollarcoach.com/blog/what-to-do-when-your-client-wants-to-cancel-after-getting-huge-results)): Clients may leave, but the author asks them to come through a feedback conversation rather than leave by email.
+  - Ask for a quick feedback call → Learn what to improve for others
+  - “My clients can’t leave by e-mail, but if they want to leave, they got to come through me.”
+- **The One-Way Door** ([source](https://milliondollarcoach.com/blog/what-to-do-when-your-client-wants-to-cancel-after-getting-huge-results)): The author says clients who leave are out for good, with no coming back.
+  - If you’re out, you’re out → There are no returns
+  - “And there’s no leaving and coming back.”
+- **The Actual Conversation** ([source](https://milliondollarcoach.com/blog/what-to-do-when-your-client-wants-to-cancel-after-getting-huge-results)): A three-part conversation to get feedback, discuss the client’s business, and then discuss whether to continue working together.
+  - Get feedback about what went wrong → Talk about the client and their business → Discuss working together or not → If continuing, consider the next 90 days
+  - “There are probably three things for us to talk about.”
+- **Set the agenda and theme** ([source](https://milliondollarcoach.com/blog/how-to-keep-your-clients-in-scope-when-your-business-is-growing)): Lead clients through a defined path and focus, separating questions for the group from founder-level topics.
+  - Set the agenda and theme → Show the path: first, second, and third steps → Focus the next 6 or 12 months on 3 things → Give high-level answers to Boardroom-level questions; direct deeper discussions to Boardroom
+  - “Set the agenda and theme.”
+- **Train to a curriculum** ([source](https://milliondollarcoach.com/blog/how-to-keep-your-clients-in-scope-when-your-business-is-growing)): Lead the program with a curriculum and consistent approach to questions, rather than answering clients nonstop.
+  - Lead the way → Lay out the agenda → Train to a curriculum → Theme Q&A calls; have clients pre-submit questions if needed
+  - “You lead, you layout the agenda, and you train to a curriculum, and it’s up to you what questions you ask of …”
+- **two options** ([source](https://milliondollarcoach.com/blog/what-to-do-when-your-client-doesnt-want-group-coaching)): A framing tool to shift the conversation from coaching format to results.
+  - Option A: thumb on forehead for 10 seconds; business magically doubles → Option B: 1-hour call once a week for a year; business grows → Ask: “Which would you prefer?”
+  - “Anyway, I just think it’s a great little framing tool that opens up a conversation about results or time.”
+- **The Video Flow™** ([source](https://milliondollarcoach.com/blog/how-to-teach-and-sell-at-the-same-time)): Framework for short, 2 to 3-minute blog videos.
+  - promise → brand yourself → seed → teach → call-to-action → sign off
+  - “For short, 2 to 3-minute blog videos, The Video Flow™ is perfect — the framework goes promise, brand yourself, seed, and teach.”
+- **The Webinar Selling Intensive™** ([source](https://milliondollarcoach.com/blog/how-to-teach-and-sell-at-the-same-time)): Helps with planned spontaneity and product placement in webinars.
+  - planned spontaneity → product placement
+  - “The Webinar Selling Intensive™ helps you with planned spontaneity and product placement in your webinars.”
+- **The Strategy Session Seeder™** ([source](https://milliondollarcoach.com/blog/how-to-teach-and-sell-at-the-same-time)): Takes 3 client case studies and seeds them in.
+  - 3 client case studies → seed them in
+  - “The Strategy Session Seeder™ is where we take 3 client case studies and seed them in.”
+- **The Webinar Selling Framework™** ([source](https://milliondollarcoach.com/blog/how-to-teach-and-sell-at-the-same-time)): A named example of weaving teaching and selling together.
+  - “If you want a couple of great examples, all you need to do is log in to your BlackBeltMembers.com account and watch …”
+- **Non-Event-Based Model** ([source](https://milliondollarcoach.com/blog/how-to-systematically-upgrade-students-to-your-coaching-program)): Systematically invite qualified course students to coaching at the start, middle, and end of the course.
+  - Start: use an intake survey; invite qualified people to a chat → Middle: seed the next step at milestones and through coaching-client examples → End: give a 30-day challenge with a project plan and milestones; offer a scale session as a bonus
+  - “I want you to think about three timeframes: at the start of the course, in the middle of the course, then at …”
+- **Build and Seed** ([source](https://milliondollarcoach.com/blog/offer-upsell-and-downsell-at-the-same-event)): Use day one to identify and seed interest in the high-end program among attendees in the grow zone.
+  - Day 1, build and seed → At lunchtime, invite people in the grow zone to stick around and talk
+  - “Build the whole event to sell the big thing.”
+- **Invite** ([source](https://milliondollarcoach.com/blog/offer-upsell-and-downsell-at-the-same-event)): Present the main offer first, then introduce the lower-end program during the last break.
+  - At lunch, invite people to buy your program → At afternoon tea, offer the launch program to people in the 0 to 10K a month space → Have your team connect with people who did not sign up for the big thing
+  - “Sell the big thing, use the little thing as a down-sell, afternoon tea.”
+- **Acknowledge and Address** ([source](https://milliondollarcoach.com/blog/what-to-do-when-a-client-wants-to-cancel-halfway-through-your-program)): Acknowledge the cancellation request, clarify the payment commitment, then address the client’s situation and make a plan.
+  - “Thanks so much for reaching out to me.” → Participation is up to you; commitment to pay your fees is not → Talk about what’s really going on → Brainstorm how to make money quickly; plan the next 90 days; discuss how to best leverage support
+  - “Your participation in the program is completely up to you.”
+- **The Black Belt Rule** ([source](https://milliondollarcoach.com/blog/what-to-do-when-a-client-wants-to-cancel-halfway-through-your-program)): There are no red lights; when a client gets yellow, they reach out so you can figure out how to help.
+  - Reach out by e-mail → Put “Yellow” in the subject line → Figure out how to help
+  - “The rule in Black Belt is, there are no red lights.”
+- **Cry for help** ([source](https://milliondollarcoach.com/blog/what-to-do-when-a-client-wants-to-cancel-halfway-through-your-program)): Treat a request to pause or cancel as a cry for help and reach out.
+  - “Thanks for reaching out” → Reach out without needing to know the situation right now
+  - “When somebody says ‘I want to put on a hold’, or ‘I want to cancel’, what they’re really saying is, “Help.””
+- **Big Voice & Little Voice** ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice)): Speak to prospects’ public confidence and private fears, doubts, questions, and uncertainty.
+  - Teach content aimed at the big voice → Speak to the little voice by addressing existing fears and objections
+  - “To sell in a webinar, we need to talk as much to our prospects’ little voices as we do to their big …”
+- **Install Beliefs** ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice)): Install three kinds of beliefs prospects need in order to say yes to your offer.
+  - You → Themselves → The Offer
+  - “For prospects to say yes to your offer, you must install three kinds of beliefs.”
+- **Neutralize Resistance** ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice)): Identify and neutralize potential resistance that could stop prospects from buying.
+  - Objections → Questions → Alternatives → Decide which beliefs to install to neutralize the resistance
+  - “When speaking to our target buyer persona little voice, we also need to neutralize potential resistance.”
+
+## Questions from their own pages (word for word)
+- When somebody first starts working with you, what’s the result that you can help them achieve in the first 30, 60 or 90 days? ([source](https://milliondollarcoach.com/blog/dont-start-with-strategy-do-this-instead))
+- What are you working on right now? ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call))
+- What do you need most right now? ([source](https://milliondollarcoach.com/blog/how-to-run-a-group-coaching-call))
+- What’s the insight that we need to pop? ([source](https://milliondollarcoach.com/blog/how-to-get-clients-better-results-in-10-of-the-time))
+- What are the situations that they’re facing that are making it hard for them right now? ([source](https://milliondollarcoach.com/blog/three-things-you-need-to-market-sell-and-deliver-your-coaching))
+- What are the frustrations that they come to you to want to fix? ([source](https://milliondollarcoach.com/blog/three-things-you-need-to-market-sell-and-deliver-your-coaching))
+- What’s the problem? What’s the promise? What’s the process for getting people there? ([source](https://milliondollarcoach.com/blog/three-things-you-need-to-market-sell-and-deliver-your-coaching))
+- What do you measure every day, every week, and every month in your business? ([source](https://milliondollarcoach.com/blog/the-6-numbers-to-track-as-a-coach))
+- Would you track opt-ins or would you track sales appointments? ([source](https://milliondollarcoach.com/blog/the-5-simple-numbers-to-grow-every-month))
+- What’s your margins as a percentage? ([source](https://milliondollarcoach.com/blog/the-5-simple-numbers-to-grow-every-month))
+- How many days a week right now do you spend in genius? ([source](https://milliondollarcoach.com/blog/the-5-simple-numbers-to-grow-every-month))
+- If your business 10x’d tonight, what would break tomorrow morning? ([source](https://milliondollarcoach.com/blog/81-coaches-fail))
+- What do your prospects need to believe about you? ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice))
+- What do your prospects need to believe about themselves? ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice))
+- What do your prospects need to believe about the product or service you’re offering? ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice))
+- What objections do they have to buying your program? ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice))
+- What questions about your program need to be answered? ([source](https://milliondollarcoach.com/blog/maximize-influence-speaking-prospects-little-voice))
+
+## What NOT to do
+Short form of warnings on their pages.
+- Don't start a client with long-term strategy: give a quick win first.
+- Don't run a group as one-to-one with an audience.
+- Don't make people wait in line for their turn.
+- Don't optimise for conversion before conversation.
+- Don't use deceptive practices.
+
+## [UNVERIFIED / GATED]
+- The kit worksheets and the book itself (sign-up or purchase)
+- The full Black Belt program (paid)
+
+## Go to the source
+- https://milliondollarcoach.com/kit
+- https://milliondollarcoach.com/book
+- https://milliondollarcoach.com/blog

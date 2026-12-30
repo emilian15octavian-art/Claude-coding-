@@ -7,6 +7,8 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2026-12-30 | Claude Academy (free courses with badges) | https://academy.claude.com, study pack in DIP's Drive | DIP earns the badges himself; only earned ones go on the CV | career
+- 2026-12-30 | Six sellers prompt (Hormozi, Komodina, Pogue, Taki, Keuilian, Haynes) | skill selling-brain, agent selling-machine | offers, prices, funnels, pitches, Vera's selling scripts | all content and selling chats
 - 2026-12-30 | Music Marketing folder (101 files: books, course, scripts) | skill `music-marketing` | every post, script, pitch, sale, interview | all content chats and agents
 - 2026-12-30 | Guide "What to Build With Claude" (4 projects) | https://charliehills.ai/guides/what-to-build-with-claude | getting found on Google, 3D bookshelf, own connector, team helper | site, supervisor
 - 2026-12-30 | Two skill zips: nonstop, agent harness setup | skills `nonstop`, `harness-audit`, `learn-from-corrections` | long jobs, clean memory | all

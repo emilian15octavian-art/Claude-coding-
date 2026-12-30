@@ -26,6 +26,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | "Nonstop", "keep going until done", overnight work | `nonstop` |
 | Who is it for, audience, any post or pitch before writing | `target-audience` `jobs-to-be-done` `mom-test` |
 | Reach strangers, free gift, offers, Hormozi, positioning | `100m-leads` `money-models` `offers` `lead-magnets` `made-to-stick` `obviously-awesome` |
+| What to sell, prices, funnel, pitch, sales page, "ask the board", "audit as Hormozi" | `selling-brain` (agent `selling-machine`), after `target-audience` |
 | DIP pastes a link to add | `add-link` |
 | release the site | `site-release` |
 | DIP corrects us or repeats a rule | `learn-from-corrections` |

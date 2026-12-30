@@ -20,6 +20,7 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `offers` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Design what we sell: value, bonuses, guarantee, price | 2026-12-30 |
 | `100m-leads` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Reach strangers with free content and free gifts (Hormozi, MIT notes) | 2026-12-30 |
 | `money-models` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | What to sell first and next (Hormozi). His value equation stays in `offers`; `100m-offers` not taken, same content | 2026-12-30 |
+| `selling-brain` | our own, from six sellers' public pages | Copywriting | Six sellers as an advisory board, every method with its link; agent `selling-machine` | 2026-12-30 |
 | `made-to-stick` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Ideas people remember | 2026-12-30 |
 | `mom-test` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Questions that get honest answers | 2026-12-30 |
 | `obviously-awesome` | [getagentseal/founder-playbook](https://github.com/getagentseal/founder-playbook) | Copywriting | Who it is for and what to compare it with | 2026-12-30 |

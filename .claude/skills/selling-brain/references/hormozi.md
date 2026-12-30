@@ -1,0 +1,274 @@
+# Alex Hormozi
+**Stage 1 · $10k a month: the offer and the first clients**
+
+**In one breath (our words):** Make something worth far more than its price, tell people about it in volume, and let proof speak before promises. Fix one constraint at a time: the roadmap names one per stage.
+
+- He gives most of it away himself: courses, transcripts and worksheets are open on acquisition.com.
+
+## Verified frameworks
+Name as the author writes it. Every quote was found word for word on the linked page (30 Dec 2026).
+
+- **The Scaling Roadmap Course** ([source](https://www.acquisition.com/training)): Every stage from your first sale to a 500-person company, and the constraint to fix at each one.
+  - Tell us where your business is today → Get the roadmap for your stage: what to fix now and what to ignore until later
+  - “It walks through each stage of a business and the constraint to fix at each one.”
+- **$100M Offers Course** ([source](https://www.acquisition.com/training)): How to make offers so good people feel stupid saying no, from picking the market to naming the product.
+  - Picking the market → Naming the product
+  - “How to make offers so good people feel stupid saying no, from picking the market to naming the product.”
+- **$100M Leads Course** ([source](https://www.acquisition.com/training)): How to get strangers to want to buy your stuff.
+  - Lead magnets → Outreach → Content → Paid ads → Referrals
+  - “How to get strangers to want to buy your stuff: lead magnets, outreach, content, paid ads and referrals.”
+- **The Wealth Roadmap Course** ([source](https://www.acquisition.com/training)): Sharran Srivatsaa's five Money Milestones, from real margin to living on your own terms, and what to do at each one.
+  - Five Money Milestones → From real margin to living on your own terms
+  - “Sharran Srivatsaa's five Money Milestones, from real margin to living on your own terms, and what to do at each one.”
+- **Value equation** ([source](https://www.acquisition.com/training/monetize)): Create value by increasing the customer’s desired outcome and confidence, while reducing time, effort, and sacrifice.
+  - Increase dream outcome and perceived likelihood of achievement → Decrease time delay and effort and sacrifice
+  - “Four short words sum it up: good, fast, risk-free, and easy.”
+- **Proof over promise** ([source](https://www.acquisition.com/training/monetize)): Use results from free work as proof; people believe a promise only as far as the proof backs it up.
+  - Show results from people you helped for free → Match proof to the prospect and make outcomes specific
+  - “But put proof before promise, because people only believe your promise as far as your proof backs it up.”
+- **Magic question** ([source](https://www.acquisition.com/training/monetize)): Name a price, time frame, and goal, then ask what would make the person excited to move forward.
+  - State the price, time frame, and customer goal → Ask what would make the offer exciting to move forward → Work backward from the ideal picture
+  - “By naming the price up front, you ask the customer what would make the offer worthwhile at that price.”
+- **Raise the price every five sales** ([source](https://www.acquisition.com/training/monetize)): Increase the price in steps as sales are made, moving from free to full price.
+  - Free → First five sales: 80% off → Next five sales: 60% off → Next five sales: 40% off; next five: 20% off; after that: full price
+  - “Every five sales, raise the price, and take the discount away in this order:”
+- **three levers of success** ([source](https://www.acquisition.com/training/offers2)): Evaluate market first, offer second, and persuasion last; move down the chain when the current lever is positive or neutral.
+  - Market demand: most important → Offer quality: second most important → Persuasion skill: least important
+  - “Markets usually win, right?”
+- **four variables** ([source](https://www.acquisition.com/training/offers2)): Screen a candidate market for urgent buyer pain, purchasing power, easy targeting, and growth.
+  - Pain → Purchasing power → Easy to target → Growing
+  - “And if I can't find one of those things, I'm going to try and find a place or a market that meets …”
+- **three main markets** ([source](https://www.acquisition.com/training/offers2)): Place an offer in health, wealth, or relationships, then find its sub-market and specific buyer.
+  - Health → Wealth → Relationships → Use the phrase 'so that they can'
+  - “There's three main markets, right? You've got health, wealth, and relationships.”
+- **the riches are in the niches** ([source](https://www.acquisition.com/training/offers2)): Narrow the target avatar to make the offer feel specific and support higher pricing.
+  - Generic time management course: $19 → Time management for sales professionals: $99 → Time management for outbound B2B sales: $500 → Time management for outbound B2B power tools and gardening sales reps: $1,997
+  - “And so we literally just 100X the price of the product that we have simply by niching down.”
+- **Free $100M Scaling Roadmap** ([source](https://www.acquisition.com/roadmap)): A personalized Roadmap to find the one constraint holding your business back.
+  - Get your Roadmap — takes 30 seconds → Find your constraint — on the next page → Free call with a scaling advisor — if you qualify
+  - “Get your personalized Roadmap in 30 seconds.”
+- **Improvise** ([source](https://www.acquisition.com/training/improvise)): The first stage of scaling: one person researches what works and gets people to try a free offer.
+  - Team size: 1 person → Role: Researcher → Give something away for free → Tell people about the free offer → Get people to try it for free
+  - “To graduate, you get people to try your stuff for free.”
+- **core four** ([source](https://www.acquisition.com/training/improvise)): The four ways to tell people about your product.
+  - Warm outreach → Cold outreach → Free content → Paid ads
+  - “And those are the only four ways that you can let other people know about your stuff.”
+- **Four Rs** ([source](https://www.acquisition.com/training/improvise)): What you're aiming for with a person over the long term.
+  - Review → Referral → Retain → Resell
+  - “I want a review. I want a referral. I want to retain this person ideally from the free until later they'll pay …”
+- **Hidden costs** ([source](https://www.acquisition.com/training/improvise)): Costs of an offer beyond money that can stop someone from trying it or following through.
+  - Something the person has to start → Something the person has to stop → Risk → Time → Delay
+  - “And so all of these things, if you think about it hypothetically, is these are all costs that are non-monetary.”
+- **80-20 analysis** ([source](https://www.acquisition.com/training/prioritize)): Review current customers to find the 20% who pay the most, are worth the most, and like your product the most.
+  - Find the 20% who pay the most and have the highest LTV → Check who complains least, praises the product most, and takes least effort to find and fulfill → Find what the remaining customers have in common
+  - “We want to do an 80-20 analysis to basically figure out who are our best customers who are paying us the most, …”
+- **niche pricing** ([source](https://www.acquisition.com/training/prioritize)): Set a price that matches the value your narrower avatar receives.
+  - Time management, for any buyer: $19 → Time management for sales professionals: $99 → Time management for B2B outbound sales professionals: $1,000 → Time management for outbound sales professionals in power tools and garden: $10,000
+  - “If your new, narrower avatar gets significantly more value, your price has to match that value.”
+- **lead nurture steps** ([source](https://www.acquisition.com/training/prioritize)): Actions to help qualified leads book and attend a call.
+  - Write a thank-you page headline that sells the call, and state real limits → Put the scheduler at the top of the page and in more places → Offer call start times every 15 minutes, seven days a week, from 9 a.m. to 9 p.m → Send automated reminders, and label them as automated → Send manual reminders 24 hours before the call, the morning of, and one hour before → Give daily kudos for show rate and other activities that lead to a sale → Offer an incentive to show up, such as a gift card or a credit
+  - “Send manual reminders 24 hours before the call, the morning of, and one hour before.”
+- **two-step interview** ([source](https://www.acquisition.com/training/prioritize)): A short screen checks expectations; one interview checks culture, skill, and potential, then the interviewer selects and checks references.
+  - Step 1: short screen call — expectations fit → Step 2: one interview — culture, skill, and potential → Select: offer and references → The screen takes 5 to 15 minutes
+  - “Screen for expectations. Interview for culture, skill, and potential. And then lastly, you want to select.”
+- **Price-to-value discrepancy** ([source](https://www.acquisition.com/training/offers3)): Buyers purchase and continue buying while perceived value exceeds price; cancellations or lost referrals begin when value matches or falls below price.
+  - Keep value above price → Raise value or lower price → Price can only go down to zero; value can go infinitely high
+  - “But remember, you can only go down to zero, but you can go infinitely high the other direction for value, which is …”
+- **Vicious cycle of price** ([source](https://www.acquisition.com/training/offers3)): Following competitors into lower prices and more-for-less offers erodes profit, client commitment, results, service quality, and team conviction.
+  - Look at what competitors offer → Take the average and go slightly below → Provide what competitors offer with a little more → Repeat the more-for-less cycle
+  - “This is what you don't want to do.”
+- **Virtuous cycle of price** ([source](https://www.acquisition.com/training/offers3)): Higher prices increase client investment and margin, enabling better fulfillment, outcomes, and business conviction.
+  - Increase price → Increase emotional investment and perceived value → Increase results and fulfillment revenue per customer → Reinvest in service, talent, and client experience
+  - “So these are the, this is the dangerous side of, of the price.”
+- **Category of one** ([source](https://www.acquisition.com/training/offers3)): Price significantly beyond the marketplace so prospects pause and see the offer as a different category, with margin to reinvest in client experience.
+  - Price significantly more than the rest of the marketplace → Make prospects pause → Reinvest extra margin in client experience
+  - “So the goal is to be so much more expensive that a consumer must pause and think this cannot be the same …”
+- **Getting the Bottom to Zero** ([source](https://www.acquisition.com/training/offers4)): Relentlessly reducing time delay, effort, and sacrifice toward the theoretical ideal of instant, frictionless delivery.
+  - Reduce wait time → Reduce effort and sacrifice → Reduce buyer risk → Communicate the improvements so prospects perceive them
+  - “The goal is to get the bottom to zero.”
+- **Grand Slam Offer** ([source](https://www.acquisition.com/training/offers5)): An offer pairing a clear dream outcome with solutions to every perceived obstacle, packaged in a compelling delivery system.
+  - Identify the dream outcome → List all perceived problems → Turn every problem into a solution set → Package into a delivery system
+  - “The offer might not be converting because what you're offering is not solving their actual problems.”
+- **Dream Outcome Statement** ([source](https://www.acquisition.com/training/offers5)): A concise statement naming a specific outcome, time period, and avoided pain or fear, often paired with a target avatar.
+  - [specific outcome] in [time period] without [biggest pain or fear] → Add your target avatar for extra precision
+  - “We want the outcome to be as specifically possible”
+- **Solution Set** ([source](https://www.acquisition.com/training/offers5)): A list of reversed statements that directly solve each perceived obstacle before being bundled into final offer delivery.
+  - List perceived problems and external factors → Reverse each into a plain, concrete solution statement → Re-bundle into distilled bullets later
+  - “So all we do is reverse the things that people most likely struggle with and then we actually solve that problem.”
+- **Delivery Cube** ([source](https://www.acquisition.com/training/offers6)): Six creative prompts for brainstorming different ways to deliver solutions to customer obstacles.
+  - Attention ratio: one-on-one, small group, or one-to-many → Effort level: DIY, DWY, or DFY → Support channel; consumption format; speed and availability → Ask what you would add at 10x the price and how to deliver more value at one-tenth the price
+  - “This is the delivery cube. This is how I think through any type of product or service that I'm going to think …”
+- **Trim and Stack** ([source](https://www.acquisition.com/training/offers6)): Rate delivery options by value and direct cost, remove low-value items, then combine high-value solutions while limiting expensive deliverables.
+  - List possible solutions and note each item's value and direct fulfillment cost → Cut anything that's low value, regardless of cost → Keep high-value, low-cost and high-value, high-cost items for the final pass → Typically, no more than one to two high-cost delivery items for a set of solutions
+  - “And the final step in this process is the trimming and stacking for maximum profit and value.”
+- **Sales-to-fulfillment continuum** ([source](https://www.acquisition.com/training/offers6)): A spectrum describing the tradeoff between ease of selling and ease of fulfillment across service and product delivery.
+  - Done-for-you: easier to sell, harder to fulfill → Done-with-you: balanced sales and fulfillment effort → Do-it-yourself: harder to sell, easier to fulfill
+  - “If something's easy to sell, it tends to be hard to fulfill.”
+- **10x to one-tenth test** ([source](https://www.acquisition.com/training/offers6)): A thought exercise that stretches solution design toward more value at a higher price and reusable assets at a lower price.
+  - At 10x the price, ask what else you would fulfill to make it 10 times more valuable → At one-tenth the price, ask how you would provide more value using assets, tools, or resources built one time
+  - “Now, if I said, right now, we're going to 10X your price, what else would you want to fulfill to make it …”
+- **Conditional guarantee** ([source](https://www.acquisition.com/training/offers8)): A risk-reversal promise that ties a defined outcome and timeframe to a specific remedy, after required actions.
+  - If you do not achieve X in Y time, we will Z → State the conditions and the specific remedy → Base conditions on early activation points
+  - “If you don't achieve X in Y time, we will.”
+- **Unconditional guarantee** ([source](https://www.acquisition.com/training/offers8)): A trial-style, no-questions-asked money-back promise within a defined period.
+  - Set a defined trial period → Offer a refund within that period without conditions or questions → Evaluate the effect using net sales after refunds
+  - “An unconditional guarantee works like a trial (guarantee times time).”
+- **Implied guarantee** ([source](https://www.acquisition.com/training/offers8)): Performance or value-based pricing where clients pay only when defined results occur.
+  - Choose per-unit pricing, a percentage of revenue or growth, or profit share → Qualify prospects strictly → Use performance terms only when you can deliver results consistently
+  - “If you're not good at achieving the result on a consistent basis, then you shouldn't do performance, at least not in the …”
+- **Stacking guarantees and future pacing** ([source](https://www.acquisition.com/training/offers8)): Pair compatible guarantee windows to guide customer actions and set expectations for longer-term commitment.
+  - Pair a short unconditional window with a longer conditional window, or stack two conditional tiers → Tie conditions to actions or outcomes → Never stack an anti-guarantee with a refund guarantee
+  - “Longer conditional horizons future pace prospects toward lasting commitment.”
+- **The 9 Rules for Creating and Presenting Offer Bonuses** ([source](https://www.acquisition.com/training/offers7)): Nine checks for making each bonus concrete, credible, useful, and worth paying for on its own.
+  - Always include bonuses → Benefit-driven name → Explain problem fit → Share proof → Paint a vivid image → Assign a justified price → Pick tools over hours → Target a specific fear → Solve the next problem
+  - “You want to give them a special name that has a benefit in the title.”
+- **Four Levels of Partner Bonus Mastery** ([source](https://www.acquisition.com/training/offers7)): Progressively negotiate partner products, discounts, commissions, and exclusive features for a bonus offer.
+  - Include another business's product → Add pre-negotiated discounts or free units → Add affiliate commissions → Add exclusive feature licenses or preloaded setups plus discounts and commissions
+  - “The first is just giving other people's products away, which you can just start there and that's fine.”
+- **Scarcity and urgency** ([source](https://www.acquisition.com/training/offers7)): Increase the appeal of bonuses through genuine quantity limits or time limits.
+  - Scarcity: limited number of units, not time-bound → Urgency: limited window of time
+  - “Scarcy is a limited number of units. Urgency is a limited number of time.”
+- **Four Types of Ethical Urgency** ([source](https://www.acquisition.com/training/offers9)): Four repeatable sources of genuine time-based urgency.
+  - Rolling cohorts: anchor decisions to the next start date → Rolling seasonal urgency: tie promotions to real calendar events → Pricing and bonus urgency: rotate incentives at the end of a defined period → Exploding opportunity: describe a genuine external window that narrows over time
+  - “These are the four different ways you can create urgency ethically without giving up your integrity.”
+- **Three types of scarcity** ([source](https://www.acquisition.com/training/offers9)): Communicate limited supply through real capacity, bonus inventory, or one-of-a-kind items.
+  - Limited supply of seats or units → Limited supply of bonuses → Never available again (one of a kind)
+  - “So define your limits, define the constraints, and then market those constraints so that you can tell people.”
+- **Three ways to structure ethical capacity caps in a service business** ([source](https://www.acquisition.com/training/offers9)): Set service limits according to total clients, a time period, or a cohort.
+  - Total business cap → Per-period cap → Per-cohort cap
+  - “You can have a total cap. You can have a cap on the limits per time, or you can have a total, …”
+- **Worksheet: Define your real scarcity and urgency limits** ([source](https://www.acquisition.com/training/offers9)): Audit delivery capacity and calendar to build honest limits for an offer.
+  - Calculate your true onboarding capacity → Choose one primary service or unit cap → Pick one real urgency trigger → Plan a rotating or inventory-capped bonus → Run an honesty and compliance check
+  - “Audit your actual delivery capacity and calendar to build honest limits for your offer.”
+- **Content Unit** ([source](https://www.acquisition.com/training/leads5)): Every piece of content uses a hook to redirect attention, a retainer to sustain curiosity, and a reward to satisfy the promise.
+  - Hook → Retain → Reward
+  - “A content unit has those three steps.”
+- **Seven headline traits** ([source](https://www.acquisition.com/training/leads5)): Headline characteristics identified in a news meta-analysis; combine them to make headlines unique and powerful.
+  - Recency → Relevancy → Celebrity → Proximity → Conflict → Unusual → Ongoing stories
+  - “And they found seven characteristics of high-performing headlines.”
+- **Lists, steps, and stories** ([source](https://www.acquisition.com/training/leads5)): Three structures that retain viewers through curiosity; the strongest pieces weave them together.
+  - Lists → Steps → Stories
+  - “All three drive curiosity because people want to know what happens next.”
+- **Goodwill** ([source](https://www.acquisition.com/training/leads11)): Customer surplus: the difference between perceived value and price paid.
+  - Perceived value − price paid
+  - “The difference between the value and the price is goodwill.”
+- **BAMFAM** ([source](https://www.acquisition.com/training/leads11)): Book a meeting from a meeting so customers always know what happens next.
+  - Book the next meeting before ending the current meeting
+  - “They should always know what happens next.”
+- **last-customer thought experiment** ([source](https://www.acquisition.com/training/leads11)): Use one hypothetical remaining customer to pressure-test the product and customer experience.
+  - Imagine losing every client except one → Decide which customer you would keep → Decide how you would onboard them → Decide what results would compel them to send every friend they have
+  - “What would you do to make their experience so valuable that they would send all their friends?”
+- **Seven ways to ask for referrals** ([source](https://www.acquisition.com/training/leads11)): Seven referral tactics using different incentives, timing, and approaches to generate introductions.
+  - One-sided benefit → Two-sided benefit → Ask right at purchase → Negotiation chip → Referral events → Ongoing soft asks → Referral + testimonial bonus
+  - “So, seven ways to ask for referrals.”
+- **Client-Financed Acquisition (CFA)** ([source](https://www.acquisition.com/training/money/cfa)): Gross profit collected from a new customer within their first 30 days pays for the cost of acquiring them.
+  - Combine Customer Acquisition Cost (CAC), gross profit, and payback period → Measure gross profit collected within the first 30 days against CAC
+  - “Client-Financed Acquisition (CFA) is an acquisition model where the gross profit collected from a new customer within their first 30 days pays …”
+- **three levels of advertising** ([source](https://www.acquisition.com/training/money/cfa)): Advertising levels distinguished by lifetime or 30-day gross profit compared with CAC.
+  - Level 1: Lifetime gross profit > CAC (ideally >= 3x) → Level 2: 30-day gross profit > 1x CAC → Level 3: 30-day gross profit > 2x CAC
+  - “Level 3 advertising raises the bar to 30-day gross profit greater than 2x CAC.”
+- **30-Day Client-Financed Acquisition (CFA) Check** ([source](https://www.acquisition.com/training/money/cfa)): Calculator to test whether upfront 30-day gross profit covers acquiring the customer and funding the next.
+  - Enter Customer Acquisition Cost → Enter 30-day cash collected per new customer → Enter gross margin → 30-day gross profit = cash collected × gross margin → Coverage of CAC = 30-day gross profit ÷ CAC → Room to the 2x CFA mark = 30-day gross profit − two CACs
+  - “Test whether your upfront 30-day gross profit covers acquiring the customer (1x CAC) and funding the next (2x CAC).”
+- **Open to Goal** ([source](https://www.acquisition.com/training/leads15)): Work until you hit a specific daily outcome target rather than stopping at a fixed time or input count.
+  - Set a specific daily outcome target → Keep working until you hit it, even if a slow day requires 150 or 200 reach-outs
+  - “So you commit to the work until you hit the specific number of outcomes no matter what.”
+- **Learning Budget** ([source](https://www.acquisition.com/training/leads15)): A pre-approved allocation for bold advertising, content, or outreach experiments given permission to fail.
+  - Allocate 5% or 10% of monthly advertising spend, or choose a fixed dollar amount → For content, hold one or two monthly hackathon days; for outreach, test a fresh script or offer one day a week or every two weeks
+  - “I allocate that to crazy ideas that I give myself complete permission to fail.”
+- **five-step one-page advertising checklist** ([source](https://www.acquisition.com/training/leads15)): A one-page daily plan for choosing a lead type, committing to advertising actions, and repeating the process until help is funded.
+  - Pick the target lead type → Commit to the Rule of 100 or Open to Goal → Complete the advertising checklist prompts → Repeat daily until revenue pays for help → Switch the target to employees and repeat Steps 1 to 4
+  - “Step three is you fill out the advertising checklist for those daily actions.”
+- **Attraction offer** ([source](https://www.acquisition.com/training/money/attraction-offers)): A free or discounted front-end offer designed to generate leads and convert them into customers.
+  - Offer something free or at a discount → Generate leads and convert them into customers
+  - “An attraction offer generates leads and converts them into customers.”
+- **Free-to-discount continuum** ([source](https://www.acquisition.com/training/money/attraction-offers)): Maps offers from full price at 0% off and lowest demand to free at 100% off and highest demand.
+  - 0% off = full price; lowest demand → Move toward 100% off = free; demand rises → 100% off = free; highest demand
+  - “The further you move toward free, the stronger the pull on prospective buyers.”
+- **Six attraction offer plays** ([source](https://www.acquisition.com/training/money/attraction-offers)): Six plays along the free-to-discount continuum; the sixth is an extra play included only in this training.
+  - Win Your Money Back → Free Giveaways → Decoy Offers → Buy X, Get Y Free → Pay Less Now or Pay More Later → Free With Consumption
+  - “These are the plays that I'm going to explain to you.”
+- **MAGIC naming formula** ([source](https://www.acquisition.com/training/offers10)): A five-part naming formula for offers, promotions, and bonuses; aim for three or four parts rather than forcing all five.
+  - M: Make a magnetic reason why → A: Announce the avatar → G: Give them a goal → I: Indicate a time interval → C: Complete with a container word → Aim for at least three or four parts
+  - “I try and get at least three or four of these in.”
+- **Six-step order for refreshing fatigued promotions** ([source](https://www.acquisition.com/training/offers10)): Refresh promotions in order from least to most operational drag.
+  - 1. Creative → 2. Body copy → 3. Headline or wrapper → 4. Duration → 5. Offer enhancer → 6. Monetization structure
+  - “So we try and do this in order of least operational drag to most operational drag.”
+- **Program vs. bonus time intervals** ([source](https://www.acquisition.com/training/offers10)): Use longer time units for the overall transformation and shorter units for bonuses and subtopics.
+  - Programs: days, weeks, months, or quarters → Bonuses and subtopics: seconds, minutes, or hours
+  - “You don't want to sell more of your time. You want to get them to their goal faster.”
+- **3-to-1 LTGP-to-CAC floor** ([source](https://www.acquisition.com/training/money/how-businesses-make-money)): Minimum profitability benchmark: lifetime gross profit should exceed customer acquisition cost by more than three to one.
+  - LTGP ÷ CAC > 3 → Use gross profit, not revenue → At 20% gross margin and $100 CAC, $300 LTGP requires $1,500 lifetime revenue
+  - “Lifetime gross profit to CAC ratio should be over three to one, which means you should be able to make more than …”
+- **Three core acquisition metrics** ([source](https://www.acquisition.com/training/money/how-businesses-make-money)): A scorecard for customer acquisition balancing acquisition cost, gross profit, and payback speed.
+  - CAC: push low → Gross Profit (GP): push high → Payback Period (PPD): keep short; focus on the 30-day window
+  - “CAC is how much it costs. GP is to make a profit.”
+- **3-to-1 Revenue vs. Gross Profit Audit** ([source](https://www.acquisition.com/training/money/how-businesses-make-money)): Worksheet exercise to check whether a product or service line meets the 3-to-1 LTGP-to-CAC floor.
+  - Record CAC and average lifetime revenue → Multiply lifetime revenue by gross margin → Divide LTGP by CAC → Multiply CAC by 3, then divide by gross margin → Compare complaint share with profit share
+  - “Test one active product or service line the same way Alex audited his meals business so you never scale a low-margin revenue …”
+- **Menu Upsell** ([source](https://www.acquisition.com/training/money/menu-upsell)): A four-step consultation sales process for recommending add-ons: unsell, prescribe, ask A or B, and make payment easy.
+  - Unsell what they don't need → Prescribe what they do need → Ask if they prefer A or B → Make it easy to pay with the card on file
+  - “You start by telling them what they don't need so that they believe you when you tell them what they do need.”
+- **Prescription Close** ([source](https://www.acquisition.com/training/money/menu-upsell)): Explain how an add-on integrates with the customer's existing purchase and personalize detailed post-purchase usage instructions.
+  - Explain how it integrates with what they already bought → Personalize in detail how to maximize its value for them
+  - “Instead of asking if they want to buy it or not, you explain how to use it as if they already have …”
+- **A or B Preference Close** ([source](https://www.acquisition.com/training/money/menu-upsell)): Replace a yes-or-no buying question with a preference between two options, followed by a recommendation nudge.
+  - Offer two buying options → Ask which one they prefer → Add a nudge based on the customer's needs
+  - “We ask which one they prefer, A or B.”
+- **Decoy Option (A, B, and A+B)** ([source](https://www.acquisition.com/training/money/menu-upsell)): Present two standalone options and a bundle priced equal to the higher-priced standalone option.
+  - Present Option A → Present Option B → Present Option C (A + B) → Make C's price the same as the more expensive of A or B, preserving margins
+  - “You present three options, option A, option B, and option C, which is A and B, and you make the price of …”
+- **Five Core Steps of a Giveaway** ([source](https://www.acquisition.com/training/money/free-giveaways)): A giveaway attracts qualified prospects with a flagship grand prize, then offers eligible non-winners a time-limited promotion.
+  - Pick a grand prize and a promotional offer → Ask for contact information and eligibility criteria → Put the giveaway on a deadline → Announce the grand prize winner and give them the prize → Contact everyone else with the promotional offer
+  - “So you promote the main thing and then you give some sort of discount off the main thing for people who ask …”
+- **Three Deadlines** ([source](https://www.acquisition.com/training/money/free-giveaways)): Add urgency at the three stages when entrants enter, claim, and use the prize or promotional offer.
+  - Enter: 3 to 7 days, or an entry cap → Claim: set a short post-announcement window → Use: set a deadline, from hours up to 5 days
+  - “So I add urgency in three places for giveaways.”
+- **Two-option redemption call** ([source](https://www.acquisition.com/training/money/free-giveaways)): Offer the voucher on the flagship offer first, then the same percentage discount on a smaller backup product if needed.
+  - Offer the discount on the grand prize first → If they decline, offer the same percentage discount on another suitable product
+  - “And the key is to just discount by the same percentage.”
+- **Anchor Upsell** ([source](https://www.acquisition.com/training/money/anchor-upsell)): Present a genuine premium offer first, then use its price as a reference point for the lower-priced main offer with the same core outcome.
+  - Present the anchor at 5x to 10x the main offer’s price → Get the gasp → Ask whether they care about the secondary feature driving the higher price → Present the main offer with the same primary outcome → Ask how they want to pay
+  - “If the customer is shocked by the price, you offer a cheaper alternative by changing secondary features.”
+
+## Questions from their own pages (word for word)
+- Why won't you pay for it? ([source](https://www.acquisition.com/training/monetize))
+- What makes this a no? ([source](https://www.acquisition.com/training/monetize))
+- What would make it a yes? ([source](https://www.acquisition.com/training/monetize))
+- Do these people that I'm looking to sell to, do they have money? ([source](https://www.acquisition.com/training/offers2))
+- Third is, are they easy to target? ([source](https://www.acquisition.com/training/offers2))
+- What's the mechanism? ([source](https://www.acquisition.com/training/improvise))
+- What's the thing that we're going to be giving away for free? ([source](https://www.acquisition.com/training/improvise))
+- How do I make it as easy as possible for this person to get value from my product or service? ([source](https://www.acquisition.com/training/improvise))
+- Who are those customers that you actually probably take the least effort to find, they take the least effort to fulfill, and they like you the most? ([source](https://www.acquisition.com/training/prioritize))
+- What's your close percentage? ([source](https://www.acquisition.com/training/prioritize))
+- On a scale of zero to 10, how likely are you to recommend our product or service to a friend or colleague? ([source](https://www.acquisition.com/training/prioritize))
+- Is the end result meaningful to me? ([source](https://www.acquisition.com/training/offers4))
+- Will I actually succeed if I buy from you? ([source](https://www.acquisition.com/training/offers4))
+- How long until initial progress and the final result? ([source](https://www.acquisition.com/training/offers4))
+- How much work, cost, or discomfort must I endure? ([source](https://www.acquisition.com/training/offers4))
+- What is every single intricate step they're going to have to do or take in order to see success with your product, right? ([source](https://www.acquisition.com/training/offers5))
+- What is the next need? What is the need before and what is the need after? ([source](https://www.acquisition.com/training/offers5))
+- If I had to, I was forced to, provide more value than I currently am, but I could only charge a tenth of what I'm currently charging, what would I do? ([source](https://www.acquisition.com/training/offers6))
+- What did these people do that people who weren't successful didn't do? ([source](https://www.acquisition.com/training/offers8))
+- What sucks about this? ([source](https://www.acquisition.com/training/leads11))
+- How would you treat this customer? ([source](https://www.acquisition.com/training/leads11))
+- Why should we pick you? ([source](https://www.acquisition.com/training/money/free-giveaways))
+
+## What NOT to do
+Short form of warnings on their pages.
+- Don't guess why people say no: ask.
+- Don't promise more than your proof shows.
+- Don't race to the lowest price.
+- Don't invent scarcity: use real limits only.
+- Don't tie a discount to a good review.
+
+## [UNVERIFIED / GATED]
+- $100M Sales Teams: only the training index page was read
+- Free audiobooks and the personal roadmap: they ask for contact details
+
+## Go to the source
+- https://www.acquisition.com/training
+- https://www.acquisition.com/free-audiobooks-b
+- https://www.acquisition.com/roadmap
+- https://www.acquisition.com/books
