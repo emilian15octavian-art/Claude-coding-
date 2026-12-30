@@ -6,6 +6,7 @@ import NewsletterForm from '../components/NewsletterForm.astro';
 import Icon from '../components/Icon.astro';
 import { locales, type Locale } from '../i18n/locales';
 import Report from '../components/Report.astro';
+import Vera from '../components/Vera.astro';
 import Bulletin from '../components/Bulletin.astro';
 import { EPISODES } from '../lib/comics';
 import doorPalace from '../assets/images/film/gray-gatz-be.jpg';
@@ -52,6 +53,9 @@ const doors = [
   </Report>
 
   <Bulletin lang={lang} />
+
+  <!-- The guide: who the band is and where to go first -->
+  <Vera lang={lang} />
 
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
@@ -341,7 +345,7 @@ const doors = [
       });
     }
   }
-  document.querySelector('[data-open-chat]')?.addEventListener('click', () => document.getElementById('dom-panel')?.showPopover());
+  document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', () => document.getElementById('dom-panel')?.showPopover()));
 
   // Feature hub: "New" on Music / Videos for 30 days after the latest release or video
   document.querySelectorAll<HTMLElement>('.hub [data-new-date]').forEach((tile) => {

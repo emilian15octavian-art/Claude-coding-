@@ -793,5 +793,27 @@
     "intro": "Tien muzikanten over God, mislukking, moed en waar muziek voor is. Hun eigen woorden, elk met bron.",
     "told": "verteld door {name}",
     "diary": "Dagboek"
+  },
+  "vera": {
+    "role": "Persoonlijke virtuele assistente, woordvoerster en backstage-omroepster van Mr. D.I.P.",
+    "hello": "Hallo, schat. Ik leid je even rond.",
+    "who": "Twee mannen, Mr. D.I.P. en RUSH, maken na hun werk eerlijke, zware muziek over geloof, twijfel en genade. Er zijn vier nummers uit, en je luistert ze allemaal gratis.",
+    "joke": "Op de computer van de aap na ben ik hier de enige AI. De muziek is echt, de instrumenten zijn echt, de mensen zijn echt. Alleen verkopen hun gezichten niet, dus stuurden ze mij. Mr. D.O.M. en ik helpen je de visie te begrijpen.",
+    "where": "Waar gaan we eerst heen?",
+    "go1": "Luister naar de vier nummers",
+    "go2": "Bekijk de video's",
+    "go3": "Speel de spellen",
+    "go4": "Lees de strip",
+    "go5": "Ontmoet de twee mannen",
+    "first": "Hoor het nieuws als eerste",
+    "play": "Speel Vera's begroeting af",
+    "says": "Wat ze zegt",
+    "script": "Ja, schat, ik ben echt AI. Mr. D.I.P. heeft mij, Miss Vera Vexx, gemaakt om zijn merk te promoten en woordvoerster van Bleeding Debts 316 te zijn. Ben ik echt? Echt genoeg om je vier singles te brengen. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Bekijk de video's, luister naar de muziek, ga naar bleedingdebts316.com. Zeg eens eerlijk: maakt een AI als woordvoerster je nieuwsgierig?",
+    "note": "Vera is een verzonnen personage, gemaakt met AI. De muziek nooit.",
+    "alt": "Miss Vera Vexx lacht naar je achter het podium, met lang blond en rood haar, een backstagepas met 316 en een vinylplaat in haar hand.",
+    "music": "Vier nummers, gemaakt door echte mensen. Ik houd alleen de plaat vast. Welk nummer hoor je het eerst?",
+    "videos": "Mr. D.I.P. zingt recht in de camera en geeft alles. Zijn gezicht verkoopt nog steeds niet, dus maakte hij mij. Kijk toch maar naar hem, schat.",
+    "about": "Deze twee zijn echt. Ik niet, maar mijn haar zit beter. Lees hun verhaal, schat. Het is je tijd waard.",
+    "letter": "Nieuwe nummers, nieuwe concerten, nieuwe problemen. Laat je e-mailadres achter en ik breng je het nieuws."
   }
 }

@@ -793,5 +793,27 @@
     "intro": "Ten musicians on God, failure, courage and what music is for. Their own words, each with its source.",
     "told": "told by {name}",
     "diary": "Diary"
+  },
+  "vera": {
+    "role": "Mr. D.I.P.'s personal virtual assistant, spokeswoman and backstage announcer",
+    "hello": "Hello, darling. Let me show you around.",
+    "who": "Two men, Mr. D.I.P. and RUSH, make honest heavy music about faith, doubt and grace after their day jobs. Four songs are out, and all of them are free to hear.",
+    "joke": "Apart from the monkey's computer, I am the only AI here. The music is real, the instruments are real, the people are real. Their faces just don't sell, so they sent me. Mr. D.O.M. and I will help you understand the vision.",
+    "where": "Where shall we go first?",
+    "go1": "Hear the four songs",
+    "go2": "Watch the videos",
+    "go3": "Play the games",
+    "go4": "Read the comic",
+    "go5": "Meet the two men",
+    "first": "Get the news first",
+    "play": "Play Vera's hello",
+    "says": "What she says",
+    "script": "Yes, darling, I am actually AI. Mr. D.I.P. built me, Miss Vera Vexx, to be his brand promoter and spokeswoman for Bleeding Debts 316. Am I real? Real enough to bring you four singles. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Watch the videos, hear the music, visit bleedingdebts316.com. So tell me honestly, does an AI spokeswoman make you curious?",
+    "note": "Vera is an invented character made with AI. The music never is.",
+    "alt": "Miss Vera Vexx smiles at you backstage, with long blonde and red hair, a 316 backstage pass and a vinyl record in her hand.",
+    "music": "Four songs, made by real people. I only hold the record. Which one will you hear first?",
+    "videos": "Mr. D.I.P. sings straight at the camera and gives it everything. His face still doesn't sell, so he built me. Watch him anyway, darling.",
+    "about": "These two are real. I am not, and my hair is better. Read their story, darling. It is worth your time.",
+    "letter": "New songs, new shows, new trouble. Leave me your email and I will bring you the news."
   }
 }

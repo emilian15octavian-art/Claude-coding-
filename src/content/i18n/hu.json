@@ -793,5 +793,27 @@
     "intro": "Tíz zenész Istenről, kudarcról, bátorságról és a zene értelméről. A saját szavaik, mindegyik a forrásával.",
     "told": "{name} feljegyzése",
     "diary": "Napló"
+  },
+  "vera": {
+    "role": "Mr. D.I.P. személyes virtuális asszisztense, szóvivője és kulisszák mögötti műsorközlője",
+    "hello": "Szia, drágám. Gyere, körbevezetlek.",
+    "who": "Két férfi, Mr. D.I.P. és RUSH, munka után őszinte, súlyos zenét ír hitről, kételyről és kegyelemről. Négy dal már megjelent, és mindet ingyen meghallgathatod.",
+    "joke": "A majom számítógépét leszámítva én vagyok itt az egyetlen MI. A zene valódi, a hangszerek valódiak, az emberek valódiak. Csak az arcukkal nem lehet eladni semmit, ezért engem küldtek. Mr. D.O.M. és én segítünk megérteni, miről szól ez az egész.",
+    "where": "Hová menjünk először?",
+    "go1": "Hallgasd meg a négy dalt",
+    "go2": "Nézd meg a videókat",
+    "go3": "Játssz a játékokkal",
+    "go4": "Olvasd el a képregényt",
+    "go5": "Ismerd meg a két férfit",
+    "first": "Tudd meg elsőként a híreket",
+    "play": "Vera köszöntőjének lejátszása",
+    "says": "Amit mond",
+    "script": "Igen, drágám, tényleg MI vagyok. Mr. D.I.P. alkotott meg engem, Miss Vera Vexxet, hogy népszerűsítsem a márkáját, és a Bleeding Debts 316 szóvivője legyek. Valódi vagyok? Eléggé ahhoz, hogy elhozzak neked négy kislemezt. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Nézd meg a videókat, hallgasd meg a zenét, látogass el ide: bleedingdebts316.com. Most mondd meg őszintén: felkelti a kíváncsiságodat egy MI-szóvivő?",
+    "note": "Vera kitalált szereplő, MI-vel készült. A zene soha.",
+    "alt": "Miss Vera Vexx rád mosolyog a színfalak mögött: hosszú szőke és vörös haj, 316-os belépőkártya, kezében bakelitlemez.",
+    "music": "Négy dal, valódi emberek műve. Én csak a lemezt tartom. Melyiket hallgatod meg először?",
+    "videos": "Mr. D.I.P. egyenesen a kamerába énekel, és mindent belead. Az arcával így sem lehet eladni semmit, ezért megalkotott engem. Azért csak nézd meg, drágám.",
+    "about": "Ők ketten valódiak. Én nem, viszont az én hajam szebb. Olvasd el a történetüket, drágám. Megéri az idődet.",
+    "letter": "Új dalok, új koncertek, új galibák. Hagyd meg az e-mail-címed, és elviszem hozzád a híreket."
   }
 }

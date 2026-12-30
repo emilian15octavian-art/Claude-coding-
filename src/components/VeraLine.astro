@@ -1,0 +1,25 @@
+---
+/** One line from Miss Vera Vexx at the top of a page: what is here and why to stay. Her name leads to her own section. */
+import { Picture } from 'astro:assets';
+import face from '../assets/images/vera/vera-face.jpg';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+interface Props { lang: Locale; say: 'music' | 'videos' | 'about' | 'letter' }
+const { lang, say } = Astro.props;
+---
+<aside class="container vera-line" aria-label="Miss Vera Vexx">
+  <Picture src={face} alt="" widths={[96, 192, 288]} sizes="96px" formats={['avif', 'webp']} loading="lazy" decoding="async" />
+  <div>
+    <p>{t(lang, `vera.${say}`)}</p>
+    <p class="by"><a href={`${path('home', lang)}#vera`} translate="no">Miss Vera Vexx</a> <span>{t(lang, 'vera.role')}</span></p>
+  </div>
+</aside>
+<style>
+  .vera-line { display: grid; grid-template-columns: 6rem 1fr; gap: var(--space-m); align-items: center; margin-block-end: var(--space-l); }
+  .vera-line :global(img) { display: block; inline-size: 6rem; block-size: 6rem; border-radius: 50%; }
+  p { max-inline-size: 58ch; font-size: var(--step-1); font-weight: 700; line-height: 1.35; }
+  .by { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; font-size: var(--step--1); font-weight: 500; color: var(--text-muted); }
+  .by a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--text); font-weight: 800; }
+  @media (max-width: 30rem) { .vera-line { grid-template-columns: 4.5rem 1fr; align-items: start; } .vera-line :global(img) { inline-size: 4.5rem; block-size: 4.5rem; } p { font-size: 1.05rem; } }
+</style>

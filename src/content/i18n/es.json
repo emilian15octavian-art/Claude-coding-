@@ -793,5 +793,27 @@
     "intro": "Diez músicos hablan de Dios, el fracaso, el valor y el sentido de la música. Sus propias palabras, cada una con su fuente.",
     "told": "contado por {name}",
     "diary": "Diario"
+  },
+  "vera": {
+    "role": "Asistente virtual personal, portavoz y presentadora entre bastidores de Mr. D.I.P.",
+    "hello": "Hola, cariño. Ven, que te enseño esto.",
+    "who": "Dos hombres, Mr. D.I.P. y RUSH, hacen música pesada y sincera sobre la fe, la duda y la gracia al salir del trabajo. Ya hay cuatro canciones, y todas se escuchan gratis.",
+    "joke": "Aparte del ordenador del mono, aquí la única IA soy yo. La música es real, los instrumentos son reales, las personas son reales. Es solo que sus caras no venden, así que me enviaron a mí. Mr. D.O.M. y yo te ayudaremos a entender la visión.",
+    "where": "¿Adónde vamos primero?",
+    "go1": "Escucha las cuatro canciones",
+    "go2": "Mira los videos",
+    "go3": "Juega a los juegos",
+    "go4": "Lee el cómic",
+    "go5": "Conoce a los dos hombres",
+    "first": "Recibe antes las noticias",
+    "play": "Reproducir el saludo de Vera",
+    "says": "Lo que dice",
+    "script": "Sí, cariño, de verdad soy una IA. Mr. D.I.P. me creó a mí, Miss Vera Vexx, para promocionar su marca y ser la portavoz de Bleeding Debts 316. ¿Soy real? Lo bastante real para traerte cuatro sencillos. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Mira los videos, escucha la música, visita bleedingdebts316.com. Y ahora dime la verdad: ¿una portavoz de IA te da curiosidad?",
+    "note": "Vera es un personaje inventado, hecho con IA. La música, nunca.",
+    "alt": "Miss Vera Vexx te sonríe entre bastidores, con el pelo largo rubio y rojo, un pase 316 y un disco de vinilo en la mano.",
+    "music": "Cuatro canciones hechas por personas reales. Yo solo sujeto el disco. ¿Cuál vas a escuchar primero?",
+    "videos": "Mr. D.I.P. canta directo a la cámara y lo da todo. Aun así, su cara no vende, por eso me creó a mí. Míralo de todos modos, cariño.",
+    "about": "Estos dos son reales. Yo no, pero tengo mejor pelo. Lee su historia, cariño. Vale la pena.",
+    "letter": "Canciones nuevas, conciertos nuevos, líos nuevos. Déjame tu correo y te traeré las noticias."
   }
 }

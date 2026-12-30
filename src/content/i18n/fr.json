@@ -793,5 +793,27 @@
     "intro": "Dix musiciens parlent de Dieu, de l’échec, du courage et du sens de la musique. Leurs propres mots, chacun avec sa source.",
     "told": "rapporté par {name}",
     "diary": "Journal intime"
+  },
+  "vera": {
+    "role": "Assistante virtuelle personnelle, porte-parole et présentatrice des coulisses de Mr. D.I.P.",
+    "hello": "Bonjour, trésor. Je te fais visiter.",
+    "who": "Deux hommes, Mr. D.I.P. et RUSH, font après leur journée de travail une musique lourde et sincère sur la foi, le doute et la grâce. Quatre morceaux sont sortis, et tous s'écoutent gratuitement.",
+    "joke": "À part l'ordinateur du singe, la seule IA ici, c'est moi. La musique est réelle, les instruments sont réels, les gens sont réels. C'est juste que leurs têtes ne font pas vendre, alors ils m'ont envoyée. Mr. D.O.M. et moi allons t'aider à comprendre la vision.",
+    "where": "On commence par où ?",
+    "go1": "Écouter les quatre morceaux",
+    "go2": "Regarder les vidéos",
+    "go3": "Jouer aux jeux",
+    "go4": "Lire la BD",
+    "go5": "Rencontrer les deux hommes",
+    "first": "Recevoir les nouvelles en premier",
+    "play": "Lancer le bonjour de Vera",
+    "says": "Ce qu'elle dit",
+    "script": "Oui, trésor, je suis vraiment une IA. Mr. D.I.P. m'a créée, moi, Miss Vera Vexx, pour promouvoir sa marque et être la porte-parole de Bleeding Debts 316. Est-ce que je suis réelle ? Assez réelle pour t'apporter quatre singles. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Regarde les vidéos, écoute la musique, va sur bleedingdebts316.com. Alors dis-moi franchement : une porte-parole IA, ça éveille ta curiosité ?",
+    "note": "Vera est un personnage inventé, créé avec l'IA. La musique, jamais.",
+    "alt": "Miss Vera Vexx te sourit dans les coulisses, avec de longs cheveux blonds et rouges, un pass 316 et un disque vinyle à la main.",
+    "music": "Quatre morceaux, faits par de vraies personnes. Moi, je tiens juste le disque. Lequel vas-tu écouter en premier ?",
+    "videos": "Mr. D.I.P. chante droit vers la caméra et donne tout. Sa tête ne fait toujours pas vendre, alors il m'a créée. Regarde-le quand même, trésor.",
+    "about": "Ces deux-là sont réels. Pas moi, mais j'ai de plus beaux cheveux. Lis leur histoire, trésor. Elle en vaut la peine.",
+    "letter": "Nouveaux morceaux, nouveaux concerts, nouveaux ennuis. Laisse-moi ton e-mail et je t'apporterai les nouvelles."
   }
 }

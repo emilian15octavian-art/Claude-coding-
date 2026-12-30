@@ -1,0 +1,82 @@
+---
+/**
+ * Miss Vera Vexx, the guide on the home page (DIP, 30 Dec 2026): Mr. D.I.P.'s virtual assistant and spokeswoman.
+ * An invented character made with AI; the note says so, and that the music never is.
+ * Her look and voice are DIP's own, from their Drive folder: never redraw, crop or re-voice her.
+ */
+import { getImage } from 'astro:assets';
+import hello from '../assets/images/vera/vera-hello.jpg';
+import { type Locale } from '../i18n/locales';
+import { path } from '../i18n/routes';
+import { t } from '../i18n/t';
+import Icon from './Icon.astro';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const poster = await getImage({ src: hello, width: 720, format: 'webp', quality: 72 });
+const stops = [
+  { href: '#music', label: t(lang, 'vera.go1') },
+  { href: '#videos', label: t(lang, 'vera.go2') },
+  { href: path('about', lang), label: t(lang, 'vera.go5') },
+  { href: lang === 'ro' ? '/comic/ro/' : '/comic/', label: t(lang, 'vera.go4') },
+  { href: '/play/', label: t(lang, 'vera.go3') },
+  { href: '#newsletter', label: t(lang, 'vera.first') },
+];
+---
+<section class="vera" id="vera" aria-labelledby="vera-h">
+  <div class="container vera-row">
+    <div class="screen" data-vera>
+      <video controls playsinline preload="none" poster={poster.src} width="720" height="1280" lang="en" aria-label={t(lang, 'vera.alt')} src="/vera/vera-hello.mp4"></video>
+      <button type="button" class="go" hidden><span>{t(lang, 'vera.play')}</span></button>
+    </div>
+    <div class="words">
+      <h2 id="vera-h" class="mast" translate="no">Miss Vera Vexx</h2>
+      <p class="role">{t(lang, 'vera.role')}</p>
+      <p class="hello">{t(lang, 'vera.hello')}</p>
+      <p>{t(lang, 'vera.who')}</p>
+      <p>{t(lang, 'vera.joke')}</p>
+      <h3>{t(lang, 'vera.where')}</h3>
+      <ul role="list" class="stops">
+        {stops.map((s) => <li><a href={s.href}>{s.label} <Icon name="arrow" size={18} /></a></li>)}
+        <li><button type="button" data-open-chat>{t(lang, 'dom.open')} <Icon name="arrow" size={18} /></button></li>
+      </ul>
+      <details><summary>{t(lang, 'vera.says')}</summary><p>{t(lang, 'vera.script')}</p></details>
+      <p class="note">{t(lang, 'vera.note')}</p>
+    </div>
+  </div>
+</section>
+<script>
+  // One big button to start her; the browser's own controls take over from there (and do the whole job without scripts)
+  for (const box of document.querySelectorAll<HTMLElement>('[data-vera]')) {
+    const video = box.querySelector('video')!, go = box.querySelector<HTMLButtonElement>('.go')!;
+    video.controls = false; go.hidden = false;
+    const start = () => { go.hidden = true; video.controls = true; };
+    go.addEventListener('click', () => { start(); video.focus(); void video.play(); });
+    video.addEventListener('ended', () => { video.load(); video.controls = false; go.hidden = false; });
+  }
+</script>
+<style>
+  /* always dark, like the backstage she stands in: these colours do not follow the light theme */
+  .vera { --accent: #e5383b; --text: #f4f0ea; --text-muted: #bdb6ad; background: #0b0a0a; color: #f4f0ea; padding-block: var(--space-xl); }
+  .vera-row { display: grid; gap: var(--space-l); align-items: center; }
+  .screen { position: relative; justify-self: center; inline-size: min(100%, 21rem); }
+  video { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 9 / 16; background: #000; }
+  .go { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 1rem; border: 0; background: none; color: #0b0a0a; font: inherit; font-weight: 900; cursor: pointer; inline-size: 100%; }
+  .go[hidden] { display: none; }
+  .go span { display: block; padding: 0.9rem 1.2rem; background: var(--accent); }
+  .go span::before { content: '▶\FE0E'; margin-inline-end: 0.6rem; }
+  .go:focus-visible { outline: 3px solid #f4f0ea; outline-offset: -3px; }
+  .words { display: grid; gap: var(--space-s); justify-items: start; }
+  .words > p { max-inline-size: 56ch; line-height: 1.55; }
+  h2 { font-size: clamp(3rem, 8vw, 6rem); line-height: 0.9; }
+  .role { color: var(--text-muted); font-weight: 700; }
+  .words > .hello { font: 900 var(--step-3)/1.1 var(--font-display); max-inline-size: 24ch; }
+  h3 { font-size: var(--step-1); margin-block-start: var(--space-s); }
+  .stops { display: grid; inline-size: 100%; padding: 0; margin: 0; list-style: none; }
+  .stops :is(a, button) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; inline-size: 100%; min-block-size: 48px; padding: 0.4rem 0; border: 0; border-block-end: 1px solid #4a4541; background: none; color: inherit; font: inherit; font-weight: 800; text-align: start; text-decoration: none; cursor: pointer; }
+  .stops :is(a, button):is(:hover, :focus-visible) { border-color: var(--accent); color: #ff7a7c; }
+  details { inline-size: 100%; } summary { display: flex; align-items: center; min-block-size: 44px; cursor: pointer; font-weight: 700; } summary::before { content: '+'; margin-inline-end: 0.6rem; } details[open] summary::before { content: '\2212'; }
+  details p { max-inline-size: 60ch; line-height: 1.55; }
+  .note { color: var(--text-muted); font-size: 0.95rem; }
+  @media (min-width: 40rem) { .stops { grid-template-columns: 1fr 1fr; column-gap: var(--space-l); } }
+  @media (min-width: 60rem) { .vera-row { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: var(--space-2xl); } .screen { inline-size: 100%; } }
+</style>

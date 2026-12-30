@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import ComicStrip from '../components/ComicStrip.astro';
 import Base from '../layouts/Base.astro';
 import GuideLinks from '../components/GuideLinks.astro';
+import VeraLine from '../components/VeraLine.astro';
 import Musicians from '../components/Musicians.astro';
 import Icon from '../components/Icon.astro';
 import Report from '../components/Report.astro';
@@ -38,6 +39,7 @@ const withPhoto = members.filter((m) => m.data.photo);
       </article>
     ))}
   </section>}
+  <VeraLine lang={lang} say="about" />
   <section class="container about" aria-labelledby="facts">
     <div class="facts-box">
       <h2 id="facts">{t(lang, 'about.facts')}</h2>

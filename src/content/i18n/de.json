@@ -793,5 +793,27 @@
     "intro": "Zehn Musiker über Gott, Scheitern, Mut und den Sinn der Musik. Ihre eigenen Worte, jeweils mit Quelle.",
     "told": "überliefert von {name}",
     "diary": "Tagebuch"
+  },
+  "vera": {
+    "role": "Persönliche virtuelle Assistentin, Sprecherin und Backstage-Ansagerin von Mr. D.I.P.",
+    "hello": "Hallo, Schätzchen. Ich führe dich herum.",
+    "who": "Zwei Männer, Mr. D.I.P. und RUSH, machen nach Feierabend ehrliche, harte Musik über Glauben, Zweifel und Gnade. Vier Songs sind draußen, und alle kannst du kostenlos hören.",
+    "joke": "Vom Computer des Affen abgesehen bin ich hier die einzige KI. Die Musik ist echt, die Instrumente sind echt, die Menschen sind echt. Nur ihre Gesichter verkaufen sich nicht, also haben sie mich geschickt. Mr. D.O.M. und ich helfen dir, die Vision zu verstehen.",
+    "where": "Wohin gehen wir zuerst?",
+    "go1": "Die vier Songs hören",
+    "go2": "Die Videos ansehen",
+    "go3": "Die Spiele spielen",
+    "go4": "Den Comic lesen",
+    "go5": "Die zwei Männer kennenlernen",
+    "first": "Neuigkeiten zuerst erfahren",
+    "play": "Veras Begrüßung abspielen",
+    "says": "Was sie sagt",
+    "script": "Ja, Schätzchen, ich bin wirklich eine KI. Mr. D.I.P. hat mich, Miss Vera Vexx, erschaffen, damit ich für seine Marke werbe und für Bleeding Debts 316 spreche. Ob ich echt bin? Echt genug, um dir vier Singles zu bringen. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Sieh dir die Videos an, hör die Musik, besuch bleedingdebts316.com. Und jetzt mal ehrlich: Macht dich eine KI als Sprecherin neugierig?",
+    "note": "Vera ist eine erfundene Figur, mit KI gemacht. Die Musik ist es nie.",
+    "alt": "Miss Vera Vexx lächelt dich hinter der Bühne an, mit langem blondem und rotem Haar, einem Backstage-Pass mit der 316 und einer Schallplatte in der Hand.",
+    "music": "Vier Songs, von echten Menschen gemacht. Ich halte nur die Platte. Welchen hörst du zuerst?",
+    "videos": "Mr. D.I.P. singt direkt in die Kamera und gibt alles. Sein Gesicht verkauft sich trotzdem nicht, also hat er mich erschaffen. Schau ihn dir trotzdem an, Schätzchen.",
+    "about": "Diese zwei sind echt. Ich nicht, dafür habe ich die besseren Haare. Lies ihre Geschichte, Schätzchen. Sie ist deine Zeit wert.",
+    "letter": "Neue Songs, neue Konzerte, neuer Ärger. Lass mir deine E-Mail da, und ich bringe dir die Neuigkeiten."
   }
 }

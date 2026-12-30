@@ -793,5 +793,27 @@
     "intro": "Dziesięcioro muzyków o Bogu, porażce, odwadze i sensie muzyki. Ich własne słowa, każde ze źródłem.",
     "told": "przekazał {name}",
     "diary": "Dziennik"
+  },
+  "vera": {
+    "role": "Osobista wirtualna asystentka, rzeczniczka i zakulisowa prezenterka Mr. D.I.P.",
+    "hello": "Cześć, skarbie. Oprowadzę cię.",
+    "who": "Dwaj mężczyźni, Mr. D.I.P. i RUSH, po pracy tworzą szczerą, ciężką muzykę o wierze, wątpliwościach i łasce. Wyszły cztery utwory i wszystkich posłuchasz za darmo.",
+    "joke": "Nie licząc komputera małpy, jestem tu jedyną AI. Muzyka jest prawdziwa, instrumenty są prawdziwe, ludzie są prawdziwi. Tylko ich twarze się nie sprzedają, więc przysłali mnie. Razem z Mr. D.O.M. pomożemy ci zrozumieć tę wizję.",
+    "where": "Dokąd idziemy najpierw?",
+    "go1": "Posłuchaj czterech utworów",
+    "go2": "Obejrzyj teledyski",
+    "go3": "Zagraj w gry",
+    "go4": "Przeczytaj komiks",
+    "go5": "Poznaj tych dwóch",
+    "first": "Poznaj wieści przed innymi",
+    "play": "Odtwórz powitanie Very",
+    "says": "Co ona mówi",
+    "script": "Tak, skarbie, naprawdę jestem AI. Mr. D.I.P. stworzył mnie, Miss Vera Vexx, żebym promowała jego markę i była rzeczniczką Bleeding Debts 316. Czy jestem prawdziwa? Na tyle prawdziwa, żeby przynieść ci cztery single. Killer Maze. InsurREXion. Gray Gatz Be. cornucopium. “Rising up, standing straight.” Obejrzyj teledyski, posłuchaj muzyki, wejdź na bleedingdebts316.com. A teraz powiedz szczerze: czy rzeczniczka AI budzi twoją ciekawość?",
+    "note": "Vera to wymyślona postać, stworzona z pomocą AI. Muzyka nigdy.",
+    "alt": "Miss Vera Vexx uśmiecha się do ciebie za kulisami, ma długie blond i czerwone włosy, przepustkę 316 i płytę winylową w dłoni.",
+    "music": "Cztery utwory stworzone przez prawdziwych ludzi. Ja tylko trzymam płytę. Którego posłuchasz najpierw?",
+    "videos": "Mr. D.I.P. śpiewa prosto do kamery i daje z siebie wszystko. Jego twarz i tak się nie sprzedaje, więc stworzył mnie. Mimo to obejrzyj go, skarbie.",
+    "about": "Ci dwaj są prawdziwi. Ja nie, ale mam ładniejsze włosy. Przeczytaj ich historię, skarbie. Jest warta twojego czasu.",
+    "letter": "Nowe utwory, nowe koncerty, nowe kłopoty. Zostaw mi swój e-mail, a przyniosę ci wieści."
   }
 }
