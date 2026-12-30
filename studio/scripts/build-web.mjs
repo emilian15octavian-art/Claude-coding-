@@ -94,6 +94,13 @@ for (const [name, url] of Object.entries(MODELS)) {
   await writeFile(path.join(MD, 'NOTICE.txt'), 'u2netp.onnx: U^2-Net (small), Copyright Xuebin Qin et al., Apache License 2.0, https://github.com/xuebinqin/U-2-Net\nmidas_small_q8.onnx: MiDaS v2.1 small, Copyright Intel ISL (Ranftl et al.), MIT License, https://github.com/isl-org/MiDaS (weights quantised to uint8 by scripts/quantize-depth.py)\n');
 }
 
+// 4c) v9 AI noise removal: GTCRN (MIT) worklet + WASM from @sapphi-red/web-noise-suppressor (MIT)
+{
+  const NR = path.join(OUT, 'nr'), D = path.join(ROOT, 'node_modules', '@sapphi-red', 'web-noise-suppressor', 'dist'); await mkdir(NR, { recursive: true });
+  await cp(path.join(D, 'gtcrn.wasm'), path.join(NR, 'gtcrn.wasm')); await cp(path.join(D, 'gtcrn', 'workletProcessor.js'), path.join(NR, 'gtcrn-worklet.js'));
+  await writeFile(path.join(NR, 'NOTICE.txt'), 'GTCRN speech enhancement, Copyright (c) 2024 Rong Xiaobin, MIT License, https://github.com/Xiaobin-Rong/gtcrn\nWASM build and worklet: @sapphi-red/web-noise-suppressor and gtcrn-wasm, Copyright (c) sapphi-red, MIT License\n');
+}
+
 // 5) miniPaint (MIT) photo editor, without source maps
 const PH = path.join(OUT, 'photo'); await mkdir(path.join(PH, 'dist'), { recursive: true });
 for (const f of await readdir(path.join(NM, 'minipaint/dist'))) if (!f.endsWith('.map')) await cp(path.join(NM, 'minipaint/dist', f), path.join(PH, 'dist', f));

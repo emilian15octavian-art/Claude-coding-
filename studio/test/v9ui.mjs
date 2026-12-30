@@ -20,6 +20,7 @@ const ff = (...a) => run('ffmpeg', ['-v', 'error', '-y', ...a]);
 const wav = path.join(tmp, 'say.wav'); run('espeak-ng', ['-s', '150', '-w', wav, 'Hey everyone, welcome backstage. Tonight we play the new song for the first time, thank you for coming.']);
 const talk = path.join(tmp, 'talk.mp4'); ff('-f', 'lavfi', '-i', 'testsrc2=s=720x1280:r=30', '-i', wav, '-af', 'apad', '-t', '8', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', talk);
 const band = path.join(tmp, 'band.mp4'); ff('-f', 'lavfi', '-i', 'smptebars=s=720x1280:r=30', '-f', 'lavfi', '-i', "aevalsrc='0.4*tanh(6*(sin(2*PI*82*t)+sin(2*PI*123*t)))*0.6+0.7*exp(-25*mod(t,0.375))*sin(2*PI*50*t):s=44100'", '-t', '8', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', band);
+const noisy = path.join(tmp, 'noisy-talk.mp4'); ff('-f', 'lavfi', '-i', 'testsrc2=s=720x1280:r=30', '-i', wav, '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.06:sample_rate=44100', '-filter_complex', '[1:a]apad[v];[v][2:a]amix=inputs=2:duration=first:normalize=0[a]', '-map', '0:v', '-map', '[a]', '-t', '8', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', noisy);
 const song = path.join(tmp, 'song.m4a'); ff('-f', 'lavfi', '-i', "aevalsrc='0.5*exp(-30*mod(t,0.5))*sin(2*PI*55*t)+0.1*sin(2*PI*220*t):s=44100:d=20'", '-c:a', 'aac', song);
 const photo = path.join(tmp, 'guitar.png'); ff('-f', 'lavfi', '-i', "color=c=0xf0eee8:s=600x800,format=rgb24,geq=r='if(lt(hypot(X-300,Y-480),170)+lt(abs(X-300),18)*lt(Y,480),200,240)':g='if(lt(hypot(X-300,Y-480),170)+lt(abs(X-300),18)*lt(Y,480),30,238)':b='if(lt(hypot(X-300,Y-480),170)+lt(abs(X-300),18)*lt(Y,480),30,232)'", '-frames:v', '1', photo);
 const segs = ['black', 'white', '0x3355aa', 'yellow', '0x222222', 'white', '0x883311', 'gray'].map((c, i) => { const f = path.join(tmp, `s${i}.mp4`); ff('-f', 'lavfi', '-i', `color=c=${c}:s=360x640:r=30:d=1.5`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', f); return `file '${f}'`; });
@@ -144,6 +145,32 @@ try {
   await check('"Back to the flat photo" undoes the 3D move', async () => {
     await tool('Motion'); await pg.locator('#sheetBody button', { hasText: 'Back to the flat photo' }).click(); await pg.waitForTimeout(300); await closeSheet();
     return E(() => { const B = window.__bd316, c = B.P.video.at(-1); return [!c.photo3d && B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; });
+  });
+  // ---------- AI noise removal ----------
+  await check('Volume → "AI noise removal" on a noisy talking clip: noise drops, the voice stays', async () => {
+    await closeSheet(); await E(() => window.__bd316.select(null)); const n0 = await E(() => window.__bd316.P.video.length);
+    await pick(() => pg.locator('.addEnd').first().click(), [noisy]); await pg.waitForFunction((k) => window.__bd316.P.video.length > k, n0, { timeout: 60e3 });
+    await E(() => window.__bd316.select('clip', window.__bd316.P.video.at(-1).id)); await pg.waitForTimeout(200); await tool('Volume');
+    await pg.locator('#sheetBody button', { hasText: 'AI noise removal' }).click();
+    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).cleanVoice, null, { timeout: 180e3 });
+    const r = await E(async () => {
+      const B = window.__bd316, c = B.P.video.at(-1), a = B.P.audio.find((x) => x.id === c.cleanVoice), nr = await B.nrMod();
+      const before = await B.audioBuffer(c.media), after = await B.audioBuffer(a.media);
+      const rms = (b) => { const d = b.getChannelData(0); let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; return 20 * Math.log10(Math.sqrt(s / d.length) + 1e-9); };
+      // speech level: loudest 30% of 50 ms windows
+      const loud = (b) => { const d = b.getChannelData(0), n = Math.floor(b.sampleRate * 0.05), r = []; for (let i = 0; i + n <= d.length; i += n) { let s = 0; for (let j = 0; j < n; j++) s += d[i + j] ** 2; r.push(Math.sqrt(s / n)); } r.sort((x, y) => y - x); const q = r.slice(0, Math.floor(r.length * 0.3)); return 20 * Math.log10(q.reduce((x, y) => x + y, 0) / q.length + 1e-9); };
+      return { clipVol: c.vol, voiceTrack: a.kind, floorBefore: +nr.noiseFloor(before.getChannelData(0), before.sampleRate).toFixed(1), floorAfter: +nr.noiseFloor(after.getChannelData(0), after.sampleRate).toFixed(1), speechBefore: +loud(before).toFixed(1), speechAfter: +loud(after).toFixed(1), rmsAfter: +rms(after).toFixed(1), dur: +after.duration.toFixed(2) };
+    });
+    return [r.clipVol === 0 && r.voiceTrack === 'voice' && r.floorAfter < r.floorBefore - 10 && r.speechAfter > r.speechBefore - 8 && r.dur > 7, JSON.stringify(r)];
+  });
+  await check('Undo brings the original clip sound back', async () => {
+    await closeSheet(); await pg.click('#undo'); await pg.waitForTimeout(300);
+    return E(() => { const c = window.__bd316.P.video.at(-1); return [!c.cleanVoice && c.vol > 0, JSON.stringify({ vol: c.vol, clean: c.cleanVoice })]; });
+  });
+  await check('Prompt bar: "remove background noise" cleans the clip under the playhead', async () => {
+    await E(() => { const B = window.__bd316; B.select('clip', B.P.video.at(-1).id); }); await E(() => window.__bd316.openPanel('ai')); await pg.waitForTimeout(250);
+    await pg.locator('#aiCmd').click(); await pg.keyboard.type('remove background noise'); await pg.keyboard.press('Enter');
+    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).cleanVoice, null, { timeout: 180e3 }); return true;
   });
   // ---------- template finder ----------
   await check('Templates: typing "talking" finds the talk template', async () => {

@@ -1375,7 +1375,7 @@ async function openPanel(kind) {
         h('h4', {}, 'Curve (speed ramp)'), grid(Object.keys(RAMPS).map((r) => opt(r === 'none' ? 'Normal' : r, () => { before(); c.ramp = r; commit(); openPanel('speed'); }, (c.ramp || 'none') === r))));
       break;
     }
-    case 'volume': sheet('Volume', slider('Volume', (it.vol ?? 1) * 100, 0, 200, 1, live((v) => { it.vol = v / 100; it.userVol = true; }), (v) => `${Math.round(v)}%`), sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.vol = 0; commit('All clip sound muted'); } }, 'Mute all clips') : null); break;
+    case 'volume': sheet('Volume', slider('Volume', (it.vol ?? 1) * 100, 0, 200, 1, live((v) => { it.vol = v / 100; it.userVol = true; }), (v) => `${Math.round(v)}%`), sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.vol = 0; commit('All clip sound muted'); } }, 'Mute all clips') : null, nrButton(it)); break;
     case 'fades': sheet('Fades', slider('Fade in', it.fadeIn || 0, 0, 5, 0.1, live((v) => { it.fadeIn = v; }), (v) => `${(+v).toFixed(1)}s`), slider('Fade out', it.fadeOut || 0, 0, 5, 0.1, live((v) => { it.fadeOut = v; }), (v) => `${(+v).toFixed(1)}s`)); break;
     case 'anim': {
       const A = ['none', 'fade', 'zoom-in', 'zoom-out', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'rotate', 'bounce'];
@@ -1518,7 +1518,7 @@ async function openPanel(kind) {
     }
     case 'afx': {
       const f = it.afx ||= { preset: 'none', bass: 0, mid: 0, treble: 0 };
-      sheet('🎛 Sound FX', h('p', { class: 'hint' }, 'Applied to this sound in the preview and the export. Voice enhance = de-rumble + presence + gentle compressor, like a studio vocal chain.'),
+      sheet('🎛 Sound FX', h('p', { class: 'hint' }, 'Applied to this sound in the preview and the export. Voice enhance = de-rumble + presence + gentle compressor, like a studio vocal chain.'), nrButton(it),
         grid(AFX_PRESETS.map(([k, n]) => opt(n, () => { before(); f.preset = k; commit(n); openPanel('afx'); }, (f.preset || 'none') === k))),
         h('h4', {}, 'EQ'), slider('Bass', f.bass || 0, -12, 12, 0.5, live((v) => { f.bass = v; }), (v) => `${(+v).toFixed(1)} dB`), slider('Mid', f.mid || 0, -12, 12, 0.5, live((v) => { f.mid = v; }), (v) => `${(+v).toFixed(1)} dB`), slider('Treble', f.treble || 0, -12, 12, 0.5, live((v) => { f.treble = v; }), (v) => `${(+v).toFixed(1)} dB`),
         h('p', { class: 'hint' }, 'Press play to hear it (changes apply from the next play).'));
@@ -1674,6 +1674,23 @@ function splitAudio() {
   before(); const cut = (a.in || 0) + (t - a.start); const b = { ...structuredClone(a), id: uid('a'), start: +t.toFixed(3), in: cut, fadeIn: 0 }; a.out = cut; a.fadeOut = 0;
   P.audio.splice(P.audio.indexOf(a) + 1, 0, b); sel = { type: 'audio', id: b.id }; commit('Sound split');
 }
+/** AI noise removal (GTCRN): wind, hum, crowd, fans out of a voice. A clip's sound becomes a cleaned voice
+ *  track lined up under it (the clip is muted); a voice track is cleaned in place. Undo brings it back. */
+const nrButton = (it) => { const m = it && P.media[it.media]; const ok = m && ((m.kind === 'video' && m.hasAudio !== false) || (m.kind === 'audio' && it.kind !== 'music')); return ok ? h('button', { class: 'pill', onclick: () => removeNoiseFlow(it) }, it.denoised || it.cleanVoice ? '🧹 Cleaned ✓ (run again)' : '🧹 AI noise removal (voice)') : null; };
+async function removeNoiseFlow(it = item()) {
+  const m = it && P.media[it.media]; if (!m) return null; const isClip = P.video.includes(it);
+  busy('Removing background noise', null, 'AI voice cleanup · on the phone');
+  try {
+    const { denoiseBuffer, wavBlob } = await import('./denoise.js');
+    const from = it.in || 0, to = it.out ?? m.duration, buf = await audioBuffer(m.id), clean = await denoiseBuffer(buf, { from, to });
+    const file = new File([wavBlob(clean)], `${(m.name || 'voice').replace(/\.[^.]+$/, '')}-clean.wav`, { type: 'audio/wav' });
+    const { media } = await importWithUi([file]); const nm = media[0]; if (!nm) throw new Error('the cleaned voice could not be read back');
+    before(); P.media[nm.id] = nm;
+    if (isClip) { const L = layout(P), i = P.video.indexOf(it); const a = { id: uid('a'), kind: 'voice', media: nm.id, name: `${m.name || 'clip'} (clean voice)`, start: +L.starts[i].toFixed(3), in: 0, out: nm.duration, vol: it.vol || 1, denoised: true }; P.audio.push(a); it.cleanVoice = a.id; it.vol = 0; if ((it.speed || 1) !== 1) toast('Note: the cleaned voice plays at normal speed'); }
+    else { it.media = nm.id; it.in = 0; it.out = nm.duration; it.denoised = true; }
+    await editorPlayer.prepare(); commit(isClip ? 'Noise removed: clean voice on its own track (clip muted)' : 'Noise removed'); return nm;
+  } catch (e) { busy(false); toast(`Noise removal failed: ${e.message}`, 6000); return null; }
+}
 function extractAudio() {
   const c = item(), m = P.media[c.media]; if (!m || m.kind !== 'video' || m.hasAudio === false) return toast('This clip has no sound');
   const L = layout(P), i = P.video.indexOf(c); before();
@@ -1808,6 +1825,7 @@ function aiCommand(s) {
   for (const [n, b] of BLENDS) if (n !== 'source-over' && new RegExp(`blend.*${b.toLowerCase()}|${b.toLowerCase()} blend`).test(s) && lay.length) { for (const x of lay) x.blend = n; done.push(`${b} blend`); break; }
   const afxWord = [['voice', /enhance (the )?voice|voice enhance|clean (up )?(the )?voice|studio voice/], ['hall', /reverb|hall|cathedral/], ['echo', /echo/], ['phone', /phone (call|voice)/], ['muffled', /muffled|next room|underwater/], ['radio', /radio/], ['bass', /bass boost|more bass/], ['lofi', /lo-?fi/]].find(([, re]) => re.test(s));
   if (afxWord) { const tgt = sel?.type === 'audio' ? [item()] : P.audio.filter((a) => (afxWord[0] === 'voice' ? a.kind === 'voice' : a.kind === 'music')); for (const a of tgt) a.afx = { ...(a.afx || {}), preset: afxWord[0] }; if (tgt.length) done.push(`${afxWord[0]} sound on ${tgt.length} track(s)`); }
+  const wantsNr = /remove (the )?(background )?noise|denoise|noise (removal|reduction)|clean (up )?(the )?(audio|sound)|remove (the )?wind|remove hum/.test(s);
   if (/duck|music (down|lower) (under|when)/.test(s)) { P.duck = { on: true, level: 0.3 }; done.push('auto-ducking'); }
   if (/close ?up|zoom (in )?on (the )?face/.test(s)) { P.frameComp = 'closeup'; done.push('close-up framing'); } else if (/rule of thirds|thirds/.test(s)) { P.frameComp = 'thirds'; done.push('rule-of-thirds framing'); } else if (/center|centre/.test(s) && /subject|face|singer|person/.test(s)) { P.frameComp = 'center'; done.push('centred framing'); }
   if (/freeze/.test(s)) { const id = freezeAt(P, editorPlayer.t); if (id) done.push('freeze frame'); }
@@ -1817,10 +1835,10 @@ function aiCommand(s) {
   const camMove = CAMERA_MOVES.filter((z) => z !== 'none').sort((x, y) => y.length - x.length).find((z) => s.includes(z.replace('-', ' ')) || s.includes(z) || (z === 'orbit-left' && /\borbit\b/.test(s) && !/right/.test(s)) || (z === 'whip-right' && /\bwhip\b/.test(s) && !/left/.test(s)));
   if (camMove && !/(beat|drop|kick|snare)/.test(s.replace(/crash zoom|beat-bounce|beat bounce/g, ''))) { const tg = /every|all clips|each clip|whole video/.test(s) ? P.video : [target() || P.video[clipIndexAtPlayhead()]].filter(Boolean); for (const c of tg) c.zoom = camMove; if (tg.length) done.push(`camera move ${camMove}${tg.length > 1 ? ` on ${tg.length} clips` : ''}`); }
   const wantsCut = /cut ?out|remove (the )?background|isolate/.test(s) && !/green|blue|chroma/.test(s);
-  if (!done.length && wantsCut) { hist.undo(P); return cutOutFrame(); }
+  if (!done.length && (wantsCut || wantsNr)) { hist.undo(P); return wantsNr ? removeNoiseFlow(target() || P.video[clipIndexAtPlayhead()]) : cutOutFrame(); }
   if (!done.length) { hist.undo(P); return toast('Not understood yet: try the examples below'); }
   if (/enhance|fix (the )?colou?r|auto ?colou?r/.test(s) && !afxWord) { commit(`AI: ${done.join(', ')}`); return autoEnhanceClip(true); }
-  sizePreview(); commit(`AI: ${done.join(', ')}`); if (wantsCut) cutOutFrame();
+  sizePreview(); commit(`AI: ${done.join(', ')}`); if (wantsCut) cutOutFrame(); if (wantsNr) removeNoiseFlow(target() || P.video[clipIndexAtPlayhead()]);
 }
 
 // filter previews: render the current frame through every look in a tiny compositor
@@ -1893,5 +1911,5 @@ async function directorRun({ template = 'bd-signature' } = {}) {
   if (localStorage.getItem('autoFix') !== 'off') await preflight(np).catch(() => null);
   before(); P = np; await editorPlayer.prepare(); renderAll(); await store.saveProject(P); commit(`${P.video.length} cuts`); return P;
 }
-export const __test = { get sel() { return sel; }, photo3DFlow, directorRun, tplMatchSong, tplLikeVideo, get tplRanked() { return tplRanked; }, aiCommand, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
+export const __test = { get sel() { return sel; }, audioBuffer, nrMod: () => import('./denoise.js'), removeNoiseFlow, photo3DFlow, directorRun, tplMatchSong, tplLikeVideo, get tplRanked() { return tplRanked; }, aiCommand, cutOutFrame, addImageSticker, speechCaptionsFlow, qaMod: () => import('./qa.js'), brandMod: async () => ({ getBrand, brandText, hasLogo }), setZoom, driveLinkFlow, routeDriveFiles, driveFlow, frameAt, layout, detectLyricsFlow, splitLyric, mergeLyric, editOpts, importPackFlow, sfxBankFor, get packTitles() { return packTitles; }, get pcLuts() { return pcLuts; }, addPro, recipeToTitle, faceMotion: async (id, d) => { const r = await (await import('./ai.js')).faceMotionSeries(await getBlob(id), d, { fps: 5 }); return { n: r.mouth.length, faces: r.faces, moved: Array.from(r.motion).filter((v) => v > 0).length }; }, clipProject, runClipper, autoFootage, tapToTime, stockPanel, get P() { return P; }, get pps() { return pps; }, track: async (blob, kind, d) => (await import('./ai.js')).trackSubjects(blob, kind, d), get player() { return editorPlayer; }, botApi: () => botApi(), templates: () => allTemplates(), openProject, useTemplate, findTemplate, autoEdit, store, doExport, aiCommand, openPanel, select, addOverlay, extractAudio, copyLook, pasteLook, addTextTemplate, autoEnhanceClip, matchAll, clipStats, cycleGuides, splitAudio, exportVideo, mixAudio, exportCover, exportWav, layerToMain, splitSel, delSel, clipToOverlay, zoomFit, loadDvPacks, get dvSfx() { return dvSfx; }, dvSfxMedia, commit, before, renderAll, directorStart };
 window.__bd316 = __test;
