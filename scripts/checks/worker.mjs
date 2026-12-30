@@ -549,6 +549,25 @@ await t('instagram features + cross-post', async () => {
     calls.length = 0; await meta.courier(ec);
     it = (await ec.WALL.get('studio', 'json'))[0];
     ok(it.status === 'held' && /direct Instagram connection/.test(it.held?.issues?.[0] || '') && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A trial reel went to a route that would post it as a normal reel (${it.status}, ${calls.map((c) => c.u).join(' ')})`);
+    // 3b) 📵 daily cap (CAP3, 25 Dec: 6 posts on Instagram): 3 already on the account today (any source) → the post moves
+    // whole to tomorrow, same time, and nothing is sent to Instagram; with only 2 it goes out
+    const today3 = [1, 2, 3].map((k) => ({ id: `mbs${k}`, caption: `picture ${k} from the planner`, at: new Date(Date.now() - k * 6e4).toISOString() }));
+    await ec.WALL.put('ig-recent', JSON.stringify(today3));
+    const capItem = { id: 'cap1', text: 'a new riff for tonight.\nturn it up.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, platforms: ['instagram'], when: past, status: 'queued', results: {} };
+    await ec.WALL.put('studio', JSON.stringify([capItem]));
+    calls.length = 0; const capRun = await meta.courier(ec);
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'queued' && it.capMoved?.from === past && Date.parse(it.when) - Date.parse(past) === 864e5 && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)) && /moved to tomorrow/.test(capRun.summary), `The Instagram daily cap did not move the 4th post of the day (${it.status}, ${it.when}, ${capRun.summary})`);
+    const { igPostsToday, nextIgDay, roDay } = await import(path.join(root, 'worker/meta.js'));
+    // the Studio's own post of today counts once, even when the read-back already lists it; yesterday's posts never count
+    const mine = [{ results: { instagram: { ok: true, id: 'mbs1', at: new Date().toISOString() } } }, { results: { instagram: { ok: true, id: 'S9', at: new Date().toISOString() } } }, { results: { instagram: { ok: true, id: 'S8', at: new Date(Date.now() - 2 * 864e5).toISOString() } } }];
+    ok(igPostsToday(mine, today3) === 4 && igPostsToday([], [{ id: 'old', at: new Date(Date.now() - 2 * 864e5).toISOString() }]) === 0, 'The Instagram daily count double-counts or counts old posts');
+    ok(roDay(nextIgDay('2026-12-30T21:30:00Z', Date.parse('2026-12-30T21:40:00Z'))) === '2026-12-31' && nextIgDay('2026-12-30T21:30:00Z', Date.parse('2026-12-30T21:40:00Z')) === '2026-12-31T21:30:00.000Z', 'A capped post does not move to the next Romania day at the same time');
+    await ec.WALL.put('ig-recent', JSON.stringify(today3.slice(0, 2)));
+    await ec.WALL.put('studio', JSON.stringify([{ ...capItem, id: 'cap2' }]));
+    calls.length = 0; await meta.courier(ec);
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(!it.capMoved && calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `With 2 posts today the 3rd was not sent to Instagram (${JSON.stringify(it.results)})`);
     // 4) carousel: alt text on every child (Instagram), photos with alt text (Facebook, Threads, Bluesky)
     const ek = env(); ek.META_PAGE_TOKEN = 'page-key-ig'; ek.BSKY_HANDLE = 'band.bsky.social'; ek.BSKY_APP_PASSWORD = 'pw'; ek.THREADS_TOKEN = 'th';
     await ek.WALL.put('studio', JSON.stringify([{ id: 'c1', text: 'the whys: why no label?\nswipe →\n#bleedingdebts316', media: { type: 'carousel', url: 'https://cdn.example/1.jpg', urls: [1, 2, 3].map((k) => `https://cdn.example/${k}.jpg`) }, platforms: ['instagram', 'facebook', 'threads', 'bluesky'], when: past, status: 'queued', results: {}, ig: { alt: ['slide one', 'slide two', 'slide three'], firstComment: 'link in bio' } }]));
