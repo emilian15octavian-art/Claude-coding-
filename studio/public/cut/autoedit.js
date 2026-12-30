@@ -171,10 +171,12 @@ export function autoEdit(opts) {
     const clip = {
       id: uid('c'), media: best.m.id, kind: best.m.kind, in: +best.in.toFixed(3), out: +(best.in + (best.m.kind === 'image' ? slot : slot * best.speed)).toFixed(3), speed: best.m.kind === 'image' ? 1 : +best.speed.toFixed(3),
       ramp: !best.lip && tpl.speed === 'ramp' && best.m.kind === 'video' && hi && s % 2 === 0 ? 'montage' : 'none', ...(best.lip ? { lip: true } : {}),
-      vol: an ? (tpl.keepAudio ?? 0) : 1, fit: 'cover', scale: 1, x: 0, y: 0, rot: 0,
+      vol: an ? (best.m.speech ? 1 : (tpl.keepAudio ?? 0)) : 1, fit: 'cover', scale: 1, x: 0, y: 0, rot: 0,
       zoom: best.m.kind === 'image' ? 'kenburns' : zoomPool[s % zoomPool.length], filter: { id: 'inherit', amt: 1 }, adj: {}, fx: {}, anim: { in: 'none', out: 'none' },
       transition: TR_MAP[trKey] ? { name: TR_MAP[trKey], dur: Math.min(0.45, slot * 0.4), params: TR_PARAMS[trKey] || {} } : { name: 'cut', dur: 0 },
     };
+    // talking clips play at normal speed so the words stay natural; the song is ducked under them below
+    if (an && best.m.speech && !best.lip && best.m.kind === 'video') { clip.speed = 1; clip.ramp = 'none'; clip.out = +Math.min(best.m.duration, clip.in + slot).toFixed(3); }
     if (clip.ramp !== 'none') clip.out = +(clip.in + slot * clip.speed).toFixed(3);
     if (best.m.kind === 'video' && clip.out > best.m.duration) { clip.out = best.m.duration; clip.speed = +((clip.out - clip.in) / slot).toFixed(3); }
     p.video.push(clip);
@@ -289,6 +291,8 @@ export function autoEdit(opts) {
   p.caption = tpl.caption || ''; p.music = tpl.music || '';
   p.beats = { bpm: an?.bpm || 0, beats, downbeats: downs, cuts: cuts.slice(0, -1), window: win };
   relockLip(p);
+  // talking clips keep their voice: the song is lowered under them (auto-ducking), like CapCut
+  if (an && p.video.some((c) => c.vol > 0 && p.media[c.media]?.speech)) { p.duck = { on: true, level: 0.3 }; p.speechKept = true; }
   return p;
 }
 

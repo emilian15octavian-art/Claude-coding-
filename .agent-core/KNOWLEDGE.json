@@ -147,6 +147,27 @@
       "fact": "Cloudflare's official docs MCP: https://docs.mcp.cloudflare.com/mcp (streamable HTTP, no auth, tool search_cloudflare_documentation); blocked from the Default cloud env.",
       "source": "https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/",
       "verified": "2026-12-08"
+    },
+    {
+      "id": "higgsfield-phone",
+      "topic": "studio-v9",
+      "fact": "Surveyed Higgsfield clones need paid cloud APIs or a GPU PC; none generates on a phone. On-phone route: camera-motion bank plus depth parallax.",
+      "source": "docs/research/v9-scout.md",
+      "verified": "2026-12-30"
+    },
+    {
+      "id": "opentv-templates",
+      "topic": "studio-v9",
+      "fact": "nexu-io/opentv is Apache-2.0 for code only; template prompts and media belong to their creators, do not bundle.",
+      "source": "https://github.com/nexu-io/opentv/blob/HEAD/docs/TEMPLATE_CREDITS.md",
+      "verified": "2026-12-30"
+    },
+    {
+      "id": "depth-models",
+      "topic": "studio-v9",
+      "fact": "Depth-Anything-V2 Small is Apache-2.0, Base and Large are CC-BY-NC-4.0. MiDaS v2.1 small ONNX is MIT, 63.7 MB on GitHub releases.",
+      "source": "https://github.com/DepthAnything/Depth-Anything-V2",
+      "verified": "2026-12-30"
     }
   ]
 }

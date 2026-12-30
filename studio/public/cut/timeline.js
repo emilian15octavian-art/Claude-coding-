@@ -58,7 +58,8 @@ export function clipAt(p, t, L = layout(p)) {
   return 0;
 }
 
-/** Zoom/motion presets (scale, x, y) over a clip, v in 0..1, dur seconds. */
+/** Zoom/motion presets (scale, x, y, roll r) over a clip, v in 0..1, dur seconds. */
+export const CAMERA_MOVES = ['none', 'punch', 'push', 'pull', 'kenburns', 'pan-left', 'pan-right', 'spin-in', 'crash-zoom', 'crash-out', 'dolly-zoom', 'orbit-left', 'orbit-right', 'crane-up', 'crane-down', 'tilt-up', 'tilt-down', 'whip-left', 'whip-right', 'handheld', 'dutch', 'fpv', 'breathe', 'drift', 'beat-bounce'];
 export function motion(kind, v, dur, seed = 0) {
   const tSec = v * dur;
   switch (kind) {
@@ -69,6 +70,23 @@ export function motion(kind, v, dur, seed = 0) {
     case 'pan-left': return { s: 1.15, x: lerp(0.05, -0.05, v), y: 0 };
     case 'pan-right': return { s: 1.15, x: lerp(-0.05, 0.05, v), y: 0 };
     case 'spin-in': return { s: lerp(1.25, 1, ease.out(Math.min(1, tSec / 0.5))), x: 0, y: 0, r: lerp(-8, 0, ease.out(Math.min(1, tSec / 0.5))) };
+    // camera-move bank (v9): named moves like the Higgsfield / Open-Generative-AI catalogues, made as our
+    // own 2D camera curves (scale, x/y offset as a fraction of the frame, roll in degrees)
+    case 'crash-zoom': { const k = ease.out(Math.min(1, tSec / 0.35)); return { s: lerp(1, 1.45, k), x: 0, y: 0, zb: (1 - k) * 0.9 }; }
+    case 'crash-out': { const k = ease.out(Math.min(1, tSec / 0.35)); return { s: lerp(1.45, 1, k), x: 0, y: 0, zb: (1 - k) * 0.9 }; }
+    case 'dolly-zoom': { const k = ease.inOut(v); return { s: lerp(1, 1.22, k), x: 0, y: lerp(0, -0.012, k), r: 0 }; }
+    case 'orbit-left': case 'orbit-right': { const d = kind === 'orbit-left' ? -1 : 1, k = ease.inOut(v); return { s: 1.2, x: d * lerp(-0.035, 0.035, k), y: Math.sin(k * Math.PI) * -0.01, r: d * lerp(-3, 3, k) }; }
+    case 'crane-up': { const k = ease.inOut(v); return { s: lerp(1.2, 1.1, k), x: 0, y: lerp(0.06, -0.04, k) }; }
+    case 'crane-down': { const k = ease.inOut(v); return { s: lerp(1.1, 1.2, k), x: 0, y: lerp(-0.04, 0.06, k) }; }
+    case 'tilt-up': return { s: 1.16, x: 0, y: lerp(0.06, -0.06, ease.inOut(v)) };
+    case 'tilt-down': return { s: 1.16, x: 0, y: lerp(-0.06, 0.06, ease.inOut(v)) };
+    case 'whip-left': case 'whip-right': { const d = kind === 'whip-left' ? -1 : 1, k = Math.min(1, tSec / 0.25); const u = 1 - ease.out(k); return { s: 1.2 + 0.25 * u, x: d * 0.2 * u, y: 0, blur: u }; }
+    case 'handheld': { const f = tSec + seed * 3.1; return { s: 1.08, x: 0.008 * (Math.sin(f * 2.3) + 0.6 * Math.sin(f * 5.7)), y: 0.007 * (Math.sin(f * 1.9 + 1) + 0.5 * Math.sin(f * 6.1)), r: 0.6 * Math.sin(f * 1.3) }; }
+    case 'dutch': return { s: 1.24, x: 0, y: 0, r: lerp(0, 7, ease.out(Math.min(1, tSec / 0.6))) };
+    case 'fpv': { const k = ease.inOut(v); return { s: lerp(1.16, 1.45, k), x: 0.02 * Math.sin(tSec * 2.2), y: 0.015 * Math.sin(tSec * 1.6 + 1), r: 3 * Math.sin(tSec * 1.4) }; }
+    case 'breathe': return { s: 1.06 + 0.03 * Math.sin(tSec * 1.6), x: 0, y: 0 };
+    case 'drift': { const d = seed % 2 ? 1 : -1; return { s: 1.1, x: d * lerp(-0.025, 0.025, v), y: lerp(0.015, -0.015, v), r: d * lerp(-0.8, 0.8, v) }; }
+    case 'beat-bounce': return { s: 1.04 + 0.06 * Math.abs(Math.sin(tSec * Math.PI * 2)), x: 0, y: 0 };
     default: return { s: 1, x: 0, y: 0 };
   }
 }
@@ -115,7 +133,7 @@ export function frameAt(p, t, L = layout(p)) {
     out.layers.push({ idx, clip: c, media: c.media, srcT: src, local, params: {
       fit: c.fit || 'cover', scale: (c.scale || 1) * m.s * an.s * ef.extraScale, x: (c.x || 0) + m.x + an.x + ef.sx, y: (c.y || 0) + m.y + an.y + ef.sy,
       rot: (c.rot || 0) + (m.r || 0) + an.r + (ef.extraRot || 0), flip: !!c.flip, lut: filt?.id || 'none', lutAmt: filt?.amt ?? 1,
-      adj: { ...(p.adj || {}), ...(c.adj || {}) }, fx: ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
+      adj: { ...(p.adj || {}), ...(c.adj || {}) }, fx: m.blur || m.zb ? { ...ef.fx, zoomBlur: Math.max(ef.fx?.zoomBlur || 0, (m.blur || 0) * 1.2, m.zb || 0) } : ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
     } });
     // keep the subject (faces / people found at import) in frame, whatever the zoom, motion or ratio
     const md = p.media?.[c.media];

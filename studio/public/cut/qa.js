@@ -264,8 +264,13 @@ export const ARMY = [
   } },
   { id: 'duck', icon: '🔉', name: 'Clip sound', area: 'audio', check(P) {
     const a = music(P); if (!a) return [];
-    const loud = P.video.filter((c) => c.kind === 'video' && P.media[c.media]?.hasAudio && (c.vol ?? 1) > 0.5);
-    return loud.length && !P.keepClipSound ? [{ sev: 'fix', msg: `${loud.length} clip(s) play their own sound over the song: lowered to 15 %`, fix: () => { for (const c of loud) c.vol = 0.15; } }] : [];
+    // talking clips and volumes the user set by hand are never lowered: the song ducks under the voices instead
+    const vids = P.video.filter((c) => c.kind === 'video' && P.media[c.media]?.hasAudio && (c.vol ?? 1) > 0.5);
+    const talk = vids.filter((c) => P.media[c.media]?.speech || c.userVol), loud = vids.filter((c) => !talk.includes(c));
+    const out = [];
+    if (loud.length && !P.keepClipSound) out.push({ sev: 'fix', msg: `${loud.length} clip(s) play their own sound over the song: lowered to 15 %`, fix: () => { for (const c of loud) c.vol = 0.15; } });
+    if (talk.length && !P.duck?.on) out.push({ sev: 'fix', msg: `${talk.length} clip(s) with talking or your own volume: the song now dips under them (auto-duck)`, fix: () => { P.duck = { on: true, level: P.duck?.level ?? 0.3 }; } });
+    return out;
   } },
   { id: 'loud', icon: '📢', name: 'Loudness', area: 'audio', check(P) {
     if (P.loudness === undefined) return [{ sev: 'fix', msg: 'Loudness set to -14 LUFS (Spotify/YouTube/Instagram standard)', fix: () => { P.loudness = -14; } }];

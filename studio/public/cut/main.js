@@ -8,7 +8,7 @@ import { frameStats, mergeStats, autoEnhance, matchTo } from './colorai.js';
 import { TEMPLATES, CATEGORIES, findTemplate, formatToTemplate } from './templates.js';
 import { SFX_LIST, SFX_CATS } from './sfx.js';
 import { LOOKS, lutFromFn } from './filters.js';
-import { freezeAt, newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt } from './timeline.js';
+import { freezeAt, newProject, layout, clipDur, frameSize, splitAt, History, uid, ASPECTS, RAMPS, frameAt, CAMERA_MOVES } from './timeline.js';
 import { importFiles, getBlob, audioBuffer, peaksOf, storageInfo, deleteBlob } from './media.js';
 import { autoEdit, placeLyrics, placeLyricsTimed, isLyric, logoSpot } from './autoedit.js';
 import { MODELS as LYRIC_MODELS } from './lyricsai.js';
@@ -1307,14 +1307,14 @@ async function openPanel(kind) {
         h('h4', {}, 'Curve (speed ramp)'), grid(Object.keys(RAMPS).map((r) => opt(r === 'none' ? 'Normal' : r, () => { before(); c.ramp = r; commit(); openPanel('speed'); }, (c.ramp || 'none') === r))));
       break;
     }
-    case 'volume': sheet('Volume', slider('Volume', (it.vol ?? 1) * 100, 0, 200, 1, live((v) => { it.vol = v / 100; }), (v) => `${Math.round(v)}%`), sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.vol = 0; commit('All clip sound muted'); } }, 'Mute all clips') : null); break;
+    case 'volume': sheet('Volume', slider('Volume', (it.vol ?? 1) * 100, 0, 200, 1, live((v) => { it.vol = v / 100; it.userVol = true; }), (v) => `${Math.round(v)}%`), sel.type === 'clip' ? h('button', { class: 'pill ghost', onclick: () => { before(); for (const x of P.video) x.vol = 0; commit('All clip sound muted'); } }, 'Mute all clips') : null); break;
     case 'fades': sheet('Fades', slider('Fade in', it.fadeIn || 0, 0, 5, 0.1, live((v) => { it.fadeIn = v; }), (v) => `${(+v).toFixed(1)}s`), slider('Fade out', it.fadeOut || 0, 0, 5, 0.1, live((v) => { it.fadeOut = v; }), (v) => `${(+v).toFixed(1)}s`)); break;
     case 'anim': {
       const A = ['none', 'fade', 'zoom-in', 'zoom-out', 'slide-left', 'slide-right', 'slide-up', 'slide-down', 'rotate', 'bounce'];
       sheet('Animation', h('h4', {}, 'In'), grid(A.map((a) => opt(a, () => { before(); c.anim = { ...c.anim, in: a }; commit(); openPanel('anim'); }, c.anim?.in === a))), h('h4', {}, 'Out'), grid(A.map((a) => opt(a, () => { before(); c.anim = { ...c.anim, out: a }; commit(); openPanel('anim'); }, c.anim?.out === a))));
       break;
     }
-    case 'motion': sheet('Motion', grid(['none', 'punch', 'push', 'pull', 'kenburns', 'pan-left', 'pan-right', 'spin-in'].map((z) => opt(z, () => { before(); c.zoom = z; commit(); openPanel('motion'); }, c.zoom === z)))); break;
+    case 'motion': sheet('Camera move', h('p', { class: 'hint' }, 'A camera move over the whole clip. The subject stays in frame.'), grid(CAMERA_MOVES.map((z) => opt(z, () => { before(); c.zoom = z; commit(); openPanel('motion'); }, (c.zoom || 'none') === z))), h('button', { class: 'pill ghost', onclick: () => { before(); const z = c.zoom || 'none'; for (const x of P.video) x.zoom = z; commit(`Camera move ${z} on every clip`); } }, 'Apply to all clips')); break;
     case 'crop': sheet('Crop / Fit', grid([['cover', 'Fill frame'], ['contain', 'Fit (bars)']].map(([f, n]) => opt(n, () => { before(); c.fit = f; commit(); openPanel('crop'); }, c.fit === f))),
       slider('Zoom', c.scale || 1, 0.3, 4, 0.01, live((v) => { c.scale = v; })), slider('Move X', c.x || 0, -1, 1, 0.005, live((v) => { c.x = v; })), slider('Move Y', c.y || 0, -1, 1, 0.005, live((v) => { c.y = v; })), slider('Rotate', c.rot || 0, -180, 180, 1, live((v) => { c.rot = v; }), (v) => `${v}°`),
       h('div', { class: 'row' }, h('button', { class: 'pill ghost', onclick: () => { before(); c.flip = !c.flip; commit(); } }, '⇋ Flip'), h('button', { class: 'pill ghost', onclick: () => { before(); Object.assign(c, { scale: 1, x: 0, y: 0, rot: 0, flip: false }); commit('Reset'); openPanel('crop'); } }, 'Reset'), h('button', { class: 'pill', onclick: reframeAI }, '🎯 AI reframe'))); break;

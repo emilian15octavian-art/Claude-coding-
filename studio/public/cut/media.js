@@ -175,6 +175,11 @@ export async function importFiles(files, onStep = () => {}, opts = {}) {
       else if (kind === 'audio' && opts.sfx) { const buf = await audioBuffer(id, blob); Object.assign(meta, { duration: buf.duration, isSfx: true, category: f.category || 'other', pack: f.pack || 'My sounds' }); }
       else if (kind === 'audio') { const buf = await audioBuffer(id, blob); meta.duration = buf.duration; meta.analysis = await analyzeSong(buf); }
       else if (kind === 'lut') meta.text = await blob.text();
+      // is someone talking? (decides whether the Director keeps this clip's own sound under a song)
+      if (kind === 'video' && meta.hasAudio && (meta.duration || 0) <= 900) {
+        try { const { speechStats, monoOf } = await import('./speech.js'); const buf = await audioBuffer(id, blob); const st = speechStats(monoOf(buf, 60), buf.sampleRate); meta.speech = st.speech; meta.speechStats = st; }
+        catch (e) { meta.speech = false; console.warn('speech check skipped', f.name, e.message); }
+      }
       // faces + people through the clip, for the keep-in-frame engine (framing.js); never blocks the import
       if (kind === 'video' || kind === 'image') {
         onStep(`Finding faces and people ${label}`, (i + 0.9) / list.length);
