@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Bleeding Debts 316 shelf</title>
+<style>
+@font-face{font-family:Sofia;src:url(data:font/woff2;base64,FONT64) format('woff2');font-weight:1 1000}
+:root{--bg:#0b0a0a;--text:#f4f0ea;--muted:#b8b1a8;--accent:#e5383b;--Song:#c1121f;--Video:#b45f06;--Guide:#2f6b4f;--Comic:#2b4c7e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.5 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:32px 16px 64px}
+h1{font:800 clamp(44px,9vw,84px)/.95 Sofia,Impact,sans-serif;margin:0 0 12px}
+p{margin:0 0 20px;color:var(--muted);max-width:60ch}
+label{display:block;font-weight:700;margin-bottom:6px}
+input{width:100%;max-width:26rem;font:inherit;padding:12px 14px;border-radius:8px;border:2px solid #6b635b;background:#171514;color:var(--text)}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;list-style:none;padding:0;margin:20px 0 28px}
+.key i{display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:3px;vertical-align:-1px}
+#shelf{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:flex-end}
+#shelf li{padding:14px 2px 0;height:296px;display:flex;align-items:flex-end;border-bottom:20px solid #6d4222;box-shadow:inset 0 -6px 8px -6px #000,0 9px 0 -1px #3c2210;margin-bottom:26px;flex:1 0 58px;max-width:none;justify-content:center;background:linear-gradient(#1d110a,#29180d)}
+.spine{width:52px;height:var(--h);border:0;border-radius:4px 4px 2px 2px;cursor:pointer;color:#fff;background:linear-gradient(90deg,#0006,#0000 22%,#fff2 45%,#0000 65%,#0007),var(--c);writing-mode:vertical-rl;transform:rotate(180deg);font:700 23px/1 Sofia,'Arial Narrow',sans-serif;letter-spacing:.02em;padding:14px 0;white-space:nowrap;text-align:left;transition:translate .25s}
+.spine:hover,.spine:focus-visible{translate:0 -14px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#shelf::after{content:'';flex:1000 0 0;height:296px;border-bottom:20px solid #6d4222;box-shadow:inset 0 -6px 8px -6px #000,0 9px 0 -1px #3c2210;margin-bottom:26px;background:linear-gradient(#1d110a,#29180d)}
+#none{padding:24px 0;color:var(--text)}
+dialog{border:0;padding:0;background:none;color:var(--text);max-width:none;max-height:none;width:100%;height:100%;overflow:auto}
+dialog::backdrop{background:#000d}
+.stage{overflow:hidden;min-height:100%;display:grid;place-items:center;padding:24px 12px;perspective:1600px}
+.book{position:relative;width:min(300px,80vw);height:420px;transform-style:preserve-3d;animation:out .9s both}
+@keyframes out{0%{transform:translateY(120px) rotateY(88deg) scale(.7)}60%{transform:rotateY(0) scale(1)}100%{transform:none}}
+.page,.cover{position:absolute;inset:0;border-radius:4px 10px 10px 4px}
+.page{background:#f1e9da;color:#1c1613;padding:28px 24px;display:flex;flex-direction:column;gap:14px;box-shadow:3px 3px 0 #d9ceb8,6px 6px 0 #c9bda4,0 30px 50px #000c}
+.page small{font-weight:700;letter-spacing:.02em}
+.page h2{font:800 40px/1 Sofia,Impact,sans-serif;margin:0;overflow-wrap:anywhere}
+.page p{color:#3a302a;margin:0;font-size:19px}
+.page a,.page button{font:700 17px/1.2 system-ui,sans-serif;padding:14px;border-radius:8px;text-align:center;text-decoration:none;cursor:pointer}
+.page a{background:#a50f1a;color:#fff;margin-top:auto}.page button{background:none;border:2px solid #5b4f45;color:#1c1613}
+.page :focus-visible{outline-color:#1c1613}
+.cover{background:linear-gradient(90deg,#0007,#0000 9%,#fff2 12%,#0000 30%),var(--c);transform-origin:left;display:grid;place-items:center;text-align:center;padding:24px;font:800 46px/1 Sofia,Impact,sans-serif;animation:open 1s .8s both;pointer-events:none}
+@keyframes open{50%{color:#fff}51%{color:transparent}to{transform:rotateY(-150deg);color:transparent}}
+@media (prefers-reduced-motion:reduce){.book{animation:none}.cover{display:none}.spine{transition:none}}
+</style></head><body><main>
+<h1>Pull one out.</h1>
+<p>Everything on this shelf was made by two guys from Romania. Songs, videos, guides and a comic where the joke is on us.</p>
+<label for="q">Search the shelf</label><input id="q" type="search" autocomplete="off" placeholder="doubt, video, Take 41">
+<ul class="key" id="key"></ul><ul id="shelf"></ul><div id="none" role="status"></div>
+</main>
+<dialog id="d" aria-labelledby="n"><div class="stage"><div class="book" id="b"><div class="page"><small id="t"></small><h2 id="n"></h2><p id="l"></p><a id="a" target="_blank" rel="noopener"></a><button id="x">Put it back</button></div><div class="cover" id="c" aria-hidden="true"></div></div></div></dialog>
+<script>
+const books=/*BOOKS*/[],$=i=>document.getElementById(i);let from;
+for(const t of [...new Set(books.map(b=>b.type))]){const li=document.createElement('li'),i=document.createElement('i');i.style.background=`var(--${t})`;li.append(i,t+'s');$('key').append(li)}
+books.forEach((b,i)=>{const li=document.createElement('li'),s=document.createElement('button');s.className='spine';s.textContent=b.name;s.setAttribute('aria-label',`${b.type}: ${b.name}`);s.style.setProperty('--c',`var(--${b.type})`);s.style.setProperty('--h',[262,250,268,256][i%4]+'px');
+s.onclick=()=>{from=s;$('b').style.setProperty('--c',`var(--${b.type})`);$('t').textContent=b.type;$('n').textContent=$('c').textContent=b.name;$('l').textContent=b.line;$('a').textContent=b.go;$('a').href=b.url;$('d').showModal()};li.append(s);$('shelf').append(li);b.li=li});
+$('x').onclick=()=>$('d').close();$('d').onclick=e=>{if(!e.target.closest('.book'))$('d').close()};$('d').onclose=()=>from?.focus();
+$('q').oninput=e=>{const w=e.target.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;for(const b of books){const h=`${b.type} ${b.name} ${b.line}`.toLowerCase(),ok=w.every(x=>h.includes(x));b.li.hidden=!ok;b.li.style.display=ok?'':'none';n+=ok}$('none').textContent=n?'':'Nothing on the shelf with that word. Try “doubt” or “video”.'};
+</script></body></html>
