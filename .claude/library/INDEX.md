@@ -32,6 +32,7 @@ Put hand-written notes (settings, external services) in the "Manual entries" tab
 | context-engineering | skill | `.claude/skills/context-engineering/SKILL.md` | Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configu... | 2026-12-25 |
 | conversion-optimization | skill | `.claude/skills/conversion-optimization/SKILL.md` | Guided journey from a leaking conversion flow - landing page, signup, checkout, or in-app onboarding - to a measured, tested funnel. Orchestrates six skills ... | 2026-12-08 |
 | copywriting | skill | `.claude/skills/copywriting/SKILL.md` | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), or asks which headline, promise, or message to lead with. Diagnoses ... | 2026-12-08 |
+| book-launch | skill | `.claude/skills/book-launch/SKILL.md` | Plan, write and launch DIP's book: one job, DIP's own words, free route to readers, 12 weeks |
 | lead-magnets | skill | `.claude/skills/lead-magnets/SKILL.md` | Plan a free gift people swap an e-mail address for |
 | offers | skill | `.claude/skills/offers/SKILL.md` | Design what we sell: value, bonuses, guarantee, price. Never false hurry or scarcity (band rule) |
 | create-game-assets | skill | `.claude/skills/create-game-assets/SKILL.md` | > | 2026-12-23 |

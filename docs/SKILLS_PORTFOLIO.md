@@ -18,6 +18,7 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `contagious` | [wondelai/skills](https://github.com/wondelai/skills) | Copywriting | go viral, word of mouth, shareable content, social currency | 2026-12-04 |
 | `copywriting` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to write or rewrite page copy (homepage, landing, pricing, feature), o | 2026-12-04 |
 | `offers` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Design what we sell: value, bonuses, guarantee, price | 2026-12-30 |
+| `book-launch` | own notes after reading *Booked* (T. Placko, 2026; bought by DIP, text not copied) | Copywriting | book, e-book, lyrics book, self-publishing, reader e-mails | 2026-12-30 |
 | `lead-magnets` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Plan a free gift people swap an e-mail address for | 2026-12-30 |
 | `translate-meaning` | own (method from [andrewyng/translation-agent](https://github.com/andrewyng/translation-agent), MIT) | Writing, translation | Exact meaning and natural wording in any language, faith words, one language at a time |
 | `marketing-psychology` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | When the user wants to apply psychology to marketing, or asks why buyers behave or value t | 2026-12-04 |
