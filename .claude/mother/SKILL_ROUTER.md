@@ -24,6 +24,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | ANY content, selling songs, merch or books, interviews, pitches, Vera scripts, SEO text | `music-marketing` first, then `target-audience` |
 | Limit reached, cooldown, `[inbox]` line, "continue" after a break | `after-cooldown` |
 | "Nonstop", "keep going until done", overnight work | `nonstop` |
+| "Cartoon", "animated joke", drawn reel without filming | `code-cartoon` |
 | Who is it for, audience, any post or pitch before writing | `target-audience` `jobs-to-be-done` `mom-test` |
 | Reach strangers, free gift, offers, Hormozi, positioning | `100m-leads` `money-models` `offers` `lead-magnets` `made-to-stick` `obviously-awesome` |
 | What to sell, prices, funnel, pitch, sales page, "ask the board", "audit as Hormozi" | `selling-brain` (agent `selling-machine`), after `target-audience` |

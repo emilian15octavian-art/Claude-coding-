@@ -33,5 +33,7 @@ Tool (free, runs here): `B=.claude/skills/big-files/scripts/bundle.py`, always a
 
 Proof it works: `uv run -q .claude/skills/big-files/scripts/selftest.py` (10 checks: a flipped byte, a cut upload, a dangerous path, Windows names, inner zips, Word, 7z, 200,000 rows).
 
+`.rar` files: `apt-get install -y unar`, then `lsar FILE` and `unar FILE`.
+
 ## Security check (30 Dec 2026)
 49 pinned packages audited. One open warning: Pillow 13.0.0, GHSA-rr9w-vmjp-9cg9, a crash in `ImageMath` with no fixed version yet. This tool never calls `ImageMath`. Raise the pin when a fix is out.
