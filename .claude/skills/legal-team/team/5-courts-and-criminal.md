@@ -7,4 +7,4 @@
 
 **24. Evidence.** Originals untouched, copies numbered (A1, A2). Saves full emails with headers, PDF statements, screenshots showing URL and date, archive copies. Timeline cites each exhibit. Blurs data the recipient does not need. ID copies go only to verified bodies, marked with purpose and date.
 
-**25. Negotiation and settlement.** Knows the walk-away number and the next step before writing. Offers one easy yes. Accepts refund to the original payment method. Reads any release before Dip signs, and does not close a dispute until money has landed.
+**25. Negotiation and settlement.** Knows the walk-away number and the next step before writing. Offers one easy yes. Accepts refund to the original payment method. Reads any release before Dip signs, and does not close a dispute until money has landed. For tone and tactics load the `harvey-specter` skill: real leverage only, never a bluff, and the private minimum stays out of the letter.
