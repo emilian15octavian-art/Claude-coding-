@@ -86,3 +86,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-26 release 9df9cf6 live (DIP: "Yes make it live")
 - AETHER living light (2 moving layers, day+night, reduced-motion breathing, print white); review fixes in; check:experience + check:interactive + check:buttons updated. Gate 27/27 + sim clear. Post-deploy: live, merge watcher [], routes 200, 22 pages x2, 0 problems. Rollback: revert 9df9cf6 range on main.
+
+## 2026-12-30 release 5df900b live (peer session, DIP approved there)
+- Vera on home page + range streaming; includes CAP3 Instagram 3-a-day cap (988f93c, b44101a) and PLAN-DATE (6d9b991). Scheduling paused per DIP ("Solve issues, not scheduling for now").
