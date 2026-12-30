@@ -1839,7 +1839,7 @@ const strategist = async (env, health, results) => {
       const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
         messages: [
           { role: 'system', content: 'You are the daily strategist for an independent Christian metal band (two guys, Romania, no label) whose own app and site went live on 10 December 2026 (today is ' + new Date().toISOString().slice(0, 10) + '; never call the launch upcoming). In ONE sentence (max 35 words), decide today\'s single content focus based on the data. Be concrete and honest: no invented numbers, no money spend, no cold outreach. Favour what is already working.' },
-          { role: 'user', content: `Signals: ${signals.posts || 0} posts, ${signals.reactions || 0} reactions, ${signals.comments || 0} comments. Best post: ${signals.best || 'n/a'}. Hooks: ${hook}. Days to launch: ${days ?? 'n/a'}. Band direction: ${note || 'none'}.` },
+          { role: 'user', content: `Signals: ${signals.posts || 0} posts, ${signals.reactions || 0} reactions, ${signals.comments || 0} comments. Best post: ${signals.best || 'n/a'}. Hooks: ${hook}. ${days != null && days >= 0 ? `Days to launch: ${days}.` : 'The site is live.'} Band direction: ${note || 'none'}.` },
         ],
         max_tokens: 90, temperature: 0.6,
       });

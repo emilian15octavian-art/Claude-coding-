@@ -561,18 +561,34 @@ await t('instagram features + cross-post', async () => {
     ok(it.status === 'held' && /direct Instagram connection/.test(it.held?.issues?.[0] || '') && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A trial reel went to a route that would post it as a normal reel (${it.status}, ${calls.map((c) => c.u).join(' ')})`);
     // 3b) 📵 daily cap (CAP3, 25 Dec: 6 posts on Instagram): 3 already on the account today (any source) → the post moves
     // whole to tomorrow, same time, and nothing is sent to Instagram; with only 2 it goes out
-    const today3 = [1, 2, 3].map((k) => ({ id: `mbs${k}`, caption: `picture ${k} from the planner`, at: new Date(Date.now() - k * 6e4).toISOString() }));
+    // fixtures are placed later in the same Romania day as `past` (never before midnight), so the test cannot flip at 00:00
+    const today3 = [1, 2, 3].map((k) => ({ id: `mbs${k}`, caption: `picture ${k} from the planner`, at: new Date(Date.parse(past) + k * 1e3).toISOString() }));
     await ec.WALL.put('ig-recent', JSON.stringify(today3));
     const capItem = { id: 'cap1', text: 'a new riff for tonight.\nturn it up.\n#bleedingdebts316', media: { type: 'video', url: 'https://cdn.example/r.mp4' }, platforms: ['instagram'], when: past, status: 'queued', results: {} };
     await ec.WALL.put('studio', JSON.stringify([capItem]));
     calls.length = 0; const capRun = await meta.courier(ec);
     it = (await ec.WALL.get('studio', 'json'))[0];
-    ok(it.status === 'queued' && it.capMoved?.from === past && Date.parse(it.when) - Date.parse(past) === 864e5 && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)) && /moved to tomorrow/.test(capRun.summary), `The Instagram daily cap did not move the 4th post of the day (${it.status}, ${it.when}, ${capRun.summary})`);
+    ok(it.status === 'queued' && it.capMoved?.from === past && Date.parse(it.when) - Date.parse(past) >= 864e5 && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)) && /moved to tomorrow/.test(capRun.summary), `The Instagram daily cap did not move the 4th post of the day (${it.status}, ${it.when}, ${capRun.summary})`);
     const { igPostsToday, nextIgDay, roDay } = await import(path.join(root, 'worker/meta.js'));
     // the Studio's own post of today counts once, even when the read-back already lists it; yesterday's posts never count
     const mine = [{ results: { instagram: { ok: true, id: 'mbs1', at: new Date().toISOString() } } }, { results: { instagram: { ok: true, id: 'S9', at: new Date().toISOString() } } }, { results: { instagram: { ok: true, id: 'S8', at: new Date(Date.now() - 2 * 864e5).toISOString() } } }];
     ok(igPostsToday(mine, today3) === 4 && igPostsToday([], [{ id: 'old', at: new Date(Date.now() - 2 * 864e5).toISOString() }]) === 0, 'The Instagram daily count double-counts or counts old posts');
     ok(roDay(nextIgDay('2026-12-30T21:30:00Z', Date.parse('2026-12-30T21:40:00Z'))) === '2026-12-31' && nextIgDay('2026-12-30T21:30:00Z', Date.parse('2026-12-30T21:40:00Z')) === '2026-12-31T21:30:00.000Z', 'A capped post does not move to the next Romania day at the same time');
+    // a wave post (lateness measured from courierAt) moves with its courierAt and is not dropped as stale at the next wake-up
+    const wave = { ...capItem, id: 'capw', by: 'promoter', wave: 1, waveDay: 'x', courierAt: past, missed: true };
+    await ec.WALL.put('studio', JSON.stringify([wave]));
+    calls.length = 0; await meta.courier(ec);
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(it.capMoved && Date.parse(it.courierAt) - Date.parse(past) === Date.parse(it.when) - Date.parse(it.capMoved.from) && !it.missed, `A capped wave post did not move its courierAt (${it.when} / ${it.courierAt})`);
+    const later = Date.now; Date.now = () => later() + 6 * 36e5;
+    try { await meta.courier(ec); } finally { Date.now = later; }
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(it.status === 'queued' && !it.stale && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A capped wave post was dropped at the next wake-up (${it.status}, stale ${it.stale})`);
+    // already out on another platform: only Instagram is skipped, the post counts as published
+    await ec.WALL.put('studio', JSON.stringify([{ ...capItem, id: 'capb', platforms: ['facebook', 'instagram'], results: { facebook: { ok: true, id: 'F1', at: past } } }]));
+    calls.length = 0; await meta.courier(ec);
+    it = (await ec.WALL.get('studio', 'json'))[0];
+    ok(it.results.instagram?.capped && it.results.instagram.skipped && it.status === 'published' && !calls.some((c) => /INSTAGRAM_POST/.test(c.u)), `A post already out elsewhere was not just skipped on Instagram (${JSON.stringify(it.results.instagram)}, ${it.status})`);
     await ec.WALL.put('ig-recent', JSON.stringify(today3.slice(0, 2)));
     await ec.WALL.put('studio', JSON.stringify([{ ...capItem, id: 'cap2' }]));
     calls.length = 0; await meta.courier(ec);
