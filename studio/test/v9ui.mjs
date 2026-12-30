@@ -117,6 +117,34 @@ try {
     await pg.waitForFunction((k) => window.__bd316.P.stickers.length > k, n0, { timeout: 90e3 });
     const s = await E(() => { const x = window.__bd316.P.stickers.at(-1); return { cutout: x.cutout, kind: x.kind }; }); return [s.cutout === true && s.kind === 'image', JSON.stringify(s)];
   });
+  // ---------- 3D photo ----------
+  await check('Tap ＋ on the timeline and pick a photo from the gallery: it lands as a clip', async () => {
+    await closeSheet(); await E(() => window.__bd316.select(null)); const n0 = await E(() => window.__bd316.P.video.length);
+    await pick(() => pg.locator('.addEnd').first().click(), [photo]); await pg.waitForFunction((k) => window.__bd316.P.video.length > k, n0, { timeout: 60e3 });
+    return E(() => { const B = window.__bd316, c = B.P.video.at(-1); return [B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; });
+  });
+  await check('Motion → "3D dolly in" turns the photo into a moving 3D clip (depth model on the phone)', async () => {
+    await E(() => window.__bd316.select('clip', window.__bd316.P.video.at(-1).id)); await pg.waitForTimeout(200); await tool('Motion');
+    await pg.locator('#sheetBody button', { hasText: '3D dolly in' }).click();
+    await pg.waitForFunction(() => !!window.__bd316.P.video.at(-1).photo3d, null, { timeout: 180e3 });
+    const r = await E(async () => { const B = window.__bd316, c = B.P.video.at(-1), L = await import('./cut/timeline.js').catch(() => null); void L; return { kind: B.P.media[c.media].kind, move: c.photo3d.move, dur: +(c.out - c.in).toFixed(2), mediaDur: B.P.media[c.media].duration }; });
+    return [r.kind === 'video' && r.move === 'dolly-in' && r.mediaDur > 1, JSON.stringify(r)];
+  });
+  await check('The 3D clip really moves: first and last frames differ, and the edges are never empty', async () => {
+    const r = await E(async () => {
+      const B = window.__bd316, c = B.P.video.at(-1), start = B.P.video.slice(0, -1).reduce((t, x) => t + (x.out - x.in) / (x.speed || 1), 0);
+      const grab = async (t) => { B.player.seek(t); await new Promise((res) => setTimeout(res, 400)); B.player.draw(t); const g = B.player.glc, cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const x = cv.getContext('2d'); x.drawImage(g, 0, 0, 64, 64); return x.getImageData(0, 0, 64, 64).data; };
+      const a = await grab(start + 0.15), b = await grab(start + (c.out - c.in) - 0.15); let diff = 0, edgeDark = 0;
+      for (let i = 0; i < a.length; i += 4) diff += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]);
+      for (const k of [0, 63, 64 * 63, 64 * 64 - 1]) if (b[k * 4] + b[k * 4 + 1] + b[k * 4 + 2] < 30) edgeDark++;
+      return { diff: diff / (a.length / 4), edgeDark };
+    });
+    return [r.diff > 3 && r.edgeDark === 0, JSON.stringify(r)];
+  });
+  await check('"Back to the flat photo" undoes the 3D move', async () => {
+    await tool('Motion'); await pg.locator('#sheetBody button', { hasText: 'Back to the flat photo' }).click(); await pg.waitForTimeout(300); await closeSheet();
+    return E(() => { const B = window.__bd316, c = B.P.video.at(-1); return [!c.photo3d && B.P.media[c.media].kind === 'image', B.P.media[c.media].kind]; });
+  });
   // ---------- template finder ----------
   await check('Templates: typing "talking" finds the talk template', async () => {
     await home(); await pg.click('#bottomNav >> text=Templates'); await pg.locator('#tplSearch').click(); await pg.keyboard.type('talking'); await pg.waitForTimeout(300);
