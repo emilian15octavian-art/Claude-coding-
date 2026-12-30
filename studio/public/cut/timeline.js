@@ -5,6 +5,7 @@
 // Main-track clips play back to back; a clip's transition overlaps it with the next one.
 
 import { subjectAt, keepInFrame } from './framing.js';
+import { keyed } from './overlay.js';
 import { applyFx } from './fxbank.js';
 export const ASPECTS = { '9:16': [9, 16], '16:9': [16, 9], '1:1': [1, 1], '4:5': [4, 5], '4:3': [4, 3], '21:9': [21, 9], '3:4': [3, 4] };
 export const RES = { 480: 480, 720: 720, 1080: 1080, 1440: 1440, 2160: 2160 };
@@ -21,6 +22,12 @@ export function frameSize(aspect = '9:16', res = 1080) {
   return [ev(a * k), ev(b * k)];
 }
 
+/** Clip wheels add on top of the whole-video wheels (lift/gamma/gain, each [r,g,b]). */
+export function mergeWheels(a, b) {
+  if (!a && !b) return null; const o = {};
+  for (const k of ['lift', 'gamma', 'gain']) o[k] = [0, 1, 2].map((i) => (a?.[k]?.[i] || 0) + (b?.[k]?.[i] || 0));
+  return o;
+}
 export function newProject(o = {}) {
   return { v: 1, id: uid('p'), name: o.name || 'Untitled', created: Date.now(), updated: Date.now(), aspect: o.aspect || '9:16', res: 1080, fps: 30, bg: 'blur', bgColor: '#000000',
     filter: { id: 'none', amt: 1 }, adj: {}, media: {}, video: [], audio: [], text: [], stickers: [], effects: [], beats: null, template: o.template || null, caption: '' };
@@ -125,15 +132,16 @@ export function frameAt(p, t, L = layout(p)) {
   const [aw, ah] = ASPECTS[p.aspect] || ASPECTS['9:16']; const dstA = aw / ah;
   const i = clipAt(p, t, L);
   const add = (idx) => {
-    const c = p.video[idx], start = L.starts[idx], dur = clipDur(c), local = clamp(t - start, 0, dur), v = dur ? local / dur : 0;
+    const c0 = p.video[idx], start = L.starts[idx], dur = clipDur(c0), local = clamp(t - start, 0, dur), v = dur ? local / dur : 0;
+    const c = c0.kf?.length ? keyed({ ...c0, start, scale: c0.scale ?? 1, x: c0.x || 0, y: c0.y || 0, rot: c0.rot || 0, opacity: c0.opacity ?? 1 }, start + local) : c0; // clip keyframes (v9)
     const src = c.freeze ? c.in : c.reverse ? c.out - (c.out - c.in) * rampFn(c.ramp)(v) - 0.001 : c.in + (c.out - c.in) * rampFn(c.ramp)(v);
     const m = motion(c.zoom, v, dur, idx), an = clipAnim(c, local, dur);
     const ef = effectsAt(p, t, c.fx || {});
     const filt = c.filter && c.filter.id !== 'inherit' ? c.filter : p.filter;
-    out.layers.push({ idx, clip: c, media: c.media, srcT: src, local, params: {
+    out.layers.push({ idx, clip: c0, media: c0.media, srcT: src, local, params: { ...(c0.kf?.length && c.opacity < 1 ? { opacity: c.opacity } : {}),
       fit: c.fit || 'cover', scale: (c.scale || 1) * m.s * an.s * ef.extraScale, x: (c.x || 0) + m.x + an.x + ef.sx, y: (c.y || 0) + m.y + an.y + ef.sy,
       rot: (c.rot || 0) + (m.r || 0) + an.r + (ef.extraRot || 0), flip: !!c.flip, lut: filt?.id || 'none', lutAmt: filt?.amt ?? 1,
-      adj: { ...(p.adj || {}), ...(c.adj || {}) }, fx: m.blur || m.zb ? { ...ef.fx, zoomBlur: Math.max(ef.fx?.zoomBlur || 0, (m.blur || 0) * 1.2, m.zb || 0) } : ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
+      adj: { ...(p.adj || {}), ...(c.adj || {}) }, wheels: mergeWheels(p.wheels, c.wheels), curves: c.curves || p.curves || null, fx: m.blur || m.zb ? { ...ef.fx, zoomBlur: Math.max(ef.fx?.zoomBlur || 0, (m.blur || 0) * 1.2, m.zb || 0) } : ef.fx, flash: ef.flash, bg: p.bg === 'blur' ? 'blur' : 'color', bgColor: hexRgb(p.bgColor || '#000000'), opacity: an.a, time: t,
     } });
     // keep the subject (faces / people found at import) in frame, whatever the zoom, motion or ratio
     const md = p.media?.[c.media];

@@ -11,6 +11,11 @@ import { sfxBuffer, isBuiltinSfx } from './sfx.js';
 import { LOOKS, lutFromFn, parseCube } from './filters.js';
 import { PipRenderer, needsGpu } from './pip.js';
 import { afxChain, hasAfx, voiceRanges, scheduleDuck } from './audiofx.js';
+/** AAC-LC in every MP4 (v9): where the browser has no AAC encoder, register mediabunny's own FFmpeg-AAC WASM encoder (MPL-2.0). */
+let aacReady = null;
+export function ensureAac() {
+  return (aacReady ||= (async () => { if (await canEncodeAudio('aac')) return 'native'; const { registerAacEncoder } = await import('@mediabunny/aac-encoder'); registerAacEncoder(); return 'wasm'; })().catch((e) => { aacReady = null; console.warn('AAC encoder unavailable', e.message); return 'none'; }));
+}
 
 const SR = 48000;
 
@@ -137,7 +142,7 @@ export async function exportVideo(p, opts = {}) {
   const vsrc = new CanvasSource(out, { codec, quality: vcodecQuality, keyFrameInterval: 2 });
   output.addVideoTrack(vsrc, { frameRate: fps });
   let asrc = null; const hasAudio = p.audio.some((a) => !a.mute) || p.video.some((c) => c.vol > 0);
-  if (hasAudio) { const ac = (await canEncodeAudio('aac')) ? 'aac' : (await canEncodeAudio('opus')) ? 'opus' : null; if (ac) { asrc = new AudioBufferSource({ codec: ac, bitrate: 192e3 }); output.addAudioTrack(asrc); } }
+  if (hasAudio) { await ensureAac(); const ac = (await canEncodeAudio('aac')) ? 'aac' : (await canEncodeAudio('opus')) ? 'opus' : null; if (ac) { asrc = new AudioBufferSource({ codec: ac, bitrate: 192e3 }); output.addAudioTrack(asrc); } }
   await output.start();
   const trProgs = new Map();
   try {

@@ -56,16 +56,27 @@ export const TEXT_ANIMS = { in: ['none', 'fade', 'pop', 'slide-up', 'slide-down'
 export const LETTER_ANIMS = new Set(['letters', 'wave', 'scramble', 'drop', 'elastic', 'cascade', 'neon-on', 'rise-blur', 'zoom-letters', 'swing', 'letters-out', 'scatter', 'fall', 'jitter', 'rainbow', 'bounce-letters', 'beat-letters']);
 export const PRO_BARS = ['none', 'wipe', 'side', 'frame', 'circle'];
 
-/** Keyframes: item.kf = [{t (seconds from item start), x, y, scale, rot, opacity}] eased between keys. */
-const smooth = (u) => u * u * (3 - 2 * u);
+/** Keyframes (v9): item.kf = [{t (seconds from item start), ease?, ...some of x, y, scale, rot, opacity, size}].
+ *  Each property is its own lane: it eases only between the keys that set it, so a key that only fades
+ *  does not freeze the position. Every key carries its own ease into the next key. */
+export const EASES = {
+  smooth: (u) => u * u * (3 - 2 * u), linear: (u) => u, in: (u) => u * u * u, out: (u) => 1 - (1 - u) ** 3,
+  inout: (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2), back: (u) => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2,
+  bounce: (u) => { const n = 7.5625, d = 2.75; if (u < 1 / d) return n * u * u; if (u < 2 / d) return n * (u -= 1.5 / d) * u + 0.75; if (u < 2.5 / d) return n * (u -= 2.25 / d) * u + 0.9375; return n * (u -= 2.625 / d) * u + 0.984375; },
+  elastic: (u) => (u === 0 || u === 1 ? u : 2 ** (-10 * u) * Math.sin((u * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1), hold: () => 0,
+};
+export const EASE_NAMES = { smooth: 'Smooth', linear: 'Linear', in: 'Ease in', out: 'Ease out', inout: 'Ease in-out', back: 'Overshoot', bounce: 'Bounce', elastic: 'Elastic', hold: 'Hold (jump)' };
+export const KF_PROPS = ['x', 'y', 'scale', 'rot', 'opacity', 'size'];
 export function keyed(item, t) {
   const k = item.kf; if (!k?.length) return item;
-  const local = t - (item.start || 0); const ks = [...k].sort((a, b) => a.t - b.t);
-  let a = ks[0], b = ks.at(-1);
-  if (local <= a.t) b = a; else if (local >= b.t) a = b;
-  else for (let i = 0; i < ks.length - 1; i++) if (local >= ks[i].t && local <= ks[i + 1].t) { a = ks[i]; b = ks[i + 1]; break; }
-  const u = a === b ? 0 : smooth((local - a.t) / (b.t - a.t)); const out = { ...item };
-  for (const f of ['x', 'y', 'scale', 'rot', 'opacity', 'size']) { const va = a[f] ?? item[f], vb = b[f] ?? item[f]; if (va !== undefined && vb !== undefined) out[f] = va + (vb - va) * u; }
+  const local = t - (item.start || 0); const ks = [...k].sort((a, b) => a.t - b.t); const out = { ...item };
+  for (const f of KF_PROPS) {
+    const lane = ks.filter((q) => q[f] !== undefined); if (!lane.length) continue;
+    let a = lane[0], b = lane.at(-1);
+    if (local <= a.t) { out[f] = a[f]; continue; } if (local >= b.t) { out[f] = b[f]; continue; }
+    for (let i = 0; i < lane.length - 1; i++) if (local >= lane[i].t && local <= lane[i + 1].t) { a = lane[i]; b = lane[i + 1]; break; }
+    const u = (EASES[a.ease] || EASES.smooth)((local - a.t) / Math.max(1e-6, b.t - a.t)); out[f] = a[f] + (b[f] - a[f]) * u;
+  }
   return out;
 }
 

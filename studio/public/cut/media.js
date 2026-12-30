@@ -181,7 +181,8 @@ export async function importFiles(files, onStep = () => {}, opts = {}) {
         catch (e) { meta.speech = false; console.warn('speech check skipped', f.name, e.message); }
       }
       // faces + people through the clip, for the keep-in-frame engine (framing.js); never blocks the import
-      if (kind === 'video' || kind === 'image') {
+      if ((kind === 'video' || kind === 'image') && opts.deferTrack) meta.trackPending = true;
+      else if (kind === 'video' || kind === 'image') {
         onStep(`Finding faces and people ${label}`, (i + 0.9) / list.length);
         try { const { trackSubjects } = await import('./ai.js'); meta.track = await trackSubjects(blob, kind, meta.duration || 3); }
         catch (e) { meta.track = []; meta.trackError = e.message; console.warn('subject tracking failed', f.name, e.message); }

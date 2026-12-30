@@ -173,12 +173,12 @@ test('desktop handoff: .otio and .edl describe the same cut as the phone timelin
   const { toOTIO, toEDL } = await import('../public/cut/interop.js');
   const media = [...clips(), song()]; const P = autoEdit({ template: TEMPLATES[0], media, song: media.at(-1), aspect: '9:16', targetLen: 20 });
   const o = toOTIO(P); const v = o.tracks.children[0];
-  const rate = o.global_start_time.rate; const len = v.children.reduce((a, c) => a + (c.OTIO_SCHEMA === 'Clip.1' ? c.source_range.duration.value / rate / (c.effects[0]?.time_scalar || 1) : 0), 0);
+  const rate = o.global_start_time.rate; const len = v.children.reduce((a, c) => a + (c.OTIO_SCHEMA === 'Clip.1' ? c.source_range.duration.value / rate : 0), 0);
   assert.ok(Math.abs(len - layout(P).duration) < 0.15, `otio video length ${len} vs ${layout(P).duration}`);
   assert.equal(v.children.filter((c) => c.OTIO_SCHEMA === 'Clip.1').length, P.video.length);
-  assert.ok(o.tracks.children[1].children.some((c) => c.media_reference.target_url === 'cornucopium.m4a'), 'music track');
+  assert.ok(o.tracks.children.some((t) => t.name === 'Music' && t.children.some((c) => c.media_reference?.target_url === 'cornucopium.m4a')), 'music track');
   JSON.parse(JSON.stringify(o));
-  const e = toEDL(P); assert.equal(new Set(e.match(/^\d{3}(?=  )/gm)).size, P.video.length); assert.match(e, /FROM CLIP NAME: (take|broll)_\d+\.mp4/);
+  const e = toEDL(P); assert.equal(new Set(e.match(/^\d{3}(?=  \S+ +[VB] )/gm)).size, P.video.length); assert.match(e, /FROM CLIP NAME: (take|broll)_\d+\.mp4/);
 });
 
 test('tracking never carries a position across a cut inside a clip', async () => {

@@ -122,7 +122,7 @@ try {
   assert.deepEqual(dark, [], 'black frames in the long edit');
   await pg.evaluate(() => window.__bd316.player.seek(31)); await pg.waitForTimeout(500); await pg.locator('#view').screenshot({ path: path.join(tmp, 'pack-title.jpg'), type: 'jpeg', quality: 80 });
   await pg.click('#play'); await pg.waitForTimeout(2500); await pg.click('#play');
-  const tc = await pg.textContent('#tc'); assert.ok(!/^00:31\.0/.test(tc), `playback moved (${tc})`);
+  const tc = await pg.textContent('#tc'); assert.ok(!/^00:31:00/.test(tc), `playback moved (${tc})`);
   const mem = await pg.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : -1);
   report.push(`playback: 12 points across the video drawn, none black (dark stage shots kept their light: ${darkOk.join(', ') || 'none'}), slowest frame ${drawMs.toFixed(0)} ms, JS heap ${mem} MB`);
 

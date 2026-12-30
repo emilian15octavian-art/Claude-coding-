@@ -82,7 +82,7 @@ try {
 
     // playback advances
     await pg.click('#play'); await pg.waitForTimeout(1500); await pg.click('#play');
-    const tc = await pg.textContent('#tc'); assert.ok(!tc.startsWith('00:00.0'), `playback moved (${tc})`);
+    const tc = await pg.textContent('#tc'); assert.ok(!tc.startsWith('00:00:00'), `playback moved (${tc})`);
 
     // every AI-team bot answers
     for (let i = 0; i < 10; i++) {
