@@ -229,6 +229,24 @@ export const findDuplicate = (item, list, igRecent = []) => {
   }
   return hits;
 };
+// 📵 Instagram daily cap (DIP, 26 Dec: "max 3 posts a day", his own Meta Business Suite posts included). Counts what is
+// already on the account today (Romania calendar day; igRecent = the account's latest posts, whoever made them) plus the
+// Studio's own Instagram posts of today that the read-back does not list yet. Pure, so check:worker tests it.
+export const IG_DAY_CAP = 3;
+export const roDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/Bucharest' });
+export const igPostsToday = (list, igRecent = [], now = Date.now()) => {
+  const today = roDay(now), seen = new Set();
+  for (const c of igRecent) if (c.at && roDay(c.at) === today) seen.add(String(c.id));
+  let n = seen.size;
+  for (const x of list) { const r = x.results?.instagram; if (r?.ok && !r.scheduled && r.at && roDay(r.at) === today && !seen.has(String(r.id))) n++; }
+  return n;
+};
+// the next calendar day (Romania) at the same clock time: where a capped post moves to
+export const nextIgDay = (when, now = Date.now()) => {
+  let t = Date.parse(when) || now; const today = roDay(now);
+  while (roDay(t) <= today) t += 864e5;
+  return new Date(t).toISOString();
+};
 // ✍️ Editor gate (the band: "verify posts yourself, always"): before a post goes out, it must not invent band facts,
 // misquote a verse, carry a wrong countdown, promise video on a photo, or use off-brand hashtags. A post that fails is
 // HELD (status 'held', reasons listed in the Studio) for the band to fix or approve, never posted as it is.
@@ -358,8 +376,8 @@ export const courier = async (env) => {
   }
   // Duplicate guard (see findDuplicate): repeats are skipped before anything is published, and two identical queued
   // items can never both go out (the first one published becomes history for the second).
-  let igRecent = [];
-  if (viaComposio.has('instagram')) { m.spend(1); try { igRecent = await cz.recentInstagram(env); } catch { /* guard still checks the Studio history */ } }
+  let igRecent = [], igKnown = false; // igKnown: the account's posts were really read (the daily cap only acts on a real count)
+  if (viaComposio.has('instagram')) { m.spend(1); try { igRecent = await cz.recentInstagram(env); igKnown = true; } catch { /* guard still checks the Studio history */ } }
   // 🧯 the Fixer first (before the duplicate guard, so a repaired caption is checked too): bot posts with broken words
   // get one of the band's unused caption blocks; time, platforms and media never change
   { const used = usedBank(list); list.forEach((x, k) => { if (x.status === 'queued' && Date.parse(x.when) <= Date.now() + 36e5) repairPost(x, k, used); }); }
@@ -443,7 +461,7 @@ export const courier = async (env) => {
   const dupNote = `${dupes ? `; ${dupes} repeat(s) not posted (duplicate guard)` : ''}${held ? `; ${held} post(s) held by the editor for the band to check` : ''}`;
   // (the guards above may have changed items, so the list is saved even when nothing is due: 6 writes a day)
   if (!due.length) { await readBack(); await env.WALL.put('studio', JSON.stringify(list.slice(-150))); return { ok: !mcFailed, summary: `Nothing due (${list.filter((x) => x.status === 'queued').length} queued)${dupNote}${mcNote()}` }; }
-  let fails = 0, deferredN = 0;
+  let fails = 0, deferredN = 0, capped = 0;
   const { b: barrier, rel } = await barrierState(env);
   // the Page/Instagram lookup + key check (cached 1 h): a key that can read but not post sends Facebook/Instagram
   // through Composio when Composio has them, and never makes a direct publish request (see assertCanPost)
@@ -469,6 +487,13 @@ export const courier = async (env) => {
     // a second item only starts when ALL its base requests fit; otherwise it waits whole for the next wake-up
     if (k > 0 && m.used + itemCost(item) > m.limit) { item.deferred = { at: new Date().toISOString(), why: 'request budget of this wake-up used up: goes at the next one' }; deferredN++; continue; }
     delete item.deferred;
+    // 📵 the daily cap: Instagram already has 3 posts today → a post that reached nobody yet moves whole to tomorrow,
+    // same time (its other platforms stay with it); one that already went out elsewhere skips only Instagram
+    if (igKnown && item.platforms.includes('instagram') && !item.results.instagram?.ok && !item.results.instagram?.skipped && igPostsToday(list, igRecent) >= IG_DAY_CAP) {
+      const why = `Instagram already has ${IG_DAY_CAP} posts today (the band's daily limit, Meta Business Suite posts included)`;
+      if (item.platforms.some((p) => item.results[p]?.ok)) item.results.instagram = { ok: false, skipped: true, capped: true, error: `${why}: not posted there`, at: new Date().toISOString() };
+      else { item.capMoved = { from: item.when, at: new Date().toISOString(), why }; item.when = nextIgDay(item.when); capped++; continue; }
+    }
     // 📁 Reels kept in the band's Google Drive: get a fresh link right before posting (links last one hour)
     if (item.media?.drive) {
       try { item.media.url = await cz.driveUrl(env, item.media.drive); item.media.type = 'video'; }
@@ -603,7 +628,7 @@ export const courier = async (env) => {
   await readBack();
   await env.WALL.put('studio', JSON.stringify(list.slice(-150)));
   const heldNote = held ? `; ${held} post(s) held for the band to check (see the Studio)` : '';
-  return { ok: !fails && !mcFailed, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + mcNote() + ` (~${m.used} of ${m.limit} requests)` };
+  return { ok: !fails && !mcFailed, summary: (fails ? `${fails} platform post(s) failed: see the Studio on the admin page` : `Published ${due.filter((x) => x.status !== 'held' && !x.deferred && !(x.capMoved && Date.parse(x.when) > Date.now())).length} Studio post(s)`) + dupNote.replace(/; \d+ post\(s\) held by the editor for the band to check/, '') + heldNote + (deferredN ? `; ${deferredN} waiting for the next wake-up (request budget)` : '') + (capped ? `; ${capped} moved to tomorrow (Instagram already has ${IG_DAY_CAP} posts today)` : '') + mcNote() + ` (~${m.used} of ${m.limit} requests)` };
 };
 
 // 🔑 Keys box helper (worker/keys.js): only this file talks to Meta
