@@ -54,3 +54,17 @@ Mr. D.I.P.
 ## Follow-up (once, after 10 days)
 
 Hi [name], a quick follow-up on the song I sent on [date]. If it isn't for you, no problem at all, and thank you for listening. Mr. D.I.P.
+
+## Radio rules read on the stations' own pages (31 December 2026)
+
+Full pitches are in DIP's private Google Doc "Radio: quiz answers and four pitches". Nothing sent; each needs his yes.
+
+| Station | Fit | What they want |
+|---|---|---|
+| Heaven's Metal (magazine + streaming radio) | Best: Christian and faith-adjacent metal | Review: streaming link, bio, artwork. Radio: MP3 download link + cover. https://heavensmetalmagazine.com/index.php/contact/ |
+| TheBlast.FM | Good, but ministry-minded | Link to ONE song, socials, live video, bio, testimony, pastor's letter preferred. No files, no AI music. https://www.theblast.fm/home/criteria-for-adding-music-to-theblast-fm/ |
+| Metal Express Radio | Good for Killer Maze | Form; MP3 link 192 kbps+; streaming links are ignored. https://www.metalexpressradio.com/contact-metal-express-radio/music-submissions/ |
+| Pariah Rocks, Indie & Unsigned | Maybe: nu metal listed | Site blocks robots; a person must check price and rules. https://www.pariahrocks.com/indie |
+| DOC Radio | Skip: wants alt, indie and pop rock | https://docradio.org/indie-christian-musician-resources.html |
+
+Paid pitching services and quizzes that lead to them: skip (stay free).
