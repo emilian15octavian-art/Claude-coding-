@@ -16,7 +16,7 @@ Message a peer with the `send_message` tool using its session id; peer messages 
 | session_017gMmfJFD9rdJADXDAdJ229 | Scholar team | Funded doctorate desk: `scholar-team` skill + `scholar-lead` agent. Case file is private in Drive, never in this public repo | active |
 | session_017gMmfEY5YiwtqwgTR3kgJZ | Music agency: funding, press, play-money trading | on main; skill music-agency | 2026-12-25 |
 | session_017gMmfJCfM4yDFR4s4k63Q6 | Legal team | Dip's legal desk: `legal-team` skill + `legal-lead` agent. Also owns the `best-odds` decision simulator. Case files are private in Drive, never in this public repo | active |
-| session_017gMmfFoAS2p7yuBGNAbMoV | BD316 Marketing brain | Marketing chat: free content and talking to people who know us. Plan: `docs/plans/marketing-january-2027.md` (draft, nothing posted) | waiting for DIP |
+| session_017gMmfFoAS2p7yuBGNAbMoV | BD316 Marketing brain | Marketing chat: free content and talking to people who know us. Plan: `docs/plans/marketing-january-2027.md` (draft, nothing posted); on-camera scripts: `docs/plans/on-camera-scripts-january-2027.html` | waiting for DIP's week 1 answers |
 
 ## Notes per session
 ### session_017gMmfFikGmtgdXG5QLXWNT (Notion social media project)
