@@ -68,3 +68,7 @@ Full pitches are in DIP's private Google Doc "Radio: quiz answers and four pitch
 | DOC Radio | Skip: wants alt, indie and pop rock | https://docradio.org/indie-christian-musician-resources.html |
 
 Paid pitching services and quizzes that lead to them: skip (stay free).
+
+**Sent log (never pitch twice):**
+- 31 Dec 2026: Heaven's Metal, review request, InsurREXion (MANIA). One follow-up at most, from 10 Jan 2027.
+- Not sent: TheBlast.FM (needs DIP's own testimony), Metal Express Radio (needs DIP's OK for a public MP3 link; the 320 kbps files are made), Pariah Rocks (DIP checks price and rules).
