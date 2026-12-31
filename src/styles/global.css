@@ -218,7 +218,7 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
 
 /* The page bleeds (src/scripts/bleed.ts): pixel drips behind everything, headings tear while you scroll hard and heal when you stop. */
 .bleed { position: fixed; inset: 0; z-index: -1; inline-size: 100%; block-size: 100%; image-rendering: pixelated; pointer-events: none; }
-.tear { transform: skewX(calc(var(--tear, 0) * -7deg)); text-shadow: calc(var(--tear, 0) * 0.14em) 0 0 rgb(229 56 59 / 0.75), calc(var(--tear, 0) * -0.09em) calc(var(--tear, 0) * 0.05em) 0 rgb(141 18 24 / 0.8), 0 calc(var(--tear, 0) * 0.5em) 0 rgb(141 18 24 / 0.35); }
+.tear { transform: skewX(calc(var(--tear, 0) * -6deg)); text-shadow: calc(var(--tear, 0) * 0.12em) 0 0 color-mix(in srgb, currentColor 38%, transparent), calc(var(--tear, 0) * -0.08em) calc(var(--tear, 0) * 0.05em) 0 color-mix(in srgb, currentColor 24%, transparent); }
 @media print, (prefers-reduced-motion: reduce) { .bleed { display: none; } .tear { transform: none; text-shadow: none; } }
 
 /* Reveal-on-scroll: only active when JS added .motion-ok (so reduced-motion and no-JS keep everything visible). */
