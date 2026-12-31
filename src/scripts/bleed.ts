@@ -130,3 +130,5 @@ function start(g: CanvasRenderingContext2D) {
   size();
   theme();
 }
+
+export {};
