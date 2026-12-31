@@ -19,3 +19,4 @@
 - 2026-12-25 autopilot: doctor 1 problem (Codeberg mirror, needs DIP's PC); hive 24 Dec: 3/3 reels published IG+FB, failing bots none, 1 Facebook native pre-schedule miss (known: Meta key lacks pages_manage_posts, T05-T08); scouting skipped to save tokens (DIP 25 Dec economy rule); 25 Dec queue 08:37 Christmas reel, 16:37 D1, 18:37 picture
 - 2026-12-30: doctor 1 known (Codeberg IP block, DIP pushes from PC); Search Console: sitemap 379 URLs 0 errors, /ro/ + /en/music/ indexed PASS, /en/ folded into / by Google (same English page, expected); 6 scheduling-chat reels pass the Studio exam at 92 with their hook line, held for DIP's Meta days.
 - 2026-12-31 doctor: 1 known (Codeberg IP block). Fixed KB-FILLER (model filler in Knowledge insights). Scheduling paused per DIP; Vera + CAP3 live in 5df900b.
+- 2026-12-31 Search Console: sitemap 379 sent, 0 errors; /ro/ and /en/music/ indexed (pass); /en/ counted as duplicate of / (SEO-DUP).
