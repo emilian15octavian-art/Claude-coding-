@@ -15,7 +15,7 @@
 
 <!-- AUTO-SNAPSHOT -->
 ## Pre-compact snapshot (auto)
-- at: 2026-12-30T01:37:01Z (auto)
-- diff:  1 file changed, 3 insertions(+), 3 deletions(-)
-- dirty (1): claude/supervisor/STATE.md
+- at: 2026-12-31T03:13:41Z (auto)
+- diff: no diff
+- dirty (0):
 <!-- /AUTO-SNAPSHOT -->

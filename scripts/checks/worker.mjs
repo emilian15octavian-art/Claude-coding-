@@ -1560,10 +1560,12 @@ await t('composio autopilot', async () => {
     e.AI = realAI;
     // the Notion Reader learns from the band's "Hive Learning" page tree once, and only again when it changes
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
-    const realAI2 = e.AI; e.AI = { run: async () => ({ response: '1. Put a question on the first carousel slide\n2. Keep on-screen text to three words in big letters\n3. End the reel on the first frame so it loops' }) };
+    const realAI2 = e.AI; e.AI = { run: async () => ({ response: 'Here are five rules for hooks, captions and reels:\n1. Put a question on the first carousel slide\n2. Keep on-screen text to three words in big letters\n3. End the reel on the first frame so it loops\nI\'m unable to watch the reels themselves, so these come from the captions.' }) };
     let nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });
     const kbx = (await e.WALL.get('kb', 'json')) ?? [];
     ok(/Learned from 2 changed Notion page/.test(nr.results.notionReader?.summary || '') && kbx.filter((x) => x.source === 'notion').length === 2 && ((await e.WALL.get('kb-insights', 'json')) ?? [])[0] === 'Put a question on the first carousel slide', `The Notion Reader did not learn from the Hive Learning pages (${nr.results.notionReader?.summary})`);
+    { const kbi = (await e.WALL.get('kb-insights', 'json')) ?? []; ok(kbi.length === 3 && !kbi.some((l) => /^(Here are|I'm unable)/.test(l)), `Model filler reached the writers' insights (${JSON.stringify(kbi)})`); }
+    { const { isInsight } = await import('../../worker/insights.js'); ok(['Sure, here is what I found in the notes:', 'Based on the notes, the band should post more', 'I cannot see the videos, only the text', 'Rules:'].every((l) => !isInsight(l)) && isInsight('Open on a face before any text appears'), 'isInsight lets model filler through or drops a real rule'); }
     ok(calls.filter((x) => x.slug === 'NOTION_GET_PAGE_MARKDOWN').every((x) => ['11111111222233334444555555555555', 'abcdefabcdefabcdefabcdefabcdefab'].includes(x.arguments.page_id)), 'The Notion Reader read pages outside the Hive Learning tree');
     await e.WALL.put('bots', JSON.stringify({ results: { ...fresh, notionReader: { date: new Date(Date.now() - 25 * 36e5).toISOString(), ok: true } } }));
     nr = await runBots(e, 'https://claude-coding.bleedingdebts316.workers.dev', { health });

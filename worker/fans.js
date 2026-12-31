@@ -6,6 +6,7 @@
 //  - GET  /n/<post id>             share page for a news post: preview for WhatsApp/Facebook/X, then opens the News page
 //  - POST /api/fans/admin/...      admin: founders list + thank-you drafts, add a founder by hand, set the launch
 // Privacy: e-mail addresses from Ko-fi are never stored; private supporters are kept without a name.
+import { cleanInsights, isInsight } from './insights.js';
 import { adminGate, wordFilter, publicPost, limited } from './wall.js';
 
 // 📘 The Playbook: one living set of writing rules every writer bot follows (captions, plans, pitches, thank-yous,
@@ -42,7 +43,7 @@ export const playbook = async (env) => {
   try { pb = (await env.WALL?.get('playbook')) || DEFAULT_PLAYBOOK; } catch { /* default */ }
   // The Absolute Hook Rule and the top knowledge insights travel with the Playbook to every writer bot
   let insights = '';
-  try { insights = ((await env.WALL?.get('kb-insights', 'json')) ?? []).slice(0, 8).map((x) => `- ${x}`).join('\n'); } catch { insights = ''; }
+  try { insights = ((await env.WALL?.get('kb-insights', 'json')) ?? []).filter(isInsight).slice(0, 8).map((x) => `- ${x}`).join('\n'); } catch { insights = ''; }
   let strat = '';
   try { const st = await env.WALL?.get('strategy', 'json'); if (st?.focus) strat = `\n\nTODAY'S FOCUS (the Strategist set this from today's data — follow it):\n${st.focus}`; } catch { strat = ''; }
   return `${pb}\n\nABSOLUTE HOOK RULE (applies to every hook, caption, on-screen text and description):\n${await hookRule(env)}${insights ? `\n\nWHAT WE LEARNED (from studied videos):\n${insights}` : ''}${strat}`;
@@ -651,16 +652,16 @@ export const fans = async (request, env, pathname) => {
                 { role: 'user', content: sample },
               ], max_tokens: 400, temperature: 0.3,
             });
-            insights = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter((l) => l.length > 15).slice(0, 5);
+            insights = cleanInsights(out?.response);
           } catch { insights = []; }
         }
         kb.unshift({ id: kid, title: String(body.title || fromLink?.title || (fromLink ? fromLink.host : 'Transcript')).slice(0, 120), source: (fromLink ? fromLink.url : src).slice(0, 300), chars: text.length, date: new Date().toISOString(), insights, ...(fromLink ? { via: 'link' } : {}) });
         if (fromLink) link = { ok: true, host: fromLink.host, chars: text.length, insights: insights.length };
-        const all = [...new Set(kb.flatMap((x) => x.insights || []))].slice(0, 30);
+        const all = [...new Set(kb.flatMap((x) => (x.insights || []).filter(isInsight)))].slice(0, 30);
         await env.WALL.put('kb-insights', JSON.stringify(all));
       }
       await env.WALL.put('kb', JSON.stringify(kb.slice(0, 100)));
-      return json({ kb, insights: (await env.WALL.get('kb-insights', 'json')) ?? [], ...(link ? { link } : {}) });
+      return json({ kb, insights: ((await env.WALL.get('kb-insights', 'json')) ?? []).filter(isInsight), ...(link ? { link } : {}) });
     }
     if (pathname === '/api/fans/admin/playbook') {
       if (typeof body.playbook === 'string') {

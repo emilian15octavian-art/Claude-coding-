@@ -2,6 +2,7 @@
 // with the site check in health.js. Rules that keep the accounts safe: no new schedules, a handful of
 // requests per run (well under the free plan's 50 per run), nothing on the code host, nothing posted anywhere
 // automatically. Results are saved in KV ("bots") and shown on the admin page.
+import { cleanInsights, isInsight } from './insights.js';
 import { leaksIn } from './leaks.js';
 import { wordFilter } from './wall.js';
 import { playbook, hookRule, DEFAULT_HOOK_RULE } from './fans.js';
@@ -1121,7 +1122,7 @@ const notionReader = async (env) => {
           { role: 'system', content: 'These are notes the band collected about social posts and reels that worked (captions, on-screen text, observations). Extract the 5 most useful, concrete rules for writing hooks, captions, carousels or short videos for an independent old-school/Christian metal band. One per line, max 25 words each, imperative. Never copy anyone\'s exact words, names or numbers. No links.' },
           { role: 'user', content: clean.slice(0, 12000) },
         ], max_tokens: 400, temperature: 0.3 });
-        insights = String(out?.response ?? '').split('\n').map((l) => l.replace(/^[-*\d.)\s]+/, '').trim()).filter((l) => l.length > 15 && l.length < 220 && !/https?:|spotify/i.test(l)).slice(0, 5);
+        insights = cleanInsights(out?.response);
       } catch { insights = []; }
     }
     if (!insights.length) continue;
@@ -1133,7 +1134,7 @@ const notionReader = async (env) => {
   }
   if (learned) {
     await env.WALL.put('kb', JSON.stringify(kb.slice(0, 100)));
-    await env.WALL.put('kb-insights', JSON.stringify([...new Set(kb.flatMap((x) => x.insights || []))].slice(0, 30))); // newest first: they reach the writers
+    await env.WALL.put('kb-insights', JSON.stringify([...new Set(kb.flatMap((x) => (x.insights || []).filter(isInsight)))].slice(0, 30))); // newest first: they reach the writers
   }
   return { ok: true, summary: learned ? `Learned from ${learned} changed Notion page(s) (${pages.length} read): ${kb[0].insights[0]}` : `Read ${pages.length} Notion page(s): ${changed ? 'no usable notes' : 'nothing new'}` };
 };
@@ -1428,7 +1429,7 @@ const hookLab = async (env) => {
   const scores = lines.map((l) => parseFloat(l.split('|')[0])).filter((n) => n > 0 && n <= 10);
   const avg = scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null;
   let insights = '';
-  try { insights = ((await env.WALL.get('kb-insights', 'json')) ?? []).slice(0, 10).join('\n'); } catch { insights = ''; }
+  try { insights = ((await env.WALL.get('kb-insights', 'json')) ?? []).filter(isInsight).slice(0, 10).join('\n'); } catch { insights = ''; }
   const upd = await env.AI.run('@cf/meta/llama-3.1-8b-instruct-fast', {
     messages: [
       { role: 'system', content: 'Improve this hook rulebook for an independent Christian metal band\'s short videos. Keep it 5-7 numbered lines, plain words, keep every safety line (never political, no fake urgency or numbers, no bait). Use the scored examples and the learned techniques. Reply with the numbered rules only.' },
