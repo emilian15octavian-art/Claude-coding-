@@ -28,6 +28,8 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `after-cooldown` | ours, DIP's rule | Memory | Reads every message a usage limit cut, before any work | 2026-12-30 |
 | `nonstop` | ours, idea from Charlie Hills' zip | Automation | One goal until done, few wake-ups | 2026-12-30 |
 | `code-cartoon` | ours, idea from DIP's zip | Video | Drawn cartoon reel from code, free | 2026-12-30 |
+| `cinematic-scroll-websites` | [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) at 31a0f83 (MIT) | UX & Conversion | Ten scroll-story designs with full build prompts and a scrub script. Six days old when added, scan clean, copied not linked | 2026-12-31 |
+| `story-audit` | ours, idea from DIP's PDF | Content | Finds what our winning reels have in common, then writes the next scripts | 2026-12-31 |
 | `target-audience` | ours, from DIP's guide | Copywriting | Who we speak to; one group and one door before writing | 2026-12-30 |
 | `lead-magnets` | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Copywriting | Plan a free gift people swap an e-mail address for | 2026-12-30 |
 | `translate-meaning` | own (method from [andrewyng/translation-agent](https://github.com/andrewyng/translation-agent), MIT) | Writing, translation | Exact meaning and natural wording in any language, faith words, one language at a time |

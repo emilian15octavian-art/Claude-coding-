@@ -19,6 +19,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [context7](https://github.com/upstash/context7) | In | Fresh documentation, added by `link` |
 | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | In | Fetch and file tools |
 | [effe-exe/ghost-studio](https://github.com/effe-exe/ghost-studio) | In | Skills `ghost` (website design studio, 5,600 references) and `ghost-scroll` (scroll-driven film page) |
+| [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) | In | Skill `cinematic-scroll-websites` (ten scroll-story designs with build prompts) |
 | [claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | In | Studying videos |
 | [free-claude-code](https://github.com/Alishahryar1/free-claude-code) | PC | Free models when the Claude limit is used up. [Guide](../tools/free-claude-code/README.md) |
 | [context-mode](https://github.com/mksglu/context-mode) | Cloud + PC | Saves tokens. [Guide](../tools/context-mode/README.md) |

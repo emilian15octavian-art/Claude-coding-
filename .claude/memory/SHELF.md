@@ -7,6 +7,11 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2026-12-31 | Business model and product plans 2027 | GitLab docs/plans/model-2027.md, nobody-knows-2027.md (private, proposals) | offers, products, scripts | marketing, selling-machine
+- 2026-12-31 | Vera's right voice (Chatterbox) | skill vera-presenter, scripts/say.py and pace.py | every Vera voice line | all Vera work
+- 2026-12-31 | diffusr connector | MCP diffusr, 2 free 15 s template ads; dry run first, DIP's yes before making | ads of the site and band, never Vera (it uses its own voices) | marketing, video
+- 2026-12-31 | Story Audit guide (DIP's PDF) | skill story-audit; scripts in GitLab docs/plans/story-scripts-2027.md | finding why reels win, next scripts | all content chats
+- 2026-12-31 | Skill cinematic-scroll-websites (DIP's link) | .claude/skills/cinematic-scroll-websites | pages where scrolling plays a film | site, design
 - 2026-12-30 | Two zips from Drive: signal-run (3D film template), code-cartoon (drawn cartoons) | skill code-cartoon; signal-run stays in Drive | reels without filming or credits | reels, video studio
 - 2026-12-30 | Selling plan 2027: buyers, funnels, price ladder, pitches (draft) | GitLab site repo docs/plans/selling-2027.md | any offer, post, page or Vera script that should lead somewhere | site, social, marketing
 - 2026-12-30 | Claude Academy (free courses with badges) | https://academy.claude.com, study pack in DIP's Drive | DIP earns the badges himself; only earned ones go on the CV | career
