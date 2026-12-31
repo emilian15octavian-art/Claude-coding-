@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2026-12-31 | Marketing plan January 2027 (draft) | docs/plans/marketing-january-2027.md | 4 weeks, 3 post ideas and 5 places outside Romania a week, one number to watch; waits for DIP's yes | marketing chat, post-scheduler, viral-content-architect
 - 2026-12-31 | Business model and product plans 2027 | GitLab docs/plans/model-2027.md, nobody-knows-2027.md (private, proposals) | offers, products, scripts | marketing, selling-machine
 - 2026-12-31 | Vera's right voice (Chatterbox) | skill vera-presenter, scripts/say.py and pace.py | every Vera voice line | all Vera work
 - 2026-12-31 | diffusr connector | MCP diffusr, 2 free 15 s template ads; dry run first, DIP's yes before making | ads of the site and band, never Vera (it uses its own voices) | marketing, video
