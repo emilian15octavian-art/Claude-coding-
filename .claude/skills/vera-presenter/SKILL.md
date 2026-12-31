@@ -79,3 +79,4 @@ When DIP corrects anything about her, fix it, then add one dated line here in th
   - **Cute** (welcomes, games, thank you, small favours): expression 0.7, cfg 0.4, warm and playful, short questions, a grown woman and never a baby voice.
   - **Serious** (faith, doubt, grace, a listener's story): expression 0.38, cfg 0.5, slower, long pauses, no jokes at all.
   - Always the same: her own sample as reference, likeness 0.80 or more, the brand line in separate beats, a new script each time.
+- **31 Dec 2026, DIP (on a branding manager's advice): Vera is no longer on the website.** Never add her back to the site, in any page, video, caption or image, without his word. She still promotes his projects in general, off the site; her kit, voice, moods and skill trees stay as they are. This overrides every older line here about the site welcome or guiding visitors on the site.
