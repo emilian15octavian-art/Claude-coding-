@@ -9,7 +9,9 @@ Install one: `node scripts/toolbelt/check.mjs --install --only <id>`. Install al
 | uv | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | ✅ Works, tested 2026-12-30 |  |
 | reverse-api-engineer | [kalil0321/reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer) | ✅ Works, tested 2026-12-30 |  |
 | claude-real-video | [HUANGCHIHHUNGLeo/claude-real-video](https://github.com/HUANGCHIHHUNGLeo/claude-real-video) | ✅ Works, tested 2026-12-30 |  |
-| big-files | [microsoft/markitdown](https://github.com/microsoft/markitdown) | ✅ Works, tested 2026-12-30 | Zips, bundles, long documents and big tables (markitdown + duckdb + py7zr), skill big-files. Not for RAR or scanned PDFs without text |
+| big-files | [microsoft/markitdown](https://github.com/microsoft/markitdown) | ✅ Works, tested 2026-12-31 | Zips, bundles, long documents and big tables (markitdown + duckdb + py7zr), skill big-files. Not for RAR or scanned PDFs without text |
+| 7zip | [ip7z/7zip](https://github.com/ip7z/7zip) | ✅ Works, tested 2026-12-31 | Makes files small enough to send: zip, 7z, split parts, join, songs under a size limit (skill big-files, pack.py). Not for making RAR |
+| zstd | [facebook/zstd](https://github.com/facebook/zstd) | ✅ Works, tested 2026-12-31 | Very fast compression, .zst files |
 | vera-video-check | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | ✅ Works, tested 2026-12-30 | Machine check of talking videos (faster-whisper + mediapipe). Our own videos only: its pillow and protobuf versions have open security notes |
 | frida | [frida/frida](https://github.com/frida/frida) | ✅ Works, tested 2026-12-30 |  |
 | androguard | [androguard/androguard](https://github.com/androguard/androguard) | ✅ Works, tested 2026-12-30 |  |

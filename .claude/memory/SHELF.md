@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2026-12-31 | Tools to compress, zip, split and send files (7-Zip, zstd, pack.py) | .claude/skills/big-files (section Make it small enough to send) | zip, 7z, split parts, songs under a size limit | all chats
 - 2026-12-31 | public-apis: 2,699 free/public APIs on a searchable shelf | node scripts/apis/library.mjs find <words> --nokey (https://github.com/public-apis/public-apis) | outside data for site, radio research, content | all chats
 - 2026-12-31 | Radio Screening Quiz (Jotform from an Instagram post) | https://form.jotform.com/263047369307158 | Nothing to use: paid radio pitching, no company named, no plays promised. Not filled in. Pitch stations ourselves for free (press-radio-agent) | supervisor
 - 2026-12-31 | DIP on-camera scripts: series concept, 5 formats, 13 full scripts, no dates | docs/plans/on-camera-scripts-january-2027.html | every band post, reel and caption in January | all chats
