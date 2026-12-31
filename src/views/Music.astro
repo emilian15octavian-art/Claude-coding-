@@ -1,7 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import VeraLine from '../components/VeraLine.astro';
 import PageHead from '../components/PageHead.astro';
 import SongList from '../components/SongList.astro';
 import LyricFinder from '../components/LyricFinder.astro';
@@ -21,7 +20,6 @@ const schema = await Promise.all(releases.map(async (r) => {
 ---
 <Base lang={lang} pageKey="music" pageType="CollectionPage" schema={schema}>
   <PageHead lang={lang} pageKey="music" />
-  <VeraLine lang={lang} say="music" />
   <section class="container section-tight" aria-labelledby="disco">
     <h2 id="disco" class="visually-hidden">{t(lang, 'music.discography')}</h2>
     {releases.length ? (

@@ -289,7 +289,7 @@ textarea.input { min-block-size: 10rem; resize: vertical; }
   .aether::before { animation: aether-breathe 800s ease-in-out infinite alternate !important; }
   .aether::after { animation-duration: 460s !important; }
 }
-/* a video is talking (Vera.astro): the light waits where it is */
+/* a video is talking (html.calm): the light waits where it is */
 .calm .aether::before, .calm .aether::after { animation-play-state: paused; }
 /* screens that redraw slowly (e-ink, some power-saving modes): still light, no motion */
 @media (update: slow) { .aether::before, .aether::after { animation: none; } }

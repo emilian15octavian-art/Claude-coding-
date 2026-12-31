@@ -5,7 +5,6 @@
  */
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import VeraLine from '../components/VeraLine.astro';
 import { type Locale } from '../i18n/locales';
 import { t } from '../i18n/t';
 interface Props { lang: Locale }
@@ -15,7 +14,6 @@ const msgs = { sent: c('sent'), error: c('error'), rejected: c('rejected'), slow
 ---
 <Base lang={lang} pageKey="collab">
   <PageHead lang={lang} pageKey="collab" lead={c('lead')} />
-  <VeraLine lang={lang} say="collab" />
   <div class="container collab">
     <section class="cards">
       <article class="card-c"><h2>🎸 {c('aT')}</h2><p>{c('aX')}</p></article>

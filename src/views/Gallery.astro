@@ -3,7 +3,6 @@ import { Image, getImage } from 'astro:assets';
 import ComicStrip from '../components/ComicStrip.astro';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import VeraLine from '../components/VeraLine.astro';
 import Icon from '../components/Icon.astro';
 import { type Locale } from '../i18n/locales';
 import { pick, t } from '../i18n/t';
@@ -35,7 +34,6 @@ const schema = [...groups.flatMap((g) => g.top), ...loose].slice(0, 20).map((p) 
 ---
 <Base lang={lang} pageKey="gallery" pageType="CollectionPage" schema={schema}>
   <PageHead lang={lang} pageKey="gallery" lead={t(lang, 'pages.gallery.description')} />
-  <VeraLine lang={lang} say="gallery" />
   <div class="gal">
     {!items.length && <p class="empty container">{t(lang, 'gallery.noPhotos')}</p>}
     {groups.length > 1 && (

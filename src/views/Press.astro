@@ -3,7 +3,6 @@ import { Picture } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import VeraLine from '../components/VeraLine.astro';
 import Email from '../components/Email.astro';
 import Icon from '../components/Icon.astro';
 import { type Locale } from '../i18n/locales';
@@ -24,7 +23,6 @@ const qrShort = `${Astro.site!.host}/qr`;
 ---
 <Base lang={lang} pageKey="press">
   <PageHead lang={lang} pageKey="press" lead={t(lang, 'press.intro')} />
-  <VeraLine lang={lang} say="press" />
   <div class="container press stack-l">
     <section class="kit block" aria-label={t(lang, 'press.kit')}>
       <a data-astro-prefetch="false" class="btn btn-primary kit-btn" href="/press/bleeding-debts-316-press-kit.zip" download><Icon name="download" size={20} />{t(lang, 'press.kit')}</a>

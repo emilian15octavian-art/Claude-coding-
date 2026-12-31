@@ -56,7 +56,7 @@ const meaning = (l, where, source, text) => {
 };
 // Names stay exactly as they are in every language; Serbian is written in Cyrillic; one name for the Hall of Founders per language
 const keep = ['Bleeding Debts 316', 'Debt Collectors', 'Mr. D.O.M.', 'Mr. D.I.P.', 'RUSH', 'Gray Gatz Be', 'InsurREXion (MANIA)', 'Killer Maze'];
-const latinOk = /Bleeding Debts 316|bleedingdebts316\.com|Miss Vera Vexx|InsurREXion|Gray Gatz Be|cornucopium|“Rising up, standing straight\.”|(?:The )?Debt Collectors|Mr\. D\.\w\.\w\.|Killer Maze|JavaScript|Enter|Esc|SoundCloud|YouTube|Spotify|Ko-fi|PayPal|Patreon|Linktree|Instagram|Facebook|Samsung Internet|iPhone|Stripe|Brevo|Cloudflare|Turnstile|\.?zip|Blog|\{\w+\}|\b[A-Z0-9]{2,}\b/g;
+const latinOk = /Bleeding Debts 316|bleedingdebts316\.com|InsurREXion|Gray Gatz Be|cornucopium|“Rising up, standing straight\.”|(?:The )?Debt Collectors|Mr\. D\.\w\.\w\.|Killer Maze|JavaScript|Enter|Esc|SoundCloud|YouTube|Spotify|Ko-fi|PayPal|Patreon|Linktree|Instagram|Facebook|Samsung Internet|iPhone|Stripe|Brevo|Cloudflare|Turnstile|\.?zip|Blog|\{\w+\}|\b[A-Z0-9]{2,}\b/g;
 for (const l of langs.slice(1)) for (const [k, v] of Object.entries(files[l])) {
   if (!en[k]) continue;
   for (const n of keep) if (en[k].includes(n) && !String(v).includes(n)) r.error(`${l}.json: "${k}" changes or drops the name "${n}": ${v}`, 'Names are never translated.');

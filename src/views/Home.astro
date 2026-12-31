@@ -7,7 +7,6 @@ import Icon from '../components/Icon.astro';
 import { locales, type Locale } from '../i18n/locales';
 import Report from '../components/Report.astro';
 import WhichOne from '../components/WhichOne.astro';
-import Vera from '../components/Vera.astro';
 import Bulletin from '../components/Bulletin.astro';
 import { EPISODES } from '../lib/comics';
 import doorPalace from '../assets/images/film/gray-gatz-be.jpg';
@@ -54,9 +53,6 @@ const doors = [
   </Report>
 
   <Bulletin lang={lang} />
-
-  <!-- The guide: who the band is and where to go first -->
-  <Vera lang={lang} />
 
   <!-- Explore drawer: every feature one tap away, tucked into a panel on the side so the page itself stays calm.
        Open it with the tab on the side (tap, or drag it inwards); close with Esc, a tap outside, or dragging it back. -->
@@ -181,7 +177,6 @@ const doors = [
     <p><a class="arrow-link" href={path('about', lang)}>{t(lang, 'faith.link')} <Icon name="arrow" size={16} /></a> <a class="arrow-link" href={`${path('about', lang)}#musicians`}>{t(lang, 'wise.title')} <Icon name="arrow" size={16} /></a></p>
   </section>
 
-
   <!-- Latest updates: the 3 newest blog posts (replaces the corner pop-up) -->
   <UpdatesPanel lang={lang} />
 
@@ -193,9 +188,7 @@ const doors = [
     <Community lang={lang} />
   </div>
 
-
   <LaunchCard lang={lang} />
-
 
   <section id="newsletter" class="nl-top" aria-labelledby="nl-title">
     <div class="container nl-in">
@@ -205,7 +198,6 @@ const doors = [
   </section>
 
 </Base>
-
 
 <style>
   .support-group :global(.support-text), .support-group :global(.support-secure), .support-group :global(.community-headline) { display: none; }
