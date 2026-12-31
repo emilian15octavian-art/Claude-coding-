@@ -1,7 +1,8 @@
 # Content log: one line per post (newest first). Rule and method: skill `content-loop`
 | Date | Post | Series | Reach | Skip % | Watch s | Sends | × median | Lesson | Next post changes |
 |---|---|---|---|---|---|---|---|---|---|
-| 29 Dec | "Guess the metal lyric in 3 seconds" (Killer Maze, 20:39) | game reel | 52 (3 h old) | 62 | 4.1 | 0 | too early | Read again after 24 h | - |
+| 30 Dec | Miss Vera Vexx: intro reel (16:45) / "has news" reel (18:00) (DIP posted) | Vera | 21 / 10 | 68 / 67 | 11.5 / 14.9 | 0 | 0.2 / 0.1 | Long watch holds, but reach falls each repeat: the same intro posted again reaches fewer each time | Stop reposting the same Vera intro; one new Vera story at a time |
+| 29 Dec | "Guess the metal lyric in 3 seconds" (Killer Maze, 20:39) | game reel | 109 | 67 | 4.1 | 0 | 1.0 | At 1 day it matches the face-hook median; skip 67 % is above the why-hook reels (54-62 %) | Try a why-question first card on the next game reel |
 | 27-28 Dec | Miss Vera Vexx: "has news" reel 27 Dec / intro reel 27 Dec / intro reel 28 Dec (DIP posted) | Vera | 132 / 43 / 20 | 59 / 60 / 83 | 11.2 / 9.9 / 7.4 | 0 | n/a (new) | Real news holds people 11 s, the longest watch of all reels here; the same "Meet Miss Vera" caption posted 6 times sank from 43 to 2 | Vera brings one new piece of news each time; the introduction is used up |
 | 26 Dec | "Christian metal, explained to your family" (11:38) | explainer | 113 | 56 | 4.6 | 0 | 1.0 | Low skip: the first card says exactly what it is | Keep |
 | 24-28 Dec | Template posts at 07:00, 13:00 and 16:00Z ("... 🔥 Some people believe that. We disagree.", "Real lines from ...") | templates | 7-20 (15 posts) | 67-86 (reels) | n/a | 0 | 0.1 | Drop rule met: far under half the median five times and more, and they use up the day's places | Ask DIP to stop these; keep the places for why-questions |
