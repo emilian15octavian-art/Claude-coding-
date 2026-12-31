@@ -91,3 +91,6 @@ slot). Mistake made on 9 Dec: launch reels accepted at :38 times, then re-timed 
 - On those days the hive has ONE slot, 16:30Z (social chat reels). The Promoter must not plan 20:30Z then; CAP3 guard to enforce.
 - 27 Dec: removed F1-debt my4egkv8hwd (payload in c564228 content/reels/hive_items_f.json) and Promoter my4vsvohp4 (exam 54/85), DIP approved via question box.
 - 26 Dec 21:45Z: Meta Business Suite also posts an IG reel at 16:00Z most days (18-25 Dec), so DIP alone often fills 3. Hive holds the 6 reels from the scheduling chat (bd316-1206/1208 a-c, site exam 68-80, revised captions requested) and F1-debt until DIP lists his Meta days for 28 Dec-6 Jan (social chat asking him).
+
+## 2026-12-31 DIP: "Postpone posts" (relayed, then confirmed twice in the question box)
+- Saved to content/postponed/ and removed from the Studio: my1g8n53lla (1 Jan NY post), myalkb1jp4 (Promoter, 31 Dec 20:30Z). Promoter switched off (promo on:false). my965xb7p4 stays held. To lift: re-add each saved item (studio add) and switch the Promoter back on.
