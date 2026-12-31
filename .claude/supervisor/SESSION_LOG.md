@@ -89,3 +89,6 @@ doctor Codeberg path). Pushed GitLab + Codeberg main (Codeberg remote corrected 
 
 ## 2026-12-30 release 5df900b live (peer session, DIP approved there)
 - Vera on home page + range streaming; includes CAP3 Instagram 3-a-day cap (988f93c, b44101a) and PLAN-DATE (6d9b991). Scheduling paused per DIP ("Solve issues, not scheduling for now").
+
+## 2026-12-31 release c52581d live (DIP approved via question box)
+- gate 27/27 + hive:sim clear; home quiz (7303219), KB-FILLER (662a126), npm audit fix (c52581d). Post-deploy: version live, merge watcher [], routes 200, 22 pages x 2 widths, 314 links, 0 problems. Rollback: revert on main -> 5df900b.
