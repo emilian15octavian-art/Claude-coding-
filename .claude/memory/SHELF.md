@@ -7,7 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
-- 2026-12-31 | DIP on-camera scripts: 12 behind-the-song scripts, 5 formats, January dates | docs/plans/on-camera-scripts-january-2027.html | every band post, reel and caption in January | all chats
+- 2026-12-31 | DIP on-camera scripts: series concept, 5 formats, 13 full scripts, no dates | docs/plans/on-camera-scripts-january-2027.html | every band post, reel and caption in January | all chats
 - 2026-12-31 | Marketing plan January 2027 (draft) | docs/plans/marketing-january-2027.md | 4 weeks, 3 post ideas and 5 places outside Romania a week, one number to watch; waits for DIP's yes | marketing chat, post-scheduler, viral-content-architect
 - 2026-12-31 | Business model and product plans 2027 | GitLab docs/plans/model-2027.md, nobody-knows-2027.md (private, proposals) | offers, products, scripts | marketing, selling-machine
 - 2026-12-31 | Vera's right voice (Chatterbox) | skill vera-presenter, scripts/say.py and pace.py | every Vera voice line | all Vera work

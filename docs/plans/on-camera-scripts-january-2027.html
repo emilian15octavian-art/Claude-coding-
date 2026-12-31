@@ -1,95 +1,210 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Behind the songs scripts</title>
-<meta name="claude:search" content="Twelve short on-camera scripts about the stories behind four metal songs, with a filming and posting schedule for January 2027. The speaker types their own true words into the gaps, sees them drop into the script, opens it in large text for filming and copies the answers. Black, white and red. Also: teleprompter, shot list, content calendar.">
+<meta name="claude:search" content="The full concept for a personal on-camera video series about what is behind a metal band's songs. Holds five repeatable formats, thirteen complete word-for-word scripts with shots, openings and captions, one long video script and a bank of further ideas. The speaker can switch each script to a short version, open it in large text for filming and keep notes. Black, white and red. Also: teleprompter, content series bible.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap">
 <style>
 :root{--bg:#0d0c0c;--p:#1b1919;--ink:#f6f2ef;--dim:#bdb4af;--red:#e5383b;--gold:#ffd166}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
 body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-.b{padding:clamp(28px,5vw,60px) max(5vw,16px)}.b>*{max-width:1100px;margin-inline:auto}
-header{background:var(--red);color:#fff}header p{font-size:19px;max-width:62ch;margin-left:0}
-h1{font-size:clamp(36px,8vw,60px);line-height:1.03;font-weight:900;margin-block:0 14px;text-wrap:balance}
-h2{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:900;margin-block:0 10px}h3{font-size:22px;line-height:1.2;margin:0 0 4px;font-weight:900}
+.b{padding:clamp(28px,5vw,60px) max(5vw,16px)}.b>*{max-width:1100px;margin-inline:auto}.w{background:#fff;color:#111}
+header{background:#c9272b;color:#fff}header p{font-size:19px;max-width:62ch;margin-left:0}
+h1{font-size:clamp(38px,8vw,64px);line-height:1.03;font-weight:900;margin-block:0 14px;text-wrap:balance}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:900;margin-block:0 10px}h3{font-size:23px;line-height:1.2;margin:0 0 6px;font-weight:900}
 p{margin-block:0 12px}.dim{color:var(--dim)}a{color:var(--gold)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px}
-.days{display:grid;gap:2px;list-style:none;padding:0}.days a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:11px 12px;background:var(--p);color:var(--ink);text-decoration:none}.days b{color:var(--gold)}.days .film{background:#fff;color:#111}.days .film b{color:#b3181b}
-article{background:var(--p);padding:clamp(18px,3.5vw,32px);margin-top:20px!important}
-.say{font-size:clamp(20px,3.2vw,25px);line-height:1.42;margin-block:16px}.say p{margin-bottom:10px}.say i{color:var(--dim);font-size:16px}
-mark{background:none;color:var(--gold);font-weight:700}mark.e{color:#ff8b8d;border-bottom:2px dashed var(--red)}
-label{display:block;font-weight:700;margin-top:12px}textarea{width:100%;min-height:52px;font:16px/1.4 Nunito,sans-serif;color:#111;background:#fff;border:0;padding:12px;margin-top:4px;resize:vertical}
-button{font:700 16px Nunito,sans-serif;min-height:46px;padding:10px 18px;border:0;background:var(--red);color:#fff;cursor:pointer;margin:14px 8px 0 0}button.o{background:#fff;color:#111}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px;margin-top:20px!important}
+.beats{list-style:none;padding:0;display:grid;gap:2px;margin-top:20px!important}.beats li{background:#fff;color:#111;padding:12px 16px;margin:0}
+.idx{list-style:none;padding:0;display:grid;gap:2px}.idx li{margin:0}.idx a{display:block;padding:12px 14px;background:var(--p);color:var(--ink);text-decoration:none}.idx b{color:var(--gold)}
+article{background:var(--p);padding:clamp(18px,3.5vw,34px);margin-top:20px!important}
+.say{margin-block:18px}.say div{margin-bottom:16px}.say i{display:block;color:var(--dim);font-size:15px;font-style:normal}.say p{font-size:clamp(20px,3vw,24px);line-height:1.42;margin:0;max-width:44ch}
+.sh .x{display:none}mark{background:none;color:var(--gold)}
+label{display:block;font-weight:700;margin-top:16px}textarea{width:100%;min-height:64px;font:16px/1.4 Nunito,sans-serif;color:#111;background:#fff;border:0;padding:12px;margin-top:4px;resize:vertical}
+button{font:700 16px Nunito,sans-serif;min-height:46px;padding:10px 18px;border:0;background:#c9272b;color:#fff;cursor:pointer;margin:0 8px 8px 0}button.o{background:#fff;color:#111}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;background:#000;color:#fff;padding:20px max(6vw,18px) 60px}dialog .say{font-size:clamp(29px,6vw,46px);line-height:1.35}
-ol,ul{padding-left:22px}li{margin-bottom:7px}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;background:#000;color:#fff;padding:20px max(6vw,18px) 60px}dialog .say p{font-size:clamp(28px,6vw,44px);max-width:none}
+ol,ul{padding-left:22px}li{margin-bottom:8px}
 </style></head><body>
-<header class="b"><h1>You, a phone, and why you wrote it</h1>
-<p>Twelve scripts, one song a week. Each one opens with the viewer's question, then gives your real reason for one line. They're about 20 to 30 seconds long.</p>
-<p><b>The gaps are yours.</b> Only you know why you wrote these songs, so I left that part open instead of inventing it. Start with week 1: seven short answers.</p></header>
+<header class="b"><h1>That's the debt</h1>
+<p>A series where DIP sits down, takes one line from one song, and says what's behind it. No poster, no "stream it now". One question, one lyric, one honest thing he still owes.</p>
+<p>Below: the concept, five formats, 13 complete scripts, one long video and 20 more ideas. There are no dates. Film when you can, in any order.</p></header>
 
-<section class="b"><h2>January schedule</h2><p class="dim">Film one song on Saturday, about an hour. Posts go out Monday, Wednesday and Friday, planned for 18:30 Romanian time. Nothing is booked until you say yes.</p><ul class="days" id="days"></ul></section>
+<section class="b w"><h2>The concept</h2>
+<p>The band is called Bleeding Debts, so the series asks one thing of every song: <b>what debt is this line about?</b> A habit you inherited. A lie you kept. A silence you allowed. The viewer comes for their own question and stays for your answer.</p>
+<div class="g"><div><h3>Who it's for</h3><p>People who think too much at night, doubt, and are tired of being sold certainty. They don't need to like metal or share your faith to stay.</p></div>
+<div><h3>What they get</h3><p>Words for something they never said out loud. The song comes second, as proof that you said it first.</p></div>
+<div><h3>Who you are in it</h3><p>Not a teacher. A man with a day job who writes at night and hasn't finished learning. If you sound wise, add what you got wrong.</p></div>
+<div><h3>How it looks</h3><p>Phone, real room, one light, your face. The lyric appears in yellow when you say it. Last frame, always: "That's the debt."</p></div></div>
+<h2 style="margin-top:40px">Every episode moves like this</h2>
+<ol class="beats" style="color:#fff"><li style="background:#c9272b;color:#fff"><b>Their question.</b> The first words are about the viewer, never about the band.</li><li style="background:#a92024;color:#fff"><b>The mess.</b> A picture of it that anyone knows from their own kitchen.</li><li style="background:#871a1d;color:#fff"><b>The line.</b> One lyric, word for word.</li><li style="background:#641416;color:#fff"><b>The turn.</b> What the line really says, and where you're guilty too.</li><li style="background:#3d0e10;color:#fff"><b>Back to them.</b> One question you'd really like answered. Then five seconds of the song.</li></ol></section>
 
-<section class="b" style="background:#fff;color:#111"><h2>Five formats you can repeat</h2><div class="g">
-<div><h3>The line</h3><p>One lyric, one true reason. The main format: it's what your branding manager asked for. Sit close to the camera.</p></div>
-<div><h3>The night</h3><p>Where you were when the song started. Car, kitchen or street, and it has to be a real place.</p></div>
-<div><h3>What does that even mean?</h3><p>The strange lyrics, explained by the man who wrote them. Chimpanzee, closet, crystal bones. A bit of humour, never about faith itself.</p></div>
-<div><h3>Two hours</h3><p>After work, on camera: the notebook, a crossed-out line, a rough take with RUSH. It shows the songs are made by two people.</p></div>
-<div><h3>I answer you</h3><p>Read one real comment aloud and answer it. Ask first if it's personal. No comment that week, no video.</p></div>
+<section class="b"><h2>The five formats</h2><div class="g">
+<div><h3>The line</h3><p>One lyric, one reason. Sit close, no moving about. This is the heart of the series and what your branding manager asked for.</p><p class="dim">Works because people save sentences they wish they'd written.</p></div>
+<div><h3>The night</h3><p>Low light, quiet voice, as if somebody's asleep next door. For prayer, fear, leaving and regret.</p><p class="dim">Works because questions about private night habits have held our viewers longer.</p></div>
+<div><h3>What does that even mean?</h3><p>You defend your strangest lyrics like a man in court. Dry, a little funny, then it turns serious in one sentence.</p><p class="dim">Works because nobody expects a metal singer to laugh at himself.</p></div>
+<div><h3>Two hours</h3><p>Hands, notebook, headphones, RUSH's screen. You show the work and the crossed-out lines, and talk over it.</p><p class="dim">Works because proof beats any claim that the songs are made by two people.</p></div>
+<div><h3>I answer you</h3><p>Read one real comment aloud, breathe, answer it as you would to a friend. Hide the name and ask first if it's personal.</p><p class="dim">Works because the next person sees that you read them. Needs a real comment, so it has no ready script.</p></div>
 </div></section>
 
-<div id="weeks"></div>
+<section class="b" id="scripts"><h2>The scripts</h2>
+<p><b>Say them as they are, or in your own words.</b> The full version runs about 45 to 60 seconds. "Short version" keeps only the strongest lines, for a quick reel.</p>
+<p><mark>Yellow lines are my guess at how you feel.</mark> I wrote them from your lyrics and your About page. If one isn't true, change it or drop it. The script still works.</p>
+<ul class="idx" id="idx"></ul><div id="list"></div></section>
 
-<section class="b"><h2>One long talk makes the rest</h2><p>Each Saturday, before the short scripts, let the camera run and answer these seven for that week's song. Three to five minutes, mistakes included. It becomes the long YouTube video, and the best moments become extra shorts.</p>
-<ol><li>What was going on in your life when this song started?</li><li>Which line came first?</li><li>Which line was hardest to keep in?</li><li>What did you cut, and why?</li><li>What did RUSH change that made it better?</li><li>What do people get wrong about it?</li><li>What do you still not have an answer to?</li></ol></section>
+<section class="b w" id="long"><h2>The long video: one song, everything behind it</h2>
+<p>For YouTube, about 6 to 8 minutes, one take, mistakes included. Read each opening line aloud, then talk until you're empty. Works for all four songs; the words here are for InsurREXion (MANIA).</p>
+<ol>
+<li><b>Open.</b> "Have you ever heard your father's voice come out of your own mouth? Or your mother's, or whoever raised you? This song is about that second. I'm going to tell you all of it."</li>
+<li><b>Before the song.</b> "Let me tell you where my head was before there was any music." <i>The room, the hour, what you were tired of.</i></li>
+<li><b>The first line.</b> "This is the first line that came. It wasn't the first line of the song." <i>Read it from the page.</i></li>
+<li><b>The line I almost cut.</b> "This one I wanted to take out, because it says too much." <i>Say what it gives away.</i></li>
+<li><b>RUSH.</b> "Then I gave it to RUSH, and it stopped being only mine." <i>What he changed. Play ten seconds before and after, if you have it.</i></li>
+<li><b>What people may get wrong.</b> "You could hear this as an angry song. Here's what I hear."</li>
+<li><b>What I still don't know.</b> "I'd like to tell you I've stopped repeating the past. I can't promise you that."</li>
+<li><b>Close.</b> "That's the debt. Now listen to it once, knowing this. Then tell me which line is yours." <i>Play the song.</i></li></ol>
+<p>Afterwards we cut the best five or six moments into short videos, so one evening of talking feeds weeks of posts.</p></section>
 
-<section class="b" style="background:#fff;color:#111"><h2>What I took from the sellers</h2><div class="g">
-<div><h3>Hormozi</h3><p>Hook, keep, reward. Show proof before you promise: a notebook beats "this song will move you".</p></div>
-<div><h3>Komodina</h3><p>Don't hide behind a "false perception of perfection". Say what you did wrong, not only what was done to you.</p></div>
-<div><h3>Keuilian</h3><p>Tell a true hard story as someone only a little further along. And do the 5% only you can do: your face and your truth. We do the cutting, captions and timing.</p></div>
-<div><h3>Taki Moore</h3><p>Aim for conversations, not clicks. So every script ends with one question you'd really like answered.</p></div>
-<div><h3>Haynes</h3><p>Nobody should feel sold to. The song comes after the story, with no "go stream it" speech.</p></div>
-<div><h3>Left out</h3><p>Keuilian's advice to reorder events and press on pain, and Pogue's paid ads. The first isn't honest with fans; the second is for later.</p></div>
+<section class="b"><h2>20 more ideas for later</h2><div class="g">
+<div><h3>The line</h3><ul><li>"Blind like the moles": when did you not want to see?</li><li>"We've wronged ourselves": why is that harder to forgive?</li><li>"Play a hidden object game": what are you still looking for?</li><li>"New-age template, manufactured hate": who taught you who to hate?</li><li>"Forever lost and never found": can you like a song that doesn't end well?</li></ul></div>
+<div><h3>The night</h3><ul><li>The song you can't listen to any more.</li><li>The message you typed and never sent.</li><li>What you pray when you've run out of words.</li><li>The last time you cried, and what you blamed it on.</li></ul></div>
+<div><h3>What does that even mean?</h3><ul><li>Pink zebras. Yes, pink zebras.</li><li>Bald lions and magical greens.</li><li>Why cornucopium has a small c.</li><li>Why would anyone rather be a con man?</li></ul></div>
+<div><h3>Two hours</h3><ul><li>A whole verse in one take, no fixing.</li><li>The worst line you ever wrote, read with a straight face.</li><li>RUSH plays a part; you say what you heard in it.</li><li>One line, three versions. They choose.</li></ul></div>
+<div><h3>You and RUSH</h3><ul><li>What did we disagree about?</li><li>Each guesses what the other wanted from the song.</li><li>Two friends, one faith, different doubts.</li></ul></div>
 </div></section>
 
-<section class="b"><h2>How we step it up</h2><ul>
-<li><b>January:</b> 3 scripts a week, plus one answer to a real comment when there is one.</li>
-<li><b>Every Sunday:</b> count comments and sends after three days, divided by people reached. Compare formats, not only songs.</li>
-<li><b>February:</b> the best format gets two of the weekly posts. Go to 5 a week only if Saturdays were easy to keep.</li>
-<li><b>Later:</b> paid ads only behind a video that already did well for free.</li></ul>
-<h2 style="margin-top:36px">Before you film</h2><ul>
-<li>Window light, plain room, phone at eye height, shoulders and face in frame.</li>
-<li>Learn the first question. Tell the rest in your own words; don't read it.</li>
-<li>Two takes, then stop. Keep the pause and the small mistakes.</li>
-<li>No names of family, friends, bosses or churches. Say "someone close to me".</li>
-<li>Would it hurt you to read comments about it? Keep that one for yourself.</li>
-<li>If an answer isn't true for you, change the script or skip it.</li></ul></section>
+<section class="b w"><h2>How to film it</h2><div class="g"><div><ul>
+<li>Phone at eye height, a window or one lamp in front of you.</li><li>Learn the first line. Look at the lens for it.</li><li>Pause after the question. Count to two.</li><li>Two takes, then stop. The first is often the true one.</li></ul></div><div><ul>
+<li>No names: say "someone close to me".</li><li>If reading comments about it would hurt, keep that story for yourself.</li><li>One question at the end. Never "like, follow and share".</li><li>Easiest to start with: the opening episode, then the chimpanzee.</li></ul></div></div>
+<h3 style="margin-top:24px">What each seller gave us</h3><p>Hormozi: hook, keep, reward, and show proof first. Komodina: no "false perception of perfection". Keuilian: you do only what needs your face; the rest is ours. Taki Moore: aim for replies, not clicks. Haynes: nobody should feel sold to. The series name, the five steps and the scripts are my own ideas.</p></section>
 <dialog id="dlg" aria-label="Filming view"><button id="shut" class="o">Close</button><div class="say" id="big"></div></dialog>
 <script>{
-const W=[
-{s:'InsurREXion (MANIA)',t:'The things we inherit and try to stop',f:'Sat 2 Jan',p:[
-['Mon 4 Jan','The line','Which habit did you swear you would never copy?',['*Two seconds. Look at the lens.*','Mine was {0}.','Then one day I caught myself doing it.','So I wrote: “Our past says, hello.”','I wrote it because {1}.','What did you inherit that you’re trying to stop?'],['Mine was… (one habit)','I wrote that line because…'],'Close, sitting down. The lyric appears when you say it, then the song.'],
-['Wed 6 Jan','The night','Do you pray more when you’re sure, or when you can’t sleep?',['For me it’s {0}.','When this song started, I was lying awake because {1}.','That’s where this comes from: “My soul ain’t gonna rest.”','It isn’t a brave line. For me it means {2}.','When did you last pray at night? One word is enough.'],['When I’m sure, or when I can’t sleep?','I was awake because… (if it isn’t true, tell me where the line really came from)','For me the line means…'],'Dark room, one lamp. Speak quietly.'],
-['Fri 8 Jan','What does that even mean?','Why did I put a chimpanzee next to a prayer?',['Real lyric. I wrote it. I’ll explain.','“Become like the oak tree, or else into a chimpanzee.”','The oak is {0}.','The chimpanzee is {1}.','Some days I’m not the oak.','Which one were you today?'],['The oak is…','The chimpanzee is…'],'Outside, next to a real tree if you can. You may smile.']]},
-{s:'Gray Gatz Be',t:'The lies we tell ourselves',f:'Sat 9 Jan',p:[
-['Mon 11 Jan','The line','Which old lie do you still tell yourself?',['*Two seconds.*','Mine was: “{0}.”','I believed it for {1}.','In the song I say it twice in a row: “Decipher, great old lies.”','Twice, because {2}.','What’s yours? One sentence.'],['The lie, in your own words','How long did you believe it?','Why is the line there twice?'],'Bathroom mirror or a dark window, with your reflection in frame.'],
-['Wed 13 Jan','Two hours','What do you do with the two hours after work?',['I finish work. I’m tired. Then I write.','This is a page from {0}.','This line stayed. This one I cut.','I cut it because {1}.','I keep doing this after work because {2}.','What do you make when you’re tired?'],['What page or note are you showing?','I cut that line because…','I keep doing it because…'],'Start on your hands and the page. Face at the end. Hide private notes.'],
-['Fri 15 Jan','What does that even mean?','What’s behind the door you never open?',['“Burning closet. Crystal bones shine.”','It sounds like a nightmare.','What I was really writing about is {0}.','I couldn’t say it straight, because {1}.','So I hid it in a song.','Where do you hide yours?'],['The burning closet is really about…','I couldn’t say it straight because…'],'Stand by a half-open door. One light behind it.']]},
-{s:'cornucopium',t:'Being told to stay quiet',f:'Sat 16 Jan',p:[
-['Mon 18 Jan','The line','Who told you to be quiet and called it kindness?',['*Two seconds of silence.*','I was told that when {0}.','That day I {1}.','Later I wrote: “They thought I’ll give them kindness.”','What I wanted to say was: “{2}.”','What did you want to say that day?'],['When was it? No names','Did you stay quiet or speak? What did you do?','What you wanted to say'],'Straight to the lens. No music until the lyric.'],
-['Wed 20 Jan','What does that even mean?','Have you ever been the person you’re angry at?',['The chorus says: “Oh, you’re a sick man. Oh, you’re a blind man.”','It sounds like I’m shouting at somebody.','I was thinking of {0}.','And one line in it fits me too: “Lost your fire while you brag the most.”','That was me when {1}.','When did you last say “I’m fine” to look strong?'],['Who or what was the chorus about? Say a type of person or a way of thinking, or yourself','That was me when… (skip these two lines if it isn’t true)'],'Car, parked, engine off.'],
-['Fri 22 Jan','The night','What did you leave when everyone said stay?',['I left {0}.','It cost me {1}.','I wrote: “Time to jump this ship. It was the only choice.”','Was it the only choice? Today I think {2}.','What did you walk away from?'],['What did you leave? No company or person names','What did it cost you?','Today I think…'],'Walking, street noise on. Cut the song before the swear word.']]},
-{s:'Killer Maze',t:'The warnings we walk past',f:'Sat 23 Jan',p:[
-['Mon 25 Jan','The night','When did you last see the warning and keep walking?',['I saw it. I kept going anyway.','It was {0}.','The warning was {1}.','That’s in this song: “Last time, we were told.”','I wrote it because {2}.','What warning are you ignoring right now?'],['What were you walking into?','What was the warning?','I wrote it because…'],'Night street, walking toward the camera. Watch for traffic.'],
-['Wed 27 Jan','The line','Can a wrong turn still take you somewhere good?',['I had two roads. {0}.','I took {1}.','“Take a right or left for nothing.”','When I wrote that, I felt {2}.','Today I’m not sure it was for nothing.','Which turn do you still think about?'],['The two roads, short','Which one did you take?','When I wrote it, I felt…'],'A real crossroads or a long corridor. Change the last-but-one line if it isn’t what you think.'],
-['Fri 29 Jan','The line','What do you owe that money can’t pay?',['Our band is called Bleeding Debts 316.','I chose to live with that name because {0}.','My own debt is {1}.','I’m still paying it.','What’s yours? No names. One sentence.'],['Why this name? What is the 316 for you?','One debt that isn’t money'],'Kitchen table. The last video of the month: stay on your face for two seconds after the question.']]}];
+// beat: [shot, words, short?]; ~ marks a line DIP must check
+const E=[
+{k:'pilot',t:'Why I write heavy songs',s:'Opening episode',f:'The line',a:['Which question have you stopped asking out loud?','Why would a tired man write metal at night?'],c:'What do you do with your questions?\n\nI put mine in songs.',u:'comment',b:[
+['Close to the lens. Two seconds of nothing.','What do you do with a question nobody can answer?',1],
+['','I put mine in songs.',1],
+['Sit back a little.','I’m DIP. I write and sing for Bleeding Debts 316. We’re two people from Romania with day jobs. The music happens after.'],
+['Hold up your notebook or your notes.','I don’t write because I’ve figured it out. I write about the choices we make, the debts we carry, and looking for grace in the middle of it.',1],
+['','Some lessons arrive as wisdom. Others leave scars before they make sense.'],
+['Lean in.','~So I’m going to do something that scares me a bit. I’ll take our songs one line at a time and tell you what’s behind them. The ugly parts too.',1],
+['Hold the look after the question.','You go first, though. Which question have you stopped asking out loud?',1]]},
+{k:'0-0',t:'The voice that isn’t yours',s:'InsurREXion (MANIA)',f:'The line',a:['When did you first sound like your parents?','What did you swear you’d never become?'],c:'Which habit did you swear you’d never copy?\n\nThen one day it says hello.',u:'comment',b:[
+['Sitting, close.','Which habit did you swear you would never copy?',1],
+['','You know the one. You watched it as a kid and said: never me.'],
+['Slower.','Then one day it comes out of your own mouth. Same words. Same tone.',1],
+['Lyric on screen.','We have a line for that second. “Our past says, hello.”',1],
+['','Not goodbye. Hello. Because it never left. It was waiting for you to get tired.',1],
+['Tap your chest or your temple.','The same song says our genetic print is hacked. As if someone wrote the code before you could read.'],
+['','~But it’s called InsurREXion. It’s about rising. I wrote it because I don’t believe the past gets the last vote.'],
+['Straight to the lens.','What did you inherit that you’re trying to stop?',1]]},
+{k:'0-1',t:'My prayers keep me while',s:'InsurREXion (MANIA)',f:'The night',a:['When did you last pray and hear nothing back?','Can you believe in God and doubt Him tonight?'],c:'Do you pray more when you can’t sleep?\n\nOne word is enough tonight.',u:'save',b:[
+['One lamp. Speak quietly.','Do you pray more when you’re sure, or when you can’t sleep?',1],
+['Small smile.','~I’d love to say when I’m sure.'],
+['Lyric on screen.','I wrote: “My soul ain’t gonna rest.” And then: “my prayers keep me while I’m preparing for this fight.”',1],
+['Hold up one finger on the word.','~The word I care about is “while”. Not after the fight. Not once I’ve won. While.',1],
+['','~I believe in God. Some nights I’m not sure He’s listening. I used to think one of those had to be a lie.'],
+['Pause first.','~Now I think you can carry both through the same night.',1],
+['Almost a whisper.','If you’re awake with a prayer you can’t finish, one word is enough. What’s yours?',1]]},
+{k:'0-2',t:'The chimpanzee, explained',s:'InsurREXion (MANIA)',f:'What does that even mean?',a:['Were you an oak or a chimpanzee today?','What do you grab when you’re bored?'],c:'Were you the oak today?\n\nOr the other one. No judgement.',u:'send',b:[
+['Outside, by a real tree. Serious face.','Why would a man put a chimpanzee in a song about prayer?',1],
+['','It’s a real lyric. I wrote it. Let me defend myself.'],
+['Hand on the tree.','“Despite the times, become like the oak tree.” Lovely. You could print that on a mug.',1],
+['Look back at the camera.','“Or else into a chimpanzee.” You can’t print that on a mug.',1],
+['','But that’s the choice. The oak is slow. It has roots. Bad weather comes and it stays put.'],
+['Faster, hands moving.','The chimpanzee sees something shiny, grabs it, screams, and wants the next thing.',1],
+['Take out your phone. Look at it. Put it away.','~An oak doesn’t scroll at two in the morning. I do.',1],
+['','No offence to chimpanzees. So, honestly: which one were you today?',1]]},
+{k:'1-0',t:'A good old lie',s:'Gray Gatz Be',f:'The line',a:['What do you say instead of the truth?','How long have you been “just tired”?'],c:'Which lie about you sounds like a fact?\n\nSay it out loud once.',u:'save',b:[
+['Bathroom mirror. Talk to the reflection.','Which lie about yourself have you told so long that it sounds like a fact?',1],
+['','I’m fine. I’m just tired. It doesn’t bother me any more.',1],
+['Lyric on screen.','In Gray Gatz Be I wrote: “Decipher, great old lies.”',1],
+['Turn from the mirror to the lens.','Decipher, like a code. Because a good old lie doesn’t look like a lie. It looks like your personality.',1],
+['','~That line comes twice in a row. Once was never enough for me.'],
+['','I’m not asking you to confess to the internet. Say it once, out loud, in your kitchen. Hear if it still sounds true.',1],
+['Back to the mirror.','What’s the oldest one you’ve got?']]},
+{k:'1-1',t:'The two hours after work',s:'Gray Gatz Be',f:'Two hours',a:['What do you make when nobody’s waiting for it?','Are you too tired for what you love?'],c:'What do you do with your two hours?\n\nThis is where ours go.',u:'comment',b:[
+['Keys on the table. Work bag down.','What do you do with the two hours you have left after work?',1],
+['Open the notebook. Only hands in frame.','This is where mine go.',1],
+['','Our band is two people. We work in the day. Every song you’ve heard from us was made in what was left.'],
+['Finger on a line that stayed. Read it aloud.','This line made it.'],
+['Finger on a crossed-out line. Read it aloud. Wince.','This one didn’t. You’re welcome.'],
+['Rub your eyes. Keep it real.','~Some nights I’m too tired to be good. I sit down anyway.',1],
+['Now show your face.','~Because if I wait until I’m rested, I’ll be waiting until I’m old.',1],
+['','What do you make when nobody’s waiting for it?',1]]},
+{k:'1-2',t:'The burning closet',s:'Gray Gatz Be',f:'What does that even mean?',a:['What do you hide before guests come?','Which door in you stays shut?'],c:'What’s behind the door you never open?\n\nThe bones shine, by the way.',u:'rewatch',b:[
+['Stand by a half-open door. Light behind it.','What’s behind the door you don’t open when people visit?',1],
+['Lyric on screen.','“Burning closet. Crystal bones shine.” It sounds like a horror film. It’s a closet.',1],
+['','We all have one. You clean the whole house and push everything in there.'],
+['Lower voice.','~But in the song it’s on fire. That’s what hiding does. It keeps the thing hidden, and it keeps it burning.',1],
+['Look at the light in the gap.','~And the bones shine. I like that part. When it’s all burned down, what’s left isn’t ugly. It’s only true.',1],
+['','~I write strange pictures because some things I can’t say straight. A picture lets me say it and still look at you.'],
+['Hand on the door. Don’t open it.','You don’t have to tell me what’s in yours. Is the door cold, or is it warm?',1]]},
+{k:'2-0',t:'Four seconds of silence',s:'cornucopium',f:'The line',a:['When did being nice cost you too much?','What did you swallow to keep the peace?'],c:'Who told you to be quiet?\n\nAnd called it kindness.',u:'comment',b:[
+['Straight to the lens. No music.','Who told you to be quiet and called it kindness?',1],
+['','Be nice. Don’t make a scene. Not now.'],
+['Say nothing. Count to four. Don’t look away.','…',1],
+['','That was four seconds. Uncomfortable, isn’t it? Some people live in there for years.',1],
+['Lyric on screen.','In cornucopium I wrote: “They thought I’ll give them kindness. Escape the sound of the silence.”',1],
+['','~I’ve got nothing against kindness. I’m against the fake one. The one that only means: stay quiet so I can stay comfortable.',1],
+['','~I’d take a hard truth from someone who stays over a sweet lie from someone who’s leaving.'],
+['','What did you swallow that you should have said?',1]]},
+{k:'2-1',t:'The person I’m shouting at',s:'cornucopium',f:'What does that even mean?',a:['Who do you picture when you’re angry?','Do you brag most when you’re empty?'],c:'Have you ever been the one you’re angry at?\n\nI checked. Not fun.',u:'send',b:[
+['Parked car, engine off.','Have you ever been the person you’re angry at?',1],
+['Lyric on screen. Enjoy it.','Our chorus shouts: “Oh, you’re a sick man. Oh, you’re a blind man.” It’s very satisfying to shout in a car.',1],
+['','You picture a face. A boss. A politician. Somebody’s ex.'],
+['Stop smiling.','Then comes another line: “Lost your fire while you brag the most.”',1],
+['Look in the rear-view mirror.','~And that one I can’t sing at anyone else. I’ve talked big on days when I had nothing left.',1],
+['Back to the lens.','~So now, when I shout it, I check the mirror first.'],
+['','On our site I say we’re not preaching from a place of perfection. This is what I mean.'],
+['','Who did you picture? And how much of it was you?',1]]},
+{k:'2-2',t:'Jumping ship',s:'cornucopium',f:'The night',a:['Did you ever leave without a plan?','What did you stay in for too long?'],c:'What did you leave when everyone said stay?\n\nNobody mentions the water.',u:'save',b:[
+['Walking at night. Street sound on.','What did you leave when everyone said stay?',1],
+['Lyric on screen.','“Time to jump this ship. It was the only choice.”',1],
+['','~I wrote that like a man who’s certain. I wasn’t.',1],
+['Keep walking.','Nobody tells you about the water. You jump, and for a while you’ve got no ship and no land. Only cold water and your own opinion.',1],
+['','And everybody still on board thinks you’re mad.'],
+['Stop walking.','~I’m not sure it’s ever the only choice. Maybe we say that so we can sleep.'],
+['','But I know a ship is sinking when my feet are wet.',1],
+['','What did you walk away from? And do you miss it?',1]]},
+{k:'3-0',t:'We were told',s:'Killer Maze',f:'The night',a:['Which warning are you walking past right now?','Why do we ignore what we already know?'],c:'When did you see it and keep walking?\n\nWe were told.',u:'send',b:[
+['Dark street or corridor. Walk toward the phone.','When did you last see the warning and keep walking?',1],
+['','~I’m very good at warnings. I notice them. I say: interesting. And I carry on.'],
+['Lyric on screen.','In Killer Maze there’s this line: “Last time, we were told.”',1],
+['Stop.','~Told. That’s the word that bothers me. Nobody in this song gets to be surprised.',1],
+['','A maze doesn’t get you with its walls. It gets you with one sentence: one more corner and it’ll be fine.',1],
+['','~I wrote it about all of us. I was in there too.'],
+['Closer than before.','So what are you walking past right now? You don’t have to fix it tonight. Only stop pretending you didn’t see it.',1]]},
+{k:'3-1',t:'Right or left, for nothing',s:'Killer Maze',f:'What does that even mean?',a:['Which turn do you still think about?','What if the wrong choice was the good one?'],c:'Can a wrong turn take you somewhere good?\n\nBoth lines are in the song.',u:'rewatch',b:[
+['A real fork in a path. Point both ways.','Can a wrong turn still take you somewhere good?',1],
+['Lyric on screen.','I wrote: “Take a right or left for nothing.” For nothing. Cheerful, I know.',1],
+['','You choose, you sweat over it, and you’re still in the maze.'],
+['Second lyric on screen.','But the same song also says: “Choices which change the course of life.”',1],
+['Look left. Look right.','Same song. Same man. Two opposite ideas.'],
+['','~I left both in because I believe both. It depends on the day.',1],
+['','A turn can be for nothing. Or it can be your whole life. And you only find out by walking.',1],
+['Ask it, then pick a path and walk out of frame.','Which turn do you still think about?',1]]},
+{k:'3-2',t:'What money can’t pay',s:'Our name',f:'The line',a:['Who carried you when you weren’t easy to carry?','Which apology is still sitting in your phone?'],c:'What do you owe that money can’t pay?\n\nDon’t tell me. Tell them.',u:'send',b:[
+['Kitchen table. Close.','What do you owe that money can’t pay?',1],
+['','I’m in a band called Bleeding Debts 316. It sounds like we’re angry at a bank.'],
+['','It’s the other kind. The apology you never made. The person who carried you when you weren’t easy to carry.',1],
+['Hold up your phone, then lay it face down.','There’s no app for that. You can’t transfer it.'],
+['','~I have one like that. I won’t say the name. They’d know.',1],
+['','~I used to think you either pay a debt or run from it. I’m learning that some debts get forgiven, and that can be harder to take than paying.',1],
+['Stay on your face for two seconds after.','Who do you owe? Don’t tell me. Tell them.',1]]}
+];
+const Q={'0-0':['Habit','Why I wrote the line'],'0-1':['When I pray','Awake because','What the line means'],'0-2':['The oak','The chimpanzee'],'1-0':['The lie','How long','Why twice'],'1-1':['Page shown','Cut because','I keep going because'],'1-2':['The closet','Couldn’t say it because'],'2-0':['When','What I did','What I wanted to say'],'2-1':['The chorus is about','That was me when'],'2-2':['What I left','The cost','Today I think'],'3-0':['What','The warning','Why I wrote it'],'3-1':['Two roads','I took','I felt'],'3-2':['Why this name','My debt']};
+const ASK={comment:'Ask for an answer in the comments',save:'Ask them to save it for a bad night',send:'Ask them to send it to one person',rewatch:'Tell them to listen again for the lyric'};
 const K='bts-v1',$=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let A={};try{A=JSON.parse(localStorage.getItem(K))||{}}catch{}
-const id=(w,i,g)=>`g${w}-${i}-${g}`,line=(l,w,i)=>/^\*/.test(l)?`<p><i>${l.replace(/\*/g,'')}</i></p>`:'<p>'+l.replace(/\{(\d)\}/g,(_,g)=>{const v=(A[id(w,i,g)]||'').trim().replace(/[.“”"]+$/,'');return v?`<mark>${esc(v)}</mark>`:'<mark class="e">your words</mark>'})+'</p>',
-body=(w,i)=>{const p=W[w].p[i];return `<p><b>${p[2]}</b></p>`+p[3].map(l=>line(l,w,i)).join('')};
-$('days').innerHTML=W.map((k,w)=>`<li><a class="film" href="#w${w}"><b>${k.f}</b><span>Film day: ${k.s}</span></a></li>`+k.p.map((p,i)=>`<li><a href="#s${w}-${i}"><b>${p[0]}</b><span>${p[2]}</span></a></li>`).join('')).join('');
-$('weeks').innerHTML=W.map((k,w)=>`<section class="b" id="w${w}"><h2>Week ${w+1}: ${k.s}</h2><p class="dim">${k.t}. Film ${k.f}.</p>`+k.p.map((p,i)=>`<article id="s${w}-${i}"><h3>${p[0]}</h3><p class="dim">${p[1]}. ${p[5]}</p><div class="say" id="o${w}-${i}">${body(w,i)}</div>`+p[4].map((q,g)=>`<label for="${id(w,i,g)}">${q}</label><textarea id="${id(w,i,g)}" data-w="${w}" data-i="${i}" rows="1">${esc(A[id(w,i,g)]||'')}</textarea>`).join('')+`<button data-big="${w}-${i}">Filming view</button></article>`).join('')+`<button class="o" data-copy="${w}">Copy week ${w+1} for Claude</button></section>`).join('');
-addEventListener('input',e=>{const t=e.target;if(!t.dataset.w)return;A[t.id]=t.value;try{localStorage.setItem(K,JSON.stringify(A))}catch{}$(`o${t.dataset.w}-${t.dataset.i}`).innerHTML=body(+t.dataset.w,+t.dataset.i)});
-addEventListener('click',async e=>{const t=e.target,d=t.dataset||{};if(d.big){const[w,i]=d.big.split('-');$('big').innerHTML=body(+w,+i);$('dlg').showModal();$('dlg').scrollTop=0}
-if(t.id==='shut')$('dlg').close();
-if(d.copy){const w=+d.copy,x=W[w].p.map((p,i)=>p[2]+'\n'+p[4].map((q,g)=>`- ${q} ${A[id(w,i,g)]||'(empty)'}`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(`My answers, week ${w+1}, ${W[w].s}\n\n${x}`);t.textContent='Copied. Paste it in the chat'}catch{t.textContent='Copy was blocked. Send a voice note text instead'}}});
+const note=k=>A['n'+k]??(Q[k]||[]).map((q,g)=>A[`g${k}-${g}`]?`${q}: ${A[`g${k}-${g}`]}`:'').filter(Boolean).join('\n'),
+beats=(e,see)=>e.b.map(([v,w,s])=>`<div class="${s?'':'x'}">${see&&v?`<i>${v}</i>`:''}<p>${w[0]=='~'?`<mark>${w.slice(1)}</mark>`:w}</p></div>`).join('');
+$('idx').innerHTML=E.map(e=>`<li><a href="#e${e.k}"><b>${e.t}</b><br>${e.s}. ${e.f}</a></li>`).join('');
+$('list').innerHTML=E.map(e=>`<article id="e${e.k}"><h3>${e.t}</h3><p class="dim">${e.s}. Format: ${e.f.replace(/\?$/,'')}.</p><button data-short="${e.k}" class="o" aria-pressed="false">Short version</button><button data-big="${e.k}">Filming view</button><div class="say" id="o${e.k}">${beats(e,1)}</div>
+<p><b>Other openings to try:</b><br>${e.a.join('<br>')}</p><p><b>Caption:</b><br>${e.c.replace(/\n+/g,'<br>')}</p><p class="dim">${ASK[e.u]}.</p>
+<label for="n${e.k}">What really happened, or what to change</label><textarea id="n${e.k}" data-n="1">${esc(note(e.k))}</textarea></article>`).join('')+'<p style="margin-top:20px"><button id="copy" class="o">Copy all my notes for Claude</button></p>';
+addEventListener('input',e=>{if(!e.target.dataset.n)return;A[e.target.id]=e.target.value;try{localStorage.setItem(K,JSON.stringify(A))}catch{}});
+addEventListener('click',async e=>{const t=e.target,d=t.dataset||{};
+if(d.short){const on=$('o'+d.short).classList.toggle('sh');t.textContent=on?'Full version':'Short version';t.setAttribute('aria-pressed',on)}
+if(d.big){$('big').innerHTML=beats(E.find(x=>x.k==d.big),0);$('big').className=$('o'+d.big).className;$('dlg').showModal();$('dlg').scrollTop=0}
+if(t.id=='shut')$('dlg').close();
+if(t.id=='copy'){const x=E.filter(e=>$('n'+e.k).value.trim()).map(e=>e.t+'\n'+$('n'+e.k).value.trim()).join('\n\n');if(!x){t.textContent='No notes yet';return}try{await navigator.clipboard.writeText('My notes on the scripts\n\n'+x);t.textContent='Copied. Paste it in the chat'}catch{t.textContent='Copy was blocked here'}}});
 }</script></body></html>

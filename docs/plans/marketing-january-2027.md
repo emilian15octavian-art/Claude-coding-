@@ -31,7 +31,7 @@ Source: [acquisition.com/training](https://www.acquisition.com/training), free t
 ## How every post is made
 
 - DIP's own face or back, in a real room, car or street. Plain phone video, no poster.
-- **Changed 31 Dec 2026 (DIP):** the main posts are now DIP on camera, telling what is behind each song. Use the 12 scripts, formats and dates in [on-camera-scripts-january-2027.html](on-camera-scripts-january-2027.html); they replace the 3 weekly posts below, and week 4 is Killer Maze. The places and personal messages stay.
+- **Changed 31 Dec 2026 (DIP):** the main posts are now DIP on camera, telling what is behind each song. Use the concept (series "That's the debt"), 5 formats and 13 full scripts in [on-camera-scripts-january-2027.html](on-camera-scripts-january-2027.html). They replace the 3 weekly posts below. No filming or posting dates: DIP does not know his free time yet, so do not book any. The places and personal messages stay.
 - The question is on screen and spoken in the first second. No hello, no band name first.
 - About two seconds of silence, one true sentence from DIP, then the song with the exact lyric on screen.
 - One question at the end. The link goes to that song's page.
