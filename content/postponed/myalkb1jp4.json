@@ -1,0 +1,99 @@
+{
+ "id": "myalkb1jp4",
+ "created": "2026-12-30T20:38:10.663Z",
+ "by": "promoter",
+ "theme": "feature",
+ "kind": "reel",
+ "scripted": true,
+ "poster": "https://bleedingdebts316.com/reels/news-finalmix.jpg",
+ "reel": "news-finalmix",
+ "series": "monkey-news",
+ "formula": "Unpopular Opinion",
+ "method": "interrupt",
+ "slot": 4,
+ "assets": [
+  "clip:news-finalmix",
+  "track:gray-gatz-be"
+ ],
+ "grade": {
+  "score": 63,
+  "before": 0,
+  "bar": 85,
+  "passed": false,
+  "kind": "content-quality score (how the post is built), not engagement",
+  "pillars": {
+   "hook": 26,
+   "cia": 20,
+   "save": 0,
+   "seo": 12,
+   "asset": 5
+  },
+  "left": [
+   {
+    "pillar": "hook",
+    "pts": 4,
+    "why": "line 3 does not promise a payoff (swipe, wait for…, listen for…)",
+    "fix": "line 3 = what they get if they stay: swipe →, wait for \"<lyric>\"…"
+   },
+   {
+    "pillar": "cia",
+    "pts": 5,
+    "why": "nothing specific: name the song, a lyric line or a true detail",
+    "fix": "quote the asset: the song title, its lyric line, the time it hits"
+   },
+   {
+    "pillar": "save",
+    "pts": 10,
+    "why": "teaches nothing (no why/how, no true story behind the song)",
+    "fix": "add one true line: what the song is about in our own words"
+   },
+   {
+    "pillar": "save",
+    "pts": 10,
+    "why": "no reason to save or replay",
+    "fix": "give a replay trigger: wait for \"<lyric>\" at m:ss in the song"
+   },
+   {
+    "pillar": "seo",
+    "pts": 3,
+    "why": "1 searchable term(s) in the text",
+    "fix": "say what it is in words people type: christian metal, groove metal, romania…"
+   },
+   {
+    "pillar": "asset",
+    "pts": 5,
+    "why": "the text never mentions its asset",
+    "fix": "name the song or quote its lyric line"
+   }
+  ],
+  "passes": [],
+  "rejected": null,
+  "at": "2026-12-30T20:38:10.663Z"
+ },
+ "text": "The final mix is never the final mix\nRUSH mixes every song we release, after work.\nSend this to whoever says “one tiny change”.\n\n#homestudio #mixing #metalmemes #bandlife #bleedingdebts316",
+ "captions": {},
+ "media": {
+  "url": "https://bleedingdebts316.com/reels/news-finalmix.mp4",
+  "type": "video"
+ },
+ "platforms": [
+  "instagram",
+  "facebook",
+  "threads",
+  "tiktok",
+  "youtube",
+  "bluesky"
+ ],
+ "when": "2026-12-31T20:30:00.000Z",
+ "status": "queued",
+ "results": {},
+ "ig": {
+  "alt": [
+   "Reel cover: monkey-news"
+  ],
+  "shareToFeed": true,
+  "cover": "https://bleedingdebts316.com/reels/news-finalmix.jpg",
+  "story": true
+ },
+ "postsAt": "2026-12-31T20:37:00.000Z"
+}
