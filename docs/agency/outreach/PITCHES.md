@@ -72,5 +72,5 @@ Paid pitching services and quizzes that lead to them: skip (stay free).
 **Sent log (never pitch twice):**
 - 31 Dec 2026: Heaven's Metal, review request, InsurREXion (MANIA). One follow-up at most, from 10 Jan 2027.
 - 31 Dec 2026: TheBlast.FM, airplay request, InsurREXion (MANIA), with a testimony built only from the site's About text. One follow-up at most.
-- Not sent: Metal Express Radio (Killer Maze MP3 link is ready in DIP's Drive; their form has a human check, so DIP presses Submit).
+- 31 Dec 2026: Metal Express Radio, airplay request, Killer Maze, sent by DIP through their form (MP3 link in his Drive: keep that file shared). One follow-up at most.
 - Dropped: Pariah Rocks (the page does not open for DIP or for us, 31 Dec 2026).
