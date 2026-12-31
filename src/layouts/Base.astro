@@ -131,6 +131,7 @@ const sv = settings.services;
     <TabBar lang={lang} pageKey={pageKey} />
     <DomChat lang={lang} />
     <script>
+      import '../scripts/bleed';
       // Remember the chosen site language (read by /today and other hand-written pages).
       try { localStorage.setItem('bd316lang', document.documentElement.lang.split('-')[0]); } catch { /* private mode */ }
 
