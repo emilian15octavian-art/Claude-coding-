@@ -27,7 +27,7 @@ Detectors are unreliable, so passing one proves nothing. Proof of authorship doe
 1. **Read** the case file and the official call page (not an aggregator).
 2. **Gate** with `scripts/opps.mjs`: funded? eligible? feasible place? enough days left?
 3. **Match** one place to one topic and one named person. Never one text for many places.
-4. **Build**: interview, outline, draft inside the AI rule, `scripts/cite.mjs` on every reference.
+4. **Build**: interview, outline, draft inside the AI rule, `scripts/cite.mjs` on every reference. Before any submission: match every in-text citation to the list both ways, confirm each source says what the text claims, search distinctive sentences for overlap, and tell the owner what was checked. No check, no submission.
 5. **Red team** (`team/5-training-and-red-team.md`): fix every fatal point.
 6. **Send** letters under rule 2; Dip submits applications. Log date, version and next follow-up in the case file.
 7. **Learn**: add the outcome (no personal data) to `LESSONS.md`.
