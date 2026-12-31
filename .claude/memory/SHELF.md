@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2026-12-31 | public-apis: 2,699 free/public APIs on a searchable shelf | node scripts/apis/library.mjs find <words> --nokey (https://github.com/public-apis/public-apis) | outside data for site, radio research, content | all chats
 - 2026-12-31 | Radio Screening Quiz (Jotform from an Instagram post) | https://form.jotform.com/263047369307158 | Nothing to use: paid radio pitching, no company named, no plays promised. Not filled in. Pitch stations ourselves for free (press-radio-agent) | supervisor
 - 2026-12-31 | DIP on-camera scripts: series concept, 5 formats, 13 full scripts, no dates | docs/plans/on-camera-scripts-january-2027.html | every band post, reel and caption in January | all chats
 - 2026-12-31 | Marketing plan January 2027 (draft) | docs/plans/marketing-january-2027.md | 4 weeks, 3 post ideas and 5 places outside Romania a week, one number to watch; waits for DIP's yes | marketing chat, post-scheduler, viral-content-architect
