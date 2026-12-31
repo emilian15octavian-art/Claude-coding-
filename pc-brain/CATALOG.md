@@ -66,6 +66,7 @@ Details: [dev-stack](../tools/dev-stack/README.md) · `SECURITY_AUDIT.md` in the
 | [promptkura](https://promptkura.me/library) | No | Needs DIP's sign-in: export the prompts to Drive |
 | [Sculta (was Forma)](https://github.com/wrong-nebula/sculta) | Cloud + PC | 3D models from a few lines of text, no Blender or graphics card. `node scripts/agents/library.mjs get sculta` |
 | [LatentSync](https://github.com/bytedance/LatentSync) | Cloud, on request | Free lip-sync for Vera that redraws mouth and chin, no graphics card: about 2.5 minutes of work per second of video |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) | Cloud, on request | Free copy of Vera's own chosen voice for any new script; MIT, no key |
 | [SyncNet](https://github.com/joonson/syncnet_python) | Cloud, on request | Scores whether lips match the voice; installed with LatentSync |
 | [MuseTalk](https://github.com/TMElyralab/MuseTalk) | Replaced | Tested on Vera and lost to LatentSync: the chin kept the old words |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Cloud, on request | A small AI model that runs here for free, without internet. Too weak for writing; try it on sorting and tagging |
