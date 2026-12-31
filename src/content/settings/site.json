@@ -1,18 +1,18 @@
 {
   "legalEntity": {
     "showOnSite": false,
-    "name": "MARINESCU OCTAVIAN-EMILIAN ÎNTREPRINDERE FAMILIALĂ",
-    "type": "Întreprindere familială (IF)",
-    "cui": "54213733",
-    "regCom": "F2026012827000",
-    "address": "București, Sector 3, România",
+    "name": "",
+    "type": "",
+    "cui": "",
+    "regCom": "",
+    "address": "",
     "phone": null,
     "vatPayer": false
   },
   "services": {
     "brevoFormAction": null,
     "web3formsEnabled": false,
-    "web3formsAccessKey": "909883ea-e15b-43bf-8898-eaed43a29dae",
+    "web3formsAccessKey": null,
     "turnstileSiteKey": null,
     "cloudflareAnalyticsToken": null,
     "googleSiteVerification": null,
