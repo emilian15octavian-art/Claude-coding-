@@ -58,3 +58,10 @@ Items marked `[site hive]` belong to the site, so nobody gets pitched twice.
 ## Sources
 
 Checked on 24 December 2026 through search results, not on the pages themselves, because this environment can't open them. Open the official link before acting. Links are in `data/agency/opportunities.json`.
+
+## Royalty societies: joining facts (read on the official pages, 31 Dec 2026)
+- **UCMR-ADA** (writers): free, each person joins alone, papers signed by hand and handed in at the Bucharest office. The mandate is exclusive for declared songs; territory and rights can be limited. https://ucmr-ada.ro/membri/intrebari-frecvente/
+- **CREDIDAM** (performers): 150 lei each per its 2019 procedure (confirm the amount), by post, courier or at the office; needs contracts proving who performed on each recording. http://credidam.ro/wp/inregistrare-nou-venit/
+- **UPFR** (recording owners): 4,000 lei to join plus 2,000 lei a year. Not now. https://upfr.ro/vreau-sa-devin-membru-upfr/
+- DIP talks to RUSH first. Nothing is signed or sent without DIP's yes.
+- Radio pitches: none of the four singles has swearing, so no clean versions are needed.
