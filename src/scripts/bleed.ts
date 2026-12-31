@@ -1,11 +1,13 @@
 /*
- * The page bleeds. Red pixel drips run down behind the page as you scroll, one of the band's real lyrics
- * shows through the blood, and headings tear apart when you scroll hard and heal when you stop.
+ * The page carries an open wound. One thin, broken line runs down behind the page. As you scroll it opens a little,
+ * a few threads of pixels leak from its edges, and half of a real lyric shows inside. Then it closes again.
+ * Black and white like the band's look, mostly empty space: you should notice it, not be told about it.
+ * Headings tear for a moment when you scroll hard and heal when you stop.
  *
  * Rules it keeps (craft notes of Motionsites-AI/cinematic-scroll, MIT; own code):
- * one loop, eased scroll, scrolling back up plays it backwards, nothing over the text, one accent colour.
+ * one loop, eased scroll, scrolling back up plays it backwards, nothing over the text.
  * Costs nothing at rest: no frame is drawn unless something still moves. Off for reduced motion, data saver
- * and "calm" pages. Never flashes: the red only grows or shrinks, the tear eases in and out.
+ * and "calm" pages. Never flashes: everything grows or shrinks, nothing blinks.
  */
 const LYRICS = [
   ["MY SOUL", "AIN'T", "GONNA", 'REST'],
@@ -27,23 +29,28 @@ function start(g: CanvasRenderingContext2D) {
   canvas.setAttribute('aria-hidden', 'true');
   document.querySelector('.aether')?.after(canvas);
 
-  const CELL = 5; // one drawn pixel is 5 screen pixels: that is what makes it digital, and cheap
+  const CELL = 4; // one drawn pixel is 4 screen pixels: that is what makes it digital, and cheap
   const words = document.createElement('canvas');
   const wg = words.getContext('2d')!;
   let W = 0, H = 0, light = false, verse = -1;
-  let drips: { reach: number; lag: number; phase: number }[] = [];
-  // the same page always bleeds the same way
+  let seam: { x: number; wide: number; left: number; right: number }[] = [];
+  let leaks: { y: number; side: number; reach: number; off: number }[] = [];
+  // the same page is always cut the same way
   const noise = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const smooth = (n: number) => { const i = Math.floor(n), f = n - i, u = f * f * (3 - 2 * f); return noise(i) * (1 - u) + noise(i + 1) * u; };
 
   const size = () => {
     const w = Math.ceil(innerWidth / CELL), h = Math.ceil(innerHeight / CELL);
     if (w === W && Math.abs(h - H) < 24) return; // a phone's address bar must not restart the drawing
     W = canvas.width = words.width = w;
     H = canvas.height = words.height = h;
-    drips = Array.from({ length: W }, (_, x) => {
-      const clump = noise(Math.floor(x / 4)), fine = noise(x + 900);
-      return { reach: 0.25 + 0.75 * (0.65 * clump + 0.35 * fine), lag: 0.35 + 0.65 * noise(x + 77), phase: noise(x + 5) * 6.28 };
+    // the cut: a slanted line that wanders, with small sharp steps, thick in the middle and gone at both ends
+    seam = Array.from({ length: H }, (_, y) => {
+      const t = y / H;
+      const x = W * (0.66 - 0.3 * t) + (smooth(y / 26) - 0.5) * W * 0.2 + (noise(Math.floor(y / 5) + 40) - 0.5) * 5;
+      return { x, wide: Math.max(0, Math.sin(Math.PI * (t * 1.16 - 0.08))) ** 1.4 * (0.45 + 0.55 * smooth(y / 11 + 90)), left: noise(y + 200), right: noise(y + 700) };
     });
+    leaks = Array.from({ length: 9 }, (_, i) => ({ y: Math.floor(H * (0.2 + 0.07 * i + 0.03 * noise(i + 3))), side: i % 2 ? 1 : -1, reach: 0.07 + 0.24 * noise(i + 31) ** 2, off: noise(i + 60) }));
     verse = -1;
   };
   const write = (n: number) => {
@@ -84,34 +91,46 @@ function start(g: CanvasRenderingContext2D) {
     tear += (Math.max(0, Math.min(1, (speed - 0.5) / 3.5)) - tear) * (1 - Math.exp(-dt / (speed > 0.5 ? 90 : 260)));
 
     g.clearRect(0, 0, W, H);
-    // the wound opens in every part of the page, then closes a little before the next lyric
+    // the wound opens in every part of the page, then nearly closes before the next lyric
     const part = Math.min(LYRICS.length - 0.001, seen * LYRICS.length);
     write(Math.floor(part));
-    const open = Math.sin(Math.PI * Math.min(1, (part % 1) * 1.02)) ** 0.8;
-    const deep = Math.min(1.1, (0.08 + 0.92 * open) * Math.min(1, seen * 14) + tear * 0.18);
+    const open = Math.sin(Math.PI * (part % 1)) ** 1.2;
+    const most = Math.min(W * 0.2, 46);
+    const gap = (y: number) => seam[y].wide * most * (0.05 + 0.95 * open + 0.25 * tear);
+    const slip = (y: number) => (tear > 0.02 ? Math.round((noise(Math.floor(y / 6) + Math.floor(seen * 300)) - 0.5) * tear * 18) : 0);
+    const ink = light ? '0 0 0' : '244 240 234';
 
-    g.fillStyle = light ? '#f6d3d5' : '#3d070b';
-    for (let x = 0; x < W; x++) {
-      const d = drips[x];
-      const y = Math.round(H * deep * d.reach * (1 - 0.25 * d.lag * (1 - open)));
-      g.fillRect(x, 0, 1, y);
-    }
-    // the lyric is a hole in the blood: you only read it where the page has bled far enough
-    g.globalCompositeOperation = 'destination-out';
-    const rows = 5;
-    for (let y = 0; y < H; y += rows) {
-      const slip = tear > 0.02 ? Math.round((noise(y + Math.floor(seen * 400)) - 0.5) * tear * 26) : 0;
-      g.drawImage(words, 0, y, W, rows, slip, y, W, rows);
+    // inside: the lyric, seen only through the opening
+    g.fillStyle = `rgb(${ink} / ${light ? 0.13 : 0.16})`;
+    for (let y = 0; y < H; y++) { const half = gap(y) / 2; if (half > 0.6) g.fillRect(Math.round(seam[y].x - half) + slip(y), y, Math.round(half * 2), 1); }
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(words, 0, 0);
+    // behind the letters it is darker than the page, deepest in the middle: that is what makes it a cut and not a drawing
+    g.globalCompositeOperation = 'destination-over';
+    for (let y = 0; y < H; y++) {
+      const half = gap(y) / 2;
+      if (half < 1) continue;
+      for (const [k, a] of [[0.55, 1], [1, 0.6]]) { g.fillStyle = `rgb(0 0 0 / ${(light ? 0.09 : 0.55) * a})`; g.fillRect(Math.round(seam[y].x - half * k) + slip(y), y, Math.round(half * 2 * k), 1); }
     }
     g.globalCompositeOperation = 'source-over';
-    // drops at the tips, and pixels breaking off below them: dark at rest so small text stays easy to read, bright while it screams
-    for (let x = 0; x < W; x++) {
-      const d = drips[x];
-      const y = Math.round(H * deep * d.reach * (1 - 0.25 * d.lag * (1 - open)));
-      if (y < 3) continue;
-      g.fillStyle = light ? '#efb9bd' : '#7c0f15';
-      g.fillRect(x, y - 2, 1, 2);
-      if (d.lag > 0.82) { g.fillStyle = tear > 0.12 ? (light ? '#c1121f' : '#e5383b') : light ? '#e79aa0' : '#8d1218'; g.fillRect(x, y, 1, 1 + Math.round(3 * tear)); g.fillRect(x, y + 4 + Math.round(9 * tear + 3 * Math.sin(d.phase + seen * 60)), 1, 1); }
+
+    // the lips of the cut: two broken hairlines, with a pixel torn loose here and there
+    for (let y = 0; y < H; y++) {
+      const c = seam[y], half = gap(y) / 2, at = slip(y);
+      if (c.wide < 0.03) continue;
+      if (c.left > 0.14) { g.fillStyle = `rgb(${ink} / ${0.14 + 0.3 * c.left * c.wide})`; g.fillRect(Math.round(c.x - half) + at, y, 1, 1); }
+      if (c.right > 0.24) { g.fillStyle = `rgb(${ink} / ${0.1 + 0.24 * c.right * c.wide})`; g.fillRect(Math.round(c.x + half) + at, y, 1, 1); }
+      if (c.left > 0.93) g.fillRect(Math.round(c.x - half - 2 - 9 * c.right * (open + tear)) + at, y, 1, 1);
+    }
+    // it leaks: a few thin threads run straight down and fade, each ends in one drop
+    for (const l of leaks) {
+      const grow = Math.max(0, Math.min(1, open * 1.5 - l.off * 0.5));
+      const long = Math.round(H * l.reach * grow);
+      if (long < 2) continue;
+      const x = Math.round(seam[l.y].x + (l.side * gap(l.y)) / 2) + slip(l.y);
+      for (let i = 0; i < long; i++) { if (noise(l.y + i * 3) < 0.18) continue; g.fillStyle = `rgb(${ink} / ${0.05 + 0.2 * (i / long)})`; g.fillRect(x, l.y + i, 1, 1); }
+      g.fillStyle = `rgb(${ink} / 0.42)`;
+      g.fillRect(x, l.y + long, 1, 2);
     }
 
     for (const el of heads) {
