@@ -20,3 +20,4 @@
 - 2026-12-30: doctor 1 known (Codeberg IP block, DIP pushes from PC); Search Console: sitemap 379 URLs 0 errors, /ro/ + /en/music/ indexed PASS, /en/ folded into / by Google (same English page, expected); 6 scheduling-chat reels pass the Studio exam at 92 with their hook line, held for DIP's Meta days.
 - 2026-12-31 doctor: 1 known (Codeberg IP block). Fixed KB-FILLER (model filler in Knowledge insights). Scheduling paused per DIP; Vera + CAP3 live in 5df900b.
 - 2026-12-31 Search Console: sitemap 379 sent, 0 errors; /ro/ and /en/music/ indexed (pass); /en/ counted as duplicate of / (SEO-DUP).
+- 2027-01-01 doctor: 1 known (Codeberg IP block). Search Console unchanged (sitemap 0 errors; /ro/, /en/music/ indexed; /en/ duplicate of /, SEO-DUP). Studio 0 queued, Promoter off (DIP pause).
