@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2027-01-01 | everything-claude-code (ECC), 395 skills and agents | https://github.com/affaan-m/everything-claude-code | coding, review, security, article writing, brand voice: node scripts/agents/library.mjs find <words>, ids start with ecc- | all chats
 - 2027-01-01 | Substack drafts tool (unofficial, locked to reading and drafts) | scripts/substack/safe.mjs | Put story posts in DIP's Substack as drafts: node scripts/substack/safe.mjs call create_draft; DIP publishes. Waiting for DIP's address and login | all chats
 - 2026-12-31 | Tools to compress, zip, split and send files (7-Zip, zstd, pack.py) | .claude/skills/big-files (section Make it small enough to send) | zip, 7z, split parts, songs under a size limit | all chats
 - 2026-12-31 | public-apis: 2,699 free/public APIs on a searchable shelf | node scripts/apis/library.mjs find <words> --nokey (https://github.com/public-apis/public-apis) | outside data for site, radio research, content | all chats

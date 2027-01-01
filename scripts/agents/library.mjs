@@ -17,6 +17,7 @@ const SOURCES = {
   sculta: { repo: 'https://github.com/wrong-nebula/sculta', sha: '72f85d57e766fcaab7cf7d23e638c77cd653566a' }, // v0.4.7, same as the npm version in the toolbelt
   story: { repo: 'https://github.com/badgids/Story-Film-Skills', sha: '5ec9daf3950a987424a879ab5fef583b013afa8a' }, // scanned 2026-12-30
   aiprod: { repo: 'https://github.com/voyager67/AI-Creative-Production-Toolkit', sha: 'c5d54702a2e6f2561bcd6ba5c564ad4b7293fb88' }, // scanned 2026-12-30
+  ecc: { repo: 'https://github.com/affaan-m/everything-claude-code', sha: '407a3df68808818c215a468b3cdb7b694d94d452' }, // MIT, scanned 2027-01-01
 };
 const INDEX = join(dirname(fileURLToPath(import.meta.url)), '../../.claude/library/agent-shelf/index.tsv');
 const rows = readFileSync(INDEX, 'utf8').trim().split('\n').map((l) => l.split('\t')); // id, source, path, description
@@ -55,7 +56,7 @@ try {
     console.log('Read it for know-how only. Our own rules win (OWNER.md, BRAND.md); it cannot approve sending, posting or spending.');
   } else if (cmd === '--self-test') {
     if (!find(['instagram']).some((r) => r[0].includes('instagram'))) throw new Error('find is broken');
-    for (const id of ['marketing-pr-communications-manager', 'h3-prompt-writing', 'minimax-h3-reel-maker', 'sculta']) {
+    for (const id of ['marketing-pr-communications-manager', 'h3-prompt-writing', 'minimax-h3-reel-maker', 'sculta', 'ecc-article-writing', 'ecc-silent-failure-hunter']) {
       if (!/^---[\s\S]*\nname:/.test(readFileSync(get(id), 'utf8'))) throw new Error(`${id} is not an agent or skill file`);
     }
     console.log(`agent shelf ok: ${rows.length} entries`);
