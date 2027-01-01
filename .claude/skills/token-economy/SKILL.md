@@ -31,3 +31,4 @@ Cost is roughly **steps x tokens carried per step**. Tool output is small next t
 - `node scripts/economy/usage.mjs 3`: steps, tokens per step and cold wake-ups. Run it before and after a change.
 - Set in `.claude/settings.json`: `autoCompactWindow` 300000 (history is tidied earlier), smaller skill list.
 - A new "token saver" goes in only if this gauge shows a gain. Output compressors (rtk, context-mode) touch the small part, so they are not the first step.
+- `scripts/economy/shorten.py FILE` (Microsoft LLMLingua, toolbelt `llmlingua`, heavy): halves long reading material before it goes to another model. It drops words, so never for rules, lyrics, contracts or public text. It does not shrink this chat.
