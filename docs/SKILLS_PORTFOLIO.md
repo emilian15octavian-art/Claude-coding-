@@ -49,6 +49,7 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `app-deals` | own | Business | app promo, CapCut Pro, free trial, discount, student offer | 2026-12-25 |
 | `git-hunt` | own | Engineering | find a repo, save tokens, reverse API, task slow or blocked | 2026-12-25 |
 | `gordian-knot` | own | Engineering | stuck twice, no workaround, "can't be done", blind spots | 2026-12-30 |
+| `ecc-first` | own, over [everything-claude-code](https://github.com/affaan-m/everything-claude-code) (MIT) | Engineering | start of every real task | 2027-01-01 |
 | `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
 | `code-simplification` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Simplifies code for clarity | 2026-12-25 |

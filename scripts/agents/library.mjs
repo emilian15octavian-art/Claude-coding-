@@ -35,7 +35,17 @@ function get(id) {
   if (!row) throw new Error('Unknown id. Use find first.');
   const { repo, sha } = SOURCES[row[1]];
   const dir = join(homedir(), '.cache', 'bd316-agent-shelf', row[1]);
-  const git = (...a) => execFileSync('git', ['-C', dir, ...a], { stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
+  // Several agents may fetch at once: wait for git's lock instead of failing (never delete the lock).
+  const git = (...a) => {
+    for (let i = 0; ; i++) {
+      try { return execFileSync('git', ['-C', dir, ...a], { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim(); }
+      catch (e) {
+        const err = String(e.stderr || e.message);
+        if (i >= 60 || !/\.lock'?: File exists|could not lock|shallow file has changed/i.test(err)) { process.stderr.write(err); throw e; }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200 + Math.random() * 300);
+      }
+    }
+  };
   if (!existsSync(join(dir, '.git'))) { mkdirSync(dir, { recursive: true }); git('init', '-q'); git('remote', 'add', 'origin', repo); git('sparse-checkout', 'init', '--cone'); }
   if (row[2].includes('/')) git('sparse-checkout', 'add', dirname(row[2])); // files at the top are always there
   git('fetch', '-q', '--depth', '1', '--filter=blob:none', 'origin', sha);
