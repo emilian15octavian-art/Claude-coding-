@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2027-01-01 | Software engineering study plan (coding-interview-university) | node scripts/career/study.mjs topics | coding tests and engineering jobs; pick topics, don't load it all | career
 - 2027-01-01 | SkillSpector (NVIDIA skill scanner), Agent Reach (GitHub + YouTube search), Ponytail (two coding skills); Lemo-Opuscar and FreeLLMAPI run in the supervisor chat only, not listed yet | docs/TOOLBELT.md; skills ponytail, ponytail-review | scan outside skills before installing; find repos and videos; write less code | supervisor
 - 2027-01-01 | Rule: use everything-claude-code for all tasks | .claude/skills/ecc-first/SKILL.md | Every real task: pick one or two ids from the table, our rules win | all chats
 - 2027-01-01 | everything-claude-code (ECC), 395 skills and agents | https://github.com/affaan-m/everything-claude-code | coding, review, security, article writing, brand voice: node scripts/agents/library.mjs find <words>, ids start with ecc- | all chats

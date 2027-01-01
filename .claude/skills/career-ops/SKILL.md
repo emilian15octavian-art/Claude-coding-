@@ -42,6 +42,7 @@ Not ours, hand over: PhD, scholarship, academic CV → `scholar-lead`. Grants, s
 | CV | writer | `scripts/build_cv.py FACTS.json --check`, then build |
 | Letter, email, application answers | writer | `modes/cover.md`, `email.md`, `apply.md` |
 | Interview, test, offer, first 90 days | coach, dealmaker | `references/interview-offer.md`, `modes/interview-prep.md` |
+| Coding test or software engineering study | coach | `node scripts/career/study.mjs topics`, then `topic <words>`: pick only the topics that job asks for |
 | Is this course worth it | coach | `modes/training.md` |
 
 ## One job, start to finish
