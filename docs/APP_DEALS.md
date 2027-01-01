@@ -4,7 +4,6 @@ Kept by `scripts/deals/deals.mjs` (daily, no tokens). Facts: `data/deals.json`. 
 
 | App | Offer | Ends | Watch out | Proof |
 |---|---|---|---|---|
-| [Google AI Plus (Gemini + 400 GB)](https://blog.google/intl/ro-ro/produse/anul-scolar-studentesc-incepe-cu-12-luni-gratuite-de-google-ai-plus/) | 12 months free for university students in Romania, 18+ | 2026-12-31 | Needs a payment method; renews at the normal price (one source: 26.99 lei/month) unless cancelled. Not open while last year's free Gemini offer still runs. | official page for the offer, press for the end date, card and price, 2026-12-25 |
 | [CapCut Pro](https://www.capcut.com/pricing) | 7-day free trial, all year | no end date | No card needed on the web, says CapCut. Only accounts that never had Pro, and not in every country: look for a "Free Trial" badge. No Christmas or New Year sale on the Pro plan on 25 Dec 2026. Usual price $19.99/month. | official, 2026-12-25 |
 | [Framer (students)](https://www.framer.com/education/students) | Basic plan ($120/year) + 1,000 AI credits a month, free | no end date | Certified school or online programme; by application. | official, 2026-12-30 |
 | [Zed (students)](https://zed.dev/education) | 1 year free, $10/month AI credits | no end date | Accredited universities worldwide; enrolment check. | official, 2026-12-30 |
