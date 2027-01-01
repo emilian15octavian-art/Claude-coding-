@@ -8,7 +8,7 @@
   const rand = n => Math.floor(Math.random() * n);
   const pick = arr => arr[rand(arr.length)];
   const clone = o => JSON.parse(JSON.stringify(o));
-  const VERSION = '5.0';
+  const VERSION = '5.1';
 
   const TUNINGS = [
     { id: 'std',   label: 'Standard E',             shift: 0,  drop: false, strings: ['E','A','D','G','B','e'], midi: [40,45,50,55,59,64] },
@@ -86,10 +86,13 @@
       id: x.id || uid(), type: x.type, prog: (Array.isArray(x.prog) ? x.prog.map(validItem).filter(Boolean) : []),
       shift: Math.max(-6, Math.min(6, +x.shift || 0)), loops: [1, 2, 3, 4].includes(x.loops) ? x.loops : 1,
       intensity: Math.max(30, Math.min(100, +x.intensity || 60)), notes: String(x.notes || ''), lyrics: String(x.lyrics || ''),
-      mel: x.mel !== undefined ? !!x.mel : isVocal(x.type), melSeed: +x.melSeed || 1 + rand(99999) }));
+      mel: x.mel !== undefined ? !!x.mel : isVocal(x.type), melSeed: +x.melSeed || 1 + rand(99999), gold: !!x.gold }));
     if (!o.id) o.id = uid();
     if (!o.created) o.created = o.updated || Date.now();
     o.mix = sanitizeMix(s.mix);      // songs from v1–v4 have no mix yet: they keep the classic synth sound
+    o.doneGoal = D.DONE_GOALS.some(g => g[0] === o.doneGoal) ? o.doneGoal : '';
+    o.doneNote = String(o.doneNote || '').slice(0, 200);
+    o.due = /^\d{4}-\d{2}-\d{2}$/.test(o.due || '') ? o.due : '';
     return o;
   }
   /* migrate songs saved by 2.x (and the single song of 1.x) */
@@ -711,6 +714,104 @@
     finally { bouncing = false; setPlayUI(false); }
   }
 
+  /* ============================ v5.1: finishing, the four elements, catalog reading ============================
+     Original tools built around ideas from Andrea Stolpe's free articles (linked, never copied). */
+  function openExternal(url) {
+    const Br = ST.plugin('Browser');
+    if (Br) Br.open({ url }).catch(() => window.open(url, '_blank'));
+    else window.open(url, '_blank', 'noopener');
+  }
+  function creditLine(key) {
+    const a = D.STOLPE.articles[key], p = el('p', 'tiny muted credit');
+    p.append('Idea from Andrea Stolpe\u2019s free article ');
+    const l = el('button', 'lnk inline', '“' + a.title + '” ↗'); l.addEventListener('click', () => openExternal(a.url));
+    p.appendChild(l); return p;
+  }
+  function finishCard(s) {
+    const f = root.VI.finishing(s), card = el('div', 'card finish');
+    const top = el('div', 'row');
+    const gsel = el('select', 'sel grow'); gsel.setAttribute('aria-label', 'What done means for this song');
+    D.DONE_GOALS.forEach(([id, label]) => { const o = el('option', null, id ? 'Done means: ' + label : 'What does \u201cdone\u201d mean for this song?'); o.value = id; gsel.appendChild(o); });
+    gsel.value = s.doneGoal || '';
+    gsel.addEventListener('change', () => { snap(); s.doneGoal = gsel.value; save(); renderWrite(); });
+    top.appendChild(gsel); card.appendChild(top);
+    const line = el('p', 'small');
+    const bits = [];
+    if (f.gold) bits.push('★ ' + f.gold + ' gold section' + (f.gold === 1 ? '' : 's'));
+    if (f.empty) bits.push(f.empty + ' vocal section' + (f.empty === 1 ? '' : 's') + ' without lyrics (' + f.emptyTypes.join(', ') + ')');
+    if (s.due) { const days = Math.ceil((new Date(s.due + 'T23:59:59') - Date.now()) / 86400000); bits.push(days >= 0 ? '⏳ ' + days + ' day' + (days === 1 ? '' : 's') + ' to your deadline' : '⏳ deadline passed'); }
+    line.textContent = bits.length ? bits.join(' · ') : 'Star (☆) the sections you love. Set a deadline from the Library ⋯ menu.';
+    card.appendChild(line);
+    if (f.gold && f.empty) card.appendChild(el('p', 'tip', 'Pair gold with wood: your starred sections carry the song. Give the empty ones a good-enough version now and finish — listeners forgive the plain parts once the song has earned their trust.'));
+    const acts = el('div', 'actions');
+    acts.append(btn('🧭 Stuck? Find the element', 'sm', () => elementSheet()),
+      btn(s.status === 'done' ? '✓ Finished' : '✓ Call it done', s.status === 'done' ? 'sm' : 'sm gold', () => {
+        if (s.status === 'done') { toast('Already finished — change the status above to reopen it'); return; }
+        snap(); s.status = 'done'; save(); renderWrite(); toast('Done' + (s.doneGoal ? ' as a ' + D.DONE_GOALS.find(g => g[0] === s.doneGoal)[1].split(' —')[0].toLowerCase() : '') + '. On to the next song.');
+      }),
+      btn('Let it be practice', 'sm', () => { snap(); s.status = 'practice'; s.doneGoal = 'practice'; save(); renderWrite(); toast('Nothing is wasted — it taught you something.'); }));
+    card.appendChild(acts);
+    card.appendChild(creditLine(f.gold && f.empty ? 'gold' : 'done'));
+    return card;
+  }
+  function elementSheet() {
+    openSheet(b => {
+      b.append(el('h3', null, 'Which element is giving you trouble?'), el('p', 'small muted', 'Every song is words, melody, chords and groove. Work on just the one that\u2019s fighting you for 10–15 minutes, then bring the others back.'));
+      D.ELEMENTS.forEach(e => {
+        const it = el('details', 'libitem elem');
+        const sm = el('summary'); sm.append(el('b', null, e.icon + ' ' + e.name), el('p', null, e.sign)); it.appendChild(sm);
+        const ol = el('ol', 'small'); e.steps.forEach(t => ol.appendChild(el('li', null, t))); it.appendChild(ol);
+        it.appendChild(btn(e.actionLabel + ' →', 'sm gold', () => { closeSheet(); runElement(e.id); }));
+        b.appendChild(it);
+      });
+      b.appendChild(creditLine('first'));
+    });
+  }
+  function runElement(id) {
+    const s = S.song, si = Math.max(0, s.sections.findIndex(x => x.type === 'Verse'));
+    if (id === 'words') { S.open = {}; const x = s.sections[si]; if (x) S.open[x.id] = true; go('write'); return; }
+    if (id === 'melody') { const x = s.sections[si]; if (!x) return; snap(); x.mel = true; save(); playMelodyPreview(x); toast('Sing along, then record your own take with ●'); return; }
+    if (id === 'chords') {
+      S.sec = si; S.sel = 0; S.inst = 'chord'; ST.kv.set('inst', 'chord');
+      const slow = Math.max(50, Math.round(s.tempo * 0.75));
+      go('studio'); playLoop(); A.setTempo(slow); toast('Looping at ' + slow + ' BPM (75%) — speed back up once the changes are smooth');
+      return;
+    }
+    if (id === 'groove') { ST.kv.set('liveSub', 'groove'); if (App.live) App.live.LV.sub = 'groove'; go('live'); }
+  }
+  function renderCatalogCard() {
+    let c = $('catalogCard');
+    if (!c) { c = el('div', 'card'); c.id = 'catalogCard'; const after = $('songList'); after.parentNode.insertBefore(c, after.previousElementSibling); }
+    c.innerHTML = '';
+    const real = songs.filter(s => s.status !== 'practice').length;
+    const row = el('div', 'row');
+    row.append(el('div', 'grow'));
+    row.firstChild.append(el('b', null, '📖 Read my catalog'), el('div', 'small muted', real >= 3 ? 'See what repeats across your ' + real + ' songs.' : 'Patterns show up once you have a few songs (' + real + ' so far).'));
+    row.append(btn('Read', 'sm gold', catalogSheet));
+    c.appendChild(row);
+  }
+  function catalogSheet() {
+    const r = root.VI.analyze(songs), back = root.VI.takeOneBack(songs);
+    openSheet(b => {
+      b.append(el('h3', null, 'Read your catalog — don\u2019t grade it'), el('p', 'small muted', 'What repeats across your songs is closer to your real voice than any bio. Notice it, then choose what to keep and what to stretch.'));
+      if (!r.count) { b.appendChild(el('p', 'empty', 'No songs to read yet.')); return; }
+      const ul = el('ul', 'facts'); r.facts.forEach(f => ul.appendChild(el('li', null, f))); b.appendChild(ul);
+      const grid = el('div', 'grid2');
+      const mini = (title, rows) => { const d = el('div', 'band'); d.style.setProperty('--bc', 'var(--gold)'); d.appendChild(el('div', 'tiny muted', title)); rows.slice(0, 4).forEach(([k, v]) => d.appendChild(el('div', 'small', k + ' · ' + v))); if (!rows.length) d.appendChild(el('div', 'small muted', '—')); return d; };
+      grid.append(mini('Keys', r.keys), mini('Progressions', r.progressions), mini('Grooves', r.grooves.map(([g, c]) => [(GROOVES.find(x => x[0] === g) || [g, g])[1], c])), mini('Words', r.words));
+      b.appendChild(grid);
+      b.appendChild(el('div', 'h')).appendChild(el('h2', null, 'Take one back'));
+      if (back) {
+        const t = el('div', 'card');
+        t.append(el('b', null, back.song.title || 'Untitled romance'), el('p', 'small muted', 'Untouched for ' + back.days + ' day' + (back.days === 1 ? '' : 's') + '. Don\u2019t rewrite it: find the single place where you can now hear the problem you couldn\u2019t hear then, and fix only that.'));
+        t.appendChild(btn('Open it', 'sm gold', () => { closeSheet(); openSong(back.song.id); go('write'); }));
+        b.appendChild(t);
+      } else b.appendChild(el('p', 'small muted', 'No older sketches with lyrics yet — keep writing.'));
+      b.appendChild(el('p', 'small', 'And let some songs simply have been practice: mark them with “Let it be practice” in Write. They did their job.'));
+      b.appendChild(creditLine('catalog'));
+    });
+  }
+
   /* ============================ Write ============================ */
   function renderWrite() {
     renderTop();
@@ -719,6 +820,7 @@
     chips($('statusChips'), STATUSES, s.status, id => { s.status = id; save(); renderWrite(); });
     const box = $('sections'); box.innerHTML = '';
     if (s.challenge) { const ch = el('div', 'tip', '🎲 Challenge: ' + s.challenge); ch.style.margin = '0 0 10px'; box.appendChild(ch); }
+    box.appendChild(finishCard(s));
     const bars = totalBars(s), secs = Math.round(bars * bpb() * 60 / s.tempo);
     $('secCount').textContent = s.sections.length + ' sections · ' + bars + ' bars · ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
     s.sections.forEach((x, i) => box.appendChild(sectionCard(x, i)));
@@ -737,7 +839,11 @@
     const mt = el('span', 'meter'); const mi = el('i'); mi.style.width = x.intensity + '%'; mt.appendChild(mi);
     const lp = el('button', 'ib', '×' + x.loops); lp.setAttribute('aria-label', 'Repeats');
     lp.addEventListener('click', () => { snap(); x.loops = x.loops >= 4 ? 1 : x.loops + 1; save(); renderWrite(); });
-    hd.append(nm, mt, lp); d.appendChild(hd);
+    const gold = el('button', 'ib goldstar' + (x.gold ? ' on' : ''), x.gold ? '★' : '☆');
+    gold.setAttribute('aria-label', x.gold ? 'Gold section (tap to unmark)' : 'Mark as gold');
+    gold.title = 'Gold = a part you love. Pair gold with good-enough and finish.';
+    gold.addEventListener('click', () => { haptic(); snap(); x.gold = !x.gold; save(); renderWrite(); });
+    hd.append(nm, mt, gold, lp); d.appendChild(hd);
     const bd = el('div', 'bd');
     const sel = el('select'); D.SECTION_TYPES.forEach(t => { const o = el('option', null, t); o.value = t; sel.appendChild(o); }); sel.value = x.type; sel.style.marginTop = '10px';
     sel.addEventListener('change', () => { snap(); x.type = sel.value; save(); renderWrite(); });
@@ -840,6 +946,7 @@
     info.appendChild(gsel); gc.append(ring.firstChild, info);
     const tags = [...new Set(songs.flatMap(s => s.tags || []).filter(t => !/^lvl\d+:/.test(t)))];
     chips($('libFilter'), [['all', 'All'], ...STATUSES, ...tags.map(t => ['#' + t, '#' + t])], S.libFilter, id => { S.libFilter = id; renderLibrary(); });
+    renderCatalogCard();
     const q = S.libQ.toLowerCase();
     const list = songs.filter(s => {
       if (S.libFilter.startsWith('#') ? !(s.tags || []).includes(S.libFilter.slice(1)) : S.libFilter !== 'all' && s.status !== S.libFilter) return false;
@@ -867,6 +974,10 @@
       const tagIn = el('input', 'inp'); tagIn.placeholder = 'Tags, comma separated'; tagIn.value = (sg.tags || []).filter(t => !/^lvl\d+:/.test(t)).join(', '); tagIn.style.cssText = 'width:100%;margin:8px 0';
       tagIn.addEventListener('change', () => { const keep = (sg.tags || []).filter(t => /^lvl\d+:/.test(t)); sg.tags = keep.concat(tagIn.value.split(',').map(t => t.trim().replace(/^#/, '')).filter(Boolean)).slice(0, 12); sg.updated = Date.now(); flush(); });
       b.appendChild(tagIn);
+      const dr = el('label', 'row small muted'); dr.style.margin = '0 0 8px';
+      const due = el('input', 'inp'); due.type = 'date'; due.value = sg.due || ''; due.setAttribute('aria-label', 'Finish by');
+      due.addEventListener('change', () => { sg.due = due.value; sg.updated = Date.now(); flush(); renderLibrary(); });
+      dr.append(el('span', null, 'Finish by'), due); b.appendChild(dr);
       const stc = el('div', 'chips wrap'); chips(stc, STATUSES, sg.status, id => { sg.status = id; sg.updated = Date.now(); flush(); closeSheet(); renderLibrary(); }); b.appendChild(stc);
       const g = el('div', 'grid2'); g.style.marginTop = '12px';
       const withSong = fn => () => { const prev = S.song; S.song = sg; try { fn(); } finally { S.song = prev; } };
@@ -1073,6 +1184,7 @@
     b.appendChild(el('p', 'small', 'Styles are archetypes inspired by the signature sounds of the artists named; the app is not affiliated with them. Example song titles in the progression library and trivia refer to well-known recordings; no lyrics or recordings are included.'));
     b.appendChild(el('p', 'small muted', 'Exports: .txt song sheets, ChordPro (.cho), Standard MIDI files (.mid), WAV bounces, JSON backups and voice memos.'));
     b.appendChild(el('p', 'small', 'Sound bank: samples from the Fluid (R3) General MIDI SoundFont by Frank Wen, via gleitz/midi-js-soundfonts — Creative Commons Attribution 3.0. Tuner pitch detection: pitchy by Ian Johnson (MIT). Full notices: vendor/THIRD_PARTY_NOTICES.txt.'));
+    b.appendChild(el('p', 'small', 'The free-resources hub in Learn ▸ Guide links to songwriting educator Andrea Stolpe\u2019s free course, guides and articles on andreastolpe.com. The finishing, four-elements and catalog tools are original features inspired by ideas in her free articles; her material is not copied into the app. Not affiliated.'));
   }));
   $('scrim').addEventListener('click', closeSheet);
 
@@ -1110,7 +1222,7 @@
   const App = root.App = {
     S, P, D, T, C, A, ST, TUNINGS, get songs() { return songs; }, el, $, btn, chips, seg, toast, haptic, openSheet, closeSheet, chordSVG, go, renderAll,
     save, saveProgress, snap, newSong, createSong, sanitize, songSheet, chordPro, exportMidi, playRender, playLoop, playSong, stopAll, handleBack,
-    guitarMidisFor, keyName, styleBase, VERSION, packMix, sanitizeMix, bounceWav, renderMixer, migrateLegacy, quickSketch, acceptChallenge, setSpeedHook: fn => { speedHook = fn; }
+    guitarMidisFor, keyName, styleBase, VERSION, openExternal, elementSheet, runElement, catalogSheet, packMix, sanitizeMix, bounceWav, renderMixer, migrateLegacy, quickSketch, acceptChallenge, setSpeedHook: fn => { speedHook = fn; }
   };
   document.addEventListener('DOMContentLoaded', async () => {
     if (!ST.kv.get('songs', null) && ST.isNative) { const m = await ST.readMirror(); if (m && m.length) { songs = m.map(sanitize); S.song = songs[0]; } }

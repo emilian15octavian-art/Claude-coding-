@@ -368,6 +368,40 @@
 
   /* ---------------- guide ---------------- */
   function renderGuide(box) {
+    // v5.1: free resources by Andrea Stolpe (links only — her material is her own) and a starting-point router
+    const R = D.STOLPE, rc = el('div', 'card resources');
+    rc.append(el('b', 'serif', 'Free resources from ' + R.name), el('p', 'tiny muted', R.about));
+    R.resources.forEach(r => {
+      const it = el('button', 'resitem');
+      it.append(el('span', 'ri', r.icon));
+      const t = el('span', 'rt'); t.append(el('b', null, r.title), el('span', 'rk', r.kind), el('span', null, r.note)); it.appendChild(t);
+      it.appendChild(el('span', 'rgo', '↗'));
+      it.addEventListener('click', () => App.openExternal(r.url));
+      rc.appendChild(it);
+    });
+    rc.appendChild(el('p', 'tiny muted', 'Opens in your browser. Some downloads ask for your name and email on her site. Tools in this app inspired by her articles: “Stuck? Find the element”, “What does done mean”, Gold & wood (Write) and “Read my catalog” (Library).')).style.margin = '8px 0 0';
+    box.appendChild(rc);
+    const sp = el('div', 'card');
+    sp.appendChild(el('b', 'serif', 'Where do your songs usually start?'));
+    sp.appendChild(el('p', 'tiny muted', 'Start with the element that comes easiest — it\u2019s the seed. The app sends you to the right tool.')).style.margin = '2px 0 8px';
+    const g = el('div', 'grid2');
+    const cur = ST.kv.get('startPoint', '');
+    D.START_POINTS.forEach(p => {
+      const bt = el('button', 'libitem startpt' + (cur === p.id ? ' on' : ''));
+      bt.append(el('b', null, p.icon + ' ' + p.name), el('p', null, p.desc));
+      bt.addEventListener('click', () => {
+        ST.kv.set('startPoint', p.id); haptic(); toast(p.go);
+        if (p.id === 'words') App.go('write');
+        else if (p.id === 'melody') App.go('studio');
+        else if (p.id === 'chords') App.go('studio');
+        else { ST.kv.set('liveSub', 'groove'); if (App.live) App.live.LV.sub = 'groove'; App.go('live'); }
+      });
+      g.appendChild(bt);
+    });
+    sp.appendChild(g);
+    const stuck = btn('🧭 Stuck on a song? Find the element', 'full', () => App.elementSheet()); stuck.style.marginTop = '8px';
+    sp.appendChild(stuck);
+    box.appendChild(sp);
     const wrap = el('div', 'guide');
     wrap.appendChild(el('p', 'small muted', 'The ultimate pocket guide to composing romance songs — from the first sentence to a finished song, plus the craft of lyrics.')).style.marginTop = '0';
     D.GUIDE.forEach((ch, i) => {

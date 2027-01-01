@@ -7,8 +7,8 @@ android {
         applicationId "com.velvetstrings.studio"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "5.0"
+        versionCode 6
+        versionName "5.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // One stable signing key, kept in the repo, so every build installs over the previous one (cloud containers are temporary).
+    // It is a personal sideloading key, not a Play Store upload key. See android/keystore/README.md.
+    def velvetKey = file('../keystore/velvet-strings.jks')
+    signingConfigs {
+        velvet {
+            storeFile velvetKey
+            storePassword 'velvet-strings-dev'
+            keyAlias 'velvet'
+            keyPassword 'velvet-strings-dev'
+        }
+    }
     buildTypes {
+        debug {
+            if (velvetKey.exists()) signingConfig signingConfigs.velvet   // otherwise Android's default debug key
+        }
         release {
+            if (velvetKey.exists()) signingConfig signingConfigs.velvet
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

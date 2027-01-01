@@ -1,4 +1,4 @@
-# Velvet & Strings Studio 5.0 — Songwriting, Vocal & Live Readiness
+# Velvet & Strings Studio 5.1 — Songwriting, Vocal & Live Readiness
 
 Offline Android app for writing, studying, rehearsing and performing songs. Vanilla HTML/CSS/JS wrapped with Capacitor 7.
 
@@ -8,7 +8,20 @@ Offline Android app for writing, studying, rehearsing and performing songs. Vani
 |---|---|---|---|---|---|
 | ![](screenshots/styles.png) | ![](screenshots/studio.png) | ![](screenshots/chord-editor.png) | ![](screenshots/write.png) | ![](screenshots/learn.png) | ![](screenshots/library.png) |
 
-## New in 5.0 — mini-DAW & sound banks
+## New in 5.1 — finishing tools & free resources
+| Free resources | Finishing | Four elements | Catalog |
+|---|---|---|---|
+| ![](screenshots/resources.png) | ![](screenshots/finish.png) | ![](screenshots/elements.png) | ![](screenshots/catalog.png) |
+
+- **Free-resources hub** (Learn ▸ Guide): songwriting educator Andrea Stolpe's free assessment, video course, guides and articles, linked (opens in the browser; some need an email signup). Her material is not copied into the app.
+- Original tools inspired by ideas in her free articles, each credited with a link:
+  - **Stuck? Find the element** — words, melody, chords or groove: a focused 10–15 minute drill that opens the right tool (e.g. loops the section at 75% tempo).
+  - **What does "done" mean** per song (practice, live set, pitch, signature song, release, co-write), **Call it done**, **Let it be practice**, and a **Finish by** deadline.
+  - **Gold & wood** — star the sections you love; the app nudges you to finish the rest good-enough.
+  - **Read my catalog** (Library) — what repeats across your songs: keys, tempos, progressions, opening chords, favourite words, rhyme sounds, second-verse habits; plus **Take one back** (an older near-miss to fix one thing in).
+  - **Where do your songs start?** — words, melody, chords or groove first, routed to the right tool.
+
+## Added in 5.0 — mini-DAW & sound banks
 ![](screenshots/mixer.png)
 
 - **16 sampled instruments** (offline, 5.9 MB): grand piano, electric piano, drawbar organ, nylon / steel / clean electric guitar, string ensemble, solo violin, cello, finger bass, choir aahs, warm pad, saw lead, brass section, harmonica, whistle — FluidR3 GM, CC BY 3.0.

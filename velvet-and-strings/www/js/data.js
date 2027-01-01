@@ -506,5 +506,54 @@
   const GM_PROGRAM = { ks: 25, synthkeys: 4, fmkeys: 5, synthpad: 89, supersaw: 81, synthbass: 33, analog: 38, voice: 53, piano: 0, epiano: 4, organ: 16, nylon: 24, steel: 25, clean: 27,
     strings: 48, violin: 40, cello: 42, bass: 33, choir: 52, pad: 89, saw: 81, brass: 61, harmonica: 22, whistle: 78 };
 
-  return { SYNTHS, SAMPLES, TRACK_DEFS, instLabel, SOUND_PACKS, CAT_PACK, STYLE_PACK, GM_PROGRAM, READINESS, WARMUP, PLUCK_PRESETS, METERS, KITS, MUTE_MODES, MODES, GENRE_PRESETS, CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
+  /* ---------- v5.1: free resources by songwriting educator Andrea Stolpe, and original tools inspired by her free articles ----------
+     Her guides, course and articles are her own work (All Rights Reserved): the app links to them and never copies them.
+     The tools below are written in our own words around the practical ideas those articles teach, with credit. */
+  const STOLPE = {
+    name: 'Andrea Stolpe', home: 'https://www.andreastolpe.com/', youtube: 'https://www.youtube.com/user/andreastolpe',
+    about: 'Multi-platinum songwriter (Faith Hill, Julianne Hough), former Berklee and USC educator and author of "Popular Lyric Writing: 10 Steps to Effective Storytelling".',
+    resources: [
+      { icon: '🎯', title: 'Discover Your Songwriter Type', kind: 'Free assessment · 12 questions · name + email', url: 'https://write.andreastolpe.com/assessment', note: 'Her own seven-profile assessment, with a free 3-Day Songwriting Jumpstart PDF.' },
+      { icon: '🎥', title: 'Becoming A Songwriter', kind: 'Free video course on YouTube + free ebook', url: 'https://www.andreastolpe.com/becoming-a-songwriter', note: 'A full foundational course in five key areas: starting and finishing songs, finding your voice, making songwriting a habit.' },
+      { icon: '🎧', title: 'The 50 Songs Every Songwriter Should Listen To', kind: 'Free guide · email signup', url: 'https://www.andreastolpe.com/fifty-songs', note: 'Fifty songs grouped by what each one teaches — a listening curriculum.' },
+      { icon: '🎶', title: 'The 5 Songwriting Tools That Change Everything', kind: 'Free PDF · email signup', url: 'https://www.andreastolpe.com/five-songwriting-tools', note: 'For writer\u2019s block, unfinished songs and writing the same song over and over.' },
+      { icon: '📚', title: 'Songwriting articles', kind: 'Free to read', url: 'https://www.andreastolpe.com/articles', note: 'New essays on craft, finishing, catalogs and the music business.' }
+    ],
+    articles: {
+      first: { title: 'Writing Your First Song: A Place to Start', url: 'https://www.andreastolpe.com/articles/writing-your-first-song-a-place-to-start' },
+      done: { title: 'When Is A Song Done?', url: 'https://www.andreastolpe.com/articles/when-is-a-song-done' },
+      gold: { title: 'Gold, Granite and Wood', url: 'https://www.andreastolpe.com/articles/gold-granite-and-wood' },
+      catalog: { title: 'The Catalog You Build While Nobody\u2019s Watching', url: 'https://www.andreastolpe.com/articles/the-catalog-you-build-while-nobodys-watching' },
+      practice: { title: 'Nobody Gets to Write Only Their Best 10%', url: 'https://www.andreastolpe.com/articles/nobody-gets-to-write-only-their-best-10' }
+    }
+  };
+  /* the four elements every song is made of; each gets a focused 10–15 minute drill */
+  const ELEMENTS = [
+    { id: 'words', icon: '✍', name: 'Words', sign: 'Lines feel crammed, vague, or hard to sing.',
+      steps: ['Read each line out loud at the tempo of the song. If you run out of breath or rush, the line is over-packed: cut words until it breathes.', 'Check the syllable counts in Write — matching lines in each verse should be close.', 'Flow before content: get the rhythm of the words right first; sharper images can come in the next pass.'], action: 'write', actionLabel: 'Open the lyrics' },
+    { id: 'melody', icon: '🎤', name: 'Melody', sign: 'The tune feels flat, or the words don’t sound intentional.',
+      steps: ['Sing the same line five different ways: higher, lower, faster, with a pause, with a leap on the key word.', 'Record each try as a voice memo and keep the one that makes the words feel meant.', 'Check the end vowels: long notes on open vowels (AH / OH / EH) feel better than EE / OO.'], action: 'melody', actionLabel: 'Hear a melody idea' },
+    { id: 'chords', icon: '🎸', name: 'Chords', sign: 'You stumble on the changes, so the song sounds rough even to you.',
+      steps: ['Loop just this section slowly until every change is fluid and the tempo stays steady.', 'If a chord still trips you up, simplify it (drop the 7th, use an easier voicing) — a steady simple part beats a shaky fancy one.', 'Only bring the melody and words back once you can play the loop without thinking.'], action: 'chords', actionLabel: 'Loop slowly in Studio' },
+    { id: 'groove', icon: '🥁', name: 'Groove', sign: 'It drags or rushes, or the feel doesn’t match the words.',
+      steps: ['Play along with the Groove engine at a comfortable tempo; use the Mute-Bar Trainer to check you land on beat 1.', 'Try the same chords in a different feel (straight, swing, 6/8, half-time) and keep the one that suits the lyric.', 'Tap the tempo that feels natural for the words, then set the song to it.'], action: 'groove', actionLabel: 'Open the Groove trainer' }
+  ];
+  /* what "done" means depends on what the song is for */
+  const DONE_GOALS = [
+    ['', 'Not decided yet'],
+    ['practice', 'Practice piece — it taught me a move'],
+    ['live', 'Live set — it fills a moment in my show'],
+    ['pitch', 'Pitch — ready for a publisher or artist'],
+    ['signature', 'Signature song — unmistakably me'],
+    ['release', 'Release — a demo or EP track'],
+    ['cowrite', 'Co-write — it connects me with a collaborator']
+  ];
+  const START_POINTS = [
+    { id: 'words', icon: '✍', name: 'Words first', desc: 'Titles, lines and ideas come first.', go: 'Start from a title and a chorus line in Write, then find chords in Studio.' },
+    { id: 'melody', icon: '🎤', name: 'Melody first', desc: 'You hum tunes before anything else.', go: 'Hum into a voice memo (the red ● button), then find chords under it in Studio.' },
+    { id: 'chords', icon: '🎸', name: 'Chords first', desc: 'You find a progression and the song grows from it.', go: 'Pick a progression from the Library in Studio, loop it, and sing over it.' },
+    { id: 'groove', icon: '🥁', name: 'Groove first', desc: 'A beat or riff gets you going.', go: 'Start the Groove engine in Live, find the feel, then add chords and words.' }
+  ];
+
+  return { STOLPE, ELEMENTS, DONE_GOALS, START_POINTS, SYNTHS, SAMPLES, TRACK_DEFS, instLabel, SOUND_PACKS, CAT_PACK, STYLE_PACK, GM_PROGRAM, READINESS, WARMUP, PLUCK_PRESETS, METERS, KITS, MUTE_MODES, MODES, GENRE_PRESETS, CATS, STYLES, SHAPES, UKE_SHAPES, LIB, FORMS, SECTION_TYPES, SEC_DEF, RHYMES, PROMPTS, ADJ, NOUN, CHALLENGES, LEVELS, TRIVIA, TRIVIA_ARTISTS, GUIDE, LYRIC_TIPS, SECTION_TIPS };
 });

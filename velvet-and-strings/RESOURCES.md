@@ -9,6 +9,12 @@ Researched for v5 (licenses checked on the npm registry / project READMEs, Decem
 | [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) — FluidR3_GM by Frank Wen | CC BY 3.0 | 16 sampled instruments in `www/sounds/` (every 3rd semitone, extracted by `scripts/extract-soundbank.py`). Attribution in About and `www/vendor/THIRD_PARTY_NOTICES.txt`. |
 | [pitchy](https://github.com/ianprime0509/pitchy) (+ [fft.js](https://github.com/indutny/fft.js)) | MIT | McLeod pitch method with a clarity score for the tuners; bundled as `www/vendor/pitchy.min.js` with esbuild. |
 
+## Linked in the app (not bundled)
+
+| Resource | Terms | How it's used |
+|---|---|---|
+| Andrea Stolpe — free assessment, *Becoming A Songwriter* course, *50 Songs* guide, *5 Songwriting Tools* PDF, articles (<https://www.andreastolpe.com/>) | Her own material, © Andrea Stolpe, All Rights Reserved; some downloads need an email signup | Linked from Learn ▸ Guide. The finishing, four-elements and catalog tools are original features inspired by ideas in her free articles ("Writing Your First Song", "When Is A Song Done?", "Gold, Granite and Wood", "The Catalog You Build While Nobody's Watching"), each credited with a link. Nothing of hers is copied into the app. |
+
 ## Good candidates for later
 
 | Project | License | Why |

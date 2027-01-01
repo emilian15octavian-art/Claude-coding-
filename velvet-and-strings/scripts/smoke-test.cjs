@@ -168,6 +168,31 @@ const server = http.createServer((req, res) => {
     click('#liveBody .btn', '■');
     click('#awakeBtn'); out.awake = document.getElementById('awakeBtn').textContent + ' ' + localStorage.getItem('vs3_awake'); click('#awakeBtn');
     chip('Groove');
+    // ---- v5.1: finishing tools, four elements, catalog, resources ----
+    tab('write'); await wait(20);
+    out.finishCard = !!document.querySelector('#sections .finish');
+    const dg = document.querySelector('#sections .finish select'); dg.value = 'live'; dg.dispatchEvent(new Event('change')); await wait(20);
+    out.doneGoal = App.S.song.doneGoal;
+    document.querySelector('#sections .sec .goldstar').click(); await wait(20);
+    out.gold = App.S.song.sections.filter(x => x.gold).length + ' ' + (document.querySelector('#sections .finish p.small') || {}).textContent;
+    click('#sections .finish .btn', '🧭'); await wait(30);
+    out.elements = document.querySelectorAll('#sheetBody details.elem').length;
+    const chordsEl = [...document.querySelectorAll('#sheetBody details.elem')].find(d => d.textContent.includes('Chords'));
+    chordsEl.open = true; chordsEl.querySelector('.btn').click();
+    for (let k = 0; k < 60 && !App.A.playing; k++) await wait(100);
+    out.slowLoop = App.A.playing + ' view=' + App.S.view + ' tempo=' + App.A.tempo + '/' + App.S.song.tempo; App.stopAll();
+    tab('write'); click('#sections .finish .btn', '✓ Call it done'); out.calledDone = App.S.song.status;
+    tab('library'); await wait(50);
+    out.catalogCard = !!document.getElementById('catalogCard');
+    click('#catalogCard .btn', 'Read'); await wait(50);
+    out.catalogFacts = [...document.querySelectorAll('#sheetBody ul.facts li')].map(l => l.textContent).slice(0, 4).join(' | ');
+    App.closeSheet();
+    tab('learn'); click('#learnTabs .chip', 'Guide'); await wait(30);
+    out.resources = [...document.querySelectorAll('#learnBody .resitem b')].map(b => b.textContent).join(' / ');
+    const opened = []; const ow = window.open; window.open = (u) => { opened.push(u); return null; };
+    document.querySelector('#learnBody .resitem').click(); window.open = ow;
+    out.opened = opened.join(',');
+    out.startPoints = document.querySelectorAll('#learnBody .startpt').length;
     // ---- v5 mixer & sound banks ----
     tab('studio');
     const bank = await App.A.loadBank('strings');
@@ -232,6 +257,12 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(SHOTS, v + '.png') });
   }
+  await page.evaluate(() => { window.App.closeSheet(); document.querySelector('#tabs [data-v="learn"]').click(); [...document.querySelectorAll('#learnTabs .chip')].find(c => c.textContent === 'Guide').click(); window.scrollTo(0, 0); });
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'resources.png') });
+  await page.evaluate(() => { document.querySelector('#tabs [data-v="write"]').click(); window.scrollTo(0, 0); });
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(SHOTS, 'finish.png') });
+  await page.evaluate(() => window.App.elementSheet()); await page.waitForTimeout(300); await page.screenshot({ path: path.join(SHOTS, 'elements.png') });
+  await page.evaluate(() => { window.App.closeSheet(); window.App.catalogSheet(); }); await page.waitForTimeout(300); await page.screenshot({ path: path.join(SHOTS, 'catalog.png') });
   await page.evaluate(() => { window.App.closeSheet(); document.querySelector('#tabs [data-v="studio"]').click(); });
   await page.waitForTimeout(200);
   await page.evaluate(() => { const m = document.getElementById('mixerCard'); window.scrollTo(0, m.getBoundingClientRect().top + window.scrollY - 70); });
@@ -259,7 +290,7 @@ const server = http.createServer((req, res) => {
   await browser.close(); server.close();
   const fail = errors.length || r.issues.length || r.styles !== 26 || !r.songPlay || !r.stage || r.memos < 1 || r.midiHeader !== 'MThd' || !/Old Flame \| orbison/.test(r.migrated) || r.undone === r.edited
     || r.ready1.indexOf('1 / 6 Ready') !== 0 || r.readyReset !== '0 / 6 Ready' || r.tapTarget < 48 || !r.warmDone || r.fold.cols !== 2 || !r.fold.grooveStillOn
-    || r.v3 !== 'Bridge / Breakdown,Final Chorus | 0 / 6 Ready | mix=classic' || !r.wav || r.wav.header !== 'RIFF/WAVE' || r.wav.peak < 0.02 || !r.midiPiano || r.strips !== 7 || r.solo !== 'pad' || !/Hz/.test(r.liveTuner) || !/dB/.test(r.spec) || !/^Awake: ON true/.test(r.awake);
+    || r.v3 !== 'Bridge / Breakdown,Final Chorus | 0 / 6 Ready | mix=classic' || !r.wav || r.wav.header !== 'RIFF/WAVE' || r.wav.peak < 0.02 || !r.midiPiano || r.strips !== 7 || r.solo !== 'pad' || r.elements !== 4 || r.doneGoal !== 'live' || r.calledDone !== 'done' || !/andreastolpe\.com\/assessment|write\.andreastolpe\.com\/assessment/.test(r.opened) || !r.catalogFacts || !/true view=studio/.test(r.slowLoop) || !/Hz/.test(r.liveTuner) || !/dB/.test(r.spec) || !/^Awake: ON true/.test(r.awake);
   if (fail) { console.error('FAIL', errors, r.issues); process.exit(1); }
   console.log('SMOKE TEST PASSED');
 })().catch(e => { console.error(e); server.close(); process.exit(1); });

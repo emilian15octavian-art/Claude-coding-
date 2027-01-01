@@ -392,3 +392,29 @@ canvas.spec{width:100%;height:auto;aspect-ratio:720/260;border-radius:12px;backg
 .strip-ch .tname{flex:1 1 auto;width:auto}
 .strip-ch .row .sel{order:5;flex:1 1 100%;margin-top:2px}
 @media (min-width:900px){ .strip-ch .row{flex-wrap:nowrap} .strip-ch .tname{flex:0 0 auto;width:110px} .strip-ch .row .sel{order:0;flex:1 1 auto;margin-top:0} }
+
+/* ---------- v5.1: resources hub, finishing card, catalog ---------- */
+.resources b.serif,.card b.serif{font:italic 600 1.05rem Georgia,serif;color:var(--gold2);display:block}
+.resitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:56px;padding:10px;margin-top:8px;border-radius:12px;background:var(--s2);border:1px solid var(--hair)}
+.resitem .ri{font-size:1.3rem;flex:0 0 auto}
+.resitem .rt{flex:1;min-width:0}
+.resitem .rt b{display:block;font-size:.9rem}
+.resitem .rt .rk{display:block;font-size:.7rem;color:var(--teal);font-weight:700;margin:2px 0}
+.resitem .rt span{display:block;font-size:.76rem;color:var(--muted)}
+.resitem .rgo{color:var(--gold);font-weight:800;flex:0 0 auto}
+.startpt.on{border-color:var(--gold)}
+.finish .sel{font-size:.82rem}
+.finish p.small{margin:8px 2px 0;color:#e4dcea}
+.credit{margin:8px 2px 0}
+.lnk.inline{display:inline;font-size:inherit;padding:0;text-align:left}
+.goldstar{font-size:1.15rem;color:var(--dim)}
+.goldstar.on{color:var(--gold)}
+details.elem{padding:0}
+details.elem summary{list-style:none;padding:10px 12px;cursor:pointer}
+details.elem summary::-webkit-details-marker{display:none}
+details.elem summary p{margin:2px 0 0}
+details.elem ol{margin:0 12px 8px 30px;padding:0;color:#e4dcea}
+details.elem ol li{margin-bottom:6px}
+details.elem .btn{margin:0 12px 12px}
+ul.facts{margin:10px 0;padding-left:20px;color:#e4dcea;font-size:.88rem;line-height:1.5}
+ul.facts li{margin-bottom:6px}

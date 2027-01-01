@@ -1,6 +1,6 @@
 {
   "name": "velvet-and-strings",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Velvet & Strings: Romance Songwriting Studio (Capacitor Android app)",
   "private": true,
   "scripts": {
@@ -14,6 +14,7 @@
   "dependencies": {
     "@capacitor/android": "^7.4.0",
     "@capacitor/app": "^7.1.2",
+    "@capacitor/browser": "^7.0.5",
     "@capacitor/core": "^7.4.0",
     "@capacitor/filesystem": "^7.1.9",
     "@capacitor/haptics": "^7.0.5",

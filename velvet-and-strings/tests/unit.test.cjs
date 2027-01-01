@@ -140,4 +140,36 @@ ok('v5 sound bank, tracks and packs are consistent', () => {
   Object.values(VD.STYLE_PACK).concat(Object.values(VD.CAT_PACK)).forEach(id => assert(VD.SOUND_PACKS.find(p => p.id === id), 'pack ' + id));
   Object.keys(VD.SAMPLES).concat(['ks', 'fmkeys', 'synthpad', 'supersaw', 'synthbass', 'analog', 'voice']).forEach(id => assert(Number.isInteger(VD.GM_PROGRAM[id]), 'GM ' + id));
 });
+ok('v5.1 catalog insights, take-one-back, finishing', () => {
+  const VI = require('../www/js/insights.js');
+  const P = r => VT.parseRoman(r);
+  const mk = (id, tonic, tempo, status, v1, v2, lyr, upd, gold) => ({ id, status, key: { tonic, minor: false }, tempo, groove: 'strum', updated: upd,
+    sections: [{ type: 'Verse', prog: v1.map(P), loops: 1, lyrics: lyr, gold: !!gold }, { type: 'Verse', prog: v2.map(P), loops: 1, lyrics: '' }, { type: 'Chorus', prog: ['IV','I','V','vi'].map(P), loops: 2, lyrics: '' }] });
+  const songs = [
+    mk('a', 7, 76, 'sketch', ['I','V','vi','IV'], ['I','V','vi','IV'], 'midnight highway light\nmidnight in your eyes tonight', 1000, true),
+    mk('b', 7, 80, 'demo', ['I','V','vi','IV'], ['I','V','vi','IV'], 'highway of the heart\nwe fall apart', 5000),
+    mk('c', 0, 120, 'done', ['vi','IV','I','V'], ['I','V','vi','IV'], 'midnight again', 9000),
+    mk('d', 2, 60, 'practice', ['I'], ['I'], '', 100)
+  ];
+  const r = VI.analyze(songs);
+  assert.strictEqual(r.count, 3);                         // practice songs are not part of the catalog read
+  assert.strictEqual(r.keys[0][0], 'G major'); assert.strictEqual(r.keys[0][1], 2);
+  assert.strictEqual(r.progressions[0][0], 'I–V–vi–IV');
+  assert.strictEqual(r.words[0][0], 'midnight');
+  assert.strictEqual(r.secondVerse.songs, 3); assert.strictEqual(r.secondVerse.sameChords, 2); assert.strictEqual(r.secondVerse.thinner, 3);
+  assert(r.facts.length >= 5 && r.facts.every(f => typeof f === 'string' && f.length > 10));
+  assert.strictEqual(r.tempos.avg, 92);
+  const back = VI.takeOneBack(songs, 1000 + 86400000 * 3);
+  assert.strictEqual(back.song.id, 'a'); assert.strictEqual(back.days, 3);
+  const f = VI.finishing(songs[0]);
+  assert.deepStrictEqual([f.gold, f.empty, f.vocal], [1, 2, 3]);
+  assert.strictEqual(VI.analyze([]).count, 0);
+});
+ok('v5.1 Stolpe resources are links with attribution, tools data complete', () => {
+  assert.strictEqual(VD.STOLPE.resources.length, 5);
+  VD.STOLPE.resources.concat(Object.values(VD.STOLPE.articles)).forEach(r => assert(/^https:\/\/(www|write)\.andreastolpe\.com\//.test(r.url), r.url));
+  assert.deepStrictEqual(VD.ELEMENTS.map(e => e.id), ['words', 'melody', 'chords', 'groove']);
+  VD.ELEMENTS.forEach(e => assert(e.steps.length >= 3 && e.action));
+  assert.strictEqual(VD.DONE_GOALS[0][0], ''); assert.strictEqual(VD.START_POINTS.length, 4);
+});
 console.log('UNIT TESTS PASSED: ' + n);
