@@ -53,6 +53,7 @@ Review queue: [SKILLS_CANDIDATES.md](SKILLS_CANDIDATES.md). Directories indexed 
 | `ci-cd-and-automation` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Automates CI/CD pipeline setup | 2026-12-25 |
 | `code-review-and-quality` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Conducts multi-axis code review | 2026-12-08 |
 | `code-simplification` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Simplifies code for clarity | 2026-12-25 |
+| `the-algorithm` | [JensHeitmann/the-algorithm](https://github.com/JensHeitmann/the-algorithm) | Operations | Question, delete, simplify, speed up, automate last | 2027-01-01 |
 | `ponytail` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Engineering | Smallest complete change, before writing code | 2027-01-01 |
 | `ponytail-review` | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Engineering | Reviews a change in plain English | 2027-01-01 |
 | `constraint-driven-development` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering | Establishes a project's quality bar as a written contract and stops agents quietly lowering it | 2026-12-25 |

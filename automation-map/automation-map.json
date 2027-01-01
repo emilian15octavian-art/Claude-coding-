@@ -1,0 +1,187 @@
+{
+  "business": "Bleeding Debts 316",
+  "date": "2027-01-01",
+  "hours_per_week_total": 0,
+  "hours_not_listed": null,
+  "core_work": "Writing songs and telling the story behind them",
+  "jobs": [
+    {
+      "name": "Build and deploy the old GitHub copy of the website",
+      "owner": "GitHub robot",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "DELETE",
+      "rung_now": 4,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Should it exist? No: the live site is built from GitLab. 28 of its last 30 runs failed, 281 runs in all.",
+      "estimate": true
+    },
+    {
+      "name": "Back up, link-check and show-check the old website copy",
+      "owner": "3 GitHub robots",
+      "hours_per_week": null,
+      "runs_per_week": 9,
+      "verdict": "DELETE",
+      "rung_now": 4,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Should it exist? No: they check or zip a copy nobody visits. All run green, on the wrong site.",
+      "estimate": true
+    },
+    {
+      "name": "Draft a newsletter from the old copy",
+      "owner": "GitHub robot",
+      "hours_per_week": null,
+      "runs_per_week": 0,
+      "verdict": "DELETE",
+      "rung_now": 1,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Should it exist? No: it has never run once.",
+      "estimate": true
+    },
+    {
+      "name": "Hunt for new skills every day",
+      "owner": "GitHub robot",
+      "hours_per_week": null,
+      "runs_per_week": 7,
+      "verdict": "DELETE",
+      "rung_now": 4,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Should it exist? No: 138 skills and over 3,900 on the shelves already; 13 of its last 30 runs failed. New ones come from DIP's links.",
+      "estimate": true
+    },
+    {
+      "name": "Make template and poster posts",
+      "owner": "Chats and site hive",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "DELETE",
+      "rung_now": 4,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Should it exist? No: a poster reached 32 views, a personal confession reel 1,124. Paused by DIP since 31 December.",
+      "estimate": true
+    },
+    {
+      "name": "Install and test every tool each night",
+      "owner": "GitHub robot",
+      "hours_per_week": null,
+      "runs_per_week": 7,
+      "verdict": "HAND-RUN FIRST",
+      "rung_now": 1,
+      "rung_next": 2,
+      "hours_back_per_week": 0,
+      "reason": "Stable? No: 16 of 25 runs failed. Fix what breaks, then once a week is enough.",
+      "estimate": true
+    },
+    {
+      "name": "Answer the newest comments and messages",
+      "owner": "DIP",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "HAND-RUN FIRST",
+      "rung_now": 1,
+      "rung_next": 2,
+      "hours_back_per_week": 0,
+      "reason": "Run enough? No: the last 50 posts brought 1 comment. Chats draft, DIP answers.",
+      "estimate": true
+    },
+    {
+      "name": "Pitch radio, magazines and playlists",
+      "owner": "Chats draft, DIP approves",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "HAND-RUN FIRST",
+      "rung_now": 2,
+      "rung_next": 3,
+      "hours_back_per_week": 0,
+      "reason": "Run enough? No: 3 pitches sent, no answer yet. Learn from the replies before scaling.",
+      "estimate": true
+    },
+    {
+      "name": "Release the website",
+      "owner": "Chats, DIP approves",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "HAND-RUN FIRST",
+      "rung_now": 3,
+      "rung_next": 4,
+      "hours_back_per_week": 0,
+      "reason": "Stable? Not yet: 389 changes went live since 1 December with few visitors to see them. Gather them into one release a week.",
+      "estimate": true
+    },
+    {
+      "name": "Tell the band's story on camera",
+      "owner": "DIP",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "KEEP BY HAND",
+      "rung_now": 1,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Human part: this is the product. Personal reels beat posters by far.",
+      "estimate": true
+    },
+    {
+      "name": "Write and record the songs",
+      "owner": "DIP and RUSH",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "KEEP BY HAND",
+      "rung_now": 1,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Human part: the music is 100 percent human-made.",
+      "estimate": true
+    },
+    {
+      "name": "Decide what goes out in the band's name",
+      "owner": "DIP",
+      "hours_per_week": null,
+      "runs_per_week": null,
+      "verdict": "KEEP BY HAND",
+      "rung_now": 1,
+      "rung_next": null,
+      "hours_back_per_week": 0,
+      "reason": "Human part: nothing is sent or said for the band without a yes.",
+      "estimate": true
+    },
+    {
+      "name": "Read the post numbers and plan the week",
+      "owner": "Weekly chat task",
+      "hours_per_week": null,
+      "runs_per_week": 1,
+      "verdict": "AUTOMATE",
+      "rung_now": 3,
+      "rung_next": 3,
+      "hours_back_per_week": 0,
+      "reason": "Passes every gate; only reads numbers and proposes one plan. Stays triggered until five accepted runs are on record.",
+      "estimate": true
+    }
+  ],
+  "agents": [
+    {
+      "role": "Weekly Numbers Clerk",
+      "job": "Read the post numbers and plan the week",
+      "trigger": "A person or the weekly review starts it",
+      "tools": [
+        "Read Instagram and YouTube numbers",
+        "Read the content log",
+        "Write one draft plan"
+      ],
+      "person_approves": "Anything that is posted, said in the band's name or deleted",
+      "success_number": "Comments per 50 posts: 1 now, 10 by 1 March 2027",
+      "cost_cap": "$0 a month"
+    }
+  ],
+  "next_moves": [
+    "DIP: say yes to switching off the seven GitHub robots in STOP DOING",
+    "DIP: film one 30 second answer to the best question so far (why is it easier to pray at 3am than at noon?)",
+    "Chats: one website release a week instead of many small ones",
+    "Chats: repair the tool check, then run it weekly",
+    "Chats: run this map again on 1 February and compare"
+  ]
+}

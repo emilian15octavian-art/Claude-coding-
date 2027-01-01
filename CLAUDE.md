@@ -31,6 +31,7 @@ Marketing, viral, music-promo, community and UX skills live in `.claude/skills/`
 No installed skill fits? `node scripts/skills/library.mjs find <words>`, then `get <name>` (2,766 open skills on the shelf, no tokens until used).
 Need a specialist agent? `node scripts/agents/library.mjs find <words>`, then `get <id>` (1,178 agents and skills, same idea; give subagents the printed path).
 **Every real task starts with skill `ecc-first`** (DIP, 1 Jan 2027): one or two everything-claude-code skills for the method, our own rules on top.
+**Before building or automating anything** use `the-algorithm` (DIP, 1 Jan 2027): question it, delete, simplify, speed up, automate last. Our map: `automation-map/automation-map.md`.
 
 ## Economy (all chats)
 All of DIP's chats share one 5-hour limit. Follow the `token-economy` skill: few steps, no waiting loops, save after every slice. Gauge: `node scripts/economy/usage.mjs 3`.

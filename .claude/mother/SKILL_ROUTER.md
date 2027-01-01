@@ -35,6 +35,7 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 | DIP corrects us or repeats a rule | `learn-from-corrections` |
 | app-deals (promo, trial, discount, free premium) | `app-deals` |
 | any real task, first step (DIP, 1 Jan 2027) | `ecc-first` |
+| Before a new robot, workflow, skill or scheduled task; "what can we stop", bottleneck, weekly review | `the-algorithm` + `automation-map/automation-map.md` |
 | a specialist we have no skill for (PR, ASO, game design, sales...) | `node scripts/agents/library.mjs find <words>`, then `get <id>` and read that one file |
 | data or a service from outside (radio stations, music, events, Bible text, weather, images...) | `node scripts/apis/library.mjs find <words> --nokey`, read its docs, then `try <link>` |
 | AI video prompt (MiniMax H3, Higgsfield) | `node scripts/agents/library.mjs get h3-prompt-writing`; recipes: `docs/VIDEO_PROMPT_RECIPES.md` |
