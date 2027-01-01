@@ -1,6 +1,6 @@
 # Vera: "The hardest job" (draft 1, 1 January 2027, waits for DIP's yes)
 
-Asked by DIP: who she is, that she stays, why she exists. Lead branch: Right Hand. Support: Comedian. Mood: cute (warm, playful, a grown woman). One take, vertical, about 50 seconds.
+Asked by DIP: who she is, that she stays, why she exists. Lead branch: Right Hand. Support: Comedian. Mood: cute (warm, playful, a grown woman). One take, vertical, about 65 seconds at her pace.
 Angle not used before: her job description. Not for the website.
 
 ## Spoken words
