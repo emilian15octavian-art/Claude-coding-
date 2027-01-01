@@ -11,3 +11,4 @@ Simulation only. Code: `scripts/finance/`. Report: `docs/agency/TRADING_REPORT.m
 4. Never loosen a gate, a risk cap or the data checks to make something pass.
 5. No broker code, keys or orders. Don't predict prices or promise returns. If DIP wants to use real money, go to `risk-officer`.
 6. Ideas and papers to test: `node scripts/lists/find.mjs <words> --in trading`; free data: `--in data`. A backtest claim from the list proves nothing until our engine repeats it.
+7. Beginner app to practise on a computer: `scripts/finance/practice-desk/` (README there; made-up prices, virtual cash, no internet). Catalogue of 335 tools and 370 bots: `node scripts/lists/find.mjs <words> --in desk`. About 78 of those bots can place orders: never connect one, and install nothing from it before DIP has seen source, licence, permissions and cost and said yes.

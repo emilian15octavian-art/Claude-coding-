@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Search the opportunity lists DIP gave us (remote jobs, public data, trading research, AI side income, everything "awesome").
-//   node scripts/lists/find.mjs <words> [--in jobs|data|trading|money|all-lists] [--max 15]
+//   node scripts/lists/find.mjs <words> [--in jobs|data|trading|desk|money|all-lists] [--max 15]
 //   node scripts/lists/find.mjs --self-test
 // Text only: nothing from these repos is run. Results are leads written by strangers, not facts: open and check each one.
 import { spawnSync } from 'node:child_process';
@@ -12,6 +12,7 @@ const LISTS = {
   jobs: 'lukasz-madon/awesome-remote-job',
   data: 'awesomedata/awesome-public-datasets',
   trading: 'paperswithbacktest/awesome-systematic-trading',
+  desk: 'blsssdsavip/ai-trading-desk', // by savipww, CC BY 4.0. Some entries trade real money: read only, never connect
   money: 'XiaomingX/ai-money-maker-handbook', // mostly Chinese: search in Chinese too
   'all-lists': 'sindresorhus/awesome',
 };
@@ -62,7 +63,7 @@ function search(ids, words, max) {
 }
 
 if (args.includes('--self-test')) {
-  const cases = [['jobs', ['remote']], ['data', ['music']], ['trading', ['backtest']], ['money', ['ai']], ['all-lists', ['music']]];
+  const cases = [['jobs', ['remote']], ['data', ['music']], ['trading', ['backtest']], ['desk', ['risk']], ['money', ['ai']], ['all-lists', ['music']]];
   let bad = 0;
   for (const [id, w] of cases) {
     const { total, hits } = search([id], w, 1);

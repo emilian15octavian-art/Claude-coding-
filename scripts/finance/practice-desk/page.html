@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice desk (simulated)</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d0d;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#333;--desk:#338ced;--hold:#e76624}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+#sim{position:sticky;top:0;z-index:2;background:#fbb315;color:#191919;text-align:center;font-weight:700;padding:6px 12px}
+main{max-width:1100px;margin:auto;padding:16px}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:0 0 8px}
+p{margin:4px 0}.soft,small{color:var(--soft)}section{background:var(--card);border-radius:12px;padding:16px;margin:16px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid #666;background:#262626;color:var(--ink);padding:0 16px}
+button{cursor:pointer}button:hover{background:#383838}button:disabled{opacity:.4;cursor:default}button.main{background:var(--ink);color:#191919;font-weight:700}:focus-visible{outline:3px solid #fbb315;outline-offset:2px}
+input{width:110px}#tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#tiles div{background:var(--card);border-radius:12px;padding:12px 16px}#tiles b{display:block;font-size:24px}
+#note{border-left:4px solid #fbb315;padding:8px 12px;background:#262626;border-radius:4px;margin:12px 0}#note:empty{display:none}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+svg{display:block;width:100%;height:260px;touch-action:pan-y}svg text{fill:var(--soft);font-size:12px}.key i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin:0 6px 0 12px}
+</style>
+<div id="sim" role="note">SIMULATED: pretend money, made-up prices. Not advice.</div>
+<main><h1>Practice trading desk</h1><p class="soft" id="status" aria-live="polite">Loading…</p>
+<div class="row"><button class="main" data-do="run" data-days="1">Next day</button><button data-do="run" data-days="20">Run 20 days</button><button data-do="run" data-days="250">Run 250 days</button>
+<button id="pause" data-do="pause">Pause</button><button data-do="stop">Stop</button><button data-do="break">Break the data</button></div>
+<div class="row" style="margin-top:8px"><label for="seed">Market number</label><input id="seed" type="number" min="0" max="999999" value="316"><button data-do="reset">Reset</button><button data-do="quit">Close app</button></div>
+<div id="note" role="status"></div><div id="tiles"></div>
+<section><h2>Pretend account over time</h2><p class="key"><i style="background:var(--desk);margin-left:0"></i>This desk<i style="background:var(--hold)"></i>Buy and hold</p><svg id="chart" role="img" aria-label="Pretend account value of the desk and of buy and hold, by day"></svg><p class="soft" id="tip">Move over the chart to see a day.</p></section>
+<section><h2>Research today</h2><div class="scroll"><table><thead><tr><th>Made-up asset<th class="n">Price<th>Market scanner<th>News mood<th class="n">We hold</thead><tbody id="assets"></tbody></table></div></section>
+<section><h2>Risk checker</h2><p id="refused"></p><div class="scroll"><table><thead><tr><th>Why it said no<th class="n">Times</thead><tbody id="reasons"></tbody></table></div></section>
+<section><h2>Pretend trades <small>(newest 60)</small></h2><div class="scroll"><table><thead><tr><th class="n">Day<th>Asset<th>Order<th>Result<th>Why<th class="n">Price<th class="n">Fee<th class="n">Profit</thead><tbody id="ledger"></tbody></table></div></section></main>
+<script>
+const $=s=>document.querySelector(s),pct=x=>(x>0?'+':'')+(x*100).toFixed(1)+'%',usd=x=>'$'+x.toFixed(2);let S;
+const row=(t,cells)=>{const r=t.insertRow();for(const[c,n]of cells){const d=r.insertCell();d.textContent=c;if(n)d.className='n'}};
+function table(id,rows,empty){const t=$(id);t.replaceChildren();rows.length?rows.forEach(r=>row(t,r)):row(t,[[empty]])}
+function draw(at){const g=$('#chart'),W=g.clientWidth,H=260,L=52,R=12,T=10,B=26,a=S.curve,b=S.hold,all=[...a,...b];let lo=Math.min(...all),hi=Math.max(...all);if(hi-lo<20){lo-=10;hi+=10}
+const x=i=>L+(W-L-R)*(a.length>1?i/(a.length-1):0),y=v=>T+(H-T-B)*(hi-v)/(hi-lo),path=c=>c.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');let s='';
+for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#333"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">$${v.toFixed(0)}</text>`}
+const d0=S.day-a.length+1;s+=`<text x="${L}" y="${H-6}">Day ${d0}</text>`+(a.length>1?`<text x="${W-R}" y="${H-6}" text-anchor="end">Day ${S.day}</text>`:'');
+s+=`<path d="${path(b)}" fill="none" stroke="var(--hold)" stroke-width="2"/><path d="${path(a)}" fill="none" stroke="var(--desk)" stroke-width="2"/>`;
+if(at!=null){const i=Math.max(0,Math.min(a.length-1,Math.round((at-L)/(W-L-R)*(a.length-1))));s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H-B}" stroke="#9c9c9c"/><circle cx="${x(i)}" cy="${y(b[i])}" r="4" fill="var(--hold)" stroke="#191919" stroke-width="2"/><circle cx="${x(i)}" cy="${y(a[i])}" r="4" fill="var(--desk)" stroke="#191919" stroke-width="2"/>`;$('#tip').textContent=`Day ${d0+i}: this desk ${usd(a[i])}, buy and hold ${usd(b[i])}`}
+g.innerHTML=s}
+function show(s){S=s;const t=s.stats,on=s.status==='running';$('#status').textContent=`Day ${s.day} · market ${s.seed} · ${s.status}${s.cooling?' · cooling down after a big fall':''}`;
+$('#note').textContent=s.problems.length?`${s.status==='stopped'?'Stopped. Press Reset to start again. Last day had bad prices: ':'No trading today. '}${s.problems.join('; ')}.`:s.status==='stopped'?'Stopped. Waiting orders were cancelled. Press Reset to start again.':s.status==='paused'?'Paused. Press Resume to go on.':t.closed<30?`${t.closed} finished trades so far. Look at 30 or more before you read anything into the result.`:'';
+document.querySelectorAll('[data-do=run],[data-do=break]').forEach(b=>b.disabled=!on);$('[data-do=stop]').disabled=s.status==='stopped';const p=$('#pause');p.disabled=s.status==='stopped';p.dataset.do=s.status==='paused'?'resume':'pause';p.textContent=s.status==='paused'?'Resume':'Pause';
+const tiles=[['Pretend money',usd(s.equity)],['Result after costs',pct(t.net)],['Buy and hold',pct(t.hold_net)],['Worst fall',(t.fall*100).toFixed(1)+'%'],['Hold worst fall',(t.hold_fall*100).toFixed(1)+'%'],['Finished trades',t.closed],['Orders refused',(t.refused_rate*100).toFixed(0)+'%'],['Fees + worse prices',usd(t.fees+t.slippage)]];
+$('#tiles').replaceChildren(...tiles.map(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(k,b);return d}));
+table('#assets',s.assets.map(a=>[[a.name],[a.price.toFixed(2),1],[`${a.scan.signal}: ${a.scan.why}`],[a.news.length?`${a.mood.score>0?'good':a.mood.score<0?'bad':'mixed'} (${a.mood.good} good, ${a.mood.bad} bad)`:'no news'],[a.held?usd(a.held):'–',1]]));
+$('#refused').textContent=`${t.proposed} orders asked for, ${t.refused} refused. ${t.late} were late, ${t.failed} failed.`;
+table('#reasons',Object.entries(s.reasons).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[[k],[v,1]]),'Nothing refused yet');
+table('#ledger',s.ledger.map(r=>[[r.day,1],[r.asset],[r.side],[r.result],[r.why],[r.price.toFixed(2),1],[r.fee?usd(r.fee):'–',1],[r.profit==null?'–':(r.profit<0?'-':'+')+usd(Math.abs(r.profit)),1]]),'No trades yet. Press Run 20 days.');draw()}
+const gone=()=>{$('#status').textContent='The app is closed. You can close this tab.';document.querySelectorAll('button').forEach(b=>b.disabled=true)};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-do]');if(!b)return;const body={action:b.dataset.do};if(b.dataset.days)body.days=+b.dataset.days;if(body.action==='reset')body.seed=+$('#seed').value;
+try{const r=await fetch('/do',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok){$('#note').textContent='That did not work: '+j.error;return}show(j);if(body.action==='quit'){gone();$('#note').textContent='Closed safely. Your pretend trades are saved in the my-practice folder.'}}catch{gone()}});
+$('#chart').addEventListener('pointermove',e=>S&&draw(e.offsetX));addEventListener('resize',()=>S&&draw());fetch('/state').then(r=>r.json()).then(show).catch(gone);
+</script></html>
