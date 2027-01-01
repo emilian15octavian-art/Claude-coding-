@@ -3,6 +3,8 @@ name: story-audit
 description: Find out which story habits make some of our reels win and others lose, from our own numbers, then write the next scripts from that. Use for "why did this reel work", "audit our reels", "story audit", "what should the next reel be", or once a month before planning content.
 ---
 
+> Spoken to camera? Also read skill `speak-and-connect` (spark, point, link; pace and pauses).
+
 # Story Audit
 
 Method learned from the "Claude Story Audit" guide DIP shared (31 Dec 2026), written in our own words. Free: Instagram's own numbers through Composio, no paid tool.

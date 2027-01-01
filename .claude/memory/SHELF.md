@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2027-01-01 | Skill speak-and-connect (learned from a book DIP gave; our own words only, never the book itself) | .claude/skills/speak-and-connect | DIP on camera, interviews, talks, replying to people, checking a take | all chats
 - 2027-01-01 | The Algorithm skill: question, delete, simplify, accelerate, automate last | https://github.com/JensHeitmann/the-algorithm | every chat, before building or automating; our map in automation-map/ | supervisor
 - 2027-01-01 | Software engineering study plan (coding-interview-university) | node scripts/career/study.mjs topics | coding tests and engineering jobs; pick topics, don't load it all | career
 - 2027-01-01 | SkillSpector (NVIDIA skill scanner), Agent Reach (GitHub + YouTube search), Ponytail (two coding skills); Lemo-Opuscar and FreeLLMAPI run in the supervisor chat only, not listed yet | docs/TOOLBELT.md; skills ponytail, ponytail-review | scan outside skills before installing; find repos and videos; write less code | supervisor

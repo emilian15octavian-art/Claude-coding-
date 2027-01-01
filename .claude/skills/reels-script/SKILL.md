@@ -17,6 +17,8 @@ metadata:
 license: MIT
 ---
 
+> Spoken to camera? Also read skill `speak-and-connect` (spark, point, link; pace and pauses).
+
 > **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/content.md`.
 
 # Reels Script

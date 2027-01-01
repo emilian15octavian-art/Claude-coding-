@@ -13,7 +13,7 @@ Install one: `node scripts/toolbelt/check.mjs --install --only <id>`. Install al
 | 7zip | [ip7z/7zip](https://github.com/ip7z/7zip) | ✅ Works, tested 2027-01-01 | Makes files small enough to send: zip, 7z, split parts, join, songs under a size limit (skill big-files, pack.py). Not for making RAR |
 | zstd | [facebook/zstd](https://github.com/facebook/zstd) | ✅ Works, tested 2027-01-01 | Very fast compression, .zst files |
 | substack-mcp | [conorbronsdon/substack-mcp](https://github.com/conorbronsdon/substack-mcp) | ✅ Works, tested 2027-01-01 | Unofficial. Reads DIP's Substack and writes drafts only, through our lock scripts/substack/safe.mjs; cannot publish, post Notes, comment or see subscribers. Needs DIP's address and login |
-| vera-video-check | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | ❌ Broken: test | Machine check of talking videos (faster-whisper + mediapipe). Our own videos only: its pillow and protobuf versions have open security notes |
+| vera-video-check | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | ✅ Works, tested 2027-01-01 | Machine check of talking videos (faster-whisper + mediapipe). Our own videos only: its pillow and protobuf versions have open security notes |
 | frida | [frida/frida](https://github.com/frida/frida) | ✅ Works, tested 2027-01-01 |  |
 | androguard | [androguard/androguard](https://github.com/androguard/androguard) | ✅ Works, tested 2027-01-01 |  |
 | objection | [sensepost/objection](https://github.com/sensepost/objection) | ✅ Works, tested 2027-01-01 | starts here; real use needs an Android phone on USB |
@@ -98,3 +98,4 @@ Install one: `node scripts/toolbelt/check.mjs --install --only <id>`. Install al
 | ponytail | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | ✅ Works, tested 2027-01-01 | two skills at commit c0184881; its hooks are left out |
 | study-shelf | [jwasham/coding-interview-university](https://github.com/jwasham/coding-interview-university) | ✅ Works, tested 2027-01-01 | software engineering study plan, English version only (CC BY-SA 4.0): node scripts/career/study.mjs topics | topic <words> | find <words>. Months of study, for engineering jobs; links are not checked one by one |
 | the-algorithm | [JensHeitmann/the-algorithm](https://github.com/JensHeitmann/the-algorithm) | ✅ Works, tested 2027-01-01 | skill at commit c9fcfd00 (v1.0.1); its installer is not used |
+| cinematic-scroll-websites | [Motionsites-AI/cinematic-scroll](https://github.com/Motionsites-AI/cinematic-scroll) | ✅ Works, tested 2027-01-01 | skill copied at commit 31a0f83 (MIT) |

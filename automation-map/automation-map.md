@@ -29,7 +29,7 @@
 
 ## NEXT MOVES
 
-1. DIP: say yes to switching off the seven GitHub robots in STOP DOING
+1. DIP: say yes to switching off the six GitHub robots in STOP DOING
 2. DIP: film one 30 second answer to the best question so far (why is it easier to pray at 3am than at noon?)
 3. Chats: one website release a week instead of many small ones
 4. Chats: repair the tool check, then run it weekly

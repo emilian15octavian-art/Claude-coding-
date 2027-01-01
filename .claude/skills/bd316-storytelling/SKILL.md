@@ -3,6 +3,8 @@ name: bd316-storytelling
 description: Reference library for Bleeding Debts 316 story and music videos - the techniques of the 10 greatest music videos (Rolling Stone 2021) and of the 10 great storytelling narrators, mapped to the band's game-sprite characters, plus the free open-source generation stack for DIP's 16 GB GPU. Use when scripting, storyboarding, narrating or styling any BD316 video, reel or faceless story (VID-STORY, VID-STYLE).
 ---
 
+> Spoken to camera? Also read skill `speak-and-connect` (spark, point, link; pace and pauses).
+
 > **First:** skill `music-marketing` (five lines, post shape, our filter); then `music-marketing/references/writing-books.md`.
 # BD316 storytelling reference library (9 Dec 2026)
 

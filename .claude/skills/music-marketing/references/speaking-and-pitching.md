@@ -30,3 +30,4 @@ Short, each one different, drafts only: DIP sends.
 | "Send it later" | When suits you? I'll write once then. |
 
 Job interviews use `career-ops`, not this page.
+How to say it (voice, body, story shape, listening): skill `speak-and-connect`.
