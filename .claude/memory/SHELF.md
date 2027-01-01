@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2027-01-01 | Microsoft token saver (HarnessMinusMinus) | https://github.com/microsoft/HarnessMinusMinus | fewer steps per task; its idea is rule 1 in the token-economy skill; plugs into Codex, DeepSeek, pi, not Claude Code | supervisor
 - 2027-01-01 | Fireshare: own video library, one link per video, original quality | scripts/fireshare/README.md | watching our own full-quality videos on DIP's PC; not for sending to others | video, marketing chats
 - 2027-01-01 | AI Trading Desk catalogue + practice desk app | scripts/finance/practice-desk/ · find.mjs --in desk | learning about trading with pretend money; never real orders | supervisor
 - 2027-01-01 | Skill speak-and-connect (learned from a book DIP gave; our own words only, never the book itself) | .claude/skills/speak-and-connect | DIP on camera, interviews, talks, replying to people, checking a take | all chats

@@ -15,7 +15,7 @@ Cost is roughly **steps x tokens carried per step**. Tool output is small next t
 | Unused plugin, skill and tool lists | about 48k tokens in every step |
 
 ## Rules
-1. **Fewer steps.** Put independent commands in one call. Plan the whole edit, then make it once.
+1. **Fewer steps.** Put independent commands in one call. Plan the whole edit, then make it once. When the next steps are already known, chain them with a guard: `build && test && report`, stopping at the first failure, so no extra step is spent saying "now test". Never chain past something that needs reading first, or that sends, deletes, pays or publishes (idea: Microsoft HarnessMinusMinus).
 2. **Never wait by looking again and again.** Start slow work in the background and end the turn: the finish message wakes you.
 3. **Quick checks first, the full gate once.** Run the few checks your change can break (always html, lint and the page's own check) before the 15-minute gate.
 4. **Small answers.** Filter output (`head`, `grep`, `cut`), read parts of files, one contact sheet instead of many screenshots.
