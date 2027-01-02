@@ -7,6 +7,7 @@ This file is public. Private things (CV, legal, money, health, reports, mail) ar
 Format: `- date | what | where | good for | who`
 
 <!-- newest first -->
+- 2027-01-02 | ToysRust: 42 small Windows helpers in one light program | https://github.com/iagoesteevezz/toysRust | DIP's Windows 11 PC only; not installed yet, wait until 10 Jan 2027 | supervisor
 - 2027-01-01 | Microsoft LLMLingua (text shortener) | https://github.com/microsoft/LLMLingua | halves long reading material for other models: scripts/economy/shorten.py; never for rules, lyrics, contracts | supervisor
 - 2027-01-01 | Microsoft token saver (HarnessMinusMinus) | https://github.com/microsoft/HarnessMinusMinus | fewer steps per task; its idea is rule 1 in the token-economy skill; plugs into Codex, DeepSeek, pi, not Claude Code | supervisor
 - 2027-01-01 | Fireshare: own video library, one link per video, original quality | scripts/fireshare/README.md | watching our own full-quality videos on DIP's PC; not for sending to others | video, marketing chats

@@ -54,6 +54,7 @@
   {"id":"server-apps","link":"https://github.com/appflowy-io/appflowy","also":["https://github.com/opf/openproject","https://github.com/calcom/cal.diy","https://github.com/chatwoot/chatwoot","https://github.com/every-app/open-seo"],"tier":"pc","why":"Each needs an always-on server and database"},
   {"id":"bevy-tauri","link":"https://github.com/bevyengine/bevy","also":["https://github.com/tauri-apps/tauri"],"tier":"pc","why":"Libraries for a game or desktop app; added when we build one"},
   {"id":"opengym","link":"https://github.com/DuarteSantos8/openGym","tier":"pc","why":"Phone app: install the APK on the phone"},
+  {"id":"toysrust","link":"https://github.com/iagoesteevezz/toysRust","tier":"pc","why":"Windows 11 only: small helpers (snap windows, resize pictures, copy text from the screen). MIT. Source read 2 Jan 2027 at 43165b2, nothing bad found, the finished download not checked. Project is 6 days old: wait until 10 Jan, then only from its Releases page. Older choice: Microsoft PowerToys"},
 
   {"id":"lists","link":"https://github.com/punkpeye/awesome-mcp-servers","also":["https://aibuilderspace.substack.com","https://allenvert.com/rattle/"],"tier":"read","why":"Lists and articles, nothing to install"},
   {"id":"github-mcp-server","link":"https://github.com/github/github-mcp-server","tier":"read","why":"Same job as the gh command, which every chat has"},
