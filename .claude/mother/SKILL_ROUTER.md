@@ -4,64 +4,42 @@ Match the task to an intent, then invoke those skills by name (Skill tool). Suba
 
 | Intent | Skills |
 | :--- | :--- |
-| viral-hooks | `caption-writer` `contagious` `content-calendar` `ffmpeg-skill` `hook-writer` `hooked-ux` `instagram-growth` `reels-script` `short-form-video-script` `social` `social-strategy` `tiktok-growth` `trend-jacking` `viral-gate` `viral-reverse-engineering` `youtube-shorts` `yt-script` `yt-shorts` `yt-viral` |
+| viral-hooks | `caption-writer` `contagious` `content-calendar` `ffmpeg-skill` `hook-writer` `hooked-ux` `instagram-growth` `made-to-stick` `reels-script` `short-form-video-script` `social` `social-strategy` `story-audit` `tiktok-growth` `trend-jacking` `vera-presenter` `viral-gate` `viral-reverse-engineering` `youtube-shorts` `yt-script` `yt-shorts` `yt-viral` |
 | cia-psychology | `contagious` `conversion-optimization` `cro-methodology` `drive-motivation` `grow-app` `grow-website` `improve-retention` `marketing-psychology` |
-| music-seo | `best-odds` `git-workflow-and-versioning` `harness-audit` `hyperframes` `launch` `refactoring-ui` `shipping-and-launch` `tiktok-growth` `yt-seo` |
-| vera | `vera-presenter` `short-form-video-script` `hook-writer` `translate-meaning` `content-loop` |
-| copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `style-sampling` `translate-meaning` `trend-jacking` `viral-reverse-engineering` `yt-comment` |
+| music-seo | `best-odds` `ecc-first` `git-workflow-and-versioning` `harness-audit` `hyperframes` `launch` `music-marketing` `refactoring-ui` `selling-brain` `shipping-and-launch` `site-release` `the-algorithm` `tiktok-growth` `yt-seo` |
+| copy-voice | `caption-writer` `content-loop` `copywriting` `create-website` `hook-writer` `linkedin` `marketing-psychology` `reels-script` `reverse-any-video` `session-memory` `speak-and-connect` `style-sampling` `target-audience` `translate-meaning` `trend-jacking` `vera-presenter` `viral-reverse-engineering` `yt-comment` |
 | community | `collabs-and-cross-promotion` `community-management` `community-marketing` |
-| cro-ux | `offers` `lead-magnets` `api-and-interface-design` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `ghost` `ghost-scroll` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `jobs-to-be-done` `refactoring-ui` `reverse-api-engineer` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
+| cro-ux | `api-and-interface-design` `cinematic-scroll-websites` `community-management` `conversion-optimization` `copywriting` `create-game-assets` `create-website` `cro-methodology` `design-everyday-things` `documentation-and-adrs` `drive-motivation` `frontend-ui-engineering` `game-feel` `ghost` `ghost-scroll` `grow-app` `grow-website` `hooked-ux` `improve-retention` `instagram-growth` `ios-hig-design` `jobs-to-be-done` `offers` `refactoring-ui` `reverse-api-engineer` `selling-brain` `site-release` `the-algorithm` `top-design` `web-game-playtest` `yt-retention` `yt-script` |
 | beat-sync | `autonomous-core` `create-game-assets` `ffmpeg-skill` `media-use` `yt-shorts` `yt-viral` |
 | cloud-failover | `autonomous-core` `claude-code-automation` `remotion-best-practices` |
-| api-integration | `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `git-hunt` `gordian-knot` `mcp-server-python` `reverse-api-engineer` `rust-testing` `skill-authoring` `tool-registry` |
-| verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `token-economy` `verify-work` `viral-gate` |
+| api-integration | `add-link` `api-and-interface-design` `browser-testing-with-devtools` `claude-api-tool-use` `deprecation-and-migration` `documentation-and-adrs` `git-hunt` `mcp-server-python` `reverse-api-engineer` `rust-testing` `skill-authoring` `tool-registry` |
+| verify-ship | `browser-testing-with-devtools` `ci-cd-and-automation` `claude-code-automation` `constraint-driven-development` `debugging-and-error-recovery` `doubt-driven-development` `harness-audit` `made-to-stick` `rust-best-practices` `rust-testing` `short-form-video-script` `skill-authoring` `source-driven-development` `test-driven-development` `token-economy` `verify-work` `viral-gate` |
+| career | `add-link` `career-ops` `interview-me` `jobs-to-be-done` `linkedin` `mom-test` `music-marketing` `scholar-team` `skill-finder` `speak-and-connect` `target-audience` |
 | brain-ops | `bd316-storytelling` `marketing-ideas` `revenue-capture` `skill-finder` `source-driven-development` `tool-registry` |
+| scholar | `scholar-team` |
 | decisions-risk | `best-odds` `security-and-hardening` |
 | forms | `form-filler` `legal-team` `social` `youtube-shorts` |
-| career | `career-ops` `linkedin` `interview-me` `jobs-to-be-done` `skill-finder` |
 | legal | `legal-team` |
-| Zip, bundle, upload that failed, long document, big table | `big-files` |
-| ANY content, selling songs, merch or books, interviews, pitches, Vera scripts, SEO text | `music-marketing` first, then `target-audience` |
-| Limit reached, cooldown, `[inbox]` line, "continue" after a break | `after-cooldown` |
-| "Nonstop", "keep going until done", overnight work | `nonstop` |
-| "Cartoon", "animated joke", drawn reel without filming | `code-cartoon` |
-| "Scroll story", cinematic scroll page, page where scrolling plays a film | `cinematic-scroll-websites` (design prompts), `ghost-scroll` (frame player) |
-| "Why did this reel work", "audit our reels", "story audit" | `story-audit` |
-| Who is it for, audience, any post or pitch before writing | `target-audience` `jobs-to-be-done` `mom-test` |
-| Reach strangers, free gift, offers, Hormozi, positioning | `100m-leads` `money-models` `offers` `lead-magnets` `made-to-stick` `obviously-awesome` |
-| What to sell, prices, funnel, pitch, sales page, "ask the board", "audit as Hormozi" | `selling-brain` (agent `selling-machine`), after `target-audience` |
-| DIP pastes a link to add | `add-link` |
-| release the site | `site-release` |
-| DIP corrects us or repeats a rule | `learn-from-corrections` |
-| app-deals (promo, trial, discount, free premium) | `app-deals` |
-| any real task, first step (DIP, 1 Jan 2027) | `ecc-first` |
-| Before a new robot, workflow, skill or scheduled task; "what can we stop", bottleneck, weekly review | `the-algorithm` + `automation-map/automation-map.md` |
-| DIP on camera, interview, talk, spoken script, check a take; answering a person who wrote to us | `speak-and-connect` |
-| a specialist we have no skill for (PR, ASO, game design, sales...) | `node scripts/agents/library.mjs find <words>`, then `get <id>` and read that one file |
-| data or a service from outside (radio stations, music, events, Bible text, weather, images...) | `node scripts/apis/library.mjs find <words> --nokey`, read its docs, then `try <link>` |
-| AI video prompt (MiniMax H3, Higgsfield) | `node scripts/agents/library.mjs get h3-prompt-writing`; recipes: `docs/VIDEO_PROMPT_RECIPES.md` |
-| rust | `rust-best-practices` `rust-async-patterns` `rust-testing` |
-| scholar | `scholar-team` |
 
 ## Pairs (a skill names these; load them together)
 
+- `100m-leads` → `mom-test`, `target-audience`
 - `accessibility-engineering` → `frontend-ui-engineering`
+- `after-cooldown` → `add-link`, `learn-from-corrections`
 - `api-and-interface-design` → `deprecation-and-migration`
 - `autonomous-core` → `revenue-capture`, `tool-registry`, `uv`
+- `bd316-storytelling` → `music-marketing`, `speak-and-connect`
 - `best-odds` → `token-economy`
-- `caption-writer` → `hook-writer`
-- `career-ops` → `form-filler`, `linkedin`, `scholar-team`, `legal-team`, `translate-meaning`
+- `caption-writer` → `hook-writer`, `linkedin`, `music-marketing`
+- `career-ops` → `form-filler`, `linkedin`
 - `ci-cd-and-automation` → `debugging-and-error-recovery`
+- `code-cartoon` → `target-audience`, `viral-gate`
 - `code-review-and-quality` → `constraint-driven-development`, `performance-optimization`, `security-and-hardening`
 - `collabs-and-cross-promotion` → `caption-writer`, `content-calendar`, `hook-writer`
 - `community-management` → `social-strategy`
 - `constraint-driven-development` → `ci-cd-and-automation`, `code-review-and-quality`, `interview-me`, `performance-optimization`
-- `content-calendar` → `caption-writer`, `reels-script`, `social`, `social-strategy`
+- `contagious` → `made-to-stick`
+- `content-calendar` → `caption-writer`, `music-marketing`, `reels-script`, `social`
 - `content-loop` → `bd316-storytelling`, `hook-writer`, `yt-package`, `yt-retention`
-- `conversion-optimization` → `create-website`, `cro-methodology`, `design-everyday-things`, `grow-website`
-- `create-game-assets` → `game-feel`, `performance-optimization`
-- `create-website` → `conversion-optimization`, `cro-methodology`, `design-everyday-things`, `grow-website`
-- `debugging-and-error-recovery` → `test-driven-development`
-- `deprecation-and-migration` → `incremental-implementation`
 
-Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 109.
+Honed skills (field notes from evidence): `claude-code-automation` (2), `skill-authoring` (2), `verify-work` (2). Total skills: 142.
